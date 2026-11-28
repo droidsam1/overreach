@@ -1659,6 +1659,16 @@ public final class TodayModel {
             routine: movementRoutine, today: today, format: format,
             suggestActivity: canSuggestActivity, hasLegSession: schedule.hasLegSession && canSuggestActivity
         )
+        if canSuggestActivity, !snapshot.sessionsFailed,
+           let note = MovementNote.legSession(
+               LowerBodyLoad.lastHeavy(
+                   sessions: snapshot.record.sessions, exercises: snapshot.record.exercises, now: now,
+                   calendar: calendar
+               ),
+               soreness: checkIn?.soreness, format: format
+           ) {
+            movementAdvice.append(note)
+        }
     }
 
     /// One tap on Yes or No. The answer is kept for this walk and teaches the usual dog walk times.

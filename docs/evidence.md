@@ -948,6 +948,17 @@ The thresholds are heuristics. Refs: [Markov et al. 2022](https://doi.org/10.100
 [Downhill running recovery](https://doi.org/10.1038/s41598-020-76008-2) ·
 [Readiness assessment systematic review](https://pubmed.ncbi.nlm.nih.gov/42926133/). Reviewed 2026-11-24.
 
+### `soreness-after-heavy-legs` — heuristic
+
+Naming the session that matches the timing of leg soreness (ADR-0048). Delayed-onset muscle soreness after eccentric
+or unaccustomed work usually peaks 24–72 h after the session and fades by about 72 h (practitioner sources, not a
+controlled threshold); heavy leg strength work leaves residual fatigue for one to several days (Doma et al. 2017,
+review). → Defaults (#410): a session is *heavy* by the same rule as `concurrent-lower-body-run` (8 or more
+lower-body working sets, or a lower-body set at RPE 9 or higher). Today states how many whole days ago the last one
+was when it was 1–3 days ago (soreness is expected, keep today easy or walk) and, with check-in soreness 2 or 3, up
+to 7 days ago (the fact only). It makes no claim about injury or illness. Refs:
+[Doma et al. 2017](https://researchonline.jcu.edu.au/51391/). Reviewed 2026-11-28.
+
 ### `rotation-reorder-after-run` — heuristic
 
 Whether to keep, swap, postpone or cap the next leg-heavy session after a recorded run (ADR-0044). Supporting

@@ -1,5 +1,6 @@
 import Analytics
 import Domain
+import Fixtures
 import Foundation
 import PresentationKit
 import Testing
@@ -142,5 +143,54 @@ struct TodayMovementTests {
         ])
         #expect(MovementNote.notes(signals: [], suggestsRecoveryWalk: false, routine: WalkingRoutine(), today: today,
                                    format: format).isEmpty)
+    }
+
+    // MARK: Last heavy leg session
+
+    private func legSession(daysAgo: Int, sets: Int = 8) -> StrengthSession {
+        let squat = Exercise(name: "Squat", primaryMuscles: [.quadriceps])
+        let start = now.addingTimeInterval(-Double(daysAgo) * 86_400)
+        return StrengthSession(
+            name: "Legs", startedAt: start, endedAt: start.addingTimeInterval(3_600),
+            entries: [ExerciseEntry(
+                exerciseID: squat.id, sets: Array(repeating: WorkoutSet(weightKg: 100, reps: 5, rpe: 8), count: sets)
+            )]
+        )
+    }
+
+    @Test func aHeavyLegSessionWithinThreeDaysIsNamedAsTheLikelySourceOfSoreness() {
+        let two = MovementNote.legSession(.init(day: today, daysSince: 2), soreness: nil, format: format)
+        #expect(two?.text == "Your last heavy leg session was 2 days ago. Soreness 1–3 days after is expected; "
+            + "keep today easy or walk.")
+        #expect(two?.evidence == "coaching heuristic")
+        #expect(MovementNote.legSession(.init(day: today, daysSince: 3), soreness: 3, format: format)?.text
+            == two.map { $0.text.replacingOccurrences(of: "2 days", with: "3 days") })
+    }
+
+    @Test func laterSorenessStatesTheFactWithoutClaimingAnything() {
+        let note = MovementNote.legSession(.init(day: today, daysSince: 5), soreness: 2, format: format)
+        #expect(note?.text == "Your last heavy leg session was 5 days ago.")
+        #expect(MovementNote.legSession(.init(day: today, daysSince: 5), soreness: 1, format: format) == nil)
+        #expect(MovementNote.legSession(.init(day: today, daysSince: 5), soreness: nil, format: format) == nil)
+    }
+
+    @Test func noNoteForTodayForOldSessionsOrWithoutOne() {
+        #expect(MovementNote.legSession(.init(day: today, daysSince: 0), soreness: 3, format: format) == nil)
+        #expect(MovementNote.legSession(.init(day: today, daysSince: 8), soreness: 3, format: format) == nil)
+        #expect(MovementNote.legSession(nil, soreness: 3, format: format) == nil)
+    }
+
+    @Test func todayShowsTheLastHeavyLegSessionInItsMovementNotes() async {
+        let squat = Exercise(name: "Squat", primaryMuscles: [.quadriceps])
+        var session = legSession(daysAgo: 2)
+        session.entries[0].exerciseID = squat.id
+        let store = TestStore(exercises: [squat], sessions: [session])
+        let model = TodayModel(
+            sources: [source(recent: 9_000)], workouts: store, exercises: store, calendar: calendar, format: format
+        )
+        await model.load(now: now)
+        #expect(model.movementNotes.map(\.text) == [
+            "Your last heavy leg session was 2 days ago. Soreness 1–3 days after is expected; keep today easy or walk.",
+        ])
     }
 }
