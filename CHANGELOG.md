@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   time variation appears as a descriptive measurement (#349).
 
 ### Added
+- Today's Why names the last heavy leg session and how many days ago it was: when it was 1 to 3 days ago, because soreness after it is expected (keep the day easy or walk), and up to 7 days ago when the check-in says soreness 2 or 3, as a plain fact. `LowerBodyLoad.lastHeavy` finds it with the same rule as the run offer. No claim about injury or illness.
 - The exercise catalog shows illustrated thumbnails and three poses in exercise details, with equipment icons
   for exercises without matching artwork. Custom exercises can use any bundled illustration, with suggestions
   based on their names and aliases.

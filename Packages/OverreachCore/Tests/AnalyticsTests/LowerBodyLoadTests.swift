@@ -48,4 +48,30 @@ struct LowerBodyLoadTests {
     @Test func todayWinsOverYesterday() {
         #expect(level([session(squat, hoursAgo: 24, sets: 8), session(squat, hoursAgo: 4)]) == .today)
     }
+
+    // MARK: Last heavy session
+
+    private func lastHeavy(_ sessions: [StrengthSession]) -> LowerBodyLoad.HeavySession? {
+        LowerBodyLoad.lastHeavy(sessions: sessions, exercises: [squat, bench], now: now, calendar: calendar)
+    }
+
+    @Test func lastHeavySessionAndTheDaysSinceIt() {
+        let found = lastHeavy([session(squat, hoursAgo: 60, sets: 8), session(squat, hoursAgo: 200, sets: 10)])
+        #expect(found?.daysSince == 2)  // 60 hours ago is Nov 18 at 03:00, two calendar days before Nov 20
+        #expect(found?.day == CalendarDay(year: 2026, month: 11, day: 18))
+        #expect(lastHeavy([session(squat, hoursAgo: 4, sets: 3, rpe: 9)])?.daysSince == 0)
+        #expect(lastHeavy([session(squat, hoursAgo: 28, sets: 3, rpe: 9)])?.daysSince == 1)
+    }
+
+    @Test func lightUpperBodyOrFutureSessionsAreNotTheLastHeavyOne() {
+        #expect(lastHeavy([session(squat, hoursAgo: 24, sets: 3)]) == nil)
+        #expect(lastHeavy([session(bench, hoursAgo: 24, sets: 10, rpe: 10)]) == nil)
+        #expect(lastHeavy([session(squat, hoursAgo: -2, sets: 10)]) == nil)
+        #expect(lastHeavy([]) == nil)
+    }
+
+    @Test func theMostRecentHeavySessionWinsOverALightLaterOne() {
+        let found = lastHeavy([session(squat, hoursAgo: 72, sets: 8), session(squat, hoursAgo: 24, sets: 3)])
+        #expect(found?.daysSince == 3)
+    }
 }

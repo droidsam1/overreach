@@ -25552,6 +25552,40 @@
         }
       }
     },
+    "Your last heavy leg session was {1} days ago.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu última sesión pesada de piernas fue hace {1} días."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa última sesión pesada de pernas foi hai {1} días."
+          }
+        }
+      }
+    },
+    "Your last heavy leg session was {1} days ago. Soreness 1–3 days after is expected; keep today easy or walk.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu última sesión pesada de piernas fue hace {1} días. Es normal tener agujetas de 1 a 3 días después; hoy ve suave o camina."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa última sesión pesada de pernas foi hai {1} días. É normal ter agulletas de 1 a 3 días despois; hoxe vai suave ou camiña."
+          }
+        }
+      }
+    },
     "Your last rest": {
       "extractionState": "manual",
       "localizations": {

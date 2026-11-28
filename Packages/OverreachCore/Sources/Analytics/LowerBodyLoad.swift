@@ -22,6 +22,20 @@ public enum LowerBodyLoad {
     }
 
     public static let evidence = EvidenceReference(key: "concurrent-lower-body-run", level: .heuristic)
+    /// Soreness after heavy leg work usually peaks 24–72 h later and fades by about 72 h (ADR-0048).
+    public static let sorenessEvidence = EvidenceReference(key: "soreness-after-heavy-legs", level: .heuristic)
+
+    /// The last heavy lower-body session and how long ago it was.
+    public struct HeavySession: Hashable, Sendable {
+        public let day: CalendarDay
+        /// Whole calendar days from `day` to today: 0 is today, 1 yesterday.
+        public let daysSince: Int
+
+        public init(day: CalendarDay, daysSince: Int) {
+            self.day = day
+            self.daysSince = daysSince
+        }
+    }
 
     public static func assess(
         sessions: [StrengthSession], exercises: [Exercise], now: Date, calendar: Calendar = .current,
@@ -42,5 +56,26 @@ public enum LowerBodyLoad {
             if hard { level = .yesterdayHeavy }
         }
         return level
+    }
+
+    /// The most recent session up to `now` that was heavy for the legs: `Settings.heavySets` or more lower-body
+    /// working sets, or a lower-body working set at `Settings.heavyRPE` or higher (the same rule as `assess`).
+    /// `nil` when there is none; the search is as old as the sessions given.
+    public static func lastHeavy(
+        sessions: [StrengthSession], exercises: [Exercise], now: Date, calendar: Calendar = .current,
+        settings: Settings = .init()
+    ) -> HeavySession? {
+        let lower = Set(exercises.lazy.filter { $0.primaryMuscles.contains { $0.region == .lower } }.map(\.id))
+        let today = CalendarDay(now, calendar: calendar)
+        let heavy = sessions.filter { $0.startedAt <= now }.filter { session in
+            let sets = session.entries.filter { lower.contains($0.exerciseID) }.flatMap(\.sets).filter(\.isWorking)
+            return sets.count >= settings.heavySets || sets.contains { ($0.rpe ?? 0) >= settings.heavyRPE }
+        }
+        guard let last = heavy.max(by: { $0.startedAt < $1.startedAt }) else { return nil }
+        let day = CalendarDay(last.startedAt, calendar: calendar)
+        let days = calendar.dateComponents(
+            [.day], from: day.startDate(in: calendar), to: today.startDate(in: calendar)
+        ).day ?? 0
+        return HeavySession(day: day, daysSince: max(0, days))
     }
 }
