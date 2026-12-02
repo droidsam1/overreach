@@ -203,6 +203,35 @@ struct TodayMovementTests {
         #expect(model.movementNotes.contains { $0.text.contains("make today easier") })
     }
 
+    @Test func sorenessThatRisesOnDayThreeSuggestsAnEasierDay() {
+        func note(day: Int, soreness: Int, previous: Int?) -> String? {
+            MovementNote.legSession(.init(day: today, daysSince: day), soreness: soreness,
+                                    previousSoreness: previous, format: format)?.text
+        }
+        #expect(note(day: 3, soreness: 2, previous: 1)?.contains("more sore than yesterday") == true)
+        // Unchanged, falling, unknown, mild or on another day: no easier-day advice.
+        #expect(note(day: 3, soreness: 2, previous: 2)?.contains("Make today easier") == false)
+        #expect(note(day: 3, soreness: 2, previous: 3)?.contains("Make today easier") == false)
+        #expect(note(day: 3, soreness: 2, previous: nil)?.contains("Make today easier") == false)
+        #expect(note(day: 3, soreness: 1, previous: 0)?.contains("Make today easier") == false)
+        #expect(note(day: 2, soreness: 3, previous: 1)?.contains("Make today easier") == false)
+    }
+
+    @Test func todayComparesSorenessWithYesterdaysCheckIn() async {
+        let squat = Exercise(name: "Squat", primaryMuscles: [.quadriceps])
+        var session = legSession(daysAgo: 3)
+        session.entries[0].exerciseID = squat.id
+        let store = TestStore(exercises: [squat], sessions: [session])
+        let yesterday = today.adding(days: -1, calendar: calendar)
+        let model = TodayModel(
+            sources: [source(recent: 9_000)],
+            checkIns: CheckInStore([CheckIn(day: yesterday, soreness: 1), CheckIn(day: today, soreness: 3)]),
+            workouts: store, exercises: store, calendar: calendar, format: format
+        )
+        await model.load(now: now)
+        #expect(model.movementNotes.contains { $0.text.contains("more sore than yesterday") })
+    }
+
     @Test func laterSorenessStatesTheFactWithoutClaimingAnything() {
         let settings = { var value = LowerBodyLoad.Settings(); value.lingeringSorenessDays = 8; return value }()
         let note = MovementNote.legSession(.init(day: today, daysSince: 5), soreness: 2, format: format,
