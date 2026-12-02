@@ -1,5 +1,6 @@
 import DesignSystem
 import HistoryPresentation
+import PresentationKit
 import SwiftUI
 
 struct HistoryRunRow: View {
@@ -55,15 +56,15 @@ public struct HistoryRunDetail: View {
 
     public var body: some View {
         List {
-            HistorySummaryCard(date: run.startedAt) {
-                HistorySummaryTile(label: "Distance", value: Text(run.distance))
-                HistorySummaryTile(label: "Duration", value: Text(run.duration))
-                if let pace = run.pace {
-                    HistorySummaryTile(label: "Pace", value: Text(pace))
-                }
-            }
+            SessionDetailHeader(
+                activity: .run, title: run.title, date: run.startedAt,
+                metrics: [
+                    SummaryMetric(label: L10n.text("Distance"), value: run.distance),
+                    SummaryMetric(label: L10n.text("Duration"), value: run.duration),
+                    run.pace.map { SummaryMetric(label: L10n.text("Pace"), value: $0) }
+                ].compactMap { $0 }
+            )
             Section {
-                LabeledContent("Sources", value: run.sourceText)
                 if let heartRate = run.heartRate {
                     LabeledContent("Average heart rate", value: heartRate)
                 }
@@ -104,13 +105,14 @@ public struct HistoryRunDetail: View {
                     }
                 }
             }
-            if let match = run.match {
-                Section {
+            Section {
+                if let match = run.match {
                     Button("Undo run link") {
                         history.chooseRunMatch(.separate, for: match)
                         dismiss()
                     }
                 }
+                LabeledContent("Sources", value: run.sourceText)
             }
         }
         .navigationTitle(run.title)

@@ -70,3 +70,67 @@ struct TodayBlockBudgetTests {
         }
     }
 }
+
+@MainActor
+@Suite("Today: pain guidance within the block budget")
+struct TodayPainBlockBudgetTests {
+    private let now = Date(timeIntervalSince1970: 1_790_000_000)
+    private let calendar = Calendar(identifier: .iso8601)
+
+    private func model(_ pain: LocalizedPain?) async -> TodayModel {
+        let today = CalendarDay(now, calendar: calendar)
+        let checkIns = CheckInStore(pain.map { [CheckIn(day: today, localizedPain: $0)] } ?? [])
+        let model = TodayModel(
+            sources: [BudgetSource()], checkIns: checkIns, calendar: calendar,
+            format: Format(locale: Locale(identifier: "en_US"))
+        )
+        await model.load(now: now)
+        return model
+    }
+
+    private var urgent: LocalizedPain {
+        var pain = LocalizedPain(zone: .lowerBack)
+        pain.redFlagSet = [.saddleNumbnessOrBladderChange]
+        return pain
+    }
+
+    private var caution: LocalizedPain {
+        LocalizedPain(zone: .shoulder, extent: .focal, quality: .sharp, severityDuringActivity: 2,
+                      settledOvernight: true, limitsMovement: false, worseThanYesterday: false)
+    }
+
+    private var calm: LocalizedPain { LocalizedPain(zone: .thigh, extent: .diffuse, quality: .dullAche) }
+
+    @Test func guidanceAddsNoBlock() async {
+        let without = await model(nil).visibleBlocks
+        for pain in [urgent, caution, calm] {
+            let blocks = await model(pain).visibleBlocks
+            #expect(blocks == without)
+            #expect(blocks.count <= TodayModel.blockBudget)
+            #expect(blocks.first == .hero)
+        }
+    }
+
+    @Test func theHeroReasonStatesTheGuidance() async throws {
+        for pain in [urgent, caution, calm] {
+            let model = await model(pain)
+            let card = try #require(model.painGuidance)
+            #expect(model.heroReason == card.reason)
+            #expect(!card.linkTitle.isEmpty)
+        }
+        #expect(await model(nil).painGuidance == nil)
+    }
+
+    @Test func urgentGuidanceIsTheReasonAndKeepsItsLink() async throws {
+        let model = await model(urgent)
+        let card = try #require(model.painGuidance)
+        #expect(card.emphasis == .urgent)
+        #expect(model.heroReason == "Get medical care today")
+        #expect(card.linkTitle == "What to do about the pain")
+    }
+
+    @Test func sorenessLinksToTheSorenessGuidance() async throws {
+        let card = try #require(await model(calm).painGuidance)
+        #expect(card.linkTitle == "What to do about the soreness")
+    }
+}

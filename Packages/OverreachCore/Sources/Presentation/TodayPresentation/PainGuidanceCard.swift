@@ -4,7 +4,8 @@ import Foundation
 import PresentationKit
 
 /// The card on Today for today's localized pain report (ADR-0051): what to do with the area, never a diagnosis.
-/// It has no effect on the readiness light.
+/// It has no effect on the readiness light. On Today it is the hero's reason line and a link to the full card under
+/// Why, so it never adds a block (ADR-0041).
 public struct PainGuidanceCard: Hashable, Sendable {
     public enum Emphasis: Hashable, Sendable { case urgent, caution, calm }
 
@@ -12,6 +13,17 @@ public struct PainGuidanceCard: Hashable, Sendable {
     public let body: String
     public let footnote: String
     public let emphasis: Emphasis
+
+    /// The one sentence for the hero's reason line.
+    public var reason: String { title }
+
+    /// The text link under the reason that opens the full guidance under Why.
+    public var linkTitle: String {
+        switch emphasis {
+        case .calm: L10n.text("What to do about the soreness")
+        case .urgent, .caution: L10n.text("What to do about the pain")
+        }
+    }
 
     init(_ result: LocalizedPainGuidance.Result) {
         let area = result.zone.displayName.lowercased()

@@ -2,7 +2,8 @@ import DesignSystem
 import SwiftUI
 import TodayPresentation
 
-/// Today's card for a localized pain or soreness report. Renders `PainGuidanceCard`; the readiness light is unaffected.
+/// The full guidance for a localized pain or soreness report, at the top of Why. Renders `PainGuidanceCard`; the
+/// readiness light is unaffected and Today only links here from the hero.
 struct PainGuidanceView: View {
     let card: PainGuidanceCard
 

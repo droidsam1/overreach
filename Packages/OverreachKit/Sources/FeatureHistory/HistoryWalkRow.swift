@@ -1,5 +1,6 @@
 import DesignSystem
 import HistoryPresentation
+import PresentationKit
 import SwiftUI
 
 struct HistoryWalkRow: View {
@@ -29,16 +30,17 @@ struct HistoryWalkRow: View {
 
     private var detail: some View {
         List {
-            HistorySummaryCard(date: walk.startedAt) {
-                HistorySummaryTile(
-                    label: "Duration",
-                    value: Text(Duration.seconds(walk.durationSeconds),
-                                format: .units(allowed: [.hours, .minutes, .seconds], width: .abbreviated))
-                )
-                if let distance = walk.distance {
-                    HistorySummaryTile(label: "Distance", value: Text(distance))
-                }
-            }
+            SessionDetailHeader(
+                activity: .walk, title: walk.title, date: walk.startedAt,
+                metrics: [
+                    SummaryMetric(
+                        label: L10n.text("Duration"),
+                        value: Duration.seconds(walk.durationSeconds)
+                            .formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated))
+                    ),
+                    walk.distance.map { SummaryMetric(label: L10n.text("Distance"), value: $0) }
+                ].compactMap { $0 }
+            )
             LabeledContent("Sources", value: walk.sourceText)
         }
         .navigationTitle(walk.title)

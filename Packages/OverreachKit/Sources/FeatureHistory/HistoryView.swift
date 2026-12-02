@@ -1,6 +1,7 @@
 import DesignSystem
 import Domain
 import HistoryPresentation
+import PresentationKit
 import SwiftUI
 
 // Views only: layout, styling and navigation. Texts, e1RM and decisions come from `HistoryPresentation`
@@ -294,28 +295,20 @@ public struct SessionDetailView: View {
 
     private func content(_ detail: SessionDetail) -> some View {
         List {
-            HistorySummaryCard(date: detail.startedAt) {
-                HistorySummaryTile(label: "Sets", value: Text(detail.workingSets))
-                HistorySummaryTile(label: "Volume", value: Text(detail.volume))
-                if let duration = detail.durationSeconds {
-                    HistorySummaryTile(
-                        label: "Duration",
-                        value: Text(
-                            Duration.seconds(duration),
-                            format: .units(allowed: [.hours, .minutes], width: .abbreviated)
+            SessionDetailHeader(
+                activity: .strength, title: detail.name, date: detail.startedAt,
+                metrics: [
+                    SummaryMetric(label: L10n.text("Sets"), value: detail.workingSets),
+                    SummaryMetric(label: L10n.text("Volume"), value: detail.volume),
+                    detail.durationSeconds.map {
+                        SummaryMetric(
+                            label: L10n.text("Duration"),
+                            value: Duration.seconds($0)
+                                .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
                         )
-                    )
-                }
-            }
-            SessionInfo(detail: detail)
-            if let recording = detail.recording {
-                RecordedStrengthMetrics(recording: recording)
-                Section {
-                    Button("Undo strength match") {
-                        model.separateStrengthMatch(for: sessionID)
                     }
-                }
-            }
+                ].compactMap { $0 }
+            )
             ForEach(detail.entries) { entry in
                 Section(entry.name) {
                     ForEach(entry.sets) { set in
@@ -339,6 +332,15 @@ public struct SessionDetailView: View {
                     }
                     if !entry.countsForProgression {
                         InlineNotice(Text("Unfinished: not counted for progression"), tone: .caution)
+                    }
+                }
+            }
+            SessionInfo(detail: detail)
+            if let recording = detail.recording {
+                RecordedStrengthMetrics(recording: recording)
+                Section {
+                    Button("Undo strength match") {
+                        model.separateStrengthMatch(for: sessionID)
                     }
                 }
             }
