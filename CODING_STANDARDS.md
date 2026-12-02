@@ -45,7 +45,7 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 ## Localization (ADR-0015)
 
 - User-facing strings go through `App/Resources/Localizable.xcstrings` with English keys and es and gl
-  translations. Models use `L10n.text` or `L10n.format("Step {1} of {2}", â€¦)`.
+  translations. Models use `L10n.text` or `L10n.format("Step {1} of {2}", …)`.
 - Code, comments and docs are in English. Spanish and Galician appear only in translations and quoted examples.
 
 ## Tests
@@ -71,7 +71,7 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 | UI imports no `Analytics`; views don't `.filter`/`.sorted` data | SwiftLint custom rules (`.swiftlint.yml`) |
 | Lines a branch changes add no lint warnings | `new-lint-warnings.py` via `check-local.py` and CI |
 | Strings are in the catalog, translated, with matching placeholders; catalogs sorted | `check-localization.py` |
-| Unique ADR numbers, `# NNNN â€” Title` headings | `check-repo.py` |
+| Unique ADR numbers, `# NNNN — Title` headings | `check-repo.py` |
 | Evidence keys used in code have an entry in `docs/evidence.md` | `check-repo.py` |
 | Each "Ready to implement" row in `docs/priorities.md` links one unique issue | `check-repo.py` |
 | Frozen v1 backup fixture unchanged | `check-repo.py` |
