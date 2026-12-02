@@ -1854,6 +1854,23 @@
         }
       }
     },
+    "Anything else?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Algo más?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo máis?"
+          }
+        }
+      }
+    },
     "Anything worth remembering": {
       "extractionState": "manual",
       "localizations": {
@@ -6189,6 +6206,23 @@
         }
       }
     },
+    "Do you have pain?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tienes dolor?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes dor?"
+          }
+        }
+      }
+    },
     "Do you walk a dog?": {
       "extractionState": "manual",
       "localizations": {
@@ -9041,6 +9075,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Como responden as pernas ao quentar?"
+          }
+        }
+      }
+    },
+    "How strong is it?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué intensidad tiene?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que intensidade ten?"
           }
         }
       }
@@ -12169,6 +12220,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Moderado"
+          }
+        }
+      }
+    },
+    "More details": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más detalles"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máis detalles"
           }
         }
       }
@@ -19768,6 +19836,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opcións de configuración"
+          }
+        }
+      }
+    },
+    "Severe": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intenso"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intenso"
           }
         }
       }

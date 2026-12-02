@@ -748,7 +748,7 @@ public final class TodayModel {
     }
 
     /// The one-tap feeling scale of the check-in prompt, in the order and with the values the check-in stores.
-    public var quickCheckIn: [Option<Int>] { quickCheckInOptions() }
+    public var quickCheckIn: [ScaleOption] { quickCheckInOptions() }
 
     /// Saves the one-tap answer and reloads. When the answer changes the decision (`quickCheckInNeedsDetails`),
     /// the view opens the full check-in next.
