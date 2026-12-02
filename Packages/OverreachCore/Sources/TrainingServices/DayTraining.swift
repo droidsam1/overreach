@@ -9,11 +9,23 @@ public struct DayTraining: Hashable, Sendable {
     public let hasRun: Bool
     /// Lower-body strength today, or a heavy lower-body session yesterday.
     public let lowerBody: LowerBodyLoad.Level
+    /// Whole calendar days since the last heavy lower-body session (0 is today); `nil` when none is known.
+    public let daysSinceHeavyLegs: Int?
+    /// Whole calendar days since the last run (0 is today); `nil` when none is known.
+    public let daysSinceRun: Int?
+    /// Soreness from today's check-in, 0 (none) … 3 (very sore); `nil` when not answered.
+    public let soreness: Int?
 
-    public init(hasStrength: Bool = false, hasRun: Bool = false, lowerBody: LowerBodyLoad.Level = .none) {
+    public init(
+        hasStrength: Bool = false, hasRun: Bool = false, lowerBody: LowerBodyLoad.Level = .none,
+        daysSinceHeavyLegs: Int? = nil, daysSinceRun: Int? = nil, soreness: Int? = nil
+    ) {
         self.hasStrength = hasStrength
         self.hasRun = hasRun
         self.lowerBody = lowerBody
+        self.daysSinceHeavyLegs = daysSinceHeavyLegs
+        self.daysSinceRun = daysSinceRun
+        self.soreness = soreness
     }
 
     public var hasTrained: Bool { hasStrength || hasRun }
@@ -29,7 +41,7 @@ public struct DayTraining: Hashable, Sendable {
     public static func assess(
         sessions: [StrengthSession], recordings: [RecordedStrengthActivity], runs: [RunActivity],
         planned: [PlannedRun] = [], exercises: [Exercise], now: Date, calendar: Calendar = .current,
-        lowerBodySettings: LowerBodyLoad.Settings = .init()
+        lowerBodySettings: LowerBodyLoad.Settings = .init(), soreness: Int? = nil
     ) -> DayTraining {
         let start = calendar.startOfDay(for: now)
         let finishedToday: (Date, Double) -> Bool = { began, seconds in
@@ -39,12 +51,27 @@ public struct DayTraining: Hashable, Sendable {
             || recordings.contains { $0.durationSeconds.isFinite && (start...now).contains($0.endedAt) }
         let run = runs.contains { finishedToday($0.startedAt, $0.durationSeconds) }
             || planned.contains { $0.completion.map { finishedToday($0.startedAt, $0.durationSeconds) } ?? false }
+        let today = CalendarDay(now, calendar: calendar)
+        let lastRun = runs.map(\.startedAt).filter { $0 <= now }.max()
         return DayTraining(
             hasStrength: strength, hasRun: run,
             lowerBody: LowerBodyLoad.assess(
                 sessions: sessions, exercises: exercises, now: now, calendar: calendar, settings: lowerBodySettings
-            )
+            ),
+            daysSinceHeavyLegs: LowerBodyLoad.lastHeavy(
+                sessions: sessions, exercises: exercises, now: now, calendar: calendar, settings: lowerBodySettings
+            )?.daysSince,
+            daysSinceRun: lastRun.map { wholeDays(from: $0, to: today, calendar: calendar) },
+            soreness: soreness
         )
+    }
+
+    private static func wholeDays(from date: Date, to today: CalendarDay, calendar: Calendar) -> Int {
+        let day = CalendarDay(date, calendar: calendar)
+        let days = calendar.dateComponents(
+            [.day], from: day.startDate(in: calendar), to: today.startDate(in: calendar)
+        ).day ?? 0
+        return max(0, days)
     }
 }
 
@@ -55,8 +82,13 @@ extension TrainingRecordLoader.Snapshot {
         let planned = profile?.goal?.scheduledRuns.filter { $0.day == today && !$0.isPostponed } ?? []
         let training = DayTraining.assess(
             sessions: allSessions, recordings: record.recordings, runs: record.runs, planned: planned,
-            exercises: record.exercises, now: now, calendar: calendar
+            exercises: record.exercises, now: now, calendar: calendar, soreness: checkIn?.soreness
         )
-        return sessionsFailed ? DayTraining(hasStrength: training.hasStrength, hasRun: training.hasRun) : training
+        return sessionsFailed
+            ? DayTraining(
+                hasStrength: training.hasStrength, hasRun: training.hasRun, daysSinceRun: training.daysSinceRun,
+                soreness: training.soreness
+            )
+            : training
     }
 }
