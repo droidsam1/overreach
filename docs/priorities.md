@@ -12,8 +12,6 @@ hybrid athlete. The device and external review steps below have their own accept
 
 ## Ready to implement
 
-1. [#415](https://github.com/droidsam1/overreach/issues/415) — Ask where and what kind of pain, with guidance and AI export.
-
 ## Needs a person or an iPhone
 
 Agents can prepare these but not finish them.
