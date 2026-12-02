@@ -107,12 +107,11 @@ Garmin and Apple Health histories. For the bedtime buffer, use windows with time
 hard sessions and inspect the near-bed count relative to all classified hard sessions. Review misleading
 observations before changing thresholds. This replay measures rule behavior and coverage.
 
-## Next improvement: show session effort coverage
+## Session effort coverage
 
-In the Recovery detail card, show how many timed sessions in the 28-day window had enough information
-to assess effort. Use a localized line such as “Effort data for 8 of 15 sessions.” Reuse the same set of
-timed, deduplicated sessions for the coverage count and bedtime observation. Show the coverage line
-when the card is visible and there is at least one timed session.
+The Recovery detail card shows how many timed sessions in the 28-day window had enough information
+to assess effort, for example “Effort data for 8 of 15 sessions.” The count and bedtime observation use
+the same timed, deduplicated sessions. The coverage line appears when the card has at least one timed session.
 
 - Classify a logged lift using its session RPE. For a run or watch strength activity, use the training-effect
   fields the existing rule checks for that activity type. A confirmed race counts as hard.

@@ -17,14 +17,16 @@ public enum CircadianEvidence {
 /// Looks at when the athlete sleeps and trains and says what the evidence supports about it (ADR-0045).
 /// Pure and deterministic. Not a diagnosis: timing statistics are associations, not causes.
 public enum CircadianTiming {
+    public static let minimumHardSessions = 3
+
     /// A night or a session reduced to the instants this analysis needs.
     public struct Span: Hashable, Sendable {
         public var start: Date
         public var end: Date
-        /// Only meaningful for sessions: the athlete rated it hard (RPE ≥ 8), or it was an interval or race day.
-        public var isHard: Bool
+        /// Nil when session effort could not be assessed. Unused for nights.
+        public var isHard: Bool?
 
-        public init(start: Date, end: Date, isHard: Bool = false) {
+        public init(start: Date, end: Date, isHard: Bool? = nil) {
             self.start = start
             self.end = end
             self.isHard = isHard
@@ -71,6 +73,7 @@ public enum CircadianTiming {
         public var usualTrainingStart: Double?
         public var trainingSpread: Double?
         public var hardSessions: Int
+        public var effortAssessedSessions: Int
         public var hardSessionsNearBed: Int
         public var insights: [Insight]
 
@@ -79,6 +82,7 @@ public enum CircadianTiming {
             wakeSpread: Double? = nil, midpointSpread: Double? = nil, regularityIndex: Double? = nil,
             weekendShift: Double? = nil, sessions: Int = 0, usualTrainingStart: Double? = nil,
             trainingSpread: Double? = nil, hardSessions: Int = 0, hardSessionsNearBed: Int = 0,
+            effortAssessedSessions: Int = 0,
             insights: [Insight] = []
         ) {
             self.nights = nights
@@ -93,6 +97,7 @@ public enum CircadianTiming {
             self.usualTrainingStart = usualTrainingStart
             self.trainingSpread = trainingSpread
             self.hardSessions = hardSessions
+            self.effortAssessedSessions = effortAssessedSessions
             self.hardSessionsNearBed = hardSessionsNearBed
             self.insights = insights
         }
@@ -135,7 +140,7 @@ public enum CircadianTiming {
         let enoughSessions = timed.count >= settings.minimumSessions
         let trainingSpread = enoughSessions ? circularSpread(starts) : nil
 
-        let hard = timed.filter(\.isHard)
+        let hard = timed.filter { $0.isHard == true }
         let near = bedtime.map { usual in
             hard.filter {
                 isNearBed($0, usualBedtime: usual, calendar: calendar, buffer: settings.hardSessionBufferMinutes)
@@ -160,7 +165,8 @@ public enum CircadianTiming {
         if let trainingSpread, trainingSpread > settings.variableTrainingMinutes {
             insights.append(.variableTrainingTime(spreadMinutes: Int(trainingSpread.rounded())))
         }
-        if hard.count >= 3, bedtime != nil, Double(near) / Double(hard.count) >= settings.lateHardShare {
+        if hard.count >= minimumHardSessions, bedtime != nil,
+            Double(near) / Double(hard.count) >= settings.lateHardShare {
             insights.append(.hardSessionsNearBed(count: near, total: hard.count))
         }
 
@@ -169,7 +175,8 @@ public enum CircadianTiming {
             bedtimeSpread: bedSpread, wakeSpread: enough ? circularSpread(wakes) : nil, midpointSpread: midSpread,
             regularityIndex: regularity, weekendShift: shift,
             sessions: timed.count, usualTrainingStart: enoughSessions ? circularMean(starts) : nil,
-            trainingSpread: trainingSpread, hardSessions: hard.count, hardSessionsNearBed: near, insights: insights)
+            trainingSpread: trainingSpread, hardSessions: hard.count, hardSessionsNearBed: near,
+            effortAssessedSessions: timed.count { $0.isHard != nil }, insights: insights)
     }
 
     // MARK: Clock helpers (circular, so 23:50 and 00:10 are 20 minutes apart)
