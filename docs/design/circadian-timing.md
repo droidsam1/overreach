@@ -77,6 +77,36 @@ RPE ≥ 8, a race, or a hard training effect (the `RunCarryover` thresholds). Re
 `TrendsPresentation.SleepTimingCard` in the Recovery detail: usual bedtime, wake and training start, then either a
 neutral line or each observation with its evidence level. Hidden until ≥ 7 nights or ≥ 5 sessions.
 
+## Replay historical data locally
+
+Run the app's timing analysis on one consenting participant at a time:
+
+```sh
+swift run --package-path Packages/OverreachCore circadian-replay Europe/Madrid /path/to/backup.json
+```
+
+Use the participant's time zone. The replay reads sleep timing from the processed Garmin section and sessions
+from the backup. To assess Apple Health sleep separately, append the path to a JSON array with one main sleep
+interval per local wake date. Use ISO 8601 timestamps with a UTC offset or `Z`. These intervals replace the
+Garmin nights for that run. For example:
+
+```json
+[{"start":"2026-11-08T23:15:00+01:00","end":"2026-11-09T07:15:00+01:00"}]
+```
+
+The CSV contains non-overlapping 28-day windows, newest first, anchored to the backup snapshot. The oldest
+window can have partial coverage. Flags are 1 when triggered, 0 when assessed and clear, and blank when
+coverage is insufficient. `midpoint_fallback` applies the fallback threshold independently so it can be compared
+with the app's `irregular_sleep` decision when SRI is available. The analysis uses the same sleep and
+training rules as Recovery & Progress. The CSV omits filenames and calendar dates. Keep input and output local.
+
+For [#349](https://github.com/droidsam1/overreach/issues/349), count flags over *assessable* windows for each
+rule and report missing coverage separately. On windows with SRI, inspect disagreements with the midpoint
+threshold across both regular and irregular schedules, including weekend shifts. Compare results across
+Garmin and Apple Health histories. For the bedtime buffer, use windows with timed sleep and at least three
+hard sessions and inspect the near-bed count relative to all classified hard sessions. Review misleading
+observations before changing thresholds. This replay measures rule behavior and coverage.
+
 ## Continue from here
 
 - [#348](https://github.com/droidsam1/overreach/issues/348) — AI context export; call `SleepTrainingTiming.report`.

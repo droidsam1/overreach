@@ -7,6 +7,7 @@ let package = Package(
     platforms: [.iOS(.v18), .macOS(.v15)],
     products: [
         .executable(name: "muscle-balance-replay", targets: ["MuscleBalanceReplay"]),
+        .executable(name: "circadian-replay", targets: ["CircadianReplay"]),
         .library(name: "Domain", targets: ["Domain"]),
         .library(name: "Analytics", targets: ["Analytics"]),
         .library(name: "StrongImport", targets: ["StrongImport"]),
@@ -32,6 +33,7 @@ let package = Package(
     ],
     targets: [
         .executableTarget(name: "MuscleBalanceReplay", dependencies: ["Analytics", "Domain"]),
+        .executableTarget(name: "CircadianReplay", dependencies: ["Analytics", "Domain", "TrainingServices"]),
         // Entities and protocols. Depends on nothing.
         .target(name: "Domain"),
         // Deterministic training analytics (load, progression, readiness).
