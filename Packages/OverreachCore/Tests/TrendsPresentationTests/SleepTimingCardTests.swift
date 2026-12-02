@@ -11,13 +11,13 @@ struct SleepTimingCardTests {
     private func report(
         nights: Int = 14, bedtime: Double? = 23 * 60, wake: Double? = 7 * 60, sessions: Int = 0,
         training: Double? = nil, midpoint: Double? = 29, trainingSpread: Double? = nil,
-        insights: [CircadianTiming.Insight] = []
+        effortAssessed: Int = 0, insights: [CircadianTiming.Insight] = []
     ) -> CircadianTiming.Report {
         CircadianTiming.Report(
             nights: nights, usualBedtime: bedtime, usualWake: wake, bedtimeSpread: nil, wakeSpread: nil,
             midpointSpread: midpoint, regularityIndex: nil, weekendShift: nil, sessions: sessions,
             usualTrainingStart: training, trainingSpread: trainingSpread, hardSessions: 0, hardSessionsNearBed: 0,
-            insights: insights
+            effortAssessedSessions: effortAssessed, insights: insights
         )
     }
 
@@ -34,7 +34,14 @@ struct SleepTimingCardTests {
         #expect(card.summary == "Your sleep schedule looked steady on the nights with recorded times.")
         #expect(card.observations.isEmpty)
         #expect(card.footnote ==
-            "Last 28 days: 14 nights with bed and wake times, 6 sessions with start and end times.")
+            "Last 28 days: 14 nights with bed and wake times, 6 sessions with start and end times. "
+                + "Effort data for 0 of 6 sessions.")
+    }
+
+    @Test func assessedEffortExplainsWhyBedtimePatternNeedsMoreHardSessions() throws {
+        let card = try #require(SleepTimingCard(report(sessions: 6, effortAssessed: 4)))
+        #expect(card.footnote.contains("Effort data for 4 of 6 sessions."))
+        #expect(card.footnote.contains("At least 3 hard sessions are needed to assess training close to bedtime."))
     }
 
     @Test func sessionsAloneShowTheTrainingTime() throws {

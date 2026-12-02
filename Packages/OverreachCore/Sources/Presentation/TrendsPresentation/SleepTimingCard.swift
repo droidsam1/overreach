@@ -66,10 +66,24 @@ public struct SleepTimingCard: Hashable, Sendable {
         summary = report.midpointSpread != nil && !irregularSleep
             ? L10n.text("Your sleep schedule looked steady on the nights with recorded times.")
             : nil
-        footnote = L10n.format(
+        var coverage = L10n.format(
             "Last {1} days: {2} nights with bed and wake times, {3} sessions with start and end times.",
             String(SleepTrainingTiming.windowDays), String(report.nights), String(report.sessions)
         )
+        if report.sessions > 0 {
+            coverage += " " + L10n.format(
+                "Effort data for {1} of {2} sessions.",
+                String(report.effortAssessedSessions), String(report.sessions)
+            )
+        }
+        if report.usualBedtime != nil, report.effortAssessedSessions > 0,
+            report.hardSessions < CircadianTiming.minimumHardSessions {
+            coverage += " " + L10n.format(
+                "At least {1} hard sessions are needed to assess training close to bedtime.",
+                String(CircadianTiming.minimumHardSessions)
+            )
+        }
+        footnote = coverage
     }
 
     static func text(_ insight: CircadianTiming.Insight, format: Format) -> String? {

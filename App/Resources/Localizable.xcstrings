@@ -2058,6 +2058,23 @@
         }
       }
     },
+    "At least {1} hard sessions are needed to assess training close to bedtime.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacen falta al menos {1} sesiones exigentes para evaluar el entrenamiento cerca de la hora de acostarse."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fan falta polo menos {1} sesións esixentes para avaliar o adestramento preto da hora de deitarse."
+          }
+        }
+      }
+    },
     "At or above the short-sleep threshold.": {
       "extractionState": "manual",
       "localizations": {
@@ -6780,6 +6797,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esforzo (RPE)"
+          }
+        }
+      }
+    },
+    "Effort data for {1} of {2} sessions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos de esfuerzo en {1} de {2} sesiones."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos de esforzo en {1} de {2} sesións."
           }
         }
       }
