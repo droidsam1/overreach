@@ -9,7 +9,10 @@ final class TrainFlowUITests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-ui-testing", "-ui-testing-equipment", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    }
+
+    private func launchTrain(extraArguments: [String] = []) {
+        app.launchArguments = ["-ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + extraArguments
         app.launch()
         let train = app.tabBars.buttons["Train"]
         XCTAssertTrue(train.waitForExistence(timeout: 10))
@@ -18,6 +21,7 @@ final class TrainFlowUITests: XCTestCase {
 
     /// Regression: with no exercise yet, "Add exercise" did nothing.
     func testAddExerciseToAnEmptySession() {
+        launchTrain()
         app.buttons["Start empty session"].tap()
 
         let addExercise = app.buttons["Add exercise"]
@@ -34,6 +38,7 @@ final class TrainFlowUITests: XCTestCase {
 
     /// Adding a second exercise works the same once the session has sets.
     func testAddASecondExercise() {
+        launchTrain()
         app.buttons["Start empty session"].tap()
         for name in ["Bench Press (Barbell)", "Bent Over Row (Barbell)"] {
             let addExercise = app.buttons["Add exercise"]
@@ -46,6 +51,7 @@ final class TrainFlowUITests: XCTestCase {
     }
 
     func testLoadIncrementUpdatesTheTargetInTheSameWorkout() {
+        launchTrain(extraArguments: ["-ui-testing-equipment"])
         app.buttons["Start empty session"].tap()
         let addExercise = app.buttons["Add exercise"]
         XCTAssertTrue(addExercise.waitForExistence(timeout: 5))

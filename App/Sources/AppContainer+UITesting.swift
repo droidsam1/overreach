@@ -32,18 +32,19 @@ extension AppContainer {
                 ),
             ]
         }
-        let sessions = CommandLine.arguments.contains("-ui-testing-equipment") ? equipmentHistory(exercises) : []
-        let store = InMemoryStore(exercises: exercises, sessions: sessions, profile: profile, routines: routines)
+        let store = InMemoryStore(exercises: exercises, profile: profile, routines: routines)
         return AppContainer(
             workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
             routines: store, onboardingStatus: status, metricsSources: []
         )
     }
 
-    private static func equipmentHistory(_ exercises: [Exercise]) -> [StrengthSession] {
-        guard let row = exercises.first(where: { $0.name == "Seated Row (Cable)" }) else { return [] }
+    /// The equipment flow needs a loaded target. Seed only Train, so unrelated screens use their usual fixtures.
+    static func equipmentUITestWorkouts() -> (any WorkoutRepository)? {
+        guard isUITesting, CommandLine.arguments.contains("-ui-testing-equipment"),
+              let row = ExerciseCatalog.builtIn.first(where: { $0.name == "Seated Row (Cable)" }) else { return nil }
         let now = Date()
-        return [1.0, 3.0].map { days in
+        let sessions = [1.0, 3.0].map { days in
             let start = now.addingTimeInterval(-days * 86_400)
             let sets = (0..<3).map { _ in WorkoutSet(weightKg: 50, reps: 6, rpe: 8) }
             return StrengthSession(
@@ -51,5 +52,6 @@ extension AppContainer {
                 entries: [ExerciseEntry(exerciseID: row.id, sets: sets)]
             )
         }
+        return InMemoryStore(sessions: sessions)
     }
 }
