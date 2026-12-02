@@ -27,7 +27,8 @@ public enum SleepTrainingTiming {
             guard let end = session.endedAt, session.startedAt < end, window.contains(session.startedAt) else {
                 return nil
             }
-            return .init(start: session.startedAt, end: end, isHard: (session.sessionRPE ?? 0) >= 8)
+            let hard = session.sessionRPE.flatMap { (1...10).contains($0) ? $0 >= 8 : nil }
+            return .init(start: session.startedAt, end: end, isHard: hard)
         }
         // A watch recording of a logged session is the same session.
         let recorded = recordings.compactMap { recording -> CircadianTiming.Span? in
@@ -36,21 +37,26 @@ public enum SleepTrainingTiming {
                 window.contains(recording.startedAt),
                 !logged.contains(where: { $0.start < end && $0.end > recording.startedAt })
             else { return nil }
-            let hard = (recording.anaerobicTrainingEffect ?? 0) >= runSettings.hardAnaerobicTrainingEffect
+            let hard = hardEffect(recording.anaerobicTrainingEffect, threshold: runSettings.hardAnaerobicTrainingEffect)
             return .init(start: recording.startedAt, end: end, isHard: hard)
         }
         let running = RunDeduplication.removingDuplicates(runs).compactMap { run -> CircadianTiming.Span? in
             guard run.durationSeconds.isFinite, run.durationSeconds > 0, window.contains(run.startedAt) else {
                 return nil
             }
-            let hard = run.kind == .race
-                || (run.anaerobicTrainingEffect ?? 0) >= runSettings.hardAnaerobicTrainingEffect
-                || (run.aerobicTrainingEffect ?? 0) >= runSettings.hardAerobicTrainingEffect
+            let anaerobic = hardEffect(run.anaerobicTrainingEffect, threshold: runSettings.hardAnaerobicTrainingEffect)
+            let aerobic = hardEffect(run.aerobicTrainingEffect, threshold: runSettings.hardAerobicTrainingEffect)
+            let hard: Bool? = run.kind == .race || anaerobic == true || aerobic == true
+                ? true : (anaerobic == false && aerobic == false ? false : nil)
             return .init(start: run.startedAt, end: run.startedAt.addingTimeInterval(run.durationSeconds), isHard: hard)
         }
 
         return CircadianTiming.analyze(
             nights: nights, sessions: logged + recorded + running, calendar: calendar, settings: settings
         )
+    }
+
+    private static func hardEffect(_ value: Double?, threshold: Double) -> Bool? {
+        value.flatMap { (0...5).contains($0) ? $0 >= threshold : nil }
     }
 }

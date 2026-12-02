@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   mixed day uses a neutral ink; state tones no longer use system colours. The app tint is a neutral ink and the brand
   orange stays in the app icon and onboarding (#437, #438).
 - Automatic strength prescriptions now choose rep ranges by exercise profile (#430).
+- The daily check-in sheet asks energy, soreness, stress and sleep quality with the same symbol-and-word scales as
+  the Today card (energy now uses battery symbols), puts the questions that change the recommendation first, folds
+  stress, sleep quality and the note under "More details" and sick or warning signs under "Anything else?", and
+  guides pain in steps with the red flags shown only when they matter (#439).
 - Today shows at most one prompt: the rotation offer, run pain question and run offer join the same priority rule,
   section hints sit in the link row, link tiles use one neutral tint, Options are cards, and the remaining ad-hoc
   status colours use the shared tones (#405).

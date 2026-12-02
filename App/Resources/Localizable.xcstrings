@@ -1854,6 +1854,23 @@
         }
       }
     },
+    "Anything else?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Algo más?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo máis?"
+          }
+        }
+      }
+    },
     "Anything worth remembering": {
       "extractionState": "manual",
       "localizations": {
@@ -2054,6 +2071,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peso corporal asistido"
+          }
+        }
+      }
+    },
+    "At least {1} hard sessions are needed to assess training close to bedtime.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacen falta al menos {1} sesiones exigentes para evaluar el entrenamiento cerca de la hora de acostarse."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fan falta polo menos {1} sesións esixentes para avaliar o adestramento preto da hora de deitarse."
           }
         }
       }
@@ -6189,6 +6223,23 @@
         }
       }
     },
+    "Do you have pain?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tienes dolor?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes dor?"
+          }
+        }
+      }
+    },
     "Do you walk a dog?": {
       "extractionState": "manual",
       "localizations": {
@@ -6780,6 +6831,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esforzo (RPE)"
+          }
+        }
+      }
+    },
+    "Effort data for {1} of {2} sessions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos de esfuerzo en {1} de {2} sesiones."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos de esforzo en {1} de {2} sesións."
           }
         }
       }
@@ -9041,6 +9109,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Como responden as pernas ao quentar?"
+          }
+        }
+      }
+    },
+    "How strong is it?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué intensidad tiene?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que intensidade ten?"
           }
         }
       }
@@ -12169,6 +12254,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Moderado"
+          }
+        }
+      }
+    },
+    "More details": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más detalles"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máis detalles"
           }
         }
       }
@@ -26670,6 +26772,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peor ca onte?"
+          }
+        }
+      }
+    },
+    "Worst": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El peor"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O peor"
           }
         }
       }

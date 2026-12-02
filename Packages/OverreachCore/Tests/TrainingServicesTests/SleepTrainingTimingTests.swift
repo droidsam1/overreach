@@ -76,6 +76,7 @@ struct SleepTrainingTimingTests {
         )
         #expect(report.sessions == 5)
         #expect(report.hardSessions == 3)
+        #expect(report.effortAssessedSessions == 4)
         #expect(report.hardSessionsNearBed == 3)
     }
 
@@ -88,6 +89,27 @@ struct SleepTrainingTimingTests {
             metrics: [], sessions: [logged], runs: [], recordings: [recording], now: now, calendar: calendar
         )
         #expect(report.sessions == 1)
+        #expect(report.effortAssessedSessions == 1)
+    }
+
+    @Test func missingAndPartialEffortStayUnknown() {
+        var partial = RunActivity(
+            id: "partial", source: .garmin, startedAt: at(22, 8), durationSeconds: 3_000, distanceMeters: 8_000
+        )
+        partial.aerobicTrainingEffect = 2
+        let report = SleepTrainingTiming.report(
+            metrics: (10...26).map(night(waking:)), sessions: [session(24, rpe: nil), session(25, rpe: 11)],
+            runs: [partial], recordings: [], now: now, calendar: calendar
+        )
+        #expect(report.sessions == 3 && report.effortAssessedSessions == 0 && report.hardSessions == 0)
+        #expect(report.insights.isEmpty)
+
+        partial.anaerobicTrainingEffect = 0
+        let assessed = SleepTrainingTiming.report(
+            metrics: [], sessions: [session(24, rpe: 7)], runs: [partial], recordings: [],
+            now: now, calendar: calendar
+        )
+        #expect(assessed.sessions == 2 && assessed.effortAssessedSessions == 2 && assessed.hardSessions == 0)
     }
 
     @Test func dataBeforeTheWindowIsIgnored() {
