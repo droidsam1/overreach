@@ -10,17 +10,21 @@ public struct DraftSet: Identifiable, Hashable, Codable, Sendable {
     public var weightKg: Double?
     public var reps: Int?
     public var rpe: Double?
+    public var durationSeconds: Double?
+    public var distanceMeters: Double?
     public var isDone: Bool
     /// A suggested warm-up set: saved as a warm-up, so it never counts for progress or volume.
     public let isWarmUp: Bool
 
     public init(
         id: UUID = UUID(), weightKg: Double?, reps: Int?, rpe: Double? = nil, isDone: Bool = false,
-        isWarmUp: Bool = false
+        isWarmUp: Bool = false, durationSeconds: Double? = nil, distanceMeters: Double? = nil
     ) {
         self.id = id
         self.weightKg = weightKg
         self.reps = reps
+        self.durationSeconds = durationSeconds
+        self.distanceMeters = distanceMeters
         self.rpe = rpe
         self.isDone = isDone
         self.isWarmUp = isWarmUp
@@ -817,6 +821,10 @@ public final class WorkoutModel {
         let history = ExerciseExposure.history(of: exercise.id, in: sessions)
         let (stored, readSettings) = await workoutSettings(for: exercise, override: storedOverride)
         let declaredFocus = stored?.focus ?? sessionFocus
+        if stored == nil, sessionRoutine?.prescription(for: exercise.id) == nil,
+           let draft = preparePerformance(exercise, id: id, sessions: sessions) {
+            return draft
+        }
         // A routine's prescription wins in that routine; the engine still sets the load from history.
         let prescription = sessionRoutine?.prescriptionDetails(for: exercise.id)
         let prescribed = prescription?.scheme
@@ -859,6 +867,38 @@ public final class WorkoutModel {
             firstProgressionChoices: choices,
             setsBeforeProgressionChoice: choices.isEmpty ? [] : sets,
             lastTime: LastTimeSets.latest(of: exercise.id, in: sessions)
+        )
+    }
+
+    private func preparePerformance(
+        _ exercise: Exercise, id: UUID, sessions: [StrengthSession]
+    ) -> DraftExercise? {
+        guard let profile = ExerciseCatalog.progressionProfile(of: exercise.id),
+              profile == .isometric || profile == .conditioning || profile == .power else { return nil }
+        let previous = PerformanceProgression.latest(exerciseID: exercise.id, sessions: sessions)
+        let mayProgress = rotationRPECap == nil && deloadPlan == nil
+        let sets: [DraftSet]
+        switch profile {
+        case .isometric:
+            sets = PerformanceProgression.holds(previous: previous, mayProgress: mayProgress).map {
+                DraftSet(weightKg: nil, reps: nil, durationSeconds: $0)
+            }
+        case .conditioning:
+            let intervals = PerformanceProgression.intervals(previous: previous, mayProgress: mayProgress)
+            sets = intervals.isEmpty ? [DraftSet(weightKg: nil, reps: nil)] : intervals.map {
+                DraftSet(weightKg: $0.weightKg, reps: nil, durationSeconds: $0.durationSeconds,
+                         distanceMeters: $0.distanceMeters)
+            }
+        case .power:
+            let weight = mayProgress ? previous.first?.weightKg : nil
+            sets = (0..<3).map { _ in DraftSet(weightKg: weight, reps: 3) }
+        default:
+            return nil
+        }
+        return DraftExercise(
+            id: id, exercise: exercise, target: ExerciseTarget(sets: [], reasons: []),
+            status: .notEnoughData, sets: sets, focus: sessionFocus, isFocusInferred: false,
+            restSeconds: 90...180, scheme: .default, effortScale: effortScale
         )
     }
 
@@ -985,7 +1025,10 @@ public final class WorkoutModel {
     public func addSet(to exerciseID: DraftExercise.ID) {
         guard let index = exercises.firstIndex(where: { $0.id == exerciseID }) else { return }
         let last = exercises[index].sets.last { !$0.isWarmUp }
-        exercises[index].sets.append(DraftSet(weightKg: last?.weightKg, reps: last?.reps, rpe: last?.rpe))
+        exercises[index].sets.append(DraftSet(
+            weightKg: last?.weightKg, reps: last?.reps, rpe: last?.rpe,
+            durationSeconds: last?.durationSeconds, distanceMeters: last?.distanceMeters
+        ))
     }
 
     public func removeSet(_ setID: DraftSet.ID, from exerciseID: DraftExercise.ID) {
@@ -1037,7 +1080,7 @@ public final class WorkoutModel {
             let done = exercise.sets.filter(\.isDone).map { set in
                 WorkoutSet(
                     id: set.id, kind: set.isWarmUp ? .warmup : .working, weightKg: set.weightKg, reps: set.reps, rpe: set.rpe,
-                    completedAt: now
+                    durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters, completedAt: now
                 )
             }
             return done.isEmpty ? nil : ExerciseEntry(

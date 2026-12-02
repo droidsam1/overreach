@@ -25,7 +25,11 @@ Default to advancing reps for accessories. Preserve the baseline log and explici
 Use routine prescriptions to select a different role for a movement. Handle effort and oversized load changes
 with the equipment workflow in [ADR-0050](0050-strength-targets-for-available-equipment.md). Track isometric
 work in seconds, power by repeatable quality, and conditioning by the relevant time, distance or pace.
-The first implementation identifies these profiles. Metric-specific targets remain tracked in #431.
+Use 20 seconds for a new hold, then add five seconds after a manageable completed set, up to 60 seconds.
+Conditioning repeats the previous time and distance and can add 2% to one measure after manageable effort.
+A new conditioning exercise leaves its fields blank for a baseline. Power starts with short sets and repeats
+the previous load. The athlete stops when speed or technique declines. The app does not infer speed from RPE.
+Existing repeat-based prescriptions still apply where the athlete explicitly sets one.
 
 ## Consequences
 

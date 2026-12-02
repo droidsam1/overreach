@@ -87,6 +87,16 @@ public final class SessionEditorModel: Identifiable {
         exerciseNames[exerciseID] ?? L10n.text("Unknown exercise")
     }
 
+    public func usesDuration(for exerciseID: UUID, set: WorkoutSet) -> Bool {
+        let profile = ExerciseCatalog.progressionProfile(of: exerciseID)
+        return set.durationSeconds != nil || (set.reps == nil && (profile == .isometric || profile == .conditioning))
+    }
+
+    public func usesDistance(for exerciseID: UUID, set: WorkoutSet) -> Bool {
+        let profile = ExerciseCatalog.progressionProfile(of: exerciseID)
+        return set.distanceMeters != nil || (set.reps == nil && profile == .conditioning)
+    }
+
     // MARK: Times
 
     /// Moves the session to `date`, keeping its duration and set times.
@@ -145,7 +155,8 @@ public final class SessionEditorModel: Identifiable {
         guard let index = draft.entries.firstIndex(where: { $0.id == entryID }) else { return }
         let last = draft.entries[index].sets.last
         draft.entries[index].sets.append(WorkoutSet(
-            kind: last?.kind ?? .working, weightKg: last?.weightKg, reps: last?.reps, rpe: last?.rpe
+            kind: last?.kind ?? .working, weightKg: last?.weightKg, reps: last?.reps, rpe: last?.rpe,
+            durationSeconds: last?.durationSeconds, distanceMeters: last?.distanceMeters
         ))
     }
 

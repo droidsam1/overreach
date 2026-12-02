@@ -3452,6 +3452,23 @@
         }
       }
     },
+    "Compare distance at the same time and effort, or build time gradually.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara la distancia con el mismo tiempo y esfuerzo, o aumenta el tiempo poco a poco."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara a distancia co mesmo tempo e esforzo, ou aumenta o tempo pouco a pouco."
+          }
+        }
+      }
+    },
     "Compare steady blocks from both periods using the same heart-rate sensor.": {
       "extractionState": "manual",
       "localizations": {
@@ -5985,6 +6002,23 @@
         }
       }
     },
+    "Distance in meters": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia en metros"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia en metros"
+          }
+        }
+      }
+    },
     "Distance unavailable": {
       "extractionState": "manual",
       "localizations": {
@@ -6304,6 +6338,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreiras recentes usadas para calcular a duración: {1}."
+          }
+        }
+      }
+    },
+    "Duration in seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración en segundos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración en segundos"
           }
         }
       }
@@ -9793,6 +9844,23 @@
         }
       }
     },
+    "Keep each rep fast and controlled. End the set when speed or technique drops.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz cada repetición de forma rápida y controlada. Termina la serie si baja la velocidad o se deteriora la técnica."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai cada repetición de xeito rápido e controlado. Remata a serie se baixa a velocidade ou se deteriora a técnica."
+          }
+        }
+      }
+    },
     "Keep it easy today.": {
       "extractionState": "manual",
       "localizations": {
@@ -10027,6 +10095,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mantén o día de descanso de carreira previsto."
+          }
+        }
+      }
+    },
+    "Keep your position steady. When a minute feels easy, try a harder variation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la posición estable. Cuando aguantes un minuto con facilidad, prueba una variante más exigente."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén a posición estable. Cando aguantes un minuto con facilidade, proba unha variante máis esixente."
           }
         }
       }
@@ -27745,6 +27830,23 @@
         }
       }
     },
+    "m": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "m"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "m"
+          }
+        }
+      }
+    },
     "main lift": {
       "extractionState": "manual",
       "localizations": {
@@ -27911,6 +28013,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "carreiras"
+          }
+        }
+      }
+    },
+    "s": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "s"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "s"
           }
         }
       }
@@ -28476,6 +28595,23 @@
         }
       }
     },
+    "{1} m": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} m"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} m"
+          }
+        }
+      }
+    },
     "{1} m ascent": {
       "extractionState": "manual",
       "localizations": {
@@ -28795,6 +28931,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} carreiras · {2} km"
+          }
+        }
+      }
+    },
+    "{1} s": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} s"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} s"
           }
         }
       }

@@ -1070,3 +1070,14 @@ curls, raises or other isolations.
 [IUSCA 2021](https://journal.iusca.org/index.php/Journal/article/download/81/140/5323) ·
 [Plotkin et al. 2022](https://doi.org/10.7717/peerj.14142) ·
 [Injury review](https://doi.org/10.1136/bmjsem-2024-001884)
+
+### `performance-progression` — heuristic
+
+Isometric adaptation depends on position, intensity and intent. Use held seconds as a comparable measure within
+the same position. Start at 20 seconds and add five seconds after manageable effort up to one minute as a
+coaching default. For power, ACSM favors a fast concentric intent with moderate loads. Use short sets and stop
+when speed or technique drops, without predicting load from repetition performance. A 2% increase in time or
+distance after a manageable conditioning interval is a small editable starting adjustment.
+
+[Oranchuk et al. 2019](https://pubmed.ncbi.nlm.nih.gov/30580468/) ·
+[ACSM 2026](https://doi.org/10.1249/MSS.0000000000003897)

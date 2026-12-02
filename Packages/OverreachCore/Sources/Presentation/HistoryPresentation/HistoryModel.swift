@@ -418,7 +418,7 @@ public final class HistoryModel {
         let newestFirst = strengthSessions.sorted { $0.startedAt > $1.startedAt }
         for session in newestFirst where session.isCompleted(through: now) {
             for entry in session.entries where matched.contains(entry.exerciseID) {
-                let sets = entry.sets.filter { $0.isWorking && ($0.weightKg != nil || $0.reps != nil) }
+                let sets = entry.sets.filter { $0.isWorking && $0.hasValues }
                 guard !sets.isEmpty else { continue }
                 return LastExerciseResult(
                     sessionID: session.id, exerciseName: name(of: entry.exerciseID), date: session.startedAt,
@@ -500,6 +500,8 @@ public final class HistoryModel {
         var parts: [String] = []
         if let weight = set.weightKg { parts.append(format.weight(weight)) }
         if let reps = set.reps { parts.append("× \(reps)") }
+        if let seconds = set.durationSeconds { parts.append(L10n.format("{1} s", format.number(seconds))) }
+        if let meters = set.distanceMeters { parts.append(L10n.format("{1} m", format.number(meters))) }
         if let rpe = set.rpe { parts.append("@ \(format.number(rpe))") }
         if set.kind != .working { parts.append("(\(set.kind.displayName.lowercased()))") }
         return parts.joined(separator: " ")
