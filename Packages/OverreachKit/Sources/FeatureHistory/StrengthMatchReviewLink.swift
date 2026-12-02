@@ -48,7 +48,7 @@ struct StrengthMatchReviewLink: View {
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
             } label: {
-                MatchReviewCard(title: "Review strength matches", symbol: "dumbbell.fill", count: reviews.count)
+                MatchReviewCard(title: "Review strength matches", symbol: Symbols.strength, count: reviews.count)
             }
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)

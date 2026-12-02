@@ -64,14 +64,7 @@ struct PerformanceProgressView<Plan: View>: View {
 
     private var planLink: some View {
         NavigationLink(destination: plan) {
-            Card(radius: Radius.tile) {
-                HStack(spacing: Spacing.medium) {
-                    Image(systemName: "calendar").foregroundStyle(.tint).accessibilityHidden(true)
-                    Text("Plan progress and recovery history").font(.headline)
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
-                }
-            }
+            NavigationCardRow(title: "Plan progress and recovery history", symbolName: Symbols.history)
         }
         .buttonStyle(.plain)
     }

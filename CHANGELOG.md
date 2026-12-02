@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Changed
+- One primary and one secondary button style, one navigation row for Plan and Recovery & Progress, and one
+  symbol per concept (strength, run, walk, rest, sleep, history, recovery, plan) across screens and tabs (#440).
 - One colour per activity everywhere (strength violet, run blue, walk pink, rest and sleep teal) from a single
   `ActivityPalette`, so a run is no longer green in History. The done hero takes the colour of what was done and a
   mixed day uses a neutral ink; state tones no longer use system colours. The app tint is a neutral ink and the brand

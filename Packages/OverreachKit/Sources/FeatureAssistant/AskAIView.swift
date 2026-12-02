@@ -99,7 +99,7 @@ public struct AskAIView: View {
                     ShareLink(item: message) {
                         Label("Share with an AI app", systemImage: "square.and.arrow.up")
                     }
-                    .buttonStyle(BrandButtonStyle())
+                    .buttonStyle(PrimaryButtonStyle())
                     Button {
                         copy(message)
                     } label: {

@@ -25,9 +25,9 @@ public enum WeekDayKind: Sendable, CaseIterable {
     /// Every colour comes with a symbol; empty days have none.
     var symbolName: String? {
         switch self {
-        case .strengthDone, .plannedStrength: "dumbbell.fill"
-        case .runDone, .plannedRun: "figure.run"
-        case .restLogged: "figure.mind.and.body"
+        case .strengthDone, .plannedStrength: Symbols.strength
+        case .runDone, .plannedRun: Symbols.run
+        case .restLogged: Symbols.rest
         case .today: "circle.fill"
         case .empty: nil
         }

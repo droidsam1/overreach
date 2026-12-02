@@ -7,7 +7,7 @@ struct RecordedStrengthRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
-            Image(systemName: "dumbbell.fill")
+            Image(systemName: Symbols.strength)
                 .foregroundStyle(ActivityPalette.strength)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xSmall) {

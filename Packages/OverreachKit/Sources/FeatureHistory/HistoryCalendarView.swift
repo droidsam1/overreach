@@ -185,7 +185,7 @@ struct HistoryCalendarView: View {
             StatusLabel(title: warning, tone: .caution)
         }
         if let hint = calendar.healthHint {
-            Label(hint, systemImage: "heart.text.square")
+            Label(hint, systemImage: Symbols.recovery)
         }
     }
 }
@@ -230,7 +230,7 @@ private struct DayDetailRows: View {
                 SessionDetailView(model: history, sessionID: summary.id)
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
-                    Image(systemName: "dumbbell.fill")
+                    Image(systemName: Symbols.strength)
                         .foregroundStyle(ActivityPalette.strength)
                         .accessibilityHidden(true)
                     SessionRow(summary: summary)
@@ -252,7 +252,7 @@ private struct DayDetailRows: View {
             }
         }
         if let steps = detail.steps {
-            Label(steps, systemImage: "shoeprints.fill")
+            Label(steps, systemImage: Symbols.walk)
                 .monospacedDigit()
                 .labelStyle(TintedIconLabelStyle(tint: ActivityPalette.walk))
         }

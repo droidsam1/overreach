@@ -51,7 +51,7 @@ public struct WhatsNewView: View {
                 } label: {
                     Text("Continue")
                 }
-                .buttonStyle(BrandButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
                 .padding(Spacing.medium)
             }
         }

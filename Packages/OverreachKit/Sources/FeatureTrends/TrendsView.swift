@@ -60,16 +60,16 @@ public struct TrendsView<Progress: View>: View {
                 }
                 if model.showsRecovery {
                     NavigationLink(destination: RecoveryDetail(model: model, onConnectGarmin: onConnectGarmin)) {
-                        SectionRow(
-                            title: "Recovery", systemImage: "heart.text.square", summary: model.recoverySummary
+                        NavigationCardRow(
+                            title: "Recovery", symbolName: Symbols.recovery, detail: model.recoverySummary
                         )
                     }
                 }
                 RecentLoadLink(model: model, onConnectGarmin: onConnectGarmin)
                 if model.showsProgress, Progress.self != EmptyView.self {
                     NavigationLink(destination: PerformanceProgressView(model: model, plan: progress)) {
-                        SectionRow(
-                            title: "Progress", systemImage: "chart.line.uptrend.xyaxis", summary: progressSummary
+                        NavigationCardRow(
+                            title: "Progress", symbolName: "chart.line.uptrend.xyaxis", detail: progressSummary
                         )
                     }
                 }
@@ -104,32 +104,10 @@ private struct RecentLoadLink: View {
     var body: some View {
         if model.showsRecentLoad {
             NavigationLink(destination: RecentLoadDetail(model: model, onConnectGarmin: onConnectGarmin)) {
-                SectionRow(title: "Recent load", systemImage: "chart.bar", summary: model.recentLoadSummary)
+                NavigationCardRow(title: "Recent load", symbolName: "chart.bar", detail: model.recentLoadSummary)
             }
             .buttonStyle(.plain)
         }
-    }
-}
-
-private struct SectionRow: View {
-    let title: LocalizedStringKey
-    let systemImage: String
-    let summary: String
-
-    var body: some View {
-        HStack(spacing: Spacing.medium) {
-            Image(systemName: systemImage).foregroundStyle(.tint).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                Text(title).font(.headline)
-                Text(summary).font(.subheadline).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
-        }
-        .padding(Spacing.medium)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.background.secondary, in: .rect(cornerRadius: Radius.tile))
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -150,7 +128,7 @@ private struct SourceStatus: View {
                     Label(note, systemImage: "exclamationmark.triangle")
                 }
                 Button("Try again", systemImage: "arrow.clockwise") { Task { await model.load() } }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SecondaryButtonStyle())
                     .disabled(model.isLoading)
             }
             .font(.footnote)
@@ -158,7 +136,7 @@ private struct SourceStatus: View {
         }
         if model.showsConnectGarmin {
             Button("Connect your Garmin", systemImage: "applewatch.radiowaves.left.and.right", action: onConnectGarmin)
-                .buttonStyle(.bordered)
+                .buttonStyle(SecondaryButtonStyle())
         }
     }
 }
@@ -180,7 +158,7 @@ private struct RecoveryDetail: View {
                 }
                 if model.hasNoReadings {
                     ListEmptyState(
-                        title: "No readings yet", systemImage: "heart.text.square",
+                        title: "No readings yet", systemImage: Symbols.recovery,
                         description: Text("Connect Apple Health or Garmin to see recovery readings.")
                     )
                 } else {

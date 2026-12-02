@@ -47,12 +47,12 @@ struct WeatherOnboardingView: View {
                     Image(systemName: "safari")
                 }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(SecondaryButtonStyle())
         case .pasteAndSave:
             keyEntry
         case .confirmOpenMeteo:
             Button("Use Open-Meteo") { Task { await model.confirmOpenMeteo() } }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PrimaryButtonStyle())
                 .disabled(!model.canConfirm)
             if let url = model.attributionURL {
                 Link(destination: url) { Text(verbatim: model.attributionTitle) }
@@ -74,7 +74,7 @@ struct WeatherOnboardingView: View {
                 if let text = strings.first { model.paste(text) }
             }
             Button("Check and save") { Task { await model.submit() } }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PrimaryButtonStyle())
                 .disabled(!model.canSubmit)
         }
     }
@@ -112,7 +112,7 @@ struct WeatherOnboardingView: View {
             Spacer()
             if model.canGoNext {
                 Button("Next") { model.next() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PrimaryButtonStyle())
             }
         }
         .padding(Spacing.medium)

@@ -48,10 +48,10 @@ public struct LinkTile: View {
 private struct LinkTileGrid: View {
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.small), count: 4)) {
-            Button {} label: { LinkTile(title: "Why", symbolName: "questionmark.circle") }
-            Button {} label: { LinkTile(title: "Options", symbolName: "arrow.triangle.branch") }
-            NavigationLink {} label: { LinkTile(title: "Recovery", symbolName: "bed.double.fill") }
-            Button {} label: { LinkTile(title: "History", symbolName: "clock.fill") }
+            Button {} label: { LinkTile(title: "Why", symbolName: Symbols.why) }
+            Button {} label: { LinkTile(title: "Options", symbolName: Symbols.options) }
+            NavigationLink {} label: { LinkTile(title: "Recovery", symbolName: Symbols.recovery) }
+            Button {} label: { LinkTile(title: "History", symbolName: Symbols.history) }
         }
         .buttonStyle(.plain)
         .padding()

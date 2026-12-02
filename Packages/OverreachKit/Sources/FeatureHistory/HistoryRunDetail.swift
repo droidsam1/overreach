@@ -8,7 +8,7 @@ struct HistoryRunRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
-            Image(systemName: "figure.run")
+            Image(systemName: Symbols.run)
                 .foregroundStyle(ActivityPalette.run)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xSmall) {

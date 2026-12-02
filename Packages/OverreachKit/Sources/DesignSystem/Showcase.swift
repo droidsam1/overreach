@@ -185,7 +185,7 @@ private struct CardsAndStatesGallery: View {
                                 .frame(minHeight: 44)
                         }
                         HStack(spacing: Spacing.small) {
-                            IconTile(symbolName: "figure.run", color: ActivityPalette.run)
+                            IconTile(symbolName: Symbols.run, color: ActivityPalette.run)
                             Text("Easy run")
                         }
                     }
@@ -195,10 +195,10 @@ private struct CardsAndStatesGallery: View {
                 LoadingState("Loading…")
                 LoadingState()
                 ListEmptyState(
-                    title: "No workouts yet", systemImage: "dumbbell",
+                    title: "No workouts yet", systemImage: Symbols.strength,
                     description: Text("Your logged workouts will appear here.")
                 )
-                ListEmptyState(query: "Tempo", title: "No workouts yet", systemImage: "dumbbell")
+                ListEmptyState(query: "Tempo", title: "No workouts yet", systemImage: Symbols.strength)
             }
             .padding(Spacing.medium)
         }
@@ -272,12 +272,26 @@ struct VisualTodayGallery: View {
                 section("Check-in and links") {
                     AnswerScale(options: galleryAnswers, selectedID: "4") { _ in }
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.small), count: 2)) {
-                        Button {} label: { LinkTile(title: "Why", symbolName: "questionmark.circle") }
+                        Button {} label: { LinkTile(title: "Why", symbolName: Symbols.why) }
                         Button {} label: {
-                            LinkTile(title: "Recovery", symbolName: "heart.text.square")
+                            LinkTile(title: "Recovery", symbolName: Symbols.recovery)
                         }
                     }
                     .buttonStyle(.plain)
+                }
+                section("Buttons and rows") {
+                    Button("Start workout") {}.buttonStyle(PrimaryButtonStyle(activity: .strength))
+                    Button("Log rest") {}.buttonStyle(PrimaryButtonStyle(tone: .positive))
+                    Button("Continue") {}.buttonStyle(PrimaryButtonStyle())
+                    Button("Not now") {}.buttonStyle(SecondaryButtonStyle())
+                    Button("Disabled") {}.buttonStyle(PrimaryButtonStyle()).disabled(true)
+                    NavigationCardRow(title: "Calendar", symbolName: Symbols.history)
+                    NavigationCardRow(
+                        title: "Recovery", symbolName: Symbols.recovery, detail: "HRV in your usual range"
+                    )
+                    NavigationCardRow(
+                        title: "Strength", symbolName: Symbols.strength, detail: "3 sessions", activity: .strength
+                    )
                 }
             }
             .padding(Spacing.medium)

@@ -98,11 +98,11 @@ public struct GarminSetupView: View {
                     detail: Text("With Garmin's baseline: the key signal for the readiness light.")
                 )
                 FeatureHighlightRow(
-                    symbol: "bed.double.fill", title: Text("Sleep stages and score"),
+                    symbol: Symbols.sleep, title: Text("Sleep stages and score"),
                     detail: Text("Plus Body Battery, stress, SpO2 and respiration.")
                 )
                 FeatureHighlightRow(
-                    symbol: "figure.run", title: Text("Runs and strength from the watch"),
+                    symbol: Symbols.run, title: Text("Runs and strength from the watch"),
                     detail: Text("Garmin load and training effect, matched with the sessions you log here.")
                 )
             }
@@ -177,7 +177,7 @@ public struct GarminSetupView: View {
                                 .frame(minHeight: 44)
                                 .contentShape(Rectangle())
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(SecondaryButtonStyle())
                         .controlSize(.large)
                         .disabled(typedKey.isEmpty)
                     }
@@ -351,7 +351,7 @@ public struct GarminSetupView: View {
                 }
             }
         }
-        .buttonStyle(BrandButtonStyle())
+        .buttonStyle(PrimaryButtonStyle())
     }
 }
 

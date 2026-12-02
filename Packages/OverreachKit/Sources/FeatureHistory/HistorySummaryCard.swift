@@ -62,7 +62,7 @@ private struct HistorySummaryPreview: View {
                 HistorySummaryTile(label: "Duration", value: Text(verbatim: "1:04:28"))
                 HistorySummaryTile(label: "Pace", value: Text(verbatim: "5:14 /km"))
             }
-            MatchReviewCard(title: "Review run matches", symbol: "figure.run", count: 2)
+            MatchReviewCard(title: "Review run matches", symbol: Symbols.run, count: 2)
         }
     }
 }

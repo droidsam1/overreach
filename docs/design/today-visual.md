@@ -37,7 +37,7 @@ A mixed day, or one the model cannot classify, uses the neutral ink `StatusTone.
 ### Tint and brand
 
 The app tint (`AccentColor`) is a neutral ink: `#F3F4F6` dark, `#111827` light. The tab bar, `LinkTile` icons,
-calendar selection and toolbar items follow it, so nothing navigational reads as a caution. `BrandButtonStyle` draws
+calendar selection and toolbar items follow it, so nothing navigational reads as a caution. `PrimaryButtonStyle()` draws
 black text on the near-white dark tint and white text on the near-black light tint (at least 4.5:1). The brand orange
 (`BrandPalette.color`, `#C2410C` light, `#FF8A4C` dark) appears only in the app icon and onboarding. Primary buttons
 take their tone or activity colour (#440).
@@ -100,4 +100,46 @@ coverage, further reading.
 
 Hero in the colour of what was done: full ring with ✓, "Push A completed", "Recovery is part of the plan". Three totals, a record
 row with a trophy when the session set one, then Your week with tomorrow's session. "Log another activity" as a
-bordered button. Rest logged uses the same layout in teal.
+secondary button. Rest logged uses the same layout in teal.
+
+## Buttons
+
+One primary and one secondary style (`DesignSystem/Buttons.swift`); no `.bordered` or `.borderedProminent`.
+
+- `PrimaryButtonStyle`: filled tile, `Radius.tile` (16), at least 50 pt high, `.headline` bold, text wraps, pressed
+  overlay, 50 % opacity when disabled. The fill is a parameter: `PrimaryButtonStyle(tone:)` (Today's hero keeps its
+  readiness tone), `PrimaryButtonStyle(activity:)` (Train's start and resume buttons use `.strength`) or
+  `PrimaryButtonStyle()` for the neutral tint on plain screens. Text on the fill passes 4.5:1 in both appearances.
+- `SecondaryButtonStyle`: transparent, a 1.5 pt neutral border, same radius and height, primary text. Use it for an
+  action of the same weight as the primary one (answers, "Try again", "Clear filters").
+
+## Navigation rows
+
+`NavigationCardRow` is the one "go to another screen" row: a 44 pt `IconTile`, the title in `.headline`, an optional
+one-line detail in `.footnote` secondary, a chevron and at least 44 pt of height, read as one accessibility element.
+The icon takes an activity colour (`activity:`) when the destination is about one activity and the neutral tint
+otherwise; never a status tone (the Plan tiles were green and read as "ready"). Plan, Recovery & Progress and the
+progress-to-plan link use it. `LinkTile` stays only for Today's grid. Rows inside a list card with dividers (the Why
+rows) and plain `NavigationLink("title")` rows in forms keep their own look.
+
+## Symbols
+
+One SF Symbol per concept, as constants in `DesignSystem/Symbols.swift`. Use the constant, never the literal.
+
+| Concept | Constant | Symbol |
+| --- | --- | --- |
+| Strength | `Symbols.strength` | `dumbbell.fill` |
+| Run | `Symbols.run` | `figure.run` |
+| Walk and steps | `Symbols.walk` | `figure.walk` |
+| Rest | `Symbols.rest` | `figure.mind.and.body` |
+| Sleep | `Symbols.sleep` | `bed.double.fill` |
+| History | `Symbols.history` | `calendar` |
+| Recovery | `Symbols.recovery` | `heart.text.square` |
+| Plan | `Symbols.plan` | `list.bullet.clipboard` |
+| Why | `Symbols.why` | `questionmark.circle` |
+| Options | `Symbols.options` | `arrow.triangle.branch` |
+| Settings | `Symbols.settings` | `gearshape` |
+
+Exceptions: `figure.strengthtraining.traditional` labels the Exercises library (Settings row) and
+`ExerciseArtwork` keeps one glyph per piece of equipment; those describe equipment, not the strength concept. Energy
+symbols belong to the check-in (#444). `StatusTone.neutral` keeps `questionmark.circle` as its own status glyph.
