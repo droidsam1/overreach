@@ -18,6 +18,7 @@ public struct ExposureIndex: Sendable {
     public init(sessions: [StrengthSession]) {
         let sorted = sessions.sorted { $0.startedAt < $1.startedAt }
         var setsByExercise: [UUID: [WorkoutSet]] = [:]
+        var adjustedTargets: [UUID: [RecordedExerciseTarget]] = [:]
         var progressionSets: [UUID: [WorkoutSet]] = [:]
         var byExercise: [UUID: [ExerciseExposure]] = [:]
         var progressionByExercise: [UUID: [ExerciseExposure]] = [:]
@@ -25,16 +26,25 @@ public struct ExposureIndex: Sendable {
         for (index, session) in sorted.enumerated() {
             setsByExercise.removeAll(keepingCapacity: true)
             progressionSets.removeAll(keepingCapacity: true)
+            adjustedTargets.removeAll(keepingCapacity: true)
             var order: [UUID] = []
             for entry in session.entries {
                 if setsByExercise[entry.exerciseID] == nil { order.append(entry.exerciseID) }
                 setsByExercise[entry.exerciseID, default: []] += entry.sets
-                if entry.countsForProgression { progressionSets[entry.exerciseID, default: []] += entry.sets }
+                if entry.countsForProgression {
+                    progressionSets[entry.exerciseID, default: []] += entry.sets
+                    if let target = entry.equipmentAdjustedTarget {
+                        adjustedTargets[entry.exerciseID, default: []].append(target)
+                    }
+                }
             }
             for exerciseID in order {
                 let exposure = ExerciseExposure(date: session.startedAt, sets: setsByExercise[exerciseID] ?? [])
                 if !exposure.sets.isEmpty { byExercise[exerciseID, default: []].append(exposure) }
-                let progression = ExerciseExposure(date: session.startedAt, sets: progressionSets[exerciseID] ?? [])
+                let progression = ExerciseExposure(
+                    date: session.startedAt, sets: progressionSets[exerciseID] ?? [],
+                    adjustedTargets: adjustedTargets[exerciseID] ?? []
+                )
                 if !progression.sets.isEmpty {
                     progressionByExercise[exerciseID, default: []].append(progression)
                     lastProgressionSession[exerciseID] = index

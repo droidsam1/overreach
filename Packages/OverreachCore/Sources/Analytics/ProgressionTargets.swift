@@ -21,6 +21,7 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     case repeatWithoutEffort
     case repeatAfterHighEffort
     case repeatBeforeLoadJump
+    case repeatBeforeLargeRepRangeJump
     case topOfRangeReached(reps: Int)
     case addRepsBeforeLoad
     case belowRangeTwice
@@ -30,6 +31,7 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     case nextRepBlock(reps: Int)
     case loadFromEstimatedOneRepMax(estimateKg: Double, percent: Double)
     case noLoadIncrementAvailable
+    case equipmentAdjusted
     /// An accepted deload week: fewer sets, less load and an RPE cap (ADR-0027).
     case deloadWeek(sets: Int, loadReduction: Double, maximumRPE: Double)
     case rotationEffortCap(maximumRPE: Double)
@@ -42,6 +44,8 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
             ProgressionEvidence.stallHeuristics
         case .topOfRangeReached, .addRepsBeforeLoad, .allRepsCompleted, .noLoadIncrementAvailable:
             ProgressionEvidence.loadOrRepProgression
+        case .equipmentAdjusted, .repeatBeforeLargeRepRangeJump:
+            ProgressionEvidence.equipmentAdjustedTarget
         case .loadFromEstimatedOneRepMax:
             ProgressionEvidence.rirBasedRPE
         case .rotationEffortCap:
@@ -56,6 +60,13 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
 public struct ExerciseTarget: Hashable, Codable, Sendable {
     public var sets: [PlannedSet]
     public var reasons: [ProgressionReason]
+
+    public init(recorded: RecordedExerciseTarget) {
+        self.init(
+            sets: recorded.sets.map { PlannedSet(weightKg: $0.weightKg, reps: $0.reps, targetRPE: $0.targetRPE) },
+            reasons: [.equipmentAdjusted]
+        )
+    }
 
     public init(sets: [PlannedSet], reasons: [ProgressionReason]) {
         self.sets = sets
@@ -101,6 +112,7 @@ public enum ProgressionTargets {
         history: [ExerciseExposure], settings: ProgressionSettings, startFromBaseline: Bool = false,
         weightUnit: WeightUnit = .kilograms
     ) -> ExerciseTarget {
+        let history = history.filter { !$0.usesDifferentEquipment }
         let scheme = settings.scheme
         guard let last = history.last else {
             let reps = firstTargetReps(of: scheme)
@@ -177,13 +189,17 @@ public enum ProgressionTargets {
         let weight = last.workingWeightKg
         let done = last.setsAtWorkingWeight
         let reachedTop = done.count >= sets && done.allSatisfy { set in
-            (set.reps ?? 0) >= range.upperBound && rpeAllowsProgress(set.rpe, target: rpe)
+            set.kind != .failure && (set.reps ?? 0) >= range.upperBound && rpeAllowsProgress(set.rpe, target: rpe)
         }
 
         if reachedTop {
             guard increment > 0 else {
                 return uniform(sets: sets, weight: weight, reps: range.upperBound, rpe: rpe,
                                reasons: [.topOfRangeReached(reps: range.upperBound), .noLoadIncrementAvailable])
+            }
+            if isLargeRepRangeJump(from: weight, to: weight + increment, range: range, rpe: rpe) {
+                return uniform(sets: sets, weight: weight, reps: range.upperBound, rpe: rpe,
+                               reasons: [.repeatBeforeLargeRepRangeJump])
             }
             return uniform(sets: sets, weight: weight + increment, reps: range.lowerBound, rpe: rpe,
                            reasons: [.topOfRangeReached(reps: range.upperBound)])
@@ -199,12 +215,38 @@ public enum ProgressionTargets {
                            reasons: [.belowRangeTwice])
         }
 
+        return nextRepTargets(from: done, weight: weight, sets: sets, range: range, rpe: rpe)
+    }
+
+    /// Moving to the low end of the range can absorb a large change in weight.
+    private static func isLargeRepRangeJump(
+        from previous: Double, to next: Double, range: ClosedRange<Int>, rpe: Double
+    ) -> Bool {
+        guard previous > 0,
+              let previousFraction = LoadPrescription.fractionOfOneRepMax(reps: range.upperBound, rpe: rpe),
+              let nextFraction = LoadPrescription.fractionOfOneRepMax(reps: range.lowerBound, rpe: rpe)
+        else { return false }
+        let previousDemand = previous / previousFraction
+        let nextDemand = next / nextFraction
+        return nextDemand > previousDemand * 1.05 + 0.0001
+    }
+
+    private static func nextRepTargets(
+        from done: [WorkoutSet], weight: Double, sets: Int, range: ClosedRange<Int>, rpe: Double
+    ) -> ExerciseTarget {
+        var heldForEffort = false
         let planned = (0..<sets).map { index -> PlannedSet in
-            let previous = index < done.count ? (done[index].reps ?? range.lowerBound) : range.lowerBound
+            guard index < done.count, let previous = done[index].reps else {
+                return PlannedSet(weightKg: weight, reps: range.lowerBound, targetRPE: rpe)
+            }
+            if done[index].kind == .failure || !rpeAllowsProgress(done[index].rpe, target: rpe) {
+                heldForEffort = true
+                return PlannedSet(weightKg: weight, reps: min(range.upperBound, previous), targetRPE: rpe)
+            }
             let reps = min(range.upperBound, max(range.lowerBound, previous + 1))
             return PlannedSet(weightKg: weight, reps: reps, targetRPE: rpe)
         }
-        return ExerciseTarget(sets: planned, reasons: [.addRepsBeforeLoad])
+        return ExerciseTarget(sets: planned, reasons: [heldForEffort ? .repeatAfterHighEffort : .addRepsBeforeLoad])
     }
 
     private static func linearLoad(

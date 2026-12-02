@@ -12,6 +12,7 @@ public struct WorkoutView: View {
     @State private var model: WorkoutModel
     @State private var routines: RoutinesModel
     @State private var routineEditor: RoutineEditorModel?
+    @State private var loadAdjustmentExercise: DraftExercise?
     @State private var isPickingExercise = false
     @State private var isConfirmingDiscard = false
     @State private var discardCount = 0
@@ -32,7 +33,8 @@ public struct WorkoutView: View {
                     LoadingState("Saving workout…")
                 } else if model.isSessionActive {
                     SessionList(
-                        model: model, isPickingExercise: $isPickingExercise, isReordering: $isReorderingExercises
+                        model: model, isPickingExercise: $isPickingExercise, isReordering: $isReorderingExercises,
+                        onAdjustLoad: { loadAdjustmentExercise = $0 }
                     )
                         .disabled(model.isSavingSession)
                 } else if model.needsDraftRecovery {
@@ -65,6 +67,11 @@ public struct WorkoutView: View {
                 )
                 // Exercises may have been created since this screen first appeared.
                 .task { await model.load() }
+            }
+            .sheet(item: $loadAdjustmentExercise) { exercise in
+                NavigationStack {
+                    EquipmentLoadView(model: model, exercise: exercise)
+                }
             }
             .sheet(item: $model.summary) { report in
                 SessionReportSheet(content: SessionReportContent(report))
@@ -221,6 +228,7 @@ private struct SessionList: View {
     @Bindable var model: WorkoutModel
     @Binding var isPickingExercise: Bool
     @Binding var isReordering: Bool
+    let onAdjustLoad: (DraftExercise) -> Void
     @State private var progressionExercise: DraftExercise.ID?
     @State private var drag: ReorderDrag<DraftExercise.ID>?
     /// Whether the cards were opened by holding an exercise, so letting go closes them again.
@@ -349,6 +357,18 @@ private struct SessionList: View {
                     .listRowSeparator(.hidden, edges: .top)
                     TargetSummaryView(summary: model.targetSummary(for: exercise))
                         .listRowBackground(middle)
+                    if exercise.canAdjustLoad {
+                        Button {
+                            onAdjustLoad(exercise)
+                        } label: {
+                            Label("Load unavailable", systemImage: "slider.horizontal.3")
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("workout.adjust.load")
+                        .listRowBackground(middle)
+                    }
                     if let offer = model.progressionOffer(for: exercise.id) {
                         Button {
                             model.clearProgressionSaveError()

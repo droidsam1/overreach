@@ -146,6 +146,20 @@ struct ProgressionTargetsTests {
         #expect(target.reasons == [.topOfRangeReached(reps: 12)])
     }
 
+    @Test func doubleProgressionHoldsIfTheNextLoadIsTooLargeEvenAtTheBottomOfTheRange() {
+        let history = [exposure(day: 0, weight: 45, reps: [12, 12, 12], rpe: 8)]
+        let coarse = ProgressionSettings(scheme: .default, incrementKg: 10)
+        let held = ProgressionTargets.next(history: history, settings: coarse)
+        #expect(weights(held) == [45, 45, 45])
+        #expect(reps(held) == [12, 12, 12])
+        #expect(held.reasons == [.repeatBeforeLargeRepRangeJump])
+
+        let finer = ProgressionSettings(scheme: .default, incrementKg: 5)
+        let advanced = ProgressionTargets.next(history: history, settings: finer)
+        #expect(weights(advanced) == [50, 50, 50])
+        #expect(reps(advanced) == [8, 8, 8])
+    }
+
     @Test func doubleProgressionAddsRepsBeforeLoad() {
         let history = [exposure(day: 0, weight: 60, reps: [12, 11, 10], rpe: 8)]
         let target = ProgressionTargets.next(history: history, settings: doubleProgression)
@@ -159,6 +173,14 @@ struct ProgressionTargetsTests {
         let target = ProgressionTargets.next(history: history, settings: doubleProgression)
         #expect(weights(target) == [60, 60, 60])
         #expect(reps(target) == [12, 12, 12])
+    }
+
+    @Test func doubleProgressionDoesNotAskForMoreRepsAfterHardSets() {
+        let history = [exposure(day: 0, weight: 45, reps: [10, 9, 8], rpe: 9.5)]
+        let target = ProgressionTargets.next(history: history, settings: doubleProgression)
+        #expect(weights(target) == [45, 45, 45])
+        #expect(reps(target) == [10, 9, 8])
+        #expect(target.reasons == [.repeatAfterHighEffort])
     }
 
     @Test func doubleProgressionDropsLoadAfterTwoSessionsBelowRange() {

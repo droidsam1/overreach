@@ -129,6 +129,14 @@ Refs: [ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/),
 [Plotkin et al. 2022](https://doi.org/10.7717/peerj.14142),
 [Chaves et al. 2024](https://pubmed.ncbi.nlm.nih.gov/38286426/). Reviewed 2026-11-20.
 
+### `equipment-adjusted-target` — heuristic
+For a selectable load, match the estimated demand of each planned set at its target effort, within the
+active rep range. Keep fixed reps in fixed-rep schemes and label differences in demand. The strength estimate
+and rep rounding are product heuristics. The double-progression rule also holds the current load if moving to
+the next increment at the bottom of the range would raise estimated demand by more than 5%.
+See [ADR-0050](adr/0050-strength-targets-for-available-equipment.md)
+and [rep or load progression](#progression-load-or-reps). Reviewed 2026-12-02.
+
 ### `progression-load-or-reps` — moderate
 Progressing by adding reps at a fixed load and by adding load at fixed reps gave similar hypertrophy and
 strength in trained lifters over 8 weeks (strength slightly favoured load, of questionable practical size).
@@ -280,7 +288,8 @@ Reviewed 2026-11-21.
 
 ### `stall-heuristics` — heuristic
 Stall = no e1RM gain > 1 % over the last 3 exposures vs the 6 before, with ≥ 2 missed targets. Linear reset
-−10 % after 3 misses; microload at half the increment when the miss was by 1 rep, down to 1 kg; variation swap 3–4 weeks.
+−10 % after 3 misses. Suggest microloading when all target loads were reached and the miss was by one rep.
+Skip that suggestion after a recent equipment adjustment. Variation swap is 3–4 weeks.
 Applying a suggestion from Plan: linear → double progression keeps the sets and uses the current reps as the floor
 (5 → 5–7, 8 → 8–12); a new rep range moves 2 reps heavier when the floor stays at 3 or more (8–12 → 6–10), else lighter.
 Current stall assessments require a progression-eligible exposure in the last 28 days. Deload and Plan signals

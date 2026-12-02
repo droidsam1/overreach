@@ -9,7 +9,7 @@ extension StallSuggestion {
         switch self {
         case let .microload(increment):
             L10n.format(
-                "Use smaller jumps ({1}): you were only 1 rep short, and a smaller step lets you keep adding load.",
+                "If the equipment allows it, try a smaller jump ({1}). You were only 1 rep short.",
                 format.weight(increment)
             )
         case .switchToDoubleProgression:

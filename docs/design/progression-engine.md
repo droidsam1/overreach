@@ -21,7 +21,10 @@ deterministic functions with tests. Every output carries the reasons behind it.
 | Rep cycle (wave) | Cycle through blocks, e.g. 12 → 8 → 5 reps, raising the load each block; restart the cycle a little heavier. | Intermediate main lifts |
 | RPE-based (autoregulated) | Target reps @ RPE. Next load comes from the estimated 1RM and the RPE table (e.g. 5 @ 8 ≈ 81 % e1RM). | Advanced, fluctuating recovery |
 
-Increments are configurable per equipment (e.g. barbell 2.5 kg, dumbbell 2 kg, machine 5 kg, microplates 1 kg).
+Each exercise has an increment in Settings. Equipment supplies its default. Double progression holds reps on
+sets logged to failure or above the target effort tolerance. A jump that raises estimated demand by more than
+5% even at the bottom of the range holds the current load. For unavailable loads, see
+[ADR-0050](../adr/0050-strength-targets-for-available-equipment.md).
 
 ## Choosing a progression after the first session
 

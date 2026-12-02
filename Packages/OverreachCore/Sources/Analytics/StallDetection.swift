@@ -74,18 +74,23 @@ public enum StallDetection {
         guard let facts = facts(history: history, settings: settings, thresholds: thresholds) else {
             return (.notEnoughData, nil)
         }
-        return (status(facts: facts, settings: settings, weeklyFractionalSets: weeklyFractionalSets,
-                       thresholds: thresholds), facts)
+        let canSuggestMicroloading = history.suffix(facts.recentSessions).allSatisfy { $0.adjustedTargets.isEmpty }
+        let status = Self.status(
+            facts: facts, settings: settings, weeklyFractionalSets: weeklyFractionalSets,
+            thresholds: thresholds, canSuggestMicroloading: canSuggestMicroloading
+        )
+        return (status, facts)
     }
 
     private static func status(
-        facts: StallFacts, settings: ProgressionSettings, weeklyFractionalSets: Double?, thresholds: Thresholds
+        facts: StallFacts, settings: ProgressionSettings, weeklyFractionalSets: Double?,
+        thresholds: Thresholds, canSuggestMicroloading: Bool
     ) -> ExerciseStatus {
         if facts.recentBestKg > facts.previousBestKg * (1 + thresholds.minimumImprovement) { return .progressing }
         guard facts.misses >= thresholds.minimumMisses else { return .holding }
 
         return .stalled(suggestions: suggestions(
-            settings: settings, lastShortfall: facts.lastShortfall,
+            settings: settings, lastShortfall: canSuggestMicroloading ? facts.lastShortfall : nil,
             weeklyFractionalSets: weeklyFractionalSets, range: thresholds.weeklySetRange
         ))
     }
@@ -113,7 +118,8 @@ public enum StallDetection {
 
         let recentStart = history.count - recentCount
         let baselineStart = max(0, recentStart - thresholds.baselineExposures)
-        guard let bestRecent = history[recentStart...].compactMap(\.bestEstimatedOneRepMax).max(),
+        guard !history[baselineStart...].contains(where: { $0.usesDifferentEquipment }),
+              let bestRecent = history[recentStart...].compactMap(\.bestEstimatedOneRepMax).max(),
               let bestBefore = history[baselineStart..<recentStart].compactMap(\.bestEstimatedOneRepMax).max() else {
             return nil
         }
@@ -121,10 +127,33 @@ public enum StallDetection {
         var misses = 0
         var lastShortfall: Int?
         for index in recentStart..<history.count {
-            let target = ProgressionTargets.next(history: Array(history[..<index]), settings: settings)
-            guard ProgressionTargets.didMeet(target, in: history[index]) == false else { continue }
+            let exposure = history[index]
+            let target: ExerciseTarget
+            let comparable: ExerciseExposure
+            switch exposure.adjustedTargets.count {
+            case 0:
+                target = ProgressionTargets.next(history: Array(history[..<index]), settings: settings)
+                comparable = exposure
+            case 1:
+                let recorded = exposure.adjustedTargets[0]
+                let unavailable = Set(recorded.unavailableSetIndices)
+                target = ExerciseTarget(
+                    sets: ExerciseTarget(recorded: recorded).sets.enumerated()
+                        .filter { !unavailable.contains($0.offset) }.map(\.element),
+                    reasons: [.equipmentAdjusted]
+                )
+                comparable = ExerciseExposure(
+                    date: exposure.date,
+                    sets: exposure.sets.enumerated().filter { !unavailable.contains($0.offset) }.map(\.element)
+                )
+            default:
+                continue
+            }
+            guard ProgressionTargets.didMeet(target, in: comparable) == false else { continue }
             misses += 1
-            lastShortfall = shortfall(of: target, in: history[index])
+            lastShortfall = zip(target.sets, comparable.sets).allSatisfy { planned, done in
+                (done.weightKg ?? 0) >= (planned.weightKg ?? 0) - 0.001
+            } && comparable.sets.count >= target.sets.count ? shortfall(of: target, in: comparable) : nil
         }
         return StallFacts(
             recentBestKg: bestRecent, previousBestKg: bestBefore, recentSessions: recentCount,
@@ -178,7 +207,7 @@ public struct StallFacts: Hashable, Codable, Sendable {
     public let previousSessions: Int
     /// Recent sessions that did not meet their target.
     public let misses: Int
-    /// Reps missing in the last missed session.
+    /// Reps missing in the last missed session, when every set was performed at its target load or higher.
     public let lastShortfall: Int?
 }
 

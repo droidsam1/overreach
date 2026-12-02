@@ -9,7 +9,10 @@ final class TrainFlowUITests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    }
+
+    private func launchTrain(extraArguments: [String] = []) {
+        app.launchArguments = ["-ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + extraArguments
         app.launch()
         let train = app.tabBars.buttons["Train"]
         XCTAssertTrue(train.waitForExistence(timeout: 10))
@@ -18,6 +21,7 @@ final class TrainFlowUITests: XCTestCase {
 
     /// Regression: with no exercise yet, "Add exercise" did nothing.
     func testAddExerciseToAnEmptySession() {
+        launchTrain()
         app.buttons["Start empty session"].tap()
 
         let addExercise = app.buttons["Add exercise"]
@@ -34,6 +38,7 @@ final class TrainFlowUITests: XCTestCase {
 
     /// Adding a second exercise works the same once the session has sets.
     func testAddASecondExercise() {
+        launchTrain()
         app.buttons["Start empty session"].tap()
         for name in ["Bench Press (Barbell)", "Bent Over Row (Barbell)"] {
             let addExercise = app.buttons["Add exercise"]
@@ -43,5 +48,42 @@ final class TrainFlowUITests: XCTestCase {
             app.buttons[name].tap()
             XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 5), "\(name) joins the session")
         }
+    }
+
+    func testLoadIncrementUpdatesTheTargetInTheSameWorkout() {
+        launchTrain(extraArguments: ["-ui-testing-equipment"])
+        let routine = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cable row session")).firstMatch
+        XCTAssertTrue(routine.waitForExistence(timeout: 5))
+        routine.tap()
+
+        let adjust = app.descendants(matching: .any).matching(identifier: "workout.adjust.load").firstMatch
+        XCTAssertTrue(adjust.waitForExistence(timeout: 5))
+        XCTAssertTrue(target(containing: "47.5 kg").exists)
+        for _ in 0..<4 where !adjust.isHittable { app.swipeUp() }
+        XCTAssertTrue(adjust.isHittable)
+        adjust.tap()
+        let adjustment = app.textFields["Available load"]
+        XCTAssertTrue(adjustment.waitForExistence(timeout: 5), app.debugDescription)
+        let edit = app.descendants(matching: .any).matching(identifier: "workout.edit.increment").firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 5))
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(adjust.waitForExistence(timeout: 5))
+        XCTAssertTrue(target(containing: "47.5 kg").exists)
+
+        adjust.tap()
+        XCTAssertTrue(edit.waitForExistence(timeout: 5))
+        edit.tap()
+        let increment = app.textFields["Load increment"]
+        XCTAssertTrue(increment.waitForExistence(timeout: 5))
+        increment.tap()
+        let clear = String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3)
+        increment.typeText(clear + "5")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(target(containing: "45 kg × 8/8/8").waitForExistence(timeout: 5))
+    }
+
+    private func target(containing text: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Target: " + text)).firstMatch
     }
 }

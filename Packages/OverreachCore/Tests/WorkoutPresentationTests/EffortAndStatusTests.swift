@@ -85,7 +85,8 @@ struct EffortAndStatusTests {
         #expect(explanation.contains("you missed the target in 3 of them."))
         #expect(explanation.contains("Last time you were 1 rep short."))
         #expect(explanation.hasSuffix("(coaching heuristic)"))
-        #expect(summary.stallSuggestions.allSatisfy { $0.contains(":") || $0.contains("then") })
+        #expect(summary.stallSuggestions.first?.contains("If the equipment allows it, try a smaller jump") == true)
+        #expect(summary.stallSuggestions.first?.hasSuffix("(coaching heuristic)") == true)
     }
 
     @Test func progressIsExplainedToo() async throws {

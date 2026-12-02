@@ -143,9 +143,11 @@ public enum SessionReviewer {
         _ entry: ExerciseEntry, of exercise: Exercise, in session: StrengthSession, target: ExerciseTarget?,
         earlier: [StrengthSession], settings: ProgressionSettings, startFromBaseline: Bool, weightUnit: WeightUnit
     ) -> ExerciseReview {
+        let target = entry.equipmentAdjustedTarget.map(ExerciseTarget.init(recorded:)) ?? target
         let working = entry.sets.filter(\.isWorking)
         let done = ExerciseExposure(date: session.startedAt, sets: working)
         let before = ExerciseExposure.history(of: exercise.id, in: earlier)
+        let comparable = before.filter { !$0.usesDifferentEquipment }
         let after = ExerciseExposure.history(of: exercise.id, in: earlier + [session])
         let rpes = working.compactMap(\.rpe)
         return ExerciseReview(
@@ -154,7 +156,8 @@ public enum SessionReviewer {
             done: done,
             target: target,
             averageRPE: rpes.isEmpty ? nil : rpes.reduce(0, +) / Double(rpes.count),
-            records: records(in: done, before: before),
+            records: entry.equipmentAdjustedTarget?.differentEquipment == true
+                ? [] : records(in: done, before: comparable),
             nextTarget: ProgressionTargets.next(
                 history: after, settings: settings, startFromBaseline: startFromBaseline, weightUnit: weightUnit
             ),

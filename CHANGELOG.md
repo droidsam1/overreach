@@ -282,6 +282,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   as unfinished in History, but the engine ignores them for targets and stalls. This can be changed later from
   the session editor.
 - Settings → Appearance: light, dark or the same as the iPhone (the default).
+- Adjust unavailable loads in an active strength workout. Use a selectable load for the session or edit the
+  exercise's load increment and see the updated target when you return (#418).
 
 ### Fixed
 - The hybrid calendar lists completed runs and strength sessions for the week shown in its calendar strip.

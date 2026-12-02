@@ -40,6 +40,31 @@ public struct WorkoutSet: Identifiable, Hashable, Codable, Sendable {
     public var isWorking: Bool { kind != .warmup }
 }
 
+/// The prescription used to review a logged exercise after an equipment adjustment.
+public struct RecordedExerciseTarget: Hashable, Codable, Sendable {
+    public struct Set: Hashable, Codable, Sendable {
+        public var weightKg: Double?
+        public var reps: Int
+        public var targetRPE: Double
+
+        public init(weightKg: Double?, reps: Int, targetRPE: Double) {
+            self.weightKg = weightKg
+            self.reps = reps
+            self.targetRPE = targetRPE
+        }
+    }
+
+    public var sets: [Set]
+    public var unavailableSetIndices: [Int]
+    public var differentEquipment: Bool
+
+    public init(sets: [Set], unavailableSetIndices: [Int], differentEquipment: Bool = false) {
+        self.sets = sets
+        self.unavailableSetIndices = unavailableSetIndices
+        self.differentEquipment = differentEquipment
+    }
+}
+
 /// The sets performed for one exercise within a session.
 public struct ExerciseEntry: Identifiable, Hashable, Codable, Sendable {
     public let id: UUID
@@ -49,22 +74,24 @@ public struct ExerciseEntry: Identifiable, Hashable, Codable, Sendable {
     /// `false` for an exercise left unfinished (e.g. the session ended early): its sets still count as work done,
     /// but the progression engine ignores them for targets and stalls.
     public var countsForProgression: Bool
+    public var equipmentAdjustedTarget: RecordedExerciseTarget?
 
     public init(
         id: UUID = UUID(), exerciseID: UUID, sets: [WorkoutSet] = [], notes: String? = nil,
-        countsForProgression: Bool = true
+        countsForProgression: Bool = true, equipmentAdjustedTarget: RecordedExerciseTarget? = nil
     ) {
         self.id = id
         self.exerciseID = exerciseID
         self.sets = sets
         self.notes = notes
         self.countsForProgression = countsForProgression
+        self.equipmentAdjustedTarget = equipmentAdjustedTarget
     }
 }
 
 extension ExerciseEntry {
     private enum CodingKeys: String, CodingKey {
-        case id, exerciseID, sets, notes, countsForProgression
+        case id, exerciseID, sets, notes, countsForProgression, equipmentAdjustedTarget
     }
 
     /// Tolerant decoding: entries stored before `countsForProgression` existed count.
@@ -75,7 +102,10 @@ extension ExerciseEntry {
             exerciseID: try container.decode(UUID.self, forKey: .exerciseID),
             sets: try container.decode([WorkoutSet].self, forKey: .sets),
             notes: try container.decodeIfPresent(String.self, forKey: .notes),
-            countsForProgression: try container.decodeIfPresent(Bool.self, forKey: .countsForProgression) ?? true
+            countsForProgression: try container.decodeIfPresent(Bool.self, forKey: .countsForProgression) ?? true,
+            equipmentAdjustedTarget: try container.decodeIfPresent(
+                RecordedExerciseTarget.self, forKey: .equipmentAdjustedTarget
+            )
         )
     }
 }

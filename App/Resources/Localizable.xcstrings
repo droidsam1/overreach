@@ -2109,6 +2109,23 @@
         }
       }
     },
+    "Available load": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga disponible"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga dispoñible"
+          }
+        }
+      }
+    },
     "Average heart rate": {
       "extractionState": "manual",
       "localizations": {
@@ -4710,6 +4727,23 @@
         }
       }
     },
+    "Could not save the load increment. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el incremento de carga. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido gardar o incremento de carga. Téntao de novo."
+          }
+        }
+      }
+    },
     "Could not save the muscles.": {
       "extractionState": "manual",
       "localizations": {
@@ -5713,6 +5747,23 @@
         }
       }
     },
+    "Different equipment": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro equipo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro equipo"
+          }
+        }
+      }
+    },
     "Discard": {
       "extractionState": "manual",
       "localizations": {
@@ -6461,6 +6512,23 @@
         }
       }
     },
+    "Edit load increment": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar incremento de carga"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar incremento de carga"
+          }
+        }
+      }
+    },
     "Edit routine": {
       "extractionState": "manual",
       "localizations": {
@@ -6695,6 +6763,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enerxía {1}/5"
+          }
+        }
+      }
+    },
+    "Enter a load the equipment offers, using your current weight unit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce una carga que permita el equipo en tu unidad de peso actual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce unha carga que permita o equipo na túa unidade de peso actual."
           }
         }
       }
@@ -9045,6 +9130,23 @@
         }
       }
     },
+    "If the equipment allows it, try a smaller jump ({1}). You were only 1 rep short.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si el equipo lo permite, prueba un salto menor ({1}). Solo te faltó 1 repetición."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o equipo o permite, proba un salto menor ({1}). Só che faltou 1 repetición."
+          }
+        }
+      }
+    },
     "If you run today, keep it easy and at a conversational pace.": {
       "extractionState": "manual",
       "localizations": {
@@ -11047,6 +11149,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Incremento de carga"
+          }
+        }
+      }
+    },
+    "Load unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga no disponible"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga non dispoñible"
           }
         }
       }
@@ -22322,6 +22441,23 @@
         }
       }
     },
+    "The next load is a large jump even at the low end of the range. Repeat or adjust your rep range.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El siguiente peso supone un salto grande incluso en el mínimo del rango. Repite o ajusta el rango de repeticiones."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O seguinte peso supón un salto grande mesmo no mínimo do rango. Repite ou axusta o rango de repeticións."
+          }
+        }
+      }
+    },
     "The plan could not be read: {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -22645,6 +22781,23 @@
         }
       }
     },
+    "This load may be easier or harder than the original target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta carga puede resultar más fácil o más difícil que el objetivo original."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta carga pode resultar máis doada ou máis difícil ca o obxectivo orixinal."
+          }
+        }
+      }
+    },
     "This plan needs a newer version of the app.": {
       "extractionState": "manual",
       "localizations": {
@@ -22675,6 +22828,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este plan usa unha versión que a app non coñece."
+          }
+        }
+      }
+    },
+    "This target was adjusted to fit the available equipment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ajustó este objetivo al equipo disponible."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axustouse este obxectivo ao equipo dispoñible."
           }
         }
       }
@@ -24124,6 +24294,23 @@
         }
       }
     },
+    "Use for this workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar en esta sesión"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar nesta sesión"
+          }
+        }
+      }
+    },
     "Use health data to inform your training recommendation.": {
       "extractionState": "manual",
       "localizations": {
@@ -24188,23 +24375,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usa as notas para o que non din os números: molestias, técnica, sono ou axustes da máquina. Gárdanse coa sesión e inclúense nas copias."
-          }
-        }
-      }
-    },
-    "Use smaller jumps ({1}): you were only 1 rep short, and a smaller step lets you keep adding load.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa saltos más pequeños ({1}): te faltó solo 1 repetición, y un salto menor te deja seguir subiendo."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa saltos máis pequenos ({1}): faltouche só 1 repetición, e un salto menor permíteche seguir subindo."
           }
         }
       }

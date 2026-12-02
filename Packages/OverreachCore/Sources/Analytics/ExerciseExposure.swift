@@ -5,9 +5,13 @@ import Foundation
 public struct ExerciseExposure: Hashable, Sendable {
     public let date: Date
     public let sets: [WorkoutSet]
+    let adjustedTargets: [RecordedExerciseTarget]
 
-    public init(date: Date, sets: [WorkoutSet]) {
+    var usesDifferentEquipment: Bool { adjustedTargets.contains(where: \.differentEquipment) }
+
+    public init(date: Date, sets: [WorkoutSet], adjustedTargets: [RecordedExerciseTarget] = []) {
         self.date = date
+        self.adjustedTargets = adjustedTargets
         self.sets = sets.filter { set in
             (set.kind == .working || set.kind == .failure) && (set.reps ?? 0) > 0
         }
@@ -20,11 +24,11 @@ public struct ExerciseExposure: Hashable, Sendable {
         sessions
             .sorted { $0.startedAt < $1.startedAt }
             .compactMap { session -> ExerciseExposure? in
-                let sets = session.entries
-                    .filter { $0.exerciseID == exerciseID && $0.countsForProgression }
-                    .flatMap(\.sets)
-                    .filter(\.isWorking)
-                let exposure = ExerciseExposure(date: session.startedAt, sets: sets)
+                let entries = session.entries.filter { $0.exerciseID == exerciseID && $0.countsForProgression }
+                let exposure = ExerciseExposure(
+                    date: session.startedAt, sets: entries.flatMap(\.sets),
+                    adjustedTargets: entries.compactMap(\.equipmentAdjustedTarget)
+                )
                 return exposure.sets.isEmpty ? nil : exposure
             }
     }
