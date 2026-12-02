@@ -556,7 +556,7 @@ Pain-monitoring models accept mild pain (up to 5/10) that settles by the next mo
 rehabilitation; Overreach uses the lower 3/10 because it is not tied to one injury. Pain is asked after any recorded
 run when the goal aims for pain-free running, with or without a plan: 0–10 during and after, and the next day
 whether it settled. The answer is stored by run (activity id and source). The goal-met rule is unchanged: a
-pain-free goal still needs no pain. The wording is pending review with the symptom-wording task. Not medical
+pain-free goal still needs no pain. The wording follows the evidence review of [ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md). Not medical
 advice: pain that persists belongs with a clinician. Decision record: [ADR-0043](adr/0043-running-dose-single-session-ceiling.md). Reviewed 2026-11-23.
 [Single-session spike cohort](https://doi.org/10.1136/bjsports-2024-109380) · [Graded novice programme trial](https://doi.org/10.1177/0363546507307505) · [Weekly progression cohort](https://www.jospt.org/doi/10.2519/jospt.2014.5164) · [Pain-monitoring model trial](https://doi.org/10.1177/0363546506298279)
 
@@ -726,8 +726,8 @@ Fever or feeling ill uses the rest and gradual return guidance in `illness-retur
 unusual breathlessness or dizziness takes priority and prompts medical advice before resuming exercise.
 The IOC consensus identifies these symptoms as reasons to stop exercise and seek medical assessment in the
 context of acute respiratory illness. Overreach uses a conservative self-report rule and leaves diagnosis and
-individual return decisions to clinicians. Clinical review of the check-in wording and escalation remains
-pending before release. Literature reviewed 2026-11-21. [IOC consensus](https://doi.org/10.1136/bjsports-2022-105759)
+individual return decisions to clinicians. The check-in wording and escalation follow the evidence review of
+[ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md). Literature reviewed 2026-11-21. [IOC consensus](https://doi.org/10.1136/bjsports-2022-105759)
 
 ### `readiness-combination` — heuristic
 Sick in the check-in → red (see `illness-return`). No signal → green; one or more → amber; two or more with at
@@ -762,8 +762,26 @@ training load, but custom short scales lack strong validation and no study links
 No validated cut-off separates DOMS from injury pain on a 0–10 scale; DOMS peaks at 24–48 h and resolves in 5–7 days.
 GAD-2 is a clinical screen, not a daily monitoring item.
 → Optional one-tap stress and sleep-quality scales; soreness zone and type only when soreness is 2 or more; pain
-that is focal, worsening or over 7 days points to a clinician. Thresholds are heuristics.
+that is focal, worsening or over 7 days points to a clinician. Thresholds are heuristics. Localized pain has its own
+entry: [`localized-pain-guidance`](#localized-pain-guidance--limited).
 Refs: [wellness questionnaires review](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534939). Reviewed 2026-11-28.
+
+### `localized-pain-guidance` — limited
+Pain-monitoring models for tendon problems tolerate mild pain that settles by the next morning (Silbernagel 2007; up to
+5/10, Overreach uses 3/10). Pain at one point on a bone with local tenderness in a runner is the usual sign of a bone stress
+injury, so it stops running (Warden 2014). An IFOMPT framework lists red flags (cannot bear weight, night or rest pain,
+numbness or weakness, locking, fever with joint pain); it notes little diagnostic-accuracy evidence for most of them, so
+they escalate to a clinician rather than classify (Finucane 2020). Severe muscle pain with swelling and dark urine after
+extreme exertion fits exertional rhabdomyolysis, which needs medical care (Nye et al. 2021).
+→ One area per check-in. A red flag, a sudden onset that limits movement or tingling in the lower back → see a clinician
+before training the area. Worse, limiting, over 3/10, unsettled, an episode of 7 days or more, or 3 reports in 30 days
+over more than one episode → modify the load and see a clinician; running pauses for a lower-limb zone. Otherwise modify
+the load; diffuse dull soreness is expected. Pain has zero weight in the readiness colour. The 3-day episode gap, the 7
+days and the 3 reports in 30 days are product heuristics. See [ADR-0051](adr/0051-localized-pain-check-in.md).
+Refs: [Silbernagel et al. 2007](https://doi.org/10.1177/0363546506298279) ·
+[Warden et al. 2014](https://pubmed.ncbi.nlm.nih.gov/25103133/) ·
+[Finucane et al. 2020](https://doi.org/10.2519/jospt.2020.9971) ·
+[Nye et al. 2021](https://doi.org/10.1249/JSR.0000000000000822). Reviewed 2026-12-02.
 
 ### `exercise-immune-load` — limited (no rule)
 Does training load raise the risk of colds or allergy-like symptoms? The "open window" idea is contested (Campbell and

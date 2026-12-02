@@ -35,6 +35,8 @@ public final class TodayModel {
     public private(set) var accessError: String?
     /// Today's check-in, once filled in.
     public private(set) var checkIn: CheckIn?
+    /// What to do with today's localized pain or soreness area, when the check-in reports one (ADR-0051).
+    public private(set) var painGuidance: PainGuidanceCard?
     private var weekProgress: WeekProgress?
     /// How long today's planned routine usually takes, from its last completed session.
     private var usualStrengthMinutes: Int?
@@ -1002,6 +1004,7 @@ public final class TodayModel {
             snapshot.metrics.failures.map { ($0.source, $0.reason) }, uniquingKeysWith: { first, _ in first }
         )
         checkIn = snapshot.checkIn
+        painGuidance = snapshot.localizedPainGuidance(calendar: calendar).map(PainGuidanceCard.init)
         isGarminConnected = garminConnected
         wearsGarmin = profile?.wearables.contains(.garmin) ?? false
         questionProfile = profile

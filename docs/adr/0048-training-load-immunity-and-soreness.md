@@ -70,7 +70,8 @@ device and never diagnoses (see [AGENTS.md](../../AGENTS.md)).
 5. **Respiration rate, SpO₂ and wrist temperature** stay display-only until a device-specific validation exists
    (`composite-scores`, evidence review 2026-11).
 6. **Allergy** is a free-text/check-in context item, not a rule. Symptoms above the neck with no fever follow the
-   existing symptom guidance in `illness-return` and the clinical review already planned.
+   existing symptom guidance in `illness-return`. Amended by [ADR-0052](0052-evidence-review-instead-of-clinical-sign-off.md):
+   an evidence review and a disclaimer replace the planned clinical review.
 
 ## Practical guidance (reference for copy and the Assistant)
 

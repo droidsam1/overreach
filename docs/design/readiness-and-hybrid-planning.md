@@ -7,7 +7,8 @@ Today should tell the athlete what to do, which signals matter, and how the sugg
 ## Continue from here
 
 Use [Priorities](../priorities.md) to choose the next implementation. [Task 3](#3-ask-a-question-that-changes-the-decision)
-has an implemented check-in flow with a pending clinical review before release.
+has an implemented check-in flow; its wording needs the adversarial evidence review of
+[ADR-0052](../adr/0052-evidence-review-instead-of-clinical-sign-off.md) before release.
 
 ## Shipped baseline
 
@@ -66,8 +67,8 @@ symptoms. Today now uses audited input comparisons and recent linked running pai
 An athlete can report warning symptoms from any check-in and edit the answer later.
 
 - [x] Extend the local check-in to distinguish new symptoms, fatigue, local running pain, muscle soreness, unusual stress and uncertainty. Ask one optional question and recompute after save or correction.
-- [ ] Obtain clinical review of the symptom wording, escalation and return guidance before release. Start with [`illness-return`](../evidence.md#illness-return--limited) and the [IOC consensus](https://doi.org/10.1136/bjsports-2022-105759).
-- **Decision examples.** With a low trend, elevated resting HR and ambiguous context, ask about new symptoms first. With an otherwise stable pattern and no recorded unusual training, ask whether life stress or another recent change might explain how the athlete feels. With local pain after running, ask whether it worsened or affected their stride. Fever or symptoms such as chest discomfort, unusual breathlessness or dizziness need the appropriate rest or care pathway. Determine the exact wording and escalation with clinical review. Keep unrelated questions out of the daily flow.
+- [ ] Run the adversarial evidence review ([ADR-0052](../adr/0052-evidence-review-instead-of-clinical-sign-off.md)) of the symptom wording, escalation and return guidance before release. Start with [`illness-return`](../evidence.md#illness-return--limited) and the [IOC consensus](https://doi.org/10.1136/bjsports-2022-105759).
+- **Decision examples.** With a low trend, elevated resting HR and ambiguous context, ask about new symptoms first. With an otherwise stable pattern and no recorded unusual training, ask whether life stress or another recent change might explain how the athlete feels. With local pain after running, ask whether it worsened or affected their stride. Fever or symptoms such as chest discomfort, unusual breathlessness or dizziness need the appropriate rest or care pathway. Determine the exact wording and escalation with the evidence review (ADR-0052). Keep unrelated questions out of the daily flow.
 - **Done when** an isolated low trend can prompt a question, reported stress can add context, reported illness or exercise-limiting symptoms can change the action, and skipped answers preserve uncertainty. An old check-in never silently answers for today. No illness or stress classification comes from wearable readings alone. Test backup round-trips and keep new health context local unless explicitly shared.
 
 ### 4. Ship the explanatory card in Today

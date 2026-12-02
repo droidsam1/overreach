@@ -25,7 +25,7 @@ public enum ContextPeriod: Int, CaseIterable, Sendable {
 
 /// An optional first request added after the context. The user edits or replaces it in the chat app.
 public enum StarterRequest: String, CaseIterable, Sendable {
-    case progress, nextBlock, routines, stalls
+    case progress, nextBlock, routines, stalls, pain
 
     var displayName: String {
         switch self {
@@ -33,6 +33,7 @@ public enum StarterRequest: String, CaseIterable, Sendable {
         case .nextBlock: L10n.text("Plan my next block")
         case .routines: L10n.text("Review my routines")
         case .stalls: L10n.text("Help with stalled lifts")
+        case .pain: L10n.text("Review my pain or soreness")
         }
     }
 
@@ -42,6 +43,12 @@ public enum StarterRequest: String, CaseIterable, Sendable {
         case .nextBlock: L10n.text("Help me plan my next training block.")
         case .routines: L10n.text("Review my routines and tell me what you would change.")
         case .stalls: L10n.text("Which lifts are stalled, and what should I try?")
+        case .pain: L10n.text(
+            "Review the localized pain or soreness I reported in my check-ins. Weigh it with my HRV, resting heart "
+                + "rate, sleep, check-ins and recent strength sessions and runs. Tell me whether to train, modify "
+                + "exercises, pause running or see a clinician. Do not diagnose. If painGuidance in the data is "
+                + "more cautious than your reading, follow it."
+        )
         }
     }
 }
@@ -182,7 +189,8 @@ public final class AskAIModel {
             dailyMetrics: snapshot.metricsBySource.filter { $0.day >= first },
             runs: runs.map(\.activity).filter { (start...now).contains($0.startedAt) },
             today: .init(
-                assessment, training: snapshot.dayTraining(profile: profile, now: now, calendar: calendar)
+                assessment, training: snapshot.dayTraining(profile: profile, now: now, calendar: calendar),
+                painGuidance: snapshot.localizedPainGuidance(calendar: calendar)
             ),
             appVersion: appVersion
         )

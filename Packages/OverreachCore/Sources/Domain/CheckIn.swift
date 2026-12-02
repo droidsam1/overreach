@@ -29,10 +29,13 @@ public struct CheckIn: Hashable, Codable, Sendable {
     public var legResponse: LegResponse?
     /// The athlete reports a symptom such as chest discomfort, unusual breathlessness or dizziness.
     public var exerciseWarningSigns: Bool?
+    /// One area of localized pain or soreness (ADR-0051). Carries no weight in the readiness light.
+    public var localizedPain: LocalizedPain?
 
     public init(
         day: CalendarDay, isSick: Bool = false, energy: Int? = nil, soreness: Int? = nil, note: String? = nil,
-        context: Context? = nil, exerciseWarningSigns: Bool? = nil, legResponse: LegResponse? = nil
+        context: Context? = nil, exerciseWarningSigns: Bool? = nil, legResponse: LegResponse? = nil,
+        localizedPain: LocalizedPain? = nil
     ) {
         self.day = day
         self.isSick = isSick
@@ -42,6 +45,7 @@ public struct CheckIn: Hashable, Codable, Sendable {
         self.context = context
         self.legResponse = legResponse
         self.exerciseWarningSigns = exerciseWarningSigns
+        self.localizedPain = localizedPain
     }
 }
 

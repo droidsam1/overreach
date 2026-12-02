@@ -16,7 +16,7 @@ hybrid athlete. The device and external review steps below have their own accept
 2. [#416](https://github.com/droidsam1/overreach/issues/416) — Add stress and sleep quality scales to the check-in.
 3. [#412](https://github.com/droidsam1/overreach/issues/412) — Show short-sleep nights this week with the 7 h guidance.
 4. [#413](https://github.com/droidsam1/overreach/issues/413) — Add days since the last heavy leg session and run to the report, after the leg-session helper.
-5. [#415](https://github.com/droidsam1/overreach/issues/415) — Ask soreness zone and type plus a joint-pain block; needs the clinical review first.
+5. [#415](https://github.com/droidsam1/overreach/issues/415) — Ask where and what kind of pain, with guidance and AI export.
 
 ## Needs a person or an iPhone
 
@@ -36,7 +36,7 @@ Agents can prepare these but not finish them.
   to record large text, VoiceOver and before/after timings, including the Visual Today cards
   ([#211](https://github.com/droidsam1/overreach/issues/211), pending on a device). Revisit tab placement with those
   observations.
-- Clinical review of symptom wording —
+- Adversarial evidence review of symptom wording ([ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md)) —
   [hybrid backlog task 3](design/readiness-and-hybrid-planning.md#3-ask-a-question-that-changes-the-decision).
 - Close the UI consistency epic [#247](https://github.com/droidsam1/overreach/issues/247) once its issues are done:
   before screenshots (light and dark) need a Mac and simulator and are deferred, they do not block the issues; the

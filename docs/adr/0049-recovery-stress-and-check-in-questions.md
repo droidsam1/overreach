@@ -37,7 +37,7 @@ device ([ADR-0038](0038-life-stress-in-deload-proposals.md)).
    as a daily athlete monitoring item, and scoring it would make a clinical claim. No athlete-specific evidence found.
 8. **Pain.** No validated cut-off separates DOMS from injury pain on a 0–10 scale. Experimental DOMS peaks at 24–48 h
    and resolves within 5–7 days; pain that is focal to a joint or tendon, rising or lasting over a week deserves
-   clinical review. A 2024 Delphi on athlete pain assessment was not confirmed.
+   a clinician. A 2024 Delphi on athlete pain assessment was not confirmed.
 9. **HRV-guided training** has a clear effect on HRV and a small, non-significant one on performance (2021
    meta-analyses); no 2024 meta-analysis found.
 
@@ -52,9 +52,10 @@ device ([ADR-0038](0038-life-stress-in-deload-proposals.md)).
    there are at least 5 answers.
 4. **Ask about soreness only when it matters.** With soreness 2 or more: zone and type (muscle ache, joint, tendon,
    sharp). For joint or tendon pain: worse than yesterday, limits movement. Worsening, limiting or over 7 days →
-   change the exercise and see a clinician. Never diagnose. Pain wording waits for the pending clinical review.
-5. **No anxiety or depression scoring.** No GAD-2 or PHQ-2 in the daily flow. A weekly optional module needs clinical
-   review and its own ADR.
+   change the exercise and see a clinician. Never diagnose. Amended by [ADR-0051](0051-localized-pain-check-in.md) (always-available trigger, nine zones, red
+   flags). The clinical-review wait is replaced by [ADR-0052](0052-evidence-review-instead-of-clinical-sign-off.md).
+5. **No anxiety or depression scoring.** No GAD-2 or PHQ-2 in the daily flow. A weekly optional module needs an evidence
+   review ([ADR-0052](0052-evidence-review-instead-of-clinical-sign-off.md)) and its own ADR.
 6. **No stress inferred from the device**, no Garmin stress or Body Battery, no illness-risk score.
 7. **Cross-reading patterns** (reference for copy and rules, each a heuristic):
    - deviating biometrics + declared cause → attribute to the cause, no load penalty;

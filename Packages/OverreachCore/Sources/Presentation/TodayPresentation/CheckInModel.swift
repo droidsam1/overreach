@@ -17,6 +17,10 @@ public final class CheckInModel: Identifiable {
     public var note: String
     public var contextAnswer: CheckIn.Context.Answer?
     public var legResponse: CheckIn.LegResponse?
+    /// The answers of the localized pain block. Only saved while `reportsLocalizedPain` is on and a zone is chosen.
+    public var pain: LocalizedPain
+    /// What the athlete chose for the pain toggle; `nil` until touched, so soreness can suggest it (ADR-0051).
+    private var painToggle: Bool?
     public private(set) var isSaving = false
     public private(set) var errorMessage: String?
 
@@ -39,6 +43,8 @@ public final class CheckInModel: Identifiable {
         self.contextAnswer = existing?.context?.answer
         self.asksAboutLegResponse = asksAboutLegResponse || existing?.legResponse != nil
         self.legResponse = existing?.legResponse
+        self.pain = existing?.localizedPain ?? LocalizedPain()
+        self.painToggle = existing?.localizedPain == nil ? nil : true
         self.isSick = existing?.isSick ?? false
         self.hasExerciseWarningSigns = existing?.exerciseWarningSigns ?? false
         self.energy = existing?.energy
@@ -87,6 +93,95 @@ public final class CheckInModel: Identifiable {
         ]
     }
 
+    // MARK: - Localized pain (ADR-0051)
+
+    /// On when the athlete turned it on, or soreness of 2 or more suggests it and they did not turn it off.
+    public var reportsLocalizedPain: Bool {
+        get { painToggle ?? ((soreness ?? 0) >= 2) }
+        set {
+            painToggle = newValue
+            if !newValue { pain = LocalizedPain() }
+        }
+    }
+
+    /// The follow-up questions: only for a specific spot, or a sharp, tingling or swollen feeling.
+    public var asksPainFollowUp: Bool { reportsLocalizedPain && pain.zone != nil && pain.needsFollowUp }
+
+    public var redFlagOptions: [Option<LocalizedPain.RedFlag>] {
+        LocalizedPain.RedFlag.allCases.map { Option(value: $0, name: $0.displayName) }
+    }
+
+    public func isRedFlagOn(_ flag: LocalizedPain.RedFlag) -> Bool { pain.redFlagSet.contains(flag) }
+
+    public func setRedFlag(_ flag: LocalizedPain.RedFlag, isOn: Bool) {
+        if isOn { pain.redFlagSet.insert(flag) } else { pain.redFlagSet.remove(flag) }
+    }
+
+    public var painToggleTitle: String { L10n.text("Pain in one specific area?") }
+    public var painZoneTitle: String { L10n.text("Where is it?") }
+    public var painSideTitle: String { L10n.text("Which side?") }
+    public var painExtentTitle: String { L10n.text("Is it spread out or in one spot?") }
+    public var painQualityTitle: String { L10n.text("What does it feel like?") }
+    public var painSeverityTitle: String { L10n.text("Pain during activity, 0 to 10") }
+    public var painSettledTitle: String { L10n.text("Did it settle overnight?") }
+    public var painStiffnessTitle: String { L10n.text("Stiff for over 30 minutes after waking?") }
+    public var painLimitsTitle: String { L10n.text("Does it limit your movement?") }
+    public var painWorseTitle: String { L10n.text("Worse than yesterday?") }
+    public var painOnsetTitle: String { L10n.text("How did it start?") }
+    public var redFlagsTitle: String { L10n.text("Any of these?") }
+
+    public var painZoneOptions: [Option<LocalizedPain.Zone>] {
+        LocalizedPain.Zone.allCases.map { Option(value: $0, name: $0.displayName) }
+    }
+
+    public var painSideOptions: [Option<LocalizedPain.Side>] {
+        [
+            Option(value: .left, name: L10n.text("Left")),
+            Option(value: .right, name: L10n.text("Right")),
+            Option(value: .both, name: L10n.text("Both")),
+        ]
+    }
+
+    public var painExtentOptions: [Option<LocalizedPain.Extent>] {
+        [
+            Option(value: .diffuse, name: L10n.text("Spread through the muscle")),
+            Option(value: .focal, name: L10n.text("One specific spot")),
+        ]
+    }
+
+    public var painQualityOptions: [Option<LocalizedPain.Quality>] {
+        [
+            Option(value: .dullAche, name: L10n.text("Dull ache, like soreness")),
+            Option(value: .sharp, name: L10n.text("Sharp or stabbing")),
+            Option(value: .tinglingOrNumb, name: L10n.text("Tingling or numb")),
+            Option(value: .swollen, name: L10n.text("Swollen")),
+        ]
+    }
+
+    public var painOnsetOptions: [Option<LocalizedPain.Onset>] {
+        [
+            Option(value: .suddenDuringSession, name: L10n.text("Suddenly during a session")),
+            Option(value: .gradual, name: L10n.text("Gradually")),
+        ]
+    }
+
+    public var painSeverityOptions: [Option<Int>] {
+        LocalizedPain.severityScale.map { Option(value: $0, name: String($0)) }
+    }
+
+    public var painYesNoOptions: [Option<Bool>] {
+        [Option(value: true, name: L10n.text("Yes")), Option(value: false, name: L10n.text("No"))]
+    }
+
+    /// The pain block as it would be saved: needs a zone, and drops follow-up answers the questions did not ask.
+    private var draftPain: LocalizedPain? {
+        guard reportsLocalizedPain, pain.zone != nil else { return nil }
+        guard !pain.needsFollowUp else { return pain }
+        return LocalizedPain(
+            zone: pain.zone, side: pain.side, extent: pain.extent, quality: pain.quality, redFlags: pain.redFlagSet
+        )
+    }
+
     public var energyOptions: [Option<Int>] { Self.energyScale }
 
     /// The feeling scale, 1 (exhausted) … 5 (great); shared with the one-tap prompt on Today.
@@ -122,7 +217,8 @@ public final class CheckInModel: Identifiable {
         }
         return CheckIn(
             day: day, isSick: isSick, energy: energy, soreness: soreness, note: trimmed.isEmpty ? nil : trimmed,
-            context: context, exerciseWarningSigns: warningSigns, legResponse: legResponse
+            context: context, exerciseWarningSigns: warningSigns, legResponse: legResponse,
+            localizedPain: draftPain
         )
     }
 
@@ -131,7 +227,7 @@ public final class CheckInModel: Identifiable {
         guard !isSaving else { return false }
         if let original { return draft != original }
         return isSick || hasExerciseWarningSigns || energy != nil || soreness != nil
-            || draft.note != nil || draft.context != nil || legResponse != nil
+            || draft.note != nil || draft.context != nil || legResponse != nil || draft.localizedPain != nil
     }
 
     /// Saves and returns `true`; on failure keeps the sheet open with `errorMessage`.
