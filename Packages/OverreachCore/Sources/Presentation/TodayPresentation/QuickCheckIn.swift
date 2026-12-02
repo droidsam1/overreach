@@ -8,7 +8,7 @@ import PresentationKit
 @MainActor
 enum QuickCheckIn {
 
-    static var options: [Option<Int>] { CheckInModel.energyScale }
+    static var options: [ScaleOption] { CheckInModel.symbolEnergyScale }
 
     /// Answers at or below the readiness rules' low-energy line change the decision, so the full check-in opens
     /// next (sleep, stress, pain can say why).
@@ -21,7 +21,7 @@ extension TodayModel {
     /// "More: sleep, stress, pain…" opens the full check-in; its title sits next to the quick options.
     public var quickCheckInMoreTitle: String { L10n.text("More: sleep, stress, pain…") }
 
-    func quickCheckInOptions() -> [Option<Int>] { QuickCheckIn.options }
+    func quickCheckInOptions() -> [ScaleOption] { QuickCheckIn.options }
 
     /// Saves the answer over today's check-in (every other field stays), then reloads so the verdict can change.
     func saveQuickCheckIn(_ answer: Int, now: Date) async -> Bool {

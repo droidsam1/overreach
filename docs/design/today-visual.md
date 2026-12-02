@@ -46,8 +46,17 @@ tag "Today" or "Adjusted" (the planned run struck through when the advice change
 
 ## Pending prompt
 
-Card with title, why it matters, dismiss (×). The check-in shows five options (symbol + word) answered with one tap,
-and "More: sleep, stress, pain…". Other prompts keep their content in the same card.
+Card with title, why it matters, dismiss (×). The check-in shows five options (symbol + word, a battery family for
+energy, never weather) answered with one tap, and "More: sleep, stress, pain…".
+
+The full sheet asks the same questions with the same `AnswerScale`. Order, decided by `CheckInModel.visibleSections`:
+context, HRV or resting HR deviation and leg response questions when they apply, then energy and soreness, then
+"Do you have pain?" (No/Yes), then "More details" (stress, sleep quality, note) and "Anything else?" (sick, warning
+signs). "More details" starts open when a deviation question shows or one of its values is filled; "Anything else?"
+starts open when sick or warning signs are on. Yes opens a guided flow of pushed steps with "Step N of M" and a
+Next button that waits for the step's answer: area and side; type, extent and onset; severity (a 0 to 10 row, one tap per value, "None" and "Worst" at the ends) and the follow-up questions.
+The red flags always sit below the questions of the last step. Step 3 exists only when the pain needs follow-up questions (a focal spot, or a sharp,
+tingling or swollen feeling). Other prompts keep their content in the same card.
 
 There is at most one prompt. The strength rotation offer, the run pain question and the soft run offer are prompts
 too and go through the same priority rule (`TodayPrompt.next`): rotation offer, source failure, break confirmation,
