@@ -74,11 +74,12 @@ public struct MovementNote: Hashable, Sendable {
         return notes
     }
 
-    /// How long the last heavy leg session was ago, when legs feel sore or it was within three days. Within three days
-    /// soreness is expected and the note says so. Soreness 2 or 3 that lasts at least 72 h
-    /// (`Settings.lingeringSorenessDays`), or is higher than yesterday on day 3 (`Settings.risingSorenessDay`), suggests
-    /// an easier day without changing the readiness colour; otherwise the note only states the fact. Never a claim about
-    /// injury or illness. Not for today (nothing has had time to ache) nor for sessions more than a week back.
+    /// How long the last heavy leg session was ago, when legs feel sore or it was within three days. Within three
+    /// days soreness is expected and the note says so. Soreness 2 or 3 that lasts at least 72 h
+    /// (`Settings.lingeringSorenessDays`), or is higher than yesterday on day 3 (`Settings.risingSorenessDay`),
+    /// suggests an easier day without changing the readiness colour; otherwise the note only states the fact. Never
+    /// a claim about injury or illness. Not for today (nothing has had time to ache) nor for sessions more than a
+    /// week back.
     static func legSession(
         _ last: LowerBodyLoad.HeavySession?, soreness: Int?, previousSoreness: Int? = nil, format: Format,
         settings: LowerBodyLoad.Settings = .init()
