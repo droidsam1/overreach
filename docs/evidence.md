@@ -712,7 +712,11 @@ consensus). Reviewed 2026-11-19.
 ### `readiness-subjective` — moderate
 Self-reported well-being responds to acute and chronic training load more sensitively and consistently than common
 objective markers, and the two often disagree, so both are worth collecting.
-→ Check-in energy ≤ 2 / 5 and soreness 3 / 3 are one signal each. Refs: Saw, Main & Gastin 2016, Br J Sports Med
+→ Check-in energy ≤ 2 / 5 and soreness 3 / 3 are one signal each. Optional one-tap stress (1–5) and sleep quality
+(1–5) scales are context only: neither moves the readiness colour. Stress 4 or 5 counts as "yes" for the life-stress
+rule of `deload-life-stress` over 14 days (the latest answer wins; the scale beats the yes/no question of the same
+day). Their 14-day averages are shown in the recovery explanation from 5 answers. Cut-offs are heuristics; custom
+short scales lack strong validation (`check-in-brief-questions`). Refs: Saw, Main & Gastin 2016, Br J Sports Med
 50:281 (systematic review, 56 studies). Reviewed 2026-11-19.
 
 ### `readiness-context-prompt` — heuristic
@@ -756,7 +760,12 @@ sleep loss. Alcohol raised nocturnal resting HR by about 3 bpm in a smartwatch s
 in about 21,000 wearable users. Garmin stress and Body Battery have no independent validation. Stress response and short
 sleep go with injury risk, with small, heterogeneous effects. Self-report tracks load more sensitively than objective
 markers (`readiness-subjective`), and no single marker identifies under-recovery (`deload-recovery-signals`).
-→ Biometrics prompt a question about the cause; the answer explains the deviation. No stress is inferred from the device
+→ Biometrics prompt a question about the cause; the answer explains the deviation. When HRV is below range or resting
+HR above range, the check-in asks what may explain it (alcohol last night, late or heavy meal, heat, travel, poor night,
+none of these). A named cause is shown beside the reading ("Your HRV dip may reflect last night's alcohol") as what the
+athlete reported, never as fact; it leaves the readiness level unchanged and its days add nothing to the HRV and
+resting HR counts of `deload-recovery-signals`. "None of these" explains nothing. The cause list is a heuristic: late
+meals and caffeine have no reliable source. No stress is inferred from the device
 and no anxiety or depression screen is scored. See [ADR-0049](adr/0049-recovery-stress-and-check-in-questions.md).
 Refs: [Saw et al. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4789708) ·
 [Meeusen et al. 2013](https://pubmed.ncbi.nlm.nih.gov/23247672/) ·

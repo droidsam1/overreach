@@ -15,6 +15,8 @@ public enum ReadinessEvidence {
     public static let subjective = EvidenceReference(key: "readiness-subjective", level: .moderate)
     public static let reportedSymptoms = EvidenceReference(key: "readiness-reported-symptoms", level: .limited)
     public static let contextPrompt = EvidenceReference(key: "readiness-context-prompt", level: .heuristic)
+    /// HRV and resting HR do not identify stress or one cause; a named cause explains, it does not score (ADR-0049).
+    public static let stressInference = EvidenceReference(key: "recovery-stress-inference", level: .limited)
     /// Vagally mediated HRV is lower in the luteal than the follicular phase (Schmalenberger et al. 2019).
     public static let cyclePhase = EvidenceReference(key: "hrv-cycle-phase", level: .moderate)
     /// Resting HR rises and RMSSD falls in the luteal window, so a confident estimate compares like with like
@@ -151,7 +153,8 @@ public enum ReadinessRules {
         var evaluated = signals.evaluated
         if let checkIn {
             evaluated = evaluated || checkIn.energy != nil || checkIn.soreness != nil
-                || (checkIn.context == nil && checkIn.exerciseWarningSigns == nil && checkIn.legResponse == nil)
+                || (checkIn.context == nil && checkIn.exerciseWarningSigns == nil && checkIn.legResponse == nil
+                    && checkIn.stress == nil && checkIn.sleepQuality == nil && checkIn.deviationCause == nil)
             if let energy = checkIn.energy, energy <= settings.lowEnergy {
                 reasons.append(.lowEnergy(score: energy))
             }
@@ -170,6 +173,10 @@ public enum ReadinessRules {
             if checkIn?.energy.map({ $0 <= settings.lowEnergy }) != true { reasons.append(.unusualFatigue) }
         }
         if confirmedContext == .stress { reasons.append(.unusualStress) }
+        // A named cause is shown beside the deviation it may explain, never instead of it (ADR-0049).
+        if let cause = checkIn?.deviationCause, cause.isExplanation, reasons.contains(where: Self.isDeviation) {
+            reasons.append(.deviationMayReflect(cause))
+        }
         guard evaluated else { return result(.unknown, [.missingData] + reasons) }
         if reasons.allSatisfy(\.isContext) { return result(.green, reasons) }
         // With a natural cycle, low HRV is context: neither it nor its note counts as a signal for red.
@@ -189,6 +196,7 @@ public enum ReadinessRules {
         case .markedSick: PlanEvidence.illness
         case .symptomsLimitTraining, .exerciseWarningSigns: ReadinessEvidence.reportedSymptoms
         case .runningPainLimitsTraining, .unusualStress: ReadinessEvidence.contextPrompt
+        case .deviationMayReflect: ReadinessEvidence.stressInference
         case .hrvBelowBaseline: ReadinessEvidence.hrv
         case .hrvMayReflectCycle: ReadinessEvidence.cyclePhase
         case .phaseBaseline, .possibleLutealShift: ReadinessEvidence.cyclePhaseBaselines
@@ -209,6 +217,7 @@ public enum ReadinessRules {
             address = "https://www.brighamandwomens.org/assets/bwh/patients-and-families/rehabilitation-services/pdfs/"
                 + "le-running-injury-prevention-tips-and-return-to-running-program-bwh.pdf"
         case .unusualStress: address = "https://pubmed.ncbi.nlm.nih.gov/39032150/"
+        case .deviationMayReflect: address = "https://pubmed.ncbi.nlm.nih.gov/40362779/"
         case .hrvBelowBaseline: address = "https://doi.org/10.3390/ijerph181910299"
         case .hrvMayReflectCycle: address = "https://doi.org/10.3390/jcm8111946"
         case .phaseBaseline: address = "https://doi.org/10.1007/s40279-025-02388-y"
@@ -219,6 +228,23 @@ public enum ReadinessRules {
         case .missingData: return nil
         }
         return URL(string: address)
+    }
+
+    private static func isDeviation(_ reason: ReadinessReason) -> Bool {
+        switch reason {
+        case .hrvBelowBaseline, .restingHeartRateElevated: true
+        default: false
+        }
+    }
+
+    /// Whether HRV is below range or resting HR above range, so Today can ask what may explain it (ADR-0049).
+    /// Asked once from the measured comparison; nothing is inferred about the cause.
+    public static func asksForDeviationCause(_ readiness: Readiness) -> Bool {
+        guard !readiness.reasons.contains(where: \.advisesSkippingTraining) else { return false }
+        let lowHRV = readiness.hrvInput?.status == .compared && readiness.hrvInput?.outcome == .below
+        let highPulse = readiness.input(.restingHeartRate)?.status == .compared
+            && readiness.input(.restingHeartRate)?.outcome == .above
+        return lowHRV || highPulse
     }
 
     /// Decide what is worth asking, without inferring stress or illness from the device (`readiness-context-prompt`).

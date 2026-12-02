@@ -29,10 +29,18 @@ public struct CheckIn: Hashable, Codable, Sendable {
     public var legResponse: LegResponse?
     /// The athlete reports a symptom such as chest discomfort, unusual breathlessness or dizziness.
     public var exerciseWarningSigns: Bool?
+    /// Stress or tension today, 1 (calm) … 5 (very tense). Optional; zero weight in the readiness light
+    /// (ADR-0049). Older backups have no value.
+    public var stress: Int?
+    /// How well the athlete slept, 1 (poor) … 5 (very good). Optional context beside the measured hours.
+    public var sleepQuality: Int?
+    /// What the athlete thinks explains an HRV or resting HR deviation today. Optional and never inferred.
+    public var deviationCause: DeviationCause?
 
     public init(
         day: CalendarDay, isSick: Bool = false, energy: Int? = nil, soreness: Int? = nil, note: String? = nil,
-        context: Context? = nil, exerciseWarningSigns: Bool? = nil, legResponse: LegResponse? = nil
+        context: Context? = nil, exerciseWarningSigns: Bool? = nil, legResponse: LegResponse? = nil,
+        stress: Int? = nil, sleepQuality: Int? = nil, deviationCause: DeviationCause? = nil
     ) {
         self.day = day
         self.isSick = isSick
@@ -42,6 +50,35 @@ public struct CheckIn: Hashable, Codable, Sendable {
         self.context = context
         self.legResponse = legResponse
         self.exerciseWarningSigns = exerciseWarningSigns
+        self.stress = stress
+        self.sleepQuality = sleepQuality
+        self.deviationCause = deviationCause
+    }
+
+    /// Stress at or above this on the 1–5 scale counts as "more stressed than usual" (ADR-0049).
+    public static let highStress = 4
+}
+
+extension CheckIn {
+    /// A cause the athlete names for a deviating HRV or resting HR (ADR-0049). `none` is an answer: nothing
+    /// explains it.
+    public enum DeviationCause: String, Codable, Sendable, CaseIterable {
+        case alcohol, lateMeal, heat, travel, poorNight, none
+
+        /// A named cause explains the deviation; `none` does not.
+        public var isExplanation: Bool { self != .none }
+    }
+
+    /// The day's life-stress answer, from the 1–5 scale when given, else the yes/no question.
+    /// `nil` for "not sure", "skip" or no answer.
+    public var reportsLifeStress: Bool? {
+        if let stress { return stress >= Self.highStress }
+        guard context?.question == .stress else { return nil }
+        switch context?.answer {
+        case .yes: return true
+        case .no: return false
+        default: return nil
+        }
     }
 }
 
