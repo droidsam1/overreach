@@ -121,8 +121,9 @@ CI also runs the Apple packages and the simulator build; read its failures with 
 raw logs.
 
 ```bash
-python3 scripts/check-local.py [--base origin/<branch>] [--fix-eol]   # local check
+python3 scripts/check-local.py [--base origin/<branch>] [--fix-eol] [--clean-core]   # local check
 python3 scripts/ci-failures.py [PR | run id | URL]     # errors of failed CI jobs, by job (default: HEAD's runs)
+gh workflow run ui-diagnostics.yml --ref <branch> -f ui_test=OverreachUITests/ClassName/testMethod  # targeted UI run
 python3 scripts/check-repo.py                          # repository rules (ADRs, evidence keys, priorities, skills)
 python3 scripts/claim-task.py --next [--dry-run]       # claim the next task or explain the choice without a PR
 python3 scripts/check-task-claim.py                    # no older PR claims this branch's task

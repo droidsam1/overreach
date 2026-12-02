@@ -12,6 +12,9 @@ public enum LowerBodyLoad {
         /// Whole calendar days after a heavy leg session from which soreness counts as lasting: 4 days is at least
         /// 72 h, when typical soreness has faded (`soreness-after-heavy-legs`, a heuristic).
         public var lingeringSorenessDays = 4
+        /// Days after a heavy leg session on which soreness higher than the day before also suggests an easier day
+        /// (`soreness-after-heavy-legs`, a heuristic).
+        public var risingSorenessDay = 3
 
         public init() {}
     }

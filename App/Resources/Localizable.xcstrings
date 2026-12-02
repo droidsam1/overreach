@@ -27507,6 +27507,23 @@
         }
       }
     },
+    "Your last heavy leg session was {1} days ago and your legs are more sore than yesterday. Make today easier: no hard run, lighter or no leg work, an easy walk. If the pain is in a joint or tendon, or does not settle, ask a doctor or physio.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu última sesión pesada de piernas fue hace {1} días y tienes las piernas más doloridas que ayer. Haz hoy algo más suave: nada de carrera intensa, trabajo de piernas más ligero o ninguno, y un paseo tranquilo. Si el dolor está en una articulación o un tendón, o no remite, consulta a un médico o fisioterapeuta."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa última sesión pesada de pernas foi hai {1} días e tes as pernas máis doloridas ca onte. Fai hoxe algo máis suave: nada de carreira intensa, traballo de pernas máis lixeiro ou ningún, e un paseo tranquilo. Se a dor está nunha articulación ou nun tendón, ou non remite, consulta a un médico ou fisioterapeuta."
+          }
+        }
+      }
+    },
     "Your last heavy leg session was {1} days ago and your legs are still sore. Soreness usually fades within about 3 days, so make today easier: no hard run, lighter or no leg work, an easy walk. If the pain is in a joint or tendon, or does not settle, ask a doctor or physio.": {
       "extractionState": "manual",
       "localizations": {

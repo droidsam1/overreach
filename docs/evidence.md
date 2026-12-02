@@ -1010,7 +1010,9 @@ was when it was 1–3 days ago (soreness is expected, keep today easy or walk) a
 to 7 days ago (the fact only). Soreness 2 or 3 four or more whole days after the session (so at least 72 h;
 `LowerBodyLoad.Settings.lingeringSorenessDays`, a heuristic like the rest) suggests an easier day instead: no hard run,
 lighter or no leg work, an easy walk, with advice to ask a doctor or physio if the pain is in a joint or tendon or does
-not settle (#411). Soreness alone does not change the readiness colour. It makes no claim about injury or illness. Refs:
+not settle (#411). The same advice applies on day 3
+(`risingSorenessDay`) when soreness 2 or 3 is higher than in the previous day's check-in; without that check-in there
+is no comparison. Soreness alone does not change the readiness colour. It makes no claim about injury or illness. Refs:
 [Doma et al. 2017](https://researchonline.jcu.edu.au/51391/). Reviewed 2026-11-28.
 
 ### `rotation-reorder-after-run` — heuristic

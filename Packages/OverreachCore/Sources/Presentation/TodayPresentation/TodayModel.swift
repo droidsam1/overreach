@@ -1669,7 +1669,10 @@ public final class TodayModel {
                    sessions: snapshot.record.sessions, exercises: snapshot.record.exercises, now: now,
                    calendar: calendar
                ),
-               soreness: checkIn?.soreness, format: format
+               soreness: checkIn?.soreness,
+               previousSoreness: snapshot.record.checkIns
+                   .first { $0.day == today.adding(days: -1, calendar: calendar) }?.soreness,
+               format: format
            ) {
             movementAdvice.append(note)
         }

@@ -74,13 +74,14 @@ public struct MovementNote: Hashable, Sendable {
         return notes
     }
 
-    /// How long the last heavy leg session was ago, when legs feel sore or it was within three days. Within three days
-    /// soreness is expected and the note says so. Soreness 2 or 3 that lasts at least 72 h
-    /// (`Settings.lingeringSorenessDays`) suggests an easier day without changing the readiness colour; otherwise the
-    /// note only states the fact. Never a claim about injury or illness. Not for today (nothing has had time to ache)
-    /// nor for sessions more than a week back.
+    /// How long the last heavy leg session was ago, when legs feel sore or it was within three days. Within three
+    /// days soreness is expected and the note says so. Soreness 2 or 3 that lasts at least 72 h
+    /// (`Settings.lingeringSorenessDays`), or is higher than yesterday on day 3 (`Settings.risingSorenessDay`),
+    /// suggests an easier day without changing the readiness colour; otherwise the note only states the fact. Never
+    /// a claim about injury or illness. Not for today (nothing has had time to ache) nor for sessions more than a
+    /// week back.
     static func legSession(
-        _ last: LowerBodyLoad.HeavySession?, soreness: Int?, format: Format,
+        _ last: LowerBodyLoad.HeavySession?, soreness: Int?, previousSoreness: Int? = nil, format: Format,
         settings: LowerBodyLoad.Settings = .init()
     ) -> MovementNote? {
         guard let last, (1...7).contains(last.daysSince) else { return nil }
@@ -92,6 +93,15 @@ public struct MovementNote: Hashable, Sendable {
             let text = L10n.format(
                 "Your last heavy leg session was {1} days ago and your legs are still sore. Soreness usually fades "
                     + "within about 3 days, so make today easier: no hard run, lighter or no leg work, an easy walk. "
+                    + "If the pain is in a joint or tendon, or does not settle, ask a doctor or physio.", days
+            )
+            return MovementNote(text: text, evidence: LowerBodyLoad.sorenessEvidence.level.displayName)
+        }
+        if sore, last.daysSince == settings.risingSorenessDay, let previousSoreness,
+           (soreness ?? 0) > previousSoreness {
+            let text = L10n.format(
+                "Your last heavy leg session was {1} days ago and your legs are more sore than yesterday. "
+                    + "Make today easier: no hard run, lighter or no leg work, an easy walk. "
                     + "If the pain is in a joint or tendon, or does not settle, ask a doctor or physio.", days
             )
             return MovementNote(text: text, evidence: LowerBodyLoad.sorenessEvidence.level.displayName)
