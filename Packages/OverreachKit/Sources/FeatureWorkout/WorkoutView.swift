@@ -221,19 +221,7 @@ private struct SessionList: View {
     @Bindable var model: WorkoutModel
     @Binding var isPickingExercise: Bool
     @Binding var isReordering: Bool
-    private enum ExerciseSheet: Identifiable {
-        case progression(DraftExercise.ID)
-        case equipment(DraftExercise)
-
-        var id: DraftExercise.ID {
-            switch self {
-            case let .progression(id): id
-            case let .equipment(exercise): exercise.id
-            }
-        }
-    }
-
-    @State private var exerciseSheet: ExerciseSheet?
+    @State private var progressionExercise: DraftExercise.ID?
     @State private var drag: ReorderDrag<DraftExercise.ID>?
     /// Whether the cards were opened by holding an exercise, so letting go closes them again.
     @State private var isHoldReordering = false
@@ -270,12 +258,12 @@ private struct SessionList: View {
         // Confirms the long press switched to reordering, and each place passed while dragging.
         .haptic(.modeChanged, trigger: isReordering) { _, isOn in isOn }
         .haptic(.selected, trigger: drag?.target) { old, new in old != nil && new != nil }
-        .sheet(item: $exerciseSheet) { sheet in
-            switch sheet {
-            case let .progression(id):
+        .sheet(isPresented: Binding(
+            get: { progressionExercise != nil },
+            set: { if !$0 { progressionExercise = nil } }
+        )) {
+            if let id = progressionExercise {
                 ProgressionPicker(model: model, exerciseID: id)
-            case let .equipment(exercise):
-                EquipmentLoadSheet(model: model, exercise: exercise)
             }
         }
         .keyboardDoneButton()
@@ -362,15 +350,18 @@ private struct SessionList: View {
                     TargetSummaryView(summary: model.targetSummary(for: exercise))
                         .listRowBackground(middle)
                     if exercise.canAdjustLoad {
-                        Button("Load unavailable", systemImage: "slider.horizontal.3") {
-                            exerciseSheet = .equipment(exercise)
+                        NavigationLink {
+                            EquipmentLoadView(model: model, exercise: exercise)
+                        } label: {
+                            Label("Load unavailable", systemImage: "slider.horizontal.3")
                         }
+                        .accessibilityIdentifier("workout.adjust.load")
                         .listRowBackground(middle)
                     }
                     if let offer = model.progressionOffer(for: exercise.id) {
                         Button {
                             model.clearProgressionSaveError()
-                            exerciseSheet = .progression(exercise.id)
+                            progressionExercise = exercise.id
                         } label: {
                             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                                 Label("Choose progression", systemImage: "chart.line.uptrend.xyaxis")

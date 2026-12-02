@@ -67,12 +67,12 @@ final class TrainFlowUITests: XCTestCase {
         XCTAssertTrue(row.isHittable)
         row.tap()
 
-        let adjust = app.buttons["Load unavailable"]
+        let adjust = app.descendants(matching: .any).matching(identifier: "workout.adjust.load").firstMatch
         XCTAssertTrue(adjust.waitForExistence(timeout: 5))
         XCTAssertTrue(target(containing: "47.5 kg").exists)
         adjust.tap()
-        let sheet = app.navigationBars["Load unavailable"]
-        XCTAssertTrue(sheet.waitForExistence(timeout: 5))
+        let adjustment = app.navigationBars["Load unavailable"]
+        XCTAssertTrue(adjustment.waitForExistence(timeout: 5))
         let edit = app.descendants(matching: .any).matching(identifier: "workout.edit.increment").firstMatch
         XCTAssertTrue(edit.waitForExistence(timeout: 5))
         app.buttons["Cancel"].tap()
