@@ -1,4 +1,4 @@
-# Overreach — guide for agents
+# Overreach â€” guide for agents
 
 This is the shared guide for every coding agent (Codex reads `AGENTS.md`, Claude Code reads it through
 `CLAUDE.md`). Keep it a map: rules live in [CODING_STANDARDS.md](CODING_STANDARDS.md), mechanical rules live in
@@ -16,8 +16,8 @@ all of it into daily, explainable training recommendations ("Should I train toda
 - The Assistant shares training context and imports plans. See [AI exchange](docs/ai-exchange.md).
 - Not a medical device. Never present output as a diagnosis.
 
-[Product and roadmap](docs/product.md) · [Evidence](docs/evidence.md) · [ADRs](docs/adr/) ·
-[History import](docs/import.md) · [Installing without a Mac](docs/install-without-mac.md)
+[Product and roadmap](docs/product.md) Â· [Evidence](docs/evidence.md) Â· [ADRs](docs/adr/) Â·
+[History import](docs/import.md) Â· [Installing without a Mac](docs/install-without-mac.md)
 
 ## Repository layout
 
@@ -31,8 +31,8 @@ Packages/
   OverreachCore/          Pure Swift. No Apple-only frameworks. Builds and tests on Linux.
     Domain                Entities + repository/source protocols
     Analytics             Load, progression, fatigue, ACWR, readiness rules (pure functions)
-    StrongImport          Strong CSV parsing + exercise → muscle-group mapping
-    GarminImport          Garmin Personal API responses → domain values, endpoints, sync plan (ADR-0022)
+    StrongImport          Strong CSV parsing + exercise â†’ muscle-group mapping
+    GarminImport          Garmin Personal API responses â†’ domain values, endpoints, sync plan (ADR-0022)
     Reports               Markdown report for sharing with ChatGPT/Claude
     AIExchange            Versioned messages exchanged with AI chat apps (ADR-0017, docs/ai-exchange.md)
     TrainingServices      Application layer: reads sources once, answers shared training questions (ADR-0035)
@@ -106,7 +106,7 @@ Several agents work at once, each in its own branch or worktree.
 - ADR numbers: take the highest number on `origin/main` plus one, and re-check after rebasing.
 - `CHANGELOG.md` and `*.xcstrings` have merge drivers that `scripts/check-local.py` registers. After resolving a
   String Catalog conflict by hand, run `python3 scripts/check-localization.py --fix`.
-- Commits and PR titles use Conventional Commits with a scope, as in `feat(plan): …` or `fix(history): …`.
+- Commits and PR titles use Conventional Commits with a scope, as in `feat(plan): â€¦` or `fix(history): â€¦`.
 - For implementation requests, open a PR and merge it after its checks pass when the user asked for the merge or the
   session allows it; otherwise report the green PR and wait.
 - One task per session: once its PR merges, end with the summary and leave the next task to a new session. Every
@@ -121,8 +121,9 @@ CI also runs the Apple packages and the simulator build; read its failures with 
 raw logs.
 
 ```bash
-python3 scripts/check-local.py [--base origin/<branch>] [--fix-eol]   # local check
+python3 scripts/check-local.py [--base origin/<branch>] [--fix-eol] [--clean-core]   # local check
 python3 scripts/ci-failures.py [PR | run id | URL]     # errors of failed CI jobs, by job (default: HEAD's runs)
+gh workflow run ci.yml --ref <branch> -f ui_test=OverreachUITests/ClassName/testMethod  # targeted UI run
 python3 scripts/check-repo.py                          # repository rules (ADRs, evidence keys, priorities, skills)
 python3 scripts/claim-task.py --next [--dry-run]       # claim the next task or explain the choice without a PR
 python3 scripts/check-task-claim.py                    # no older PR claims this branch's task

@@ -11,6 +11,7 @@ if (( $# > 0 )); then
     selection+=("-only-testing:$1")
 fi
 
+mkdir -p build
 exec xcodebuild test \
     -project App/Overreach.xcodeproj \
     -derivedDataPath build \
