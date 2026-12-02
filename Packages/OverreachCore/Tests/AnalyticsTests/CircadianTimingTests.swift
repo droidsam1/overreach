@@ -144,6 +144,41 @@ struct CircadianTimingTests {
         #expect(report.insights.isEmpty)
     }
 
+    @Test func bedtimeBufferRequiresThreeHardSessionsAndIncludesOneInFour() {
+        let nights = (3...16).map { night(wakeDay: $0, bed: (23, 0), wake: (7, 0)) }
+        let near = CircadianTiming.Span(start: date(3, 21, 30), end: date(3, 22, 30), isHard: true)
+        let afterBed = CircadianTiming.Span(start: date(4, 22, 30), end: date(4, 23, 15), isHard: true)
+        let early = session(5, 19, hard: true)
+        let easy = CircadianTiming.Span(start: date(6, 21, 30), end: date(6, 22, 30))
+        let sparse = CircadianTiming.analyze(nights: nights, sessions: [near, early, easy], calendar: calendar)
+        #expect(sparse.hardSessionsNearBed == 1)
+        #expect(sparse.insights.isEmpty)
+
+        let enough = CircadianTiming.analyze(
+            nights: nights, sessions: [near, afterBed, early, session(7, 19, hard: true), easy], calendar: calendar
+        )
+        #expect(enough.insights.contains(.hardSessionsNearBed(count: 1, total: 4)))
+
+        let belowShare = CircadianTiming.analyze(
+            nights: nights, sessions: [near, afterBed, early, session(7, 19, hard: true), session(8, 19, hard: true)],
+            calendar: calendar
+        )
+        #expect(belowShare.hardSessions == 5 && belowShare.hardSessionsNearBed == 1)
+        #expect(belowShare.insights.isEmpty)
+    }
+
+    @Test func midpointSpreadCanFlagAWeekendShiftThatTheIndexDoesNotTreatAsIrregular() {
+        let nights = (3...23).map { day -> CircadianTiming.Span in
+            [7, 8, 14, 15, 21, 22].contains(day)
+                ? night(wakeDay: day, bed: (1, 30), wake: (10, 0))
+                : night(wakeDay: day, bed: (23, 0), wake: (7, 0))
+        }
+        let report = CircadianTiming.analyze(nights: nights, sessions: [], calendar: calendar)
+        #expect((report.regularityIndex ?? 0) >= 70)
+        #expect((report.midpointSpread ?? 0) > 60)
+        #expect(irregularSleep(report) == nil)
+    }
+
     @Test func scatteredTrainingTimeNeedsEnoughSessions() {
         let sessions = [6, 12, 19, 7, 21, 13].enumerated().map { session($0.offset + 2, $0.element) }
         let flagged = CircadianTiming.analyze(nights: [], sessions: sessions, calendar: calendar)
