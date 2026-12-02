@@ -697,8 +697,15 @@ Acute sleep loss lowers performance: about −3 % for maximal strength and more 
 strength-endurance, with high heterogeneity; the effect likely grows over several short nights. Athletes often
 sleep < 7 h, and sleep need is individual rather than a fixed 7–9 h.
 → Signal when last night was under 6 h (configurable; a personal sleep baseline is a later refinement).
+Weekly view (Recovery, no readiness signal): over the last 7 days the app shows nights with valid data, nights under
+6 h and the median night, and a tip when the median is under 7 h ("most adults do best with 7 h or more"). Shorter
+actigraphy sleep went with more clinical colds after rhinovirus exposure ([Prather et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4531398),
+adults, not athletes), and a 2024 consensus statement associates under 7 h a day with more injury in athletes (cited
+in the task for issue #412; add the exact reference when re-reviewed). These are associations: the copy shows
+coverage, not a score, and does not claim that sleep prevents illness or injury. Nights without data are never
+counted as short. Sleep need is individual.
 Refs: Craven et al. 2022, Sports Med 52:2669 (meta-analysis); Walsh et al. 2021, Br J Sports Med 55:356 (expert
-consensus). Reviewed 2026-11-19.
+consensus); Prather et al. 2015. Reviewed 2026-11-19; weekly view 2026-12-02.
 
 ### `readiness-subjective` — moderate
 Self-reported well-being responds to acute and chronic training load more sensitively and consistently than common

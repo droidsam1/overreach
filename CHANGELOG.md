@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - AI context exports and the Markdown report state the days since the last heavy leg session and the last run, and today's check-in soreness (0 to 3), computed by the app in `DayTraining` so the assistant does not count days. They are optional fields of `today.training` that older readers ignore (#413).
+- Recovery shows sleep this week: nights with sleep data out of 7, nights under 6 h, usual (median) sleep and, when usual sleep is under 7 h, a short tip to protect sleep in heavier weeks. Only nights with valid data count and the card makes no illness claim (#412).
 - Today suggests an easier day when check-in soreness is 2 or 3 and the last heavy leg session was 4 or more days ago (at least 72 h): no hard run, lighter or no leg work, an easy walk, and medical advice if the pain is in a joint or tendon or does not settle. The readiness colour does not change; the threshold is `LowerBodyLoad.Settings.lingeringSorenessDays` (#411).
 - The daily check-in can record one localized pain or soreness area: nine zones with a side, spread or one spot, dull,
   sharp, tingling or swollen, follow-ups for severity, settling overnight, morning stiffness and worsening, and red
