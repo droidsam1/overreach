@@ -139,7 +139,7 @@ public enum ProgressionTargets {
                 target.sets[index].weightKg = LoadPrescription.round(load, toIncrement: settings.incrementKg)
             }
         }
-        if let hold = holdLoadIncrease(target, from: last, rpe: scheme.targetRPE) {
+        if let hold = holdLoadIncrease(target, from: last) {
             return hold
         }
         if settings.requiresLoggedEffort == true,
@@ -151,13 +151,21 @@ public enum ProgressionTargets {
 
     /// A lighter target or more repetitions at the same load can still be offered without logged effort.
     private static func holdLoadIncrease(
-        _ target: ExerciseTarget, from last: ExerciseExposure, rpe: Double
+        _ target: ExerciseTarget, from last: ExerciseExposure
     ) -> ExerciseTarget? {
         let workingWeight = last.workingWeightKg
         guard workingWeight > 0, target.sets.contains(where: { ($0.weightKg ?? 0) > workingWeight + 0.0001 }),
               last.setsAtWorkingWeight.contains(where: { !(1...10).contains($0.rpe ?? 0) })
         else { return nil }
-        return FirstProgression.repeatSets(from: last, rpe: rpe, reason: .repeatWithoutEffort)
+        let topReps = target.reasons.compactMap { reason -> Int? in
+            if case let .topOfRangeReached(reps) = reason { return reps }
+            return nil
+        }.first
+        let sets = target.sets.map { set in
+            PlannedSet(weightKg: min(set.weightKg ?? workingWeight, workingWeight),
+                       reps: topReps ?? set.reps, targetRPE: set.targetRPE)
+        }
+        return ExerciseTarget(sets: sets, reasons: [.repeatWithoutEffort])
     }
 
     private static func nextTarget(
