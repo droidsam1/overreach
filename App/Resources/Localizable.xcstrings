@@ -2041,6 +2041,23 @@
         }
       }
     },
+    "Assisted bodyweight": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso corporal asistido"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso corporal asistido"
+          }
+        }
+      }
+    },
     "At or above the short-sleep threshold.": {
       "extractionState": "manual",
       "localizations": {
@@ -16793,6 +16810,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marca"
+          }
+        }
+      }
+    },
+    "Record reps for each side using the same target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa el mismo objetivo de repeticiones en cada lado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa o mesmo obxectivo de repeticións en cada lado."
           }
         }
       }

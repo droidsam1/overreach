@@ -91,6 +91,10 @@ public enum ProgressionTargets {
             ?? ProgressionSettings(incrementKg: defaultIncrement)
         if stored == nil {
             settings.scheme = ExerciseProgressionDefaults.scheme(for: exercise, focus: focus)
+            // More counterweight reduces the training load. Use reps unless the athlete prescribes a scheme.
+            if prescription == nil, exercise?.effectiveProgressionProfile == .assistedBodyweight {
+                settings.incrementKg = 0
+            }
         }
         if let prescription {
             settings.scheme = prescription

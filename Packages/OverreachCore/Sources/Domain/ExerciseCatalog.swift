@@ -164,7 +164,7 @@ public enum ExerciseCatalog {
     private static let bodyweightAndCore: [Entry] = [
         make("Pull Up", profile: .bodyweightStrength, es: "Dominadas", [.lats], [.biceps, .forearms], .bodyweight, ["dominadas", "dominadas pronas"], pattern: .verticalPull),
         make("Chin Up", profile: .bodyweightStrength, es: "Dominadas supinas", [.lats, .biceps], [.forearms], .bodyweight, ["dominadas supinas", "chin up"], pattern: .verticalPull),
-        make("Pull Up (Assisted)", profile: .bodyweightAccessory, es: "Dominadas asistidas", [.lats], [.biceps], .machine, ["dominadas asistidas", "dominadas con goma", "assisted pull up"], pattern: .verticalPull),
+        make("Pull Up (Assisted)", profile: .assistedBodyweight, es: "Dominadas asistidas", [.lats], [.biceps], .machine, ["dominadas asistidas", "dominadas con goma", "assisted pull up"], pattern: .verticalPull),
         make("Push Up", profile: .bodyweightAccessory, es: "Flexiones", [.chest], [.triceps, .frontDelts], .bodyweight, ["flexiones", "fondos de suelo"], pattern: .horizontalPush),
         make("Chest Dip", profile: .bodyweightStrength, es: "Fondos de pecho", [.chest], [.triceps, .frontDelts], .bodyweight, ["fondos", "fondos de pecho", "fondos en paralelas"], pattern: .verticalPush),
         make("Triceps Dip", profile: .bodyweightStrength, es: "Fondos de tríceps", [.triceps], [.chest, .frontDelts], .bodyweight, ["fondos de triceps", "fondos en banco"], pattern: .verticalPush),

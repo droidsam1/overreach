@@ -17,7 +17,9 @@ Assign a progression profile to every built-in exercise by stable catalog ID. Sh
 resolve explicit routine prescriptions first, then saved exercise settings, then a profile default.
 Custom or imported exercises can choose a profile. Unclassified exercises start at 8–12 reps. Use the existing strength prescription (4 × 4 at RPE 8) for squat,
 press, row and deadlift variants tagged as primary, and pull-ups or dips, when the focus is strength.
-Otherwise, typical compound work uses 6–12, deadlifts 5–8, unilateral work 8–12, and pull-ups and dips 5–10.
+Otherwise, typical compound work uses 6–12, deadlifts 5–8, unilateral work 8–12 per side, and pull-ups and
+dips 5–10. Assisted pull-ups progress reps before changing assistance. Adding counterweight would reduce
+the training load, so the automatic target holds assistance.
 General bodyweight accessories and isolation work start at 8–15. Lateral and rear-delt work, face pulls,
 abduction, adduction and tibialis work start at 12–20. Treat these numbers as editable coaching defaults.
 Default to advancing reps for accessories. Preserve the baseline log and explicit schemes.

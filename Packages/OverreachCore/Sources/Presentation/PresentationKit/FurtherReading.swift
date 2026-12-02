@@ -188,6 +188,7 @@ public enum FurtherReading {
     /// Evidence key → readings. Keys must exist in `docs/evidence.md` (checked by a test).
     static let catalogue: [String: [Reading]] = [
         "progression-load-or-reps": [strengthBasics, plotkin],
+        "exercise-progression-profiles": [plotkin],
         "proximity-to-failure": [autoregulation, robinson],
         "rir-based-rpe": [autoregulation],
         "rir-estimation": [autoregulation],

@@ -15,7 +15,7 @@ public enum ExerciseProgressionDefaults {
         case .primary, .compound, .dynamicCore: 6...12
         case .deadlift: 5...8
         case .unilateral: 8...12
-        case .bodyweightStrength: 5...10
+        case .bodyweightStrength, .assistedBodyweight: 5...10
         case .bodyweightAccessory, .isolation: 8...15
         case .highRepAccessory: 12...20
         case .isometric, .power, .conditioning: 8...12

@@ -10,6 +10,7 @@ extension ExerciseProgressionProfile {
         case .unilateral: L10n.text("Unilateral accessory")
         case .bodyweightStrength: L10n.text("Bodyweight strength")
         case .bodyweightAccessory: L10n.text("Bodyweight accessory")
+        case .assistedBodyweight: L10n.text("Assisted bodyweight")
         case .isolation: L10n.text("Isolation")
         case .highRepAccessory: L10n.text("Higher-rep accessory")
         case .dynamicCore: L10n.text("Dynamic core")

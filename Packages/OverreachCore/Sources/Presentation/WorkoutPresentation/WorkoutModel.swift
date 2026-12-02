@@ -273,6 +273,12 @@ extension DraftExercise {
             let context = ReasonContext(target: target, scheme: scheme, format: format, effortScale: effortScale)
             return "\(reason.instruction(context)) (\(reason.evidence.level.displayName))"
         }
+        if appliedSettings == nil, !isPrescribedByRoutine, exercise.effectiveProgressionProfile != nil {
+            evidence.append(ExerciseProgressionDefaults.evidence)
+        }
+        if exercise.effectiveProgressionProfile == .unilateral {
+            reasons.append(L10n.text("Record reps for each side using the same target."))
+        }
         if let warmUp = warmUpReason {
             reasons.append(warmUp)
         }

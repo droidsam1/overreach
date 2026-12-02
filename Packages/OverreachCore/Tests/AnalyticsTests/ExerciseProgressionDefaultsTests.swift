@@ -35,6 +35,24 @@ struct ExerciseProgressionDefaultsTests {
         #expect(FirstProgression.choices(from: baseline, settings: settings, exercise: curl, focus: .strength).isEmpty)
     }
 
+    @Test func assistedPullUpsDoNotAddCounterweightAutomatically() throws {
+        let pullUp = try exercise("Pull Up (Assisted)")
+        let settings = ProgressionTargets.settings(for: pullUp, stored: nil, focus: .strength)
+        #expect(settings.incrementKg == 0)
+        #expect(settings.scheme == .doubleProgression(sets: 3, minReps: 5, maxReps: 10, targetRPE: 8))
+    }
+
+    @Test func customProfilesSurviveBackupAndDriveProgression() throws {
+        let custom = Exercise(name: "New calf raise", primaryMuscles: [.calves],
+                              isCustom: true, progressionProfile: .isolation)
+        let backup = BackupDocument(createdAt: .distantPast, exercises: [custom])
+        let restored = try BackupCodec.decode(BackupCodec.encode(backup))
+        let exercise = try #require(restored.exercises.first)
+        #expect(exercise.progressionProfile == .isolation)
+        #expect(ProgressionTargets.settings(for: exercise, stored: nil, focus: .strength).scheme ==
+                .doubleProgression(sets: 3, minReps: 8, maxReps: 15, targetRPE: 8))
+    }
+
     @Test func aRoutineMayPrescribeItsOwnRoleForAMovement() throws {
         let press = try exercise("Leg Press")
         let scheme = ProgressionScheme.rpeBased(sets: 3, reps: 5, targetRPE: 8)
