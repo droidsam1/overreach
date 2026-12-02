@@ -51,14 +51,12 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 ## Tests
 
 - Activate scenario-specific UI test fixtures from the tests that need them and inject data into the model under test.
-
 - Swift Testing (`import Testing`, `@Test`, `#expect`).
 - Pure logic in `OverreachCore` is covered, with realistic fixtures.
 
 ## Releases and decisions
 
 - Place new changelog entries beside related entries in their section to reduce concurrent edits at the section start.
-
 - Each release adds its highlights to `ReleaseNotes.all` (OnboardingPresentation) for "What's new". A feature
   worth showing to new users also gets a page in the first-run tour.
 - A non-obvious decision gets an ADR in `docs/adr/` from the [template](docs/adr/0000-template.md).

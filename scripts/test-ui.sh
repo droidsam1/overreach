@@ -18,5 +18,5 @@ exec xcodebuild test \
     -resultBundlePath build/UITests.xcresult \
     -scheme Overreach \
     -destination 'platform=iOS Simulator,name=iPhone 16' \
-    "${selection[@]}" \
+    ${selection[@]+"${selection[@]}"} \
     CODE_SIGNING_ALLOWED=NO
