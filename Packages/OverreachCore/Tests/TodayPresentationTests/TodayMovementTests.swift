@@ -167,8 +167,46 @@ struct TodayMovementTests {
             == two.map { $0.text.replacingOccurrences(of: "2 days", with: "3 days") })
     }
 
+    @Test func sorenessBeyondSeventyTwoHoursSuggestsAnEasierDay() {
+        let note = MovementNote.legSession(.init(day: today, daysSince: 4), soreness: 2, format: format)
+        #expect(note?.text == "Your last heavy leg session was 4 days ago and your legs are still sore. "
+            + "Soreness usually fades within about 3 days, so make today easier: no hard run, lighter or no leg "
+            + "work, an easy walk. If the pain is in a joint or tendon, or does not settle, ask a doctor or physio.")
+        #expect(note?.evidence == "coaching heuristic")
+        #expect(MovementNote.legSession(.init(day: today, daysSince: 7), soreness: 3, format: format) != nil)
+        // Not sore enough, or the threshold is not reached yet: no easier-day advice.
+        #expect(MovementNote.legSession(.init(day: today, daysSince: 4), soreness: 1, format: format) == nil)
+        #expect(MovementNote.legSession(.init(day: today, daysSince: 3), soreness: 2, format: format)?.text
+            .contains("expected") == true)
+    }
+
+    @Test func theLingeringSorenessThresholdIsConfigurable() {
+        var settings = LowerBodyLoad.Settings()
+        settings.lingeringSorenessDays = 6
+        let five = MovementNote.legSession(.init(day: today, daysSince: 5), soreness: 2, format: format,
+                                           settings: settings)
+        #expect(five?.text == "Your last heavy leg session was 5 days ago.")
+        #expect(MovementNote.legSession(.init(day: today, daysSince: 6), soreness: 2, format: format,
+                                        settings: settings)?.text.contains("make today easier") == true)
+    }
+
+    @Test func lingeringSorenessShowsTheEasierDayNoteInToday() async {
+        let squat = Exercise(name: "Squat", primaryMuscles: [.quadriceps])
+        var session = legSession(daysAgo: 5)
+        session.entries[0].exerciseID = squat.id
+        let store = TestStore(exercises: [squat], sessions: [session])
+        let model = TodayModel(
+            sources: [source(recent: 9_000)], checkIns: CheckInStore([CheckIn(day: today, soreness: 3)]),
+            workouts: store, exercises: store, calendar: calendar, format: format
+        )
+        await model.load(now: now)
+        #expect(model.movementNotes.contains { $0.text.contains("make today easier") })
+    }
+
     @Test func laterSorenessStatesTheFactWithoutClaimingAnything() {
-        let note = MovementNote.legSession(.init(day: today, daysSince: 5), soreness: 2, format: format)
+        let settings = { var value = LowerBodyLoad.Settings(); value.lingeringSorenessDays = 8; return value }()
+        let note = MovementNote.legSession(.init(day: today, daysSince: 5), soreness: 2, format: format,
+                                           settings: settings)
         #expect(note?.text == "Your last heavy leg session was 5 days ago.")
         #expect(MovementNote.legSession(.init(day: today, daysSince: 5), soreness: 1, format: format) == nil)
         #expect(MovementNote.legSession(.init(day: today, daysSince: 5), soreness: nil, format: format) == nil)

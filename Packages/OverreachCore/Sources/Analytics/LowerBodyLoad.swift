@@ -9,6 +9,9 @@ public enum LowerBodyLoad {
         public var heavySets = 8
         /// A lower-body set at this RPE or higher makes the session heavy.
         public var heavyRPE = 9.0
+        /// Whole calendar days after a heavy leg session from which soreness counts as lasting: 4 days is at least
+        /// 72 h, when typical soreness has faded (`soreness-after-heavy-legs`, a heuristic).
+        public var lingeringSorenessDays = 4
 
         public init() {}
     }
