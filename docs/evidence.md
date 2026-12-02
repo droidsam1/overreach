@@ -965,7 +965,10 @@ controlled threshold); heavy leg strength work leaves residual fatigue for one t
 review). → Defaults (#410): a session is *heavy* by the same rule as `concurrent-lower-body-run` (8 or more
 lower-body working sets, or a lower-body set at RPE 9 or higher). Today states how many whole days ago the last one
 was when it was 1–3 days ago (soreness is expected, keep today easy or walk) and, with check-in soreness 2 or 3, up
-to 7 days ago (the fact only). It makes no claim about injury or illness. Refs:
+to 7 days ago (the fact only). Soreness 2 or 3 four or more whole days after the session (so at least 72 h;
+`LowerBodyLoad.Settings.lingeringSorenessDays`, a heuristic like the rest) suggests an easier day instead: no hard run,
+lighter or no leg work, an easy walk, with advice to ask a doctor or physio if the pain is in a joint or tendon or does
+not settle (#411). Soreness alone does not change the readiness colour. It makes no claim about injury or illness. Refs:
 [Doma et al. 2017](https://researchonline.jcu.edu.au/51391/). Reviewed 2026-11-28.
 
 ### `rotation-reorder-after-run` — heuristic
