@@ -34,17 +34,17 @@ struct ExerciseSettingsModelTests {
         #expect(try await store.progressionSettings(for: bench.id) == nil)  // stays automatic
     }
 
-    @Test func theSuggestedSchemeFollowsTheFocus() async throws {
+    @Test func anUnclassifiedExerciseKeepsItsGeneralRangeWhenFocusChanges() async throws {
         let (model, store) = try await makeModel()
 
         model.focus = .strength
-        #expect(model.schemeKind == .rpeBased)
-        #expect(model.sets == 4 && model.reps == 4)
-        #expect(model.suggestionLine == "Suggested for Strength: 4 × 4 @ RPE 8 · +2.5 kg · rest 3:00–5:00")
+        #expect(model.schemeKind == .doubleProgression)
+        #expect(model.sets == 3 && model.minReps == 8 && model.maxReps == 12)
+        #expect(model.suggestionLine == "Suggested for Strength: 3 × 8–12 @ RPE 8 · +2.5 kg · rest 3:00–5:00")
 
         #expect(await model.save())
         #expect(try await store.progressionSettings(for: bench.id) == ProgressionSettings(
-            scheme: .rpeBased(sets: 4, reps: 4, targetRPE: 8), incrementKg: 2.5, focus: .strength
+            incrementKg: 2.5, focus: .strength
         ))
     }
 

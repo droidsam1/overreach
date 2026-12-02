@@ -18,6 +18,7 @@ public struct PlannedSet: Hashable, Codable, Sendable {
 public enum ProgressionReason: Hashable, Codable, Sendable {
     case noHistory
     case repeatBaseline
+    case lighterStartForProfile
     case repeatWithoutEffort
     case repeatAfterHighEffort
     case repeatBeforeLoadJump
@@ -46,7 +47,7 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
             ProgressionEvidence.loadOrRepProgression
         case .equipmentAdjusted, .repeatBeforeLargeRepRangeJump:
             ProgressionEvidence.equipmentAdjustedTarget
-        case .loadFromEstimatedOneRepMax:
+        case .lighterStartForProfile, .loadFromEstimatedOneRepMax:
             ProgressionEvidence.rirBasedRPE
         case .rotationEffortCap:
             RotationAdjustment.evidence
@@ -89,8 +90,12 @@ public enum ProgressionTargets {
         let defaultIncrement = ProgressionSettings.defaultIncrement(for: .other, weightUnit: weightUnit)
         var settings = stored ?? exercise.map { ProgressionSettings(for: $0, weightUnit: weightUnit) }
             ?? ProgressionSettings(incrementKg: defaultIncrement)
-        if stored == nil, let focus {
-            settings.scheme = FocusPrescription.for(focus).defaultScheme
+        if stored == nil {
+            settings.scheme = ExerciseProgressionDefaults.scheme(for: exercise, focus: focus)
+            // More counterweight reduces the training load. Use reps unless the athlete prescribes a scheme.
+            if prescription == nil, exercise?.effectiveProgressionProfile == .assistedBodyweight {
+                settings.incrementKg = 0
+            }
         }
         if let prescription {
             settings.scheme = prescription
@@ -124,6 +129,10 @@ public enum ProgressionTargets {
             return FirstProgression.repeatSets(from: last, rpe: scheme.targetRPE, reason: .repeatBaseline)
         }
         if settings.requiresLoggedEffort == true,
+           let lighter = FirstProgression.lighterStart(from: last, settings: settings) {
+            return lighter
+        }
+        if settings.requiresLoggedEffort == true,
            let hold = FirstProgression.hold(from: last, settings: settings) {
             return hold
         }
@@ -139,11 +148,33 @@ public enum ProgressionTargets {
                 target.sets[index].weightKg = LoadPrescription.round(load, toIncrement: settings.incrementKg)
             }
         }
+        if let hold = holdLoadIncrease(target, from: last) {
+            return hold
+        }
         if settings.requiresLoggedEffort == true,
            FirstProgression.isOversizedLoadStep(target, from: last, scheme: scheme) {
             return FirstProgression.repeatSets(from: last, rpe: scheme.targetRPE, reason: .repeatBeforeLoadJump)
         }
         return target
+    }
+
+    /// A lighter target or more repetitions at the same load can still be offered without logged effort.
+    private static func holdLoadIncrease(
+        _ target: ExerciseTarget, from last: ExerciseExposure
+    ) -> ExerciseTarget? {
+        let workingWeight = last.workingWeightKg
+        guard workingWeight > 0, target.sets.contains(where: { ($0.weightKg ?? 0) > workingWeight + 0.0001 }),
+              last.setsAtWorkingWeight.contains(where: { !(1...10).contains($0.rpe ?? 0) })
+        else { return nil }
+        let topReps = target.reasons.compactMap { reason -> Int? in
+            if case let .topOfRangeReached(reps) = reason { return reps }
+            return nil
+        }.first
+        let sets = target.sets.map { set in
+            PlannedSet(weightKg: min(set.weightKg ?? workingWeight, workingWeight),
+                       reps: topReps ?? set.reps, targetRPE: set.targetRPE)
+        }
+        return ExerciseTarget(sets: sets, reasons: [.repeatWithoutEffort])
     }
 
     private static func nextTarget(

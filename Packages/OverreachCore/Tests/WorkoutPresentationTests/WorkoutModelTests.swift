@@ -132,8 +132,8 @@ struct WorkoutModelTests {
 @MainActor
 @Suite("WorkoutModel focus")
 struct WorkoutModelFocusTests {
-    @Test func sessionFocusPicksTheDefaultSchemeAndRest() async {
-        let bench = Exercise(name: "Bench Press", primaryMuscles: [.chest], equipment: .barbell)
+    @Test func sessionFocusPicksTheDefaultSchemeAndRest() async throws {
+        let bench = try #require(ExerciseCatalog.builtIn.first { $0.name == "Bench Press (Barbell)" })
         let store = TestStore(exercises: [bench])
         let model = WorkoutModel(workouts: store, exercises: store, progression: store)
         model.start()

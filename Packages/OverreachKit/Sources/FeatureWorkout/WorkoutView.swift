@@ -355,8 +355,15 @@ private struct SessionList: View {
                     }
                     .listRowBackground(CardRowBackground(tone: tone, position: .first))
                     .listRowSeparator(.hidden, edges: .top)
-                    TargetSummaryView(summary: model.targetSummary(for: exercise))
-                        .listRowBackground(middle)
+                    if let guidance = exercise.performanceGuidance {
+                        Text(guidance)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .listRowBackground(middle)
+                    } else {
+                        TargetSummaryView(summary: model.targetSummary(for: exercise))
+                            .listRowBackground(middle)
+                    }
                     if exercise.canAdjustLoad {
                         Button {
                             onAdjustLoad(exercise)
@@ -386,7 +393,8 @@ private struct SessionList: View {
                     ForEach($exercise.sets) { $set in
                         SetRow(
                             number: exercise.number(of: set.id), set: $set,
-                            showsRepsInReserve: model.showsRepsInReserve, weightUnit: model.weightUnit
+                            showsRepsInReserve: model.showsRepsInReserve, weightUnit: model.weightUnit,
+                            usesDuration: exercise.usesDuration, usesDistance: exercise.usesDistance
                         ) { isDone in
                             model.setDone(isDone, set: set.id, in: exercise.id)
                         }
@@ -407,12 +415,14 @@ private struct SessionList: View {
                                 .contentShape(Rectangle())
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        Button {
-                            model.addWarmUp(to: exercise.id)
-                        } label: {
-                            Label(exercise.addWarmUpTitle, systemImage: "flame")
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
+                        if !exercise.usesDuration {
+                            Button {
+                                model.addWarmUp(to: exercise.id)
+                            } label: {
+                                Label(exercise.addWarmUpTitle, systemImage: "flame")
+                                    .frame(minHeight: 44)
+                                    .contentShape(Rectangle())
+                            }
                         }
                     }
                     .buttonStyle(.borderless)
@@ -578,6 +588,8 @@ private struct SetRow: View {
     @Binding var set: DraftSet
     let showsRepsInReserve: Bool
     let weightUnit: WeightUnit
+    let usesDuration: Bool
+    let usesDistance: Bool
     let onDoneChange: (Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -588,9 +600,11 @@ private struct SetRow: View {
                     get: { weightUnit.value(fromKilograms: set.weightKg) },
                     set: { set.weightKg = weightUnit.kilograms(from: $0) }
                 ),
-                reps: $set.reps, rpe: $set.rpe, showsRepsInReserve: showsRepsInReserve,
+                reps: $set.reps, rpe: $set.rpe, showsRepsInReserve: showsRepsInReserve && !usesDuration,
                 weightUnit: weightUnit == .pounds ? "lb" : "kg",
-                weightAccessibilityLabel: weightUnit == .pounds ? "Weight in pounds" : "Weight in kilograms"
+                weightAccessibilityLabel: weightUnit == .pounds ? "Weight in pounds" : "Weight in kilograms",
+                duration: usesDuration ? $set.durationSeconds : nil, distance: usesDistance ? $set.distanceMeters : nil,
+                showsWeight: !usesDuration || usesDistance
             )
         } action: {
             Toggle(isOn: Binding(get: { set.isDone }, set: onDoneChange)) {

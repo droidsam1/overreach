@@ -6,8 +6,12 @@ import Testing
 
 @Suite("Reading AI plans")
 struct PlanMessageTests {
-    private let bench = Exercise(name: "Bench Press (Barbell)", primaryMuscles: [.chest], equipment: .barbell,
-                                 aliases: ["Press banca"])
+    private let bench: Exercise
+
+    init() throws {
+        bench = try #require(ExerciseCatalog.builtIn.first { $0.name == "Bench Press (Barbell)" })
+    }
+
     private let row = Exercise(name: "Bent Over Row (Barbell)", primaryMuscles: [.back], equipment: .barbell)
     private let squat = Exercise(name: "Squat (Barbell)", primaryMuscles: [.quadriceps], equipment: .barbell)
 
@@ -84,7 +88,9 @@ struct PlanMessageTests {
     }
 
     @Test func settingsFollowTheFocusAndKeepWhatIsNotMentioned() throws {
-        let stored = ProgressionSettings(incrementKg: 1.25)
+        let stored = ProgressionSettings(
+            scheme: ExerciseProgressionDefaults.scheme(for: bench, focus: nil), incrementKg: 1.25
+        )
         let planned = try importing(plan, settings: [bench.id: stored])
         let change = try #require(planned.settings.first)
         #expect(change.settings.focus == .strength)

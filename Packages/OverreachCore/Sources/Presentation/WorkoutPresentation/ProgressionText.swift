@@ -76,6 +76,8 @@ extension ProgressionReason {
                 context.reps, format.number(max(0, 10 - context.rpe)),
                 context.effortScale.text(rpe: context.rpe, format: format)
             )
+        case .lighterStartForProfile:
+            return L10n.text("Start with a lighter load to work in this exercise's suggested rep range.")
         case .repeatBaseline:
             return L10n.text("Use your last session's working sets as today's starting point.")
         case .repeatWithoutEffort:

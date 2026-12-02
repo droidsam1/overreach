@@ -11,6 +11,9 @@ public struct SetValueFields: View {
     @Binding private var weight: Double?
     @Binding private var reps: Int?
     @Binding private var rpe: Double?
+    private let duration: Binding<Double?>?
+    private let distance: Binding<Double?>?
+    private let showsWeight: Bool
     private let showsRepsInReserve: Bool
 
     /// RPE values offered in the picker.
@@ -19,13 +22,17 @@ public struct SetValueFields: View {
     /// - Parameter showsRepsInReserve: show effort as reps in reserve (RIR = 10 − RPE); the binding stays RPE.
     public init(
         weight: Binding<Double?>, reps: Binding<Int?>, rpe: Binding<Double?>, showsRepsInReserve: Bool = false,
-        weightUnit: LocalizedStringKey = "kg", weightAccessibilityLabel: LocalizedStringKey = "Weight in kilograms"
+        weightUnit: LocalizedStringKey = "kg", weightAccessibilityLabel: LocalizedStringKey = "Weight in kilograms",
+        duration: Binding<Double?>? = nil, distance: Binding<Double?>? = nil, showsWeight: Bool = true
     ) {
         self.weightUnit = weightUnit
         self.weightAccessibilityLabel = weightAccessibilityLabel
         _weight = weight
         _reps = reps
         _rpe = rpe
+        self.duration = duration
+        self.distance = distance
+        self.showsWeight = showsWeight
         self.showsRepsInReserve = showsRepsInReserve
     }
 
@@ -37,13 +44,24 @@ public struct SetValueFields: View {
     }
 
     @ViewBuilder private var fields: some View {
-        NumberField(placeholder: weightUnit, unit: weightUnit, accessibilityLabel: weightAccessibilityLabel,
-                    allowsDecimals: true, value: $weight)
-        NumberField(placeholder: "reps", unit: "reps", accessibilityLabel: "Repetitions", allowsDecimals: false,
-                    value: Binding(
-                        get: { reps.map(Double.init) },
-                        set: { reps = $0.map { Int($0) } }
-                    ))
+        if showsWeight {
+            NumberField(placeholder: weightUnit, unit: weightUnit, accessibilityLabel: weightAccessibilityLabel,
+                        allowsDecimals: true, value: $weight)
+        }
+        if let duration {
+            NumberField(placeholder: "s", unit: "s", accessibilityLabel: "Duration in seconds",
+                        allowsDecimals: true, value: duration)
+        } else {
+            NumberField(placeholder: "reps", unit: "reps", accessibilityLabel: "Repetitions", allowsDecimals: false,
+                        value: Binding(
+                            get: { reps.map(Double.init) },
+                            set: { reps = $0.map { Int($0) } }
+                        ))
+        }
+        if let distance {
+            NumberField(placeholder: "m", unit: "m", accessibilityLabel: "Distance in meters",
+                        allowsDecimals: true, value: distance)
+        }
         Menu {
             Picker(selection: $rpe) {
                 (showsRepsInReserve ? Text("No RIR") : Text("No RPE")).tag(Double?.none)
