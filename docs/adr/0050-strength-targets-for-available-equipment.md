@@ -54,7 +54,9 @@ already allows an override. The workout's target check requires both the prescri
 - For hypertrophy, build reps at an available load within the range. Move to the next selectable load and the
   lower end of the range when working sets consistently reach the upper end at the intended effort. When the
   next step is too large, repeat, build reps within the prescription, or offer a range adjustment. Suggest
-  microloading when the equipment supports it. Keep goal-specific progression and reset behavior explicit.
+  microloading when the equipment supports it. An automatic recommendation to increase a positive working
+  load requires logged effort for every set at that load (#432). The app can still offer reps at the same
+  load. A missing effort value carries no evidence of capacity for a heavier set. Keep goal-specific progression and reset behavior explicit.
 - Start from the existing stall heuristic. The best estimated 1RM from the latest three eligible exposures
   must fail to improve by more than 1% over the best of up to six earlier exposures, with at least two
   missed targets. These thresholds are product heuristics. Count misses against feasible effective targets.
