@@ -129,6 +129,12 @@ Refs: [ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/),
 [Plotkin et al. 2022](https://doi.org/10.7717/peerj.14142),
 [Chaves et al. 2024](https://pubmed.ncbi.nlm.nih.gov/38286426/). Reviewed 2026-11-20.
 
+### `equipment-adjusted-target` — heuristic
+For a selectable load, match the estimated demand of each planned set at its target effort, within the
+active rep range. Keep fixed reps in fixed-rep schemes and label differences in demand. The strength estimate
+and rep rounding are product heuristics. See [ADR-0050](adr/0050-strength-targets-for-available-equipment.md)
+and [rep or load progression](#progression-load-or-reps). Reviewed 2026-12-02.
+
 ### `progression-load-or-reps` — moderate
 Progressing by adding reps at a fixed load and by adding load at fixed reps gave similar hypertrophy and
 strength in trained lifters over 8 weeks (strength slightly favoured load, of questionable practical size).

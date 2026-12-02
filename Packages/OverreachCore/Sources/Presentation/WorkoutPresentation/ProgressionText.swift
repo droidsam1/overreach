@@ -116,6 +116,8 @@ extension ProgressionReason {
                 format.weight((estimate * 10).rounded() / 10), context.reps,
                 context.effortScale.text(rpe: context.rpe, format: format)
             )
+        case .equipmentAdjusted:
+            return L10n.text("This target was adjusted to fit the available equipment.")
         case .noLoadIncrementAvailable:
             return L10n.text("To keep progressing, add external load or switch to a harder variation.")
         case let .rotationEffortCap(maximumRPE):

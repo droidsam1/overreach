@@ -161,6 +161,14 @@ struct ProgressionTargetsTests {
         #expect(reps(target) == [12, 12, 12])
     }
 
+    @Test func doubleProgressionDoesNotAskForMoreRepsAfterHardSets() {
+        let history = [exposure(day: 0, weight: 45, reps: [10, 9, 8], rpe: 9.5)]
+        let target = ProgressionTargets.next(history: history, settings: doubleProgression)
+        #expect(weights(target) == [45, 45, 45])
+        #expect(reps(target) == [10, 9, 8])
+        #expect(target.reasons == [.repeatAfterHighEffort])
+    }
+
     @Test func doubleProgressionDropsLoadAfterTwoSessionsBelowRange() {
         let history = [
             exposure(day: 0, weight: 62.5, reps: [8, 7, 6]),

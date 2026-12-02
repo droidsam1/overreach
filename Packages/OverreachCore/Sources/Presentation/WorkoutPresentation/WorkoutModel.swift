@@ -61,6 +61,61 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
     var setsBeforeProgressionChoice: [DraftSet]?
     /// The working sets of the latest saved session with this exercise; optional so older drafts still load.
     var lastTime: LastTimeSets?
+    /// A non-nil value records that the athlete changed the target to fit their equipment.
+    var unavailableSetIndices: [Int]?
+    var differentEquipment: Bool?
+
+    public var canAdjustLoad: Bool {
+        target.sets.enumerated().contains { index, set in
+            (set.weightKg ?? 0) > 0 && !isCompletedWorkingSet(at: index)
+        }
+    }
+
+    func isCompletedWorkingSet(at index: Int) -> Bool {
+        let working = workingSets
+        return index < working.count && working[index].isDone
+    }
+
+    var recordedEquipmentTarget: RecordedExerciseTarget? {
+        guard let unavailableSetIndices else { return nil }
+        return RecordedExerciseTarget(
+            sets: target.sets.map { .init(weightKg: $0.weightKg, reps: $0.reps, targetRPE: $0.targetRPE) },
+            unavailableSetIndices: unavailableSetIndices, differentEquipment: differentEquipment ?? false
+        )
+    }
+
+    /// Keep a completed set's original prescription and update prefilled values in untouched fields.
+    mutating func applyEquipmentTarget(_ replacement: ExerciseTarget, confirmsLoad: Bool = false) {
+        let original = target.sets
+        let workingIndices = sets.indices.filter { !sets[$0].isWarmUp }
+        var unavailable = Set(unavailableSetIndices ?? [])
+        var updated = original
+        for index in original.indices {
+            let previous = original[index]
+            let candidate = index < replacement.sets.count ? replacement.sets[index] : previous
+            if index < workingIndices.count {
+                let position = workingIndices[index]
+                if sets[position].isDone {
+                    updated[index] = previous
+                    if (sets[position].weightKg ?? 0) < (previous.weightKg ?? 0) - 0.001 {
+                        unavailable.insert(index)
+                    }
+                    continue
+                }
+                if sets[position].weightKg == previous.weightKg { sets[position].weightKg = candidate.weightKg }
+                if sets[position].reps == previous.reps { sets[position].reps = candidate.reps }
+            }
+            updated[index] = candidate
+            if confirmsLoad || candidate.weightKg != previous.weightKg {
+                unavailable.remove(index)
+            } else {
+                unavailable.insert(index)
+            }
+        }
+        target = ExerciseTarget(sets: updated, reasons: replacement.reasons)
+        unavailableSetIndices = unavailable.sorted()
+        firstProgressionChoices = nil
+    }
 
     /// 1-based position of a set among the sets of its kind (warm-ups and working sets are numbered apart).
     public func number(of setID: DraftSet.ID) -> Int {
@@ -125,6 +180,11 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
 }
 
 /// What the logger shows about an exercise's target: one-line summary plus the reasons behind it.
+public struct EquipmentTargetPreview: Hashable, Sendable {
+    public let sets: String
+    public let changesDemand: Bool
+}
+
 public struct TargetSummary: Hashable, Sendable {
     /// "Target: 62.5 kg × 8/8/8 @ RPE 8"
     public let targetLine: String
@@ -547,7 +607,7 @@ public final class WorkoutModel {
     /// Recomputes targets for exercises with no completed set (e.g. after changing the session focus).
     public func refreshTargets() async {
         guard let sessionID, !isSavingSession, !isPreparingSession else { return }
-        let pending = exercises.filter { !$0.sets.contains(where: \.isDone) }
+        let pending = exercises.filter { $0.unavailableSetIndices == nil && !$0.sets.contains(where: \.isDone) }
         for current in pending {
             var refreshed = await prepare(current.exercise, id: current.id)
             guard self.sessionID == sessionID, !isSavingSession else { return }
@@ -633,6 +693,96 @@ public final class WorkoutModel {
         await applySettingsChanges()
     }
 
+    public func equipmentLoadText(for id: DraftExercise.ID) -> String {
+        guard let exercise = exercises.first(where: { $0.id == id }) else { return "" }
+        let load = exercise.appliedSettings?.incrementKg
+            ?? ProgressionSettings.defaultIncrement(for: exercise.exercise.equipment, weightUnit: weightUnit)
+        return format.weightNumber(load, maxFractionDigits: 4)
+    }
+
+    private func parsedLoad(_ text: String) -> Double? {
+        let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let parsed = try? Double(input, format: .number.locale(format.locale))
+        guard let load = weightUnit.kilograms(from: parsed), load.isFinite, load >= 0 else { return nil }
+        return load
+    }
+
+    private func equipmentAlternative(for id: DraftExercise.ID, load: String) -> EquipmentLoadAlternative? {
+        guard let exercise = exercises.first(where: { $0.id == id }), exercise.canAdjustLoad,
+              let weight = parsedLoad(load) else { return nil }
+        let pending = exercise.target.sets.enumerated().filter { !exercise.isCompletedWorkingSet(at: $0.offset) }
+        if rotationRPECap != nil, pending.contains(where: { weight > ($0.element.weightKg ?? 0) }) { return nil }
+        return EquipmentLoadAlternative(sets: pending.map(\.element), scheme: exercise.scheme, availableKg: weight)
+    }
+
+    public func equipmentPreview(for id: DraftExercise.ID, load: String) -> EquipmentTargetPreview? {
+        guard let alternative = equipmentAlternative(for: id, load: load),
+              let first = alternative.sets.first, let weight = first.weightKg else { return nil }
+        let reps = alternative.sets.map { String($0.reps) }.joined(separator: "/")
+        return EquipmentTargetPreview(
+            sets: L10n.format(
+                "{1} × {2} at {3}", format.weight(weight), reps,
+                effortScale.text(rpe: first.targetRPE, format: format)
+            ),
+            changesDemand: alternative.changesDemand
+        )
+    }
+
+    public func useAvailableLoad(_ load: String, for id: DraftExercise.ID, differentEquipment: Bool) {
+        guard !isSavingSession, let index = exercises.firstIndex(where: { $0.id == id }),
+              let alternative = equipmentAlternative(for: id, load: load) else { return }
+        var exercise = exercises[index]
+        var pending = alternative.sets.makeIterator()
+        let planned = exercise.target.sets.enumerated().map { index, set in
+            exercise.isCompletedWorkingSet(at: index) ? set : pending.next() ?? set
+        }
+        exercise.applyEquipmentTarget(ExerciseTarget(sets: planned, reasons: [.equipmentAdjusted]), confirmsLoad: true)
+        exercise.differentEquipment = differentEquipment
+        if differentEquipment {
+            exercise.status = .notEnoughData
+            exercise.stallFacts = nil
+        }
+        exercises[index] = exercise
+    }
+
+    public func canSaveLoadIncrement(_ text: String, for id: DraftExercise.ID) -> Bool {
+        guard let load = parsedLoad(text), let exercise = exercises.first(where: { $0.id == id }) else { return false }
+        let current = exercise.appliedSettings?.incrementKg
+            ?? ProgressionSettings.defaultIncrement(for: exercise.exercise.equipment, weightUnit: weightUnit)
+        return abs(load - current) > 0.0001
+    }
+
+    public func saveLoadIncrement(_ text: String, for id: DraftExercise.ID) async -> Bool {
+        guard let sessionID, !isSavingSession, !isPreparingSession,
+              let exercise = exercises.first(where: { $0.id == id }), let increment = parsedLoad(text),
+              canSaveLoadIncrement(text, for: id) else { return false }
+        var settings: ProgressionSettings
+        do {
+            let stored = try await progression.progressionSettings(for: exercise.exercise.id)
+            settings = ProgressionTargets.settings(
+                for: exercise.exercise, stored: stored, focus: sessionFocus, weightUnit: weightUnit
+            )
+            settings.incrementKg = increment
+            try await progression.save(settings, for: exercise.exercise.id)
+        } catch {
+            return false
+        }
+
+        let refreshed = await prepare(exercise.exercise, id: id, storedOverride: settings)
+        guard self.sessionID == sessionID, !isSavingSession,
+              let index = exercises.firstIndex(where: { $0.id == id }) else { return true }
+        var current = exercises[index]
+        current.applyEquipmentTarget(refreshed.target)
+        current.appliedSettings = refreshed.appliedSettings
+        if current.differentEquipment != true {
+            current.status = refreshed.status
+            current.stallFacts = refreshed.stallFacts
+        }
+        current.warmUpPlan = refreshed.warmUpPlan
+        exercises[index] = current
+        return true
+    }
+
     /// Brings the session up to date after progression settings changed elsewhere. Only affected exercises are
     /// touched, so typed values survive; exercises with completed sets keep their sets and update the target.
     public func applySettingsChanges() async {
@@ -645,7 +795,7 @@ public final class WorkoutModel {
             } catch {
                 continue
             }
-            guard stored != current.appliedSettings else { continue }
+            guard stored != current.appliedSettings, current.unavailableSetIndices == nil else { continue }
             var refreshed = await prepare(current.exercise, id: current.id)
             guard self.sessionID == sessionID, !isSavingSession else { return }
             guard let position = exercises.firstIndex(where: { $0.id == current.id }) else { continue }
@@ -659,20 +809,13 @@ public final class WorkoutModel {
 
     /// Target, status, focus and rest for `exercise`. A declared exercise focus wins over the session focus;
     /// without stored settings, the focus picks the default scheme (`FocusPrescription`).
-    private func prepare(_ exercise: Exercise, id: UUID) async -> DraftExercise {
+    private func prepare(
+        _ exercise: Exercise, id: UUID, storedOverride: ProgressionSettings? = nil
+    ) async -> DraftExercise {
         let now = clock()
         let sessions = await recentSessions(now: now)
         let history = ExerciseExposure.history(of: exercise.id, in: sessions)
-        let stored: ProgressionSettings?
-        let readSettings: Bool
-        do {
-            stored = try await progression.progressionSettings(for: exercise.id)
-            readSettings = true
-        } catch {
-            stored = nil
-            readSettings = false
-            warnAboutTargets()
-        }
+        let (stored, readSettings) = await workoutSettings(for: exercise, override: storedOverride)
         let declaredFocus = stored?.focus ?? sessionFocus
         // A routine's prescription wins in that routine; the engine still sets the load from history.
         let prescription = sessionRoutine?.prescriptionDetails(for: exercise.id)
@@ -690,13 +833,7 @@ public final class WorkoutModel {
         // During an accepted deload week the same exercises are trained lighter (ADR-0027).
         let adjusted = deloadPlan.map { $0.applied(to: progressed, incrementKg: settings.incrementKg) } ?? progressed
         let target = cappedTarget(adjusted, previousLoad: history.last?.workingWeightKg)
-        let choices: [FirstProgression.Choice]
-        if fromBaseline, deloadPlan == nil, rotationRPECap == nil, readSettings, history.count == 1,
-           let first = history.first {
-            choices = FirstProgression.choices(from: first, settings: settings)
-        } else {
-            choices = []
-        }
+        let choices = fromBaseline && readSettings ? baselineChoices(history: history, settings: settings) : []
         let lift = LiftStatus.assess(exerciseID: exercise.id, history: history, settings: settings, now: now)
         let primed = isPrimed(exercise, before: id)
         let fallbackWeightKg = history.last?.workingWeightKg
@@ -722,6 +859,25 @@ public final class WorkoutModel {
             setsBeforeProgressionChoice: choices.isEmpty ? [] : sets,
             lastTime: LastTimeSets.latest(of: exercise.id, in: sessions)
         )
+    }
+
+    private func workoutSettings(
+        for exercise: Exercise, override: ProgressionSettings?
+    ) async -> (ProgressionSettings?, Bool) {
+        if let override { return (override, true) }
+        do {
+            return (try await progression.progressionSettings(for: exercise.id), true)
+        } catch {
+            warnAboutTargets()
+            return (nil, false)
+        }
+    }
+
+    private func baselineChoices(
+        history: [ExerciseExposure], settings: ProgressionSettings
+    ) -> [FirstProgression.Choice] {
+        guard deloadPlan == nil, rotationRPECap == nil, history.count == 1, let first = history.first else { return [] }
+        return FirstProgression.choices(from: first, settings: settings)
     }
 
     private func cappedTarget(_ target: ExerciseTarget, previousLoad: Double?) -> ExerciseTarget {
@@ -886,7 +1042,8 @@ public final class WorkoutModel {
             return done.isEmpty ? nil : ExerciseEntry(
                 id: exercise.id, exerciseID: exercise.exercise.id, sets: done, notes: Self.trimmedOrNil(exercise.notes),
                 countsForProgression: rotationRPECap == nil
-                    && (countingUnfinished || !Self.isUnfinished(exercise))
+                    && (countingUnfinished || !Self.isUnfinished(exercise)),
+                equipmentAdjustedTarget: exercise.recordedEquipmentTarget
             )
         }
         guard !entries.isEmpty else {

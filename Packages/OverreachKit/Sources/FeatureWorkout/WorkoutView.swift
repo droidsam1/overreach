@@ -221,6 +221,7 @@ private struct SessionList: View {
     @Bindable var model: WorkoutModel
     @Binding var isPickingExercise: Bool
     @Binding var isReordering: Bool
+    @State private var equipmentExercise: DraftExercise?
     @State private var progressionExercise: DraftExercise.ID?
     @State private var drag: ReorderDrag<DraftExercise.ID>?
     /// Whether the cards were opened by holding an exercise, so letting go closes them again.
@@ -265,6 +266,9 @@ private struct SessionList: View {
             if let id = progressionExercise {
                 ProgressionPicker(model: model, exerciseID: id)
             }
+        }
+        .sheet(item: $equipmentExercise) { exercise in
+            EquipmentLoadSheet(model: model, exercise: exercise)
         }
         .keyboardDoneButton()
         .safeAreaInset(edge: .bottom) {
@@ -349,6 +353,12 @@ private struct SessionList: View {
                     .listRowSeparator(.hidden, edges: .top)
                     TargetSummaryView(summary: model.targetSummary(for: exercise))
                         .listRowBackground(middle)
+                    if exercise.canAdjustLoad {
+                        Button("Load unavailable", systemImage: "slider.horizontal.3") {
+                            equipmentExercise = exercise
+                        }
+                        .listRowBackground(middle)
+                    }
                     if let offer = model.progressionOffer(for: exercise.id) {
                         Button {
                             model.clearProgressionSaveError()

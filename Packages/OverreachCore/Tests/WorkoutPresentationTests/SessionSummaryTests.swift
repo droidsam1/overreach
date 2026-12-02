@@ -42,7 +42,7 @@ struct SessionSummaryTests {
         #expect(row.outcomeText == "Above target: 60 kg × 11/11/11 vs 60 kg × 9/9/9")
         #expect(row.details.contains("Harder than planned: RPE 9.5 vs RPE 8."))
         #expect(row.details.contains { $0.hasPrefix("New best estimated 1RM:") })
-        #expect(row.details.last?.hasPrefix("Next time: 60 kg × 12/12/12") == true)
+        #expect(row.details.last?.hasPrefix("Next time: 60 kg × 11/11/11") == true)
         #expect(summary.shareText.contains("• Bench Press: Above target"))
 
         model.summary = nil
