@@ -1752,6 +1752,23 @@
         }
       }
     },
+    "Ankle or foot": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tobillo o pie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nocello ou pé"
+          }
+        }
+      }
+    },
     "Another HRV series was compared instead": {
       "extractionState": "manual",
       "localizations": {
@@ -1816,6 +1833,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Respondida"
+          }
+        }
+      }
+    },
+    "Any of these?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Alguna de estas?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunha destas?"
           }
         }
       }
@@ -2449,6 +2483,23 @@
         }
       }
     },
+    "Both": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambos"
+          }
+        }
+      }
+    },
     "Both mean the same: RPE = 10 − reps in reserve. Your history and targets do not change.": {
       "extractionState": "manual",
       "localizations": {
@@ -2653,6 +2704,23 @@
         }
       }
     },
+    "Change or skip exercises that load your {1} and book a clinician review.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia u omite los ejercicios que cargan tu {1} y pide una revisión con un profesional sanitario."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia ou omite os exercicios que cargan a zona ({1}) e pide unha revisión cun profesional sanitario."
+          }
+        }
+      }
+    },
     "Change the rep range for a few weeks: a different stimulus often gets progress going again.": {
       "extractionState": "manual",
       "localizations": {
@@ -2700,6 +2768,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambiar a {1}–{2} repeticións"
+          }
+        }
+      }
+    },
+    "Change your training and get it checked": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia tu entrenamiento y que te lo revisen"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia o teu adestramento e fai que o revisen"
           }
         }
       }
@@ -5203,6 +5288,23 @@
         }
       }
     },
+    "Dark urine after extreme soreness": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orina oscura tras agujetas extremas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouriña escura tras agulletas extremas"
+          }
+        }
+      }
+    },
     "Date": {
       "extractionState": "manual",
       "localizations": {
@@ -5539,6 +5641,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descargas cando as precisas"
+          }
+        }
+      }
+    },
+    "Did it settle overnight?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Se calmó durante la noche?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calmouse durante a noite?"
           }
         }
       }
@@ -5900,6 +6019,23 @@
         }
       }
     },
+    "Does it limit your movement?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Limita tu movimiento?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limita o teu movemento?"
+          }
+        }
+      }
+    },
     "Dog walks today: {1} of your usual {2}.": {
       "extractionState": "manual",
       "localizations": {
@@ -6049,6 +6185,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serie descendente"
+          }
+        }
+      }
+    },
+    "Dull ache, like soreness": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Molestia sorda, como agujetas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Molestia xorda, como agulletas"
           }
         }
       }
@@ -6406,6 +6559,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O esforzo á túa maneira"
+          }
+        }
+      }
+    },
+    "Elbow, wrist or hand": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codo, muñeca o mano"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cóbado, nugalla ou man"
           }
         }
       }
@@ -6967,6 +7137,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muller"
+          }
+        }
+      }
+    },
+    "Fever with joint pain": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiebre con dolor articular"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Febre con dor articular"
           }
         }
       }
@@ -7583,6 +7770,23 @@
         }
       }
     },
+    "Get medical care today": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca atención médica hoy"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca atención médica hoxe"
+          }
+        }
+      }
+    },
     "Get started": {
       "extractionState": "manual",
       "localizations": {
@@ -7783,6 +7987,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bo día para un rodaxe suave con {1}"
+          }
+        }
+      }
+    },
+    "Gradually": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poco a poco"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pouco a pouco"
           }
         }
       }
@@ -8280,6 +8501,23 @@
         }
       }
     },
+    "Hip or groin": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadera o ingle"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadeira ou ingua"
+          }
+        }
+      }
+    },
     "History": {
       "extractionState": "manual",
       "localizations": {
@@ -8429,6 +8667,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Que tal foi? Sono, enerxía, calquera cousa que queiras lembrar."
+          }
+        }
+      }
+    },
+    "How did it start?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo empezó?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como comezou?"
           }
         }
       }
@@ -8684,6 +8939,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Podo trotar durante eles"
+          }
+        }
+      }
+    },
+    "I can't put weight on it": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedo apoyar peso en esa zona"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non podo apoiar peso nesa zona"
           }
         }
       }
@@ -9215,6 +9487,23 @@
         }
       }
     },
+    "Include profile biometrics and check-ins to share your pain reports.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluye los datos biométricos del perfil y los check-ins para compartir tus registros de dolor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclúe os datos biométricos do perfil e os check-ins para compartir os teus rexistros de dor."
+          }
+        }
+      }
+    },
     "Insufficient evidence for a trend": {
       "extractionState": "manual",
       "localizations": {
@@ -9296,6 +9585,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Valor non válido en {1}: {2}."
+          }
+        }
+      }
+    },
+    "Is it spread out or in one spot?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Está repartido o en un punto concreto?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está repartido ou nun punto concreto?"
           }
         }
       }
@@ -9840,6 +10146,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Km corridos"
+          }
+        }
+      }
+    },
+    "Knee": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rodilla"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xeonllo"
           }
         }
       }
@@ -10418,6 +10741,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deixa a carreira para outro día ou queda nun paseo."
+          }
+        }
+      }
+    },
+    "Left": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izquierdo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquerdo"
           }
         }
       }
@@ -11013,6 +11353,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pouca enerxía ou agulletas en {1} rexistros diarios esta semana."
+          }
+        }
+      }
+    },
+    "Lower back": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona lumbar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona lumbar"
           }
         }
       }
@@ -11795,6 +12152,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ciclo natural"
+          }
+        }
+      }
+    },
+    "Neck or upper back": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuello o zona dorsal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pescozo ou zona dorsal"
           }
         }
       }
@@ -13516,6 +13890,40 @@
         }
       }
     },
+    "Numbness between the legs or new bladder or bowel problems": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adormecimiento entre las piernas o problemas nuevos de vejiga o intestino"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durmideira entre as pernas ou problemas novos de bexiga ou intestino"
+          }
+        }
+      }
+    },
+    "Numbness, tingling or weakness": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adormecimiento, hormigueo o pérdida de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durmideira, formigueo ou perda de forza"
+          }
+        }
+      }
+    },
     "OK": {
       "extractionState": "manual",
       "localizations": {
@@ -13614,6 +14022,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "One Call precisa a túa propia chave de OpenWeather e unha subscrición a One Call. OpenWeather pide unha tarxeta; as primeiras 1.000 chamadas ao día son gratis. A chave queda aquí e só se envía a OpenWeather."
+          }
+        }
+      }
+    },
+    "One specific spot": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un punto concreto"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un punto concreto"
           }
         }
       }
@@ -14230,6 +14655,40 @@
         }
       }
     },
+    "Pain at night or at rest that doesn't change with movement": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolor nocturno o en reposo que no cambia al moverme"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dor nocturna ou en repouso que non cambia ao moverme"
+          }
+        }
+      }
+    },
+    "Pain during activity, 0 to 10": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolor durante la actividad, de 0 a 10"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dor durante a actividade, de 0 a 10"
+          }
+        }
+      }
+    },
     "Pain during the run": {
       "extractionState": "manual",
       "localizations": {
@@ -14243,6 +14702,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dor durante a carreira"
+          }
+        }
+      }
+    },
+    "Pain in one specific area?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Dolor en una zona concreta?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dor nunha zona concreta?"
           }
         }
       }
@@ -14328,6 +14804,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dor de ata {1}/10, remitiu pola mañá"
+          }
+        }
+      }
+    },
+    "Pain when pressing one point on the bone": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolor al presionar un punto del hueso"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dor ao presionar un punto do óso"
           }
         }
       }
@@ -14430,6 +14923,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pega a túa chave"
+          }
+        }
+      }
+    },
+    "Pause running for now; low-impact cardio such as cycling or swimming is an option if it is pain-free.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja de correr por ahora; el cardio de bajo impacto, como la bici o la natación, es una opción si no duele."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixa de correr por agora; o cardio de baixo impacto, como a bici ou a natación, é unha opción se non doe."
           }
         }
       }
@@ -17069,6 +17579,23 @@
         }
       }
     },
+    "Review my pain or soreness": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar mis dolores o agujetas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar as miñas dores ou agulletas"
+          }
+        }
+      }
+    },
     "Review my routines": {
       "extractionState": "manual",
       "localizations": {
@@ -17171,6 +17698,23 @@
         }
       }
     },
+    "Review the localized pain or soreness I reported in my check-ins. Weigh it with my HRV, resting heart rate, sleep, check-ins and recent strength sessions and runs. Tell me whether to train, modify exercises, pause running or see a clinician. Do not diagnose. If painGuidance in the data is more cautious than your reading, follow it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa el dolor o las agujetas localizados que he indicado en mis check-ins. Valóralos junto con mi VFC, mi frecuencia cardiaca en reposo, el sueño, los check-ins y mis últimas sesiones de fuerza y carreras. Dime si debo entrenar, cambiar ejercicios, dejar de correr o ir a un profesional sanitario. No diagnostiques. Si painGuidance en los datos es más prudente que tu lectura, sigue ese criterio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa a dor ou as agulletas localizadas que indiquei nos meus check-ins. Valóraas xunto coa miña VFC, a miña frecuencia cardíaca en repouso, o sono, os check-ins e as miñas últimas sesións de forza e carreiras. Dime se debo adestrar, cambiar exercicios, deixar de correr ou ir a un profesional sanitario. Non diagnostiques. Se painGuidance nos datos é máis prudente que a túa lectura, segue ese criterio."
+          }
+        }
+      }
+    },
     "Review today's run": {
       "extractionState": "manual",
       "localizations": {
@@ -17184,6 +17728,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisa a carreira de hoxe"
+          }
+        }
+      }
+    },
+    "Right": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derecho"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dereito"
           }
         }
       }
@@ -18157,6 +18718,23 @@
         }
       }
     },
+    "See a clinician before training this area": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulta a un profesional sanitario antes de entrenar esta zona"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulta a un profesional sanitario antes de adestrar esta zona"
+          }
+        }
+      }
+    },
     "See every change before it is saved": {
       "extractionState": "manual",
       "localizations": {
@@ -18820,6 +19398,40 @@
         }
       }
     },
+    "Sharp or stabbing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punzante, como un pinchazo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punzante, como un pinchazo"
+          }
+        }
+      }
+    },
+    "Shin, calf or Achilles": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espinilla, gemelo o Aquiles"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canela, xemelgo ou Aquiles"
+          }
+        }
+      }
+    },
     "Short sleep: {1} h.": {
       "extractionState": "manual",
       "localizations": {
@@ -18867,6 +19479,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Debe a recuperación ter en conta un ciclo menstrual?"
+          }
+        }
+      }
+    },
+    "Shoulder": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hombro"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ombreiro"
           }
         }
       }
@@ -19619,6 +20248,40 @@
         }
       }
     },
+    "Soreness is expected": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las agujetas son esperables"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As agulletas son esperables"
+          }
+        }
+      }
+    },
+    "Soreness spread through the muscle after hard work is expected and usually fades within a few days. Training your {1} again is not harmful, but it is weaker until the soreness fades, so keep its load light. Easy movement helps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las agujetas repartidas por el músculo tras un trabajo duro son esperables y suelen desaparecer en pocos días. Volver a entrenar tu {1} no es dañino, pero estará más débil hasta que se pasen, así que mantén la carga ligera. El movimiento suave ayuda."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As agulletas repartidas polo músculo tras un traballo duro son esperables e adoitan desaparecer en poucos días. Volver adestrar a zona ({1}) non é daniño, pero estará máis débil ata que pasen, así que mantén a carga lixeira. O movemento suave axuda."
+          }
+        }
+      }
+    },
     "Soreness {1}/3": {
       "extractionState": "manual",
       "localizations": {
@@ -19717,6 +20380,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fontes e cobertura"
+          }
+        }
+      }
+    },
+    "Spread through the muscle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repartido por el músculo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repartido polo músculo"
           }
         }
       }
@@ -20091,6 +20771,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pasos fronte á túa media"
+          }
+        }
+      }
+    },
+    "Stiff for over 30 minutes after waking?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Rigidez de más de 30 minutos al levantarte?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rixidez de máis de 30 minutos ao erguerte?"
           }
         }
       }
@@ -20588,6 +21285,23 @@
         }
       }
     },
+    "Suddenly during a session": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De golpe durante una sesión"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De súpeto durante unha sesión"
+          }
+        }
+      }
+    },
     "Suggested for {1}:": {
       "extractionState": "manual",
       "localizations": {
@@ -20652,6 +21366,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suxerido {1}–{2} · {3} ({4})"
+          }
+        }
+      }
+    },
+    "Suggestion based on published evidence and coaching heuristics. Not a diagnosis or medical advice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sugerencia basada en la evidencia publicada y en criterios de entrenamiento. No es un diagnóstico ni consejo médico."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suxestión baseada na evidencia publicada e en criterios de adestramento. Non é un diagnóstico nin consello médico."
           }
         }
       }
@@ -20788,6 +21519,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambiar de provedor borra a previsión gardada. A chave de OpenWeather gardada mantense ata que te desconectes."
+          }
+        }
+      }
+    },
+    "Swollen": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinchado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inchado"
           }
         }
       }
@@ -21387,6 +22135,23 @@
         }
       }
     },
+    "The joint locks or gives way": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La articulación se bloquea o falla"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A articulación bloquéase ou falla"
+          }
+        }
+      }
+    },
     "The key couldn't be saved securely on this iPhone. Try again.": {
       "extractionState": "manual",
       "localizations": {
@@ -21638,6 +22403,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Engádense como exercicios personalizados. Asígnalles músculos despois para que conte o seu volume."
+          }
+        }
+      }
+    },
+    "Thigh": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muslo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coxa"
           }
         }
       }
@@ -21944,6 +22726,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Límite superior de tempo"
+          }
+        }
+      }
+    },
+    "Tingling or numb": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hormigueo o adormecimiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formigueo ou durmideira"
           }
         }
       }
@@ -22390,6 +23189,23 @@
         }
       }
     },
+    "Train around this area": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrena sin cargar esta zona"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adestra sen cargar esta zona"
+          }
+        }
+      }
+    },
     "Train as planned.": {
       "extractionState": "manual",
       "localizations": {
@@ -22420,6 +23236,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adestra nos teus días habituais cun esforzo cómodo. Un paseo, unha carreira suave ou un levantamento lixeiro poden axudar."
+          }
+        }
+      }
+    },
+    "Train other areas as usual. Keep training your {1} if pain stays at {2}/10 or less and settles by the next morning; adjust range, load or tempo to stay there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrena las demás zonas como siempre. Sigue entrenando tu {1} si el dolor se queda en {2}/10 o menos y se calma a la mañana siguiente; ajusta el recorrido, la carga o el ritmo para mantenerte ahí."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adestra as demais zonas como sempre. Segue adestrando a zona ({1}) se a dor se queda en {2}/10 ou menos e se calma á mañá seguinte; axusta o percorrido, a carga ou o ritmo para te manter aí."
           }
         }
       }
@@ -24600,6 +25433,23 @@
         }
       }
     },
+    "What does it feel like?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo lo notas?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como o notas?"
+          }
+        }
+      }
+    },
     "What to expect": {
       "extractionState": "manual",
       "localizations": {
@@ -24630,6 +25480,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Que pesa"
+          }
+        }
+      }
+    },
+    "What you reported needs medical care today. Don't train your {1} until you have been seen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que has indicado necesita atención médica hoy. No entrenes tu {1} hasta que te hayan visto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que indicaches precisa atención médica hoxe. Non adestres a zona ({1}) ata que te vexan."
+          }
+        }
+      }
+    },
+    "What you reported should not wait. Don't load your {1} today and see a clinician before training it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que has indicado no debe esperar. No cargues tu {1} hoy y consulta a un profesional sanitario antes de entrenar esa zona."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que indicaches non debe agardar. Non cargues hoxe a zona ({1}) e consulta a un profesional sanitario antes de adestrala."
           }
         }
       }
@@ -24719,6 +25603,23 @@
         }
       }
     },
+    "Where is it?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Dónde está?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onde está?"
+          }
+        }
+      }
+    },
     "Which devices do you use?": {
       "extractionState": "manual",
       "localizations": {
@@ -24749,6 +25650,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Que exercicios están estancados e que debería probar?"
+          }
+        }
+      }
+    },
+    "Which side?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿De qué lado?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De que lado?"
           }
         }
       }
@@ -25110,6 +26028,23 @@
         }
       }
     },
+    "Worse than yesterday?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Peor que ayer?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peor ca onte?"
+          }
+        }
+      }
+    },
     "Worth a look": {
       "extractionState": "manual",
       "localizations": {
@@ -25225,6 +26160,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ultimamente fixeches unhas {1} por semana. Coas mesmas series semanais, menos sesións dan case o mesmo músculo e case a mesma forza."
+          }
+        }
+      }
+    },
+    "You have reported it for {1} days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llevas {1} días indicándolo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levas {1} días indicándoo."
           }
         }
       }

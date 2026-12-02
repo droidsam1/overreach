@@ -193,7 +193,8 @@ Finish line: strength and running agree on the week an athlete under stress is o
 
 - [ ] Real-device check of the card, the question flow and the logger targets under the steadier week; record it in
   [#21](https://github.com/droidsam1/overreach/issues/21).
-- [ ] Clinical review of the stress question and the "what may help" lines (shared with
+- [ ] Adversarial evidence review of the stress question and the "what may help" lines
+  ([ADR-0052](../adr/0052-evidence-review-instead-of-clinical-sign-off.md); shared with
   [readiness task 3](readiness-and-hybrid-planning.md#3-ask-a-question-that-changes-the-decision)).
 - [ ] Revisit `DeloadPlan.stressAware` (75 % of sets, about 5 % less load, RPE 8) when evidence appears on training
   under life stress. Today the multipliers are heuristics, and the athlete's results after accepting a steadier

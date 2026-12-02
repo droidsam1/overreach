@@ -103,6 +103,7 @@ public struct TodayView: View {
                         switch block {
                         case .hero:
                             header
+                            if let guidance = model.painGuidance { PainGuidanceView(card: guidance) }
                             primaryDecision
                                 .onAppear {
                                     if let kind = heroFeedbackKind { model.recordRotationFeedbackShown(kind) }

@@ -29,6 +29,8 @@ public struct CheckIn: Hashable, Codable, Sendable {
     public var legResponse: LegResponse?
     /// The athlete reports a symptom such as chest discomfort, unusual breathlessness or dizziness.
     public var exerciseWarningSigns: Bool?
+    /// One area of localized pain or soreness (ADR-0051). Carries no weight in the readiness light.
+    public var localizedPain: LocalizedPain?
     /// Stress or tension today, 1 (calm) … 5 (very tense). Optional; zero weight in the readiness light
     /// (ADR-0049). Older backups have no value.
     public var stress: Int?
@@ -40,7 +42,8 @@ public struct CheckIn: Hashable, Codable, Sendable {
     public init(
         day: CalendarDay, isSick: Bool = false, energy: Int? = nil, soreness: Int? = nil, note: String? = nil,
         context: Context? = nil, exerciseWarningSigns: Bool? = nil, legResponse: LegResponse? = nil,
-        stress: Int? = nil, sleepQuality: Int? = nil, deviationCause: DeviationCause? = nil
+        localizedPain: LocalizedPain? = nil, stress: Int? = nil, sleepQuality: Int? = nil,
+        deviationCause: DeviationCause? = nil
     ) {
         self.day = day
         self.isSick = isSick
@@ -50,6 +53,7 @@ public struct CheckIn: Hashable, Codable, Sendable {
         self.context = context
         self.legResponse = legResponse
         self.exerciseWarningSigns = exerciseWarningSigns
+        self.localizedPain = localizedPain
         self.stress = stress
         self.sleepQuality = sleepQuality
         self.deviationCause = deviationCause

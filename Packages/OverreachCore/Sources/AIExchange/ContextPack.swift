@@ -277,11 +277,52 @@ public struct ContextPack: Codable, Hashable, Sendable {
     public struct CheckInInfo: Codable, Hashable, Sendable {
         public var date: String
         public var isSick: Bool
-        /// 1–5.
+        /// 1 (exhausted) to 5 (great).
         public var energy: Int?
-        /// 1–5.
+        /// 0 (none) to 3 (very sore).
         public var soreness: Int?
         public var note: String?
+        /// One localized pain or soreness area, when reported. Optional, added after v1 shipped (ADR-0051).
+        public var localizedPain: LocalizedPainInfo?
+    }
+
+    /// The localized pain block of a check-in, enums as their raw strings. Every field is optional.
+    public struct LocalizedPainInfo: Codable, Hashable, Sendable {
+        /// `neckUpperBack`, `shoulder`, `elbowWristHand`, `lowerBack`, `hipGroin`, `thigh`, `knee`,
+        /// `shinCalfAchilles` or `ankleFoot`.
+        public var zone: String?
+        /// `left`, `right` or `both`.
+        public var side: String?
+        /// `diffuse` (spread through the muscle) or `focal` (one specific spot).
+        public var extent: String?
+        /// `dullAche`, `sharp`, `tinglingOrNumb` or `swollen`.
+        public var quality: String?
+        /// `suddenDuringSession` or `gradual`.
+        public var onset: String?
+        /// 0-10 at the worst moment of the activity.
+        public var severityDuringActivity: Int?
+        public var settledOvernight: Bool?
+        /// Stiffness in that spot for over 30 minutes after waking.
+        public var morningStiffness: Bool?
+        public var limitsMovement: Bool?
+        public var worseThanYesterday: Bool?
+        /// `cannotBearWeight`, `pointOnBone`, `nightOrRestPain`, `numbnessOrWeakness`, `lockingOrGivingWay`,
+        /// `darkUrineAfterSevereSoreness`, `feverWithJointPain` or `saddleNumbnessOrBladderChange`.
+        public var redFlags: [String]?
+
+        init(_ pain: LocalizedPain) {
+            zone = pain.zone?.rawValue
+            side = pain.side?.rawValue
+            extent = pain.extent?.rawValue
+            quality = pain.quality?.rawValue
+            onset = pain.onset?.rawValue
+            severityDuringActivity = pain.severityDuringActivity
+            settledOvernight = pain.settledOvernight
+            morningStiffness = pain.morningStiffness
+            limitsMovement = pain.limitsMovement
+            worseThanYesterday = pain.worseThanYesterday
+            redFlags = pain.redFlags?.map(\.rawValue)
+        }
     }
 
     public struct Metrics: Codable, Hashable, Sendable {
@@ -339,6 +380,16 @@ public struct ContextPack: Codable, Hashable, Sendable {
         public var longestContinuousRunMeters: Double?
         /// The watch's run/walk detection. Optional, added after v1 shipped.
         public var runWalk: RunWalk?
+        /// The athlete's pain answers for this run, when given. Optional, added after v1 shipped.
+        public var pain: RunPain?
+    }
+
+    public struct RunPain: Codable, Hashable, Sendable {
+        /// 0-10.
+        public var severityDuring: Int?
+        /// 0-10.
+        public var severityAfter: Int?
+        public var settledByMorning: Bool?
     }
 
     /// Running, walking and standing parts of a run, each summing the segments of that kind.

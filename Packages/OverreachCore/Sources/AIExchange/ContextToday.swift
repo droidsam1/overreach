@@ -10,9 +10,15 @@ extension ContextPack {
         public var deload: TodayDeload
         /// Training already done on `period.to`'s day, so a reply does not propose a second session on top of it.
         public var training: TodayTraining?
+        /// The app's guidance for today's localized pain report, when there is one (ADR-0051).
+        public var painGuidance: PainGuidance?
 
-        public init(_ assessment: DailyAssessment, training: DayTraining? = nil) {
+        public init(
+            _ assessment: DailyAssessment, training: DayTraining? = nil,
+            painGuidance: LocalizedPainGuidance.Result? = nil
+        ) {
             self.training = training.map(TodayTraining.init)
+            self.painGuidance = painGuidance.map(PainGuidance.init)
             readiness = assessment.readiness.level.rawValue
             reasons = assessment.readiness.reasons.compactMap(Self.reasonName)
             switch assessment.deload {
@@ -66,6 +72,28 @@ extension ContextPack {
             case .poorWellbeing: "poorWellbeing"
             default: nil
             }
+        }
+    }
+
+    /// `level` is `seeClinicianNow`, `modifyAndSeeClinician`, `modifyLoad` or `expectedSoreness`. A rule, not a
+    /// diagnosis; the readiness colour does not use it.
+    public struct PainGuidance: Codable, Hashable, Sendable {
+        public var level: String
+        public var zone: String
+        public var episodeDays: Int
+        public var recentReports: Int
+        public var pausesRunning: Bool
+        public var needsCareToday: Bool
+        public var evidenceKey: String
+
+        init(_ result: LocalizedPainGuidance.Result) {
+            level = result.level.rawValue
+            zone = result.zone.rawValue
+            episodeDays = result.episodeDays
+            recentReports = result.recentReports
+            pausesRunning = result.pausesRunning
+            needsCareToday = result.needsCareToday
+            evidenceKey = result.evidence.key
         }
     }
 

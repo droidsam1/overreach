@@ -54,6 +54,9 @@ public struct AskAIView: View {
                         Text(option.name).tag(StarterRequest?.some(option.value))
                     }
                 }
+                if let hint = model.requestHint {
+                    Text(hint).font(.footnote).foregroundStyle(.secondary)
+                }
                 if model.request == .nextBlock {
                     TextField("Training availability", text: Binding(
                         get: { model.availability },
