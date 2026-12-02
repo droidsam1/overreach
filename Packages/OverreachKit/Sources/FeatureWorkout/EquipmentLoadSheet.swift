@@ -48,7 +48,7 @@ struct EquipmentLoadSheet: View {
                     } label: {
                         Label("Edit load increment", systemImage: "slider.horizontal.3")
                     }
-                    .accessibilityIdentifier("edit-load-increment")
+                    .accessibilityIdentifier("workout.edit.increment")
                 }
             }
             .navigationTitle("Load unavailable")
