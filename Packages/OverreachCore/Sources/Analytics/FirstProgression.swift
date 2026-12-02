@@ -13,7 +13,8 @@ public enum FirstProgression {
     }
 
     public static func choices(
-        from last: ExerciseExposure, settings: ProgressionSettings, exercise: Exercise? = nil, focus: TrainingFocus? = nil
+        from last: ExerciseExposure, settings: ProgressionSettings, exercise: Exercise? = nil,
+        focus: TrainingFocus? = nil
     ) -> [Choice] {
         guard isUsable(last) else { return [] }
         let reps = last.sets.compactMap(\.reps)

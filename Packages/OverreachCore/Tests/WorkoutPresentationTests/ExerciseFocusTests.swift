@@ -10,7 +10,12 @@ import WorkoutPresentation
 @Suite("Exercise focus in the logger")
 struct ExerciseFocusTests {
     private let now = Date(timeIntervalSince1970: 1_790_000_000)
-    private let bench = Exercise(name: "Bench Press", primaryMuscles: [.chest], equipment: .barbell)
+    private let bench: Exercise
+
+    init() throws {
+        bench = try #require(ExerciseCatalog.builtIn.first { $0.name == "Bench Press (Barbell)" })
+    }
+
     private let fly = Exercise(name: "Cable Fly", primaryMuscles: [.chest], equipment: .cable)
     private let format = Format(locale: Locale(identifier: "en_US"))
 
