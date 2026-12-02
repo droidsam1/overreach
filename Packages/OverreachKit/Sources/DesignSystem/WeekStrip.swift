@@ -12,16 +12,11 @@ public enum WeekDayKind: Sendable, CaseIterable {
     /// Nothing done or planned.
     case empty
 
-    /// Violet, the colour of strength.
-    public static let strengthColor = Color(light: 0x6D28D9, dark: 0xA78BFA)
-    /// Blue, the colour of runs.
-    public static let runColor = Color(light: 0x1D5FC4, dark: 0x5AA9FF)
-
     var color: Color {
         switch self {
-        case .strengthDone, .plannedStrength: Self.strengthColor
-        case .runDone, .plannedRun: Self.runColor
-        case .restLogged: StatusTone.positive.accent
+        case .strengthDone, .plannedStrength: ActivityPalette.strength
+        case .runDone, .plannedRun: ActivityPalette.run
+        case .restLogged: ActivityPalette.rest
         case .today: Color.primary
         case .empty: Color.secondary
         }
@@ -93,7 +88,7 @@ private struct DayCell: View {
                 .frame(maxWidth: min(diameter, 60), maxHeight: min(diameter, 60))
                 .aspectRatio(1, contentMode: .fit)
             Circle()
-                .fill(day.marksRunWindow ? WeekDayKind.runColor : Color.clear)
+                .fill(day.marksRunWindow ? ActivityPalette.run : Color.clear)
                 .frame(width: 5, height: 5)
                 .accessibilityHidden(true)
         }

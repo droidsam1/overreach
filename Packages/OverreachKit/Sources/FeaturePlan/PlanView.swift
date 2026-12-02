@@ -140,7 +140,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
     private func progressLine(_ line: PlanProgress.Line) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
             ProgressBar(
-                segments: [.init(fraction: line.fraction, color: StatusTone.positive.accent)],
+                segments: [.init(fraction: line.fraction, color: StatusTone.done.accent)],
                 accessibilityLabel: line.accessibilityLabel, accessibilityValue: ""
             )
             .accessibilityHidden(true)
@@ -186,7 +186,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
     private func linkTile(_ title: Text, symbol: String, detail: String? = nil) -> some View {
         Card(radius: Radius.tile) {
             HStack(spacing: Spacing.small) {
-                IconTile(symbolName: symbol, color: StatusTone.positive.accent)
+                IconTile(symbolName: symbol, color: LinkTile.iconColor)
                 VStack(alignment: .leading, spacing: Spacing.xSmall) {
                     title.font(.headline)
                     if let detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }

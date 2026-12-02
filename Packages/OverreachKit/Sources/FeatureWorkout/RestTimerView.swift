@@ -56,7 +56,7 @@ struct RestTimerView: View {
             isShowingDetails = true
         } label: {
             let symbol = state.isFinished ? StatusTone.done.symbolName : "timer.circle"
-            let color: Color = state.isFinished ? StatusTone.done.accent : .accentColor
+            let color: Color = state.isFinished ? StatusTone.done.accent : Color.accentColor
             HStack(spacing: Spacing.small) {
                 IconTile(symbolName: symbol, color: color)
                 AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Spacing.xSmall) {
@@ -72,7 +72,7 @@ struct RestTimerView: View {
     }
 
     private func progressBar(_ state: RestTimerState) -> some View {
-        let color: Color = state.isFinished ? StatusTone.done.accent : .accentColor
+        let color: Color = state.isFinished ? StatusTone.done.accent : Color.accentColor
         return ProgressBar(
             segments: [.init(fraction: state.progress, color: color)], height: Spacing.xSmall,
             accessibilityLabel: state.title, accessibilityValue: state.remaining

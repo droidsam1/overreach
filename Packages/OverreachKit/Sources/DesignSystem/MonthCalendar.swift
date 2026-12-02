@@ -1,12 +1,5 @@
 import SwiftUI
 
-/// Colours of the activity markers, shared by calendar cells and their legend. Each reads well in light and dark.
-public enum ActivityColor {
-    public static let strength = Color.accentColor
-    public static let run = Color.green
-    public static let steps = Color.blue
-}
-
 /// One day of a month grid: the day number inside a progress ring, with a strength and a run marker below.
 /// Takes display values only; what they mean is decided by the caller's model.
 public struct CalendarDayView: View {
@@ -45,10 +38,10 @@ public struct CalendarDayView: View {
                 }
                 if let ringFraction {
                     Circle()
-                        .stroke(ActivityColor.steps.opacity(0.15), lineWidth: 3)
+                        .stroke(ActivityPalette.walk.opacity(0.15), lineWidth: 3)
                     Circle()
                         .trim(from: 0, to: ringFraction)
-                        .stroke(ActivityColor.steps, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .stroke(ActivityPalette.walk, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                 }
                 Text(number)
@@ -69,10 +62,10 @@ public struct CalendarDayView: View {
             }
             let marker = min(markerSize, 10)
             HStack(spacing: Spacing.xSmall) {
-                RoundedRectangle(cornerRadius: 1).fill(ActivityColor.strength)
+                RoundedRectangle(cornerRadius: 1).fill(ActivityPalette.strength)
                     .frame(width: marker, height: marker)
                     .opacity(showsStrength ? 1 : 0)
-                Circle().fill(ActivityColor.run)
+                Circle().fill(ActivityPalette.run)
                     .frame(width: marker, height: marker)
                     .opacity(showsRun ? 1 : 0)
                 if isRest {

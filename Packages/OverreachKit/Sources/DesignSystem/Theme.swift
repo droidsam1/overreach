@@ -20,33 +20,51 @@ public enum StatusTone: Sendable, CaseIterable {
     case caution
     case critical
     case neutral
-    /// Training done today (violet).
+    /// Something done that is not one activity (a mixed day, an exercise, a timer): neutral ink.
     case done
+    /// Done days take the colour of the activity (`ActivityPalette`); build them with `completed(_:)`.
+    case doneStrength
+    case doneRun
+    case doneWalk
+    case doneRest
 
-    public var color: Color {
+    /// The tone of a day completed with `kind`; `nil` (a mixed or unknown day) is the neutral `done`.
+    public static func completed(_ kind: ActivityKind?) -> StatusTone {
+        switch kind {
+        case .strength: .doneStrength
+        case .run: .doneRun
+        case .walk: .doneWalk
+        case .rest: .doneRest
+        case nil: .done
+        }
+    }
+
+    /// Same as `accent`: one colour per state, never a system colour.
+    public var color: Color { accent }
+
+    private var activity: ActivityKind? {
         switch self {
-        case .positive: .green
-        case .caution: .orange
-        case .critical: .red
-        case .neutral: .secondary
-        case .done: .purple
+        case .doneStrength: .strength
+        case .doneRun: .run
+        case .doneWalk: .walk
+        case .doneRest: .rest
+        case .positive, .caution, .critical, .neutral, .done: nil
         }
     }
 
     public var symbolName: String {
         switch self {
-        case .positive: "checkmark.circle.fill"
+        case .positive, .done, .doneStrength, .doneRun, .doneWalk, .doneRest: "checkmark.circle.fill"
         case .caution: "exclamationmark.circle.fill"
         case .critical: "xmark.octagon.fill"
         case .neutral: "questionmark.circle"
-        case .done: "checkmark.circle.fill"
         }
     }
 
     /// The character shown in the centre of a `ReadinessRing`.
     public var ringGlyph: String {
         switch self {
-        case .positive, .done: "✓"
+        case .positive, .done, .doneStrength, .doneRun, .doneWalk, .doneRest: "✓"
         case .caution: "–"
         case .critical: "✕"
         case .neutral: "?"
@@ -68,11 +86,12 @@ public enum StatusTone: Sendable, CaseIterable {
     // Hex pairs (light, dark). Dark values come from the mock-ups, light ones keep the same roles with
     // at least 4.5:1 for `onAccent` on `accent` and for primary text on `surface` (docs/design/today-visual.md).
     var accentHex: (light: UInt32, dark: UInt32) {
-        switch self {
+        if let activity { return activity.accentHex }
+        return switch self {
         case .positive: (0x15803D, 0x4ADE80)
         case .caution: (0xB45309, 0xF5A524)
         case .critical: (0xB91C1C, 0xF87171)
-        case .done: (0x6D28D9, 0xA78BFA)
+        case .done, .doneStrength, .doneRun, .doneWalk, .doneRest: (0x111827, 0xF3F4F6)
         case .neutral: (0x4B5563, 0x9CA3AF)
         }
     }
@@ -82,22 +101,23 @@ public enum StatusTone: Sendable, CaseIterable {
     }
 
     var surfaceHex: (light: UInt32, dark: UInt32) {
-        switch self {
+        if let activity { return activity.surfaceHex }
+        return switch self {
         case .positive: (0xE8F7EE, 0x13261B)
         case .caution: (0xFFF3DC, 0x2A1F0C)
         case .critical: (0xFDEAEA, 0x2A1212)
-        case .done: (0xEEE9FD, 0x1E1836)
-        case .neutral: (0xF1F2F4, 0x1A1D22)
+        case .neutral, .done, .doneStrength, .doneRun, .doneWalk, .doneRest: (0xF1F2F4, 0x1A1D22)
         }
     }
 
     var borderHex: (light: UInt32, dark: UInt32)? {
-        switch self {
+        if let activity { return activity.borderHex }
+        return switch self {
         case .positive: (0xA7DDBB, 0x1F4A31)
         case .caution: (0xF0CF8E, 0x5A4116)
         case .critical: (0xF3B4B4, 0x5A1E1E)
-        case .done: (0xCFC2F6, 0x3A2E66)
-        case .neutral: nil
+        case .done: (0xD1D5DB, 0x374151)
+        case .neutral, .doneStrength, .doneRun, .doneWalk, .doneRest: nil
         }
     }
 }
@@ -140,7 +160,14 @@ private extension NSColor {
 }
 #endif
 
-/// The brand accent uses different luminance in light and dark appearances.
+/// The brand orange (the app icon's colour). Only onboarding and explicit branding use it; navigation, tab bar,
+/// selection and toolbar items follow the neutral `AccentColor` (docs/design/today-visual.md).
+public enum BrandPalette {
+    public static let color = Color(light: 0xC2410C, dark: 0xFF8A4C)
+}
+
+/// The tint accent is a neutral ink with different luminance in light and dark appearances: near-black with white
+/// text in light, near-white with black text in dark (both at least 4.5:1).
 public struct BrandButtonStyle: ButtonStyle {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.isEnabled) private var isEnabled

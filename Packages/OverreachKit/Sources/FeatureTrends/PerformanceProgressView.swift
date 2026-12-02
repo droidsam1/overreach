@@ -299,7 +299,7 @@ private struct PerformanceSeriesContent: View {
                     .foregroundStyle(by: .value("Source", source))
                     .symbol(by: .value("Source", source))
             } else {
-                mark.symbol(resultSymbol).foregroundStyle(Color.accentColor)
+                mark.symbol(resultSymbol).foregroundStyle(ActivityPalette.strength)
             }
         }
         .chartXAxis {

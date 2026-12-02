@@ -24,7 +24,7 @@ public struct WhatsNewView: View {
                         Image(systemName: "sparkles")
                             .font(.system(size: heroSize, weight: .semibold))
                             .symbolRenderingMode(.hierarchical)
-                            .foregroundStyle(.tint)
+                            .foregroundStyle(BrandPalette.color)
                             .symbolEffect(.bounce, options: .nonRepeating, value: appeared && !reduceMotion)
                             .padding(.top, Spacing.large)
                             .accessibilityHidden(true)

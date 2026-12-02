@@ -185,7 +185,7 @@ private struct CardsAndStatesGallery: View {
                                 .frame(minHeight: 44)
                         }
                         HStack(spacing: Spacing.small) {
-                            IconTile(symbolName: "figure.run", color: WeekDayKind.runColor)
+                            IconTile(symbolName: "figure.run", color: ActivityPalette.run)
                             Text("Easy run")
                         }
                     }
@@ -263,8 +263,8 @@ struct VisualTodayGallery: View {
                     WeekStrip(days: galleryDays)
                     ProgressBar(
                         segments: [
-                            .init(fraction: 0.33, color: WeekDayKind.strengthColor),
-                            .init(fraction: 0.17, color: WeekDayKind.runColor),
+                            .init(fraction: 0.33, color: ActivityPalette.strength),
+                            .init(fraction: 0.17, color: ActivityPalette.run),
                         ],
                         accessibilityLabel: "This week", accessibilityValue: "3 of 6"
                     )

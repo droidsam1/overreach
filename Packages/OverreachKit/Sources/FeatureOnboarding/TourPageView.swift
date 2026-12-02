@@ -116,7 +116,7 @@ struct TourPageView: View {
                     Image(systemName: content.symbol)
                         .font(.system(size: heroSize, weight: .semibold))
                         .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(BrandPalette.color)
                         .symbolEffect(.bounce, options: .nonRepeating, value: appeared && !reduceMotion)
                         .scaleEffect(appeared || reduceMotion ? 1 : 0.6)
                         .padding(.top, Spacing.large)

@@ -67,7 +67,7 @@ public struct WeatherSettingsView: View {
                         }
                         Spacer()
                         if option.isSelected {
-                            Image(systemName: "checkmark").foregroundStyle(StatusTone.positive.color)
+                            Image(systemName: "checkmark").foregroundStyle(StatusTone.positive.accent)
                         }
                     }
                 }
@@ -90,7 +90,7 @@ public struct WeatherSettingsView: View {
                 }
             } else {
                 Label("Open-Meteo is connected", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(StatusTone.positive.color)
+                    .foregroundStyle(StatusTone.positive.accent)
             }
         }
     }
@@ -154,7 +154,7 @@ public struct WeatherSettingsView: View {
                 Text(verbatim: WeatherSettingsModel.maskedKey).foregroundStyle(.secondary)
             }
         } icon: {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(StatusTone.positive.color)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(StatusTone.positive.accent)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Connected"))

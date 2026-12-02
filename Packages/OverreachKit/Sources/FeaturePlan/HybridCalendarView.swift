@@ -41,7 +41,7 @@ struct HybridCalendarView: View {
                             ForEach(completedTraining) { session in
                                 CalendarRowLabel(
                                     title: session.title, date: session.date, status: nil,
-                                    symbol: session.symbol, isRest: false
+                                    symbol: session.symbol, activity: session.isRun ? .run : .strength, isRest: false
                                 )
                             }
                         }
@@ -99,14 +99,14 @@ struct CalendarRows: View {
                 Button { runEditor = model.editRunningEntry(run.entry) } label: {
                     CalendarRowLabel(
                         title: run.title, date: run.date, status: run.status,
-                        symbol: "figure.run", isRest: row.isRest, warning: run.ceilingWarning
+                        symbol: "figure.run", activity: .run, isRest: row.isRest, warning: run.ceilingWarning
                     )
                 }
             case let .strength(strength):
                 Button { strengthEditor = model.editStrengthEntry(strength.entry) } label: {
                     CalendarRowLabel(
                         title: strength.title, date: strength.date, status: nil,
-                        symbol: "dumbbell", isRest: row.isRest
+                        symbol: "dumbbell", activity: .strength, isRest: row.isRest
                     )
                 }
             }
@@ -119,6 +119,7 @@ private struct CalendarRowLabel: View {
     let date: String
     let status: String?
     let symbol: String
+    let activity: ActivityKind
     let isRest: Bool
     var warning: String?
 
@@ -134,7 +135,7 @@ private struct CalendarRowLabel: View {
                 }
             }
         } icon: {
-            IconTile(symbolName: isRest ? "bed.double" : symbol, color: .accentColor)
+            IconTile(symbolName: isRest ? "bed.double" : symbol, color: isRest ? ActivityPalette.rest : activity.color)
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(.rect)

@@ -95,7 +95,7 @@ public struct HistoryView: View {
                     } label: {
                         HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
                             Image(systemName: "dumbbell.fill")
-                                .foregroundStyle(ActivityColor.strength)
+                                .foregroundStyle(ActivityPalette.strength)
                                 .accessibilityHidden(true)
                             SessionRow(summary: summary, showsSources: true)
                         }

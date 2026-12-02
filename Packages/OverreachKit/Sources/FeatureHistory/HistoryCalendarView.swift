@@ -132,9 +132,9 @@ struct HistoryCalendarView: View {
     }
 
     @ViewBuilder private var legendItems: some View {
-        CalendarLegendItem("Strength", marker: .square(ActivityColor.strength))
-        CalendarLegendItem("Run", marker: .dot(ActivityColor.run))
-        CalendarLegendItem("Steps vs your average", marker: .ring(ActivityColor.steps))
+        CalendarLegendItem("Strength", marker: .square(ActivityPalette.strength))
+        CalendarLegendItem("Run", marker: .dot(ActivityPalette.run))
+        CalendarLegendItem("Steps vs your average", marker: .ring(ActivityPalette.walk))
     }
 
     private var totals: some View {
@@ -231,7 +231,7 @@ private struct DayDetailRows: View {
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
                     Image(systemName: "dumbbell.fill")
-                        .foregroundStyle(ActivityColor.strength)
+                        .foregroundStyle(ActivityPalette.strength)
                         .accessibilityHidden(true)
                     SessionRow(summary: summary)
                 }
@@ -254,7 +254,7 @@ private struct DayDetailRows: View {
         if let steps = detail.steps {
             Label(steps, systemImage: "shoeprints.fill")
                 .monospacedDigit()
-                .labelStyle(TintedIconLabelStyle(tint: ActivityColor.steps))
+                .labelStyle(TintedIconLabelStyle(tint: ActivityPalette.walk))
         }
     }
 }

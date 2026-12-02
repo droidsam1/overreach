@@ -99,11 +99,11 @@ public struct SessionReportSheet: View {
     }
 
     private var summary: some View {
-        Card(tone: content.isJustSaved ? .done : nil) {
+        Card(tone: content.isJustSaved ? .completed(.strength) : nil) {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 if content.isJustSaved {
                     AdaptiveStack(spacing: Spacing.medium) {
-                        ReadinessRing(tone: .done, size: 54, accessibilityLabel: "")
+                        ReadinessRing(tone: .completed(.strength), size: 54, accessibilityLabel: "")
                             .accessibilityHidden(true)
                         SectionHeader(Text("Workout saved to History"), font: .title2.weight(.bold))
                     }
