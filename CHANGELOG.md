@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   time variation appears as a descriptive measurement (#349).
 
 ### Added
+- AI context exports and the Markdown report state the days since the last heavy leg session and the last run, and today's check-in soreness (0 to 3), computed by the app in `DayTraining` so the assistant does not count days. They are optional fields of `today.training` that older readers ignore (#413).
 - Today suggests an easier day when check-in soreness is 2 or 3 and the last heavy leg session was 4 or more days ago (at least 72 h): no hard run, lighter or no leg work, an easy walk, and medical advice if the pain is in a joint or tendon or does not settle. The readiness colour does not change; the threshold is `LowerBodyLoad.Settings.lingeringSorenessDays` (#411).
 - The check-in asks what may explain an HRV or resting HR deviation (alcohol last night, late or heavy meal, heat,
   travel, poor night, none of these). The answer shows beside the reading as what you reported, leaves the light

@@ -74,8 +74,17 @@ extension ContextPack {
         public var strength: Bool
         public var run: Bool
         public var lowerBody: String
+        /// Optional, added after v1 shipped. Whole calendar days since the last heavy lower-body session; 0 is today.
+        public var daysSinceHeavyLegs: Int?
+        /// Optional, added after v1 shipped. Whole calendar days since the last run; 0 is today.
+        public var daysSinceRun: Int?
+        /// Optional, added after v1 shipped. Today's check-in soreness, 0 (none) … 3 (very sore).
+        public var soreness: Int?
 
         init(_ training: DayTraining) {
+            daysSinceHeavyLegs = training.daysSinceHeavyLegs
+            daysSinceRun = training.daysSinceRun
+            soreness = training.soreness
             strength = training.hasStrength
             run = training.hasRun
             lowerBody = switch training.lowerBody {

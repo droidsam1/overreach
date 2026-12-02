@@ -74,10 +74,28 @@ public enum MarkdownReportRenderer {
                 lines.append("- Training status (watch): \(status)")
             }
         }
-        if report.readiness == nil && report.today == nil {
+        lines += trainingTiming(report.trainingTiming)
+        if report.readiness == nil && report.today == nil && report.trainingTiming == nil {
             lines.append("No data for today.")
         }
         return lines
+    }
+
+    private static func trainingTiming(_ timing: TrainingTiming?) -> [String] {
+        guard let timing else { return [] }
+        var lines: [String] = []
+        if let days = timing.daysSinceHeavyLegs { lines.append("- Last heavy leg session: \(daysAgo(days))") }
+        if let days = timing.daysSinceRun { lines.append("- Last run: \(daysAgo(days))") }
+        if let soreness = timing.soreness { lines.append("- Soreness reported today: \(soreness)/3") }
+        return lines
+    }
+
+    private static func daysAgo(_ days: Int) -> String {
+        switch days {
+        case 0: "today"
+        case 1: "1 day ago"
+        default: "\(days) days ago"
+        }
     }
 
     private static func dailyTrends(_ report: TrainingReport) -> [String] {

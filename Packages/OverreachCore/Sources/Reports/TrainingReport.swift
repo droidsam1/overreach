@@ -22,6 +22,21 @@ public struct SessionSummary: Hashable, Sendable {
     }
 }
 
+/// Timing of recent training, computed by `TrainingServices` and passed through unchanged so the reader does not
+/// have to count days (ADR-0048). Values are whole calendar days; 0 is today.
+public struct TrainingTiming: Hashable, Sendable {
+    public var daysSinceHeavyLegs: Int?
+    public var daysSinceRun: Int?
+    /// Soreness from today's check-in, 0 (none) … 3 (very sore).
+    public var soreness: Int?
+
+    public init(daysSinceHeavyLegs: Int? = nil, daysSinceRun: Int? = nil, soreness: Int? = nil) {
+        self.daysSinceHeavyLegs = daysSinceHeavyLegs
+        self.daysSinceRun = daysSinceRun
+        self.soreness = soreness
+    }
+}
+
 /// Everything the report contains. Built by the app from repositories and `Analytics`; rendered by
 /// `MarkdownReportRenderer`. The same content will feed the in-app assistant (ADR-0006).
 public struct TrainingReport: Sendable {
@@ -39,6 +54,7 @@ public struct TrainingReport: Sendable {
     /// Rendered balance suggestions from the same audit used in Trends.
     public var muscleBalance: [String]
     public var sleepTrainingTiming: CircadianTiming.Report?
+    public var trainingTiming: TrainingTiming?
 
     public init(
         generatedAt: Date,
@@ -51,8 +67,10 @@ public struct TrainingReport: Sendable {
         checkIns: [CheckIn] = [],
         question: String? = nil,
         muscleBalance: [String] = [],
-        sleepTrainingTiming: CircadianTiming.Report? = nil
+        sleepTrainingTiming: CircadianTiming.Report? = nil,
+        trainingTiming: TrainingTiming? = nil
     ) {
+        self.trainingTiming = trainingTiming
         self.generatedAt = generatedAt
         self.athleteContext = athleteContext
         self.today = today

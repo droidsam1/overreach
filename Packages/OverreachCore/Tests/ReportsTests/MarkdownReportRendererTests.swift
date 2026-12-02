@@ -178,6 +178,22 @@ struct MarkdownReportRendererTests {
         #expect(!MarkdownReportRenderer.render(TrainingReport(generatedAt: .now)).contains("## Muscle balance"))
     }
 
+    @Test func statesDaysSinceTheLastHeavyLegSessionAndRunWithSoreness() {
+        let timing = TrainingTiming(daysSinceHeavyLegs: 3, daysSinceRun: 0, soreness: 2)
+        let markdown = MarkdownReportRenderer.render(TrainingReport(generatedAt: .now, trainingTiming: timing))
+        #expect(markdown.contains("- Last heavy leg session: 3 days ago"))
+        #expect(markdown.contains("- Last run: today"))
+        #expect(markdown.contains("- Soreness reported today: 2/3"))
+        #expect(!markdown.contains("No data for today."))
+    }
+
+    @Test func omitsUnknownTiming() {
+        let timing = TrainingTiming(daysSinceHeavyLegs: 1)
+        let markdown = MarkdownReportRenderer.render(TrainingReport(generatedAt: .now, trainingTiming: timing))
+        #expect(markdown.contains("- Last heavy leg session: 1 day ago"))
+        #expect(!markdown.contains("Last run") && !markdown.contains("Soreness reported"))
+    }
+
     @Test func emptyReportStillRenders() {
         let markdown = MarkdownReportRenderer.render(TrainingReport(generatedAt: Date(timeIntervalSince1970: 0)))
         #expect(markdown.contains("No data for today."))

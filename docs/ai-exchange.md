@@ -40,7 +40,7 @@ The context's top-level fields:
 | `routines` | `id`, `name`, `focus`, `exercises` (names, in order), `prescriptions` (`exercise`, `scheme`) when the routine has its own sets and reps |
 | `sessions` | Optional `rotationAdjustments` (see below). Oldest first: `id`, `date`, `startedAt`, `durationSeconds`, `name`, `focus`, `source`, `sessionRPE`, `notes`, and `exercises` with `exercise` (name), `notes`, `sets` and `countsForProgression` (`false` when the app excludes the exercise from progression, such as after a cap or an unfinished workout), and `watch` when a watch recorded the same workout (`source`, `averageHeartRate`, `maxHeartRate`, Garmin `trainingLoad` in its own units, `aerobicTrainingEffect`, `anaerobicTrainingEffect`) |
 | `exerciseTrends` | Per exercise in the period: `exposures`, `status` (`progressing`, `holding`, `stalled`, `notEnoughData`, judged over the last year with a working exposure in the last 28 days), `lastWorkingWeightKg`, and `estimatedOneRepMaxKg` per session (`date`, `kg`) |
-| `checkIns` | `date`, `isSick`, `energy` (1–5), `soreness` (1–5), `note` |
+| `checkIns` | `date`, `isSick`, `energy` (1–5), `soreness` (0–3), `note` |
 | `dailyMetrics` | Per day and `source`: HRV, its statistic (`hrvMetric`: Garmin `rmssd` or Apple Watch `sdnn`, never comparable) and its baseline, resting heart rate, sleep (total, deep, REM, score), body battery, stress, steps, VO2max, training readiness, acute load, recovery time, and optional HRV high and status, light and awake sleep time, respiration rate, oxygen saturation and training status |
 | `sleepTrainingTiming` | Optional summary from the same recent sleep and training analysis used in Recovery & Progress. Requires all health metric groups, as does the daily assessment. |
 | `today` | Optional local readiness and deload decisions for `period.to`, and `training`: what was already done that day. See the decision fields below. |
@@ -107,6 +107,10 @@ routine by UUID or use a `name:` prefix for rotations inferred from workout name
   `hrvBelowBaseline` refers to the comparable readings used by today's readiness assessment.
   `today.training` has `strength` and `run` (completed today) and `lowerBody` (`none`, `today` or `yesterdayHeavy`);
   the app holds back an unplanned run after lower-body work, so do not propose a second session or such a run.
+  Optional, added after v1 shipped: `daysSinceHeavyLegs` and `daysSinceRun` are whole calendar days since the last
+  heavy lower-body session and the last run (0 is today), and `soreness` is today's check-in answer from 0 (none)
+  to 3 (very sore). The app computes them; use them to place soreness or fatigue in time instead of attributing it
+  to the week's total. Each is omitted when unknown. They describe training timing, not a diagnosis.
   The export omits private check-in answers and their corresponding reason identifiers. The readiness level and
   deload state still reflect the full assessment shown in Today.
 

@@ -38,6 +38,24 @@ struct DayTrainingTests {
         )
     }
 
+    @Test func countsWholeCalendarDaysSinceTheLastHeavyLegSessionAndRun() {
+        let training = DayTraining.assess(
+            sessions: [session(squat, hoursAgo: 70, sets: 9), session(squat, hoursAgo: 100, sets: 9)],
+            recordings: [], runs: [run(hoursAgo: 50), run(hoursAgo: 200)], exercises: [squat, bench],
+            now: now, calendar: calendar, soreness: 2
+        )
+        #expect(training.daysSinceHeavyLegs == 3)
+        #expect(training.daysSinceRun == 2)
+        #expect(training.soreness == 2)
+    }
+
+    @Test func leavesTheTimingUnknownWithoutAHeavyLegSessionOrRun() {
+        let training = assess(sessions: [session(squat, hoursAgo: 60, sets: 4), session(bench, hoursAgo: 5, sets: 10)])
+        #expect(training.daysSinceHeavyLegs == nil)
+        #expect(training.daysSinceRun == nil)
+        #expect(training.soreness == nil)
+    }
+
     @Test func aRestDayHoldsNothingBack() {
         let training = assess()
         #expect(!training.hasTrained)
