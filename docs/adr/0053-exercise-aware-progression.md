@@ -15,7 +15,7 @@ step despite very different working weights.
 
 Assign a progression profile to every built-in exercise by stable catalog ID. Shared recommendation paths
 resolve explicit routine prescriptions first, then saved exercise settings, then a profile default.
-Unclassified exercises start at 8–12 reps. Use the existing strength prescription (4 × 4 at RPE 8) for squat,
+Custom or imported exercises can choose a profile. Unclassified exercises start at 8–12 reps. Use the existing strength prescription (4 × 4 at RPE 8) for squat,
 press, row and deadlift variants tagged as primary, and pull-ups or dips, when the focus is strength.
 Otherwise, typical compound work uses 6–12, deadlifts 5–8, unilateral work 8–12, and pull-ups and dips 5–10.
 General bodyweight accessories and isolation work start at 8–15. Lateral and rear-delt work, face pulls,

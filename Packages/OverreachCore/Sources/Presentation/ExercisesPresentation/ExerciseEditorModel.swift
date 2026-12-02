@@ -24,6 +24,7 @@ public struct MergeConfirmation: Hashable, Sendable {
 public final class ExerciseEditorModel {
     public var draft: MappingDraft
     public var movementPattern: MovementPattern?
+    public var progressionProfile: ExerciseProgressionProfile?
     public var name: String
     /// Other names, separated by commas. Used by search and to match imported exercises.
     public var aliasesText: String
@@ -36,6 +37,9 @@ public final class ExerciseEditorModel {
 
     public let muscleOptions: [Option<MuscleGroup>] = MuscleGroup.allCases.map { Option(value: $0, name: $0.displayName) }
     public let movementPatternOptions = MovementPattern.allCases.map { Option(value: $0, name: $0.displayName) }
+    public let progressionProfileOptions = ExerciseProgressionProfile.allCases.map {
+        Option(value: $0, name: $0.optionName)
+    }
     public let equipmentOptions: [Option<Equipment>] = Equipment.allCases.map { Option(value: $0, name: $0.displayName) }
 
     private let list: ExercisesModel
@@ -51,6 +55,7 @@ public final class ExerciseEditorModel {
         let exercise = list.exercise(id: exerciseID)
         draft = exercise.map(MappingDraft.init) ?? MappingDraft()
         movementPattern = exercise?.movementPattern
+        progressionProfile = exercise?.progressionProfile
         selectedIllustration = exercise.flatMap(ExerciseArtwork.illustration(for:))
         name = exercise?.name ?? ""
         initialAliasesText = exercise?.aliases.sorted().joined(separator: ", ") ?? ""
@@ -187,6 +192,7 @@ public final class ExerciseEditorModel {
         edited.secondaryMuscles = draft.secondary
         edited.equipment = draft.equipment
         edited.movementPattern = movementPattern
+        edited.progressionProfile = progressionProfile
         edited.illustrationID = selectedIllustration
         return await list.saveExercise(edited)
     }

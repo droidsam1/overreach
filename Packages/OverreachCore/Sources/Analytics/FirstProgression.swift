@@ -53,14 +53,14 @@ public enum FirstProgression {
     }
 
     private static func allowsBaselineStrategies(for exercise: Exercise, focus: TrainingFocus?) -> Bool {
-        guard let profile = ExerciseCatalog.progressionProfile(of: exercise.id) else { return false }
+        guard let profile = exercise.effectiveProgressionProfile else { return false }
         return focus == .strength && ExerciseProgressionDefaults.allowsHeavyProgression(profile)
     }
 
     private static func repChoice(
         from last: ExerciseExposure, settings: ProgressionSettings, exercise: Exercise, reps: [Int]
     ) -> [Choice] {
-        switch ExerciseCatalog.progressionProfile(of: exercise.id) {
+        switch exercise.effectiveProgressionProfile {
         case .isometric, .power, .conditioning: return []
         default: break
         }

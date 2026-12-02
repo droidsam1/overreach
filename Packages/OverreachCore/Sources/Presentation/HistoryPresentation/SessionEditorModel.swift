@@ -88,12 +88,12 @@ public final class SessionEditorModel: Identifiable {
     }
 
     public func usesDuration(for exerciseID: UUID, set: WorkoutSet) -> Bool {
-        let profile = ExerciseCatalog.progressionProfile(of: exerciseID)
+        let profile = catalog.first { $0.id == exerciseID }?.effectiveProgressionProfile
         return set.durationSeconds != nil || (set.reps == nil && (profile == .isometric || profile == .conditioning))
     }
 
     public func usesDistance(for exerciseID: UUID, set: WorkoutSet) -> Bool {
-        let profile = ExerciseCatalog.progressionProfile(of: exerciseID)
+        let profile = catalog.first { $0.id == exerciseID }?.effectiveProgressionProfile
         return set.distanceMeters != nil || (set.reps == nil && profile == .conditioning)
     }
 

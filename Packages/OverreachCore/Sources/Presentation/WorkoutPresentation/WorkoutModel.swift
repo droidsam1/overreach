@@ -873,7 +873,7 @@ public final class WorkoutModel {
     private func preparePerformance(
         _ exercise: Exercise, id: UUID, sessions: [StrengthSession]
     ) -> DraftExercise? {
-        guard let profile = ExerciseCatalog.progressionProfile(of: exercise.id),
+        guard let profile = exercise.effectiveProgressionProfile,
               profile == .isometric || profile == .conditioning || profile == .power else { return nil }
         let previous = PerformanceProgression.latest(exerciseID: exercise.id, sessions: sessions)
         let mayProgress = rotationRPECap == nil && deloadPlan == nil

@@ -5,7 +5,7 @@ extension DraftExercise {
     /// Selects the editor even when resuming older drafts of an exercise.
     public var performanceProfile: ExerciseProgressionProfile? {
         guard !isPrescribedByRoutine, appliedSettings == nil else { return nil }
-        let profile = ExerciseCatalog.progressionProfile(of: exercise.id)
+        let profile = exercise.effectiveProgressionProfile
         switch profile {
         case .isometric, .conditioning:
             // Drafts from before time and distance fields keep their original rep editor.

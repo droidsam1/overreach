@@ -2500,6 +2500,40 @@
         }
       }
     },
+    "Bodyweight accessory": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio con peso corporal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio con peso corporal"
+          }
+        }
+      }
+    },
+    "Bodyweight strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza con peso corporal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza con peso corporal"
+          }
+        }
+      }
+    },
     "Both": {
       "extractionState": "manual",
       "localizations": {
@@ -3618,6 +3652,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Completado esta semana"
+          }
+        }
+      }
+    },
+    "Compound accessory": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio multiarticular"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio multiarticular"
+          }
+        }
+      }
+    },
+    "Conditioning exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicio de acondicionamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercicio de acondicionamento"
           }
         }
       }
@@ -5441,6 +5509,23 @@
         }
       }
     },
+    "Deadlift strength lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso muerto de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso morto de forza"
+          }
+        }
+      }
+    },
     "Declaring a block tells the app a run of similar sessions is intentional.": {
       "extractionState": "manual",
       "localizations": {
@@ -6355,6 +6440,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Duración en segundos"
+          }
+        }
+      }
+    },
+    "Dynamic core": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tronco dinámico"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tronco dinámico"
           }
         }
       }
@@ -8620,6 +8722,23 @@
         }
       }
     },
+    "Higher-rep accessory": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio de repeticiones altas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio de repeticións altas"
+          }
+        }
+      }
+    },
     "Hip hinge": {
       "extractionState": "manual",
       "localizations": {
@@ -9755,6 +9874,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Está repartido ou nun punto concreto?"
+          }
+        }
+      }
+    },
+    "Isolation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aislamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Illamento"
+          }
+        }
+      }
+    },
+    "Isometric hold": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isométrico"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isométrico"
           }
         }
       }
@@ -15675,6 +15828,23 @@
         }
       }
     },
+    "Power exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicio de potencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercicio de potencia"
+          }
+        }
+      }
+    },
     "Prefer not to say": {
       "extractionState": "manual",
       "localizations": {
@@ -15845,6 +16015,23 @@
         }
       }
     },
+    "Primary strength lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levantamiento principal de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levantamento principal de forza"
+          }
+        }
+      }
+    },
     "Priority": {
       "extractionState": "manual",
       "localizations": {
@@ -15994,6 +16181,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Progresión"
+          }
+        }
+      }
+    },
+    "Progression profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil de progresión"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil de progresión"
           }
         }
       }
@@ -24018,6 +24222,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Historial unificado"
+          }
+        }
+      }
+    },
+    "Unilateral accessory": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio unilateral"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio unilateral"
           }
         }
       }

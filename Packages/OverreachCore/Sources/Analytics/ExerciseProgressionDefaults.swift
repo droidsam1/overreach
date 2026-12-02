@@ -5,7 +5,7 @@ public enum ExerciseProgressionDefaults {
     public static let evidence = EvidenceReference(key: "exercise-progression-profiles", level: .heuristic)
 
     public static func scheme(for exercise: Exercise?, focus: TrainingFocus?) -> ProgressionScheme {
-        guard let exercise, let profile = ExerciseCatalog.progressionProfile(of: exercise.id) else {
+        guard let exercise, let profile = exercise.effectiveProgressionProfile else {
             return .default
         }
         if focus == .strength && allowsHeavyProgression(profile) {
