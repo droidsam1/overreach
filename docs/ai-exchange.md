@@ -122,6 +122,10 @@ routine by UUID or use a `name:` prefix for rotations inferred from workout name
   `hrvBelowBaseline` refers to the comparable readings used by today's readiness assessment.
   `today.training` has `strength` and `run` (completed today) and `lowerBody` (`none`, `today` or `yesterdayHeavy`);
   the app holds back an unplanned run after lower-body work, so do not propose a second session or such a run.
+  Optional, added after v1 shipped: `daysSinceHeavyLegs` and `daysSinceRun` are whole calendar days since the last
+  heavy lower-body session and the last run (0 is today), and `soreness` is today's check-in answer from 0 (none)
+  to 3 (very sore). The app computes them; use them to place soreness or fatigue in time instead of attributing it
+  to the week's total. Each is omitted when unknown. They describe training timing, not a diagnosis.
   The export omits private check-in answers and their corresponding reason identifiers. The readiness level and
   deload state still reflect the full assessment shown in Today.
 
