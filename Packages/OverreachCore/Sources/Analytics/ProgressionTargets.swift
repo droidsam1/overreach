@@ -89,8 +89,8 @@ public enum ProgressionTargets {
         let defaultIncrement = ProgressionSettings.defaultIncrement(for: .other, weightUnit: weightUnit)
         var settings = stored ?? exercise.map { ProgressionSettings(for: $0, weightUnit: weightUnit) }
             ?? ProgressionSettings(incrementKg: defaultIncrement)
-        if stored == nil, let focus {
-            settings.scheme = FocusPrescription.for(focus).defaultScheme
+        if stored == nil {
+            settings.scheme = ExerciseProgressionDefaults.scheme(for: exercise, focus: focus)
         }
         if let prescription {
             settings.scheme = prescription

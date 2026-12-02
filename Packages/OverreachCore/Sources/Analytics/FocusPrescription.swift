@@ -80,10 +80,13 @@ extension FocusPrescription {
 extension ProgressionSettings {
     /// The same settings with `focus` declared. A scheme that was the one suggested for the previous focus follows
     /// the new focus; a scheme the user chose stays.
-    public func declaring(_ focus: TrainingFocus?) -> ProgressionSettings {
+    public func declaring(_ focus: TrainingFocus?, exercise: Exercise? = nil) -> ProgressionSettings {
         var updated = self
-        if requiresLoggedEffort != true, scheme == FocusPrescription.suggestedScheme(for: self.focus) {
-            updated.scheme = FocusPrescription.suggestedScheme(for: focus)
+        let previousDefault = exercise.map { ExerciseProgressionDefaults.scheme(for: $0, focus: self.focus) }
+            ?? FocusPrescription.suggestedScheme(for: self.focus)
+        if requiresLoggedEffort != true, scheme == previousDefault {
+            updated.scheme = exercise.map { ExerciseProgressionDefaults.scheme(for: $0, focus: focus) }
+                ?? FocusPrescription.suggestedScheme(for: focus)
         }
         updated.focus = focus
         return updated

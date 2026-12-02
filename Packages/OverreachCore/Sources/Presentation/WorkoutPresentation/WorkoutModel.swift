@@ -675,11 +675,11 @@ public final class WorkoutModel {
     /// progression settings do. Its target is recomputed; sets already done are kept.
     public func setFocus(_ focus: TrainingFocus?, of exerciseID: DraftExercise.ID) async {
         guard let exercise = exercises.first(where: { $0.id == exerciseID })?.exercise else { return }
-        let defaults = ProgressionSettings(for: exercise)
+        let defaults = ProgressionTargets.settings(for: exercise, stored: nil, weightUnit: weightUnit)
         do {
             let stored = try await progression.progressionSettings(for: exercise.id)
             guard stored?.focus != focus else { return }
-            let updated = (stored ?? defaults).declaring(focus)
+            let updated = (stored ?? defaults).declaring(focus, exercise: exercise)
             // Settings equal to the defaults are not stored, so the exercise keeps following the session.
             if updated == defaults {
                 try await progression.deleteProgressionSettings(for: exercise.id)
@@ -833,7 +833,8 @@ public final class WorkoutModel {
         // During an accepted deload week the same exercises are trained lighter (ADR-0027).
         let adjusted = deloadPlan.map { $0.applied(to: progressed, incrementKg: settings.incrementKg) } ?? progressed
         let target = cappedTarget(adjusted, previousLoad: history.last?.workingWeightKg)
-        let choices = fromBaseline && readSettings ? baselineChoices(history: history, settings: settings) : []
+        let choices = fromBaseline && readSettings
+            ? baselineChoices(history: history, settings: settings, exercise: exercise, focus: declaredFocus) : []
         let lift = LiftStatus.assess(exerciseID: exercise.id, history: history, settings: settings, now: now)
         let primed = isPrimed(exercise, before: id)
         let fallbackWeightKg = history.last?.workingWeightKg
@@ -874,10 +875,10 @@ public final class WorkoutModel {
     }
 
     private func baselineChoices(
-        history: [ExerciseExposure], settings: ProgressionSettings
+        history: [ExerciseExposure], settings: ProgressionSettings, exercise: Exercise, focus: TrainingFocus?
     ) -> [FirstProgression.Choice] {
         guard deloadPlan == nil, rotationRPECap == nil, history.count == 1, let first = history.first else { return [] }
-        return FirstProgression.choices(from: first, settings: settings)
+        return FirstProgression.choices(from: first, settings: settings, exercise: exercise, focus: focus)
     }
 
     private func cappedTarget(_ target: ExerciseTarget, previousLoad: Double?) -> ExerciseTarget {

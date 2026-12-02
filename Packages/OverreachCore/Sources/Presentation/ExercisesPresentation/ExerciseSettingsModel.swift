@@ -50,8 +50,8 @@ public final class ExerciseSettingsModel {
     /// `nil` = automatic. While the scheme is the suggested one, it follows the focus.
     public var focus: TrainingFocus? {
         didSet {
-            if requiresLoggedEffort != true, scheme == Self.suggestedScheme(for: oldValue) {
-                apply(Self.suggestedScheme(for: focus))
+            if requiresLoggedEffort != true, scheme == suggestedScheme(for: oldValue) {
+                apply(suggestedScheme(for: focus))
             }
         }
     }
@@ -119,7 +119,7 @@ public final class ExerciseSettingsModel {
 
     /// "Suggested for Strength: 4 × 4 @ RPE 8 · +2.5 kg · rest 3:00–5:00"
     public var suggestionLine: String {
-        let suggested = Self.suggestedScheme(for: focus)
+        let suggested = suggestedScheme(for: focus)
         let increment = defaults.incrementKg > 0
             ? "+" + format.weight(defaults.incrementKg)
             : L10n.text("no added load")
@@ -175,10 +175,12 @@ public final class ExerciseSettingsModel {
 
     // MARK: Helpers
 
-    private var defaults: ProgressionSettings { ProgressionSettings(for: exercise, weightUnit: format.weightUnit) }
+    private var defaults: ProgressionSettings {
+        ProgressionTargets.settings(for: exercise, stored: nil, weightUnit: format.weightUnit)
+    }
 
-    private static func suggestedScheme(for focus: TrainingFocus?) -> ProgressionScheme {
-        FocusPrescription.suggestedScheme(for: focus)
+    private func suggestedScheme(for focus: TrainingFocus?) -> ProgressionScheme {
+        ExerciseProgressionDefaults.scheme(for: exercise, focus: focus)
     }
 
     private var requiresLoggedEffort: Bool?

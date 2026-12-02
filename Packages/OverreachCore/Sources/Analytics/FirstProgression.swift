@@ -12,7 +12,9 @@ public enum FirstProgression {
         public let target: ExerciseTarget
     }
 
-    public static func choices(from last: ExerciseExposure, settings: ProgressionSettings) -> [Choice] {
+    public static func choices(
+        from last: ExerciseExposure, settings: ProgressionSettings, exercise: Exercise? = nil, focus: TrainingFocus? = nil
+    ) -> [Choice] {
         guard isUsable(last) else { return [] }
         let reps = last.sets.compactMap(\.reps)
         let weight = last.workingWeightKg
@@ -20,6 +22,10 @@ public enum FirstProgression {
               maximum <= 48, reps.count <= 10, maximum - minimum <= 3,
               last.setsAtWorkingWeight.count == last.sets.count,
               weight > 0 || settings.incrementKg == 0 else { return [] }
+
+        if let exercise, !allowsBaselineStrategies(for: exercise, focus: focus) {
+            return repChoice(from: last, settings: settings, exercise: exercise, reps: reps)
+        }
 
         let count = reps.count
         let rpe = settings.scheme.targetRPE
@@ -43,6 +49,25 @@ public enum FirstProgression {
             }
         }
         return choices
+    }
+
+    private static func allowsBaselineStrategies(for exercise: Exercise, focus: TrainingFocus?) -> Bool {
+        guard let profile = ExerciseCatalog.progressionProfile(of: exercise.id) else { return false }
+        return focus == .strength && ExerciseProgressionDefaults.allowsHeavyProgression(profile)
+    }
+
+    private static func repChoice(
+        from last: ExerciseExposure, settings: ProgressionSettings, exercise: Exercise, reps: [Int]
+    ) -> [Choice] {
+        switch ExerciseCatalog.progressionProfile(of: exercise.id) {
+        case .isometric, .power, .conditioning: return []
+        default: break
+        }
+        guard case let .doubleProgression(_, lower, upper, rpe) = settings.scheme,
+              let minimum = reps.min(), minimum >= lower else { return [] }
+        return [choice(.repetitions, scheme: .doubleProgression(
+            sets: reps.count, minReps: lower, maxReps: upper, targetRPE: rpe
+        ), from: last, settings: settings)]
     }
 
     static func isUsable(_ exposure: ExerciseExposure) -> Bool {
