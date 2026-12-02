@@ -65,6 +65,7 @@ struct ContextPackPainTests {
         #expect(exported["episodeDays"] as? Int == 1)
         #expect(exported["recentReports"] as? Int == 1)
         #expect(exported["pausesRunning"] as? Bool == true)
+        #expect(exported["needsCareToday"] as? Bool == false)
         #expect(exported["evidenceKey"] as? String == "localized-pain-guidance")
     }
 
@@ -75,6 +76,27 @@ struct ContextPackPainTests {
         let object = try json(ContextInput(today: .init(assessment)))
         let today = try #require(object["today"] as? [String: Any])
         #expect(today["painGuidance"] == nil)
+    }
+
+    @Test func runPainIsDroppedWithoutThePersonalGroup() throws {
+        let run = RunActivity(
+            id: "g1", source: .garmin, startedAt: now.addingTimeInterval(-86_400), durationSeconds: 2_400,
+            distanceMeters: 5_000
+        )
+        var report = RunPainReport(run)
+        report.answer(during: 4, after: 2, settledByMorning: true)
+        var goal = TrainingGoal(kind: .hybrid)
+        goal.record(report)
+        let pack = ContextPackBuilder.build(
+            ContextInput(profile: AthleteProfile(goal: goal), runs: [run]),
+            period: day.adding(days: -27, calendar: calendar)...day, now: now, calendar: calendar
+        )
+        #expect(pack.runs.first?.pain?.severityDuring == 4)
+        let others = Set(ContextMetricGroup.allCases).subtracting([.personal])
+        let withoutPersonal = pack.selectingMetrics(others, cycle: true)
+        #expect(withoutPersonal.runs.first?.pain == nil)
+        let withPersonal = pack.selectingMetrics(Set(ContextMetricGroup.allCases), cycle: true)
+        #expect(withPersonal.runs.first?.pain?.severityDuring == 4)
     }
 
     @Test func runsCarryTheirPainAnswers() throws {

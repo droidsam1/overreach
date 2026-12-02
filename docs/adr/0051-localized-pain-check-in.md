@@ -30,15 +30,19 @@ science review of that proposal found four problems:
    Severity during activity 0 to 10 (tolerated up to 3, the shared product default), settled overnight, morning
    stiffness over 30 minutes, limits movement, worse than yesterday, and onset (sudden during a session or gradual).
 5. **Red flags escalate at once.** Cannot bear weight, pain at one point on the bone, night or rest pain,
-   numbness or weakness, locking or giving way, dark urine after extreme soreness, fever with joint pain. Any of them,
-   a sudden onset that limits movement, or tingling in the lower back → see a clinician before training the area.
+   numbness or weakness, locking or giving way, dark urine after extreme soreness, fever with joint pain, numbness
+   between the legs or bladder or bowel change. Any of them,
+   a sudden onset that limits movement, or tingling in the lower back → see a clinician before training the area. Saddle numbness or bladder change, dark urine, cannot bear weight and
+   fever with joint pain say to get medical care today (`needsCareToday`).
 6. **Episodes and recurrence are computed, not stored.** Reports of the same zone at most 3 days apart form an episode;
    today is day 1. An episode of 7 days or more, or 3 reports of the zone in 30 days over more than one episode,
    escalates. Diffuse dull soreness that lasts 7 days escalates too, because soreness from hard work resolves in 5 to 7
    days. The 3, 7 and 3-in-30 values are product heuristics.
 7. **Four levels of guidance.** See a clinician now; modify and see a clinician; modify the load; expected soreness.
-   Advice is relative rest: other areas train as usual, the painful one gets less range, load or eccentric work.
-   Running pauses for a lower-limb zone at the first two levels, with low-impact cardio as the pain-free option.
+   Advice follows pain monitoring: keep training the area while pain stays at 3/10 or less and settles by morning,
+   adjusting range, load or tempo (Silbernagel 2007; Malliaras 2013). Soreness may be trained again, lighter.
+   Running pauses for a lower-limb zone on an urgent red flag or worse, limiting, over-tolerance or unsettled pain,
+   not for a long episode alone, with low-impact cardio as the pain-free option.
 8. **Zero weight in the readiness colour.** Localized pain changes which exercise to do, not whether to train.
    `ReadinessRules` does not read it.
 9. **Shared with the AI.** The context pack carries the block in `checkIns`, the app's guidance in `today.painGuidance`

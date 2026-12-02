@@ -76,6 +76,12 @@ public final class AskAIModel {
     public let periodOptions = ContextPeriod.allCases.map { Option(value: $0, name: $0.displayName) }
     public let requestOptions = StarterRequest.allCases.map { Option(value: $0, name: $0.displayName) }
 
+    /// A reminder under the request when the data it needs is not selected.
+    public var requestHint: String? {
+        guard request == .pain, !metricGroups.contains(.personal) else { return nil }
+        return L10n.text("Include profile biometrics and check-ins to share your pain reports.")
+    }
+
     public let metricOptions = ContextMetricGroup.allCases.map { Option(value: $0, name: $0.displayName) }
 
     private var preparationID = UUID()

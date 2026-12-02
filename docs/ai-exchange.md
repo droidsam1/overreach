@@ -22,7 +22,7 @@ training load and fitness, steps and walks, or profile biometrics and check-ins.
 setting are off by default. The app previews the exact report and requires confirmation before enabling the share
 sheet, clipboard and file export. Editing the selection requires a new confirmation. Restored Garmin data is read
 from the on-device cache. The export contains normalized fields and excludes credentials, raw provider payloads
-and precise GPS routes. Without health data, the export excludes profile biometrics, check-ins, daily metrics, the daily
+and precise GPS routes. Without health data, the export excludes profile biometrics, check-ins (and with them each run's `pain` answers), daily metrics, the daily
 assessment, strength watch summaries, and heart rate, load and training effect from runs. The daily assessment is also excluded when cycle tracking is configured and the cycle setting
 is kept private. Training notes are
 included and can contain information the user entered manually.
@@ -61,12 +61,12 @@ A check-in's optional `localizedPain` is one area of pain or soreness, all field
 `tinglingOrNumb`, `swollen`), `onset` (`suddenDuringSession`, `gradual`), `severityDuringActivity` (0–10),
 `settledOvernight`, `morningStiffness` (over 30 minutes), `limitsMovement`, `worseThanYesterday` and `redFlags`
 (`cannotBearWeight`, `pointOnBone`, `nightOrRestPain`, `numbnessOrWeakness`, `lockingOrGivingWay`,
-`darkUrineAfterSevereSoreness`, `feverWithJointPain`). It never changes the readiness colour.
+`darkUrineAfterSevereSoreness`, `feverWithJointPain`, `saddleNumbnessOrBladderChange`). It never changes the readiness colour.
 
 `today.painGuidance` is the app's rule applied to today's report: `level` (`seeClinicianNow`, `modifyAndSeeClinician`,
 `modifyLoad`, `expectedSoreness`), `zone`, `episodeDays` (days since the first report of the zone in the current
-episode; reports at most 3 days apart continue it), `recentReports` (days with the zone in the last 30), `pausesRunning`
-and `evidenceKey`. It is a conservative rule, not a diagnosis: prefer it when it is more cautious than your own reading.
+episode; reports at most 3 days apart continue it), `recentReports` (days with the zone in the last 30), `pausesRunning`,
+`needsCareToday` (a red flag that needs medical care today) and `evidenceKey`. It is a conservative rule, not a diagnosis: prefer it when it is more cautious than your own reading.
 
 ### Rotation adjustments
 

@@ -18,11 +18,19 @@ public struct PainGuidanceCard: Hashable, Sendable {
         var body: String
         switch result.level {
         case .seeClinicianNow:
-            title = L10n.text("See a clinician before training this area")
-            body = L10n.format(
-                "What you reported should not wait. Don't load your {1} today and see a clinician before training it.",
-                area
-            )
+            if result.needsCareToday {
+                title = L10n.text("Get medical care today")
+                body = L10n.format(
+                    "What you reported needs medical care today. Don't train your {1} until you have been seen.", area
+                )
+            } else {
+                title = L10n.text("See a clinician before training this area")
+                body = L10n.format(
+                    "What you reported should not wait. Don't load your {1} today and see a clinician before "
+                        + "training it.",
+                    area
+                )
+            }
             emphasis = .urgent
         case .modifyAndSeeClinician:
             title = L10n.text("Change your training and get it checked")
@@ -34,8 +42,8 @@ public struct PainGuidanceCard: Hashable, Sendable {
         case .modifyLoad:
             title = L10n.text("Train around this area")
             body = L10n.format(
-                "Train other areas as usual. For your {1}, reduce range, load or eccentric work, "
-                    + "and stop if pain goes above {2}/10 or hasn't settled by the next morning.",
+                "Train other areas as usual. Keep training your {1} if pain stays at {2}/10 or less "
+                    + "and settles by the next morning; adjust range, load or tempo to stay there.",
                 area, String(LocalizedPainGuidance.Settings().toleratedSeverity)
             )
             emphasis = .caution
@@ -43,7 +51,8 @@ public struct PainGuidanceCard: Hashable, Sendable {
             title = L10n.text("Soreness is expected")
             body = L10n.format(
                 "Soreness spread through the muscle after hard work is expected and usually fades within a few days. "
-                    + "Easy movement helps. Avoid heavy eccentric work for your {1} until it fades.",
+                    + "Training your {1} again is not harmful, but it is weaker until the soreness fades, "
+                    + "so keep its load light. Easy movement helps.",
                 area
             )
             emphasis = .calm

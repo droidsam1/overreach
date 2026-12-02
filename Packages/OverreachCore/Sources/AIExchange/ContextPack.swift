@@ -307,7 +307,7 @@ public struct ContextPack: Codable, Hashable, Sendable {
         public var limitsMovement: Bool?
         public var worseThanYesterday: Bool?
         /// `cannotBearWeight`, `pointOnBone`, `nightOrRestPain`, `numbnessOrWeakness`, `lockingOrGivingWay`,
-        /// `darkUrineAfterSevereSoreness` or `feverWithJointPain`.
+        /// `darkUrineAfterSevereSoreness`, `feverWithJointPain` or `saddleNumbnessOrBladderChange`.
         public var redFlags: [String]?
 
         init(_ pain: LocalizedPain) {

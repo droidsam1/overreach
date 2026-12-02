@@ -27,7 +27,7 @@ public struct LocalizedPain: Hashable, Codable, Sendable {
 
     public enum RedFlag: String, Codable, CaseIterable, Comparable, Sendable {
         case cannotBearWeight, pointOnBone, nightOrRestPain, numbnessOrWeakness, lockingOrGivingWay
-        case darkUrineAfterSevereSoreness, feverWithJointPain
+        case darkUrineAfterSevereSoreness, feverWithJointPain, saddleNumbnessOrBladderChange
 
         public static func < (lhs: RedFlag, rhs: RedFlag) -> Bool { lhs.rawValue < rhs.rawValue }
     }

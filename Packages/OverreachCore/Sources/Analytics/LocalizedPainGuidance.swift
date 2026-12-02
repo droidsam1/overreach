@@ -73,6 +73,8 @@ public enum LocalizedPainGuidance {
         public let recentReports: Int
         /// Running waits; low-impact cardio is the alternative while pain-free.
         public let pausesRunning: Bool
+        /// A red flag that needs medical care today, not only before the next session (IFOMPT 2020, ADR-0051).
+        public let needsCareToday: Bool
         public let reasons: [Reason]
         public let evidence: EvidenceReference
     }
@@ -110,10 +112,22 @@ public enum LocalizedPainGuidance {
                 level = .expectedSoreness
             }
         }
-        let pauses = zone.isLowerLimb && (level == .seeClinicianNow || level == .modifyAndSeeClinician)
+        // Running continues while pain stays tolerated (Silbernagel 2007); a long episode or recurrence alone
+        // does not stop it.
+        let stopsRunning = reasons.contains {
+            switch $0 {
+            case .worseThanYesterday, .limitsMovement, .severityAboveTolerance, .notSettledOvernight: true
+            default: false
+            }
+        }
+        let pauses = zone.isLowerLimb && (level == .seeClinicianNow || stopsRunning)
+        let urgent: Set<LocalizedPain.RedFlag> = [
+            .saddleNumbnessOrBladderChange, .darkUrineAfterSevereSoreness, .cannotBearWeight, .feverWithJointPain,
+        ]
+        let needsCare = !pain.redFlagSet.isDisjoint(with: urgent)
         return Result(
             level: level, zone: zone, episodeDays: episodeDays, recentReports: days.count, pausesRunning: pauses,
-            reasons: reasons, evidence: LocalizedPainEvidence.guidance
+            needsCareToday: needsCare, reasons: reasons, evidence: LocalizedPainEvidence.guidance
         )
     }
 

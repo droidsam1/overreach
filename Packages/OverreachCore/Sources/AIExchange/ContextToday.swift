@@ -83,6 +83,7 @@ extension ContextPack {
         public var episodeDays: Int
         public var recentReports: Int
         public var pausesRunning: Bool
+        public var needsCareToday: Bool
         public var evidenceKey: String
 
         init(_ result: LocalizedPainGuidance.Result) {
@@ -91,6 +92,7 @@ extension ContextPack {
             episodeDays = result.episodeDays
             recentReports = result.recentReports
             pausesRunning = result.pausesRunning
+            needsCareToday = result.needsCareToday
             evidenceKey = result.evidence.key
         }
     }

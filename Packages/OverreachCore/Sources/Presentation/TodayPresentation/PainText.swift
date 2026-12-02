@@ -29,6 +29,8 @@ extension LocalizedPain.RedFlag {
         case .lockingOrGivingWay: L10n.text("The joint locks or gives way")
         case .darkUrineAfterSevereSoreness: L10n.text("Dark urine after extreme soreness")
         case .feverWithJointPain: L10n.text("Fever with joint pain")
+        case .saddleNumbnessOrBladderChange:
+            L10n.text("Numbness between the legs or new bladder or bowel problems")
         }
     }
 }

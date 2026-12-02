@@ -153,7 +153,7 @@ struct CheckInPainTests {
         let card = try #require(await todayModel(CheckIn(day: today, localizedPain: soreness)).painGuidance)
         #expect(card.title == "Soreness is expected")
         #expect(card.body.contains("thigh"))
-        #expect(card.body.contains("Avoid heavy eccentric work"))
+        #expect(card.body.contains("keep its load light"))
         #expect(!card.body.contains("Pause running"))
         #expect(card.footnote == HealthAdviceText.disclaimer)
         #expect(card.footnote.hasPrefix("Suggestion based on published evidence"))
@@ -163,7 +163,8 @@ struct CheckInPainTests {
                                   settledOvernight: true, limitsMovement: false, worseThanYesterday: false)
         let modify = try #require(await todayModel(CheckIn(day: today, localizedPain: focal)).painGuidance)
         #expect(modify.title == "Train around this area")
-        #expect(modify.body.contains("above 3/10"))
+        #expect(modify.body.contains("Keep training your shoulder if pain stays at 3/10 or less"))
+        #expect(!modify.body.contains("eccentric"))
         #expect(modify.body.contains("next morning"))
 
         var worse = focal
@@ -188,6 +189,27 @@ struct CheckInPainTests {
         #expect(card.title == "See a clinician before training this area")
         #expect(card.emphasis == .urgent)
         #expect(card.body.contains("Pause running"))
+    }
+
+    @Test func anUrgentRedFlagSaysToGetMedicalCareToday() async throws {
+        var pain = LocalizedPain(zone: .lowerBack)
+        pain.redFlagSet = [.saddleNumbnessOrBladderChange]
+        let card = try #require(await todayModel(CheckIn(day: today, localizedPain: pain)).painGuidance)
+        #expect(card.title == "Get medical care today")
+        #expect(card.body.hasPrefix("What you reported needs medical care today."))
+        #expect(card.body.contains("your lower back until you have been seen."))
+        #expect(card.emphasis == .urgent)
+    }
+
+    @Test func aLongEpisodeAloneDoesNotPauseRunning() async throws {
+        let pain = LocalizedPain(zone: .knee, extent: .focal, quality: .sharp)
+        let earlier = [2, 4, 6].map { CheckIn(day: today.adding(days: -$0, calendar: calendar), localizedPain: pain) }
+        let store = CheckInStore(earlier + [CheckIn(day: today, localizedPain: pain)])
+        let model = TodayModel(sources: [QuietMetrics()], checkIns: store, calendar: calendar)
+        await model.load(now: now)
+        let card = try #require(model.painGuidance)
+        #expect(card.title == "Change your training and get it checked")
+        #expect(!card.body.contains("Pause running"))
     }
 
     @Test func aWeekOfSorenessMentionsTheDays() async throws {

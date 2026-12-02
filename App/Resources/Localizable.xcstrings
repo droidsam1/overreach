@@ -7736,6 +7736,23 @@
         }
       }
     },
+    "Get medical care today": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca atención médica hoy"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca atención médica hoxe"
+          }
+        }
+      }
+    },
     "Get started": {
       "extractionState": "manual",
       "localizations": {
@@ -9364,6 +9381,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Incluír o axuste de seguimento do ciclo"
+          }
+        }
+      }
+    },
+    "Include profile biometrics and check-ins to share your pain reports.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluye los datos biométricos del perfil y los check-ins para compartir tus registros de dolor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclúe os datos biométricos do perfil e os check-ins para compartir os teus rexistros de dor."
           }
         }
       }
@@ -13699,6 +13733,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Agora está estancado: a próxima vez, abre o seu obxectivo para ver por que e que probar."
+          }
+        }
+      }
+    },
+    "Numbness between the legs or new bladder or bowel problems": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adormecimiento entre las piernas o problemas nuevos de vejiga o intestino"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durmideira entre as pernas ou problemas novos de bexiga ou intestino"
           }
         }
       }
@@ -19976,19 +20027,19 @@
         }
       }
     },
-    "Soreness spread through the muscle after hard work is expected and usually fades within a few days. Easy movement helps. Avoid heavy eccentric work for your {1} until it fades.": {
+    "Soreness spread through the muscle after hard work is expected and usually fades within a few days. Training your {1} again is not harmful, but it is weaker until the soreness fades, so keep its load light. Easy movement helps.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las agujetas repartidas por el músculo tras un trabajo duro son esperables y suelen desaparecer en pocos días. El movimiento suave ayuda. Evita el trabajo excéntrico pesado de tu {1} hasta que se pasen."
+            "value": "Las agujetas repartidas por el músculo tras un trabajo duro son esperables y suelen desaparecer en pocos días. Volver a entrenar tu {1} no es dañino, pero estará más débil hasta que se pasen, así que mantén la carga ligera. El movimiento suave ayuda."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "As agulletas repartidas polo músculo tras un traballo duro son esperables e adoitan desaparecer en poucos días. O movemento suave axuda. Evita o traballo excéntrico pesado na zona ({1}) ata que pasen."
+            "value": "As agulletas repartidas polo músculo tras un traballo duro son esperables e adoitan desaparecer en poucos días. Volver adestrar a zona ({1}) non é daniño, pero estará máis débil ata que pasen, así que mantén a carga lixeira. O movemento suave axuda."
           }
         }
       }
@@ -22951,19 +23002,19 @@
         }
       }
     },
-    "Train other areas as usual. For your {1}, reduce range, load or eccentric work, and stop if pain goes above {2}/10 or hasn't settled by the next morning.": {
+    "Train other areas as usual. Keep training your {1} if pain stays at {2}/10 or less and settles by the next morning; adjust range, load or tempo to stay there.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entrena las demás zonas como siempre. Para tu {1}, reduce el recorrido, la carga o el trabajo excéntrico, y para si el dolor pasa de {2}/10 o no se ha calmado a la mañana siguiente."
+            "value": "Entrena las demás zonas como siempre. Sigue entrenando tu {1} si el dolor se queda en {2}/10 o menos y se calma a la mañana siguiente; ajusta el recorrido, la carga o el ritmo para mantenerte ahí."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adestra as demais zonas como sempre. Para a zona ({1}), reduce o percorrido, a carga ou o traballo excéntrico, e para se a dor pasa de {2}/10 ou non se calmou á mañá seguinte."
+            "value": "Adestra as demais zonas como sempre. Segue adestrando a zona ({1}) se a dor se queda en {2}/10 ou menos e se calma á mañá seguinte; axusta o percorrido, a carga ou o ritmo para te manter aí."
           }
         }
       }
@@ -25123,6 +25174,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Que pesa"
+          }
+        }
+      }
+    },
+    "What you reported needs medical care today. Don't train your {1} until you have been seen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que has indicado necesita atención médica hoy. No entrenes tu {1} hasta que te hayan visto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que indicaches precisa atención médica hoxe. Non adestres a zona ({1}) ata que te vexan."
           }
         }
       }

@@ -184,9 +184,38 @@ struct LocalizedPainGuidanceTests {
         #expect(result.episodeDays == 7)
         #expect(result.level == .modifyAndSeeClinician)
         #expect(result.reasons == [.longEpisode(days: 7)])
-        #expect(result.pausesRunning)
+        #expect(!result.pausesRunning)
         let sixDays = try #require(evaluate(soreness(), history: (1...5).map { checkIn($0, soreness()) }))
         #expect(sixDays.level == .expectedSoreness)
+    }
+
+    @Test func aLongEpisodeOrRecurrenceAloneDoesNotPauseRunning() throws {
+        let weekLong = [checkIn(2, focal()), checkIn(4, focal()), checkIn(6, focal())]
+        let long = try #require(evaluate(focal(.knee), history: weekLong))
+        #expect(long.level == .modifyAndSeeClinician)
+        #expect(!long.pausesRunning)
+        let separate = [checkIn(10, focal(.knee)), checkIn(20, focal(.knee))]
+        let recurring = try #require(evaluate(focal(.knee), history: separate))
+        #expect(recurring.level == .modifyAndSeeClinician)
+        #expect(!recurring.pausesRunning)
+        var unsettled = focal(.knee)
+        unsettled.settledOvernight = false
+        #expect(try #require(evaluate(unsettled)).pausesRunning)
+        #expect(try #require(evaluate(focal(.knee, severity: 5))).pausesRunning)
+    }
+
+    @Test func onlyUrgentRedFlagsNeedCareToday() throws {
+        let urgent: Set<LocalizedPain.RedFlag> = [
+            .saddleNumbnessOrBladderChange, .darkUrineAfterSevereSoreness, .cannotBearWeight, .feverWithJointPain,
+        ]
+        for flag in LocalizedPain.RedFlag.allCases {
+            var pain = soreness(.lowerBack)
+            pain.redFlagSet = [flag]
+            let result = try #require(evaluate(pain))
+            #expect(result.level == .seeClinicianNow)
+            #expect(result.needsCareToday == urgent.contains(flag))
+        }
+        #expect(try #require(evaluate(focal())).needsCareToday == false)
     }
 
     @Test func aFocalEpisodeOfAWeekEscalates() throws {
