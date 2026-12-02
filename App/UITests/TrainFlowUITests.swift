@@ -9,7 +9,7 @@ final class TrainFlowUITests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-ui-testing", "-ui-testing-equipment", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         let train = app.tabBars.buttons["Train"]
         XCTAssertTrue(train.waitForExistence(timeout: 10))
@@ -43,5 +43,40 @@ final class TrainFlowUITests: XCTestCase {
             app.buttons[name].tap()
             XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 5), "\(name) joins the session")
         }
+    }
+
+    func testLoadIncrementUpdatesTheTargetInTheSameWorkout() {
+        app.buttons["Start empty session"].tap()
+        app.buttons["Add exercise"].tap()
+        let row = app.buttons["Seated Row (Cable)"]
+        for _ in 0..<8 where !row.isHittable { app.swipeUp() }
+        XCTAssertTrue(row.isHittable)
+        row.tap()
+
+        let adjust = app.buttons["Load unavailable"]
+        XCTAssertTrue(adjust.waitForExistence(timeout: 5))
+        XCTAssertTrue(target(containing: "47.5 kg").exists)
+        adjust.tap()
+        let edit = app.buttons["Edit load increment"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 5))
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(adjust.waitForExistence(timeout: 5))
+        XCTAssertTrue(target(containing: "47.5 kg").exists)
+
+        adjust.tap()
+        XCTAssertTrue(edit.waitForExistence(timeout: 5))
+        edit.tap()
+        let increment = app.textFields["Load increment"]
+        XCTAssertTrue(increment.waitForExistence(timeout: 5))
+        increment.tap()
+        let clear = String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3)
+        increment.typeText(clear + "5")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(target(containing: "45 kg × 8/8/8").waitForExistence(timeout: 5))
+    }
+
+    private func target(containing text: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Target: " + text)).firstMatch
     }
 }
