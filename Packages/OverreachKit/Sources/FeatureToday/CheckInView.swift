@@ -1,4 +1,5 @@
 import DesignSystem
+import PresentationKit
 import SwiftUI
 import TodayPresentation
 
@@ -9,7 +10,7 @@ struct CheckInView: View {
     @Environment(\.dismiss) private var dismiss
 
     /// A menu picker over optional answers; the dash is "not answered".
-    private func optionalPicker<Value: Hashable>(
+    private func optionalPicker<Value: Hashable & Sendable>(
         _ title: String, selection: Binding<Value?>, options: [Option<Value>]
     ) -> some View {
         Picker(title, selection: selection) {
