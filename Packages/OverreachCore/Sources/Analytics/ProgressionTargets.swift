@@ -139,11 +139,25 @@ public enum ProgressionTargets {
                 target.sets[index].weightKg = LoadPrescription.round(load, toIncrement: settings.incrementKg)
             }
         }
+        if let hold = holdLoadIncrease(target, from: last, rpe: scheme.targetRPE) {
+            return hold
+        }
         if settings.requiresLoggedEffort == true,
            FirstProgression.isOversizedLoadStep(target, from: last, scheme: scheme) {
             return FirstProgression.repeatSets(from: last, rpe: scheme.targetRPE, reason: .repeatBeforeLoadJump)
         }
         return target
+    }
+
+    /// A lighter target or more repetitions at the same load can still be offered without logged effort.
+    private static func holdLoadIncrease(
+        _ target: ExerciseTarget, from last: ExerciseExposure, rpe: Double
+    ) -> ExerciseTarget? {
+        let workingWeight = last.workingWeightKg
+        guard workingWeight > 0, target.sets.contains(where: { ($0.weightKg ?? 0) > workingWeight + 0.0001 }),
+              last.setsAtWorkingWeight.contains(where: { !(1...10).contains($0.rpe ?? 0) })
+        else { return nil }
+        return FirstProgression.repeatSets(from: last, rpe: rpe, reason: .repeatWithoutEffort)
     }
 
     private static func nextTarget(
