@@ -198,6 +198,55 @@ struct CheckInModelTests {
         #expect(model.makeCheckInModel(now: now)?.contextAnswer == .yes)
     }
 
+    @Test func aDeviatingHRVAsksWhatMayExplainItAndTheCauseStaysVisibleWithoutChangingTheLight() async throws {
+        let source = LowHRVMetrics(today: today, calendar: calendar, elevatedPulse: false)
+        let model = TodayModel(sources: [source], checkIns: CheckInStore(), calendar: calendar)
+        await model.load(now: now)
+        let original = model.readiness
+        #expect(original.reasons.contains { if case .hrvBelowBaseline = $0 { true } else { false } })
+
+        let sheet = try #require(model.makeCheckInModel(now: now))
+        #expect(sheet.deviationQuestionTitle != nil)
+        #expect(sheet.deviationOptions.map(\.value) == [.alcohol, .lateMeal, .heat, .travel, .poorNight, .none])
+        sheet.deviationCause = .alcohol
+        #expect(sheet.canSave)
+        #expect(await sheet.save())
+        await model.load(now: now)
+
+        #expect(model.readiness.level == original.level)
+        #expect(model.readiness.reasons == original.reasons + [.deviationMayReflect(.alcohol)])
+        #expect(model.readinessLines.contains { $0.text == "Your HRV dip may reflect last night's alcohol." })
+        #expect(model.makeCheckInModel(now: now)?.deviationCause == .alcohol)
+    }
+
+    @Test func theCauseQuestionIsAskedOnlyWhenASignalDeviates() async throws {
+        let model = TodayModel(sources: [NoMetrics()], checkIns: CheckInStore(), calendar: calendar)
+        await model.load(now: now)
+        #expect(try #require(model.makeCheckInModel(now: now)).deviationQuestionTitle == nil)
+
+        let pulse = TodayModel(
+            sources: [LowHRVMetrics(today: today, calendar: calendar, elevatedPulse: true)],
+            checkIns: CheckInStore(), calendar: calendar
+        )
+        await pulse.load(now: now)
+        #expect(try #require(pulse.makeCheckInModel(now: now)).deviationQuestionTitle != nil)
+    }
+
+    @Test func stressAndSleepQualityAreOptionalAndSaveWithTheCheckIn() async throws {
+        let store = CheckInStore()
+        let sheet = CheckInModel(day: today, existing: nil, checkIns: store)
+        #expect(sheet.stressOptions.map(\.value) == [1, 2, 3, 4, 5])
+        #expect(sheet.sleepQualityOptions.map(\.value) == [1, 2, 3, 4, 5])
+        #expect(sheet.draft.stress == nil && sheet.draft.sleepQuality == nil)
+
+        sheet.stress = 4
+        sheet.sleepQuality = 2
+        #expect(await sheet.save())
+        let saved = try #require(await store.byDay[today])
+        #expect(saved.stress == 4 && saved.sleepQuality == 2)
+        #expect(CheckInModel(day: today, existing: saved, checkIns: store).stress == 4)
+    }
+
     @Test func elevatedPulsePromptsSymptomsAndAnAnswerCanBeCorrected() async throws {
         let source = LowHRVMetrics(today: today, calendar: calendar, elevatedPulse: true)
         let model = TodayModel(sources: [source], checkIns: CheckInStore(), calendar: calendar)

@@ -108,6 +108,40 @@ struct ReadinessRulesTests {
         #expect(rise > 6 && rise < 8)
     }
 
+    @Test func aNamedCauseIsShownBesideTheDeviationWithoutChangingTheLevel() {
+        let low = history(recentHRV: [44, 46, 43, 47, 45, 52, 48])
+        let plain = readiness(low)
+        let explained = readiness(low, checkIn: CheckIn(day: today, deviationCause: .alcohol))
+
+        #expect(explained.level == plain.level)
+        #expect(explained.reasons == plain.reasons + [.deviationMayReflect(.alcohol)])
+        #expect(ReadinessReason.deviationMayReflect(.heat).isContext)
+        #expect(ReadinessRules.evidence(for: .deviationMayReflect(.heat)).key == "recovery-stress-inference")
+        // "None of these" and yesterday's answer explain nothing.
+        let none = CheckIn(day: today, deviationCause: CheckIn.DeviationCause.none)
+        #expect(readiness(low, checkIn: none).reasons == plain.reasons)
+        let stale = CheckIn(day: today.adding(days: -1, calendar: calendar), deviationCause: .alcohol)
+        #expect(readiness(low, checkIn: stale).reasons == plain.reasons)
+        // Nothing deviates, so there is nothing to explain.
+        #expect(readiness(history(), checkIn: CheckIn(day: today, deviationCause: .heat)).reasons.isEmpty)
+    }
+
+    @Test func theCauseIsAskedOnlyForAComparedDeviation() {
+        #expect(ReadinessRules.asksForDeviationCause(readiness(history(recentHRV: [44, 46, 43, 47, 45, 52, 48]))))
+        #expect(ReadinessRules.asksForDeviationCause(readiness(history(todayResting: 57))))
+        #expect(!ReadinessRules.asksForDeviationCause(readiness(history())))
+        #expect(!ReadinessRules.asksForDeviationCause(
+            readiness(history(todayResting: 57), checkIn: CheckIn(day: today, isSick: true))
+        ))
+    }
+
+    @Test func stressAndSleepQualityHaveNoWeightInTheLight() {
+        let calm = readiness(history())
+        let answered = readiness(history(), checkIn: CheckIn(day: today, stress: 5, sleepQuality: 1))
+        #expect(answered.level == calm.level)
+        #expect(answered.reasons == calm.reasons)
+    }
+
     @Test func lowHRVAndHighRestingHeartRateTogetherAreRed() {
         let result = readiness(history(recentHRV: [42, 44, 43, 45, 44, 46, 45], todayResting: 58))
 

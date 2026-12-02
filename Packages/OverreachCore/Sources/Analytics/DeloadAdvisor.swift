@@ -100,6 +100,11 @@ public struct DeloadProposal: Hashable, Sendable {
     public var plan: DeloadPlan
     /// What the athlete said about stress. `.unanswered` lets Today ask before it proposes a week.
     public var lifeStress: RecoveryTrend.LifeStress = .unanswered
+    /// Self-rated stress and sleep quality over the last 14 days, once enough answers exist. Context only.
+    public var stressScale: RecoveryTrend.ScaleTrend?
+    public var sleepQualityScale: RecoveryTrend.ScaleTrend?
+    /// Days whose HRV or resting HR deviation the athlete attributed to a named cause (not counted above).
+    public var attributedDays = 0
 }
 
 /// Proposes a whole-programme deload from training signals, reinforced by sustained recovery signals.
@@ -234,7 +239,9 @@ public enum DeloadAdvisor {
         let lifeStress = recovery?.lifeStress ?? .unanswered
         return DeloadProposal(
             signals: signals, stalledExerciseIDs: stalled.count >= 2 ? stalled : [], score: score,
-            plan: lifeStress == .reported ? settings.stressPlan : settings.plan, lifeStress: lifeStress
+            plan: lifeStress == .reported ? settings.stressPlan : settings.plan, lifeStress: lifeStress,
+            stressScale: recovery?.stressScale, sleepQualityScale: recovery?.sleepQualityScale,
+            attributedDays: recovery?.attributedDays ?? 0
         )
     }
 

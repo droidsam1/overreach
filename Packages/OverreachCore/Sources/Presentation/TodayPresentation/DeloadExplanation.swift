@@ -45,6 +45,7 @@ public struct DeloadExplanation: Hashable, Sendable {
                 references.append(signal.evidence)
             }
         }
+        recoveryReasons += trendLines(proposal, format: format)
         let stressed = proposal.lifeStress == .reported
         return Self(
             summary: stressed ? stressSummary : summary(for: proposal.signals),
@@ -63,6 +64,32 @@ public struct DeloadExplanation: Hashable, Sendable {
                 L10n.text("Protect your sleep: stress and short nights add up."),
             ] : []
         )
+    }
+
+    /// The 14-day self-ratings and the days the athlete explained by a named cause. Shown, never scored.
+    static func trendLines(_ proposal: DeloadProposal, format: Format) -> [String] {
+        var lines: [String] = []
+        let days = RecoveryTrend.stressWindowDays
+        if let stress = proposal.stressScale {
+            lines.append(L10n.format(
+                "Over the last {1} days you rated your stress {2} out of 5 on average ({3} answers).",
+                days, format.number(stress.average, maxFractionDigits: 1), stress.answers
+            ))
+        }
+        if let sleep = proposal.sleepQualityScale {
+            lines.append(L10n.format(
+                "Over the last {1} days you rated your sleep {2} out of 5 on average ({3} answers).",
+                days, format.number(sleep.average, maxFractionDigits: 1), sleep.answers
+            ))
+        }
+        if proposal.attributedDays > 0 {
+            lines.append(L10n.format(
+                "HRV or resting HR changes on {1} of these days were attributed to a cause such as alcohol, "
+                    + "travel or heat, so they are not counted as recovery signs.",
+                proposal.attributedDays
+            ))
+        }
+        return lines
     }
 
     static var stressSummary: String {

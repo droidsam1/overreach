@@ -225,6 +225,53 @@ struct DeloadRecoveryTests {
         #expect(trend([CheckIn(day: day(0), context: .init(question: .fatigue, answer: .yes))]) == .unanswered)
     }
 
+    @Test func theStressScaleCountsAsTheLifeStressAnswerFromFourUp() {
+        func trend(_ checkIns: [CheckIn]) -> RecoveryTrend.LifeStress {
+            RecoveryTrend.assess(today: today, history: history(), checkIns: checkIns, calendar: calendar).lifeStress
+        }
+        #expect(trend([CheckIn(day: day(-3), stress: 4)]) == .reported)
+        #expect(trend([CheckIn(day: day(-3), stress: 5)]) == .reported)
+        #expect(trend([CheckIn(day: day(-3), stress: 3)]) == .denied)
+        #expect(trend([CheckIn(day: day(-10), stress: 5), CheckIn(day: day(-1), stress: 2)]) == .denied)
+        // The scale on the same day wins over the yes/no question; a day without either says nothing.
+        #expect(trend([CheckIn(day: day(0), context: .init(question: .stress, answer: .yes), stress: 2)]) == .denied)
+        #expect(trend([CheckIn(day: day(0), sleepQuality: 1)]) == .unanswered)
+    }
+
+    @Test func scaleTrendsAppearFromFiveAnswersInFourteenDays() {
+        func trend(_ checkIns: [CheckIn]) -> RecoveryTrend {
+            RecoveryTrend.assess(today: today, history: history(), checkIns: checkIns, calendar: calendar)
+        }
+        let four = (0..<4).map { CheckIn(day: day(-$0), stress: 4, sleepQuality: 2) }
+        #expect(trend(four).stressScale == nil && trend(four).sleepQualityScale == nil)
+
+        let five = (0..<5).map { CheckIn(day: day(-$0 * 2), stress: $0 + 1, sleepQuality: 3) }
+            + [CheckIn(day: day(-14), stress: 5)]
+        let result = trend(five)
+        #expect(result.stressScale == .init(average: 3, answers: 5))
+        #expect(result.sleepQualityScale == .init(average: 3, answers: 5))
+        // The trend is context: it never adds a recovery signal.
+        #expect(result.hrvTrendLowDays == 0 && result.poorWellbeingCheckIns == 0)
+    }
+
+    @Test func anAttributedDayStaysVisibleButAddsNothingToTheSignalCounts() {
+        let hard = history { _, metrics in
+            metrics.hrvSDNNMs = 42
+            metrics.restingHeartRate = 57
+        }
+        let plain = RecoveryTrend.assess(today: today, history: hard, checkIns: [], calendar: calendar)
+        let attributed = [
+            CheckIn(day: day(0), deviationCause: .alcohol), CheckIn(day: day(-1), deviationCause: .travel),
+            CheckIn(day: day(-2), deviationCause: CheckIn.DeviationCause.none),
+        ]
+        let trend = RecoveryTrend.assess(today: today, history: hard, checkIns: attributed, calendar: calendar)
+
+        #expect(trend.attributedDays == 2)
+        #expect(trend.restingHeartRateHighDays == plain.restingHeartRateHighDays - 2)
+        #expect(trend.hrvTrendLowDays == plain.hrvTrendLowDays - 2)
+        #expect(plain.attributedDays == 0)
+    }
+
     @Test func aSickCheckInThisWeekIsNoted() {
         let trend = RecoveryTrend.assess(
             today: today, history: history(), checkIns: [CheckIn(day: day(-3), isSick: true)], calendar: calendar

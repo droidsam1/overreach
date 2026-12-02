@@ -9,9 +9,36 @@ public enum ReadinessReasonText {
         case .markedSick, .symptomsLimitTraining, .exerciseWarningSigns, .runningPainLimitsTraining,
              .unusualFatigue, .unusualStress, .lowEnergy, .highSoreness, .missingData:
             reported(reason)
+        case .deviationMayReflect(let cause):
+            deviationText(cause, readiness: readiness)
         case .hrvBelowBaseline, .hrvMayReflectCycle, .phaseBaseline, .possibleLutealShift,
              .restingHeartRateElevated, .shortSleep:
             measured(reason, readiness: readiness, format: format)
+        }
+    }
+
+    /// "Your HRV dip may reflect last night's alcohol." Names the deviating signal and what the athlete reported;
+    /// it never states a cause as fact (ADR-0049).
+    static func deviationText(_ cause: CheckIn.DeviationCause, readiness: Readiness) -> String {
+        let hrv = readiness.reasons.contains { if case .hrvBelowBaseline = $0 { true } else { false } }
+        let pulse = readiness.reasons.contains { if case .restingHeartRateElevated = $0 { true } else { false } }
+        let subject = switch (hrv, pulse) {
+        case (true, true): L10n.text("Your HRV dip and higher resting HR")
+        case (false, true): L10n.text("Your higher resting HR")
+        default: L10n.text("Your HRV dip")
+        }
+        return L10n.format("{1} may reflect {2}.", subject, causePhrase(cause))
+    }
+
+    /// The reported cause, as it completes "may reflect …".
+    public static func causePhrase(_ cause: CheckIn.DeviationCause) -> String {
+        switch cause {
+        case .alcohol: L10n.text("last night's alcohol")
+        case .lateMeal: L10n.text("a late or heavy meal")
+        case .heat: L10n.text("the heat")
+        case .travel: L10n.text("travel")
+        case .poorNight: L10n.text("a poor night")
+        case .none: ""
         }
     }
 

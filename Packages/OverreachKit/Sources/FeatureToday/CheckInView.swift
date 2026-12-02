@@ -27,6 +27,22 @@ struct CheckInView: View {
                     }
                 }
 
+                if let question = model.deviationQuestionTitle {
+                    Section {
+                        Picker(selection: $model.deviationCause) {
+                            ForEach(model.deviationOptions) { option in
+                                Text(option.name).tag(Optional(option.value))
+                            }
+                        } label: {
+                            Text(question)
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                    } header: {
+                        Text(question)
+                    }
+                }
+
                 Section {
                     Toggle("I'm sick", isOn: $model.isSick)
                     Toggle(
@@ -65,6 +81,26 @@ struct CheckInView: View {
                 Section("Muscle soreness") {
                     Picker("Muscle soreness", selection: $model.soreness) {
                         ForEach(model.sorenessOptions) { option in
+                            Text(option.name).tag(Optional(option.value))
+                        }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                }
+
+                Section(CheckInModel.stressTitle) {
+                    Picker(CheckInModel.stressTitle, selection: $model.stress) {
+                        ForEach(model.stressOptions) { option in
+                            Text(option.name).tag(Optional(option.value))
+                        }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                }
+
+                Section(CheckInModel.sleepQualityTitle) {
+                    Picker(CheckInModel.sleepQualityTitle, selection: $model.sleepQuality) {
+                        ForEach(model.sleepQualityOptions) { option in
                             Text(option.name).tag(Optional(option.value))
                         }
                     }

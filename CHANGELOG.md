@@ -15,6 +15,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Today suggests an easier day when check-in soreness is 2 or 3 and the last heavy leg session was 4 or more days ago (at least 72 h): no hard run, lighter or no leg work, an easy walk, and medical advice if the pain is in a joint or tendon or does not settle. The readiness colour does not change; the threshold is `LowerBodyLoad.Settings.lingeringSorenessDays` (#411).
+- The check-in asks what may explain an HRV or resting HR deviation (alcohol last night, late or heavy meal, heat,
+  travel, poor night, none of these). The answer shows beside the reading as what you reported, leaves the light
+  unchanged and keeps those days out of the deload recovery-signal count (#414).
+- The check-in has optional stress and sleep quality scales (1–5). Stress 4 or 5 counts as the life-stress answer
+  for the steadier-week rule, with no weight in the light; the 14-day averages appear in the recovery explanation
+  from 5 answers. Both are optional fields that older backups read without them (#416).
 - Today's Why names the last heavy leg session and how many days ago it was: when it was 1 to 3 days ago, because soreness after it is expected (keep the day easy or walk), and up to 7 days ago when the check-in says soreness 2 or 3, as a plain fact. `LowerBodyLoad.lastHeavy` finds it with the same rule as the run offer. No claim about injury or illness.
 - The exercise catalog shows illustrated thumbnails and three poses in exercise details, with equipment icons
   for exercises without matching artwork. Custom exercises can use any bundled illustration, with suggestions
