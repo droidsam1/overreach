@@ -34,6 +34,8 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
   before writing the rule. Where evidence runs out, use a labelled heuristic.
 - Record the evidence in [docs/evidence.md](docs/evidence.md) and cite its key in code with `EvidenceReference`;
   `check-repo.py` fails on a key with no entry.
+- Health-facing advice ships with the evidence disclaimer and after an adversarial evidence review
+  ([ADR-0052](docs/adr/0052-evidence-review-instead-of-clinical-sign-off.md)); no human sign-off gate.
 
 ## Stored data (ADR-0018)
 

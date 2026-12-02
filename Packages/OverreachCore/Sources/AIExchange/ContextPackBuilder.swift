@@ -108,10 +108,13 @@ public enum ContextPackBuilder {
             exerciseTrends: trends(input, sessions: sessions, byID: byID, now: now, calendar: calendar),
             checkIns: input.checkIns.sorted { $0.day < $1.day }.map { checkIn in
                 .init(date: checkIn.day.description, isSick: checkIn.isSick, energy: checkIn.energy,
-                      soreness: checkIn.soreness, note: checkIn.note)
+                      soreness: checkIn.soreness, note: checkIn.note,
+                      localizedPain: checkIn.localizedPain.map(ContextPack.LocalizedPainInfo.init))
             },
             dailyMetrics: input.dailyMetrics.sorted { $0.day < $1.day }.map(metrics),
-            runs: input.runs.sorted { $0.startedAt < $1.startedAt }.map { run(from: $0, calendar: calendar) },
+            runs: input.runs.sorted { $0.startedAt < $1.startedAt }.map {
+                run(from: $0, pain: painReport(for: $0, in: input.profile), calendar: calendar)
+            },
             today: input.today,
             rotationAdjustments: scheduleChanges.isEmpty ? nil : scheduleChanges,
             imports: [.init(format: PlanMessage.formatName, version: PlanMessage.currentVersion,
@@ -334,7 +337,22 @@ public enum ContextPackBuilder {
         )
     }
 
-    private static func run(from run: RunActivity, calendar: Calendar) -> ContextPack.Run {
+    /// The pain answers the athlete gave for `run`, from planned runs and from runs without a plan (#256).
+    private static func painReport(for run: RunActivity, in profile: AthleteProfile?) -> ContextPack.RunPain? {
+        guard let goal = profile?.goal else { return nil }
+        let reports = goal.scheduledRuns.compactMap { $0.completion?.painReport } + goal.runPainReports
+        guard let report = reports.first(where: { $0.matches(run) }),
+              report.severityDuring != nil || report.severityAfter != nil || report.settledByMorning != nil
+        else { return nil }
+        return .init(
+            severityDuring: report.severityDuring, severityAfter: report.severityAfter,
+            settledByMorning: report.settledByMorning
+        )
+    }
+
+    private static func run(
+        from run: RunActivity, pain: ContextPack.RunPain?, calendar: Calendar
+    ) -> ContextPack.Run {
         .init(
             date: CalendarDay(run.startedAt, calendar: calendar).description,
             startedAt: run.startedAt,
@@ -356,7 +374,8 @@ public enum ContextPackBuilder {
             runWalk: run.runWalk.map { split in
                 ContextPack.RunWalk(running: split.running.map(part), walking: split.walking.map(part),
                                     standing: split.standing.map(part))
-            }
+            },
+            pain: pain
         )
     }
 

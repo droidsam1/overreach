@@ -179,10 +179,31 @@ public enum MarkdownReportRenderer {
             if checkIn.isSick { parts.append("sick") }
             if let energy = checkIn.energy { parts.append("energy \(energy)/5") }
             if let soreness = checkIn.soreness { parts.append("soreness \(soreness)/3") }
+            if let pain = checkIn.localizedPain.flatMap(painSummary) { parts.append(pain) }
             if let note = checkIn.note, !note.isEmpty { parts.append("note: \(note)") }
             lines.append("- \(checkIn.day): \(parts.isEmpty ? "–" : parts.joined(separator: "; "))")
         }
         return lines
+    }
+
+    /// "pain: knee (left), focal, sharp, 4/10 during activity, red flags: pointOnBone" (ADR-0051).
+    private static func painSummary(_ pain: LocalizedPain) -> String? {
+        guard let zone = pain.zone else { return nil }
+        var text = "pain: \(zone.rawValue)" + (pain.side.map { " (\($0.rawValue))" } ?? "")
+        let described = [pain.extent?.rawValue, pain.quality?.rawValue, pain.onset.map { "onset \($0.rawValue)" }]
+        text += described.compactMap { $0 }.map { ", \($0)" }.joined()
+        if let severity = pain.severityDuringActivity { text += ", \(severity)/10 during activity" }
+        let answers: [(String, Bool?)] = [
+            ("settled overnight", pain.settledOvernight), ("morning stiffness over 30 min", pain.morningStiffness),
+            ("limits movement", pain.limitsMovement), ("worse than yesterday", pain.worseThanYesterday),
+        ]
+        for (label, answer) in answers {
+            if let answer { text += ", \(label): \(answer ? "yes" : "no")" }
+        }
+        if let flags = pain.redFlags, !flags.isEmpty {
+            text += ", red flags: " + flags.map(\.rawValue).joined(separator: ", ")
+        }
+        return text
     }
 
     private static func muscleBalance(_ report: TrainingReport) -> [String] {
