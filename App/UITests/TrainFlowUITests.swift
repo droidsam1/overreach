@@ -52,27 +52,18 @@ final class TrainFlowUITests: XCTestCase {
 
     func testLoadIncrementUpdatesTheTargetInTheSameWorkout() {
         launchTrain(extraArguments: ["-ui-testing-equipment"])
-        app.buttons["Start empty session"].tap()
-        let addExercise = app.buttons["Add exercise"]
-        XCTAssertTrue(addExercise.waitForExistence(timeout: 5))
-        addExercise.tap()
-
-        let search = app.searchFields.firstMatch
-        if search.waitForExistence(timeout: 3), search.isHittable {
-            search.tap()
-            search.typeText("Seated Row")
-        }
-        let row = app.buttons["Seated Row (Cable)"]
-        for _ in 0..<8 where !row.isHittable { app.swipeUp() }
-        XCTAssertTrue(row.isHittable)
-        row.tap()
+        let routine = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cable row session")).firstMatch
+        XCTAssertTrue(routine.waitForExistence(timeout: 5))
+        routine.tap()
 
         let adjust = app.descendants(matching: .any).matching(identifier: "workout.adjust.load").firstMatch
         XCTAssertTrue(adjust.waitForExistence(timeout: 5))
         XCTAssertTrue(target(containing: "47.5 kg").exists)
+        for _ in 0..<4 where !adjust.isHittable { app.swipeUp() }
+        XCTAssertTrue(adjust.isHittable)
         adjust.tap()
-        let adjustment = app.navigationBars["Load unavailable"]
-        XCTAssertTrue(adjustment.waitForExistence(timeout: 5))
+        let adjustment = app.textFields["Available load"]
+        XCTAssertTrue(adjustment.waitForExistence(timeout: 5), app.debugDescription)
         let edit = app.descendants(matching: .any).matching(identifier: "workout.edit.increment").firstMatch
         XCTAssertTrue(edit.waitForExistence(timeout: 5))
         app.buttons["Cancel"].tap()

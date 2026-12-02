@@ -32,6 +32,10 @@ extension AppContainer {
                 ),
             ]
         }
+        if CommandLine.arguments.contains("-ui-testing-equipment"),
+           let row = exercises.first(where: { $0.name == "Seated Row (Cable)" }) {
+            routines.append(Routine(name: "Cable row session", focus: .hypertrophy, exerciseIDs: [row.id]))
+        }
         let store = InMemoryStore(exercises: exercises, profile: profile, routines: routines)
         return AppContainer(
             workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
