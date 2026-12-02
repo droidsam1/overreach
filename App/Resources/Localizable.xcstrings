@@ -19840,23 +19840,6 @@
         }
       }
     },
-    "Severe": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Intenso"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Intenso"
-          }
-        }
-      }
-    },
     "Sex": {
       "extractionState": "manual",
       "localizations": {
@@ -26755,6 +26738,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peor ca onte?"
+          }
+        }
+      }
+    },
+    "Worst": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El peor"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O peor"
           }
         }
       }

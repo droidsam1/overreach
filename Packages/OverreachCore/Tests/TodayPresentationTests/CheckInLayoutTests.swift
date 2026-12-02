@@ -104,41 +104,33 @@ struct CheckInLayoutTests {
         #expect(model.painNextTitle(from: .kind) == "Next")
         #expect(model.painStepProgress(.severity) == "Step 3 of 3")
         #expect(!model.canAdvance(from: .severity))
-        model.setPainSeverityBand(5)
+        model.setPainSeverity(5)
         #expect(model.canAdvance(from: .severity))
         #expect(model.painNextTitle(from: .severity) == "Done")
     }
 
-    @Test func severityBandsStoreRepresentativeValuesAndReadStoredOnes() {
+    @Test func severityKeepsEveryValueFromZeroToTen() {
         let model = sheet()
         model.reportsLocalizedPain = true
-        model.setPainSeverityBand(7)
-        #expect(model.pain.severityDuringActivity == 7)
-        model.setPainSeverityBand(7)
+        #expect(model.painSeverityValues == Array(0...10))
+        model.setPainSeverity(3)
+        #expect(model.pain.severityDuringActivity == 3)
+        model.setPainSeverity(4)
+        #expect(model.pain.severityDuringActivity == 4)
+        model.setPainSeverity(4)
         #expect(model.pain.severityDuringActivity == nil)
-        for (stored, band) in [(0, 0), (1, 0), (3, 2), (4, 5), (6, 7), (8, 9), (10, 9)] {
-            model.pain.severityDuringActivity = stored
-            #expect(model.painSeverityBand == band)
-        }
     }
 
-    @Test func redFlagsShowOnlyWhenSeverityIsHighOnsetIsSuddenOrOneIsAlreadyMarked() {
+    @Test func redFlagsAreOnTheLastStepOfBothFlows() {
         let model = sheet()
         model.reportsLocalizedPain = true
-        #expect(!model.showsRedFlags)
-        model.pain.zone = .knee
+        model.pain.zone = .thigh
+        model.pain.quality = .dullAche
+        #expect(model.showsRedFlags(on: .kind))
+        #expect(!model.showsRedFlags(on: .area))
         model.pain.quality = .sharp
-        model.pain.severityDuringActivity = 3
-        #expect(!model.showsRedFlags)
-        model.pain.severityDuringActivity = 4
-        #expect(model.showsRedFlags)
-        model.pain.severityDuringActivity = 1
-        model.pain.onset = .suddenDuringSession
-        #expect(model.showsRedFlags)
-        model.pain.onset = .gradual
-        #expect(!model.showsRedFlags)
-        model.setRedFlag(.pointOnBone, isOn: true)
-        #expect(model.showsRedFlags)
+        #expect(!model.showsRedFlags(on: .kind))
+        #expect(model.showsRedFlags(on: .severity))
     }
 
     @Test func everyStoredPainFieldStaysSavedAsBefore() {

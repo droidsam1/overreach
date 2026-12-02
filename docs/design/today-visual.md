@@ -54,9 +54,8 @@ context, HRV or resting HR deviation and leg response questions when they apply,
 "Do you have pain?" (No/Yes), then "More details" (stress, sleep quality, note) and "Anything else?" (sick, warning
 signs). "More details" starts open when a deviation question shows or one of its values is filled; "Anything else?"
 starts open when sick or warning signs are on. Yes opens a guided flow of pushed steps with "Step N of M" and a
-Next button that waits for the step's answer: area and side; type, extent and onset; severity (five bands over 0 to
-10), the follow-up questions and, only when severity is above the tolerated level or the onset was sudden or one is
-already marked, the red flags. Step 3 exists only when the pain needs follow-up questions (a focal spot, or a sharp,
+Next button that waits for the step's answer: area and side; type, extent and onset; severity (a 0 to 10 row, one tap per value, "None" and "Worst" at the ends) and the follow-up questions.
+The red flags always sit below the questions of the last step. Step 3 exists only when the pain needs follow-up questions (a focal spot, or a sharp,
 tingling or swollen feeling). Other prompts keep their content in the same card.
 
 There is at most one prompt. The strength rotation offer, the run pain question and the soft run offer are prompts

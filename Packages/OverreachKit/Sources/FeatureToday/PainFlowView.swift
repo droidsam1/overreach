@@ -44,6 +44,11 @@ struct PainFlowView: View {
     }
 
     @ViewBuilder private var content: some View {
+        questions
+        if model.showsRedFlags(on: step) { redFlags }
+    }
+
+    @ViewBuilder private var questions: some View {
         switch step {
         case .area:
             inline(model.painZoneTitle, selection: $model.pain.zone, options: model.painZoneOptions)
@@ -60,15 +65,10 @@ struct PainFlowView: View {
             }
         case .severity:
             Section(model.painSeverityTitle) {
-                AnswerScale(
-                    options: model.painSeverityScale.map {
-                        AnswerOption(id: String($0.value), symbolName: $0.symbolName, label: $0.name)
-                    },
-                    selectedID: model.painSeverityBand.map(String.init),
-                    tone: .neutral
-                ) { id in
-                    if let band = Int(id) { model.setPainSeverityBand(band) }
-                }
+                NumberScale(
+                    values: model.painSeverityValues, selected: model.pain.severityDuringActivity,
+                    lowLabel: model.painSeverityLowLabel, highLabel: model.painSeverityHighLabel
+                ) { model.setPainSeverity($0) }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
@@ -86,7 +86,6 @@ struct PainFlowView: View {
                     model.painWorseTitle, selection: $model.pain.worseThanYesterday, options: model.painYesNoOptions
                 )
             }
-            if model.showsRedFlags { redFlags }
         }
     }
 

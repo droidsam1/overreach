@@ -157,39 +157,16 @@ extension CheckInModel {
     /// Onset is asked on the type screen once the answers need follow-up, as before.
     public var asksPainOnset: Bool { asksPainFollowUp }
 
-    /// Red flags matter when the pain is strong (above the tolerated level of the run pain rules), began
-    /// suddenly during a session, or one is already marked. Hidden otherwise to keep the flow short.
-    public var showsRedFlags: Bool {
-        guard reportsLocalizedPain, pain.zone != nil else { return false }
-        if !pain.redFlagSet.isEmpty || pain.onset == .suddenDuringSession { return true }
-        return (pain.severityDuringActivity ?? 0) > RunPainReport.defaultToleratedSeverity
-    }
+    /// The red flags always sit on the last step of the flow, below its other questions.
+    public func showsRedFlags(on step: PainStep) -> Bool { painSteps.last == step }
 
-    /// Severity as five bands over the 0 to 10 scale; a band stores its representative value.
-    public var painSeverityScale: [ScaleOption] {
-        [
-            ScaleOption(value: 0, symbolName: "circle", name: L10n.text("None")),
-            ScaleOption(value: 2, symbolName: "circle.lefthalf.filled", name: L10n.text("Mild")),
-            ScaleOption(value: 5, symbolName: "circle.inset.filled", name: L10n.text("Moderate")),
-            ScaleOption(value: 7, symbolName: "circle.fill", name: L10n.text("Strong")),
-            ScaleOption(value: 9, symbolName: "exclamationmark.circle.fill", name: L10n.text("Severe")),
-        ]
-    }
+    /// Severity keeps every 0 to 10 value: the pain rules read it (tolerated level, monitoring).
+    public var painSeverityValues: [Int] { Array(LocalizedPain.severityScale) }
+    public var painSeverityLowLabel: String { L10n.text("None") }
+    public var painSeverityHighLabel: String { L10n.text("Worst") }
 
-    /// The band holding the stored 0 to 10 value (0–1, 2–3, 4–5, 6–7, 8–10); `nil` while unanswered.
-    public var painSeverityBand: Int? {
-        guard let value = pain.severityDuringActivity else { return nil }
-        switch value {
-        case ...1: return 0
-        case 2...3: return 2
-        case 4...5: return 5
-        case 6...7: return 7
-        default: return 9
-        }
-    }
-
-    /// Picks a band (the same band again clears the answer).
-    public func setPainSeverityBand(_ band: Int) {
-        pain.severityDuringActivity = Self.toggled(painSeverityBand, band)
+    /// Picks a value (the same value again clears the answer).
+    public func setPainSeverity(_ value: Int) {
+        pain.severityDuringActivity = Self.toggled(pain.severityDuringActivity, value)
     }
 }
