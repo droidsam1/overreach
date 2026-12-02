@@ -178,7 +178,6 @@ public struct GarminSetupView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(SecondaryButtonStyle())
-                        .controlSize(.large)
                         .disabled(typedKey.isEmpty)
                     }
                 }

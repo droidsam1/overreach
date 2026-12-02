@@ -55,7 +55,6 @@ struct HistoryWalkRow: View {
                 answers
             }
             .buttonStyle(SecondaryButtonStyle())
-            .controlSize(.large)
         } else {
             Menu {
                 answers

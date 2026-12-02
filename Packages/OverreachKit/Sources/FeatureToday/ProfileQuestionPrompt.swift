@@ -14,7 +14,6 @@ struct ProfileQuestionPrompt: View {
                 ForEach(card.answers) { option in
                     Button(option.title) { answer(option.id) }
                         .buttonStyle(SecondaryButtonStyle())
-                        .controlSize(.large)
                 }
                 Button("Later", action: later)
                     .controlSize(.large)

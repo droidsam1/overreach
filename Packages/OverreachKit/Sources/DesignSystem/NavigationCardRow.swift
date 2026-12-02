@@ -18,12 +18,14 @@ public struct NavigationCardRow: View {
 
     public var body: some View {
         Card(radius: Radius.tile) {
-            HStack(spacing: Spacing.medium) {
+            AdaptiveStack(verticalAlignment: .center, spacing: Spacing.medium) {
                 IconTile(symbolName: symbolName, color: color)
                 VStack(alignment: .leading, spacing: Spacing.xSmall) {
                     Text(title).font(.headline).foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let detail, !detail.isEmpty {
-                        Text(detail).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        Text(detail).font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)

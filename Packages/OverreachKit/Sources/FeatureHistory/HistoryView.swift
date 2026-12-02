@@ -135,7 +135,6 @@ public struct HistoryView: View {
                     )
                     Button("Open Train", action: onOpenTrain)
                         .buttonStyle(PrimaryButtonStyle())
-                        .controlSize(.large)
                 }
                 .listRowSeparator(.hidden)
             } else if model.showsFilteredEmptyState {
@@ -143,7 +142,6 @@ public struct HistoryView: View {
                     ListEmptyState(title: "No matching activities", systemImage: "line.3.horizontal.decrease.circle")
                     Button("Clear search and filters") { model.clearFilters() }
                         .buttonStyle(SecondaryButtonStyle())
-                        .controlSize(.large)
                 }
                 .listRowSeparator(.hidden)
             }

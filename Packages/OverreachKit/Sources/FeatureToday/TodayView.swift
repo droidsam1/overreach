@@ -313,7 +313,6 @@ public struct TodayView: View {
                         }
                     }
                     .buttonStyle(SecondaryButtonStyle())
-                    .controlSize(.large)
                 }
             }
         }
@@ -464,7 +463,6 @@ public struct TodayView: View {
                 VStack(alignment: .leading, spacing: Spacing.small) { breakAnswers }
             }
             .buttonStyle(SecondaryButtonStyle())
-            .controlSize(.large)
         }
     }
 
