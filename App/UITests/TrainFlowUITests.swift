@@ -47,7 +47,15 @@ final class TrainFlowUITests: XCTestCase {
 
     func testLoadIncrementUpdatesTheTargetInTheSameWorkout() {
         app.buttons["Start empty session"].tap()
-        app.buttons["Add exercise"].tap()
+        let addExercise = app.buttons["Add exercise"]
+        XCTAssertTrue(addExercise.waitForExistence(timeout: 5))
+        addExercise.tap()
+
+        let search = app.searchFields.firstMatch
+        if search.waitForExistence(timeout: 3), search.isHittable {
+            search.tap()
+            search.typeText("Seated Row")
+        }
         let row = app.buttons["Seated Row (Cable)"]
         for _ in 0..<8 where !row.isHittable { app.swipeUp() }
         XCTAssertTrue(row.isHittable)

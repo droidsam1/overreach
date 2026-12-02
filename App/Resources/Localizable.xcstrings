@@ -8756,6 +8756,23 @@
         }
       }
     },
+    "If the equipment allows it, try a smaller jump ({1}). You were only 1 rep short.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si el equipo lo permite, prueba un salto menor ({1}). Solo te faltó 1 repetición."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o equipo o permite, proba un salto menor ({1}). Só che faltou 1 repetición."
+          }
+        }
+      }
+    },
     "If you run today, keep it easy and at a conversational pace.": {
       "extractionState": "manual",
       "localizations": {
@@ -21336,6 +21353,23 @@
         }
       }
     },
+    "The next load is a large jump even at the low end of the range. Repeat or adjust your rep range.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El siguiente peso supone un salto grande incluso en el mínimo del rango. Repite o ajusta el rango de repeticiones."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O seguinte peso supón un salto grande mesmo no mínimo do rango. Repite ou axusta o rango de repeticións."
+          }
+        }
+      }
+    },
     "The plan could not be read: {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -23168,23 +23202,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usa as notas para o que non din os números: molestias, técnica, sono ou axustes da máquina. Gárdanse coa sesión e inclúense nas copias."
-          }
-        }
-      }
-    },
-    "Use smaller jumps ({1}): you were only 1 rep short, and a smaller step lets you keep adding load.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa saltos más pequeños ({1}): te faltó solo 1 repetición, y un salto menor te deja seguir subiendo."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa saltos máis pequenos ({1}): faltouche só 1 repetición, e un salto menor permíteche seguir subindo."
           }
         }
       }

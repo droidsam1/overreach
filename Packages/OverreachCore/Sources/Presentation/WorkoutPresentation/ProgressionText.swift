@@ -89,6 +89,10 @@ extension ProgressionReason {
             return L10n.text(
                 "Keep the last load. A smaller weight increment in exercise settings can help you progress."
             )
+        case .repeatBeforeLargeRepRangeJump:
+            return L10n.text(
+                "The next load is a large jump even at the low end of the range. Repeat or adjust your rep range."
+            )
         case let .topOfRangeReached(reps):
             return context.topOfRangeReached(reps)
         case .addRepsBeforeLoad:

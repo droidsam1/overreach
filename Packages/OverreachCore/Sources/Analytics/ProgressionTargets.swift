@@ -21,6 +21,7 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     case repeatWithoutEffort
     case repeatAfterHighEffort
     case repeatBeforeLoadJump
+    case repeatBeforeLargeRepRangeJump
     case topOfRangeReached(reps: Int)
     case addRepsBeforeLoad
     case belowRangeTwice
@@ -43,7 +44,7 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
             ProgressionEvidence.stallHeuristics
         case .topOfRangeReached, .addRepsBeforeLoad, .allRepsCompleted, .noLoadIncrementAvailable:
             ProgressionEvidence.loadOrRepProgression
-        case .equipmentAdjusted:
+        case .equipmentAdjusted, .repeatBeforeLargeRepRangeJump:
             ProgressionEvidence.equipmentAdjustedTarget
         case .loadFromEstimatedOneRepMax:
             ProgressionEvidence.rirBasedRPE
@@ -196,6 +197,10 @@ public enum ProgressionTargets {
                 return uniform(sets: sets, weight: weight, reps: range.upperBound, rpe: rpe,
                                reasons: [.topOfRangeReached(reps: range.upperBound), .noLoadIncrementAvailable])
             }
+            if isLargeRepRangeJump(from: weight, to: weight + increment, range: range, rpe: rpe) {
+                return uniform(sets: sets, weight: weight, reps: range.upperBound, rpe: rpe,
+                               reasons: [.repeatBeforeLargeRepRangeJump])
+            }
             return uniform(sets: sets, weight: weight + increment, reps: range.lowerBound, rpe: rpe,
                            reasons: [.topOfRangeReached(reps: range.upperBound)])
         }
@@ -211,6 +216,19 @@ public enum ProgressionTargets {
         }
 
         return nextRepTargets(from: done, weight: weight, sets: sets, range: range, rpe: rpe)
+    }
+
+    /// Moving to the low end of the range can absorb a large change in weight.
+    private static func isLargeRepRangeJump(
+        from previous: Double, to next: Double, range: ClosedRange<Int>, rpe: Double
+    ) -> Bool {
+        guard previous > 0,
+              let previousFraction = LoadPrescription.fractionOfOneRepMax(reps: range.upperBound, rpe: rpe),
+              let nextFraction = LoadPrescription.fractionOfOneRepMax(reps: range.lowerBound, rpe: rpe)
+        else { return false }
+        let previousDemand = previous / previousFraction
+        let nextDemand = next / nextFraction
+        return nextDemand > previousDemand * 1.05 + 0.0001
     }
 
     private static func nextRepTargets(

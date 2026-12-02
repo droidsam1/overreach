@@ -74,18 +74,23 @@ public enum StallDetection {
         guard let facts = facts(history: history, settings: settings, thresholds: thresholds) else {
             return (.notEnoughData, nil)
         }
-        return (status(facts: facts, settings: settings, weeklyFractionalSets: weeklyFractionalSets,
-                       thresholds: thresholds), facts)
+        let canSuggestMicroloading = history.suffix(facts.recentSessions).allSatisfy { $0.adjustedTargets.isEmpty }
+        let status = Self.status(
+            facts: facts, settings: settings, weeklyFractionalSets: weeklyFractionalSets,
+            thresholds: thresholds, canSuggestMicroloading: canSuggestMicroloading
+        )
+        return (status, facts)
     }
 
     private static func status(
-        facts: StallFacts, settings: ProgressionSettings, weeklyFractionalSets: Double?, thresholds: Thresholds
+        facts: StallFacts, settings: ProgressionSettings, weeklyFractionalSets: Double?,
+        thresholds: Thresholds, canSuggestMicroloading: Bool
     ) -> ExerciseStatus {
         if facts.recentBestKg > facts.previousBestKg * (1 + thresholds.minimumImprovement) { return .progressing }
         guard facts.misses >= thresholds.minimumMisses else { return .holding }
 
         return .stalled(suggestions: suggestions(
-            settings: settings, lastShortfall: facts.lastShortfall,
+            settings: settings, lastShortfall: canSuggestMicroloading ? facts.lastShortfall : nil,
             weeklyFractionalSets: weeklyFractionalSets, range: thresholds.weeklySetRange
         ))
     }

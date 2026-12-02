@@ -22,7 +22,8 @@ deterministic functions with tests. Every output carries the reasons behind it.
 | RPE-based (autoregulated) | Target reps @ RPE. Next load comes from the estimated 1RM and the RPE table (e.g. 5 @ 8 ≈ 81 % e1RM). | Advanced, fluctuating recovery |
 
 Each exercise has an increment in Settings. Equipment supplies its default. Double progression holds reps on
-sets logged to failure or above the target effort tolerance. For unavailable loads, see
+sets logged to failure or above the target effort tolerance. A jump that raises estimated demand by more than
+5% even at the bottom of the range holds the current load. For unavailable loads, see
 [ADR-0050](../adr/0050-strength-targets-for-available-equipment.md).
 
 ## Choosing a progression after the first session
