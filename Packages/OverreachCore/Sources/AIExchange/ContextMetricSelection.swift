@@ -51,6 +51,8 @@ extension ContextPack {
             copy.strengthRecordings = nil
         }
         for index in copy.runs.indices {
+            // Pain answers are self-reported health data, like check-ins.
+            if !groups.contains(.personal) { copy.runs[index].pain = nil }
             if !groups.contains(.heart) {
                 copy.runs[index].averageHeartRate = nil
                 copy.runs[index].maxHeartRate = nil

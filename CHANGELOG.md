@@ -16,6 +16,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - AI context exports and the Markdown report state the days since the last heavy leg session and the last run, and today's check-in soreness (0 to 3), computed by the app in `DayTraining` so the assistant does not count days. They are optional fields of `today.training` that older readers ignore (#413).
 - Today suggests an easier day when check-in soreness is 2 or 3 and the last heavy leg session was 4 or more days ago (at least 72 h): no hard run, lighter or no leg work, an easy walk, and medical advice if the pain is in a joint or tendon or does not settle. The readiness colour does not change; the threshold is `LowerBodyLoad.Settings.lingeringSorenessDays` (#411).
+- The daily check-in can record one localized pain or soreness area: nine zones with a side, spread or one spot, dull,
+  sharp, tingling or swollen, follow-ups for severity, settling overnight, morning stiffness and worsening, and red
+  flags. Today shows conservative guidance (train around it, change the exercise and see a clinician, or see a
+  clinician first; running pauses for lower-limb pain) with an evidence disclaimer. It never changes the readiness
+  light. Ask AI shares the report, the guidance and each run's pain answers, and has a "Review my pain or soreness"
+  request (#415, ADR-0051, ADR-0052).
 - The check-in asks what may explain an HRV or resting HR deviation (alcohol last night, late or heavy meal, heat,
   travel, poor night, none of these). The answer shows beside the reading as what you reported, leaves the light
   unchanged and keeps those days out of the deload recovery-signal count (#414).

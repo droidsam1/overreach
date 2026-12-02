@@ -108,6 +108,21 @@ struct MarkdownReportRendererTests {
         #expect(markdown.hasSuffix("## Question\n\nShould I run today?\n"))
     }
 
+    @Test func checkInLinesSummariseLocalizedPain() {
+        let day = CalendarDay(year: 2026, month: 11, day: 16)
+        var pain = LocalizedPain(
+            zone: .knee, side: .left, extent: .focal, quality: .sharp,
+            severityDuringActivity: 4, settledOvernight: false
+        )
+        pain.redFlagSet = [.pointOnBone]
+        let report = TrainingReport(generatedAt: .now, checkIns: [CheckIn(day: day, soreness: 2, localizedPain: pain)])
+
+        let markdown = MarkdownReportRenderer.render(report)
+
+        #expect(markdown.contains("soreness 2/3; pain: knee (left), focal, sharp, 4/10 during activity"))
+        #expect(markdown.contains("settled overnight: no, red flags: pointOnBone"))
+    }
+
     @Test func missingValuesRenderAsDash() {
         #expect(MarkdownReportRenderer.format(nil, decimals: 0) == "–")
         #expect(MarkdownReportRenderer.format(.nan, decimals: 0) == "–")

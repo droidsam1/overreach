@@ -57,6 +57,11 @@ public struct TrainingRecordLoader: Sendable {
             )
         }
 
+        /// Guidance for today's localized pain report, read against the check-ins of the last 30 days (ADR-0051).
+        public func localizedPainGuidance(calendar: Calendar = .current) -> LocalizedPainGuidance.Result? {
+            LocalizedPainGuidance.evaluate(today: checkIn, history: allCheckIns, calendar: calendar)
+        }
+
         public func assessment(
             profile: AthleteProfile?, now: Date, settings: ReadinessRules.Settings = .init(),
             calendar: Calendar = .current
@@ -96,7 +101,8 @@ public struct TrainingRecordLoader: Sendable {
         async let recordings = recordedStrength?.strengthActivities(from: activityStart, to: now)
         let metricsStart = min(metricsRange.lowerBound, exportFrom ?? today)
         async let allMetrics = sources.dailyMetricsBySource(in: metricsStart...today)
-        let checkInStart = min(stressStart, exportFrom ?? today)
+        let painStart = today.adding(days: 1 - LocalizedPainGuidance.Settings().windowDays, calendar: calendar)
+        let checkInStart = min(stressStart, painStart, exportFrom ?? today)
         async let checkInHistory = try? checkIns?.checkIns(in: checkInStart...today)
         async let current = try? checkIns?.checkIn(for: today)
         async let cycleContext = readCycle(profile: profile, today: today, calendar: calendar)

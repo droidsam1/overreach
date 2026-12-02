@@ -17,8 +17,9 @@ training and whether an optional question is worth asking.
    skipped and unnecessary ratings separately. An unanswered question gives no information about how the
    athlete's legs felt.
 4. Refer decisions involving localized or worsening pain, movement limitation, illness or other warning
-   symptoms to a sports clinician for review of the wording and safeguards. Obtain the coach and clinical
-   review before automating these decisions. Track that work in [#319](https://github.com/droidsam1/overreach/issues/319).
+   symptoms to a sports clinician. Run the adversarial evidence review of the wording and safeguards
+   ([ADR-0052](../adr/0052-evidence-review-instead-of-clinical-sign-off.md)) and obtain the coach review before
+   automating these decisions. Track that work in [#319](https://github.com/droidsam1/overreach/issues/319).
 
 Feedback includes categorical ratings, the date, the kind of suggestion and any recorded decision. It stays
 on the device, outside Overreach backups and reports. Turning off review clears the entries. Share only the

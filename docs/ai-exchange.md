@@ -22,7 +22,7 @@ training load and fitness, steps and walks, or profile biometrics and check-ins.
 setting are off by default. The app previews the exact report and requires confirmation before enabling the share
 sheet, clipboard and file export. Editing the selection requires a new confirmation. Restored Garmin data is read
 from the on-device cache. The export contains normalized fields and excludes credentials, raw provider payloads
-and precise GPS routes. Without health data, the export excludes profile biometrics, check-ins, daily metrics, the daily
+and precise GPS routes. Without health data, the export excludes profile biometrics, check-ins (and with them each run's `pain` answers), daily metrics, the daily
 assessment, strength watch summaries, and heart rate, load and training effect from runs. The daily assessment is also excluded when cycle tracking is configured and the cycle setting
 is kept private. Training notes are
 included and can contain information the user entered manually.
@@ -40,11 +40,11 @@ The context's top-level fields:
 | `routines` | `id`, `name`, `focus`, `exercises` (names, in order), `prescriptions` (`exercise`, `scheme`) when the routine has its own sets and reps |
 | `sessions` | Optional `rotationAdjustments` (see below). Oldest first: `id`, `date`, `startedAt`, `durationSeconds`, `name`, `focus`, `source`, `sessionRPE`, `notes`, and `exercises` with `exercise` (name), `notes`, `sets` and `countsForProgression` (`false` when the app excludes the exercise from progression, such as after a cap or an unfinished workout), and `watch` when a watch recorded the same workout (`source`, `averageHeartRate`, `maxHeartRate`, Garmin `trainingLoad` in its own units, `aerobicTrainingEffect`, `anaerobicTrainingEffect`) |
 | `exerciseTrends` | Per exercise in the period: `exposures`, `status` (`progressing`, `holding`, `stalled`, `notEnoughData`, judged over the last year with a working exposure in the last 28 days), `lastWorkingWeightKg`, and `estimatedOneRepMaxKg` per session (`date`, `kg`) |
-| `checkIns` | `date`, `isSick`, `energy` (1–5), `soreness` (0–3), `note` |
+| `checkIns` | `date`, `isSick`, `energy` (1–5), `soreness` (0–3), `note`; optional `localizedPain` (see below) |
 | `dailyMetrics` | Per day and `source`: HRV, its statistic (`hrvMetric`: Garmin `rmssd` or Apple Watch `sdnn`, never comparable) and its baseline, resting heart rate, sleep (total, deep, REM, score), body battery, stress, steps, VO2max, training readiness, acute load, recovery time, and optional HRV high and status, light and awake sleep time, respiration rate, oxygen saturation and training status |
 | `sleepTrainingTiming` | Optional summary from the same recent sleep and training analysis used in Recovery & Progress. Requires all health metric groups, as does the daily assessment. |
-| `today` | Optional local readiness and deload decisions for `period.to`, and `training`: what was already done that day. See the decision fields below. |
-| `runs` | `date`, `startedAt`, `source`, `durationSeconds`, `distanceMeters`, `paceSecondsPerKm`, heart rate, elevation, training load and effect; when the watch recorded them, `movingDurationSeconds`, `lapCount` and the run/walk split (see below) |
+| `today` | Optional local readiness and deload decisions for `period.to`, `training`: what was already done that day, and `painGuidance` when today's check-in reports localized pain. See the decision fields below. |
+| `runs` | `date`, `startedAt`, `source`, `durationSeconds`, `distanceMeters`, `paceSecondsPerKm`, heart rate, elevation, training load and effect; `pain` (`severityDuring`, `severityAfter`, `settledByMorning`) when the athlete answered the run pain question; when the watch recorded them, `movingDurationSeconds`, `lapCount` and the run/walk split (see below) |
 | `walks` | Optional matched movement summaries when steps and walks are selected. Includes start, source, duration, steps, distance and elevation when available. Average heart rate requires the heart group. |
 | `strengthRecordings` | Optional watch-only strength workouts when heart or load metrics are selected. Includes start, source, duration and selected watch metrics. Workouts matched to logged sessions use the session's `watch` field. |
 | `rotationAdjustments` | Optional accepted schedule changes in the period, including pending ones. Each has `plannedDay`, optional `movedToDay`, optional `replacementSlotID` and `displacedSlotID`, and an `outcome`. |
@@ -52,6 +52,21 @@ The context's top-level fields:
 The optional `muscleBalance` array holds strength balance suggestions from recent logged sessions. Entries
 give the localized `text`, an `evidenceKey` and `evidenceLevel`, and optional `runningContext` for lower-body
 findings. The audit uses its own recent analysis window. Running distance supplies context for those suggestions.
+
+### Localized pain
+
+A check-in's optional `localizedPain` is one area of pain or soreness, all fields optional (enums as strings):
+`zone` (`neckUpperBack`, `shoulder`, `elbowWristHand`, `lowerBack`, `hipGroin`, `thigh`, `knee`, `shinCalfAchilles`,
+`ankleFoot`), `side` (`left`, `right`, `both`), `extent` (`diffuse`, `focal`), `quality` (`dullAche`, `sharp`,
+`tinglingOrNumb`, `swollen`), `onset` (`suddenDuringSession`, `gradual`), `severityDuringActivity` (0–10),
+`settledOvernight`, `morningStiffness` (over 30 minutes), `limitsMovement`, `worseThanYesterday` and `redFlags`
+(`cannotBearWeight`, `pointOnBone`, `nightOrRestPain`, `numbnessOrWeakness`, `lockingOrGivingWay`,
+`darkUrineAfterSevereSoreness`, `feverWithJointPain`, `saddleNumbnessOrBladderChange`). It never changes the readiness colour.
+
+`today.painGuidance` is the app's rule applied to today's report: `level` (`seeClinicianNow`, `modifyAndSeeClinician`,
+`modifyLoad`, `expectedSoreness`), `zone`, `episodeDays` (days since the first report of the zone in the current
+episode; reports at most 3 days apart continue it), `recentReports` (days with the zone in the last 30), `pausesRunning`,
+`needsCareToday` (a red flag that needs medical care today) and `evidenceKey`. It is a conservative rule, not a diagnosis: prefer it when it is more cautious than your own reading.
 
 ### Rotation adjustments
 

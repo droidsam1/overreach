@@ -242,6 +242,18 @@ struct AskAIModelTests {
         return metrics
     }
 
+    @Test func theHintAsksForCheckInsWhenAPainRequestLacksThem() {
+        let model = makeModel()
+        #expect(model.requestHint == nil)
+        model.setRequest(.pain)
+        #expect(model.requestHint == "Include profile biometrics and check-ins to share your pain reports.")
+        model.setMetric(.personal, included: true)
+        #expect(model.requestHint == nil)
+        model.setMetric(.personal, included: false)
+        model.setRequest(.progress)
+        #expect(model.requestHint == nil)
+    }
+
     @Test func optionsAreNamed() {
         let model = makeModel()
         #expect(model.periodOptions.map(\.value) == ContextPeriod.allCases)
