@@ -21,6 +21,12 @@ public final class CheckInModel: Identifiable {
     public var pain: LocalizedPain
     /// What the athlete chose for the pain toggle; `nil` until touched, so soreness can suggest it (ADR-0051).
     private var painToggle: Bool?
+    /// Stress or tension today, 1 (calm) … 5 (very tense); `nil` = not answered. Zero weight in the light.
+    public var stress: Int?
+    /// 1 (poor) … 5 (very good); `nil` = not answered.
+    public var sleepQuality: Int?
+    /// What may explain a deviating HRV or resting HR; `nil` = not answered.
+    public var deviationCause: CheckIn.DeviationCause?
     public private(set) var isSaving = false
     public private(set) var errorMessage: String?
 
@@ -28,6 +34,7 @@ public final class CheckInModel: Identifiable {
     private let original: CheckIn?
     private let contextQuestion: CheckIn.Context.Question?
     private let asksAboutLegResponse: Bool
+    private let asksAboutDeviation: Bool
     private let checkIns: any CheckInRepository
     private let backup: (any BackupService)?
     private let clock: @Sendable () -> Date
@@ -35,7 +42,7 @@ public final class CheckInModel: Identifiable {
     public init(
         day: CalendarDay, existing: CheckIn?, checkIns: any CheckInRepository, backup: (any BackupService)? = nil,
         contextQuestion: CheckIn.Context.Question? = nil, asksAboutLegResponse: Bool = false,
-        clock: @escaping @Sendable () -> Date = { Date() }
+        asksAboutDeviation: Bool = false, clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.day = day
         self.original = existing
@@ -45,6 +52,10 @@ public final class CheckInModel: Identifiable {
         self.legResponse = existing?.legResponse
         self.pain = existing?.localizedPain ?? LocalizedPain()
         self.painToggle = existing?.localizedPain == nil ? nil : true
+        self.asksAboutDeviation = asksAboutDeviation || existing?.deviationCause != nil
+        self.deviationCause = existing?.deviationCause
+        self.stress = existing?.stress
+        self.sleepQuality = existing?.sleepQuality
         self.isSick = existing?.isSick ?? false
         self.hasExerciseWarningSigns = existing?.exerciseWarningSigns ?? false
         self.energy = existing?.energy
@@ -182,6 +193,44 @@ public final class CheckInModel: Identifiable {
         )
     }
 
+    public var deviationQuestionTitle: String? {
+        asksAboutDeviation ? L10n.text("Your HRV or resting HR is off your usual range. What may explain it?") : nil
+    }
+
+    public var deviationOptions: [Option<CheckIn.DeviationCause>] {
+        [
+            Option(value: .alcohol, name: L10n.text("Alcohol last night")),
+            Option(value: .lateMeal, name: L10n.text("Late or heavy meal")),
+            Option(value: .heat, name: L10n.text("Heat")),
+            Option(value: .travel, name: L10n.text("Travel")),
+            Option(value: .poorNight, name: L10n.text("Poor night")),
+            Option(value: .none, name: L10n.text("None of these")),
+        ]
+    }
+
+    public static var stressTitle: String { L10n.text("How tense or stressed do you feel today?") }
+    public static var sleepQualityTitle: String { L10n.text("How well did you sleep?") }
+
+    public var stressOptions: [Option<Int>] {
+        [
+            Option(value: 1, name: L10n.text("Calm")),
+            Option(value: 2, name: L10n.text("Slight")),
+            Option(value: 3, name: L10n.text("Moderate")),
+            Option(value: 4, name: L10n.text("High")),
+            Option(value: 5, name: L10n.text("Very high")),
+        ]
+    }
+
+    public var sleepQualityOptions: [Option<Int>] {
+        [
+            Option(value: 1, name: L10n.text("Very poor")),
+            Option(value: 2, name: L10n.text("Poor")),
+            Option(value: 3, name: L10n.text("OK")),
+            Option(value: 4, name: L10n.text("Good")),
+            Option(value: 5, name: L10n.text("Very good")),
+        ]
+    }
+
     public var energyOptions: [Option<Int>] { Self.energyScale }
 
     /// The feeling scale, 1 (exhausted) … 5 (great); shared with the one-tap prompt on Today.
@@ -218,7 +267,7 @@ public final class CheckInModel: Identifiable {
         return CheckIn(
             day: day, isSick: isSick, energy: energy, soreness: soreness, note: trimmed.isEmpty ? nil : trimmed,
             context: context, exerciseWarningSigns: warningSigns, legResponse: legResponse,
-            localizedPain: draftPain
+            localizedPain: draftPain, stress: stress, sleepQuality: sleepQuality, deviationCause: deviationCause
         )
     }
 
@@ -228,6 +277,7 @@ public final class CheckInModel: Identifiable {
         if let original { return draft != original }
         return isSick || hasExerciseWarningSigns || energy != nil || soreness != nil
             || draft.note != nil || draft.context != nil || legResponse != nil || draft.localizedPain != nil
+            || stress != nil || sleepQuality != nil || deviationCause != nil
     }
 
     /// Saves and returns `true`; on failure keeps the sheet open with `errorMessage`.

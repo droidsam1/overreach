@@ -44,6 +44,20 @@ struct BackupCodecTests {
         #expect(decoded.garmin == nil)
     }
 
+    @Test func stressSleepQualityAndDeviationCauseRoundTripAndOlderCheckInsStillDecode() throws {
+        var document = sampleDocument()
+        document.checkIns = [CheckIn(
+            day: CalendarDay(year: 2026, month: 11, day: 17), energy: 3, stress: 4, sleepQuality: 2,
+            deviationCause: .lateMeal
+        )]
+        #expect(try BackupCodec.decode(BackupCodec.encode(document)) == document)
+
+        let old = Data(#"{"day":{"year":2026,"month":11,"day":16},"isSick":false,"energy":4}"#.utf8)
+        let decoded = try JSONDecoder().decode(CheckIn.self, from: old)
+        #expect(decoded.energy == 4)
+        #expect(decoded.stress == nil && decoded.sleepQuality == nil && decoded.deviationCause == nil)
+    }
+
     @Test func weightUnitRoundTripsAndOlderProfilesDefaultToKilograms() throws {
         var document = sampleDocument()
         document.profile.weightUnit = .pounds

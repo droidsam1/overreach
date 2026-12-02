@@ -765,7 +765,8 @@ public final class TodayModel {
         return CheckInModel(
             day: today, existing: checkIn?.day == today ? checkIn : nil, checkIns: checkIns, backup: backup,
             contextQuestion: loadedDay == today ? suggestedContextQuestion : nil,
-            asksAboutLegResponse: loadedDay == today && shouldAskLegResponse
+            asksAboutLegResponse: loadedDay == today && shouldAskLegResponse,
+            asksAboutDeviation: loadedDay == today && !isLoading && ReadinessRules.asksForDeviationCause(readiness)
         )
     }
 

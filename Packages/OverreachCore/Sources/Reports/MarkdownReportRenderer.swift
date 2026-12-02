@@ -334,7 +334,8 @@ public enum MarkdownReportRenderer {
         switch reason {
         case .markedSick:
             "Marked as sick in today's check-in"
-        case .symptomsLimitTraining, .exerciseWarningSigns, .runningPainLimitsTraining, .unusualFatigue, .unusualStress:
+        case .symptomsLimitTraining, .exerciseWarningSigns, .runningPainLimitsTraining, .unusualFatigue, .unusualStress,
+             .deviationMayReflect:
             "Private check-in context"
         case .hrvBelowBaseline(let nights):
             if let coverage = hrvCoverage {

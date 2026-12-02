@@ -1446,6 +1446,23 @@
         }
       }
     },
+    "Alcohol last night": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcohol anoche"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcol onte pola noite"
+          }
+        }
+      }
+    },
     "All activities": {
       "extractionState": "manual",
       "localizations": {
@@ -2564,6 +2581,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calendario"
+          }
+        }
+      }
+    },
+    "Calm": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranquilo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranquilo"
           }
         }
       }
@@ -8161,6 +8195,23 @@
         }
       }
     },
+    "HRV or resting HR changes on {1} of these days were attributed to a cause such as alcohol, travel or heat, so they are not counted as recovery signs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los cambios de VFC o de FC en reposo de {1} de estos días se atribuyeron a una causa como el alcohol, un viaje o el calor, así que no cuentan como señales de recuperación."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os cambios de VFC ou de FC en repouso de {1} destes días atribuíronse a unha causa como o alcol, unha viaxe ou a calor, polo que non contan como sinais de recuperación."
+          }
+        }
+      }
+    },
     "HRV, resting heart rate, sleep and workouts through Apple Health.": {
       "extractionState": "manual",
       "localizations": {
@@ -8310,6 +8361,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sensor de frecuencia cardíaca"
+          }
+        }
+      }
+    },
+    "Heat": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calor"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calor"
           }
         }
       }
@@ -8705,6 +8773,23 @@
         }
       }
     },
+    "How tense or stressed do you feel today?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué tan tenso o estresado te sientes hoy?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que tan tenso ou estresado te sentes hoxe?"
+          }
+        }
+      }
+    },
     "How to log sets": {
       "extractionState": "manual",
       "localizations": {
@@ -8735,6 +8820,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Como medir o esforzo"
+          }
+        }
+      }
+    },
+    "How well did you sleep?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué tal dormiste?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que tal durmiches?"
           }
         }
       }
@@ -10490,6 +10592,23 @@
         }
       }
     },
+    "Late or heavy meal": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comida tardía o copiosa"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comida tardía ou abundante"
+          }
+        }
+      }
+    },
     "Later": {
       "extractionState": "manual",
       "localizations": {
@@ -11642,6 +11761,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mixto"
+          }
+        }
+      }
+    },
+    "Moderate": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderado"
           }
         }
       }
@@ -13380,6 +13516,23 @@
         }
       }
     },
+    "None of these": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna de estas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningunha destas"
+          }
+        }
+      }
+    },
     "None. No account or key.": {
       "extractionState": "manual",
       "localizations": {
@@ -14349,6 +14502,40 @@
         }
       }
     },
+    "Over the last {1} days you rated your sleep {2} out of 5 on average ({3} answers).": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En los últimos {1} días valoraste tu sueño con {2} de 5 de media ({3} respuestas)."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nos últimos {1} días valoraches o teu sono con {2} de 5 de media ({3} respostas)."
+          }
+        }
+      }
+    },
+    "Over the last {1} days you rated your stress {2} out of 5 on average ({3} answers).": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En los últimos {1} días valoraste tu estrés con {2} de 5 de media ({3} respuestas)."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nos últimos {1} días valoraches o teu estrés con {2} de 5 de media ({3} respostas)."
+          }
+        }
+      }
+    },
     "Overreach": {
       "extractionState": "manual",
       "localizations": {
@@ -15093,6 +15280,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ademais Body Battery, estrés, SpO2 e respiración."
+          }
+        }
+      }
+    },
+    "Poor": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malo"
+          }
+        }
+      }
+    },
+    "Poor night": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mala noche"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mala noite"
           }
         }
       }
@@ -19789,6 +20010,23 @@
         }
       }
     },
+    "Slight": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leve"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leve"
+          }
+        }
+      }
+    },
     "Snow": {
       "extractionState": "manual",
       "localizations": {
@@ -23223,6 +23461,23 @@
         }
       }
     },
+    "Travel": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viaje"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viaxe"
+          }
+        }
+      }
+    },
     "Treadmill": {
       "extractionState": "manual",
       "localizations": {
@@ -24256,6 +24511,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empuxe vertical"
+          }
+        }
+      }
+    },
+    "Very good": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy bueno"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moi bo"
+          }
+        }
+      }
+    },
+    "Very high": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy alto"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moi alto"
+          }
+        }
+      }
+    },
+    "Very poor": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy malo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moi malo"
           }
         }
       }
@@ -26198,6 +26504,57 @@
         }
       }
     },
+    "Your HRV dip": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu bajada de VFC"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa baixada da VFC"
+          }
+        }
+      }
+    },
+    "Your HRV dip and higher resting HR": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu bajada de VFC y tu FC en reposo más alta"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa baixada da VFC e a túa FC en repouso máis alta"
+          }
+        }
+      }
+    },
+    "Your HRV or resting HR is off your usual range. What may explain it?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu VFC o tu FC en reposo se salen de tu rango habitual. ¿Qué puede explicarlo?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa VFC ou a túa FC en repouso saen do teu rango habitual. Que pode explicalo?"
+          }
+        }
+      }
+    },
     "Your OpenWeather free plan.": {
       "extractionState": "manual",
       "localizations": {
@@ -26466,6 +26823,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A túa chave gratuíta de OpenWeather."
+          }
+        }
+      }
+    },
+    "Your higher resting HR": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu FC en reposo más alta"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa FC en repouso máis alta"
           }
         }
       }
@@ -26878,6 +27252,40 @@
         }
       }
     },
+    "a late or heavy meal": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "una comida tardía o copiosa"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unha comida tardía ou abundante"
+          }
+        }
+      }
+    },
+    "a poor night": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "una mala noche"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unha mala noite"
+          }
+        }
+      }
+    },
     "bpm": {
       "extractionState": "manual",
       "localizations": {
@@ -27010,6 +27418,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "kg"
+          }
+        }
+      }
+    },
+    "last night's alcohol": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el alcohol de anoche"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o alcol da pasada noite"
           }
         }
       }
@@ -27286,6 +27711,23 @@
         }
       }
     },
+    "the heat": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el calor"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a calor"
+          }
+        }
+      }
+    },
     "today's session": {
       "extractionState": "manual",
       "localizations": {
@@ -27299,6 +27741,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "a sesión de hoxe"
+          }
+        }
+      }
+    },
+    "travel": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el viaje"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a viaxe"
           }
         }
       }
@@ -27792,6 +28251,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} exercicios principais estancáronse."
+          }
+        }
+      }
+    },
+    "{1} may reflect {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} puede deberse a {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} pode deberse a {2}."
           }
         }
       }

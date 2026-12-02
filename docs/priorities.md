@@ -12,11 +12,9 @@ hybrid athlete. The device and external review steps below have their own accept
 
 ## Ready to implement
 
-1. [#414](https://github.com/droidsam1/overreach/issues/414) — Ask what explains an HRV or resting-HR deviation.
-2. [#416](https://github.com/droidsam1/overreach/issues/416) — Add stress and sleep quality scales to the check-in.
-3. [#412](https://github.com/droidsam1/overreach/issues/412) — Show short-sleep nights this week with the 7 h guidance.
-4. [#413](https://github.com/droidsam1/overreach/issues/413) — Add days since the last heavy leg session and run to the report, after the leg-session helper.
-5. [#415](https://github.com/droidsam1/overreach/issues/415) — Ask where and what kind of pain, with guidance and AI export.
+1. [#412](https://github.com/droidsam1/overreach/issues/412) — Show short-sleep nights this week with the 7 h guidance.
+2. [#413](https://github.com/droidsam1/overreach/issues/413) — Add days since the last heavy leg session and run to the report, after the leg-session helper.
+3. [#415](https://github.com/droidsam1/overreach/issues/415) — Ask where and what kind of pain, with guidance and AI export.
 
 ## Needs a person or an iPhone
 
