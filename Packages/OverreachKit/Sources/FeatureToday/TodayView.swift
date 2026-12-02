@@ -401,7 +401,7 @@ public struct TodayView: View {
         ) {
             AnswerScale(
                 options: model.quickCheckIn.map {
-                    AnswerOption(id: String($0.value), symbolName: energySymbol($0.value), label: $0.name)
+                    AnswerOption(id: String($0.value), symbolName: $0.symbolName, label: $0.name)
                 },
                 selectedID: (savingEnergy ?? model.checkIn?.energy).map { String($0) },
                 playsSelectionFeedback: false
@@ -425,16 +425,6 @@ public struct TodayView: View {
                 .controlSize(.large)
         }
         .disabled(savingEnergy != nil)
-    }
-
-    private func energySymbol(_ energy: Int) -> String {
-        switch energy {
-        case 1: "cloud.bolt"
-        case 2: "cloud.rain"
-        case 3: "minus.circle"
-        case 4: "sun.min"
-        default: "sun.max"
-        }
     }
 
     @ViewBuilder private var sourceFailurePrompt: some View {

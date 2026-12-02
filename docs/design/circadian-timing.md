@@ -107,6 +107,34 @@ Garmin and Apple Health histories. For the bedtime buffer, use windows with time
 hard sessions and inspect the near-bed count relative to all classified hard sessions. Review misleading
 observations before changing thresholds. This replay measures rule behavior and coverage.
 
+## Session effort coverage
+
+The Recovery detail card shows how many timed sessions in the 28-day window had enough information
+to assess effort, for example “Effort data for 8 of 15 sessions.” The count and bedtime observation use
+the same timed, deduplicated sessions. The coverage line appears when the card has at least one timed session.
+
+- Classify a logged lift using its session RPE. For a run or watch strength activity, use the training-effect
+  fields the existing rule checks for that activity type. A confirmed race counts as hard.
+- A value that meets a hard criterion establishes hard effort even when other fields are missing. To classify
+  a session below the hard thresholds, require all effort fields the rule checks for that activity type.
+  Treat absent or invalid measurements as unknown.
+- Carry the assessed count alongside total timed sessions and hard sessions. Keep the existing minimum of
+  three hard sessions, 60-minute buffer and 25% share. Show zero assessed sessions as missing effort
+  coverage. If coverage is available but there are fewer than three hard sessions, explain that the bedtime
+  pattern needs more hard sessions.
+- Expose the same assessed count in the local replay CSV. Keep real histories out of committed fixtures.
+
+Cover these cases with synthetic tests in TrainingServices and TrendsPresentation:
+
+- All sessions lack effort data. The card reports zero assessed and the bedtime observation is unavailable.
+- All sessions have known effort below the hard criteria. Coverage is complete and the hard count is zero.
+- Mixed coverage includes a race without training effect, a run with only one non-hard training-effect value,
+  and a logged lift with its mirrored watch recording. Check that the coverage and bedtime denominators
+  count each session once and reflect the different eligibility rules.
+- With measured sleep and enough hard sessions, the existing bedtime rule still triggers at the same share.
+
+This improves interpretation of a single history. Threshold validation remains part of #349.
+
 ## Continue from here
 
 - [#348](https://github.com/droidsam1/overreach/issues/348) — AI context export; call `SleepTrainingTiming.report`.

@@ -66,7 +66,8 @@ enum ReplayCommand {
 
         print(
             "window,nights,sessions,sri,midpoint_sd_min,weekend_shift_min,training_sd_min,"
-                + "hard,near_bed,irregular_sleep,midpoint_fallback,weekend_shift,variable_training,late_hard"
+                + "effort_assessed,hard,near_bed,irregular_sleep,midpoint_fallback,"
+                + "weekend_shift,variable_training,late_hard"
         )
         var offset = 0
         var cutoff = backup.createdAt
@@ -91,7 +92,7 @@ enum ReplayCommand {
             report.regularityIndex, report.midpointSpread, report.weekendShift, report.trainingSpread
         ].map { $0.map { String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), $0) } ?? "" }
         let irregular = report.insights.contains { if case .irregularSleep = $0 { true } else { false } }
-        let lateEligible = report.usualBedtime != nil && report.hardSessions >= 3
+        let lateEligible = report.usualBedtime != nil && report.hardSessions >= CircadianTiming.minimumHardSessions
         let flags = [
             flag(report.midpointSpread.map { _ in irregular }),
             flag(report.midpointSpread.map { $0 > settings.irregularMidpointMinutes }),
@@ -101,7 +102,10 @@ enum ReplayCommand {
                 if case .hardSessionsNearBed = $0 { true } else { false }
             } : nil)
         ]
-        let counts = [String(report.hardSessions), report.usualBedtime == nil ? "" : String(report.hardSessionsNearBed)]
+        let counts = [
+            String(report.effortAssessedSessions), String(report.hardSessions),
+            report.usualBedtime == nil ? "" : String(report.hardSessionsNearBed),
+        ]
         print(([String(window), String(report.nights), String(report.sessions)] + values + counts + flags)
             .joined(separator: ","))
     }
