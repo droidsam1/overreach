@@ -196,8 +196,8 @@ struct TodayMovementTests {
         session.entries[0].exerciseID = squat.id
         let store = TestStore(exercises: [squat], sessions: [session])
         let model = TodayModel(
-            sources: [source(recent: 9_000)], workouts: store, exercises: store,
-            checkIns: CheckInStore([CheckIn(day: today, soreness: 3)]), calendar: calendar, format: format
+            sources: [source(recent: 9_000)], checkIns: CheckInStore([CheckIn(day: today, soreness: 3)]),
+            workouts: store, exercises: store, calendar: calendar, format: format
         )
         await model.load(now: now)
         #expect(model.movementNotes.contains { $0.text.contains("make today easier") })
