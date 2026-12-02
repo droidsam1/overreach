@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   time variation appears as a descriptive measurement (#349).
 
 ### Added
+- Today suggests an easier day when check-in soreness is 2 or 3 and the last heavy leg session was 4 or more days ago (at least 72 h): no hard run, lighter or no leg work, an easy walk, and medical advice if the pain is in a joint or tendon or does not settle. The readiness colour does not change; the threshold is `LowerBodyLoad.Settings.lingeringSorenessDays` (#411).
 - Today's Why names the last heavy leg session and how many days ago it was: when it was 1 to 3 days ago, because soreness after it is expected (keep the day easy or walk), and up to 7 days ago when the check-in says soreness 2 or 3, as a plain fact. `LowerBodyLoad.lastHeavy` finds it with the same rule as the run offer. No claim about injury or illness.
 - The exercise catalog shows illustrated thumbnails and three poses in exercise details, with equipment icons
   for exercises without matching artwork. Custom exercises can use any bundled illustration, with suggestions
