@@ -4,13 +4,20 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      ui_test:
+        description: XCTest identifier (OverreachUITests/ClassName or OverreachUITests/ClassName/testMethod)
+        required: true
+        type: string
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
   repository:
+    if: github.event_name != 'workflow_dispatch'
     name: Repository rules and translations
     runs-on: ubuntu-latest
     steps:
@@ -30,6 +37,7 @@ jobs:
         run: python3 scripts/check-localization.py
 
   core-linux:
+    if: github.event_name != 'workflow_dispatch'
     name: Core tests (Linux)
     runs-on: ubuntu-latest
     container: swift:6.0
@@ -39,6 +47,7 @@ jobs:
         run: swift test --package-path Packages/OverreachCore
 
   apple:
+    if: github.event_name != 'workflow_dispatch'
     name: Kit tests, lint and app build (macOS)
     runs-on: macos-15
     steps:
@@ -71,14 +80,40 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO
       - name: UI tests (simulator)
-        run: |
-          xcodebuild test \
-            -project App/Overreach.xcodeproj \
-            -derivedDataPath build \
-            -scheme Overreach \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
-            CODE_SIGNING_ALLOWED=NO
+        id: ui-tests
+        run: bash scripts/test-ui.sh
+      - name: Upload UI test results
+        if: failure() && steps.ui-tests.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-results
+          path: build/UITests.xcresult
       - name: Check the app contains its languages
         run: |
           app=build/Build/Products/Debug-iphonesimulator/Overreach.app
           test -d "$app/es.lproj" && test -d "$app/gl.lproj"
+
+  ui-diagnostics:
+    name: Selected UI test (macOS)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app || sudo xcode-select -s /Applications/Xcode.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: App
+        run: xcodegen generate
+      - name: Run selected UI test
+        id: ui-tests
+        env:
+          UI_TEST: ${{ inputs.ui_test }}
+        run: bash scripts/test-ui.sh "$UI_TEST"
+      - name: Upload UI test results
+        if: failure() && steps.ui-tests.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-results
+          path: build/UITests.xcresult

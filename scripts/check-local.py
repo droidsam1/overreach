@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -155,21 +156,33 @@ def lint(paths, logs, image, base):
     return status or run_check("new-lint-warnings", script, logs)
 
 
-def core_tests(logs):
+def core_tests(logs, clean=False):
     if shutil.which("swift"):
-        return run_check("core", ["swift", "test", "--package-path", "Packages/OverreachCore"], logs)
+        command = ["swift", "test", "--package-path", "Packages/OverreachCore"]
+        if not clean:
+            return run_check("core", command, logs)
+        with tempfile.TemporaryDirectory(prefix="overreach-core-") as scratch:
+            return run_check("core", [*command, "--scratch-path", scratch], logs)
     if not docker_ready("core"):
         return 1
 
     # Each checkout gets its own SwiftPM build products when using Docker.
     checkout = hashlib.sha256(os.fsencode(ROOT)).hexdigest()[:12]
-    env = {**os.environ, "OVERREACH_SWIFT_BUILD_VOLUME": f"overreach-swift-build-{checkout}"}
+    volume = f"overreach-swift-build-{checkout}"
+    if clean:
+        volume += f"-clean-{uuid.uuid4().hex}"
+        subprocess.run(["docker", "volume", "create", volume], check=True, stdout=subprocess.DEVNULL)
+    env = {**os.environ, "OVERREACH_SWIFT_BUILD_VOLUME": volume}
     if os.name == "nt":
         shell = shutil.which("pwsh") or "powershell"
         command = [shell, "-NoProfile", "-File", str(ROOT / "scripts/test-core.ps1")]
     else:
         command = ["sh", "scripts/test-core.sh"]
-    return run_check("core", command, logs, env=env)
+    try:
+        return run_check("core", command, logs, env=env)
+    finally:
+        if clean:
+            subprocess.run(["docker", "volume", "rm", volume], check=True, stdout=subprocess.DEVNULL)
 
 
 def configure_merge_drivers():
@@ -184,6 +197,7 @@ def main():
     parser.add_argument("--base", help="Base ref to compare against (origin/main, or HEAD if unavailable)")
     parser.add_argument("--lint-image", default=LINT_IMAGE, help="Docker image to use when SwiftLint is unavailable locally")
     parser.add_argument("--fix-eol", action="store_true", help="Rewrite CRLF working copies of tracked files with LF")
+    parser.add_argument("--clean-core", action="store_true", help="Run Core tests with temporary build products")
     args = parser.parse_args()
     configure_merge_drivers()
 
@@ -219,8 +233,8 @@ def main():
         statuses.append(run_check("localization", [sys.executable, "scripts/check-localization.py"], logs))
     if lint_paths:
         statuses.append(lint(lint_paths, logs, args.lint_image, base))
-    if core_check:
-        statuses.append(core_tests(logs))
+    if core_check or args.clean_core:
+        statuses.append(core_tests(logs, clean=args.clean_core))
     if apple_check:
         print("Apple package tests and the iOS simulator build run in CI.")
     return next((status for status in statuses if status != 0), 0)
