@@ -71,13 +71,14 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO
       - name: UI tests (simulator)
-        run: |
-          xcodebuild test \
-            -project App/Overreach.xcodeproj \
-            -derivedDataPath build \
-            -scheme Overreach \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
-            CODE_SIGNING_ALLOWED=NO
+        id: ui-tests
+        run: bash scripts/test-ui.sh
+      - name: Upload UI test results
+        if: failure() && steps.ui-tests.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-results
+          path: build/UITests.xcresult
       - name: Check the app contains its languages
         run: |
           app=build/Build/Products/Debug-iphonesimulator/Overreach.app
