@@ -65,10 +65,36 @@ public enum FirstProgression {
         default: break
         }
         guard case let .doubleProgression(_, lower, upper, rpe) = settings.scheme,
-              let minimum = reps.min(), minimum >= lower else { return [] }
-        return [choice(.repetitions, scheme: .doubleProgression(
+              let minimum = reps.min() else { return [] }
+        let proposal = choice(.repetitions, scheme: .doubleProgression(
             sets: reps.count, minReps: lower, maxReps: upper, targetRPE: rpe
-        ), from: last, settings: settings)]
+        ), from: last, settings: settings)
+        guard minimum >= lower || proposal.target.reasons.contains(.lighterStartForProfile) else { return [] }
+        return [proposal]
+    }
+
+    /// The last load was used for fewer reps than the suggested range. Move down by selectable steps.
+    static func lighterStart(from last: ExerciseExposure, settings: ProgressionSettings) -> ExerciseTarget? {
+        guard case let .doubleProgression(sets, minimum, _, rpe) = settings.scheme,
+              settings.incrementKg.isFinite, settings.incrementKg > 0 else { return nil }
+        let weight = last.workingWeightKg
+        let working = last.setsAtWorkingWeight
+        guard weight.isFinite, weight > settings.incrementKg,
+              !working.isEmpty, working.count == last.sets.count,
+              let fraction = LoadPrescription.fractionOfOneRepMax(reps: minimum, rpe: rpe) else { return nil }
+        let estimates = working.compactMap { set -> Double? in
+            guard let reps = set.reps, reps < minimum, let effort = set.rpe,
+                  (LoadPrescription.minimumReliableRPE...10).contains(effort) else { return nil }
+            return LoadPrescription.estimatedOneRepMax(weightKg: weight, reps: reps, rpe: effort)
+        }
+        guard estimates.count == working.count, let estimate = estimates.min() else { return nil }
+        let steps = max(1, ((weight - estimate * fraction) / settings.incrementKg).rounded(.up))
+        let lighter = weight - steps * settings.incrementKg
+        guard lighter > 0 else { return nil }
+        return ExerciseTarget(
+            sets: Array(repeating: PlannedSet(weightKg: lighter, reps: minimum, targetRPE: rpe), count: max(1, sets)),
+            reasons: [.lighterStartForProfile]
+        )
     }
 
     static func isUsable(_ exposure: ExerciseExposure) -> Bool {

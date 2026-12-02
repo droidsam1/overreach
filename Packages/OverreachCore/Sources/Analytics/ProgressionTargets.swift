@@ -18,6 +18,7 @@ public struct PlannedSet: Hashable, Codable, Sendable {
 public enum ProgressionReason: Hashable, Codable, Sendable {
     case noHistory
     case repeatBaseline
+    case lighterStartForProfile
     case repeatWithoutEffort
     case repeatAfterHighEffort
     case repeatBeforeLoadJump
@@ -46,7 +47,7 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
             ProgressionEvidence.loadOrRepProgression
         case .equipmentAdjusted, .repeatBeforeLargeRepRangeJump:
             ProgressionEvidence.equipmentAdjustedTarget
-        case .loadFromEstimatedOneRepMax:
+        case .lighterStartForProfile, .loadFromEstimatedOneRepMax:
             ProgressionEvidence.rirBasedRPE
         case .rotationEffortCap:
             RotationAdjustment.evidence
@@ -126,6 +127,10 @@ public enum ProgressionTargets {
 
         if startFromBaseline, history.count == 1, FirstProgression.isUsable(last) {
             return FirstProgression.repeatSets(from: last, rpe: scheme.targetRPE, reason: .repeatBaseline)
+        }
+        if settings.requiresLoggedEffort == true,
+           let lighter = FirstProgression.lighterStart(from: last, settings: settings) {
+            return lighter
         }
         if settings.requiresLoggedEffort == true,
            let hold = FirstProgression.hold(from: last, settings: settings) {

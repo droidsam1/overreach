@@ -32,7 +32,12 @@ struct ExerciseProgressionDefaultsTests {
             date: .distantPast,
             sets: (0..<3).map { _ in WorkoutSet(weightKg: 50, reps: 4, rpe: 8) }
         )
-        #expect(FirstProgression.choices(from: baseline, settings: settings, exercise: curl, focus: .strength).isEmpty)
+        let choices = FirstProgression.choices(from: baseline, settings: settings, exercise: curl, focus: .strength)
+        #expect(choices.map(\.strategy) == [.repetitions])
+        let target = try #require(choices.first?.target)
+        #expect(target.sets.map(\.reps) == [8, 8, 8])
+        #expect(target.sets.map(\.weightKg) == [45, 45, 45])
+        #expect(target.reasons == [.lighterStartForProfile])
     }
 
     @Test func assistedPullUpsDoNotAddCounterweightAutomatically() throws {

@@ -21098,6 +21098,23 @@
         }
       }
     },
+    "Start with a lighter load to work in this exercise's suggested rep range.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza con menos peso para trabajar en el rango de repeticiones sugerido para este ejercicio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comeza con menos peso para traballar no rango de repeticións suxerido para este exercicio."
+          }
+        }
+      }
+    },
     "Start with an easy warm-up and check how your legs feel before increasing the effort.": {
       "extractionState": "manual",
       "localizations": {
