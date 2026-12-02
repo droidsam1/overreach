@@ -97,4 +97,22 @@ struct DeloadExplanationTests {
         ])
         #expect(detail.evidence.allSatisfy { !$0.text.isEmpty && !$0.level.isEmpty })
     }
+
+    @Test func theSelfRatingTrendsAndAttributedDaysAreShownAsContext() {
+        let proposal = DeloadProposal(
+            signals: [Self.stall, .hrvSuppressed(days: 6)], stalledExerciseIDs: [], score: 3, plan: .standard,
+            stressScale: .init(average: 3.4, answers: 6), sleepQualityScale: .init(average: 2, answers: 5),
+            attributedDays: 2
+        )
+        let lines = DeloadExplanation.trendLines(proposal, format: Format(locale: Locale(identifier: "en_US")))
+
+        #expect(lines == [
+            "Over the last 14 days you rated your stress 3.4 out of 5 on average (6 answers).",
+            "Over the last 14 days you rated your sleep 2 out of 5 on average (5 answers).",
+            "HRV or resting HR changes on 2 of these days were attributed to a cause such as alcohol, "
+                + "travel or heat, so they are not counted as recovery signs.",
+        ])
+        let none = DeloadProposal(signals: [], stalledExerciseIDs: [], score: 0, plan: .standard)
+        #expect(DeloadExplanation.trendLines(none, format: Format(locale: Locale(identifier: "en_US"))).isEmpty)
+    }
 }

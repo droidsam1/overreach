@@ -19,6 +19,9 @@ public enum ReadinessReason: Hashable, Codable, Sendable {
     case runningPainLimitsTraining
     case unusualFatigue
     case unusualStress
+    /// The athlete named a cause that may explain the HRV or resting HR deviation. Context: it stays visible and
+    /// does not change the level (ADR-0049).
+    case deviationMayReflect(CheckIn.DeviationCause)
     case hrvBelowBaseline(nights: Int)
     /// The person tracks a natural cycle: low HRV may be the normal luteal-phase drop, so it is context and does
     /// not make the light red on its own (`hrv-cycle-phase`).
@@ -40,14 +43,15 @@ public enum ReadinessReason: Hashable, Codable, Sendable {
     /// Context that explains the comparison; never a signal for amber or red on its own.
     public var isContext: Bool {
         switch self {
-        case .hrvMayReflectCycle, .phaseBaseline, .possibleLutealShift, .unusualStress: true
+        case .hrvMayReflectCycle, .phaseBaseline, .possibleLutealShift, .unusualStress, .deviationMayReflect: true
         default: false
         }
     }
 
     public var isPrivateCheckInContext: Bool {
         switch self {
-        case .symptomsLimitTraining, .exerciseWarningSigns, .runningPainLimitsTraining, .unusualFatigue, .unusualStress:
+        case .symptomsLimitTraining, .exerciseWarningSigns, .runningPainLimitsTraining, .unusualFatigue, .unusualStress,
+             .deviationMayReflect:
             true
         default: false
         }

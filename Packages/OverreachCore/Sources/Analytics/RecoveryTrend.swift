@@ -26,6 +26,19 @@ public struct RecoveryTrend: Hashable, Sendable {
     /// A check-in marked sick: return to training gradually instead of deloading (`illness-return`).
     public var sickRecently = false
     public var lifeStress = LifeStress.unanswered
+    /// Days whose HRV or resting HR deviation the athlete attributed to a named cause (alcohol, a late meal, heat,
+    /// travel, a poor night). They stay visible but add nothing to the signal counts above (ADR-0049).
+    public var attributedDays = 0
+    /// Self-rated stress (1–5) over the last `stressWindowDays`; `nil` until `minimumScaleAnswers` answers exist.
+    public var stressScale: ScaleTrend?
+    /// Self-rated sleep quality (1–5) over the same window, with the same minimum.
+    public var sleepQualityScale: ScaleTrend?
+
+    /// The average of a 1–5 self-rating over the window.
+    public struct ScaleTrend: Hashable, Sendable {
+        public let average: Double
+        public let answers: Int
+    }
 
     public init(
         hrvTrendLowDays: Int = 0, restingHeartRateHighDays: Int = 0, shortSleepNights: Int = 0,
@@ -42,6 +55,8 @@ public struct RecoveryTrend: Hashable, Sendable {
     public static let windowDays = 7
     /// Stress answers older than this say nothing about now.
     public static let stressWindowDays = 14
+    /// Fewest scale answers before the trend is shown or used.
+    public static let minimumScaleAnswers = 5
 
     /// - Parameters:
     ///   - history: merged daily metrics covering at least the readiness baseline before the window (60 days).
@@ -57,6 +72,11 @@ public struct RecoveryTrend: Hashable, Sendable {
         let window = (0..<windowDays).map { today.adding(days: -$0, calendar: calendar) }
         var trend = RecoveryTrend()
 
+        // A day whose deviation the athlete explained by a named cause is shown but not counted (ADR-0049).
+        let attributed = Set(
+            checkIns.filter { $0.deviationCause?.isExplanation == true }.map(\.day)
+        )
+
         // Each day judged as the readiness light judges it (same baselines, one HRV statistic: ADR-0024), without
         // the check-in, which is counted separately below.
         for day in window {
@@ -66,10 +86,13 @@ public struct RecoveryTrend: Hashable, Sendable {
             ).reasons
             // Low HRV that the readiness light reads as the cycle (no phase baseline yet) is not counted either.
             let explainedByCycle = reasons.contains(.hrvMayReflectCycle)
+            let explainedByCause = attributed.contains(day)
+            if explainedByCause, reasons.contains(where: Self.isDeviation) { trend.attributedDays += 1 }
             for reason in reasons {
                 switch reason {
-                case .hrvBelowBaseline: trend.hrvTrendLowDays += explainedByCycle ? 0 : 1
-                case .restingHeartRateElevated: trend.restingHeartRateHighDays += 1
+                case .hrvBelowBaseline:
+                    trend.hrvTrendLowDays += explainedByCycle || explainedByCause ? 0 : 1
+                case .restingHeartRateElevated: trend.restingHeartRateHighDays += explainedByCause ? 0 : 1
                 case .shortSleep: trend.shortSleepNights += 1
                 default: break
                 }
@@ -84,13 +107,23 @@ public struct RecoveryTrend: Hashable, Sendable {
             if lowEnergy || sore { trend.poorWellbeingCheckIns += 1 }
         }
         let stressWindow = Set((0..<stressWindowDays).map { today.adding(days: -$0, calendar: calendar) })
-        let answered = checkIns
-            .filter { stressWindow.contains($0.day) && $0.context?.question == .stress }
-            .sorted { $0.day > $1.day }
-            .first { $0.context?.answer == .yes || $0.context?.answer == .no }
-        if let answer = answered?.context?.answer {
-            trend.lifeStress = answer == .yes ? .reported : .denied
-        }
+        let recent = checkIns.filter { stressWindow.contains($0.day) }
+        let answered = recent.sorted { $0.day > $1.day }.compactMap(\.reportsLifeStress).first
+        if let answered { trend.lifeStress = answered ? .reported : .denied }
+        trend.stressScale = scaleTrend(recent.compactMap(\.stress))
+        trend.sleepQualityScale = scaleTrend(recent.compactMap(\.sleepQuality))
         return trend
+    }
+
+    private static func isDeviation(_ reason: ReadinessReason) -> Bool {
+        switch reason {
+        case .hrvBelowBaseline, .restingHeartRateElevated: true
+        default: false
+        }
+    }
+
+    private static func scaleTrend(_ values: [Int]) -> ScaleTrend? {
+        guard values.count >= minimumScaleAnswers else { return nil }
+        return ScaleTrend(average: Double(values.reduce(0, +)) / Double(values.count), answers: values.count)
     }
 }
