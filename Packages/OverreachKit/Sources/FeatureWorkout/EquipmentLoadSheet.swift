@@ -43,9 +43,12 @@ struct EquipmentLoadSheet: View {
                     Text("Enter a load the equipment offers, using your current weight unit.")
                 }
                 Section {
-                    NavigationLink("Edit load increment") {
+                    NavigationLink {
                         incrementEditor
+                    } label: {
+                        Label("Edit load increment", systemImage: "slider.horizontal.3")
                     }
+                    .accessibilityIdentifier("edit-load-increment")
                 }
             }
             .navigationTitle("Load unavailable")
