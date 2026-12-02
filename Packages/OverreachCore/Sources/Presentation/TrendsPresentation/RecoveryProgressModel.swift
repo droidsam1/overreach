@@ -21,6 +21,8 @@ public final class RecoveryProgressModel {
     public private(set) var readings: [RecoveryReading] = []
     /// Usual sleep and training times with their observations; `nil` until there is enough data (ADR-0045).
     public private(set) var sleepTiming: SleepTimingCard?
+    /// The last 7 nights of sleep duration; `nil` without a valid night.
+    public private(set) var weeklySleep: WeeklySleepCard?
     public private(set) var loadRows: [RecentLoadRow] = []
     public private(set) var weeklyLoad: WeeklyLoadReading?
     /// The interval of the trend charts, shared by the Recovery and Recent load details.
@@ -227,7 +229,7 @@ public final class RecoveryProgressModel {
     }
     /// The Recovery row needs at least one reading (ADR-0041, rule 6), or enough nights or sessions for timing.
     public var showsRecovery: Bool {
-        showsRecoveryTrends || sleepTiming != nil
+        showsRecoveryTrends || sleepTiming != nil || weeklySleep != nil
             || SectionAvailability.recovery(readings: readings.filter(\.isAvailable).count)
     }
     /// Recent load needs something logged to compare: a session, a run or everyday movement.
@@ -331,6 +333,8 @@ public final class RecoveryProgressModel {
             snapshot.sleepTrainingTiming(resolvedRuns: runs, now: now, calendar: calendar),
             format: format
         )
+        weeklySleep = WeeklySleep(history: record.metrics, today: today, calendar: calendar)
+            .map(WeeklySleepCard.init)
         loadRows = RecentLoad(calendar: calendar, format: format).rows(record: record, today: today)
         weeklyLoad = profile.flatMap {
             record.weeklyLoad(profile: $0, today: today, calendar: calendar)

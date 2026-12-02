@@ -10575,6 +10575,23 @@
         }
       }
     },
+    "Last {1} days. Only nights with recorded sleep count; nights without data are not counted as short. Individual sleep needs vary.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos {1} días. Solo cuentan las noches con sueño registrado; las noches sin datos no se cuentan como cortas. Las necesidades de sueño varían de una persona a otra."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos {1} días. Só contan as noites con sono rexistrado; as noites sen datos non se contan como curtas. As necesidades de sono varían dunha persoa a outra."
+          }
+        }
+      }
+    },
     "Last {1} days: {2} nights with bed and wake times, {3} sessions with start and end times.": {
       "extractionState": "manual",
       "localizations": {
@@ -11850,6 +11867,23 @@
         }
       }
     },
+    "Most adults do best with {1} h of sleep or more. Protect your sleep in heavier training weeks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mayoría de los adultos rinde mejor con {1} h de sueño o más. Protege tu sueño en las semanas de entrenamiento más duras."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A maioría dos adultos rende mellor con {1} h de sono ou máis. Protexe o teu sono nas semanas de adestramento máis duras."
+          }
+        }
+      }
+    },
     "Most people guess about 1 rep too few, more so in long sets and with light loads. If you hesitate between two values, pick the one with more reps left. (moderate evidence)": {
       "extractionState": "manual",
       "localizations": {
@@ -12577,6 +12611,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "VFC nocturna, puntuación de sono, Body Battery e carreiras, coa túa propia chave."
+          }
+        }
+      }
+    },
+    "Nights under {1} h": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noches de menos de {1} h"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noites de menos de {1} h"
+          }
+        }
+      }
+    },
+    "Nights with sleep data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noches con datos de sueño"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noites con datos de sono"
           }
         }
       }
@@ -19942,6 +20010,23 @@
         }
       }
     },
+    "Sleep this week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sueño esta semana"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sono esta semana"
+          }
+        }
+      }
+    },
     "Sleep {1} h": {
       "extractionState": "manual",
       "localizations": {
@@ -24311,6 +24396,23 @@
         }
       }
     },
+    "Usual sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sueño habitual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sono habitual"
+          }
+        }
+      }
+    },
     "Usual target · {1} × {2}": {
       "extractionState": "manual",
       "localizations": {
@@ -28336,6 +28438,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} ms o {2}"
+          }
+        }
+      }
+    },
+    "{1} of {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de {2}"
           }
         }
       }
