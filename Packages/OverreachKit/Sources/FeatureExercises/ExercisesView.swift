@@ -190,6 +190,12 @@ struct ExerciseEditorView: View {
                             Text(option.name).tag(Optional(option.value))
                         }
                     }
+                    Picker("Progression profile", selection: $model.progressionProfile) {
+                        Text("Unspecified").tag(nil as ExerciseProgressionProfile?)
+                        ForEach(model.progressionProfileOptions) { option in
+                            Text(option.name).tag(Optional(option.value))
+                        }
+                    }
                 }
             }
             Section {

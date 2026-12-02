@@ -2041,6 +2041,23 @@
         }
       }
     },
+    "Assisted bodyweight": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso corporal asistido"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso corporal asistido"
+          }
+        }
+      }
+    },
     "At or above the short-sleep threshold.": {
       "extractionState": "manual",
       "localizations": {
@@ -2496,6 +2513,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peso corporal"
+          }
+        }
+      }
+    },
+    "Bodyweight accessory": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio con peso corporal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio con peso corporal"
+          }
+        }
+      }
+    },
+    "Bodyweight strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza con peso corporal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza con peso corporal"
           }
         }
       }
@@ -3452,6 +3503,23 @@
         }
       }
     },
+    "Compare distance at the same time and effort, or build time gradually.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara la distancia con el mismo tiempo y esfuerzo, o aumenta el tiempo poco a poco."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara a distancia co mesmo tempo e esforzo, ou aumenta o tempo pouco a pouco."
+          }
+        }
+      }
+    },
     "Compare steady blocks from both periods using the same heart-rate sensor.": {
       "extractionState": "manual",
       "localizations": {
@@ -3601,6 +3669,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Completado esta semana"
+          }
+        }
+      }
+    },
+    "Compound accessory": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio multiarticular"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio multiarticular"
+          }
+        }
+      }
+    },
+    "Conditioning exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicio de acondicionamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercicio de acondicionamento"
           }
         }
       }
@@ -5424,6 +5526,23 @@
         }
       }
     },
+    "Deadlift strength lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso muerto de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso morto de forza"
+          }
+        }
+      }
+    },
     "Declaring a block tells the app a run of similar sessions is intentional.": {
       "extractionState": "manual",
       "localizations": {
@@ -5985,6 +6104,23 @@
         }
       }
     },
+    "Distance in meters": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia en metros"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia en metros"
+          }
+        }
+      }
+    },
     "Distance unavailable": {
       "extractionState": "manual",
       "localizations": {
@@ -6304,6 +6440,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreiras recentes usadas para calcular a duración: {1}."
+          }
+        }
+      }
+    },
+    "Duration in seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración en segundos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración en segundos"
+          }
+        }
+      }
+    },
+    "Dynamic core": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tronco dinámico"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tronco dinámico"
           }
         }
       }
@@ -8569,6 +8739,23 @@
         }
       }
     },
+    "Higher-rep accessory": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio de repeticiones altas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio de repeticións altas"
+          }
+        }
+      }
+    },
     "Hip hinge": {
       "extractionState": "manual",
       "localizations": {
@@ -9708,6 +9895,40 @@
         }
       }
     },
+    "Isolation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aislamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Illamento"
+          }
+        }
+      }
+    },
+    "Isometric hold": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isométrico"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isométrico"
+          }
+        }
+      }
+    },
     "It goes after the data. You can change it or write your own in the chat.": {
       "extractionState": "manual",
       "localizations": {
@@ -9789,6 +10010,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os elementos combínanse por identificador: non se duplica nada."
+          }
+        }
+      }
+    },
+    "Keep each rep fast and controlled. End the set when speed or technique drops.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz cada repetición de forma rápida y controlada. Termina la serie si baja la velocidad o se deteriora la técnica."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai cada repetición de xeito rápido e controlado. Remata a serie se baixa a velocidade ou se deteriora a técnica."
           }
         }
       }
@@ -10027,6 +10265,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mantén o día de descanso de carreira previsto."
+          }
+        }
+      }
+    },
+    "Keep your position steady. When a minute feels easy, try a harder variation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la posición estable. Cuando aguantes un minuto con facilidad, prueba una variante más exigente."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén a posición estable. Cando aguantes un minuto con facilidade, proba unha variante máis esixente."
           }
         }
       }
@@ -15590,6 +15845,23 @@
         }
       }
     },
+    "Power exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicio de potencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercicio de potencia"
+          }
+        }
+      }
+    },
     "Prefer not to say": {
       "extractionState": "manual",
       "localizations": {
@@ -15760,6 +16032,23 @@
         }
       }
     },
+    "Primary strength lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levantamiento principal de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levantamento principal de forza"
+          }
+        }
+      }
+    },
     "Priority": {
       "extractionState": "manual",
       "localizations": {
@@ -15909,6 +16198,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Progresión"
+          }
+        }
+      }
+    },
+    "Progression profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil de progresión"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil de progresión"
           }
         }
       }
@@ -16504,6 +16810,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marca"
+          }
+        }
+      }
+    },
+    "Record reps for each side using the same target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa el mismo objetivo de repeticiones en cada lado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa o mesmo obxectivo de repeticións en cada lado."
           }
         }
       }
@@ -20775,6 +21098,23 @@
         }
       }
     },
+    "Start with a lighter load to work in this exercise's suggested rep range.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza con menos peso para trabajar en el rango de repeticiones sugerido para este ejercicio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comeza con menos peso para traballar no rango de repeticións suxerido para este exercicio."
+          }
+        }
+      }
+    },
     "Start with an easy warm-up and check how your legs feel before increasing the effort.": {
       "extractionState": "manual",
       "localizations": {
@@ -23933,6 +24273,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Historial unificado"
+          }
+        }
+      }
+    },
+    "Unilateral accessory": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio unilateral"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesorio unilateral"
           }
         }
       }
@@ -27762,6 +28119,23 @@
         }
       }
     },
+    "m": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "m"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "m"
+          }
+        }
+      }
+    },
     "main lift": {
       "extractionState": "manual",
       "localizations": {
@@ -27928,6 +28302,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "carreiras"
+          }
+        }
+      }
+    },
+    "s": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "s"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "s"
           }
         }
       }
@@ -28493,6 +28884,23 @@
         }
       }
     },
+    "{1} m": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} m"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} m"
+          }
+        }
+      }
+    },
     "{1} m ascent": {
       "extractionState": "manual",
       "localizations": {
@@ -28812,6 +29220,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} carreiras · {2} km"
+          }
+        }
+      }
+    },
+    "{1} s": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} s"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} s"
           }
         }
       }

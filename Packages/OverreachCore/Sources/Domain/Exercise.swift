@@ -52,6 +52,12 @@ public struct Exercise: Identifiable, Hashable, Codable, Sendable {
     public var secondaryMuscles: Set<MuscleGroup>
     public var equipment: Equipment
     public var movementPattern: MovementPattern?
+    /// Optional user selection for custom and imported exercises.
+    public var progressionProfile: ExerciseProgressionProfile?
+
+    public var effectiveProgressionProfile: ExerciseProgressionProfile? {
+        progressionProfile ?? ExerciseCatalog.progressionProfile(of: id)
+    }
     /// The bundled artwork identifier chosen for a custom exercise.
     public var illustrationID: String?
     public var isCustom: Bool
@@ -67,7 +73,8 @@ public struct Exercise: Identifiable, Hashable, Codable, Sendable {
         isCustom: Bool = false,
         aliases: Set<String> = [],
         movementPattern: MovementPattern? = nil,
-        illustrationID: String? = nil
+        illustrationID: String? = nil,
+        progressionProfile: ExerciseProgressionProfile? = nil
     ) {
         self.id = id
         self.name = name
@@ -78,11 +85,12 @@ public struct Exercise: Identifiable, Hashable, Codable, Sendable {
         self.aliases = aliases
         self.movementPattern = movementPattern
         self.illustrationID = illustrationID
+        self.progressionProfile = progressionProfile
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, name, primaryMuscles, secondaryMuscles, equipment, isCustom, aliases, movementPattern
-        case illustrationID
+        case illustrationID, progressionProfile
     }
 
     public init(from decoder: any Decoder) throws {
@@ -96,7 +104,10 @@ public struct Exercise: Identifiable, Hashable, Codable, Sendable {
             isCustom: try container.decode(Bool.self, forKey: .isCustom),
             aliases: try container.decode(Set<String>.self, forKey: .aliases),
             movementPattern: try container.decodeIfPresent(MovementPattern.self, forKey: .movementPattern),
-            illustrationID: try container.decodeIfPresent(String.self, forKey: .illustrationID)
+            illustrationID: try container.decodeIfPresent(String.self, forKey: .illustrationID),
+            progressionProfile: try container.decodeIfPresent(
+                ExerciseProgressionProfile.self, forKey: .progressionProfile
+            )
         )
         if !isCustom, !container.contains(.movementPattern), let builtIn = ExerciseCatalog.exercise(withID: id) {
             movementPattern = builtIn.movementPattern

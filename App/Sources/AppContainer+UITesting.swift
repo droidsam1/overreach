@@ -34,7 +34,12 @@ extension AppContainer {
         }
         if CommandLine.arguments.contains("-ui-testing-equipment"),
            let row = exercises.first(where: { $0.name == "Seated Row (Cable)" }) {
-            routines.append(Routine(name: "Cable row session", focus: .hypertrophy, exerciseIDs: [row.id]))
+            // Pin the prescription so the equipment UI test exercises load adjustment independently of defaults.
+            let scheme = ProgressionScheme.doubleProgression(sets: 3, minReps: 8, maxReps: 12, targetRPE: 8)
+            routines.append(Routine(
+                name: "Cable row session", focus: .hypertrophy, exerciseIDs: [row.id],
+                prescriptions: [RoutinePrescription(exerciseID: row.id, scheme: scheme)]
+            ))
         }
         let store = InMemoryStore(exercises: exercises, profile: profile, routines: routines)
         return AppContainer(

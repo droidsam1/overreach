@@ -146,6 +146,14 @@ struct ProgressionTargetsTests {
         #expect(target.reasons == [.topOfRangeReached(reps: 12)])
     }
 
+    @Test func doubleProgressionRequiresEffortForAHigherLoad() {
+        let history = [exposure(day: 0, weight: 60, reps: [12, 12, 12])]
+        let target = ProgressionTargets.next(history: history, settings: doubleProgression)
+        #expect(weights(target) == [60, 60, 60])
+        #expect(reps(target) == [12, 12, 12])
+        #expect(target.reasons == [.repeatWithoutEffort])
+    }
+
     @Test func doubleProgressionHoldsIfTheNextLoadIsTooLargeEvenAtTheBottomOfTheRange() {
         let history = [exposure(day: 0, weight: 45, reps: [12, 12, 12], rpe: 8)]
         let coarse = ProgressionSettings(scheme: .default, incrementKg: 10)
@@ -202,7 +210,8 @@ struct ProgressionTargetsTests {
     }
 
     @Test func linearLoadAddsIncrementAfterSuccess() {
-        let target = ProgressionTargets.next(history: [exposure(day: 0, weight: 100, reps: [5, 5, 5])], settings: linear)
+        let history = [exposure(day: 0, weight: 100, reps: [5, 5, 5], rpe: 8)]
+        let target = ProgressionTargets.next(history: history, settings: linear)
         #expect(weights(target) == [102.5, 102.5, 102.5])
         #expect(target.reasons == [.allRepsCompleted])
     }

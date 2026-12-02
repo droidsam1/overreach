@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Changed
+- Automatic strength prescriptions now choose rep ranges by exercise profile (#430).
 - Today shows at most one prompt: the rotation offer, run pain question and run offer join the same priority rule,
   section hints sit in the link row, link tiles use one neutral tint, Options are cards, and the remaining ad-hoc
   status colours use the shared tones (#405).

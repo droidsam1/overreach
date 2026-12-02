@@ -196,7 +196,7 @@ public enum PlanImporter {
         let before = issues.count
         var settings = ProgressionTargets.settings(for: exercise, stored: stored[exercise.id])
         if proposal.focus != nil, let focus = self.focus(proposal.focus, field: "\(field).focus", issues: &issues) {
-            settings = settings.declaring(focus)
+            settings = settings.declaring(focus, exercise: exercise)
         }
         if let scheme = proposal.scheme {
             if let parsed = self.scheme(scheme, field: "\(field).scheme", issues: &issues) {

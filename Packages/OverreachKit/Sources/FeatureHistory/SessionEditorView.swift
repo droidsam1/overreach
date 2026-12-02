@@ -137,6 +137,8 @@ private struct EntrySection: View {
     var body: some View {
         Section {
             ForEach($entry.sets) { $set in
+                let usesDuration = model.usesDuration(for: entry.exerciseID, set: set)
+                let usesDistance = model.usesDistance(for: entry.exerciseID, set: set)
                 SetEntryRow(number: SetNumberLabel(model.number(of: set.id, in: entry.id))) {
                     SetValueFields(
                         weight: Binding(
@@ -144,10 +146,12 @@ private struct EntrySection: View {
                             set: { set.weightKg = model.weightUnit.kilograms(from: $0) }
                         ),
                         reps: $set.reps, rpe: $set.rpe,
-                        showsRepsInReserve: model.showsRepsInReserve,
+                        showsRepsInReserve: model.showsRepsInReserve && !usesDuration,
                         weightUnit: model.weightUnit == .pounds ? "lb" : "kg",
                         weightAccessibilityLabel: model.weightUnit == .pounds
-                            ? "Weight in pounds" : "Weight in kilograms"
+                            ? "Weight in pounds" : "Weight in kilograms",
+                        duration: usesDuration ? $set.durationSeconds : nil,
+                        distance: usesDistance ? $set.distanceMeters : nil
                     )
                 } action: {
                     Menu {

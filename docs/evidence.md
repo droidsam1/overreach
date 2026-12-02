@@ -1058,3 +1058,28 @@ across protocols. Absolute bpm changes require repeatable conditions and do not 
 fitness. The pilot filters warm-up, steady effort, pace, grade, duration, conditions and sensor, then compares
 equal periods with at least three sessions each. Numeric eligibility thresholds are product heuristics.
 [Systematic review](https://pubmed.ncbi.nlm.nih.gov/36332619/)
+
+### `exercise-progression-profiles` — heuristic
+
+Heavier loads favor maximal strength. Hypertrophy responds across a wide loading range, with moderate loads
+recommended by the IUSCA for most sets on practical grounds. In an eight-week trial including squats, leg
+extensions and calf raises, rep and load progression produced broadly similar adaptations. These findings
+support prioritizing load for strength-specific lifts and reps for accessory work. Exercise-level defaults are
+coaching heuristics. Injury epidemiology in strength sports does not establish a safe minimum rep count for
+curls, raises or other isolations.
+
+[ACSM 2026](https://doi.org/10.1249/MSS.0000000000003897) ·
+[IUSCA 2021](https://journal.iusca.org/index.php/Journal/article/download/81/140/5323) ·
+[Plotkin et al. 2022](https://doi.org/10.7717/peerj.14142) ·
+[Injury review](https://doi.org/10.1136/bmjsem-2024-001884)
+
+### `performance-progression` — heuristic
+
+Isometric adaptation depends on position, intensity and intent. Use held seconds as a comparable measure within
+the same position. Start at 20 seconds and add five seconds after manageable effort up to one minute as a
+coaching default. For power, ACSM favors a fast concentric intent with moderate loads. Use short sets and stop
+when speed or technique drops, without predicting load from repetition performance. A 2% increase in time or
+distance after a manageable conditioning interval is a small editable starting adjustment.
+
+[Oranchuk et al. 2019](https://pubmed.ncbi.nlm.nih.gov/30580468/) ·
+[ACSM 2026](https://doi.org/10.1249/MSS.0000000000003897)

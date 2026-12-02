@@ -29,21 +29,22 @@ struct FirstProgressionFlowTests {
         let draft = try #require(model.exercises.first)
         let offer = try #require(draft.progressionOffer)
         #expect(draft.workingSets.map(\.weightKg) == [100, 100, 100, 100])
-        #expect(offer.options.count == 3)
+        #expect(offer.options.count == 1)
+        let option = try #require(offer.options.first)
 
         model.exercises[0].notes = "Same bench"
-        #expect(await model.chooseProgression(offer.options[1], for: draft.id))
-        #expect(model.exercises[0].workingSets.map(\.weightKg) == [102.5, 102.5, 102.5, 102.5])
-        #expect(model.exercises[0].workingSets.map(\.reps) == [8, 8, 8, 8])
+        #expect(await model.chooseProgression(option, for: draft.id))
+        #expect(model.exercises[0].workingSets.map(\.weightKg) == [100, 100, 100, 100])
+        #expect(model.exercises[0].workingSets.map(\.reps) == [9, 9, 9, 9])
         #expect(model.exercises[0].notes == "Same bench")
         #expect(model.exercises[0].progressionOffer == nil)
         let settings = await store.progressionSettings(for: bench.id)
-        #expect(settings?.scheme == .linearLoad(sets: 4, reps: 8, targetRPE: 8))
+        #expect(settings?.scheme == .doubleProgression(sets: 4, minReps: 8, maxReps: 12, targetRPE: 8))
 
         model.discard()
         model.start()
         await model.add(bench)
-        #expect(model.exercises[0].workingSets.first?.weightKg == 102.5)
+        #expect(model.exercises[0].workingSets.first?.weightKg == 100)
         #expect(model.exercises[0].progressionOffer == nil)
     }
 
