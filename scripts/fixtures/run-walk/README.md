@@ -12,9 +12,11 @@ What they show:
 
 - Cadence separates running from walking: about 83–87 strides/min running, 38–63 walking. Speed agrees
   (~3.1 m/s against 1.1–1.6 m/s).
-- Garmin's run/walk detection splits a run at 1–4 s blips. In `run-walk-run-laps.json` its longest running
-  segment (the API's `maxDistance` of `RWD_RUN`) is 1,986 m; cadence gives 3,086 m for the first stretch.
-- Manual laps land 6–13 s before the switch the cadence shows, and auto laps cut through stretches, so a lap is
+- Garmin's run/walk detection splits a run at 1–4 s blips. In `run-walk-run-laps.json` it cuts the first stretch
+  (3,086 m by cadence) into 302, 1,569 and 1,211 m; its longest running segment, 1,986 m, comes from a later
+  stretch. The cadence figure bridges breaks under 10 s (`--gap`); without bridging cadence also breaks the run, so
+  it is no independent support for a 10 s threshold. Values come from the FIT files, not compared with the API.
+- Manual laps land 5–13 s before the switch the cadence shows, and auto laps cut through stretches, so a lap is
   a hint of intent, not a segment.
 - The per-second activity type stays `running` throughout; the athlete walked with the timer running.
 - Both are flat road runs: they cannot test walking up steep trail climbs.
