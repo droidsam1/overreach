@@ -124,6 +124,88 @@ struct PlanSessionsTests {
         #expect(planned.warnings.contains(.runSessionNotPlaced(block: "Busy", session: "s8", week: 1)))
     }
 
+    /// A two-week block whose second week has the dose, with one interval session.
+    private func dosedIntervals(minutes: Int, prescription: String) throws -> [PlannedRun] {
+        let text = """
+            {"format": "overreach.plan", "version": 2, "startDate": "2026-11-23", "goal": {"kind": "hybrid"},
+             "blocks": [{"id": "b", "name": "B", "focus": "strength", "weeks": 2, "sessionsPerWeek": 0,
+                         "weekAdjustments": [{"week": 2, "runDoseMultiplier": 0.8}],
+                         "runSessions": [{"id": "iv", "purpose": "intervals", "durationMinutes": \(minutes),
+                                          "prescription": {\(prescription)}}]}]}
+            """
+        let planned = try importing(text, profile: hybridProfile)
+        #expect(planned.issues.isEmpty)
+        #expect(planned.warnings.isEmpty)
+        return planned.runs.map(\.run).sorted { $0.day < $1.day }
+    }
+
+    private func timed(_ run: PlannedRun) -> Int {
+        let prescription = run.prescription
+        let work = (prescription?.workSeconds ?? 0) + (prescription?.recoverySeconds ?? 0)
+        let phases = (prescription?.warmUpMinutes ?? 0) + (prescription?.coolDownMinutes ?? 0)
+        return Int((Double((prescription?.repetitions ?? 0) * work) / 60).rounded()) + phases
+    }
+
+    @Test func aDoseScalesTheRepetitionsSoTheStructureStillFits() throws {
+        let fields = #""repetitions": 6, "workSeconds": 180, "recoverySeconds": 60, "warmUpMinutes": 3, "#
+            + #""coolDownMinutes": 2, "intensityBasis": "perceivedEffort", "intensityTarget": 8"#
+        let runs = try dosedIntervals(minutes: 30, prescription: fields)
+        #expect(runs.count == 2)
+        #expect(runs[0].durationMinutes == 30)
+        #expect(runs[0].prescription?.repetitions == 6)
+        #expect(runs[1].durationMinutes == 24)
+        let week2 = try #require(runs[1].prescription)
+        #expect(week2.repetitions == 5)
+        #expect(week2.workSeconds == 180 && week2.recoverySeconds == 60)
+        #expect(week2.warmUpMinutes == 3 && week2.coolDownMinutes == 2)
+        #expect(week2.intensityTarget == 8)
+        #expect(timed(runs[1]) <= 24 + PlanImporter.structureToleranceMinutes)
+    }
+
+    @Test func aDoseDropsMoreRepetitionsWhenTheWarmUpAndCoolDownDoNotShrink() throws {
+        let fields = #""repetitions": 6, "workSeconds": 180, "recoverySeconds": 60, "warmUpMinutes": 10, "#
+            + #""coolDownMinutes": 5"#
+        let runs = try dosedIntervals(minutes: 40, prescription: fields)
+        #expect(runs[1].durationMinutes == 32)
+        #expect(runs[1].prescription?.repetitions == 4)
+        #expect(timed(runs[1]) <= 32 + PlanImporter.structureToleranceMinutes)
+    }
+
+    @Test func aRunWhoseStructureExceedsItsDurationOrDistanceIsWarnedAbout() throws {
+        func warnings(_ run: String) throws -> [PlanWarning] {
+            let text = #"{"format": "overreach.plan", "version": 2, "goal": {"kind": "hybrid"}, "runs": [{"day": "#
+                + #""2026-11-25", \#(run)}]}"#
+            return try importing(text, profile: hybridProfile).warnings
+        }
+        let over = try warnings(
+            #""purpose": "intervals", "durationMinutes": 24, "prescription": {"repetitions": 6, "workSeconds": 180, "#
+                + #""warmUpMinutes": 10, "coolDownMinutes": 5}"#
+        )
+        #expect(over == [.runStructureOverDuration(day: day(11, 25), structureMinutes: 33, durationMinutes: 24)])
+        let fits = try warnings(
+            #""purpose": "intervals", "durationMinutes": 34, "prescription": {"repetitions": 6, "workSeconds": 180, "#
+                + #""warmUpMinutes": 10, "coolDownMinutes": 5}"#
+        )
+        #expect(fits.isEmpty)
+        let mixed = try warnings(
+            #""purpose": "intervals", "durationMinutes": 20, "prescription": {"repetitions": 6, "workMeters": 400, "#
+                + #""warmUpMinutes": 10}"#
+        )
+        #expect(mixed.isEmpty)
+        let distance = try warnings(
+            #""purpose": "intervals", "distanceMeters": 3000, "prescription": {"repetitions": 6, "workMeters": 400, "#
+                + #""recoveryMeters": 200}"#
+        )
+        #expect(distance == [
+            .runStructureOverDistance(day: day(11, 25), structureMeters: 3_600, distanceMeters: 3_000)
+        ])
+        let enough = try warnings(
+            #""purpose": "intervals", "distanceMeters": 5000, "prescription": {"repetitions": 6, "workMeters": 400, "#
+                + #""recoveryMeters": 200}"#
+        )
+        #expect(enough.isEmpty)
+    }
+
     @Test func aBlockWithoutStrengthIsARestWeekOnlyInVersionTwo() throws {
         let rest = #"{"format": "overreach.plan", "version": VERSION, "blocks": [{"focus": "strength", "weeks": 1, "#
             + #""sessionsPerWeek": 0}]}"#

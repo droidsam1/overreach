@@ -23903,6 +23903,23 @@
         }
       }
     },
+    "The repetitions add up to {1} m, more than the run’s {2} m.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las repeticiones suman {1} m, más que los {2} m de la carrera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As repeticións suman {1} m, máis cós {2} m da carreira."
+          }
+        }
+      }
+    },
     "The same weights feel harder on several lifts.": {
       "extractionState": "manual",
       "localizations": {
@@ -26670,6 +26687,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Series de quecemento suxeridas"
+          }
+        }
+      }
+    },
+    "Warm-up, repetitions and cool-down add up to {1} min, more than the run’s {2} min.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calentamiento, repeticiones y vuelta a la calma suman {1} min, más que los {2} min de la carrera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quecemento, repeticións e volta á calma suman {1} min, máis cós {2} min da carreira."
           }
         }
       }

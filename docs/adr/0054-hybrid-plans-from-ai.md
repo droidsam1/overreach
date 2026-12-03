@@ -51,7 +51,7 @@ Publish `overreach.plan` v2, a superset of v1 with optional fields:
 - Routine `kind` (`strength`, `skill`, `mobility`) and `hold` prescriptions (`sets` × `seconds`) for hold exercises,
   which start the hold progression of [ADR-0053](0053-exercise-aware-progression.md).
 - `blocks[].weekAdjustments`: a week's `setsMultiplier`, `rpeOffset` and `runDoseMultiplier`. Workouts apply the
-  sets and effort when no deload is running; loads still come from history.
+  sets and effort when no deload is running; the history-based loads are rescaled to the shifted effort.
 
 The plan states intent, workload, priorities and progression. Overreach keeps choosing days, loads and the daily
 adjustment, and adds no physiological threshold for these fields: the ranges it checks only guard against values

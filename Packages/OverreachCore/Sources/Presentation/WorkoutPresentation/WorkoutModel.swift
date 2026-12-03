@@ -890,7 +890,10 @@ public final class WorkoutModel {
         )
         // During an accepted deload week the same exercises are trained lighter (ADR-0027).
         let adjusted = deloadPlan.map { $0.applied(to: progressed, incrementKg: settings.incrementKg) }
-            ?? plannedWeek.map { PlanWeekAdjustment.applied($0.adjustment, week: $0.week, to: progressed) }
+            ?? plannedWeek.map {
+                PlanWeekAdjustment.applied($0.adjustment, week: $0.week, to: progressed,
+                                           incrementKg: settings.incrementKg)
+            }
             ?? progressed
         let target = cappedTarget(adjusted, previousLoad: history.last?.workingWeightKg)
         let choices = fromBaseline && readSettings

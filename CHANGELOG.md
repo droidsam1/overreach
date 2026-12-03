@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- A plan week's `rpeOffset` now changes the planned loads (rescaled from reps and RPE, rounded to the exercise's
+  increment), not only the target RPE. A week's `runDoseMultiplier` also scales the repetitions of interval runs, and
+  the import preview warns when a run's warm-up, repetitions and cool-down add up to more than its duration or
+  distance.
+
 ### Changed
 - Ask AI shares its file as Markdown with the data and the request, instead of the data alone, and recommends the file
   for reports over 30 KB (#464).
