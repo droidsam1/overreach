@@ -27,6 +27,15 @@ extension PlanImportModel {
             L10n.format(
                 "“{1}”, week {2}: run “{3}” has no free day that week, so it is left out.", block, week, session
             )
+        case let .runStructureOverDuration(day, structure, duration):
+            date(day) + ": " + L10n.format(
+                "Warm-up, repetitions and cool-down add up to {1} min, more than the run’s {2} min.",
+                structure, duration
+            )
+        case let .runStructureOverDistance(day, structure, distance):
+            date(day) + ": " + L10n.format(
+                "The repetitions add up to {1} m, more than the run’s {2} m.", structure, distance
+            )
         }
     }
 

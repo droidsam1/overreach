@@ -19,10 +19,13 @@ public enum PlanWeekAdjustment {
         return block.adjustment(week: week).map { (week, $0) }
     }
 
-    /// `target` with the week's sets (at least one, extra sets repeat the last one) and RPE offset. Loads stay:
-    /// the engine set them for the reps and effort. The plan's reason comes first.
+    /// `target` with the week's sets (at least one, extra sets repeat the last one) and RPE offset. A set whose RPE
+    /// changes gets the load that allows its reps at the new RPE (`LoadPrescription.fractionOfOneRepMax`, evidence
+    /// `rir-based-rpe`), rounded to `incrementKg`; a lowered load is never rounded up to the old one nor a raised
+    /// load down below it. Sets without a load (bodyweight) and sets whose RPE is clamped stay. The plan's reason
+    /// comes first.
     public static func applied(
-        _ adjustment: TrainingBlock.WeekAdjustment, week: Int, to target: ExerciseTarget
+        _ adjustment: TrainingBlock.WeekAdjustment, week: Int, to target: ExerciseTarget, incrementKg: Double = 0
     ) -> ExerciseTarget {
         guard let last = target.sets.last else { return target }
         let multiplier = adjustment.setsMultiplier ?? 1
@@ -31,11 +34,24 @@ public enum PlanWeekAdjustment {
         let sets = (0..<count).map { index in
             let planned = index < target.sets.count ? target.sets[index] : last
             let rpe = min(rpeRange.upperBound, max(rpeRange.lowerBound, planned.targetRPE + offset))
-            return PlannedSet(weightKg: planned.weightKg, reps: planned.reps, targetRPE: rpe)
+            let weight = planned.weightKg.map {
+                rescaled($0, reps: planned.reps, from: planned.targetRPE, to: rpe, incrementKg: incrementKg)
+            }
+            return PlannedSet(weightKg: weight, reps: planned.reps, targetRPE: rpe)
         }
         guard count != target.sets.count || offset != 0 else { return target }
         return ExerciseTarget(
             sets: sets, reasons: [.plannedWeek(week: week, sets: count, rpeOffset: offset)] + target.reasons
         )
+    }
+
+    private static func rescaled(
+        _ weight: Double, reps: Int, from old: Double, to new: Double, incrementKg: Double
+    ) -> Double {
+        guard weight > 0, new != old,
+              let before = LoadPrescription.fractionOfOneRepMax(reps: reps, rpe: old),
+              let after = LoadPrescription.fractionOfOneRepMax(reps: reps, rpe: new), before > 0 else { return weight }
+        let scaled = LoadPrescription.round(weight * after / before, toIncrement: incrementKg)
+        return new > old ? max(weight, scaled) : min(weight, scaled)
     }
 }

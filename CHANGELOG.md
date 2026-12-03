@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- A plan week's `rpeOffset` now changes the planned loads (rescaled from reps and RPE, rounded to the exercise's
+  increment), not only the target RPE. A week's `runDoseMultiplier` also scales the repetitions of interval runs, and
+  the import preview warns when a run's warm-up, repetitions and cool-down add up to more than its duration or
+  distance.
+
 ### Changed
 - Train groups routines: "This block" (or "Your rotation" without a plan) first with the next session marked,
   then each upcoming block, then the rest folded under "Other routines". Without a plan, routines not done for six
