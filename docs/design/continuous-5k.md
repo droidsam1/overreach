@@ -157,8 +157,15 @@ do not plan around pain, and say to see a clinician when it persists or has warn
 
 ## Measuring "continuous"
 
-- No validation of Garmin run/walk detection was found. Whether a short stop (a crossing, an auto-pause) splits the
-  longest running segment is **unverified** here and needs a device test.
+- No published validation of Garmin run/walk detection was found.
+- Two of the owner's road runs (anonymised in `scripts/fixtures/run-walk/`, read with `scripts/fit-run-walk.py`;
+  an n=1 observation on one watch, not evidence of accuracy) show that it **splits a run at 1–4 s blips**: in one,
+  the longest `RWD_RUN` segment, the API's `maxDistance` that the continuous goal reads, is 1,986 m, while cadence
+  shows 3,086 m without a stop. In the other, a single 3.2 km stretch, both agree within 35 m. A continuous 5 km
+  could therefore read as not met. Cadence separated running (about 83–87 strides/min) from walking (38–63) in
+  both; manual laps marked the switches 6–13 s early; auto laps cut through stretches; the per-second activity type
+  stayed `running` while walking; the walks were recorded with the timer running, so pauses did not mark them.
+- Not tested: auto-pause, stops at crossings, other watches, and walking up steep trail climbs.
 - Sport watches' recorded distances can be off, mostly short, by up to 9%
   ([Gilgen-Ammann et al. 2020](https://doi.org/10.2196/17118), eight models, runs under 4.3 km). An exact 5,000 m
   segment may need slightly more running than 5 km on the ground.
@@ -172,6 +179,9 @@ do not plan around pain, and say to see a clinician when it persists or has warn
 5. One continuous 5 km, or a repeat on a later day before calling the goal done? Proposed: one, as now.
 6. Offer the hip and trunk additions at all, given conflicting evidence and no supervision in the app?
 7. Update the AI format guide as above (a code change, with its own evidence review under ADR-0052)?
+8. Measure continuity more robustly: bridge breaks of a few seconds in Garmin's splits, or read the per-second
+   cadence of the recording? Either threshold is a product heuristic. Proposed: bridge breaks up to 10 s.
+9. On trails, may walking up a steep climb count as part of a continuous run? Needs a trail recording first.
 
 ## Adversarial check and limits
 
