@@ -696,6 +696,8 @@ public final class TodayModel {
         }
         return .supporting
     }
+    public var readinessRaceComparison: String? { isLoading ? nil : explanation.raceComparison }
+
     public var readinessTrainingContext: ReadinessTrainingContext? { isLoading ? nil : explanation.trainingContext }
 
     private var explanation: ReadinessExplanation {
@@ -843,7 +845,7 @@ public final class TodayModel {
                     load: deloadAdvice?.loadSignal, calendar: calendar, format: format
                 ),
                 lines: readinessLines, trainingContext: readinessTrainingContext, sources: readinessSources,
-                coverageNote: hrvCoverageNote
+                coverageNote: hrvCoverageNote, raceComparison: readinessRaceComparison
             )
         )
     }

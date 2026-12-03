@@ -102,7 +102,10 @@ struct ReadinessExplanation {
         let previousNight = night(day.adding(days: -1, calendar: calendar))?.sleepInterval
         let previousWake = previousNight.flatMap { $0.upperBound < reading.lowerBound ? $0.upperBound : nil }
         let start = previousWake ?? reading.lowerBound.addingTimeInterval(-24 * 3_600)
-        let workouts = activities.filter { $0.endedAt > start && $0.endedAt <= reading.lowerBound }
+        let workouts = activities.filter { activity in
+            guard let end = activity.endedAt else { return false }
+            return end > start && end <= reading.lowerBound
+        }
         guard !workouts.isEmpty else { return nil }
         let date = day.startDate(in: calendar).formatted(dayStyle)
         let heading = previousWake == nil
@@ -118,24 +121,18 @@ struct ReadinessExplanation {
     /// The most recent confirmed race this week next to the closest comparable readings before and after it. It
     /// shows the order of events; it does not say the race caused a change (ADR-0034).
     var raceComparison: String? {
-        guard hasLowHRV, let coverage = readiness.hrvCoverage, let metric = coverage.metric,
-              let window = coverage.window,
-              let race = activities.last(where: \.isRace) else { return nil }
-        let raceDay = CalendarDay(race.startedAt, calendar: calendar)
+        guard hasLowHRV, !readiness.reasons.contains(where: \.advisesSkippingTraining),
+              let coverage = readiness.hrvCoverage, let metric = coverage.metric, let window = coverage.window,
+              let race = activities.last(where: \.isRace), let raceEnd = race.endedAt else { return nil }
         let readings = nights.compactMap { night -> Reading? in
             guard night.hrvWindow(metric) == window, let value = night.hrv(metric),
-                  plausibleHRV.contains(value) else { return nil }
-            return Reading(day: night.day, value: value, interval: night.hrvReadingInterval(metric))
+                  plausibleHRV.contains(value), let interval = night.hrvReadingInterval(metric) else { return nil }
+            return Reading(day: night.day, value: value, interval: interval)
         }
-        let before = readings.last { reading in
-            if let interval = reading.interval { return interval.upperBound <= race.startedAt }
-            // A night is attributed to the day it ends, so it precedes a race that day. Daytime readings may not.
-            return window == .sleep ? reading.day <= raceDay : reading.day < raceDay
-        }
-        let after = readings.first { reading in
-            if let interval = reading.interval { return interval.lowerBound >= race.endedAt }
-            return reading.day > raceDay
-        }
+        let before = readings.filter { $0.interval.upperBound <= race.startedAt }
+            .max { $0.interval.upperBound < $1.interval.upperBound }
+        let after = readings.filter { $0.interval.lowerBound >= raceEnd }
+            .min { $0.interval.lowerBound < $1.interval.lowerBound }
         let date = race.startedAt.formatted(dayStyle)
         let statistic = metric.rawValue.uppercased()
         switch (before.map(text), after.map(text)) {
@@ -158,7 +155,7 @@ struct ReadinessExplanation {
     private struct Reading {
         let day: CalendarDay
         let value: Double
-        let interval: ClosedRange<Date>?
+        let interval: ClosedRange<Date>
     }
 
     private func text(_ reading: Reading) -> String {

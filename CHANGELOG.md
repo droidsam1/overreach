@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Fixed
+- Today shows HRV readings around a confirmed race in Why. The comparison uses recorded sleep and race intervals.
 - Today eases a planned tempo, threshold, interval or long run that asked to avoid the day after leg work when you
   trained your legs hard yesterday: it says why and offers the easy run and a move to another day. Week progress
   counts an undated strength rotation's weekly target next to dated runs, and an optional run is no longer offered a

@@ -75,6 +75,7 @@ public struct TodayWhy: Hashable, Sendable {
         var trainingContext: ReadinessTrainingContext?
         var sources: [ReadinessSourceDetail]
         var coverageNote: String?
+        var raceComparison: String?
     }
 
     static func make(_ inputs: Inputs) -> TodayWhy {
@@ -138,9 +139,9 @@ public struct TodayWhy: Hashable, Sendable {
 
     private static func rows(_ inputs: Inputs, lines: [ReadinessLine]) -> [Row] {
         var rows: [Row] = []
-        if let context = inputs.trainingContext {
+        if let detail = inputs.trainingContext?.heading ?? inputs.raceComparison {
             rows.append(Row(
-                kind: .trainingThatCounts, title: L10n.text("Training that counts"), detail: context.heading
+                kind: .trainingThatCounts, title: L10n.text("Training that counts"), detail: detail
             ))
         }
         if !inputs.sources.isEmpty || inputs.coverageNote != nil {
