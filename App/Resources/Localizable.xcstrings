@@ -3554,6 +3554,23 @@
         }
       }
     },
+    "Coming up: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo bloque: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo bloque: {1}"
+          }
+        }
+      }
+    },
     "Compare distance at the same time and effort, or build time gradually.": {
       "extractionState": "manual",
       "localizations": {
@@ -6410,6 +6427,91 @@
         }
       }
     },
+    "Done today": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecha hoy"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feita hoxe"
+          }
+        }
+      }
+    },
+    "Done yesterday": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecha ayer"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feita onte"
+          }
+        }
+      }
+    },
+    "Done {1} days ago": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecha hace {1} días"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feita hai {1} días"
+          }
+        }
+      }
+    },
+    "Done {1} months ago": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecha hace {1} meses"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feita hai {1} meses"
+          }
+        }
+      }
+    },
+    "Done {1} weeks ago": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecha hace {1} semanas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feita hai {1} semanas"
+          }
+        }
+      }
+    },
     "Done: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -6661,6 +6763,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cada serie efectiva conta como unha serie para estes músculos."
+          }
+        }
+      }
+    },
+    "Earlier blocks and routines outside your plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloques anteriores y rutinas fuera de tu plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloques anteriores e rutinas fóra do teu plan"
           }
         }
       }
@@ -14230,6 +14349,23 @@
         }
       }
     },
+    "Not done yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún sin hacer"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aínda sen facer"
+          }
+        }
+      }
+    },
     "Not enough data yet to judge today.": {
       "extractionState": "manual",
       "localizations": {
@@ -14430,6 +14566,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoxe non? O {1} tamén vai ben"
+          }
+        }
+      }
+    },
+    "Not used lately ({1})": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin usar últimamente ({1})"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen usar últimamente ({1})"
           }
         }
       }
@@ -15144,6 +15297,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Outras opcións"
+          }
+        }
+      }
+    },
+    "Other routines ({1})": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otras rutinas ({1})"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outras rutinas ({1})"
           }
         }
       }
@@ -21523,6 +21693,23 @@
         }
       }
     },
+    "Starts {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comeza o {1}"
+          }
+        }
+      }
+    },
     "Steadier week": {
       "extractionState": "manual",
       "localizations": {
@@ -23138,6 +23325,23 @@
         }
       }
     },
+    "The order you have been following": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El orden que vienes siguiendo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A orde que vés seguindo"
+          }
+        }
+      }
+    },
     "The plan changes a run that is already done.": {
       "extractionState": "manual",
       "localizations": {
@@ -23389,6 +23593,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta copia fíxose cunha versión máis recente de Overreach. Actualiza antes a app."
+          }
+        }
+      }
+    },
+    "This block": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este bloque"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este bloque"
           }
         }
       }
@@ -28234,6 +28455,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O teu semáforo de recuperación está hoxe en {1}."
+          }
+        }
+      }
+    },
+    "Your rotation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu rotación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa rotación"
           }
         }
       }

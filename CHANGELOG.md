@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Changed
+- Train groups routines: "This block" (or "Your rotation" without a plan) first with the next session marked,
+  then each upcoming block, then the rest folded under "Other routines". Without a plan, routines not done for six
+  weeks fold under "Not used lately". Every routine shows when it was last done (#463).
 - Ask AI shows "Copy the reply format" first under "Import the reply", always, next to the paste and file actions (#461).
 - Ask AI is a labelled row on the Plan screen, after "View progress", so it is easy to find (#453).
 - Pain guidance no longer adds a card to Today: the hero's reason line states it with a link to the full guidance
