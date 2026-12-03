@@ -5,7 +5,7 @@ first private replay used six running recordings and an accompanying strength hi
 decision paths using relative order and broad timing buckets. The automated cases use synthetic dates,
 exercises and run measurements.
 
-| Case | Routine expected from the stated order | Strength observed after the run | Current rotation advice | Deciding condition |
+| Case | Routine expected from the stated order | Strength observed after the run | Rotation advice at replay | Deciding condition |
 | --- | --- | --- | --- | --- |
 | 1 | C, lower body | C, under 24 h | No offer | Variable gaps in the preceding rotation |
 | 2 | D, torso | D, under 24 h | No offer | Variable gaps in the preceding rotation |
@@ -29,8 +29,9 @@ the rule reported close timing in both and offered a swap for C. The current rul
 context, recommends keeping C in its planned slot and makes no offer for D.
 
 The athlete separately described two short running blocks followed by heavy, sore legs and a completed
-strength session. Keep this as a reported case with unknown timing and no linked recording. The synthetic replay below tests heavy but functional legs and movement limitation as separate reports. The athlete's
-actual movement and the value of any hypothetical advice remain unknown.
+strength session. Timing and the linked recording were unavailable. The synthetic replay tests heavy but
+functional legs and movement limitation as separate reports. The athlete's actual movement and the value of
+any hypothetical advice remain unknown.
 
 ## Paired synthetic replay
 
@@ -48,7 +49,7 @@ in these comparisons are unknown.
 | Heavy legs with usual movement versus movement limited. Keep run and recovery the same. | Compare the effort cap with the underlying plan for functional legs. Leave leg work pending if movement is limited. | Functional heaviness can trigger the existing RPE 8 cap. Limitation routes to rest without a swap, cap or another warm-up question. | `rotation-reorder-after-run` and `localized-pain-guidance`. RPE 8 is a heuristic. |
 | Focal mild pain, low pain with limited movement, worsening after settling, illness or warning signs. Pair with otherwise favourable readings and dated sessions. | Symptoms outrank normal training advice. Show the localized notice and escalate warning signs. | No ordinary rotation offer, cap or recommended workout resume. Dated entries remain visible. Warning guidance persists after rest is logged. | `localized-pain-guidance`, `readiness-reported-symptoms`, and `illness-return`. |
 | A due leg lift after a run can otherwise be postponed to tomorrow. Add intervals, a long run, a race or explicit rest on that day. | Reject the conflicting move and preserve the original schedule. | The [#457](https://github.com/droidsam1/overreach/pull/457) integration fixture suppresses postponement and retains the original leg slot with the existing cap. No edit is saved. | `rotation-reorder-after-run`. Empty time still needs confirmation. |
-| Compare a projected, assigned or intentionally requested leg session. Compare torso, pending, completed and safety cases, then answer normal, heavy, limited, not warmed up or skipped. | Ask once when the answer can affect the decision or explanation. Keep unknown movement unknown. | The [#459](https://github.com/droidsam1/overreach/pull/459) integration fixtures suppress the question for torso-only, pending and completed sessions and for warning symptoms. Opt-in controls feedback. Untouched and stale answers leave movement unknown. Normal, heavy and limited responses produce distinct outputs. | `hybrid-warm-up-question`. |
+| Compare a projected, assigned or intentionally requested leg session. Compare torso, pending, completed and safety cases, then answer normal, heavy, limited, not warmed up or skipped. | Ask when the answer can affect the decision or explanation. Stop prompting after an answer or explicit skip. Keep unknown movement unknown. | The [#459](https://github.com/droidsam1/overreach/pull/459) integration fixtures suppress the question for torso-only, pending and completed sessions and for warning symptoms. Opt-in controls feedback. Untouched and stale answers leave movement unknown. Normal, heavy and limited responses produce distinct outputs. | `hybrid-warm-up-question`. |
 | Usual movement alongside unusual HRV and resting pulse. Compare a short night, a short week and incompatible, missing or stale HRV. | Preserve independent recovery signals and data quality. A usual warm-up cannot clear a separate signal. | The [#459](https://github.com/droidsam1/overreach/pull/459) integration fixtures keep the warning input comparisons and prioritized context question. With insufficient HRV input, the comparison has no outcome. | `readiness-hrv`, `readiness-input-quality`, and `hybrid-warm-up-question`. |
 
 ### Disagreements and revisions
