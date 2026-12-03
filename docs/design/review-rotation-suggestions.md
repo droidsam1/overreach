@@ -1,38 +1,50 @@
 # Review rotation suggestions after running
 
-The [historical replay](run-to-strength-replay.md) found where the existing rule made a decision and where it
-had insufficient context. Use prospective review to check whether an adjustment fits the athlete's actual
-training and whether an optional question is worth asking.
+## Complete the rule review
 
-1. In Today, open the explanation and turn on **Review rotation suggestions**. Collection starts after
-   consent. Today tracks visible swap, postponement and lighter-effort suggestions and the warm-up question.
-   The device keeps the latest 30 entries, one per date and suggestion type.
-2. Train as usual. After the next strength session or the planned training window, return to the review.
-   Mark whether the suggestion helped and how the session went. Leave any uncertain response blank. A
-   missing outcome is unknown. Mark **Did not train** only when you know the session did not happen.
-3. Review cases voluntarily shared by the athlete with a running coach. Count suggestions shown, accepted,
-   declined and unrated. Count unnecessary ratings separately. Discuss accepted changes that still needed
-   adjustment and suggestions declined before an unexpectedly difficult session. Ask whether the suggested
-   change fit the session's leg demand, priority and recent running. For warm-up questions, count answered,
-   skipped and unnecessary ratings separately. An unanswered question gives no information about how the
-   athlete's legs felt.
-4. Refer decisions involving localized or worsening pain, movement limitation, illness or other warning
-   symptoms to a sports clinician. Run the adversarial evidence review of the wording and safeguards
-   ([ADR-0052](../adr/0052-evidence-review-instead-of-clinical-sign-off.md)) and obtain the coach review before
-   automating these decisions. Track that work in [#319](https://github.com/droidsam1/overreach/issues/319).
+1. Replay the [paired cases](run-to-strength-replay.md#paired-synthetic-replay) before using a change in Today.
+   Run the named Swift suites. For new rules, change one observation per pair and check both the recommendation
+   and the calendar. A move requires acceptance. Check whether no suggestion, a useful explanation or an
+   unnecessary suggestion or question is the expected result.
+2. Record the scenario and coverage, expected and actual output, decision reason, evidence key or heuristic,
+   disagreement and required revision. Treat a fixture's usefulness judgment as an expectation to validate.
+   Resolve discrepancies affecting precedence, timing or plan state and rerun the affected cases.
+3. For each new or changed health-facing rule and string, apply
+   [ADR-0052](../adr/0052-evidence-review-instead-of-clinical-sign-off.md). Try to refute the action and wording
+   with evidence and case pairs. Check that warning signs take precedence over favourable metrics and routine
+   advice, prompt appropriate assessment and show the localized health advice notice. Record sources, changes and
+   remaining uncertainty in the PR and evidence entry.
+4. Record the passing replay and rule decisions in [#319](https://github.com/droidsam1/overreach/issues/319).
+   Track candidates and unresolved questions as such. Opt-in feedback and outside expert input can refine later
+   changes when available.
 
-Feedback includes categorical ratings, the date, the kind of suggestion and any recorded decision. It stays
-on the device, outside Overreach backups and reports. Turning off review clears the entries. Share only the
-cases the athlete chooses, with identifying details and any unrelated health information removed. Review
-results can identify changes worth testing. They do not estimate injury risk or establish that an adjustment
-improved recovery.
+## Optional self-review after training
+
+1. In Today, open the explanation and turn on **Review rotation suggestions**. Collection starts after opt-in.
+   The device holds the latest 30 entries, one per date and suggestion type, for visible swap, postponement and
+   lighter-effort suggestions and the warm-up question.
+2. Return after the next strength session or intended training window. Mark how the session went and whether
+   the suggestion or question helped. Use **Did not train** only when known. Leave missing choices, outcomes
+   and ratings blank.
+3. Count shown, accepted and declined (**Kept plan**) suggestions separately. For warm-up questions, count
+   answered, explicitly skipped and unanswered separately when distinguishable. Where the app groups **Not warmed up**
+   with **Skipped**, use that recorded count without inferring a movement response. Count **Unnecessary** as a
+   separate usefulness rating. Keep unrated entries separate from both useful and unnecessary entries.
+4. Compare ratings with the session's intended priority, actual exercise demands and recent running. Review
+   accepted changes that needed a second adjustment, declines before unexpectedly difficult sessions and
+   questions that changed neither action nor explanation. Keep athlete-reported usefulness separate from
+   training outcomes, safety and effectiveness.
+
+Entries stay on-device and outside backups and reports. Turning off review clears the entries. Share only
+anonymized case summaries the athlete chooses. Keep raw histories, identifying dates, GPS and unrelated
+health data on-device.
 
 ## Strength candidates
 
 Compare these cases after the same recorded run and with the same leg routine. Choose a priority exercise from
 the athlete's plan or explicit preference. Record unknown priority when neither is available. If discomfort is
 localized or increasing, movement is limited, or illness or warning symptoms are present, use the symptom
-review in step 4.
+review in step 3.
 
 | Synthetic case | Current behavior or gap | Candidate to compare and observation driving it |
 | --- | --- | --- |
@@ -45,6 +57,6 @@ review in step 4.
 
 These are comparison fixtures. Their set counts, RIR and timing serve as examples of coaching heuristics.
 Check actual completed work separately from the suggestion and leave unreported effort unknown. Changing a
-plan requires the athlete's acceptance. Record which observation mattered to the coach and whether the same
+plan requires the athlete's acceptance. Record which observation drove the decision and whether the same
 decision would have been made without a prompt. The case comparisons leave accessory trimming and the
 effort-specific prompt for prospective review.

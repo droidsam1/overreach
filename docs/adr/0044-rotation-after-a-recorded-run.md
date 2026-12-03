@@ -66,6 +66,11 @@ recorded swaps and postponements (#270), the decision ladder (#271), the Today f
 and History and AI context (#273). The [partial historical replay](../evidence-readiness-and-hybrid.md#partial-replay-of-rotation-adjustments)
 needs eligible rotations to measure how often each outcome fires and matched workouts to compare performance.
 
+The [paired replay](../design/run-to-strength-replay.md#paired-synthetic-replay) records subsequent changes to
+intent, decision precedence and warm-up eligibility. An undated rotation preserves its pending slot. A symptom
+precaution, including limited movement, suppresses the ordinary keep, swap and lighter-effort advice. Follow
+the [review procedure](../design/review-rotation-suggestions.md) to review these rules and wording.
+
 ## Consequences
 
 - The athlete's habit of postponing becomes a choice with reasons; after an easy run the usual answer is keep.
