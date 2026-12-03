@@ -87,7 +87,7 @@ private struct LiftToUnblockDetail: View {
     @ViewBuilder private func nextStepAction(_ row: LiftToUnblockRow) -> some View {
         if let change = row.change {
             Button(change.title) { confirmsChange = true }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PrimaryButtonStyle())
                 .disabled(model.isApplyingLiftChange)
                 .confirmationDialog(change.title, isPresented: $confirmsChange, titleVisibility: .visible) {
                     Button("Apply") { Task { await model.applyNextStep(for: row.id) } }

@@ -40,7 +40,7 @@ struct RunMatchReviewLink: View {
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
             } label: {
-                MatchReviewCard(title: "Review run matches", symbol: "figure.run", count: reviews.count)
+                MatchReviewCard(title: "Review run matches", symbol: Symbols.run, count: reviews.count)
             }
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)

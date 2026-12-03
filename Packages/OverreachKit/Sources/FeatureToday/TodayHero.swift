@@ -26,25 +26,6 @@ extension TodayDone.Activity {
     }
 }
 
-/// The primary button of the hero: the tone's accent with the text drawn on it (contrast pairs of ADR-0042).
-struct ToneButtonStyle: ButtonStyle {
-    let tone: StatusTone
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .foregroundStyle(tone.onAccent)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, Spacing.medium)
-            .padding(.vertical, Spacing.small)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .background(tone.accent.opacity(configuration.isPressed ? 0.8 : 1), in: .rect(cornerRadius: Radius.tile))
-            .contentShape(.rect(cornerRadius: Radius.tile))
-            .opacity(isEnabled ? 1 : 0.5)
-    }
-}
-
 /// The hero card of Today: ring, badge, verdict and one reason, the signal tiles and the primary action
 /// (`docs/design/today-visual.md`, ADR-0042). `action` is the button (or the deload proposal) of the next action.
 struct TodayHero<Action: View>: View {

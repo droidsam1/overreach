@@ -65,9 +65,11 @@ struct HybridCalendarView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
-                    Button("Add strength day", systemImage: "dumbbell") { strengthEditor = model.editStrengthEntry() }
+                    Button("Add strength day", systemImage: Symbols.strength) {
+                        strengthEditor = model.editStrengthEntry()
+                    }
                     if model.showsRunningCalendar {
-                        Button("Add running day", systemImage: "figure.run") { runEditor = model.editRunningEntry() }
+                        Button("Add running day", systemImage: Symbols.run) { runEditor = model.editRunningEntry() }
                     }
                 } label: {
                     Label("Add training day", systemImage: "plus")
@@ -99,14 +101,14 @@ struct CalendarRows: View {
                 Button { runEditor = model.editRunningEntry(run.entry) } label: {
                     CalendarRowLabel(
                         title: run.title, date: run.date, status: run.status,
-                        symbol: "figure.run", activity: .run, isRest: row.isRest, warning: run.ceilingWarning
+                        symbol: Symbols.run, activity: .run, isRest: row.isRest, warning: run.ceilingWarning
                     )
                 }
             case let .strength(strength):
                 Button { strengthEditor = model.editStrengthEntry(strength.entry) } label: {
                     CalendarRowLabel(
                         title: strength.title, date: strength.date, status: nil,
-                        symbol: "dumbbell", activity: .strength, isRest: row.isRest
+                        symbol: Symbols.strength, activity: .strength, isRest: row.isRest
                     )
                 }
             }
@@ -135,7 +137,7 @@ private struct CalendarRowLabel: View {
                 }
             }
         } icon: {
-            IconTile(symbolName: isRest ? "bed.double" : symbol, color: isRest ? ActivityPalette.rest : activity.color)
+            IconTile(symbolName: isRest ? Symbols.rest : symbol, color: isRest ? ActivityPalette.rest : activity.color)
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(.rect)

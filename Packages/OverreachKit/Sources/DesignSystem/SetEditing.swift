@@ -219,7 +219,7 @@ public struct ExercisePicker<CreateForm: View>: View {
             }
             .overlay {
                 if filtered.isEmpty && (createForm == nil || trimmedQuery.isEmpty) {
-                    ListEmptyState(query: query, title: "No exercises", systemImage: "dumbbell")
+                    ListEmptyState(query: query, title: "No exercises", systemImage: Symbols.strength)
                 }
             }
             .searchable(text: $query)

@@ -150,7 +150,7 @@ public struct TodayView: View {
                         Button {
                             showsSettings.wrappedValue = true
                         } label: {
-                            Label("Settings", systemImage: "gearshape")
+                            Label("Settings", systemImage: Symbols.settings)
                                 .overlay(alignment: .topTrailing) {
                                     if settingsBadgeCount > 0 {
                                         Circle()
@@ -181,7 +181,7 @@ public struct TodayView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Spacing.medium) {
                         ForEach(model.scheduledRunsToday) { run in
-                            scheduledRow(run, symbol: "figure.run")
+                            scheduledRow(run, symbol: Symbols.run)
                         }
                         if let option = model.runningOption { easyRun(option) }
                     }
@@ -242,19 +242,19 @@ public struct TodayView: View {
                 switch link {
                 case .why:
                     Button { showsWhy = true } label: {
-                        LinkTile(title: "Why", symbolName: "questionmark.circle")
+                        LinkTile(title: "Why", symbolName: Symbols.why)
                     }
                 case .otherOptions:
                     Button { showsOptions = true } label: {
-                        LinkTile(title: "Options", symbolName: "arrow.triangle.branch")
+                        LinkTile(title: "Options", symbolName: Symbols.options)
                     }
                 case .recovery:
                     Button(action: onOpenRecovery) {
-                        LinkTile(title: "Recovery", symbolName: "heart.text.square")
+                        LinkTile(title: "Recovery", symbolName: Symbols.recovery)
                     }
                 case .history:
                     Button(action: onOpenHistory) {
-                        LinkTile(title: "History", symbolName: "clock.fill")
+                        LinkTile(title: "History", symbolName: Symbols.history)
                     }
                 }
             }
@@ -312,8 +312,7 @@ public struct TodayView: View {
                             revealedOptions.insert(card.kind)
                         }
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
+                    .buttonStyle(SecondaryButtonStyle())
                 }
             }
         }
@@ -453,8 +452,7 @@ public struct TodayView: View {
                 HStack { breakAnswers }
                 VStack(alignment: .leading, spacing: Spacing.small) { breakAnswers }
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .buttonStyle(SecondaryButtonStyle())
         }
     }
 
@@ -495,17 +493,17 @@ public struct TodayView: View {
     @ViewBuilder private func primaryAction(_ title: String) -> some View {
         switch primary {
         case .continueWorkout, .train:
-            actionButton(Text(title), symbol: "dumbbell", prominent: true, action: onOpenTrain)
+            actionButton(Text(title), symbol: Symbols.strength, prominent: true, action: onOpenTrain)
         case .loading:
             LoadingState("Loading Today…")
         case let .startStrength(routine):
-            actionButton(Text(title), symbol: "dumbbell", prominent: true) {
+            actionButton(Text(title), symbol: Symbols.strength, prominent: true) {
                 startRecommendedStrength(routine)
             }
         case .runEasy, .reviewRun:
-            actionButton(Text(title), symbol: "figure.run", prominent: true) { showsRun = true }
+            actionButton(Text(title), symbol: Symbols.run, prominent: true) { showsRun = true }
         case .rest:
-            actionButton(Text(title), symbol: "heart.text.square", prominent: true) {
+            actionButton(Text(title), symbol: Symbols.rest, prominent: true) {
                 Task { await model.logRest() }
             }
         case .restLogged:
@@ -552,9 +550,9 @@ public struct TodayView: View {
     ) -> some View {
         let button = Button(action: action) { Label { title } icon: { Image(systemName: symbol) } }
         if prominent {
-            button.buttonStyle(ToneButtonStyle(tone: model.readinessLevel.tone))
+            button.buttonStyle(PrimaryButtonStyle(tone: model.readinessLevel.tone))
         } else {
-            button.buttonStyle(.bordered)
+            button.buttonStyle(SecondaryButtonStyle())
         }
     }
 
@@ -618,7 +616,7 @@ public struct TodayView: View {
                     HStack { breakAnswers }
                     VStack(alignment: .leading, spacing: Spacing.small) { breakAnswers }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SecondaryButtonStyle())
             }
         }
     }
@@ -676,7 +674,7 @@ public struct TodayView: View {
         prominent: Bool, title: Text = Text("Connect Apple Health")
     ) -> some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
-            actionButton(title, symbol: "heart.text.square", prominent: prominent) {
+            actionButton(title, symbol: Symbols.rest, prominent: prominent) {
                 Task { await model.connectHealth() }
             }
 
@@ -725,7 +723,7 @@ public struct TodayView: View {
                     HStack { runAdjustmentAnswers(adjustment) }
                     VStack(alignment: .leading, spacing: Spacing.small) { runAdjustmentAnswers(adjustment) }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SecondaryButtonStyle())
                 .padding(.vertical, Spacing.xSmall)
                 if let day = adjustment.moveDay, let title = adjustment.moveTitle, let onReviewRunMove {
                     Button(title) { onReviewRunMove(adjustment.original, day) }
@@ -784,7 +782,7 @@ public struct TodayView: View {
 
     @ViewBuilder private func runOfferContent(_ offer: RunOffer) -> some View {
         Button { showsRunOffer = true } label: {
-            Label(offer.summary, systemImage: "figure.run")
+            Label(offer.summary, systemImage: Symbols.run)
                 .font(.subheadline)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -792,7 +790,7 @@ public struct TodayView: View {
         .accessibilityLabel(offer.accessibilityLabel)
         .accessibilityHint(Text("Opens the details"))
         Button(offer.dismissTitle) { model.dismissRunOffer() }
-            .buttonStyle(.bordered)
+            .buttonStyle(SecondaryButtonStyle())
             .frame(minHeight: 44)
     }
 
@@ -810,7 +808,7 @@ public struct TodayView: View {
                     model.dismissRunOffer()
                     showsRunOffer = false
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SecondaryButtonStyle())
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Spacing.medium)

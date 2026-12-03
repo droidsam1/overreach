@@ -123,7 +123,7 @@ public struct SessionReportSheet: View {
                     Label(comparison, systemImage: "chart.line.uptrend.xyaxis")
                 }
                 if let muscles = content.muscles {
-                    Label(muscles, systemImage: "figure.strengthtraining.traditional")
+                    Label(muscles, systemImage: Symbols.strength)
                         .font(.footnote)
                 }
             }

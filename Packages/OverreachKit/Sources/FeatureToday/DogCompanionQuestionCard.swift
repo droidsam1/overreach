@@ -14,8 +14,7 @@ struct DogCompanionQuestionCard: View {
                 Button("Yes") { answer(true) }
                 Button("No") { answer(false) }
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .buttonStyle(SecondaryButtonStyle())
         }
         .accessibilityLabel("\(title) \(detail)")
     }

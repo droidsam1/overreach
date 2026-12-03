@@ -73,7 +73,7 @@ struct StartSessionView: View {
                 Button { onStart(next.routine) } label: {
                     Label("Start workout", systemImage: "play.fill")
                 }
-                .buttonStyle(BrandButtonStyle())
+                .buttonStyle(PrimaryButtonStyle(activity: .strength))
             }
         }
     }
@@ -159,7 +159,7 @@ struct StartSessionView: View {
                 Button(action: onStartEmpty) {
                     Label("Start empty session", systemImage: "plus.circle.fill")
                 }
-                .buttonStyle(BrandButtonStyle())
+                .buttonStyle(PrimaryButtonStyle(activity: .strength))
             } else {
                 Button(action: onStartEmpty) {
                     Label("Start empty session", systemImage: "plus.circle.fill")
@@ -259,7 +259,7 @@ private struct PlanCheckView: View {
             ReadingLinks(items: check.readings.map(ReadingLinkItem.init))
             if let action = check.actionTitle {
                 Button(action, action: onAccept)
-                    .buttonStyle(BrandButtonStyle())
+                    .buttonStyle(PrimaryButtonStyle())
             }
         }
         .padding(.vertical, Spacing.xSmall)

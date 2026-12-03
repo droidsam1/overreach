@@ -18,9 +18,9 @@ struct DeloadProposalCard<SessionPreview: View>: View {
                 .accessibilityAddTraits(.isHeader)
             if primaryTitle == nil { Text(explanation.summary).font(.subheadline) }
             if primaryTitle != nil {
-                startButton.buttonStyle(BrandButtonStyle())
+                startButton.buttonStyle(PrimaryButtonStyle())
             } else {
-                startButton.buttonStyle(.bordered)
+                startButton.buttonStyle(SecondaryButtonStyle())
             }
             Button { Task { await model.postponeDeload() } } label: {
                 Text(DeloadProposalText.postpone).frame(minHeight: 44)

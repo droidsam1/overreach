@@ -22,12 +22,12 @@ UI_ROOTS = [
     ROOT / "Packages/OverreachKit/Sources/DesignSystem",
     *sorted((ROOT / "Packages/OverreachKit/Sources").glob("Feature*")),
 ]
-UI_SKIPPED_FILES = {"AppContainer.swift", "AppContainer+UITesting.swift", "OverreachApp.swift", "StrongHistoryImporter.swift"}
+UI_SKIPPED_FILES = {"AppContainer.swift", "AppContainer+UITesting.swift", "OverreachApp.swift", "StrongHistoryImporter.swift", "Symbols.swift"}
 
 LITERAL = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 MULTILINE = re.compile(r'"""\n(.*?)\n\s*"""', re.S)
 L10N_CALL = re.compile(r'L10n\.(?:text|format)\(\s*("(?:[^"\\\n]|\\.)*"(?:\s*\+\s*"(?:[^"\\\n]|\\.)*")*)')
-NOT_UI_TEXT = re.compile(r'(systemImage|systemName|symbol|forInfoDictionaryKey):\s*$')
+NOT_UI_TEXT = re.compile(r'(systemImage|systemName|symbol|symbolName|forInfoDictionaryKey):\s*$')
 SYMBOL = re.compile(r'^(circle|[a-z0-9]+(\.[a-z0-9]+)+)$')
 FORMATTED_TEXT = re.compile(r'formatted|remaining|lastPathComponent')
 SWIFT_FORMAT = re.compile(r'%(?:\d+\$)?(?:lld|@|lf)')

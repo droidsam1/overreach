@@ -84,7 +84,7 @@ struct TodayWeekCard: View {
         let color = kind == .run ? ActivityPalette.run : ActivityPalette.strength
         return Button(action: action) {
             HStack(spacing: Spacing.small + Spacing.xSmall) {
-                IconTile(symbolName: kind == .run ? "figure.run" : "dumbbell.fill", color: color)
+                IconTile(symbolName: kind == .run ? Symbols.run : Symbols.strength, color: color)
                 // At accessibility text sizes the tag moves under the text, which keeps the width.
                 if typeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: Spacing.xSmall) {

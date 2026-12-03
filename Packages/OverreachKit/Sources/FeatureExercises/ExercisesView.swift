@@ -59,7 +59,7 @@ public struct ExercisesView: View {
             if model.showsLoadingIndicator {
                 ProgressView()
             } else if model.showsNoResults && model.errorMessage == nil {
-                ListEmptyState(query: model.searchText, title: "No exercises", systemImage: "dumbbell")
+                ListEmptyState(query: model.searchText, title: "No exercises", systemImage: Symbols.strength)
             }
         }
         .task { await model.load() }
@@ -318,7 +318,7 @@ private struct MergeTargetList: View {
         }
         .overlay {
             if model.mergeTargets.isEmpty {
-                ListEmptyState(query: model.mergeSearchText, title: "No other exercises", systemImage: "dumbbell")
+                ListEmptyState(query: model.mergeSearchText, title: "No other exercises", systemImage: Symbols.strength)
             }
         }
         .navigationTitle("Merge into")

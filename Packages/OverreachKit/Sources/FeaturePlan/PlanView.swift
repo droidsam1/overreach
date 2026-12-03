@@ -103,7 +103,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                         } label: {
                             Text("Hybrid calendar").frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PrimaryButtonStyle())
                     }
                 }
             }
@@ -119,7 +119,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                 Button(action: edit) {
                     Text("Edit session").frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PrimaryButtonStyle())
             }
         }
     }
@@ -159,45 +159,30 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                 NavigationLink {
                     HybridCalendarView(model: model)
                 } label: {
-                    linkTile(Text("Calendar"), symbol: "calendar")
+                    NavigationCardRow(title: "Calendar", symbolName: Symbols.history)
                 }
             }
             NavigationLink {
                 GoalEditView(model: model)
             } label: {
-                linkTile(Text("Goal"), symbol: "target", detail: model.goalSummary)
+                NavigationCardRow(title: "Goal", symbolName: "target", detail: model.goalSummary)
             }
             NavigationLink {
                 blockDetails
             } label: {
-                linkTile(Text("Current block"), symbol: "square.stack", detail: model.currentBlockTitle)
+                NavigationCardRow(title: "Current block", symbolName: "square.stack", detail: model.currentBlockTitle)
             }
             if Progress.self != EmptyView.self {
                 NavigationLink {
                     progress
                 } label: {
-                    linkTile(Text("View progress"), symbol: "chart.line.uptrend.xyaxis", detail: model.progressSummary)
+                    NavigationCardRow(
+                        title: "View progress", symbolName: "chart.line.uptrend.xyaxis", detail: model.progressSummary
+                    )
                 }
             }
         }
         .buttonStyle(.plain)
-    }
-
-    private func linkTile(_ title: Text, symbol: String, detail: String? = nil) -> some View {
-        Card(radius: Radius.tile) {
-            HStack(spacing: Spacing.small) {
-                IconTile(symbolName: symbol, color: LinkTile.iconColor)
-                VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                    title.font(.headline)
-                    if let detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(.secondary).accessibilityHidden(true)
-            }
-            .frame(minHeight: 44)
-        }
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
     }
 
     private var blockDetails: some View {
@@ -436,7 +421,7 @@ private struct PriorityLiftsView: View {
         }
         .overlay {
             if model.priorityLiftRows.isEmpty {
-                ListEmptyState(query: model.priorityLiftSearch, title: "No exercises", systemImage: "dumbbell")
+                ListEmptyState(query: model.priorityLiftSearch, title: "No exercises", systemImage: Symbols.strength)
             }
         }
         .searchable(text: $model.priorityLiftSearch)

@@ -106,7 +106,7 @@ public struct OnboardingView: View {
             Text(model.progressText).font(.caption).foregroundStyle(.secondary)
             if model.canSkipStep {
                 Button("Continue") { model.next() }
-                    .buttonStyle(BrandButtonStyle())
+                    .buttonStyle(PrimaryButtonStyle())
             }
         }
         .padding(Spacing.medium)
@@ -224,10 +224,10 @@ public struct OnboardingView: View {
 
     private static func symbol(for goal: TrainingGoal.Kind) -> String {
         switch goal {
-        case .strength: "figure.strengthtraining.traditional"
+        case .strength: Symbols.strength
         case .hypertrophy: "figure.arms.open"
-        case .general: "dumbbell.fill"
-        case .hybrid: "figure.run"
+        case .general: Symbols.strength
+        case .hybrid: Symbols.run
         }
     }
 
@@ -235,7 +235,7 @@ public struct OnboardingView: View {
         Section {
             Button("Restore from a backup", systemImage: "arrow.counterclockwise.icloud") { finish(.restoreBackup) }
             Button("Import from Strong", systemImage: "square.and.arrow.down") { finish(.importHistory) }
-            Button("Start with the exercise catalog", systemImage: "dumbbell") { finish(.train) }
+            Button("Start with the exercise catalog", systemImage: Symbols.strength) { finish(.train) }
         } header: {
             Text("How do you want to start?")
         } footer: {

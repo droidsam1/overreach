@@ -13,7 +13,7 @@ struct HistoryWalkRow: View {
                 detail
             } label: {
                 VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                    Label(walk.title, systemImage: "figure.walk").font(.headline)
+                    Label(walk.title, systemImage: Symbols.walk).font(.headline)
                     Text(walk.detail).font(.subheadline).foregroundStyle(.secondary)
                     Text(walk.sourceText).font(.caption).foregroundStyle(.secondary)
                 }
@@ -54,8 +54,7 @@ struct HistoryWalkRow: View {
             HStack {
                 answers
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .buttonStyle(SecondaryButtonStyle())
         } else {
             Menu {
                 answers

@@ -160,13 +160,13 @@ struct RootView: View {
                     settings
                 }
             }
-            Tab("Train", systemImage: "dumbbell", value: AppTab.train) {
+            Tab("Train", systemImage: Symbols.strength, value: AppTab.train) {
                 WorkoutView(model: workoutModel, routines: routinesModel)
             }
-            Tab("History", systemImage: "calendar", value: AppTab.history) {
+            Tab("History", systemImage: Symbols.history, value: AppTab.history) {
                 HistoryView(model: historyModel, onOpenTrain: openWorkout)
             }
-            Tab("Plan", systemImage: "list.bullet.clipboard", value: AppTab.plan) {
+            Tab("Plan", systemImage: Symbols.plan, value: AppTab.plan) {
                 PlanView(model: planModel, suggestedRun: $suggestedRun, assistant: {
                     NavigationLink {
                         AskAIView(model: askAIModel, importer: planImportModel)
@@ -177,7 +177,7 @@ struct RootView: View {
                     recoveryProgress(section: .progress)
                 })
             }
-            Tab("Recovery", systemImage: "heart.text.square", value: AppTab.recovery) {
+            Tab("Recovery", systemImage: Symbols.recovery, value: AppTab.recovery) {
                 NavigationStack {
                     recoveryProgress(section: nil)
                         .task { await planModel.load() }

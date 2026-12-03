@@ -94,7 +94,7 @@ public struct HistoryView: View {
                         SessionDetailView(model: model, sessionID: summary.id)
                     } label: {
                         HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
-                            Image(systemName: "dumbbell.fill")
+                            Image(systemName: Symbols.strength)
                                 .foregroundStyle(ActivityPalette.strength)
                                 .accessibilityHidden(true)
                             SessionRow(summary: summary, showsSources: true)
@@ -130,20 +130,18 @@ public struct HistoryView: View {
             } else if model.showsEmptyState {
                 VStack(spacing: Spacing.small) {
                     ListEmptyState(
-                        title: "No activities yet", systemImage: "calendar",
+                        title: "No activities yet", systemImage: Symbols.history,
                         description: Text("Finished workouts and runs from connected sources appear here.")
                     )
                     Button("Open Train", action: onOpenTrain)
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
+                        .buttonStyle(PrimaryButtonStyle())
                 }
                 .listRowSeparator(.hidden)
             } else if model.showsFilteredEmptyState {
                 VStack(spacing: Spacing.small) {
                     ListEmptyState(title: "No matching activities", systemImage: "line.3.horizontal.decrease.circle")
                     Button("Clear search and filters") { model.clearFilters() }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
+                        .buttonStyle(SecondaryButtonStyle())
                 }
                 .listRowSeparator(.hidden)
             }
@@ -262,7 +260,7 @@ public struct SessionDetailView: View {
                     }
             }
                 .toolbar {
-                    Button("View summary", systemImage: "list.bullet.clipboard") {
+                    Button("View summary", systemImage: "doc.text") {
                         Task { await model.showReport(for: sessionID) }
                     }
                     Button("Save as routine", systemImage: "square.and.arrow.down") {

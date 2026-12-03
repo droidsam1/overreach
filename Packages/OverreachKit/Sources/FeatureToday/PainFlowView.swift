@@ -115,9 +115,7 @@ struct PainFlowView: View {
                     Button(model.painNextTitle(from: step)) {
                         if let next = model.painStep(after: step) { advance(next) } else { finish() }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .buttonStyle(PrimaryButtonStyle())
                     .disabled(!model.canAdvance(from: step))
                 }
                 .padding()

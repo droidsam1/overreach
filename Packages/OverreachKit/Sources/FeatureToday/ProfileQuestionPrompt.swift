@@ -13,8 +13,7 @@ struct ProfileQuestionPrompt: View {
             VStack(alignment: .leading, spacing: Spacing.small) {
                 ForEach(card.answers) { option in
                     Button(option.title) { answer(option.id) }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
+                        .buttonStyle(SecondaryButtonStyle())
                 }
                 Button("Later", action: later)
                     .controlSize(.large)

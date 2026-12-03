@@ -165,33 +165,3 @@ private extension NSColor {
 public enum BrandPalette {
     public static let color = Color(light: 0xC2410C, dark: 0xFF8A4C)
 }
-
-/// The tint accent is a neutral ink with different luminance in light and dark appearances: near-black with white
-/// text in light, near-white with black text in dark (both at least 4.5:1).
-public struct BrandButtonStyle: ButtonStyle {
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.isEnabled) private var isEnabled
-
-    public init() {}
-
-    public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, Spacing.medium)
-            .padding(.vertical, Spacing.small)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background {
-                Color.accentColor
-                    .overlay {
-                        if configuration.isPressed {
-                            (colorScheme == .dark ? Color.white : Color.black).opacity(0.1)
-                        }
-                    }
-            }
-            .clipShape(.rect(cornerRadius: Radius.tile))
-            .contentShape(.rect(cornerRadius: Radius.tile))
-            .opacity(isEnabled ? 1 : 0.5)
-    }
-}

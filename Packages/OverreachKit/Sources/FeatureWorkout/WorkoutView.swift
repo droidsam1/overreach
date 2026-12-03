@@ -201,12 +201,12 @@ private struct WorkoutRecoveryView: View {
                             } label: {
                                 Label("Resume workout", systemImage: "play.fill")
                             }
-                            .buttonStyle(BrandButtonStyle())
+                            .buttonStyle(PrimaryButtonStyle(activity: .strength))
                         } else {
                             Button(action: model.retryDraftAccess) {
                                 Label("Try again", systemImage: "arrow.clockwise")
                             }
-                            .buttonStyle(BrandButtonStyle())
+                            .buttonStyle(PrimaryButtonStyle())
                         }
                     }
                 }
@@ -434,7 +434,7 @@ private struct SessionList: View {
                 } footer: {
                     // Optional advice comes after the first exercise's sets, not before them.
                     if exercise.id == model.exercises.first?.id, let tip = model.generalWarmUpTip {
-                        Label(tip, systemImage: "figure.walk")
+                        Label(tip, systemImage: Symbols.walk)
                     }
                 }
             }

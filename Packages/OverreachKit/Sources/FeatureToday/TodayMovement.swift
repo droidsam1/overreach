@@ -9,7 +9,7 @@ struct TodayMovement: View {
     var body: some View {
         Card(radius: Radius.tile) {
             VStack(alignment: .leading, spacing: Spacing.small) {
-                Label("Everyday movement", systemImage: "figure.walk")
+                Label("Everyday movement", systemImage: Symbols.walk)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(model.movementNotes, id: \.self) { note in

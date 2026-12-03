@@ -15,7 +15,7 @@ struct TourContent {
         switch page {
         case .welcome:
             TourContent(
-                symbol: "figure.strengthtraining.traditional", title: "Welcome to Overreach",
+                symbol: Symbols.strength, title: "Welcome to Overreach",
                 body: "Push smart, recover smarter: a gym log that explains every target.",
                 highlights: [
                     ("list.bullet.clipboard.fill", "Log like in Strong, or import your history"),
@@ -25,7 +25,7 @@ struct TourContent {
             )
         case .logging:
             TourContent(
-                symbol: "dumbbell.fill", title: "Log in seconds",
+                symbol: Symbols.strength, title: "Log in seconds",
                 body: "Each set starts with today's target. Correct what changed, rate the effort and tap the circle.",
                 highlights: [
                     ("flame.fill", "Warm-up sets suggested for you"),
@@ -61,7 +61,7 @@ struct TourContent {
                 highlights: [
                     ("waveform.path.ecg", "Nightly HRV against your own baseline"),
                     ("key.horizontal.fill", "Garmin in three steps, with your own key"),
-                    ("figure.run", "Watch workouts never counted twice"),
+                    (Symbols.run, "Watch workouts never counted twice"),
                 ]
             )
         case .safety:
@@ -150,7 +150,7 @@ struct TourPageView: View {
                     Text("Continue")
                 }
             }
-            .buttonStyle(BrandButtonStyle())
+            .buttonStyle(PrimaryButtonStyle())
         }
         .padding(Spacing.medium)
         .contentShape(Rectangle())

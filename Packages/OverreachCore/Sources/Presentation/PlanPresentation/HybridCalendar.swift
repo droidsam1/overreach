@@ -27,7 +27,7 @@ public struct CompletedTrainingCalendarRow: Identifiable, Sendable {
     public let title: String
     public let date: String
     public let isRun: Bool
-    public var symbol: String { isRun ? "figure.run" : "dumbbell" }
+    public var symbol: String { isRun ? "figure.run" : "dumbbell.fill" }
 }
 
 public enum HybridCalendarRow: Identifiable, Sendable {
