@@ -115,7 +115,7 @@ struct TodayPainBlockBudgetTests {
         for pain in [urgent, caution, calm] {
             let model = await model(pain)
             let card = try #require(model.painGuidance)
-            #expect(model.heroReason == card.reason)
+            #expect(model.heroReason == (card.emphasis == .calm ? card.reason : card.body))
             #expect(!card.linkTitle.isEmpty)
         }
         #expect(await model(nil).painGuidance == nil)
@@ -125,7 +125,8 @@ struct TodayPainBlockBudgetTests {
         let model = await model(urgent)
         let card = try #require(model.painGuidance)
         #expect(card.emphasis == .urgent)
-        #expect(model.heroReason == "Get medical care today")
+        #expect(model.heroTitle == card.title)
+        #expect(model.heroReason == card.body)
         #expect(card.linkTitle == "What to do about the pain")
     }
 

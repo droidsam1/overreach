@@ -2211,6 +2211,23 @@
         }
       }
     },
+    "Avoid exercises that bring on pain in your {1}. If the pain persists, returns or worsens, get it assessed before loading the area again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita los ejercicios que te provoquen dolor en {1}. Si el dolor persiste, vuelve o empeora, pide una valoración antes de volver a cargar la zona."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita os exercicios que che provoquen dor en {1}. Se a dor persiste, volve ou empeora, pide unha valoración antes de volver cargar a zona."
+          }
+        }
+      }
+    },
     "Back": {
       "extractionState": "manual",
       "localizations": {
@@ -8093,6 +8110,23 @@
         }
       }
     },
+    "Get emergency medical help now": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca atención médica de urgencia ahora"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca atención médica de urxencia agora"
+          }
+        }
+      }
+    },
     "Get medical care today": {
       "extractionState": "manual",
       "localizations": {
@@ -9398,6 +9432,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estou enfermo"
+          }
+        }
+      }
+    },
+    "If chest discomfort is persistent or you are having severe trouble breathing, seek emergency help now.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si las molestias en el pecho no ceden o te cuesta mucho respirar, busca ayuda de urgencia ahora."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o malestar no peito non cede ou che custa moito respirar, busca axuda de urxencia agora."
           }
         }
       }
@@ -15488,19 +15539,36 @@
         }
       }
     },
-    "Pause running for now; low-impact cardio such as cycling or swimming is an option if it is pain-free.": {
+    "Pause exercises that bring on the pain": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deja de correr por ahora; el cardio de bajo impacto, como la bici o la natación, es una opción si no duele."
+            "value": "Pausa los ejercicios que provocan dolor"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deixa de correr por agora; o cardio de baixo impacto, como a bici ou a natación, é unha opción se non doe."
+            "value": "Pausa os exercicios que provocan dor"
+          }
+        }
+      }
+    },
+    "Pause running for now.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja de correr por ahora."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixa de correr polo momento."
           }
         }
       }
@@ -20384,6 +20452,23 @@
         }
       }
     },
+    "Skip training and get medical care today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entrenes y busca atención médica hoy."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non adestres e busca atención médica hoxe."
+          }
+        }
+      }
+    },
     "Skip training and seek medical advice before returning to exercise.": {
       "extractionState": "manual",
       "localizations": {
@@ -20911,19 +20996,19 @@
         }
       }
     },
-    "Soreness spread through the muscle after hard work is expected and usually fades within a few days. Training your {1} again is not harmful, but it is weaker until the soreness fades, so keep its load light. Easy movement helps.": {
+    "Soreness spread through the muscle after hard work often fades within a few days. If you move as usual, keep effort light when loading your {1}.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las agujetas repartidas por el músculo tras un trabajo duro son esperables y suelen desaparecer en pocos días. Volver a entrenar tu {1} no es dañino, pero estará más débil hasta que se pasen, así que mantén la carga ligera. El movimiento suave ayuda."
+            "value": "Las agujetas repartidas por todo el músculo tras un esfuerzo intenso suelen ceder en unos días. Si te mueves como de costumbre, haz un esfuerzo ligero al cargar {1}."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "As agulletas repartidas polo músculo tras un traballo duro son esperables e adoitan desaparecer en poucos días. Volver adestrar a zona ({1}) non é daniño, pero estará máis débil ata que pasen, así que mantén a carga lixeira. O movemento suave axuda."
+            "value": "As maniotas repartidas por todo o músculo tras un esforzo intenso adoitan ceder nuns días. Se te moves coma sempre, fai un esforzo lixeiro ao cargar {1}."
           }
         }
       }
@@ -21519,6 +21604,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Durante unha semana, remata cada serie unha ou dúas repeticións antes do habitual. A forza perdida nun parón volve axiña."
+          }
+        }
+      }
+    },
+    "Stop training and go to an emergency department now.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja de entrenar y acude ahora a un servicio de urgencias."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixa de adestrar e vai agora a un servizo de urxencias."
           }
         }
       }
@@ -23903,23 +24005,6 @@
         }
       }
     },
-    "Train around this area": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entrena sin cargar esta zona"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adestra sen cargar esta zona"
-          }
-        }
-      }
-    },
     "Train as planned.": {
       "extractionState": "manual",
       "localizations": {
@@ -23950,23 +24035,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adestra nos teus días habituais cun esforzo cómodo. Un paseo, unha carreira suave ou un levantamento lixeiro poden axudar."
-          }
-        }
-      }
-    },
-    "Train other areas as usual. Keep training your {1} if pain stays at {2}/10 or less and settles by the next morning; adjust range, load or tempo to stay there.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entrena las demás zonas como siempre. Sigue entrenando tu {1} si el dolor se queda en {2}/10 o menos y se calma a la mañana siguiente; ajusta el recorrido, la carga o el ritmo para mantenerte ahí."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adestra as demais zonas como sempre. Segue adestrando a zona ({1}) se a dor se queda en {2}/10 ou menos e se calma á mañá seguinte; axusta o percorrido, a carga ou o ritmo para te manter aí."
           }
         }
       }
@@ -26266,23 +26334,6 @@
         }
       }
     },
-    "What you reported needs medical care today. Don't train your {1} until you have been seen.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo que has indicado necesita atención médica hoy. No entrenes tu {1} hasta que te hayan visto."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O que indicaches precisa atención médica hoxe. Non adestres a zona ({1}) ata que te vexan."
-          }
-        }
-      }
-    },
     "What you reported should not wait. Don't load your {1} today and see a clinician before training it.": {
       "extractionState": "manual",
       "localizations": {
@@ -27826,6 +27877,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "As túas pernas aínda se recuperan dun adestramento esixente."
+          }
+        }
+      }
+    },
+    "Your legs don't move as usual.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus piernas no se mueven como de costumbre."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As túas pernas non se moven coma sempre."
           }
         }
       }

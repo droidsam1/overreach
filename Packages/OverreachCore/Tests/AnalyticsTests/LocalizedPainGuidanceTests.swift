@@ -52,11 +52,11 @@ struct LocalizedPainGuidanceTests {
         #expect(try #require(evaluate(LocalizedPain(zone: .shoulder))).level == .expectedSoreness)
     }
 
-    @Test func aFocalSpotWithMildSettledPainOnlyModifiesTheLoad() throws {
+    @Test func aFocalSpotPausesRunningEvenWithMildSettledPain() throws {
         let result = try #require(evaluate(focal()))
         #expect(result.level == .modifyLoad)
         #expect(result.reasons.isEmpty)
-        #expect(!result.pausesRunning)
+        #expect(result.pausesRunning)
     }
 
     @Test func sharpDiffusePainStillNeedsFollowUp() throws {
@@ -64,11 +64,21 @@ struct LocalizedPainGuidanceTests {
         #expect(try #require(evaluate(pain)).level == .modifyLoad)
     }
 
-    @Test func severityAtTheToleratedLimitIsTolerated() throws {
-        #expect(try #require(evaluate(focal(severity: 3))).level == .modifyLoad)
-        let above = try #require(evaluate(focal(severity: 4)))
-        #expect(above.level == .modifyAndSeeClinician)
-        #expect(above.reasons == [.severityAboveTolerance(4)])
+    @Test func aPainScoreDoesNotClearOrEscalateFocalPainByItself() throws {
+        for severity in [2, 4] {
+            let result = try #require(evaluate(focal(severity: severity)))
+            #expect(result.level == .modifyLoad)
+            #expect(result.pausesRunning)
+        }
+    }
+
+    @Test func diffuseDullPainThatLimitsMovementStillEscalates() throws {
+        var pain = soreness()
+        pain.limitsMovement = true
+        let result = try #require(evaluate(pain))
+        #expect(result.level == .modifyAndSeeClinician)
+        #expect(result.reasons == [.limitsMovement])
+        #expect(result.pausesRunning)
     }
 
     @Test func eachEscalatorModifiesAndSendsToAClinician() throws {
@@ -81,14 +91,6 @@ struct LocalizedPainGuidanceTests {
         let results = try [worse, limits, unsettled].map { try #require(evaluate($0)) }
         #expect(results.map(\.level) == Array(repeating: .modifyAndSeeClinician, count: 3))
         #expect(results.map(\.reasons) == [[.worseThanYesterday], [.limitsMovement], [.notSettledOvernight]])
-    }
-
-    @Test func aTightenedToleranceChangesTheLevel() throws {
-        let settings = LocalizedPainGuidance.Settings(toleratedSeverity: 1)
-        let result = LocalizedPainGuidance.evaluate(
-            today: checkIn(focal(severity: 2)), history: [], settings: settings, calendar: calendar
-        )
-        #expect(try #require(result).level == .modifyAndSeeClinician)
     }
 
     @Test(arguments: LocalizedPain.RedFlag.allCases)
@@ -130,7 +132,7 @@ struct LocalizedPainGuidanceTests {
         var upperBone = focal(.neckUpperBack)
         upperBone.redFlagSet = [.pointOnBone]
         #expect(try #require(evaluate(upperBone)).pausesRunning == false)
-        #expect(try #require(evaluate(focal(.ankleFoot))).pausesRunning == false)
+        #expect(try #require(evaluate(focal(.ankleFoot))).pausesRunning)
     }
 
     @Test(arguments: [(LocalizedPain.Zone.hipGroin, true), (.thigh, true), (.knee, true), (.shinCalfAchilles, true),
@@ -189,19 +191,18 @@ struct LocalizedPainGuidanceTests {
         #expect(sixDays.level == .expectedSoreness)
     }
 
-    @Test func aLongEpisodeOrRecurrenceAloneDoesNotPauseRunning() throws {
+    @Test func focalPainWithAHistoryStillPausesRunning() throws {
         let weekLong = [checkIn(2, focal()), checkIn(4, focal()), checkIn(6, focal())]
         let long = try #require(evaluate(focal(.knee), history: weekLong))
         #expect(long.level == .modifyAndSeeClinician)
-        #expect(!long.pausesRunning)
+        #expect(long.pausesRunning)
         let separate = [checkIn(10, focal(.knee)), checkIn(20, focal(.knee))]
         let recurring = try #require(evaluate(focal(.knee), history: separate))
         #expect(recurring.level == .modifyAndSeeClinician)
-        #expect(!recurring.pausesRunning)
+        #expect(recurring.pausesRunning)
         var unsettled = focal(.knee)
         unsettled.settledOvernight = false
         #expect(try #require(evaluate(unsettled)).pausesRunning)
-        #expect(try #require(evaluate(focal(.knee, severity: 5))).pausesRunning)
     }
 
     @Test func onlyUrgentRedFlagsNeedCareToday() throws {
