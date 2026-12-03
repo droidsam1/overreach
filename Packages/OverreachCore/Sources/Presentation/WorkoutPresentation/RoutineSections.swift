@@ -61,7 +61,7 @@ enum RoutineSections {
         }
         var placed = Set(sections.flatMap(\.rows).map(\.id))
         sections += upcomingSections(
-            input, byID: byID, placed: &placed, row: makeRow, format: format, calendar: calendar
+            input, placed: &placed, row: makeRow, format: format, calendar: calendar
         )
         let rest = input.routines.filter { !placed.contains($0.id) }
         return sections + restSections(rest, dates: dates, inUse: !sections.isEmpty, now: input.now, row: makeRow)
@@ -92,9 +92,10 @@ enum RoutineSections {
 
     /// Blocks still to come, in order, each with the routines it adds.
     private static func upcomingSections(
-        _ input: Input, byID: [UUID: Routine], placed: inout Set<UUID>, row: (Routine, Bool) -> RoutineRow,
-        format: Format, calendar: Calendar
+        _ input: Input, placed: inout Set<UUID>, row: (Routine, Bool) -> RoutineRow, format: Format,
+        calendar: Calendar
     ) -> [RoutineSection] {
+        let byID = Dictionary(input.routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let upcoming = input.blocks.filter { $0.isDeclared && $0.start > input.today }.sorted { $0.start < $1.start }
         var sections: [RoutineSection] = []
         for block in upcoming {
