@@ -256,7 +256,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "extract":
         example = example_from_fit(decode_fit(args.fit), args.description)
-        Path(args.output).write_text(json.dumps(example, separators=(",", ":")) + "\n", encoding="utf-8")
+        with open(args.output, "w", encoding="utf-8", newline="\n") as file:
+            file.write(json.dumps(example, separators=(",", ":")) + "\n")
         print(f"Wrote {args.output}: {len(example['records']['t'])} records, {len(example['laps'])} laps")
         return
     result = analyze(load(args.path), args.gap, args.run_cadence, climb_grade=args.climb_grade)
