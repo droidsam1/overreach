@@ -115,18 +115,6 @@ public struct AskAIView: View {
                         Label("Share as a file", systemImage: "doc")
                     }
                 }
-                if model.message != nil {
-                    Button {
-                        copyToClipboard(importer.formatGuide)
-                        didCopyFormat = true
-                    } label: {
-                        if didCopyFormat {
-                            Label("Copied", systemImage: "checkmark")
-                        } else {
-                            Label("Copy the reply format", systemImage: "curlybraces")
-                        }
-                    }
-                }
             } header: {
                 Text("Share with an assistant")
             } footer: {
@@ -183,6 +171,16 @@ public struct AskAIView: View {
 
     private var answerSection: some View {
         Section {
+            Button {
+                copyToClipboard(importer.formatGuide)
+                didCopyFormat = true
+            } label: {
+                if didCopyFormat {
+                    Label("Copied", systemImage: "checkmark")
+                } else {
+                    Label("Copy the reply format", systemImage: "curlybraces")
+                }
+            }
             PasteButton(payloadType: String.self) { [importer] texts in
                 Task { @MainActor in await importer.read(pasted: texts) }
             }
@@ -198,7 +196,7 @@ public struct AskAIView: View {
         } footer: {
             Text(
                 """
-                When you want routines or exercise settings, paste the reply format into the chat. Then paste the \
+                Copy the reply format into the chat when you want routines or exercise settings. Then paste the \
                 AI's answer here: you see every change before it is saved.
                 """
             )

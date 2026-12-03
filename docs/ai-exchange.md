@@ -133,7 +133,7 @@ The pack also lists `imports`: the formats the app can read back, with this refe
 
 ## `overreach.plan` v1 — AI → app
 
-The user copies the reply format from **Plan → Ask AI → Copy the reply format** into the chat when they want
+The user copies the reply format from **Plan → Ask AI → Import the reply → Copy the reply format** into the chat when they want
 routines, exercise settings or a multi-week plan. The AI answers with one JSON code block. The user pastes the whole answer, or opens
 it as a file. The app shows what would change and saves nothing until the user confirms.
 
