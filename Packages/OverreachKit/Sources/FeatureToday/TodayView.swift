@@ -251,7 +251,8 @@ public struct TodayView: View {
     private var whyScreen: some View {
         TodayWhyView(model: model) {
             if let option = model.runningOption, !option.isOptional { easyRun(option).whyExtraCard() }
-            if primary != .deload, let advice = model.deloadAdvice, !advice.isBreakConfirmation {
+            if model.symptomAdvice == nil, primary != .deload,
+               let advice = model.deloadAdvice, !advice.isBreakConfirmation {
                 deload(advice)
             }
             if !model.movementNotes.isEmpty { TodayMovement(model: model) }
@@ -464,7 +465,7 @@ public struct TodayView: View {
                 model: model, openWhy: { showsWhy = true },
                 action: {
                     primaryAction(title)
-                    if case let .resume(name) = workoutContinuation {
+                    if case .continueWorkout = primary, case let .resume(name) = workoutContinuation {
                         Text(name).font(.subheadline)
                     }
                 }

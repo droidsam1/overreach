@@ -51,6 +51,13 @@ science review of that proposal found four problems:
 10. **Wording is plain and never diagnostic.** No "injury", "tendinitis" or "fracture". The card says it is a
     suggestion from published evidence and heuristics, not medical advice ([ADR-0052](0052-evidence-review-instead-of-clinical-sign-off.md)).
 
+## Symptom precedence amendment
+
+[#449](https://github.com/droidsam1/overreach/issues/449) keeps the 0–10 answer as a record and removes its role as a
+generic threshold in the localized pain rule. Focal lower-limb pain pauses running. Caution or urgent guidance
+replaces normal Today training suggestions without changing the readiness colour. Saddle numbness or bladder or
+bowel changes route to emergency care. See the [adversarial evidence review](../evidence.md#localized-pain-guidance--limited).
+
 ## Consequences
 
 - `CheckIn.localizedPain` is optional with tolerant decoding: an unknown value written by a newer version reads as

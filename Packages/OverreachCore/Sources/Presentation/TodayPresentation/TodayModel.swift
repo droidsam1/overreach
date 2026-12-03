@@ -37,6 +37,11 @@ public final class TodayModel {
     public private(set) var checkIn: CheckIn?
     /// What to do with today's localized pain or soreness area, when the check-in reports one (ADR-0051).
     public private(set) var painGuidance: PainGuidanceCard?
+    /// Keep a separate reassurance about soreness out of an active symptom precaution.
+    public var visiblePainGuidance: PainGuidanceCard? {
+        guard let painGuidance else { return nil }
+        return painGuidance.emphasis != .calm || symptomAdvice == nil ? painGuidance : nil
+    }
     private var weekProgress: WeekProgress?
     /// How long today's planned routine usually takes, from its last completed session.
     private var usualStrengthMinutes: Int?
@@ -157,9 +162,9 @@ public final class TodayModel {
     }
 
     private var rotationCanBeShown: Bool {
-        guard !isLoading else { return false }
+        guard !isLoading, symptomAdvice == nil else { return false }
         if case .startStrength = nextAction { return true }
-        return nextAction == .rest && !restLoggedToday && holdsLegWork
+        return false
     }
 
     public var heroRotationFeedbackKind: RotationFeedback.Kind? {
@@ -361,15 +366,16 @@ public final class TodayModel {
     }
 
     public func nextAction(continuing workout: WorkoutContinuation?) -> NextAction {
-        workout.map(NextAction.continueWorkout) ?? nextAction
+        guard symptomAdvice == nil else { return nextAction }
+        return workout.map(NextAction.continueWorkout) ?? nextAction
     }
 
     public var heroTitle: String {
-        switch nextAction {
+        if let symptomAdvice { return symptomAdvice }
+        return switch nextAction {
         case .restLogged: L10n.text("Rest logged. Recovery is training too.")
         case .trainedToday: L10n.text("You've trained today. Recovery is part of the plan.")
         case .checkIn where shouldAskLegResponse: CheckInModel.warmupQuestion
-        case .rest where holdsLegWork: L10n.text("Leave the leg session pending today.")
         case let .startStrength(routine) where checkIn?.legResponse == .heavy && rotationRPECap(for: routine) != nil:
             L10n.text("Keep today's lift lighter.")
         default: readinessAdvice
@@ -386,6 +392,13 @@ public final class TodayModel {
     }
 
     public var heroReason: String {
+        if let pain = painGuidance, pain.needsEmergencyCare { return pain.body }
+        if let warning = symptomUrgencyDetail { return warning }
+        if let pain = painGuidance, symptomAdvice == pain.title { return pain.body }
+        if readiness.reasons.contains(where: \.advisesSkippingTraining) {
+            return readiness.reasons.first.map { text(for: $0) } ?? ""
+        }
+        if checkIn?.legResponse == .limited { return L10n.text("Your legs don't move as usual.") }
         if nextAction == .restLogged || nextAction == .trainedToday, !tomorrowSessions.isEmpty {
             let titles = tomorrowSessions.map { [$0.title, $0.detail].compactMap { $0 }.joined(separator: " · ") }
             return L10n.format("Tomorrow: {1}", titles.joined(separator: " · "))
@@ -424,12 +437,11 @@ public final class TodayModel {
 
     private var baseAction: NextAction {
         guard loadedDay != nil else { return .loading }
-        if readiness.reasons.contains(where: \.advisesSkippingTraining) { return .rest }
+        if symptomAdvice != nil { return .rest }
         if showsCheckIn, suggestedContextQuestion != nil { return .checkIn }
         if readinessLevel == .red { return .rest }
         if case .proposed = deloadAdvice?.state { return .deload }
         if shouldAskLegResponse { return .checkIn }
-        if holdsLegWork { return .rest }
         if readinessLevel == .amber { return heroTrainingAction }
         if showsSourceWarning, readinessLevel == .unknown { return .retry }
         if showsConnectGarmin, !showsMetrics { return .connectGarmin }
@@ -456,7 +468,7 @@ public final class TodayModel {
         facts.runOffer = runOffer != nil
         guard showsReadinessCard else { return facts }
         facts.sourceFailure = showsSourceWarning || trainingReadNote != nil
-        if case .confirmBreak = deloadAdvice?.state { facts.confirmBreak = true }
+        if symptomAdvice == nil, case .confirmBreak = deloadAdvice?.state { facts.confirmBreak = true }
         facts.checkIn = showsCheckIn
         facts.connectHealth = showsConnectHealth
         facts.connectGarmin = showsConnectGarmin
@@ -552,9 +564,7 @@ public final class TodayModel {
 
     /// What the light means for today's training.
     public var readinessAdvice: String {
-        if readiness.reasons.contains(where: \.advisesSkippingTraining) {
-            return safetyAdvice
-        }
+        if let symptomAdvice { return symptomAdvice }
         return switch readiness.level {
         case .green: L10n.text("Train as planned.")
         case .amber: hasRunningGoal || scheduledStrengthToday != nil ? L10n.text("Keep it easy today.")
@@ -564,17 +574,40 @@ public final class TodayModel {
         }
     }
 
-    private var safetyAdvice: String {
+    /// Reported symptoms govern training suggestions independently of the readiness colour.
+    public var symptomAdvice: String? {
+        if let painGuidance, painGuidance.needsEmergencyCare { return painGuidance.title }
         if readiness.reasons.contains(.exerciseWarningSigns) {
             return L10n.text("Skip training and seek medical advice before returning to exercise.")
         }
+        if let painGuidance, painGuidance.needsCareToday { return painGuidance.title }
         if readiness.reasons.contains(.runningPainLimitsTraining) {
             return L10n.text("Skip today's session and reassess the pain before running again.")
         }
         if readiness.reasons.contains(.markedSick) {
             return L10n.text("Rest today. Ease back into training once you feel well again.")
         }
-        return L10n.text("Skip training today and reassess how you feel.")
+        if readiness.reasons.contains(.symptomsLimitTraining) {
+            return L10n.text("Skip training today and reassess how you feel.")
+        }
+        if let painGuidance, painGuidance.emphasis != .calm { return painGuidance.title }
+        if checkIn?.legResponse == .limited {
+            return L10n.text("Leave the leg session pending today.")
+        }
+        return nil
+    }
+
+    /// The warning check-in groups different symptoms. The emergency instruction is conditional.
+    public var symptomUrgencyDetail: String? {
+        guard readiness.reasons.contains(.exerciseWarningSigns) else { return nil }
+        return L10n.text(
+            "If chest discomfort is persistent or you are having severe trouble breathing, "
+                + "seek emergency help now."
+        )
+    }
+
+    public var symptomAdviceNotice: String? {
+        symptomAdvice == nil ? nil : HealthAdviceText.disclaimer
     }
 
     /// Why the light has its colour, each reason with its evidence level.
@@ -676,17 +709,11 @@ public final class TodayModel {
         showsCheckIn && !isLoading && legResponseRelevant && !restLoggedToday
             && checkIn?.legResponse == nil && suggestedContextQuestion == nil
             && (readinessLevel == .green || readinessLevel == .amber)
-            && !readiness.reasons.contains(where: \.advisesSkippingTraining)
-    }
-
-    private var holdsLegWork: Bool {
-        legResponseRelevant && checkIn?.legResponse == .limited
-            && !readiness.reasons.contains(where: \.advisesSkippingTraining)
-            && readinessLevel != .red
+            && symptomAdvice == nil
     }
 
     private var suggestedContextQuestion: CheckIn.Context.Question? {
-        guard !isLoading, checkIn?.context == nil, let loadedDay else { return nil }
+        guard !isLoading, symptomAdvice == nil, checkIn?.context == nil, let loadedDay else { return nil }
         let yesterday = loadedDay.adding(days: -1, calendar: calendar)
         let trainedRecently = recentTrainingDays.contains { $0.id >= yesterday && !$0.workouts.isEmpty }
         if let question = ReadinessRules.contextQuestion(
@@ -1119,7 +1146,7 @@ public final class TodayModel {
         )
         guard assignment == nil || assignedRoutine != nil,
               readiness.level == .amber || liftRunContext != nil && readiness.level != .red,
-              !readiness.reasons.contains(where: \.advisesSkippingTraining),
+              symptomAdvice == nil,
               workouts != nil, !snapshot.sessionsFailed,
               !strengthDone, !training.hasTrained || assignedRoutine != nil else { return }
         if assignment == nil, activeRuns.contains(where: { $0.purpose == .race && $0.completion == nil }) { return }
@@ -1283,7 +1310,7 @@ public final class TodayModel {
         runPainPrompt = running?.aimsForPainFree == true && !runReadFailed
             ? RunPainPrompt.next(runs: runs, reports: painReports(of: goal), now: now, calendar: calendar,
                                  format: format) : nil
-        if keptPlannedRunDay == today { return }
+        guard keptPlannedRunDay != today, symptomAdvice == nil else { return }
         if let decision = EasyRunAdvisor.advise(
             goal: running, targetDay: goal?.targetDate, schedule: schedule, readiness: readiness, metrics: metrics,
             runs: runReadFailed ? [] : runs, now: now, calendar: calendar,
@@ -1517,8 +1544,7 @@ public final class TodayModel {
     }
 
     private func updateStrengthChoices() {
-        guard !readiness.reasons.contains(where: \.advisesSkippingTraining),
-              let context = recentWorkouts, context.planned == nil else {
+        guard symptomAdvice == nil, let context = recentWorkouts, context.planned == nil else {
             strengthChoices = []
             strengthChoiceNote = nil
             return
@@ -1550,7 +1576,7 @@ public final class TodayModel {
     }
 
     private var strengthRunAdvice: [String] {
-        guard !isLoading, !restLoggedToday, let day = loadedDay, let inputs = strengthInputs,
+        guard !isLoading, !restLoggedToday, symptomAdvice == nil, let day = loadedDay, let inputs = strengthInputs,
               inputs.assignedRoutine != nil || showsOptionalStrength, let context = liftRunContext else { return [] }
         let routine = inputs.assignedRoutine ?? inputs.plannedRoutine
         let slot = routine.map { SessionRotation.Slot(id: $0.id.uuidString, name: $0.name) } ?? nextWorkout?.slot
@@ -1597,7 +1623,7 @@ public final class TodayModel {
 
     private func updateDeloadSession() {
         deloadSession = nil
-        guard let advice = deloadAdvice, let context = recentWorkouts else { return }
+        guard symptomAdvice == nil, let advice = deloadAdvice, let context = recentWorkouts else { return }
         if case .confirmBreak = advice.state { return }
         let target: (slot: SessionRotation.Slot, heading: String)
         if let planned = context.planned {
@@ -1668,7 +1694,7 @@ public final class TodayModel {
         let baseline = EverydayMovement.baseline(activity, before: today, calendar: calendar)
         usualSteps = baseline.steps
         let signals = EverydayMovement.signals(activity, today: today, calendar: calendar)
-        let canSuggestActivity = !readiness.reasons.contains(where: \.advisesSkippingTraining)
+        let canSuggestActivity = symptomAdvice == nil
         movementAdvice = MovementNote.notes(
             signals: signals, suggestsRecoveryWalk: canSuggestActivity && (readiness.level == .red || schedule.isRest),
             routine: movementRoutine, today: today, format: format,

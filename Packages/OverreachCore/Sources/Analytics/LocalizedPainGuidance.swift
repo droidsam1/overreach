@@ -10,12 +10,9 @@ public enum LocalizedPainEvidence {
 }
 
 /// Conservative guidance for one localized pain or soreness area reported in the check-in (ADR-0051). It never
-/// diagnoses and carries no weight in the readiness light: it changes which exercise to do, not whether to train.
+/// diagnoses and carries no weight in the readiness light.
 public enum LocalizedPainGuidance {
     public struct Settings: Hashable, Sendable {
-        /// Severity during activity above this (0-10) is not tolerated. Silbernagel 2007 tolerates up to 5; 3 is the
-        /// more cautious product default shared with run pain.
-        public var toleratedSeverity: Int
         /// Reports of the same zone at most this many days apart belong to one episode.
         public var episodeGapDays: Int
         /// An episode this long (today is day 1) needs a clinician; soreness from hard work resolves in 5-7 days.
@@ -26,10 +23,9 @@ public enum LocalizedPainGuidance {
         public var windowDays: Int
 
         public init(
-            toleratedSeverity: Int = RunPainReport.defaultToleratedSeverity, episodeGapDays: Int = 3,
+            episodeGapDays: Int = 3,
             longEpisodeDays: Int = 7, recurrenceReports: Int = 3, windowDays: Int = 30
         ) {
-            self.toleratedSeverity = toleratedSeverity
             self.episodeGapDays = episodeGapDays
             self.longEpisodeDays = longEpisodeDays
             self.recurrenceReports = recurrenceReports
@@ -47,7 +43,6 @@ public enum LocalizedPainGuidance {
         case tinglingInLowerBack
         case worseThanYesterday
         case limitsMovement
-        case severityAboveTolerance(Int)
         case notSettledOvernight
         case longEpisode(days: Int)
         case recurrence(reports: Int)
@@ -55,7 +50,7 @@ public enum LocalizedPainGuidance {
 
         public var evidence: EvidenceReference {
             switch self {
-            case .redFlag, .suddenOnsetLimitsMovement, .tinglingInLowerBack, .severityAboveTolerance,
+            case .redFlag, .suddenOnsetLimitsMovement, .tinglingInLowerBack,
                  .notSettledOvernight, .diffuseDullSoreness:
                 LocalizedPainEvidence.guidance
             case .worseThanYesterday, .limitsMovement, .longEpisode, .recurrence:
@@ -96,8 +91,8 @@ public enum LocalizedPainGuidance {
         var level = Level.seeClinicianNow
         if reasons.isEmpty {
             let long = episodeDays >= settings.longEpisodeDays
-            if pain.needsFollowUp {
-                reasons = escalators(pain, settings: settings)
+            reasons = escalators(pain)
+            if pain.needsFollowUp || !reasons.isEmpty {
                 if long { reasons.append(.longEpisode(days: episodeDays)) }
                 if days.count >= settings.recurrenceReports, starts.count > 1 {
                     reasons.append(.recurrence(reports: days.count))
@@ -112,15 +107,14 @@ public enum LocalizedPainGuidance {
                 level = .expectedSoreness
             }
         }
-        // Running continues while pain stays tolerated (Silbernagel 2007); a long episode or recurrence alone
-        // does not stop it.
+        // A new focal or deteriorating lower-limb report takes priority over running suggestions.
         let stopsRunning = reasons.contains {
             switch $0 {
-            case .worseThanYesterday, .limitsMovement, .severityAboveTolerance, .notSettledOvernight: true
+            case .worseThanYesterday, .limitsMovement, .notSettledOvernight: true
             default: false
             }
         }
-        let pauses = zone.isLowerLimb && (level == .seeClinicianNow || stopsRunning)
+        let pauses = zone.isLowerLimb && (level == .seeClinicianNow || pain.extent == .focal || stopsRunning)
         let urgent: Set<LocalizedPain.RedFlag> = [
             .saddleNumbnessOrBladderChange, .darkUrineAfterSevereSoreness, .cannotBearWeight, .feverWithJointPain,
         ]
@@ -140,13 +134,10 @@ public enum LocalizedPainGuidance {
         return reasons
     }
 
-    private static func escalators(_ pain: LocalizedPain, settings: Settings) -> [Reason] {
+    private static func escalators(_ pain: LocalizedPain) -> [Reason] {
         var reasons: [Reason] = []
         if pain.worseThanYesterday == true { reasons.append(.worseThanYesterday) }
         if pain.limitsMovement == true { reasons.append(.limitsMovement) }
-        if let severity = pain.severityDuringActivity, severity > settings.toleratedSeverity {
-            reasons.append(.severityAboveTolerance(severity))
-        }
         if pain.settledOvernight == false { reasons.append(.notSettledOvernight) }
         return reasons
     }

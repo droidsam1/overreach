@@ -13,6 +13,8 @@ public struct PainGuidanceCard: Hashable, Sendable {
     public let body: String
     public let footnote: String
     public let emphasis: Emphasis
+    let needsCareToday: Bool
+    let needsEmergencyCare: Bool
 
     /// The one sentence for the hero's reason line.
     public var reason: String { title }
@@ -27,14 +29,17 @@ public struct PainGuidanceCard: Hashable, Sendable {
 
     init(_ result: LocalizedPainGuidance.Result) {
         let area = result.zone.displayName.lowercased()
+        needsCareToday = result.needsCareToday
+        needsEmergencyCare = result.reasons.contains(.redFlag(.saddleNumbnessOrBladderChange))
         var body: String
         switch result.level {
         case .seeClinicianNow:
-            if result.needsCareToday {
+            if needsEmergencyCare {
+                title = L10n.text("Get emergency medical help now")
+                body = L10n.text("Stop training and go to an emergency department now.")
+            } else if needsCareToday {
                 title = L10n.text("Get medical care today")
-                body = L10n.format(
-                    "What you reported needs medical care today. Don't train your {1} until you have been seen.", area
-                )
+                body = L10n.text("Skip training and get medical care today.")
             } else {
                 title = L10n.text("See a clinician before training this area")
                 body = L10n.format(
@@ -52,26 +57,24 @@ public struct PainGuidanceCard: Hashable, Sendable {
             }
             emphasis = .caution
         case .modifyLoad:
-            title = L10n.text("Train around this area")
+            title = L10n.text("Pause exercises that bring on the pain")
             body = L10n.format(
-                "Train other areas as usual. Keep training your {1} if pain stays at {2}/10 or less "
-                    + "and settles by the next morning; adjust range, load or tempo to stay there.",
-                area, String(LocalizedPainGuidance.Settings().toleratedSeverity)
+                "Avoid exercises that bring on pain in your {1}. If the pain persists, returns or worsens, "
+                    + "get it assessed before loading the area again.", area
             )
             emphasis = .caution
         case .expectedSoreness:
             title = L10n.text("Soreness is expected")
             body = L10n.format(
-                "Soreness spread through the muscle after hard work is expected and usually fades within a few days. "
-                    + "Training your {1} again is not harmful, but it is weaker until the soreness fades, "
-                    + "so keep its load light. Easy movement helps.",
+                "Soreness spread through the muscle after hard work often fades within a few days. "
+                    + "If you move as usual, keep effort light when loading your {1}.",
                 area
             )
             emphasis = .calm
         }
-        if result.pausesRunning {
+        if result.pausesRunning && !result.needsCareToday {
             body += " " + L10n.text(
-                "Pause running for now; low-impact cardio such as cycling or swimming is an option if it is pain-free."
+                "Pause running for now."
             )
         }
         self.body = body

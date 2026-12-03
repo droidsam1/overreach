@@ -15,8 +15,22 @@ struct TodayWhyView<Extra: View>: View {
         let why = model.why
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.medium) {
-                if let guidance = model.painGuidance { PainGuidanceView(card: guidance) }
-                if let safety = why.safetyText {
+                if let advice = model.symptomAdvice, model.visiblePainGuidance?.title != advice {
+                    VStack(alignment: .leading, spacing: Spacing.small) {
+                        Label(advice, systemImage: "exclamationmark.triangle.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(StatusTone.critical.accent)
+                        if let detail = model.symptomUrgencyDetail {
+                            Text(verbatim: detail).font(.subheadline)
+                        }
+                        if let notice = model.symptomAdviceNotice {
+                            Text(verbatim: notice).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .whyCard(tone: .critical)
+                }
+                if let guidance = model.visiblePainGuidance { PainGuidanceView(card: guidance) }
+                if model.symptomAdvice == nil, let safety = why.safetyText {
                     Label(safety, systemImage: "exclamationmark.triangle.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(StatusTone.critical.accent)

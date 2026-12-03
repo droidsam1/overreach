@@ -97,7 +97,7 @@ struct TodayDoneTests {
         #expect(done.sessions.isEmpty)
         #expect(done.tomorrow.map(\.title) == ["Easy run"])
         #expect(done.tomorrow.first?.detail == "5 km")
-        #expect(model.heroReason == "Tomorrow: Easy run · 5 km")
+        #expect(model.heroReason == "Marked as sick in today's check-in. Rest until the symptoms ease.")
         await model.undoRest(now: now)
         #expect(model.doneToday == nil)
     }

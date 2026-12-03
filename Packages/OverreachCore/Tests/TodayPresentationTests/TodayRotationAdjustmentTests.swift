@@ -183,15 +183,16 @@ struct TodayRotationAdjustmentTests {
         #expect(feedback.recentEntries.first?.choice == .accepted)
     }
 
-    @Test func limitedMovementOffersTorsoWithoutStartingTheOriginalLegSession() async {
-        let (store, routines) = history()
+    @Test func limitedMovementLeavesTheSessionPending() async {
+        let (store, _) = history()
         let answers = CheckInStore([CheckIn(day: today, legResponse: .limited)])
         let model = await load(store, hard: false, checkIns: answers)
 
         #expect(model.nextAction == .rest)
-        #expect(model.rotationOffer?.title.contains("do C today, A on") == true)
-        #expect(await model.acceptRotation() == routines[2])
-        #expect(model.nextAction == .startStrength(routines[2]))
+        #expect(model.rotationOffer == nil)
+        #expect(await model.acceptRotation() == nil)
+        #expect(model.nextAction == .rest)
+        #expect(model.rotationExplanation.isEmpty)
     }
 
     @Test func torsoAndWarningSignsDoNotAskAboutWarmup() async {
@@ -457,6 +458,71 @@ struct TodayRotationAdjustmentTests {
         #expect(await store.profile().rotationAdjustments.isEmpty)
         let stale = await load(store, dismissed: today.adding(days: -1, calendar: calendar))
         #expect(stale.rotationOffer != nil)
+    }
+
+    @Test func reportedPainTakesPriorityOverNormalRotationAdviceAndWorkoutResume() async throws {
+        let (store, _) = history()
+        let mild = LocalizedPain(zone: .knee, extent: .focal, quality: .sharp, severityDuringActivity: 2)
+        let limited = LocalizedPain(zone: .knee, extent: .diffuse, quality: .dullAche, severityDuringActivity: 1,
+                                    limitsMovement: true)
+        let rebounded = LocalizedPain(zone: .knee, extent: .focal, quality: .dullAche,
+                                      settledOvernight: true, worseThanYesterday: true)
+        for pain in [mild, limited, rebounded] {
+            let answers = CheckInStore([CheckIn(day: today, localizedPain: pain)])
+            let model = await load(store, hoursSinceStart: 20, checkIns: answers)
+            let card = try #require(model.painGuidance)
+            #expect(model.readinessLevel == .green)
+            #expect(model.nextAction == .rest)
+            #expect(model.nextAction(continuing: .resume("A")) == .rest)
+            #expect(model.heroTitle == card.title)
+            #expect(model.symptomAdviceNotice == HealthAdviceText.disclaimer)
+            #expect(!model.shouldAskLegResponse)
+            #expect(model.rotationOffer == nil)
+            #expect(model.rotationExplanation.isEmpty)
+            #expect(model.strengthOption == nil)
+            #expect(model.optionalStrengthRunAdvice.isEmpty)
+            #expect(model.runningOption == nil)
+        }
+    }
+
+    @Test func symptomPriorityKeepsDatedAssignmentsWithoutOfferingAWorkout() async throws {
+        let (store, routines) = history()
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setStrengthSchedule([PlannedStrength(day: today, routineID: routines[0].id)])
+        goal.setRunningSchedule([PlannedRun(day: today, purpose: .easy, durationMinutes: 30)])
+        try await store.save(AthleteProfile(goal: goal))
+        let soreness = LocalizedPain(zone: .thigh, extent: .diffuse, quality: .dullAche)
+        let checkIns = CheckInStore([CheckIn(day: today, exerciseWarningSigns: true, localizedPain: soreness)])
+        let model = await load(store, hoursSinceStart: 20, checkIns: checkIns)
+
+        #expect(model.scheduledStrengthToday != nil)
+        #expect(model.scheduledRunsToday.count == 1)
+        #expect(model.nextAction == .rest)
+        #expect(model.rotationExplanation.isEmpty)
+        #expect(model.runningOption == nil)
+        #expect(model.strengthOption == nil)
+        #expect(model.visiblePainGuidance == nil)
+        #expect(model.painGuidance?.emphasis == .calm)
+    }
+
+    @Test func illnessAndWarningSignsTakePriorityOverALighterLift() async throws {
+        let (store, routines) = history()
+        let illness = CheckIn(day: today, isSick: true, legResponse: .heavy)
+        let warning = CheckIn(day: today, isSick: true, exerciseWarningSigns: true, legResponse: .heavy)
+        for report in [illness, warning] {
+            let model = await load(store, hard: false, checkIns: CheckInStore([report]))
+            #expect(model.nextAction == .rest)
+            #expect(!model.shouldAskLegResponse)
+            #expect(model.rotationRPECap(for: routines[0]) == nil)
+            #expect(model.heroRotationFeedbackKind == nil)
+            #expect(model.symptomAdviceNotice == HealthAdviceText.disclaimer)
+            if report.exerciseWarningSigns == true {
+                #expect(model.symptomUrgencyDetail?.contains("seek emergency help now") == true)
+                await model.logRest(now: now)
+                #expect(model.nextAction == .restLogged)
+                #expect(model.heroReason == model.symptomUrgencyDetail)
+            }
+        }
     }
 
     @Test func failedAcceptanceLeavesTheOfferAvailableToRetry() async {

@@ -44,7 +44,7 @@ struct RestDayTests {
         #expect(!model.restLoggedToday)
     }
 
-    @Test func loggingRestShowsACalmDoneStateAndKeepsTheDay() async throws {
+    @Test func loggingRestKeepsTheDayAndTheIllnessAdvice() async throws {
         let store = TestStore()
         let model = await loadedModel(store: store)
 
@@ -52,7 +52,8 @@ struct RestDayTests {
 
         #expect(model.restLoggedToday)
         #expect(model.nextAction == .restLogged)
-        #expect(model.heroTitle == "Rest logged. Recovery is training too.")
+        #expect(model.doneToday?.title == "Rest logged")
+        #expect(model.heroTitle == "Rest today. Ease back into training once you feel well again.")
         #expect(model.primaryActionTitle() == "Undo rest")
         let today = CalendarDay(now, calendar: calendar)
         #expect(try await store.profile().restDays == [today])

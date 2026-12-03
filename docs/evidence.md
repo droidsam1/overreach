@@ -741,13 +741,16 @@ decision. Answers apply only to their calendar day. Reviewed 2026-11-21.
 
 ### `readiness-reported-symptoms` — limited
 
-An athlete who reports feeling too unwell to train is advised to skip the session and reassess how they feel.
-Fever or feeling ill uses the rest and gradual return guidance in `illness-return`. Reported chest discomfort,
-unusual breathlessness or dizziness takes priority and prompts medical advice before resuming exercise.
-The IOC consensus identifies these symptoms as reasons to stop exercise and seek medical assessment in the
-context of acute respiratory illness. Overreach uses a conservative self-report rule and leaves diagnosis and
-individual return decisions to clinicians. The check-in wording and escalation follow the evidence review of
-[ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md). Literature reviewed 2026-11-21. [IOC consensus](https://doi.org/10.1136/bjsports-2022-105759)
+Feeling too unwell to train pauses exercise advice. Fever or feeling ill uses `illness-return`. Chest discomfort,
+unusual breathlessness or dizziness takes priority over biometrics and session or warm-up advice. The check-in groups
+those symptoms, so the advice calls for medical assessment before exercise and adds an emergency instruction if chest
+discomfort persists or breathing is severely difficult. The IOC lists reasons to stop an exercise challenge and seek
+assessment in the context of acute respiratory infection. Its exercise challenge for mild cases does not establish a
+generic warm-up test for unexplained symptoms. Symptom reports cannot determine a diagnosis or clearance.
+Refs: [IOC consensus](https://doi.org/10.1136/bjsports-2022-105759) ·
+[NHS advice on chest pain](https://www.nhs.uk/symptoms/chest-pain/) ·
+[NHS advice on shortness of breath](https://www.nhs.uk/symptoms/shortness-of-breath/).
+Reviewed 2026-12-03. Adversarial review: [ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md), #449.
 
 ### `readiness-combination` — heuristic
 Sick in the check-in → red (see `illness-return`). No signal → green; one or more → amber; two or more with at
@@ -792,29 +795,33 @@ entry: [`localized-pain-guidance`](#localized-pain-guidance--limited).
 Refs: [wellness questionnaires review](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534939). Reviewed 2026-11-28.
 
 ### `localized-pain-guidance` — limited
-Pain-monitoring models for tendon problems tolerate mild pain that settles by the next morning (Silbernagel 2007; up to
-5/10, Overreach uses 3/10). Pain at one point on a bone with local tenderness in a runner is the usual sign of a bone stress
-injury, so it stops running (Warden 2014). An IFOMPT framework lists red flags (cannot bear weight, night or rest pain,
-numbness or weakness, locking, fever with joint pain, saddle numbness or bladder change); it notes little diagnostic-accuracy evidence for most of them, so
-they escalate to a clinician rather than classify (Finucane 2020). Severe muscle pain with swelling and dark urine after
-extreme exertion fits exertional rhabdomyolysis, which needs medical care (Nye et al. 2021). For tendon pain, loading
-within tolerated pain is the treatment and eccentric programmes are not superior (Malliaras 2013; Silbernagel 2007). A
-second eccentric bout during recovery from soreness does not worsen damage or slow repair, although strength is lower
-meanwhile (2002 repeated-bout study).
-→ One area per check-in. A red flag, a sudden onset that limits movement or tingling in the lower back → see a clinician
-before training the area; saddle numbness or bladder change, dark urine, cannot bear weight or fever with joint pain →
-medical care today. Worse, limiting, over 3/10, unsettled, an episode of 7 days or more, or 3 reports in 30 days
-over more than one episode → change the training and see a clinician. Running pauses for a lower-limb zone only on an
-urgent red flag, worse, limiting, over 3/10 or unsettled pain; a long episode alone does not stop it. Otherwise keep
-training the area while pain stays at 3/10 or less and settles; diffuse dull soreness is expected, with a light load. Pain has zero weight in the readiness colour. The 3-day episode gap, the 7
-days and the 3 reports in 30 days are product heuristics. See [ADR-0051](adr/0051-localized-pain-check-in.md).
+→ Today's precaution outranks the normal hybrid recommendation when a report calls for caution or urgent care,
+including movement limited after the warm-up. Leave the session pending and withhold keep, swap, lighter-effort
+and warm-up suggestions. The readiness colour still describes the recovery inputs.
+
+- **Focal pain.** The Silbernagel trial allowed continued loading in a monitored rehabilitation programme for
+  diagnosed Achilles tendinopathy. Focal lower-limb pain of unknown cause is a counterexample to using that trial's
+  pain score as permission to run. Pause exercises that bring on symptoms and pause running for a focal lower-limb
+  report. The need to pause is a conservative product heuristic. The pain score remains a record.
+- **Movement and course.** Low pain can alter movement. Temporary relief or settling overnight can be followed by
+  worsening. A report of restricted movement, worsening or failure to settle escalates regardless of the pain score
+  or whether the athlete described soreness as diffuse. Episode gaps, duration and recurrence thresholds remain
+  product heuristics. The check-in records part of the symptom course and leaves the cause unknown.
+- **Urgency.** New saddle numbness or bladder or bowel changes route to an emergency department. Other alarm signs
+  keep the existing same-day or pre-training escalation from [ADR-0051](adr/0051-localized-pain-check-in.md).
+  The reports lack a clinical exam, so timing guidance is precautionary. Remove automatic cardio alternatives
+  when pausing running and reassurance that soreness is harmless. Diffuse soreness with usual movement gets
+  light-effort wording.
+- **Return.** Participation and full performance are different points in recovery. Use symptoms and clinical
+  assessment as appropriate, without a return date or clearance from the recommendation.
+
 Refs: [Silbernagel et al. 2007](https://doi.org/10.1177/0363546506298279) ·
-[Warden et al. 2014](https://pubmed.ncbi.nlm.nih.gov/25103133/) ·
+[Bone stress Delphi consensus](https://doi.org/10.1136/bjsports-2024-108616) ·
 [Finucane et al. 2020](https://doi.org/10.2519/jospt.2020.9971) ·
 [Nye et al. 2021](https://doi.org/10.1249/JSR.0000000000000822) ·
-[Malliaras et al. 2013](https://pubmed.ncbi.nlm.nih.gov/23494258/) ·
-[repeated eccentric bouts, 2002](https://pubmed.ncbi.nlm.nih.gov/11834116/). Reviewed 2026-12-02.
-Adversarial evidence review (ADR-0052): 2026-12-02.
+[NHS spinal emergency guidance](https://www.kch.nhs.uk/wp-content/uploads/2024/09/4139-Cauda-equina-syndrome-patient-Info-Nov-2024_FINAL-2.pdf) ·
+[Bern return-to-sport consensus](https://doi.org/10.1136/bjsports-2016-096278).
+Reviewed 2026-12-03. Adversarial review: [ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md), #449.
 
 ### `exercise-immune-load` — limited (no rule)
 Does training load raise the risk of colds or allergy-like symptoms? The "open window" idea is contested (Campbell and
