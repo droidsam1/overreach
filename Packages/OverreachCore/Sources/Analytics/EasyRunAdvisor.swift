@@ -8,6 +8,8 @@ public enum EasyRunAdvisor {
 
     public static let returnEvidence = EvidenceReference(key: "training-breaks", level: .heuristic)
 
+    private static let qualityPurposes: Set<PlannedRun.Purpose> = [.intervals, .tempo, .threshold, .long]
+
     public struct Settings: Sendable {
         public var amberFraction = 0.75
         public var maximumMinutes = 30
@@ -27,6 +29,9 @@ public enum EasyRunAdvisor {
         /// Lower-body strength today or a heavy session yesterday, and no run planned for today.
         case lowerBodyRecovery(LowerBodyLoad.Level)
         case returningFromBreak(replacePlanned: Bool)
+        /// Today's planned quality run asked to avoid the day after leg work, and the legs worked hard yesterday.
+        /// `minutes` is the easy substitute when recent runs allow one.
+        case heavyLegsBeforePlannedRun(plan: PlannedRun, minutes: Int?)
         case example(minutes: Int, plan: PlannedRun?, isToday: Bool, recentRuns: Int)
     }
 
@@ -35,7 +40,7 @@ public enum EasyRunAdvisor {
         metrics: DailyMetrics?, runs: [RunActivity], now: Date, calendar: Calendar = .current,
         runningBreak: DetectedDeload? = nil, strength: [PlannedStrength] = [],
         priority: DisciplinePriority = .balanced, allowEffortOnly: Bool = true, lowerBody: LowerBodyLoad.Level = .none,
-        rotation: RotationProjection? = nil, settings: Settings = .init()
+        rotation: RotationProjection? = nil, legSpacedRuns: Set<UUID> = [], settings: Settings = .init()
     ) -> Decision? {
         guard readiness.level == .green || readiness.level == .amber,
               !readiness.reasons.contains(where: \.advisesSkippingTraining) else { return nil }
@@ -76,9 +81,11 @@ public enum EasyRunAdvisor {
         // stays, kept short like one next to other sessions.
         let legsWorked = priority != .running && lowerBody != .none
         if legsWorked, !scheduledToday { return .lowerBodyRecovery(lowerBody) }
-        let qualityTomorrow = pending.contains {
-            $0.day == tomorrow && [.intervals, .tempo, .threshold, .long].contains($0.purpose)
-        }
+        let qualityTomorrow = pending.contains { $0.day == tomorrow && Self.qualityPurposes.contains($0.purpose) }
+        // A quality run that asked to avoid the day after leg work, after a heavy leg session yesterday.
+        let heavyLegsPlan = lowerBody == .yesterdayHeavy && priority != .running && scheduledToday
+            ? next.flatMap { Self.qualityPurposes.contains($0.purpose) && legSpacedRuns.contains($0.id) ? $0 : nil }
+            : nil
         let protectStrength = priority != .running && (liftingToday || liftingTomorrow)
         let protectNearby = qualityTomorrow || protectStrength || legsWorked
         let returnRuns = DeloadDetection.BreakSettings().runningReturnRuns
@@ -86,21 +93,24 @@ public enum EasyRunAdvisor {
            completed.lazy.filter({ $0.startedAt >= resumed }).prefix(returnRuns).count < returnRuns {
             return .returningFromBreak(replacePlanned: scheduledToday && next?.purpose != .easy)
         }
-        if scheduledToday, readiness.level == .green, next?.purpose != .easy { return nil }
+        if scheduledToday, readiness.level == .green, next?.purpose != .easy, heavyLegsPlan == nil { return nil }
 
         let recent = completed.filter { $0.startedAt >= start && $0.durationSeconds > 0 }.suffix(5)
         let fresh = today.adding(days: -14, calendar: calendar).startDate(in: calendar)
         guard let latest = recent.last, latest.startedAt >= fresh else {
+            if let heavyLegsPlan { return .heavyLegsBeforePlannedRun(plan: heavyLegsPlan, minutes: nil) }
             return allowEffortOnly && !scheduledToday && !protectNearby ? .familiarEffort : nil
         }
         let durations = recent.map { $0.durationSeconds / 60 }.sorted()
         let normalCeiling = goal?.aimsForPainFree == true ? settings.painFreeMaximumMinutes : settings.maximumMinutes
         let ceiling = protectNearby ? min(normalCeiling, settings.nearbySessionMaximumMinutes) : normalCeiling
         let typical = durations[(durations.count - 1) / 2]
-        guard let minutes = suggestedMinutes(
+        let suggestion = suggestedMinutes(
             typical: typical, plan: next, isToday: scheduledToday, ceiling: ceiling,
             fraction: readiness.level == .amber ? settings.amberFraction : 1
-        ) else { return nil }
+        )
+        if let heavyLegsPlan { return .heavyLegsBeforePlannedRun(plan: heavyLegsPlan, minutes: suggestion) }
+        guard let minutes = suggestion else { return nil }
         return .example(minutes: minutes, plan: next, isToday: scheduledToday, recentRuns: durations.count)
     }
 
@@ -116,8 +126,9 @@ public enum EasyRunAdvisor {
     ) -> Bool {
         let first = run.day.adding(days: 2, calendar: calendar)
         let last = run.day.adding(days: 7, calendar: calendar)
-        guard (first...last).contains(day), [.intervals, .tempo, .threshold, .long].contains(run.purpose),
-              run.completion == nil, !run.isPostponed else { return false }
+        // An optional run is skipped, not moved.
+        guard (first...last).contains(day), qualityPurposes.contains(run.purpose),
+              run.completion == nil, !run.isPostponed, !run.isOptional else { return false }
         let neighborhood = day.adding(days: -1, calendar: calendar)...day.adding(days: 1, calendar: calendar)
         guard goal.targetDate.map({ !neighborhood.contains($0) }) ?? true else { return false }
         let conflicts = goal.scheduledRuns.contains { other in

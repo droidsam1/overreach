@@ -10677,6 +10677,23 @@
         }
       }
     },
+    "Keep today's run easy at a conversational pace, or move it to another day in Plan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz la carrera de hoy fácil, a ritmo de conversación, o muévela a otro día en Plan."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai a carreira de hoxe doada, a ritmo de conversa, ou móvea a outro día en Plan."
+          }
+        }
+      }
+    },
     "Keep today's run easy. Try {1} min at a conversational pace.": {
       "extractionState": "manual",
       "localizations": {
@@ -28149,6 +28166,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dixeches que ultimamente sentiches máis estrés do habitual."
+          }
+        }
+      }
+    },
+    "You trained your legs hard yesterday, and this run was planned to avoid the day after leg work.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayer entrenaste fuerte las piernas, y esta carrera se planificó para evitar el día siguiente al trabajo de piernas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onte adestraches forte as pernas, e esta carreira planificouse para evitar o día seguinte ao traballo de pernas."
           }
         }
       }
