@@ -91,7 +91,7 @@ public final class CheckInModel: Identifiable {
     static var warmupQuestion: String { L10n.text("How do your legs feel during the warm-up?") }
 
     public var legResponseQuestionTitle: String? {
-        asksAboutLegResponse ? Self.warmupQuestion : nil
+        asksAboutLegResponse && !hasExerciseWarningSigns && !isSick ? Self.warmupQuestion : nil
     }
 
     public var legResponseOptions: [Option<CheckIn.LegResponse>] {
