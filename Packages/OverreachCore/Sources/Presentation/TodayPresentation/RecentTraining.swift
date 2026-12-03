@@ -15,8 +15,7 @@ public struct RecentTrainingDay: Identifiable, Hashable, Sendable {
 struct RecentTraining {
     struct Activity: Hashable, Sendable {
         let startedAt: Date
-        /// The recorded end, or the start when the duration is unknown.
-        let endedAt: Date
+        let endedAt: Date?
         let text: String
         /// A recorded run the athlete linked to a planned race. Names and pace never make a race (ADR-0034).
         var isRace = false
@@ -61,16 +60,23 @@ struct RecentTraining {
             sessions: completedSessions, activities: completedRecordings, choices: choices.strength
         ).matches
         let exerciseByID = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let completedRuns = runs.filter {
-            $0.durationSeconds.isFinite && $0.startedAt.addingTimeInterval(max(0, $0.durationSeconds)) <= now
+        let completedRuns = runs.filter { run in
+            let duration = run.elapsedSeconds.flatMap(\.finitePositive) ?? run.durationSeconds
+            return duration.isFinite && run.startedAt.addingTimeInterval(max(0, duration)) <= now
         }
         let runActivities = RunDeduplication.resolve(completedRuns, choices: choices.runs).runs.map { combined in
             let run = combined.activity
-            let isRace = races.contains { $0.matches(run) }
+            let isRace = races.contains { race in
+                if race.source == run.source { return race.activityID == run.id }
+                guard let pair = combined.match, race.source == .appleHealth else { return false }
+                return race.activityID == pair.appleHealthID
+            }
             let name = run.name ?? L10n.text("Run")
+            let elapsed = run.elapsedSeconds.flatMap(\.finitePositive) ?? run.durationSeconds.finitePositive
+            let end = elapsed.map { run.startedAt.addingTimeInterval($0) }
             var activity = activity(
                 startedAt: run.startedAt, title: isRace ? L10n.format("Race: {1}", name) : name,
-                duration: run.durationSeconds,
+                duration: run.durationSeconds, endedAt: end,
                 details: [
                     run.distanceMeters.finitePositive.map { format.number($0 / 1_000) + " km" },
                     run.averageHeartRate.flatMap(\.finitePositive).map { format.number($0, maxFractionDigits: 0) + " bpm" },
@@ -88,7 +94,7 @@ struct RecentTraining {
             }
             return activity(
                 startedAt: session.startedAt, title: session.name,
-                duration: session.durationSeconds ?? recording?.durationSeconds,
+                duration: session.durationSeconds ?? recording?.durationSeconds, endedAt: session.endedAt,
                 details: [
                     legSets > 0 ? L10n.format("Leg working sets {1}", String(legSets)) : nil,
                     session.sessionRPE.flatMap(\.finitePositive).map { "RPE " + format.number($0, maxFractionDigits: 1) },
@@ -102,13 +108,15 @@ struct RecentTraining {
         return (runActivities + loggedStrength + watchOnly).sorted { ($0.startedAt, $0.text) < ($1.startedAt, $1.text) }
     }
 
-    private func activity(startedAt: Date, title: String, duration: Double?, details: [String?]) -> Activity {
+    private func activity(
+        startedAt: Date, title: String, duration: Double?, endedAt: Date? = nil, details: [String?]
+    ) -> Activity {
         let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
         let time = startedAt.formatted(style.hour().minute())
         let minutes = duration.flatMap(\.finitePositive).map { format.number($0 / 60, maxFractionDigits: 1) + " min" }
         let text = ([time, title] + ([minutes] + details).compactMap { $0 }).joined(separator: " · ")
-        let end = duration.flatMap(\.finitePositive).map { startedAt.addingTimeInterval($0) } ?? startedAt
-        return Activity(startedAt: startedAt, endedAt: end, text: text)
+        let end = duration.flatMap(\.finitePositive).map { startedAt.addingTimeInterval($0) }
+        return Activity(startedAt: startedAt, endedAt: endedAt ?? end, text: text)
     }
 
     private func recoverySummary(_ metrics: DailyMetrics?, checkIn: CheckIn?) -> String? {

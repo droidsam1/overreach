@@ -125,6 +125,37 @@ struct ReadinessTimingTests {
         let comparison = try #require(model.readinessObservations.last?.text)
         #expect(comparison.contains("before it: 32 ms on "))
         #expect(comparison.hasSuffix("No comparable reading after it yet."))
+        #expect(model.readinessTrainingContext == nil)
+        #expect(model.readinessRaceComparison == comparison)
+        #expect(model.why.rows.contains { $0.kind == .trainingThatCounts })
+    }
+
+    @Test func untimedReadingsDoNotEstablishOrderAroundARace() async throws {
+        let calendar = try madrid()
+        let race = run("race", name: "Midnight 10K", at: at(-3, hour: 0, calendar))
+        let data = nights(calendar) { _, night in
+            night.sleepStart = nil
+            night.sleepEnd = nil
+        }
+        let model = try await model(calendar, nights: data, runs: [race], races: [race])
+
+        await model.load(now: at(0, hour: 14, calendar))
+
+        #expect(model.readinessLevel == .amber)
+        #expect(model.readinessRaceComparison == nil)
+        #expect(model.recentTrainingDays.flatMap(\.workouts).contains { $0.contains("Race: Midnight 10K") })
+    }
+
+    @Test func aRaceThatOverlapsSleepUsesItsWallClockFinish() async throws {
+        let calendar = try madrid()
+        var race = run("race", name: "Evening race", at: at(-1, hour: 22, calendar), minutes: 45)
+        race.elapsedSeconds = 90 * 60
+        let model = try await model(calendar, nights: nights(calendar), runs: [race], races: [race])
+
+        await model.load(now: at(0, hour: 14, calendar))
+
+        #expect(model.readinessRaceComparison?.hasSuffix("No comparable reading after it yet.") == true)
+        #expect(model.readinessTrainingContext == nil)
     }
 
     @Test func aRunNamedLikeARaceIsNotARaceWithoutTheAthletesLink() async throws {
