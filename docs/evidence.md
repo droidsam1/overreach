@@ -177,6 +177,37 @@ Autoregulated (RPE/velocity) and percentage-based load prescription gave similar
 → RPE-based scheme offered as an option, not as superior.
 Refs: Hickmott et al. 2022, Sports Med Open 8:9 (meta-analysis, 15 studies). Reviewed 2026-11-16.
 
+### `intra-session-rpe` — moderate
+Helms et al. used target RPE ranges to adjust the next squat or bench press set in an eight-week trial
+with 21 trained men completing the protocol. Load changed by 2% for each 0.5 RPE outside the range.
+That rule was one part of a supervised protocol with 5–7 minutes of rest. Hickmott et al. pooled six
+load-autoregulation studies (RPE and velocity) and found an estimated 1RM difference of +2.07 kg
+(95% CI −0.32 to +4.46) versus fixed percentage loading. This supports offering autoregulation;
+the effects of any particular between-set threshold or load change remain uncertain.
+Refs: [Helms et al. 2018, load trial](https://doi.org/10.3389/fphys.2018.00247),
+[Hickmott et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35038063/). Reviewed 2026-12-03.
+
+### `intra-session-fatigue` — moderate
+Refalo et al. found more acute fatigue and a larger drop in reps across sets with failure than with
+1–2 RIR, with similar quadriceps growth over eight weeks in trained lifters. The ACSM 2026 position
+stand finds that momentary failure is unnecessary for adaptation. An acute crossover study found
+that shorter rests reduced subsequent repetition performance under near-maximal loads. A one-off
+hard set can justify an easier next set; its cause could include rest, load or accumulated fatigue.
+Refs: [Refalo et al. 2024](https://pubmed.ncbi.nlm.nih.gov/38393985/),
+[ACSM 2026](https://pubmed.ncbi.nlm.nih.gov/41843416/),
+[Scudese et al. 2016](https://doi.org/10.1519/JSC.0000000000001142). Reviewed 2026-12-03.
+
+### `intra-session-adjustment` — heuristic
+Use an effort band and require repeated comparable sets before suggesting an increase. Halperin et al.
+found a mean signed underestimate of 0.95 reps in reserve with high heterogeneity. This supports caution
+with a one-point difference, and the pooled bias cannot serve as an individual error margin or correction.
+The band, two-set gate, immediate reduction criteria, rest cue and adjustment caps are product choices.
+Expose them as heuristics alongside the observed sets and the research behind using RPE and avoiding
+unintended failure. See the [live progression proposal](design/progression-engine.md#adjusting-sets-during-the-workout-proposed).
+Refs: [Halperin et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/),
+[`intra-session-rpe`](#intra-session-rpe--moderate), [`intra-session-fatigue`](#intra-session-fatigue--moderate).
+Reviewed 2026-12-03.
+
 ### `e1rm-estimation` — limited
 Lifters under-predict reps to failure by ~1 rep on average and get less accurate in higher-rep sets.
 → e1RM uses sets of ≤ 12 reps; RPE < 6 is ignored (treated as a set to failure, a conservative estimate).

@@ -60,6 +60,96 @@ Multi-week block periodization and goal-specific programming belong in Plan. For
 estimated from effort, the existing RPE-based scheme is available in exercise settings. See the [evidence
 register](../evidence.md#progression-engine) for effect sizes, sources and the basis for the starting rules.
 
+## Adjusting sets during the workout (proposed)
+
+Train already prefills work from `ProgressionTargets` and starts the rest timer when `WorkoutModel` completes
+a working set. Recording effort gives the athlete a way to recalibrate the next set during that rest. The
+starting target comes from the current routine, equipment and any lighter-day limits. The effective target
+for a pending set can then reflect what the athlete just logged.
+
+### First delivery
+
+Offer a suggestion for the **next pending working set** of the same exercise. Start with straight sets of
+reps at a known positive external load and a submaximal target of RPE 6–9. Use the planned reps and effort
+for each set. Evaluate the latest set when its logged load matches its effective target. A rep shortfall at
+that load can trigger a reduction even when effort is blank. For a pair to qualify, the two adjacent working
+sets must be completed in order at the same prescribed load and reps, with the same effort target and
+explicitly logged effort. Compare them only with a next set that shares that prescription. A missing or copied
+rating or a change to the prescription breaks the pair.
+
+Check in this order.
+
+| Latest completed work | Suggested response |
+| --- | --- |
+| RPE 10, RPE at least 2 points above target, or reps short at the prescribed load | Offer a reduction immediately. Prioritize a reduction over a rest cue. |
+| Two comparable sets each more than 1 RPE point above target | Offer a reduction. |
+| One set more than 1 point above target, short of the immediate threshold | Keep the next target and show the existing rest guidance. |
+| Two comparable sets each at least 1 point below target, with the second at the same or lower effort | Offer a small increase. |
+| Other results, including one easy set or missing effort | Keep the next target. |
+
+The table treats ±1 RPE as the usual tolerance and uses the lower edge after repeated easy work. Start a new
+pair after an accepted change. When the athlete stops because of pain or technique, keep manual editing and
+leaving the exercise unfinished accessible. Treat warm-ups, deliberately maximal sets, mixed-load
+prescriptions, drop sets, assisted or unloaded movements and timed or distance sets as manual in the first
+delivery. For intentionally different next sets, use their own prescription and skip the suggestion.
+
+**Choose a feasible change.** Keep reps fixed when an available weight can achieve the intended direction.
+For an increase, offer the next selectable weight up to 5% above the current and starting load. For a reduction,
+look for the available weight closest to 5% lower for repeat overshoots or 10% lower for an immediate trigger,
+within 10% below the current load, breaking ties toward the lighter option. Reuse equipment choices and the
+increment rules in [ADR-0050](../adr/0050-strength-targets-for-available-equipment.md). With an unknown or
+irregular stack, ask the athlete to confirm an available weight before applying it. If the weight step is too
+large, adjust one rep for a small change or up to two fewer for an immediate reduction within the prescribed
+range. With fixed reps or no feasible adjustment, offer **Edit next set**. For a hard set, make the option
+to leave the exercise unfinished clear. A lighter-day or deload target permits downward changes only. The
+limits are starting values for testing. [Evidence register](../evidence.md#intra-session-adjustment--heuristic)
+
+| Starting prescription | Actual work | Example next target |
+| --- | --- | --- |
+| 25 kg × 8/8/8 at RPE 7 | First set RPE 6 | Keep 25 kg × 8. |
+| 25 kg × 8/8/8 at RPE 7 | RPE 6, then 6 at 25 kg × 8 | Offer 26 kg × 8 if 26 kg is selectable. With a 2.5 kg step and an 8–10 range, offer 25 kg × 9. With fixed reps and a 2.5 kg step, keep 25 kg × 8 or let the athlete edit. |
+| 25 kg × 8/8/8 at RPE 7 | RPE 6, then 8 at 25 kg × 8 | Keep 25 kg × 8. |
+| 25 kg × 8/8/8 at RPE 7 | RPE 10 on set 1 or 2 | Offer 22.5 kg × 8 immediately if that weight is selectable. |
+
+**Show the choice during rest.** Keep it inline beside the next row with **Apply** and **Keep target**.
+Give the quantity before the reason, for example “Next set: 22.5 kg × 8. You logged RPE 10, target 7.” Use
+the athlete's RPE or RIR display preference. Logging effort remains optional. **Undo** restores the prior
+target on a pending set. Preserve manual entries and make the workout-only scope clear. Recompute pending
+suggestions after corrections, undoing completion, removing a set or changing equipment. Revalidate the source
+and destination before applying. A manually edited or completed destination retires the suggestion. A declined
+suggestion stays dismissed until a new qualifying observation.
+
+### Integration and progression
+
+1. Evaluate the rule as a pure `Analytics` function. Return the proposed target, source set IDs and reasons
+   with `EvidenceReference`s. Have `WorkoutPresentation` call it on completion and on an explicit effort edit
+   after completion. Start effort blank on new sets so copying last set's reps and load cannot create another
+   observation. Render the action in `FeatureWorkout` and localize its text in en, es and gl.
+2. Keep the starting prescription and the accepted effective targets in the draft, keyed by stable set IDs.
+   Reuse the equipment adjustment's target evaluation and record an effort-based reason distinct from load
+   availability. Report starting prescription, accepted target and actual work where useful. History stores
+   performed work and the target it was judged against. Keep older drafts and backup records readable.
+3. Use the effective target to assess adherence. Report how hard each set felt separately from whether the
+   athlete completed its load and reps. A lighter accepted target can be met without demonstrating capacity
+   for a heavier next session. Apply the existing progression scheme to comparable actual work, with its
+   effort and repeated-exposure requirements. Keep lighter-day progression exclusions in this assessment.
+
+**Done when** fixtures cover the examples, two moderate overshoots, a rep shortfall with no rating, missing and
+copied effort, mixed or out-of-order work, a too-large weight step, fixed reps, a capped day, and the final set.
+Test that applying, correcting, undoing and resuming a draft preserve completed rows and user edits. Verify that
+History and the next-session engine distinguish adherence from performance, including legacy records. Try the
+rest flow on an iPhone with one hand, large text and VoiceOver. [iPhone UX guide](iphone-ux.md)
+
+### Later delivery
+
+Replay comparable logs and pilot suggestions locally before offering **Auto-adjust pending sets** as an opt-in.
+Check how often the next set lands in the effort band, unexpectedly reaches RPE 10 or misses reps, and gets
+overridden. Check both directions separately. Start automatic changes on the next untouched set with a visible
+reason and **Undo**. Offer an explicit **Apply to remaining sets** only for matching pending prescriptions.
+Evaluate measured rest and repeated overshoots after a reduction before suggesting longer rest or one fewer
+set. A small powerlifting study showed that RPE stop rules change the volume performed. It provides limited
+support for testing a volume option as a separate decision. [Helms et al. 2018, volume study](https://pubmed.ncbi.nlm.nih.gov/29786623/)
+
 ## Signals computed from history
 
 - Estimated 1RM per session (Epley) and its trend over 4–8 weeks.
