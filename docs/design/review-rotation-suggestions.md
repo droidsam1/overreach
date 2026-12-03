@@ -26,3 +26,25 @@ on the device, outside Overreach backups and reports. Turning off review clears 
 cases the athlete chooses, with identifying details and any unrelated health information removed. Review
 results can identify changes worth testing. They do not estimate injury risk or establish that an adjustment
 improved recovery.
+
+## Strength candidates
+
+Compare these cases after the same recorded run and with the same leg routine. Choose a priority exercise from
+the athlete's plan or explicit preference. Record unknown priority when neither is available. If discomfort is
+localized or increasing, movement is limited, or illness or warning symptoms are present, use the symptom
+review in step 4.
+
+| Synthetic case | Current behavior or gap | Candidate to compare and observation driving it |
+| --- | --- | --- |
+| Heavy legs with usual warm-up movement and effort | Heavy legs can trigger an effort cap after a light run on green. | Keep the session. Heavy legs with unchanged function and effort give little reason to change it. |
+| Same movement, unusually high effort at a familiar warm-up load | The current heavy response does not encode effort separately. | Keep the priority exercise and compare reduced effort with keeping the planned effort. The effort at the familiar load drives this comparison. |
+| Same high effort across two leg sessions, each planned for 3 priority and 2 accessory sets | Current cap keeps the planned set count. | Compare keeping effort lower with trimming accessories. If 3 priority and 1 accessory set are completed each time, record 6 of 6 priority sets and 2 of 4 accessory sets. Look for repeated losses in the same muscle group. |
+| Same high effort on the only leg day, with 3 priority and 2 accessory sets planned | The current advice does not compare the week's planned and completed sets. | Compare reduced effort at the planned volume with recording 3 of 3 priority and 1 of 2 accessory sets. Consider how dropping the sole session instead would affect the priority lift. |
+| The suggested next day has an intervals session or another protected entry | The calendar excludes the conflicting postponement. | Compare keeping the priority exercise at a manageable effort with postponing to a different slot the athlete actually confirms. |
+| The calendar is empty or the rotation has no dates | A stable projection can suggest a day. An undated rotation stays pending. | Count postponement as feasible only with explicit availability. Missing bookings leave availability unknown. |
+
+These are comparison fixtures. Their set counts, RIR and timing serve as examples of coaching heuristics.
+Check actual completed work separately from the suggestion and leave unreported effort unknown. Changing a
+plan requires the athlete's acceptance. Record which observation mattered to the coach and whether the same
+decision would have been made without a prompt. The case comparisons leave accessory trimming and the
+effort-specific prompt for prospective review.

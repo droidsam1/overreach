@@ -1287,10 +1287,12 @@ public final class TodayModel {
         let run = context.run
         let previous = context.previousLegs
         let carryover = context.carryover
+        let unavailableDays = postponementUnavailableDays(profile: profile)
         guard let suggestion = RotationAdjustment.suggest(
             projection: rotation, carryover: carryover.level, readiness: readiness.level,
             previousLegSession: previous, runDay: CalendarDay(run.startedAt, calendar: calendar),
-            recorded: profile?.rotationAdjustments ?? [], legResponse: legResponse, calendar: calendar
+            recorded: profile?.rotationAdjustments ?? [], legResponse: legResponse,
+            postponementUnavailableDays: unavailableDays, calendar: calendar
         ) else { return }
 
         var partner: RotationProjection.Session?
@@ -1305,6 +1307,16 @@ public final class TodayModel {
             run: run, legResponse: legResponse,
             previousLegs: previous, readiness: readiness.level, now: now, calendar: calendar, format: format
         )
+    }
+
+    private func postponementUnavailableDays(profile: AthleteProfile?) -> Set<CalendarDay> {
+        guard let profile else { return [] }
+        let protectedRuns = (profile.goal?.scheduledRuns ?? []).filter {
+            !$0.isPostponed && $0.purpose != .easy
+        }
+        return Set(profile.restDays)
+            .union(profile.goal?.scheduledStrength.map(\.day) ?? [])
+            .union(protectedRuns.map(\.day))
     }
 
     private func loadRunningPlan(

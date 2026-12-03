@@ -1043,6 +1043,17 @@ Limited movement can support offering torso or deferring the leg session. The an
 coaching heuristics for review. [Micheli et al. 2026](https://pubmed.ncbi.nlm.nih.gov/42926133/).
 Partial replay (#273): two Garmin runs, no eligible rotation suggestions with the recorded cadence,
 and no adjusted session available for an outcome comparison. [Replay details](evidence-readiness-and-hybrid.md#partial-replay-of-rotation-adjustments).
+The calendar excludes a known conflict for the postponed workout: planned quality running, long runs, races,
+rest or dated strength. An empty day is only an unconfirmed proposal. The athlete must accept a calendar edit.
+For comparing alternatives, carrying out the same lifts at lower effort differs from cutting volume. The 2026
+ACSM position stand links greater volume with hypertrophy and finds insufficient evidence for exact RIR targets.
+Refalo et al. found similar quadriceps hypertrophy and less acute fatigue at 1–2 RIR versus failure over eight
+weeks in trained participants. Mathieu et al. found higher perceived effort but no detectable bar-velocity
+difference when rugby players ran sprint intervals four hours before lifting. None tests the candidate
+adjustments after a runner's warm-up. Keep RIR targets, series cuts and calendar cutoffs as coaching heuristics.
+[ACSM 2026](https://pubmed.ncbi.nlm.nih.gov/41843416/) · [Refalo et al. 2024](https://pubmed.ncbi.nlm.nih.gov/38393985/) ·
+[Mathieu et al. 2022](https://doi.org/10.3390/sports10050075) · [Candidate review](design/review-rotation-suggestions.md#strength-candidates).
+Reviewed 2026-12-03.
 
 ### `hybrid-race-taper` — limited
 
