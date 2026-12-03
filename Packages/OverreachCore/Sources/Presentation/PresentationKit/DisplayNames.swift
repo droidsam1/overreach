@@ -12,6 +12,25 @@ extension WeightUnit {
 
 // User-facing names of domain values, shared by every presentation module.
 
+extension Routine.Kind {
+    /// "Strength", "Skill", "Mobility"
+    public var displayName: String {
+        switch self {
+        case .strength: L10n.text("Strength")
+        case .skill: L10n.text("Skill")
+        case .mobility: L10n.text("Mobility")
+        }
+    }
+}
+
+extension Routine {
+    /// "Skill" or "Mobility" for a routine that is not strength training; `nil` for strength, the default.
+    public var nonStrengthKindName: String? {
+        guard let kind, kind != .strength else { return nil }
+        return kind.displayName
+    }
+}
+
 extension Exercise {
     /// The name shown to the user: the catalog's Spanish name of a built-in exercise when the app is in Spanish
     /// or Galician (ADR-0031), otherwise the stored name. Custom and imported exercises keep their own name.

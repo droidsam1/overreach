@@ -10,8 +10,10 @@ struct TodayWeekCard: View {
     let week: TodayWeek?
     let strength: ScheduledTrainingRow?
     let runs: [ScheduledTrainingRow]
+    var extras: [OptionalRoutineExtra] = []
     let openStrength: () -> Void
     let openRun: () -> Void
+    var startExtra: (Routine) -> Void = { _ in }
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -33,8 +35,32 @@ struct TodayWeekCard: View {
                 } else {
                     plainRows
                 }
+                if !extras.isEmpty {
+                    if week != nil || strength != nil || !runs.isEmpty { Divider() }
+                    ForEach(extras) { extra in extraRow(extra) }
+                }
             }
         }
+    }
+
+    /// An optional extra of the block: secondary in look, never the day's main session.
+    private func extraRow(_ extra: OptionalRoutineExtra) -> some View {
+        Button { startExtra(extra.routine) } label: {
+            HStack(spacing: Spacing.small + Spacing.xSmall) {
+                IconTile(symbolName: Symbols.rest, color: .secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: extra.title).font(.subheadline.weight(.semibold))
+                    Text(verbatim: extra.detail).font(.footnote).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: Spacing.small)
+                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     /// Today's rows without the week: the planned strength session and runs.

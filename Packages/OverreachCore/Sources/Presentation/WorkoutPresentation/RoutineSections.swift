@@ -73,10 +73,19 @@ enum RoutineSections {
     ) -> RoutineSection? {
         let running = PlanSchedule.runningBlock(input.blocks, today: input.today, calendar: calendar)
         let blockRoutines = (running?.routineIDs ?? []).compactMap { byID[$0] }
-        if !blockRoutines.isEmpty {
+        // Optional routines follow the scheduled ones; a routine the block also schedules is not optional.
+        var seenOptional = Set(blockRoutines.map(\.id))
+        let optionalRoutines = (running?.optionalRoutineIDs ?? []).compactMap { byID[$0] }
+            .filter { seenOptional.insert($0.id).inserted }
+        if !blockRoutines.isEmpty || !optionalRoutines.isEmpty {
+            let optionalRows = optionalRoutines.map { routine -> RoutineRow in
+                var optional = row(routine, false)
+                optional.isOptional = true
+                return optional
+            }
             return RoutineSection(
                 id: "current", kind: .current, title: L10n.text("This block"), detail: input.planDetail,
-                rows: blockRoutines.map { row($0, $0.id == input.planNext) }, startsCollapsed: false
+                rows: blockRoutines.map { row($0, $0.id == input.planNext) } + optionalRows, startsCollapsed: false
             )
         }
         guard let rotation = currentRotation(input, calendar: calendar) else { return nil }
