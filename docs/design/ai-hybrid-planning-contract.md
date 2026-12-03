@@ -42,8 +42,9 @@ says which side decides what, and how the contract grows without breaking replie
 - The run-length warning uses `SessionCeiling` with every recorded run (Garmin runs without a planned entry
   included), not only planned ones.
 - Distances and durations are whole sessions with walk breaks. Continuous running is what `run-walk-progression`
-  grows inside a session; it is not a plan field. A goal of "5 km without stopping" would need its own goal
-  criterion (`longestContinuousRunMeters`), decided with that evidence entry.
+  grows inside a session; it is not a plan field. A goal of "5 km without stopping" sets `goal.running.continuous`,
+  met only when a recording's longest running segment also reaches the distance. Evidence and open decisions:
+  [continuous 5 km](continuous-5k.md).
 
 ## Limits
 
