@@ -14,13 +14,14 @@ struct RunWalkProgressionTests {
     private func run(
         daysAgo: Int, distanceKm: Double, id: String, splits: RunWalkSplits? = nil
     ) -> RunActivity {
-        let whole = RunWalkSplits(running: .init(distanceMeters: distanceKm * 1_000, durationSeconds: distanceKm * 400,
-                                                 segments: 1, longestSegmentMeters: distanceKm * 1_000))
         let whole = RunWalkSplits(running: .init(
             distanceMeters: distanceKm * 1_000, durationSeconds: distanceKm * 400, segments: 1,
             longestSegmentMeters: distanceKm * 1_000
         ))
-                    durationSeconds: distanceKm * 400, distanceMeters: distanceKm * 1_000, runWalk: splits ?? whole)
+        let startedAt = now.addingTimeInterval(-Double(daysAgo) * 86_400 - 3_600)
+        return RunActivity(id: id, source: .garmin, startedAt: startedAt,
+                           durationSeconds: distanceKm * 400, distanceMeters: distanceKm * 1_000,
+                           runWalk: splits ?? whole)
     }
 
     private func unsplit(daysAgo: Int, distanceKm: Double, id: String) -> RunActivity {
