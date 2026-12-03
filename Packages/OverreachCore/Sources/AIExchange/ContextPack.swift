@@ -132,6 +132,8 @@ public struct ContextPack: Codable, Hashable, Sendable {
         /// Routine names the block rotates through, in order (a training plan).
         public var routines: [String]?
         public var sessionsPerWeek: Int?
+        /// The key an AI plan gave the block (`overreach.plan` v2 `blocks[].id`); optional, added after v1.
+        public var id: String?
     }
 
     public struct ExerciseInfo: Codable, Hashable, Sendable {

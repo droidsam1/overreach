@@ -182,7 +182,7 @@ public enum ContextPackBuilder {
                 let names = block.routineIDs.compactMap { routineNames[$0] }
                 return .init(focus: block.focus.rawValue, start: block.start.description,
                              plannedWeeks: block.plannedWeeks, name: block.name, routines: names.isEmpty ? nil : names,
-                             sessionsPerWeek: block.sessionsPerWeek)
+                             sessionsPerWeek: block.sessionsPerWeek, id: block.planKey)
             }
         )
     }

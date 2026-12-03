@@ -1,3 +1,4 @@
+import Analytics
 import Domain
 import Foundation
 
@@ -47,10 +48,7 @@ extension PlanImport {
     /// give way to the plan's.
     public func applyingRuns(to existing: [PlannedRun]) -> [PlannedRun] {
         let touched = Set(runs.map(\.run.id))
-        var kept = existing.filter { !touched.contains($0.id) }
-        if let from = runsReplacedFrom {
-            kept.removeAll { $0.day >= from && $0.completion == nil }
-        }
+        let kept = existing.filter { !touched.contains($0.id) }
         let added = runs.filter { $0.action != .remove }.map(\.run)
         return (kept + added).sorted { ($0.day, $0.id.uuidString) < ($1.day, $1.id.uuidString) }
     }
@@ -68,6 +66,8 @@ struct RunPlacement {
     let planStart: CalendarDay
     let today: CalendarDay
     let calendar: Calendar
+    /// Recorded runs of the last 30 days or more, for the single-session ceiling.
+    var recentRuns: [RunActivity] = []
 }
 
 extension PlanImporter {
@@ -90,22 +90,73 @@ extension PlanImporter {
         result.runs = runs(proposals, stored: scheduled, placement: placement, issues: &result.issues,
                            warnings: &result.warnings)
         if !result.extendsPlan {
-            result.runsReplacedFrom = result.runs.filter { $0.action != .remove }.map(\.run.day).min()
+            result.runs += replaced(scheduled, by: result.runs)
         }
         guard result.issues.isEmpty else { return }
-        let proposed = Set(result.runs.filter { $0.action != .remove }.map(\.run.id))
-        result.warnings += runSpikes(
-            in: result.applyingRuns(to: scheduled), proposed: proposed, calendar: placement.calendar
+        let proposed = result.runs.filter { $0.action != .remove }
+        let warnings = SessionCeiling.warnings(
+            schedule: result.applyingRuns(to: scheduled), runs: placement.recentRuns, today: placement.today,
+            calendar: placement.calendar
         )
+        result.warnings += proposed.compactMap { change in
+            warnings[change.run.id].map { .runOverSessionCeiling(day: change.run.day, ceiling: $0) }
+        }
     }
 
-    /// Where an extending plan's blocks start: after the last declared block, if that ends later than `start`.
-    static func blockStart(
-        _ start: CalendarDay, extending: Bool, after profile: AthleteProfile?, calendar: Calendar
-    ) -> CalendarDay {
-        let declaredEnd = (profile?.declaredBlocks ?? []).compactMap { $0.end(calendar: calendar) }.max()
-        guard extending, let end = declaredEnd, end > start else { return start }
-        return end
+    /// Replace mode: stored runs from the plan's first run on that give way to it. Completed runs stay, and so do
+    /// runs the athlete moved or postponed, which only an explicit `remove` takes away.
+    private static func replaced(_ stored: [PlannedRun], by changes: [PlanImport.RunChange]) -> [PlanImport.RunChange] {
+        guard let from = changes.filter({ $0.action != .remove }).map(\.run.day).min() else { return [] }
+        let touched = Set(changes.map(\.run.id))
+        return stored.filter {
+            $0.day >= from && $0.completion == nil && !$0.isAdjusted && !$0.isPostponed && !touched.contains($0.id)
+        }.map { .init(run: $0, action: .remove) }
+    }
+
+    /// Places the plan's blocks against the declared ones and checks that no finished block is rewritten. Replace
+    /// mode keeps them back to back from the plan's start. Extend mode updates blocks whose key is already declared,
+    /// keeping their start, and puts the others after the last declared block.
+    static func place(_ result: inout PlanImport, declared: [TrainingBlock], today: CalendarDay, calendar: Calendar) {
+        guard let first = result.blocks.first else { return }
+        let finished = { (block: TrainingBlock) in block.end(calendar: calendar).map { $0 <= today } ?? false }
+        guard result.extendsPlan else {
+            let removed = declared.filter { $0.isDeclared && $0.start >= first.start }
+            if let past = removed.first(where: finished) {
+                result.issues.append(.rewritesPastBlock(name: past.name ?? past.focus.rawValue))
+            }
+            return
+        }
+        let byKey = Dictionary(
+            declared.compactMap { block in block.planKey.map { ($0, block) } }, uniquingKeysWith: { first, _ in first }
+        )
+        var placed: [TrainingBlock] = []
+        for var block in result.blocks {
+            guard let key = block.planKey, let stored = byKey[key] else { continue }
+            if finished(stored) { result.issues.append(.rewritesPastBlock(name: stored.name ?? key)) }
+            block.start = stored.start
+            block.extendedWeeks = stored.extendedWeeks
+            block.specializedMuscles = stored.specializedMuscles
+            result.updatedBlockKeys.insert(key)
+            placed.append(block)
+        }
+        let updated = declared.map { block in
+            block.planKey.flatMap { key in placed.first { $0.planKey == key } } ?? block
+        }
+        var cursor = ([first.start] + updated.compactMap { $0.end(calendar: calendar) }).max() ?? first.start
+        result.blocks = result.blocks.map { block in
+            if let key = block.planKey, let update = placed.first(where: { $0.planKey == key }) { return update }
+            var block = block
+            block.start = cursor
+            cursor = cursor.adding(days: (block.plannedWeeks ?? 0) * 7, calendar: calendar)
+            return block
+        }
+        let all = result.applying(to: declared).filter(\.isDeclared).sorted { $0.start < $1.start }
+        for (earlier, later) in zip(all, all.dropFirst()) {
+            if let end = earlier.end(calendar: calendar), end > later.start {
+                result.issues.append(.overlappingBlocks(first: earlier.name ?? earlier.focus.rawValue,
+                                                        second: later.name ?? later.focus.rawValue))
+            }
+        }
     }
 
     static let runningDistanceRange = 100...1_000_000
@@ -115,9 +166,6 @@ extension PlanImporter {
     static let runWeekRange = 1...104
     static let repetitionRange = 1...100
     static let recoveryRange = 1...3_600
-    /// A planned run longer than this share of the longest run in the 30 days before it is flagged
-    /// (`run-walk-progression`, session ceiling).
-    static let runCeiling = 1.1
     static let weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
 
     /// The goal fields of the plan, or `nil` when it sets none or any of them is wrong.
@@ -213,11 +261,17 @@ extension PlanImporter {
             guard let run = run(proposal, key: key, placement: placement, issues: &issues, warnings: &warnings) else {
                 continue
             }
+            // A run without an id is the same entry when it has the same day and purpose.
+            let existing = stored.first { $0.id == run.id }
+            if existing?.completion != nil {
+                issues.append(.completedRun(field: field))
+                continue
+            }
             guard ids.insert(run.id).inserted else {
                 issues.append(.duplicateRun(id: explicitID.isEmpty ? "\(run.day) \(run.purpose.rawValue)" : explicitID))
                 continue
             }
-            result.append(.init(run: run, action: match == nil ? .add : .update))
+            result.append(.init(run: run, action: existing == nil ? .add : .update))
         }
         return result
     }
@@ -327,27 +381,5 @@ extension PlanImporter {
         guard let value, !range.contains(value) else { return }
         issues.append(.invalidValue(field: field, value: "\(value)",
                                     expected: "\(range.lowerBound) to \(range.upperBound)"))
-    }
-
-    /// Planned runs more than 10% longer, in distance or time, than the longest run of the 30 days before them,
-    /// counting completed runs and the runs planned after the import (`run-walk-progression`).
-    static func runSpikes(in schedule: [PlannedRun], proposed: Set<UUID>, calendar: Calendar) -> [PlanWarning] {
-        let metrics: [(PlannedRun) -> Double?] = [
-            { $0.completion?.distanceMeters ?? $0.distanceMeters.map(Double.init) },
-            { $0.completion.map { $0.durationSeconds / 60 } ?? $0.durationMinutes.map(Double.init) },
-        ]
-        var warnings: [PlanWarning] = []
-        for run in schedule.sorted(by: { $0.day < $1.day }) where proposed.contains(run.id) && run.purpose != .race {
-            let window = run.day.adding(days: -30, calendar: calendar)
-            let earlier = schedule.filter { $0.day >= window && $0.day < run.day && $0.purpose != .rest }
-            for (isDistance, metric) in zip([true, false], metrics) {
-                guard let value = metric(run), let longest = earlier.compactMap(metric).max(), longest > 0,
-                      value > longest * runCeiling else { continue }
-                warnings.append(.runLongerThanRecent(day: run.day, value: Int(value.rounded()),
-                                                     longest: Int(longest.rounded()), isDistance: isDistance))
-                break
-            }
-        }
-        return warnings
     }
 }

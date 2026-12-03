@@ -43,7 +43,6 @@ struct PlanImportHybridTests {
         let preview = try #require(model.preview)
         #expect(preview.canImport)
         #expect(preview.extendsPlan)
-        #expect(preview.runsNote == nil)
         #expect(preview.goal?.title == "Hybrid (with running)")
         #expect(preview.goal?.detail == "Strength first · Run 5 km without pain")
         #expect(preview.goal?.isUpdate == true)

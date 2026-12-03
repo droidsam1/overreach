@@ -32,9 +32,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - AI plans (`overreach.plan` v2) can set a hybrid goal and add, change or remove planned runs next to the strength
   routines and blocks, so one reply plans 2–3 lifting sessions and 0–2 runs a week towards a goal such as a pain-free
-  5 km. `"mode": "extend"` adds to the current plan without restating it. The import preview lists the goal and
-  every run change, and flags runs more than 10% longer than the longest of the previous 30 days. v1 replies still
-  import as before (ADR-0054).
+  5 km. `"mode": "extend"` adds to the current plan without restating it, and blocks with an `id` are updated in
+  place. The import preview lists the goal and every run it adds, changes or removes, keeps completed, moved and
+  postponed runs, and applies the single-session ceiling to the new runs. v1 replies still import as before
+  (ADR-0054).
 - Today also suggests an easier day on day 3 after a heavy leg session when check-in soreness is 2 or 3 and higher than
   the day before (#411).
 - AI context exports and the Markdown report state the days since the last heavy leg session and the last run, and today's check-in soreness (0 to 3), computed by the app in `DayTraining` so the assistant does not count days. They are optional fields of `today.training` that older readers ignore (#413).

@@ -148,6 +148,11 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable key: in extend mode it updates that block."
+        },
         "name": {
           "type": "string",
           "minLength": 1
@@ -406,7 +411,8 @@
         "distanceMeters": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 1000000
+          "maximum": 1000000,
+          "description": "Whole session, walk breaks included."
         },
         "prescription": {
           "$ref": "#/$defs/runPrescription"

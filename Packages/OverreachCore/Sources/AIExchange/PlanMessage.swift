@@ -93,6 +93,8 @@ public struct PlanMessage: Codable, Hashable, Sendable {
 
     /// A period with one focus that rotates through some routines.
     public struct BlockProposal: Codable, Hashable, Sendable {
+        /// v2: stable key; in extend mode the same key updates that block in place.
+        public var id: String?
         public var name: String?
         public var focus: String?
         public var weeks: Int?
@@ -136,6 +138,7 @@ public struct PlanMessage: Codable, Hashable, Sendable {
     /// Fields of each object in v2, as in its schema. A test keeps them in line with `jsonSchema`.
     static let fields: [String: Set<String>] = fieldsV1.merging([
         "plan": fieldsV1["plan", default: []].union(["mode", "goal", "runs"]),
+        "block": fieldsV1["block", default: []].union(["id"]),
         "goal": ["kind", "priority", "targetDate", "priorityLifts", "running"],
         "runningGoal": ["distanceMeters", "targetSeconds", "aimsForPainFree"],
         "run": ["id", "day", "week", "weekday", "purpose", "durationMinutes", "distanceMeters", "prescription",
@@ -211,8 +214,8 @@ extension PlanMessage {
 
         Rules:
         - Use exercise names exactly as in the "catalog" of my Overreach context.
-        - "id" identifies a routine or a run. Keep it when you revise it, so importing again updates it. Ids from \
-        my context ("routines[].id", "runningSchedule[].id") update those.
+        - "id" identifies a routine, a block or a run. Keep it when you revise it, so importing again updates it. \
+        Ids from my context ("routines[].id", "declaredBlocks[].id", "runningSchedule[].id") update those.
         - Sets and reps per exercise go in "exerciseSettings". Use a routine's "prescriptions" only when that \
         routine needs different sets and reps (e.g. a strength block).
         - For a multi-week plan, list "blocks" in order; each one rotates through its routines.
@@ -221,11 +224,13 @@ extension PlanMessage {
         - Use "restSeconds" in a routine prescription when it needs a specific rest interval.
         - If I ask for a deload, use a separate block with "isDeload": true and reduce weekly sets or effort.
         - Runs need a hybrid goal ("goal.kind": "hybrid", now or already in my context). Place each run with \
-        "week" and "weekday" (week 1 is the 7 days from "startDate") or with "day". Grow one demand at a time \
-        and keep each run within 10% of the longest recent run.
+        "week" and "weekday" (week 1 is the 7 days from the first block's start, or "startDate") or with "day". \
+        Run distances and durations are the whole session, walk breaks included. Grow one demand at a time and \
+        keep each run within 10% of the longest recent run.
         - "mode": "replace" (default) replaces my planned blocks and runs from the plan's start. To add to my \
-        current plan without rewriting it, use "mode": "extend": new blocks start after my last one, runs are \
-        added or updated by id, and { "id": "...", "remove": true } removes a run.
+        current plan without rewriting it, use "mode": "extend": blocks with a known id are updated, new blocks \
+        start after my last one, runs are added or updated by id, and { "id": "...", "remove": true } removes a run.
+        - Plan the intent and the load. The app schedules around my recovery, pain and completed training.
         - Leave out anything that should not change.
         - If I send you a correction from Overreach, fix every point and send the whole JSON again.
         """

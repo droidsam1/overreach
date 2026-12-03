@@ -309,9 +309,7 @@ struct PlanImportPreviewView: View {
                         } header: {
                             Text("Planned runs")
                         } footer: {
-                            if let note = preview.runsNote {
-                                Text(note)
-                            }
+                            Text("Completed runs, and runs you moved or postponed, stay as they are.")
                         }
                     }
                 }

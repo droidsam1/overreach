@@ -37,9 +37,9 @@ extension PlanImporter {
         case let .weeklyVolume(block, muscle, sets, guide):
             "Block \"\(block)\" reaches \(sets) weekly fractional sets for \(muscle.rawValue), "
                 + "above the \(guide)-set guide."
-        case let .runLongerThanRecent(day, value, longest, isDistance):
-            "The run on \(day) is \(value) \(isDistance ? "m" : "min"), more than 10% above the longest run of the "
-                + "30 days before it (\(longest) \(isDistance ? "m" : "min"))."
+        case let .runOverSessionCeiling(day, ceiling):
+            "The run on \(day) is about \(ceiling.plannedMeters) m, more than 10% over the longest session of the 30 "
+                + "days before it (\(ceiling.longestMeters) m); keep it at or under \(ceiling.ceilingMeters) m."
         }
     }
 
@@ -55,7 +55,8 @@ extension PlanImporter {
             "exerciseSettings[\(index)] does not say which exercise."
         case let .invalidValue(field, value, expected):
             "\(field) is \(value); expected \(expected)."
-        case .unnamedRoutine, .emptyRoutine, .duplicateRoutine, .unknownRoutine, .prescriptionOutsideRoutine:
+        case .unnamedRoutine, .emptyRoutine, .duplicateRoutine, .unknownRoutine, .prescriptionOutsideRoutine,
+             .rewritesPastBlock, .overlappingBlocks:
             routineExplanation(of: issue)
         case .needsHybridGoal, .completedRun, .unknownRun, .duplicateRun:
             runExplanation(of: issue)
@@ -102,6 +103,10 @@ extension PlanImporter {
             "Block routine \"\(name)\" is not the id or name of a routine in this plan or in my routines."
         case let .prescriptionOutsideRoutine(routine, exercise):
             "Routine \"\(routine)\" has a prescription for \"\(exercise)\", which is not one of its exercises."
+        case let .rewritesPastBlock(name):
+            "Block \"\(name)\" has already ended and cannot change; start the plan on or after today's block."
+        case let .overlappingBlocks(first, second):
+            "Block \"\(first)\" would end after block \"\(second)\" starts; shorten it or move the plan."
         default:
             ""
         }

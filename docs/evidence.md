@@ -567,8 +567,8 @@ run when the goal aims for pain-free running, with or without a plan: 0–10 dur
 whether it settled. The answer is stored by run (activity id and source). The goal-met rule is unchanged: a
 pain-free goal still needs no pain. The wording follows the evidence review of [ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md). Not medical
 advice: pain that persists belongs with a clinician. Decision record: [ADR-0043](adr/0043-running-dose-single-session-ceiling.md). Reviewed 2026-11-23.
-The AI plan import preview applies the same 10% session ceiling to planned runs, against the completed and planned
-runs of the 30 days before each one, as a warning that does not block the import ([ADR-0054](adr/0054-hybrid-plans-from-ai.md)).
+The AI plan import preview applies the same `SessionCeiling` check to the runs a plan adds, as a warning that does not
+block the import ([ADR-0054](adr/0054-hybrid-plans-from-ai.md)).
 [Single-session spike cohort](https://doi.org/10.1136/bjsports-2024-109380) · [Graded novice programme trial](https://doi.org/10.1177/0363546507307505) · [Weekly progression cohort](https://www.jospt.org/doi/10.2519/jospt.2014.5164) · [Pain-monitoring model trial](https://doi.org/10.1177/0363546506298279)
 
 ### `single-session-ceiling` — limited

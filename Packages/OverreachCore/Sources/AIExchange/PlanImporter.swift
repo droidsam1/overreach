@@ -23,6 +23,10 @@ public enum PlanIssue: Hashable, Sendable {
     /// A run to remove is not among the planned runs.
     case unknownRun(id: String)
     case duplicateRun(id: String)
+    /// The plan would replace or change a declared block that has already ended.
+    case rewritesPastBlock(name: String)
+    /// After the import, a declared block would end after the next one starts.
+    case overlappingBlocks(first: String, second: String)
 }
 
 /// An import preview note that does not block the import.
@@ -32,8 +36,8 @@ public enum PlanWarning: Hashable, Sendable {
     case unreducedDeload(block: String)
     case sessionDuration(routine: String, minutes: Int, limit: Int)
     case weeklyVolume(block: String, muscle: MuscleGroup, sets: Double, guide: Double)
-    /// A planned run more than 10% longer than the longest run of the 30 days before it (metres or minutes).
-    case runLongerThanRecent(day: CalendarDay, value: Int, longest: Int, isDistance: Bool)
+    /// A planned run past the single-session ceiling of its day (`SessionCeiling`, ADR-0043).
+    case runOverSessionCeiling(day: CalendarDay, ceiling: SessionCeiling.Warning)
 }
 
 /// What importing an AI reply would change, computed before anything is saved.
@@ -63,10 +67,10 @@ public struct PlanImport: Hashable, Sendable {
     public var goal: GoalChange?
     /// v2: planned runs added, updated or removed.
     public var runs: [RunChange] = []
-    /// Replace mode: planned runs from this day on that are not completed give way to the plan's runs.
-    public var runsReplacedFrom: CalendarDay?
     /// Extend mode: the plan's blocks follow the declared ones and nothing planned is removed.
     public var extendsPlan = false
+    /// Extend mode: keys of declared blocks the plan updates in place.
+    public var updatedBlockKeys: Set<String> = []
     public var issues: [PlanIssue] = []
     public var warnings: [PlanWarning] = []
 
@@ -87,11 +91,15 @@ public struct PlanImport: Hashable, Sendable {
     }
 
     /// Declared blocks after the import: blocks that start before the plan are kept, later ones are replaced. In
-    /// extend mode the plan's blocks are added after them.
+    /// extend mode, blocks with a key already declared are updated in place and the others are added after them.
     public func applying(to declared: [TrainingBlock]) -> [TrainingBlock] {
         guard let start = blocks.first?.start else { return declared }
-        if extendsPlan { return declared + blocks }
-        return declared.filter { !$0.isDeclared || $0.start < start } + blocks
+        guard extendsPlan else { return declared.filter { !$0.isDeclared || $0.start < start } + blocks }
+        let updates = Dictionary(
+            blocks.compactMap { block in block.planKey.map { ($0, block) } }, uniquingKeysWith: { first, _ in first }
+        )
+        let kept = declared.map { block in block.planKey.flatMap { updates[$0] } ?? block }
+        return kept + blocks.filter { $0.planKey.map { !updatedBlockKeys.contains($0) } ?? true }
     }
 }
 
@@ -114,7 +122,8 @@ public enum PlanImporter {
     ///   - today: the first day of the plan when it gives no `startDate`.
     public static func plan(
         _ message: PlanMessage, exercises: [Exercise], routines: [Routine], settings: [UUID: ProgressionSettings],
-        profile: AthleteProfile? = nil, today: CalendarDay = CalendarDay(Date()), calendar: Calendar = .current
+        profile: AthleteProfile? = nil, recentRuns: [RunActivity] = [], today: CalendarDay = CalendarDay(Date()),
+        calendar: Calendar = .current
     ) -> PlanImport {
         let lookup = ExerciseLookup(exercises)
         var result = PlanImport(warnings: message.ignoredFields.map(PlanWarning.ignoredField))
@@ -138,15 +147,18 @@ public enum PlanImporter {
         result.extendsPlan = message.isExtending
         let planStart = firstDay(message.startDate, today: today, issues: &result.issues)
         if !(message.blocks ?? []).isEmpty {
-            let start = blockStart(planStart, extending: result.extendsPlan, after: profile, calendar: calendar)
+            var proposals = message.blocks ?? []
+            if !isV2 { proposals = proposals.map { var block = $0; block.id = nil; return block } }
             result.blocks = blocks(
-                message.blocks ?? [], from: start, routines: routineIndex, calendar: calendar, issues: &result.issues
+                proposals, from: planStart, routines: routineIndex, calendar: calendar, issues: &result.issues
             )
+            place(&result, declared: profile?.declaredBlocks ?? [], today: today, calendar: calendar)
         }
         if isV2 {
             // Weeks of runs count from the plan's first block, or from its start when it has none.
             let placement = RunPlacement(
-                planStart: result.blocks.first?.start ?? planStart, today: today, calendar: calendar
+                planStart: result.blocks.first?.start ?? planStart, today: today, calendar: calendar,
+                recentRuns: recentRuns
             )
             hybrid(message, profile: profile, lookup: lookup, placement: placement, into: &result)
         }
@@ -398,10 +410,11 @@ extension PlanImporter {
             let routineIDs = (proposal.routines ?? []).compactMap { routines.id(for: $0, issues: &issues) }
             guard issues.count == before, let focus else { continue }
             let name = proposal.name?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let key = proposal.id?.trimmingCharacters(in: .whitespacesAndNewlines)
             result.append(TrainingBlock(
                 focus: focus, start: start, plannedWeeks: weeks, isDeclared: true,
                 name: name?.isEmpty == false ? name : nil, routineIDs: routineIDs,
-                sessionsPerWeek: proposal.sessionsPerWeek
+                sessionsPerWeek: proposal.sessionsPerWeek, planKey: key?.isEmpty == false ? key : nil
             ))
             start = start.adding(days: weeks * 7, calendar: calendar)
         }

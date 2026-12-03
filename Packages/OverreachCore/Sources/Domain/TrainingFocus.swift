@@ -104,11 +104,14 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
     public var extendedWeeks: Int
     /// A declared muscle emphasis, when this block deliberately gives other muscles less work.
     public var specializedMuscles: Set<MuscleGroup>?
+    /// The key an AI plan gave the block (`blocks[].id`), so a later plan can update it in place. Absent for blocks
+    /// declared in the app and in older backups.
+    public var planKey: String?
 
     public init(
         focus: TrainingFocus, start: CalendarDay, plannedWeeks: Int? = nil, isDeclared: Bool, name: String? = nil,
         routineIDs: [UUID] = [], sessionsPerWeek: Int? = nil, extendedWeeks: Int = 0,
-        specializedMuscles: Set<MuscleGroup>? = nil
+        specializedMuscles: Set<MuscleGroup>? = nil, planKey: String? = nil
     ) {
         self.focus = focus
         self.start = start
@@ -119,6 +122,7 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
         self.sessionsPerWeek = sessionsPerWeek
         self.extendedWeeks = extendedWeeks
         self.specializedMuscles = specializedMuscles
+        self.planKey = planKey
     }
 
     /// Sessions a week the plan expects (at least one).
@@ -133,7 +137,7 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
 extension TrainingBlock {
     private enum CodingKeys: String, CodingKey {
         case focus, start, plannedWeeks, isDeclared, name, routineIDs, sessionsPerWeek, extendedWeeks
-        case specializedMuscles
+        case specializedMuscles, planKey
     }
 
     /// Tolerant decoding (ADR-0018): blocks saved before plans existed have no name or routines.
@@ -148,7 +152,8 @@ extension TrainingBlock {
             routineIDs: try container.decodeIfPresent([UUID].self, forKey: .routineIDs) ?? [],
             sessionsPerWeek: try container.decodeIfPresent(Int.self, forKey: .sessionsPerWeek),
             extendedWeeks: try container.decodeIfPresent(Int.self, forKey: .extendedWeeks) ?? 0,
-            specializedMuscles: try container.decodeIfPresent(Set<MuscleGroup>.self, forKey: .specializedMuscles)
+            specializedMuscles: try container.decodeIfPresent(Set<MuscleGroup>.self, forKey: .specializedMuscles),
+            planKey: try container.decodeIfPresent(String.self, forKey: .planKey)
         )
     }
 }

@@ -3707,6 +3707,23 @@
         }
       }
     },
+    "Completed runs, and runs you moved or postponed, stay as they are.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las carreras hechas, y las que moviste o aplazaste, se quedan como están."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As carreiras feitas, e as que moviches ou aprazaches, quedan como están."
+          }
+        }
+      }
+    },
     "Completed this week": {
       "extractionState": "manual",
       "localizations": {
@@ -15930,23 +15947,6 @@
         }
       }
     },
-    "Planned runs from {1} that are not done are replaced.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se sustituyen las carreras planificadas desde el {1} que no estén hechas."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Substitúense as carreiras planificadas desde o {1} que non estean feitas."
-          }
-        }
-      }
-    },
     "Planned: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -23155,6 +23155,23 @@
         }
       }
     },
+    "The plan changes “{1}”, a block that has already ended.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan cambia «{1}», un bloque que ya terminó."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plan cambia «{1}», un bloque que xa rematou."
+          }
+        }
+      }
+    },
     "The plan could not be read: {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -23202,40 +23219,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "O plan elimina a carreira «{1}», que non está planificada."
-          }
-        }
-      }
-    },
-    "The run on {1} is {2} km, over 1.1 times the longest run of the 30 days before it ({3} km).": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La carrera del {1} es de {2} km, más de 1,1 veces la más larga de los 30 días anteriores ({3} km)."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A carreira do {1} é de {2} km, máis de 1,1 veces a máis longa dos 30 días anteriores ({3} km)."
-          }
-        }
-      }
-    },
-    "The run on {1} lasts {2} min, over 1.1 times the longest run of the 30 days before it ({3} min).": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La carrera del {1} dura {2} min, más de 1,1 veces la más larga de los 30 días anteriores ({3} min)."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A carreira do {1} dura {2} min, máis de 1,1 veces a máis longa dos 30 días anteriores ({3} min)."
           }
         }
       }
@@ -30512,6 +30495,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "«{1}» dura uns {2} min cos descansos. O teu límite é de {3} min."
+          }
+        }
+      }
+    },
+    "“{1}” would end after “{2}” starts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{1}» terminaría después de que empiece «{2}»."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{1}» remataría despois de que comece «{2}»."
           }
         }
       }

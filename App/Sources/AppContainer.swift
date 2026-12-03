@@ -161,7 +161,8 @@ final class AppContainer {
 
     func makePlanImportModel() -> PlanImportModel {
         PlanImportModel(
-            exercises: exercises, routines: routines, progression: progression, profiles: profiles, backup: backup
+            exercises: exercises, routines: routines, progression: progression, profiles: profiles,
+            runSources: metricsSources, backup: backup
         )
     }
 

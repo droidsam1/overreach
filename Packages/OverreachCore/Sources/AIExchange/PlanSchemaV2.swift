@@ -1,6 +1,7 @@
 import Foundation
 
 // swiftlint:disable file_length
+
 extension PlanMessage {
     /// JSON Schema (draft 2020-12) of `overreach.plan` v2, the current version. The same text is published in
     /// `docs/schemas/overreach.plan.v2.schema.json`; a test keeps both identical and in line with the validation.
@@ -155,6 +156,11 @@ extension PlanMessage {
               ],
               "additionalProperties": false,
               "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Stable key: in extend mode it updates that block."
+                },
                 "name": {
                   "type": "string",
                   "minLength": 1
@@ -413,7 +419,8 @@ extension PlanMessage {
                 "distanceMeters": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 1000000
+                  "maximum": 1000000,
+                  "description": "Whole session, walk breaks included."
                 },
                 "prescription": {
                   "$ref": "#/$defs/runPrescription"

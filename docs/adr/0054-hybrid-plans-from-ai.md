@@ -21,17 +21,27 @@ Publish `overreach.plan` v2, a superset of v1 with three optional fields:
 - `goal` changes goal fields; absent fields keep their stored value. Running fields require a hybrid goal.
 - `runs` adds, updates or removes planned runs. Each run has a `day` or a `week` and `weekday` counted from the
   plan's first block, or its start. An `id` from the context or an earlier import updates that run, and
-  `remove: true` deletes it. Completed runs cannot change.
-- `mode`: `replace` (default) keeps the v1 meaning and also replaces uncompleted planned runs from the plan's first
-  run on. `extend` appends blocks after the last declared block, upserts runs by id and removes nothing else.
+  `remove: true` deletes it. Distances are whole sessions with walk breaks, as recorded runs report them.
+- `blocks[].id` gives a block a stable key, stored with it and exported in the context, so a later plan can update
+  it in place.
+- `mode`: `replace` (default) keeps the v1 meaning and also replaces planned runs from the plan's first run on.
+  `extend` updates blocks by key, appends the others after the last declared block, upserts runs by id and removes
+  nothing else, so importing the same reply twice changes nothing.
+
+Imports never change what already happened: completed runs, runs the athlete moved or postponed (unless removed
+by id) and blocks that have ended stay. The plan expresses intent; scheduling and daily autoregulation stay with
+the app's existing rules.
 
 The app keeps reading v1 with its v1 meaning and reports v2 fields in a v1 message as ignored. Older apps refuse v2
 with a request to update instead of importing only its strength half. The import preview lists the goal and every
 run change before anything is saved, and flags planned runs more than 10% longer than the longest run of the 30
-days before them (`run-walk-progression`).
+days before them, with the Plan screen's single-session ceiling and the recorded runs of every source
+([ADR-0043](0043-running-dose-single-session-ceiling.md)).
 
 ## Consequences
 
 - One reply can plan strength and running together, from scratch or as an extension of the current plan.
 - Two JSON Schemas are published; tests keep each identical to the app's copy and to its validation.
-- Changing a block in place still means restating blocks from its start in `replace` mode.
+- Optional sessions, frequency ranges, flexible windows, structured and skill sessions, rest weeks and per-week
+  prescriptions need scheduling support first; they can extend v2 with optional fields later
+  ([next extensions](../design/ai-hybrid-planning-contract.md)).

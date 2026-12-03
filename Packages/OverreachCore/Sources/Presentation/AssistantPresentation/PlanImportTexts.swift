@@ -1,4 +1,5 @@
 import AIExchange
+import Analytics
 import Domain
 import Foundation
 import PresentationKit
@@ -20,8 +21,8 @@ extension PlanImportModel {
         case let .weeklyVolume(block, muscle, sets, guide):
             L10n.format("“{1}” reaches {2} weekly fractional sets for {3}. The guide is {4}.",
                         block, format.number(sets), muscle.displayName, format.number(guide))
-        case let .runLongerThanRecent(day, value, longest, isDistance):
-            runText(day: day, value: value, longest: longest, isDistance: isDistance)
+        case let .runOverSessionCeiling(day, warning):
+            date(day) + ": " + ceilingText(warning)
         }
     }
 
@@ -39,7 +40,8 @@ extension PlanImportModel {
             L10n.text("Some exercise settings do not say which exercise.")
         case let .invalidValue(field, value, _):
             L10n.format("Invalid value in {1}: {2}.", field, value)
-        case .unnamedRoutine, .emptyRoutine, .duplicateRoutine, .unknownRoutine, .prescriptionOutsideRoutine:
+        case .unnamedRoutine, .emptyRoutine, .duplicateRoutine, .unknownRoutine, .prescriptionOutsideRoutine,
+             .rewritesPastBlock, .overlappingBlocks:
             routineText(issue)
         case .needsHybridGoal, .completedRun, .unknownRun, .duplicateRun:
             runText(issue)
@@ -74,20 +76,6 @@ extension PlanImportModel {
         }
     }
 
-    private func runText(day: CalendarDay, value: Int, longest: Int, isDistance: Bool) -> String {
-        guard isDistance else {
-            return L10n.format(
-                "The run on {1} lasts {2} min, over 1.1 times the longest run of the 30 days before it ({3} min).",
-                date(day), value, longest
-            )
-        }
-        return L10n.format(
-            "The run on {1} is {2} km, over 1.1 times the longest run of the 30 days before it ({3} km).",
-            date(day), format.number(Double(value) / 1_000, maxFractionDigits: 2),
-            format.number(Double(longest) / 1_000, maxFractionDigits: 2)
-        )
-    }
-
     private func routineText(_ issue: PlanIssue) -> String {
         switch issue {
         case .unnamedRoutine:
@@ -100,8 +88,30 @@ extension PlanImportModel {
             L10n.format("A block uses the routine “{1}”, which is not in the plan or in your routines.", name)
         case let .prescriptionOutsideRoutine(routine, exercise):
             L10n.format("Routine “{1}” gives sets and reps for “{2}”, which it does not include.", routine, exercise)
+        case let .rewritesPastBlock(name):
+            L10n.format("The plan changes “{1}”, a block that has already ended.", name)
+        case let .overlappingBlocks(first, second):
+            L10n.format("“{1}” would end after “{2}” starts.", first, second)
         default:
             ""
         }
+    }
+
+    /// The same explanation the Plan screen gives for this run (ADR-0043).
+    private func ceilingText(_ warning: SessionCeiling.Warning) -> String {
+        let format = format
+        let kilometres = { (meters: Int) in format.number(Double(meters) / 1_000, maxFractionDigits: 1) }
+        let increase = SessionCeiling.Settings().increaseFraction.formatted(.percent.locale(format.locale))
+        return warning.isEstimated
+            ? L10n.format(
+                "At your recent pace this is about {1} km, more than {2} over your longest run of the previous 30 days "
+                    + "({3} km). Single runs past that were linked to more overuse injuries.",
+                kilometres(warning.plannedMeters), increase, kilometres(warning.longestMeters)
+            )
+            : L10n.format(
+                "{1} km is more than {2} over your longest run of the previous 30 days ({3} km). Single runs past "
+                    + "that were linked to more overuse injuries.",
+                kilometres(warning.plannedMeters), increase, kilometres(warning.longestMeters)
+            )
     }
 }

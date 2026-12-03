@@ -15,10 +15,17 @@ struct PlanHybridTests {
         return calendar
     }()
 
-    private func importing(_ text: String, profile: AthleteProfile? = nil) throws -> PlanImport {
+    private func importing(
+        _ text: String, profile: AthleteProfile? = nil, recentRuns: [RunActivity] = []
+    ) throws -> PlanImport {
         let message = try PlanMessageReader.read(text).get()
         return PlanImporter.plan(message, exercises: [squat, bench, row], routines: [], settings: [:],
-                                 profile: profile, today: today, calendar: calendar)
+                                 profile: profile, recentRuns: recentRuns, today: today, calendar: calendar)
+    }
+
+    private func recorded(_ day: CalendarDay, meters: Double) -> RunActivity {
+        RunActivity(id: "garmin-\(day)", source: .garmin, startedAt: day.startDate(in: calendar),
+                    durationSeconds: meters * 0.36, distanceMeters: meters)
     }
 
     private func day(_ month: Int, _ day: Int, year: Int = 2026) -> CalendarDay {
@@ -50,7 +57,6 @@ struct PlanHybridTests {
         #expect(planned.runs.map(\.run.day) == [day(1, 6, year: 2027), day(1, 9, year: 2027)])  // Wed and Sat
         #expect(planned.runs.map(\.run.purpose) == [.easy, .long])
         #expect(planned.runs.allSatisfy { $0.action == .add })
-        #expect(planned.runsReplacedFrom == day(1, 6, year: 2027))
         #expect(planned.runs[0].run.prescription?.intensityBasis == .perceivedEffort)
     }
 
@@ -109,7 +115,6 @@ struct PlanHybridTests {
         let planned = try importing(text, profile: profile)
         #expect(planned.issues.isEmpty)
         #expect(planned.extendsPlan)
-        #expect(planned.runsReplacedFrom == nil)
         // The new block follows the declared one, and so do its weeks of runs.
         #expect(planned.blocks.first?.start == day(11, 30))
         #expect(planned.runs.map(\.action) == [.update, .remove, .add])
@@ -135,11 +140,12 @@ struct PlanHybridTests {
         #expect(again.runs.map(\.action) == [.update, .update])
     }
 
-    @Test func replacingSwapsPlannedRunsFromTheFirstOneOn() throws {
+    @Test func replacingListsEveryRemovalAndKeepsWhatTheAthleteDidOrMoved() throws {
         let done = completed(PlannedRun(day: day(11, 24), purpose: .easy, distanceMeters: 2_000), meters: 2_000)
         let before = PlannedRun(day: day(11, 21), purpose: .easy, durationMinutes: 15)
         let after = PlannedRun(day: day(11, 26), purpose: .tempo, durationMinutes: 30)
-        let profile = hybridProfile(runs: [before, done, after])
+        let moved = PlannedRun(day: day(11, 27), purpose: .easy, durationMinutes: 20, originalDay: day(11, 22))
+        let profile = hybridProfile(runs: [before, done, after, moved])
         let text = """
             {"format": "overreach.plan", "version": 2, "startDate": "2026-11-23",
              "runs": [{"week": 1, "weekday": "wednesday", "purpose": "easy", "distanceMeters": 2000},
@@ -147,13 +153,13 @@ struct PlanHybridTests {
             """
         let planned = try importing(text, profile: profile)
         #expect(planned.issues.isEmpty)
-        #expect(planned.runsReplacedFrom == day(11, 25))
+        #expect(planned.runs.map(\.action) == [.add, .add, .remove])
+        #expect(planned.runs.last?.run.id == after.id)
         let runs = try #require(planned.applying(to: profile.goal)).scheduledRuns
-        #expect(runs.map(\.day) == [day(11, 21), day(11, 24), day(11, 25), day(11, 30)])
-        #expect(!runs.contains { $0.id == after.id })
+        #expect(runs.map(\.day) == [day(11, 21), day(11, 24), day(11, 25), day(11, 27), day(11, 30)])
     }
 
-    @Test func flagsARunFarLongerThanTheRecentLongest() throws {
+    @Test func flagsRunsPastTheSessionCeiling() throws {
         let text = """
             {"format": "overreach.plan", "version": 2, "goal": {"kind": "hybrid"},
              "runs": [{"day": "2026-11-21", "purpose": "easy", "distanceMeters": 3000},
@@ -162,9 +168,86 @@ struct PlanHybridTests {
             """
         let planned = try importing(text)
         #expect(planned.canImport)
-        #expect(planned.warnings == [
-            .runLongerThanRecent(day: day(12, 5), value: 4_000, longest: 3_300, isDistance: true),
+        #expect(planned.warnings.count == 1)
+        guard case let .runOverSessionCeiling(flagged, ceiling) = try #require(planned.warnings.first) else {
+            Issue.record("expected a session ceiling warning")
+            return
+        }
+        #expect(flagged == day(12, 5))
+        #expect(ceiling.plannedMeters == 4_000)
+        #expect(ceiling.longestMeters == 3_300)
+
+        // Recorded runs count, those with no planned entry included.
+        #expect(try importing(text, recentRuns: [recorded(day(11, 15), meters: 4_500)]).warnings.isEmpty)
+        let short = try importing(text, recentRuns: [recorded(day(11, 15), meters: 2_000)])
+        // 3000 m is over a 2000 m run; a flagged run counts at its ceiling, so the later ones are flagged too.
+        #expect(short.warnings.count == 3)
+    }
+
+    @Test func extendingTheSameReplyTwiceChangesNothing() throws {
+        let current = TrainingBlock(focus: .strength, start: day(11, 2), plannedWeeks: 4, isDeclared: true,
+                                    name: "Base")
+        var profile = hybridProfile(runs: [], blocks: [current])
+        let text = """
+            {"format": "overreach.plan", "version": 2, "mode": "extend",
+             "blocks": [{"id": "hybrid-1", "name": "Hybrid", "focus": "mixed", "weeks": 4, "sessionsPerWeek": 2}],
+             "runs": [{"week": 1, "weekday": "tuesday", "purpose": "easy", "durationMinutes": 20},
+                      {"id": "w2-sat", "week": 2, "weekday": "saturday", "purpose": "long", "durationMinutes": 30}]}
+            """
+        let first = try importing(text, profile: profile)
+        #expect(first.issues.isEmpty)
+        #expect(first.blocks.map(\.start) == [day(11, 30)])
+        #expect(first.runs.map(\.run.day) == [day(12, 1), day(12, 12)])
+        profile.declaredBlocks = first.applying(to: profile.declaredBlocks)
+        profile.goal = first.applying(to: profile.goal)
+
+        let again = try importing(text, profile: profile)
+        #expect(again.issues.isEmpty)
+        #expect(again.updatedBlockKeys == ["hybrid-1"])
+        #expect(again.runs.map(\.action) == [.update, .update])
+        #expect(again.applying(to: profile.declaredBlocks) == profile.declaredBlocks)
+        #expect(again.applying(to: profile.goal) == profile.goal)
+    }
+
+    @Test func extendingUpdatesABlockInPlace() throws {
+        let hybrid = TrainingBlock(focus: .mixed, start: day(11, 16), plannedWeeks: 4, isDeclared: true,
+                                   name: "Hybrid", sessionsPerWeek: 3, extendedWeeks: 1, planKey: "hybrid-1")
+        let next = TrainingBlock(focus: .strength, start: day(12, 21), plannedWeeks: 4, isDeclared: true,
+                                 planKey: "strength-2")
+        let profile = hybridProfile(runs: [], blocks: [hybrid, next])
+        let fewer = """
+            {"format": "overreach.plan", "version": 2, "mode": "extend",
+             "blocks": [{"id": "hybrid-1", "name": "Hybrid", "focus": "mixed", "weeks": 4, "sessionsPerWeek": 2}]}
+            """
+        let planned = try importing(fewer, profile: profile)
+        #expect(planned.issues.isEmpty)
+        let blocks = planned.applying(to: profile.declaredBlocks)
+        #expect(blocks.count == 2)
+        #expect(blocks[0].sessionsPerWeek == 2)
+        #expect(blocks[0].start == hybrid.start)
+        #expect(blocks[0].extendedWeeks == 1)
+        #expect(blocks[1] == next)
+
+        let longer = fewer.replacingOccurrences(of: #""weeks": 4"#, with: #""weeks": 6"#)
+        #expect(try importing(longer, profile: profile).issues == [
+            .overlappingBlocks(first: "Hybrid", second: "strength"),
         ])
+    }
+
+    @Test func aPlanCannotRewriteABlockThatHasEnded() throws {
+        let past = TrainingBlock(focus: .strength, start: day(9, 7), plannedWeeks: 4, isDeclared: true, name: "Old",
+                                 planKey: "old")
+        let profile = hybridProfile(runs: [], blocks: [past])
+        let replace = """
+            {"format": "overreach.plan", "version": 2, "startDate": "2026-09-07",
+             "blocks": [{"focus": "hypertrophy", "weeks": 8}]}
+            """
+        #expect(try importing(replace, profile: profile).issues == [.rewritesPastBlock(name: "Old")])
+        let extend = """
+            {"format": "overreach.plan", "version": 2, "mode": "extend",
+             "blocks": [{"id": "old", "focus": "hypertrophy", "weeks": 4}]}
+            """
+        #expect(try importing(extend, profile: profile).issues == [.rewritesPastBlock(name: "Old")])
     }
 
     @Test func rejectsWrongRuns() throws {

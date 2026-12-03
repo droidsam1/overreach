@@ -1,8 +1,10 @@
 import AIExchange
+import Analytics
 import Domain
 import Foundation
 import Observation
 import PresentationKit
+import TrainingServices
 
 /// Brings an AI reply back (ADR-0017): reads an `overreach.plan` message from pasted text or a file, previews the
 /// routines and exercise settings it would change, and saves them only when the user confirms.
@@ -63,8 +65,7 @@ public final class PlanImportModel {
         public let runs: [RunRow]
         /// The plan adds to what is planned and removes nothing else.
         public let extendsPlan: Bool
-        /// "Planned runs from 4 Jan 2027 that are not done are replaced." Absent when no runs are replaced.
-        public let runsNote: String?
+
         /// Why it cannot be imported, in the user's language.
         public let issues: [String]
         /// Parts of the answer the app leaves out ("Ignored: routines[0].reps"). They do not block the import.
@@ -92,6 +93,8 @@ public final class PlanImportModel {
     private let routines: any RoutineRepository
     private let progression: any ProgressionSettingsRepository
     private let profiles: (any ProfileRepository)?
+    /// Where recorded runs come from, for the single-session ceiling of imported runs.
+    private let runSources: [any MetricsSource]
     private let backup: (any BackupService)?
     private let clock: @Sendable () -> Date
     private let calendar: Calendar
@@ -103,6 +106,7 @@ public final class PlanImportModel {
         routines: any RoutineRepository,
         progression: any ProgressionSettingsRepository,
         profiles: (any ProfileRepository)? = nil,
+        runSources: [any MetricsSource] = [],
         backup: (any BackupService)? = nil,
         clock: @escaping @Sendable () -> Date = { Date() },
         calendar: Calendar = .current,
@@ -112,6 +116,7 @@ public final class PlanImportModel {
         self.routines = routines
         self.progression = progression
         self.profiles = profiles
+        self.runSources = runSources
         self.backup = backup
         self.clock = clock
         self.calendar = calendar
@@ -134,6 +139,7 @@ public final class PlanImportModel {
                     routines: try await routines.allRoutines(),
                     settings: try await progression.allProgressionSettings(),
                     profile: try await profiles?.profile(),
+                    recentRuns: await recentRuns(),
                     today: CalendarDay(clock(), calendar: calendar),
                     calendar: calendar
                 )
@@ -158,6 +164,14 @@ public final class PlanImportModel {
         if let profile = try? await profiles?.profile() { format.weightUnit = profile.weightUnit }
         pending = planned
         preview = makePreview(planned)
+    }
+
+    /// Recorded runs of the last 30 days from every source, Garmin runs without a planned entry included.
+    private func recentRuns() async -> [RunActivity] {
+        guard !runSources.isEmpty else { return [] }
+        let now = clock()
+        let start = now.addingTimeInterval(-Double(SessionCeiling.Settings().historyDays) * 86_400)
+        return await SourceReader(sources: runSources).readRuns(from: start, to: now).activities
     }
 
     /// Reads what a paste button delivers.
@@ -254,9 +268,6 @@ public final class PlanImportModel {
             goal: planned.goal.map(goalRow),
             runs: planned.runs.map(runRow),
             extendsPlan: planned.extendsPlan,
-            runsNote: planned.runsReplacedFrom.map {
-                L10n.format("Planned runs from {1} that are not done are replaced.", date($0))
-            },
             issues: planned.issues.map(text),
             warnings: planned.warnings.map(text),
             correction: planned.issues.isEmpty && planned.warnings.isEmpty
