@@ -12,6 +12,9 @@ hybrid athlete. The device and external review steps below have their own accept
 
 ## Ready to implement
 
+1. [#469](https://github.com/droidsam1/overreach/issues/469) — Review routine load across repeated effort mismatches.
+2. [#470](https://github.com/droidsam1/overreach/issues/470) — Pilot opt-in automatic adjustments during a workout.
+
 ## Needs a person or an iPhone
 
 Agents can prepare these but not finish them.

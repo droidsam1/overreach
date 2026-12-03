@@ -14,7 +14,7 @@ extension SessionReportContent {
         self.init(
             title: report.title, headline: report.headline, adherence: report.adherence,
             comparison: report.comparison, muscles: report.muscles, totals: totals,
-            achievements: report.achievements,
+            achievements: report.achievements, effortNotes: report.effortNotes,
             isJustSaved: true,
             rows: report.rows.map { row in
                 Row(id: row.id, name: row.name, outcome: Outcome(row.outcome), outcomeText: row.outcomeText,

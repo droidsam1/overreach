@@ -3,7 +3,7 @@ import Domain
 import Foundation
 
 /// What the app says about a finished session (right after finishing it, or later from History): totals, plan adherence, records and what comes
-/// next. Facts from `SessionReviewer`; no advice beyond the engine's next targets.
+/// next. Facts and recommendations come from `SessionReviewer`.
 public struct SessionReport: Identifiable, Hashable, Sendable {
     public enum Outcome: Hashable, Sendable {
         case above, onTarget, below, unfinished, noTarget
@@ -35,6 +35,7 @@ public struct SessionReport: Identifiable, Hashable, Sendable {
     /// Every record of the session, in exercise order: "Bench Press: New best estimated 1RM: 82.5 kg (before 80 kg).".
     /// Empty without one. Only real records against the athlete's own history, never streaks, points or badges.
     public let achievements: [String]
+    public let effortNotes: [String]
     public let rows: [Row]
     /// The same summary as plain text, to discuss it with an AI assistant.
     public let shareText: String
@@ -64,7 +65,10 @@ extension SessionReport {
         let sets = review.effectiveSets
             .sorted { $0.value == $1.value ? $0.key.rawValue < $1.key.rawValue : $0.value > $1.value }
             .map { "\($0.key.displayName) \(format.number($0.value, maxFractionDigits: 1))" }
-        let rows = review.exercises.map { Self.row($0, effortScale: effortScale, format: format) }
+        let rows = review.exercises.map { exercise in
+            Self.row(exercise, effortScale: effortScale, format: format,
+                     effort: review.effortAlignment.first { $0.exerciseID == exercise.exercise.id })
+        }
         let muscles = sets.isEmpty ? nil : L10n.format("Effective sets: {1}", sets.joined(separator: " · "))
 
         var share = [session.name, headline]
@@ -81,7 +85,8 @@ extension SessionReport {
             duration: minutes.map { L10n.format("{1} min", $0) },
             workingSets: review.workingSets > 0 ? review.workingSets : nil,
             volume: review.tonnageKg > 0 ? volume : nil, adherence: adherence, comparison: comparison,
-            muscles: muscles, achievements: achievements, rows: rows, shareText: share.joined(separator: "\n")
+            muscles: muscles, achievements: achievements, effortNotes: Self.effortNotes(review.effortAlignment),
+            rows: rows, shareText: share.joined(separator: "\n")
         )
     }
 
@@ -94,11 +99,16 @@ extension SessionReport {
         return Int(exactly: (seconds / 60).rounded())
     }
 
-    private static func row(_ review: ExerciseReview, effortScale: EffortScale, format: Format) -> Row {
-        let done = setsText(weight: review.done.workingWeightKg, reps: review.done.sets.compactMap(\.reps),
-                            format: format)
+    private static func row(
+        _ review: ExerciseReview, effortScale: EffortScale, format: Format, effort: EffortAlignment.Finding?
+    ) -> Row {
+        let performed = review.done.sets.compactMap { set -> PlannedSet? in
+            guard let reps = set.reps else { return nil }
+            return PlannedSet(weightKg: set.weightKg, reps: reps, targetRPE: set.rpe ?? 0)
+        }
+        let done = setsText(performed, format: format)
         let planned = review.target.map { target in
-            setsText(weight: target.sets.first?.weightKg ?? 0, reps: target.sets.map(\.reps), format: format)
+            setsText(target.sets, format: format)
         } ?? "–"
         let outcome: Outcome
         let outcomeText: String
@@ -119,10 +129,42 @@ extension SessionReport {
             outcome = .noTarget
             outcomeText = L10n.format("Done: {1}", done)
         }
+        var lines = details(of: review, effortScale: effortScale, format: format)
+        if let effort {
+            let date = effort.previousDate.formatted(.dateTime.day().month(.abbreviated).locale(format.locale))
+            lines.append(L10n.format(
+                "Effort differed in {1} of {2} comparable sets across this workout and {3}. Typically {4}, target {5}.",
+                effort.offTargetSets, effort.matchedSets, date,
+                effortScale.text(rpe: (effort.typicalRPE * 2).rounded() / 2, format: format),
+                effortScale.text(rpe: effort.targetRPE, format: format)
+            ))
+            lines.append(effort.direction == .harder
+                ? L10n.text("Review rest, starting weight, or reps for this lift.")
+                : L10n.text("Consider a small increase within the lift’s load steps or rep range."))
+        }
         return Row(
             id: review.exercise.id, name: review.exercise.displayName, outcome: outcome, outcomeText: outcomeText,
-            details: details(of: review, effortScale: effortScale, format: format)
+            details: lines
         )
+    }
+
+    private static func effortNotes(_ findings: [EffortAlignment.Finding]) -> [String] {
+        [EffortAlignment.Direction.harder, .easier].compactMap { direction in
+            let matching = findings.filter { $0.direction == direction }
+            let sameSessions = Dictionary(grouping: matching, by: \.previousSessionID)
+            guard sameSessions.values.contains(where: { $0.count >= 2 }) else { return nil }
+            return direction == .harder
+                ? L10n.text("Several lifts felt harder than planned in the same two workouts. "
+                            + "Review the routine’s total work and rest.")
+                : L10n.text("Several lifts felt easier than planned in the same two workouts. "
+                            + "Review which exercises are ready to progress.")
+        }
+    }
+
+    private static func setsText(_ sets: [PlannedSet], format: Format) -> String {
+        let first = sets.first?.weightKg ?? 0
+        return sets.contains { ($0.weightKg ?? 0) != first } ? format.groupedSets(sets)
+            : setsText(weight: first, reps: sets.map(\.reps), format: format)
     }
 
     private static func details(of review: ExerciseReview, effortScale: EffortScale, format: Format) -> [String] {

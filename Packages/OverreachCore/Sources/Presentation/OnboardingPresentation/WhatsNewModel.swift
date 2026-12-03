@@ -20,6 +20,10 @@ public struct ReleaseNotes: Hashable, Sendable {
         [
             ReleaseNotes(version: "0.1.0", highlights: [
                 ReleaseHighlight(
+                    symbol: "target", title: L10n.text("Adjust the next set"),
+                    detail: L10n.text("Train can suggest a different weight or reps from the effort you log.")
+                ),
+                ReleaseHighlight(
                     symbol: "figure.run", title: L10n.text("Easier planned runs"),
                     detail: L10n.text("Switch to an easier run in Today or review a new date in Plan.")
                 ),

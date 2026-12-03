@@ -390,11 +390,23 @@ private struct SessionList: View {
                         }
                         .listRowBackground(middle)
                     }
+                    let adjustment = model.nextSetAdjustment(for: exercise.id)
                     ForEach($exercise.sets) { $set in
+                        if let adjustment, adjustment.setID == set.id {
+                            NextSetAdjustmentRow(adjustment: adjustment) {
+                                model.applyNextSetAdjustment(adjustment, to: exercise.id)
+                            } keep: {
+                                model.keepNextSetTarget(adjustment, in: exercise.id)
+                            } undo: {
+                                model.undoNextSetAdjustment(adjustment, in: exercise.id)
+                            }
+                            .listRowBackground(middle)
+                        }
                         SetRow(
                             number: exercise.number(of: set.id), set: $set,
                             showsRepsInReserve: model.showsRepsInReserve, weightUnit: model.weightUnit,
-                            usesDuration: exercise.usesDuration, usesDistance: exercise.usesDistance
+                            usesDuration: exercise.usesDuration, usesDistance: exercise.usesDistance,
+                            onEffortChange: { model.setEffort($0, for: set.id, in: exercise.id) }
                         ) { isDone in
                             model.setDone(isDone, set: set.id, in: exercise.id)
                         }
@@ -583,6 +595,33 @@ private struct TargetSummaryView: View {
     }
 }
 
+private struct NextSetAdjustmentRow: View {
+    let adjustment: NextSetAdjustment
+    let apply: () -> Void
+    let keep: () -> Void
+    let undo: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+            Text(adjustment.title).font(.subheadline.weight(.semibold))
+            if let detail = adjustment.detail {
+                Text(detail).font(.caption).foregroundStyle(.secondary)
+            }
+            AdaptiveStack {
+                if adjustment.isApplied {
+                    Button("Undo", action: undo).frame(minHeight: 44)
+                } else {
+                    if adjustment.canApply {
+                        Button("Apply", action: apply).frame(minHeight: 44)
+                    }
+                    Button("Keep target", action: keep).frame(minHeight: 44)
+                }
+            }
+            .buttonStyle(.borderless)
+        }
+    }
+}
+
 private struct SetRow: View {
     let number: Int
     @Binding var set: DraftSet
@@ -590,6 +629,7 @@ private struct SetRow: View {
     let weightUnit: WeightUnit
     let usesDuration: Bool
     let usesDistance: Bool
+    let onEffortChange: (Double?) -> Void
     let onDoneChange: (Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -600,7 +640,8 @@ private struct SetRow: View {
                     get: { weightUnit.value(fromKilograms: set.weightKg) },
                     set: { set.weightKg = weightUnit.kilograms(from: $0) }
                 ),
-                reps: $set.reps, rpe: $set.rpe, showsRepsInReserve: showsRepsInReserve && !usesDuration,
+                reps: $set.reps, rpe: Binding(get: { set.rpe }, set: onEffortChange),
+                showsRepsInReserve: showsRepsInReserve && !usesDuration,
                 weightUnit: weightUnit == .pounds ? "lb" : "kg",
                 weightAccessibilityLabel: weightUnit == .pounds ? "Weight in pounds" : "Weight in kilograms",
                 duration: usesDuration ? $set.durationSeconds : nil, distance: usesDistance ? $set.distanceMeters : nil,

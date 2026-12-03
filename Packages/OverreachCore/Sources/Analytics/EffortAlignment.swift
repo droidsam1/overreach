@@ -1,0 +1,108 @@
+import Domain
+import Foundation
+
+/// Identifies recurring differences between a recorded strength prescription and reported set effort.
+public enum EffortAlignment {
+    public enum Direction: Hashable, Sendable {
+        case easier, harder
+    }
+
+    public struct Finding: Hashable, Sendable {
+        public let exerciseID: UUID
+        public let previousSessionID: UUID
+        public let previousDate: Date
+        public let direction: Direction
+        public let matchedSets: Int
+        public let offTargetSets: Int
+        public let typicalRPE: Double
+        public let targetRPE: Double
+
+        public var evidence: [EvidenceReference] {
+            [
+                EvidenceReference(key: "repeated-effort-mismatch", level: .heuristic),
+                EvidenceReference(key: "rir-estimation", level: .moderate)
+            ]
+        }
+    }
+
+    public static func findings(
+        for session: StrengthSession, history: [StrengthSession], calendar: Calendar = .current
+    ) -> [Finding] {
+        guard session.source == .app, session.rotationCap?.maximumRPE == nil else { return [] }
+        let sessionDay = CalendarDay(session.startedAt, calendar: calendar)
+        let windowStart = calendar.date(byAdding: .day, value: -42, to: session.startedAt) ?? session.startedAt
+        let prior = history.filter {
+            $0.id != session.id && $0.startedAt < session.startedAt && $0.startedAt >= windowStart
+                && sameRoutine($0, session)
+        }.sorted { $0.startedAt > $1.startedAt }
+        return session.entries.compactMap { entry in
+            guard session.entries.filter({ $0.exerciseID == entry.exerciseID }).count == 1,
+                  let previous = prior.first(where: { $0.entries.contains { $0.exerciseID == entry.exerciseID } }),
+                  CalendarDay(previous.startedAt, calendar: calendar) < sessionDay,
+                  previous.source == .app, previous.rotationCap?.maximumRPE == nil,
+                  let earlier = previous.entries.first(where: { $0.exerciseID == entry.exerciseID }),
+                  previous.entries.filter({ $0.exerciseID == entry.exerciseID }).count == 1,
+                  let today = observation(entry), let before = observation(earlier),
+                  today.prescription == before.prescription, today.direction == before.direction else { return nil }
+            let ratings = (today.ratings + before.ratings).sorted()
+            let middle = ratings.count / 2
+            let median = ratings.count.isMultiple(of: 2) ? (ratings[middle - 1] + ratings[middle]) / 2 : ratings[middle]
+            return Finding(
+                exerciseID: entry.exerciseID, previousSessionID: previous.id, previousDate: previous.startedAt,
+                direction: today.direction, matchedSets: ratings.count,
+                offTargetSets: today.offTarget + before.offTarget,
+                typicalRPE: median, targetRPE: today.prescription[0].targetRPE
+            )
+        }
+    }
+
+    private struct Observation {
+        let prescription: [RecordedExerciseTarget.Set]
+        let direction: Direction
+        let ratings: [Double]
+        let offTarget: Int
+    }
+
+    private static func observation(_ entry: ExerciseEntry) -> Observation? {
+        guard entry.countsForProgression, let target = entry.recordedStrengthTarget,
+              target.isReducedDay == false, !target.differentEquipment, target.unavailableSetIndices.isEmpty,
+              let performed = target.performedSetIDs, performed.count == target.sets.count else { return nil }
+        let starting = target.startingSets ?? target.sets
+        guard starting.count == target.sets.count, let first = starting.first,
+              (6...9).contains(first.targetRPE), first.reps > 0,
+              let load = first.weightKg, load.isFinite, load > 0,
+              starting.allSatisfy({ $0 == first }) else { return nil }
+        let ratings = target.sets.enumerated().compactMap { index, effective -> Double? in
+            // A set intentionally changed in the workout no longer samples the starting prescription.
+            guard effective == first, let id = performed[index],
+                  let actual = entry.sets.first(where: { $0.id == id && $0.kind == .working }),
+                  let weight = actual.weightKg, StrengthPerformance.sameLoad(weight, load),
+                  actual.reps == first.reps, let rpe = actual.rpe, (1...10).contains(rpe) else { return nil }
+            return rpe
+        }
+        guard !ratings.isEmpty else { return nil }
+        let hard = ratings.count(where: { $0 > first.targetRPE + 1 })
+        let easy = ratings.count(where: { $0 <= first.targetRPE - 1 })
+        let acceptedReduction = target.startingSets != nil && target.sets.contains {
+            let weight = $0.weightKg ?? load
+            return (weight < load && $0.reps == first.reps) || (weight == load && $0.reps < first.reps)
+        }
+        if acceptedReduction, easy == 0, ratings.contains(where: { $0 == 10 || $0 >= first.targetRPE + 2 }) {
+            return Observation(prescription: starting, direction: .harder, ratings: ratings, offTarget: hard)
+        }
+        guard ratings.count >= 2, ratings.count > starting.count / 2 else { return nil }
+        if hard >= 2, hard > ratings.count / 2, easy == 0 {
+            return Observation(prescription: starting, direction: .harder, ratings: ratings, offTarget: hard)
+        }
+        if easy >= 2, easy > ratings.count / 2, hard == 0 {
+            return Observation(prescription: starting, direction: .easier, ratings: ratings, offTarget: easy)
+        }
+        return nil
+    }
+
+    private static func sameRoutine(_ first: StrengthSession, _ second: StrengthSession) -> Bool {
+        guard first.focus == second.focus else { return false }
+        if let routine = second.routineID { return first.routineID == routine }
+        return first.routineID == nil && first.name == second.name
+    }
+}

@@ -1276,6 +1276,23 @@
         }
       }
     },
+    "Adjust the next set": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajusta la siguiente serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axusta a seguinte serie"
+          }
+        }
+      }
+    },
     "Adjusted": {
       "extractionState": "manual",
       "localizations": {
@@ -2020,6 +2037,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aplicar"
+          }
+        }
+      }
+    },
+    "Apply if this weight is available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplica el cambio si tienes ese peso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplica o cambio se tes ese peso."
           }
         }
       }
@@ -4162,6 +4196,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conectado"
+          }
+        }
+      }
+    },
+    "Consider a small increase within the lift’s load steps or rep range.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valora subir un poco el peso o las repeticiones dentro del margen del ejercicio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valora subir un pouco o peso ou as repeticións dentro da marxe do exercicio."
           }
         }
       }
@@ -7103,6 +7154,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Datos de esforzo en {1} de {2} sesións."
+          }
+        }
+      }
+    },
+    "Effort differed in {1} of {2} comparable sets across this workout and {3}. Typically {4}, target {5}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El esfuerzo se desvió en {1} de {2} series comparables entre este entreno y el del {3}. Valor típico: {4}. Objetivo: {5}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esforzo desviouse en {1} de {2} series comparables entre este adestramento e o do {3}. Valor típico: {4}. Obxectivo: {5}."
           }
         }
       }
@@ -10503,6 +10571,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manter as carreiras separadas"
+          }
+        }
+      }
+    },
+    "Keep target": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener objetivo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter obxectivo"
           }
         }
       }
@@ -18786,6 +18871,23 @@
         }
       }
     },
+    "Review rest, starting weight, or reps for this lift.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa el descanso, el peso inicial o las repeticiones de este ejercicio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa o descanso, o peso inicial ou as repeticións deste exercicio."
+          }
+        }
+      }
+    },
     "Review rotation suggestions": {
       "extractionState": "manual",
       "localizations": {
@@ -18867,6 +18969,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisa a dor ou as agulletas localizadas que indiquei nos meus check-ins. Valóraas xunto coa miña VFC, a miña frecuencia cardíaca en repouso, o sono, os check-ins e as miñas últimas sesións de forza e carreiras. Dime se debo adestrar, cambiar exercicios, deixar de correr ou ir a un profesional sanitario. Non diagnostiques. Se painGuidance nos datos é máis prudente que a túa lectura, segue ese criterio."
+          }
+        }
+      }
+    },
+    "Review the weight or reps for the next set.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa el peso o las repeticiones de la siguiente serie."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa o peso ou as repeticións da seguinte serie."
           }
         }
       }
@@ -20448,6 +20567,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opcións de configuración"
+          }
+        }
+      }
+    },
+    "Several lifts felt easier than planned in the same two workouts. Review which exercises are ready to progress.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varios ejercicios fueron más fáciles de lo previsto en los mismos dos entrenos. Revisa en cuáles puedes progresar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varios exercicios foron máis fáciles do previsto nos mesmos dous adestramentos. Revisa en cales podes progresar."
+          }
+        }
+      }
+    },
+    "Several lifts felt harder than planned in the same two workouts. Review the routine’s total work and rest.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varios ejercicios fueron más duros de lo previsto en los mismos dos entrenos. Revisa el volumen y los descansos de la rutina."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varios exercicios foron máis duros do previsto nos mesmos dous adestramentos. Revisa o volume e os descansos da rutina."
           }
         }
       }
@@ -23512,6 +23665,23 @@
         }
       }
     },
+    "The last set felt harder than planned. Use the suggested rest before the next set.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La última serie fue más dura de lo previsto. Haz el descanso sugerido antes de la siguiente."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A última serie foi máis dura do previsto. Fai o descanso suxerido antes da seguinte."
+          }
+        }
+      }
+    },
     "The linked run changed. Open progress again and retry.": {
       "extractionState": "manual",
       "localizations": {
@@ -24651,6 +24821,23 @@
         }
       }
     },
+    "Train can suggest a different weight or reps from the effort you log.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenar puede sugerirte otro peso u otras repeticiones según el esfuerzo que registres."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adestrar pode suxerirche outro peso ou outras repeticións segundo o esforzo que rexistres."
+          }
+        }
+      }
+    },
     "Train on your usual days at a comfortable effort. A walk, an easy run or a light lift may help.": {
       "extractionState": "manual",
       "localizations": {
@@ -25008,6 +25195,40 @@
         }
       }
     },
+    "Two sets felt easier than planned.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos series fueron más fáciles de lo previsto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dúas series foron máis fáciles do previsto."
+          }
+        }
+      }
+    },
+    "Two sets felt harder than planned.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos series fueron más duras de lo previsto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dúas series foron máis duras do previsto."
+          }
+        }
+      }
+    },
     "Unchanged": {
       "extractionState": "manual",
       "localizations": {
@@ -25021,6 +25242,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sen cambios"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfacer"
           }
         }
       }
@@ -27758,6 +27996,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Indicaches que estás enfermo. Descansa ata que melloren os síntomas e volve pouco a pouco."
+          }
+        }
+      }
+    },
+    "You logged {1} of {2} reps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registraste {1} de {2} repeticiones."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistraches {1} de {2} repeticións."
+          }
+        }
+      }
+    },
+    "You logged {1}. The target was {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registraste {1}. El objetivo era {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistraches {1}. O obxectivo era {2}."
           }
         }
       }
