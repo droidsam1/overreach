@@ -10,11 +10,23 @@ struct RunWalkProgressionTests {
     private var now: Date { today.startDate(in: calendar).addingTimeInterval(12 * 3_600) }
     private let goal = RunningGoal(distanceMeters: 5_000, aimsForPainFree: true)
 
+    /// Without `splits`, the watch saw the whole run as one running segment.
     private func run(
         daysAgo: Int, distanceKm: Double, id: String, splits: RunWalkSplits? = nil
     ) -> RunActivity {
-        RunActivity(id: id, source: .garmin, startedAt: now.addingTimeInterval(-Double(daysAgo) * 86_400 - 3_600),
-                    durationSeconds: distanceKm * 400, distanceMeters: distanceKm * 1_000, runWalk: splits)
+        let whole = RunWalkSplits(running: .init(distanceMeters: distanceKm * 1_000, durationSeconds: distanceKm * 400,
+                                                 segments: 1, longestSegmentMeters: distanceKm * 1_000))
+        let whole = RunWalkSplits(running: .init(
+            distanceMeters: distanceKm * 1_000, durationSeconds: distanceKm * 400, segments: 1,
+            longestSegmentMeters: distanceKm * 1_000
+        ))
+                    durationSeconds: distanceKm * 400, distanceMeters: distanceKm * 1_000, runWalk: splits ?? whole)
+    }
+
+    private func unsplit(daysAgo: Int, distanceKm: Double, id: String) -> RunActivity {
+        RunActivity(id: id, source: .appleHealth,
+                    startedAt: now.addingTimeInterval(-Double(daysAgo) * 86_400 - 3_600),
+                    durationSeconds: distanceKm * 400, distanceMeters: distanceKm * 1_000)
     }
 
     private func outcome(_ run: RunActivity, pain: Bool) -> PlannedRunCompletion {
@@ -47,7 +59,23 @@ struct RunWalkProgressionTests {
         #expect(result?.blocks == [.run(meters: 500), .walk(meters: 500), .run(meters: 500)])
     }
 
-    @Test func withoutAWatchSplitTheNextRunStaysWithinTenPercentOfTheLongest() {
+    @Test func aRunWithoutRunWalkDataHasUnknownContinuityAndTheStretchDoesNotGrow() {
+        let result = advise([unsplit(daysAgo: 1, distanceKm: 2, id: "a")])
+        #expect(result?.continuousMeters == nil)
+        #expect(result?.blocks == [.run(meters: 500), .walk(meters: 250), .run(meters: 500), .walk(meters: 250),
+                                   .run(meters: 500)])
+    }
+
+    @Test func aRunTheAthleteSaysTheyDidNotWalkCountsAsContinuous() {
+        let past = unsplit(daysAgo: 1, distanceKm: 2, id: "a")
+        var said = outcome(past, pain: false)
+        said.declaredContinuous = true
+        #expect(advise([past], [said])?.continuousMeters == 2_000)
+        said.declaredContinuous = false
+        #expect(advise([past], [said])?.continuousMeters == nil)
+    }
+
+    @Test func aContinuousRunKeepsTheNextOneWithinTenPercentOfTheLongest() {
         let runs = [run(daysAgo: 7, distanceKm: 1, id: "a"), run(daysAgo: 4, distanceKm: 1.5, id: "b"),
                     run(daysAgo: 1, distanceKm: 2, id: "c")]
         let result = advise(runs, runs.map { outcome($0, pain: false) })

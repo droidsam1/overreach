@@ -11,6 +11,8 @@ public struct RunningGoalResultRow: Identifiable, Hashable, Sendable {
     public let meetsGoal: Bool
     /// Only for a goal that needs continuous running: what the recording shows about walk breaks.
     public let continuityStatus: String?
+    /// The recording has no run/walk data and the goal reads continuity: ask whether the athlete walked.
+    public let asksContinuity: Bool
 }
 
 public struct RunningGoalProgress: Hashable, Sendable {
@@ -42,17 +44,29 @@ public struct RunningGoalProgress: Hashable, Sendable {
             } else {
                 pain = L10n.text("Pain report incomplete")
             }
-            let continuity: String? = goal.requiresContinuousRunning ? goal.outcome(of: result) == .unknownContinuity
-                ? L10n.text("Continuous running not recorded")
-                : result.longestContinuousRunMeters.map {
-                    L10n.format("Longest run without walking: {1} km", format.number($0 / 1_000, maxFractionDigits: 2))
-                } : nil
+            let asks = (goal.requiresContinuousRunning || goal.aimsForPainFree)
+                && result.longestContinuousRunMeters == nil
+            let continuity = Self.continuity(of: result, goal: goal, format: format)
             return RunningGoalResultRow(id: entry.id, result: result,
                                         date: entry.day.startDate(in: calendar).formatted(dateStyle),
                                         summary: distance + time, painStatus: pain, meetsGoal: goal.isMet(by: result),
-                                        continuityStatus: continuity)
+                                        continuityStatus: continuity, asksContinuity: asks)
         }
         status = rows.contains(where: \.meetsGoal) ? L10n.text("Goal confirmed by a linked run")
             : L10n.text("Goal not yet confirmed by linked runs")
+    }
+
+    private static func continuity(of result: PlannedRunCompletion, goal: RunningGoal, format: Format) -> String? {
+        if let measured = result.longestContinuousRunMeters {
+            return goal.requiresContinuousRunning
+                ? L10n.format("Longest run without walking: {1} km",
+                              format.number(measured / 1_000, maxFractionDigits: 2))
+                : nil
+        }
+        switch result.declaredContinuous {
+        case true: return L10n.text("You said you ran it without walking")
+        case false: return L10n.text("You said you walked part of it")
+        default: return goal.requiresContinuousRunning ? L10n.text("Continuous running not recorded") : nil
+        }
     }
 }

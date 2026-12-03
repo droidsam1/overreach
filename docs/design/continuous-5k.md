@@ -130,10 +130,9 @@ between runs are programme practice (NHS).
   lengthens the running stretch by 0.25 km. By arithmetic, with every session tolerated and run as suggested, the
   ceiling alone takes 16 sessions from 1.5 km to 5 km: about 8 weeks at two runs a week. This is a floor from the
   rules, not a prediction.
-- **Mismatch.** For a run without run/walk data the progression takes the whole distance as continuous (ADR-0043,
-  item 5), while the goal check treats it as unknown. An athlete who walks parts of a run recorded only in Apple Health
-  can be moved to longer continuous running than they have done.
-- The AI format guide (`PlanMessage.formatGuide`) does not tell the assistant when to set `continuous`.
+- For a run without run/walk data, neither the goal nor the progression assumes continuity (ADR-0043, item 5, as
+  amended); the athlete can say they ran it all.
+- The AI format guide (`PlanMessage.formatGuide`) says when to set `continuous`.
 
 ## Proposed programming approach
 
@@ -197,6 +196,20 @@ do not plan around pain, and say to see a clinician when it persists or has warn
    FIT file (today downloaded for recent runs and decoded for the track only). The author proposed bridging up to
    10 s; two recordings do not validate that, or any, threshold.
 9. On trails, may walking up a steep climb count as part of a continuous run? Needs a trail recording first.
+
+### Owner decisions, 2026-12-03
+
+Product choices; the evidence below settles none of them.
+
+1. A run without run/walk data has unknown continuity for the progression too.
+2. The athlete may say they ran it all without walking; a measured stretch always wins.
+3. The 5,000 m threshold stays strict.
+4. No next-morning question is added to the goal.
+5. One run meets the goal.
+6. Hip and trunk work is an optional extra with no injury promise (AI format guide only).
+7. The format guide says when to set `continuous` and keeps the advice to cautious limits.
+
+8 and 9 stay open until there are more recordings.
 
 ### What the evidence can settle (independent review)
 

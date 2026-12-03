@@ -80,6 +80,24 @@ struct RunningGoalProgressTests {
         #expect(!RunningGoal(distanceMeters: 5_000).isMet(by: result))
     }
 
+    @Test func theAthleteCanSayARunWithoutRunWalkDataHadNoWalkBreaks() async throws {
+        let goal = RunningGoal(distanceMeters: 5_000, requiresContinuousRunning: true)
+        let (model, _) = try await model(entries: [linkedRun()], goal: goal)
+        let row = try #require(model.runningGoalProgress?.rows.first)
+        #expect(row.asksContinuity && !row.meetsGoal)
+        #expect(row.continuityStatus == "Continuous running not recorded")
+        #expect(await model.saveRunningPain(row, severityDuring: 0, severityAfter: 0, settledByMorning: nil,
+                                            declaredContinuous: true))
+        let said = try #require(model.runningGoalProgress?.rows.first)
+        #expect(said.meetsGoal && said.continuityStatus == "You said you ran it without walking")
+        // A later yes/no answer about pain keeps what the athlete said about walking.
+        #expect(await model.saveRunningPain(said, during: false, after: false))
+        #expect(model.runningGoalProgress?.rows.first?.meetsGoal == true)
+        #expect(await model.saveRunningPain(said, severityDuring: 0, severityAfter: 0, settledByMorning: nil,
+                                            declaredContinuous: false))
+        #expect(model.runningGoalProgress?.rows.first?.meetsGoal == false)
+    }
+
     @Test func savingAReportForAnUnlinkedRunLeavesTheScheduleAlone() async throws {
         let entry = linkedRun()
         let (model, store) = try await model(entries: [entry], goal: RunningGoal(distanceMeters: 5_000))

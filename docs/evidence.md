@@ -607,7 +607,8 @@ injury types. The cohort is observational, with self-reported injuries; the 10% 
 
 **Inside the ceiling (heuristic).** Progress turns walking into running. The running stretch starts from the longest
 continuous running segment without reported pain: Garmin's run/walk detection (`RWD_RUN`) when the watch provides it,
-otherwise the whole run. After a run without reported pain it grows by 0.25 km and repeats with the athlete's own
+or the whole run when the athlete says they ran it all without walking; otherwise it is unknown and does not grow
+from that run (self-reported continuity has not been studied here). After a run without reported pain it grows by 0.25 km and repeats with the athlete's own
 typical walk break (Garmin `RWD_WALK`, 0.1 to 0.5 km, 0.25 km by default) until the ceiling. A new runner begins with
 0.5 km of running, a 0.5 km walk and 0.5 km of running. A run holds the progression, repeating the last tolerated
 session, when its pain was above 3/10 (a configurable product default), did not settle by the next morning, or was

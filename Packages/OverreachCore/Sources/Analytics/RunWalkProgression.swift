@@ -77,7 +77,9 @@ public enum RunWalkProgression {
     }
 
     /// `outcomes` are the confirmed runs of the goal and `painReports` the answers for runs without a planned entry;
-    /// a run without an answer is not treated as painful. Returns nil without a distance goal.
+    /// a run without an answer is not treated as painful. A run's continuous stretch is known from the watch's
+    /// run/walk data, or from the athlete saying they ran it all; otherwise it is unknown and the stretch does not
+    /// grow from it. Returns nil without a distance goal.
     public static func advise(
         goal: RunningGoal?, runs: [RunActivity], outcomes: [PlannedRunCompletion], painReports: [RunPainReport] = [],
         now: Date, calendar: Calendar = .current, settings: Settings = .init()
@@ -102,7 +104,7 @@ public enum RunWalkProgression {
         // Every recent run counts for the ceiling, painful or not: it measures exposure, not tolerance.
         let longest = history.map(\.distanceMeters).max()
         let ceiling = longest.map { min(goal.distanceMeters, down($0 * (1 + settings.sessionIncreaseFraction), unit)) }
-        let continuous = down(painFree.map(\.longestContinuousRunMeters).max() ?? 0, unit)
+        let continuous = down(painFree.compactMap { knownStretch($0, outcomes: outcomes) }.max() ?? 0, unit)
         let session = down(painFree.map(\.distanceMeters).max() ?? 0, unit)
         let splits = painFree.contains { $0.runWalk != nil }
         let result = { (phase: Phase, blocks: [Block]) in
@@ -115,7 +117,8 @@ public enum RunWalkProgression {
             return result(.start, blocks)
         }
         let walk = walkBreak(painFree, settings: settings)
-        let run = max(continuous, settings.segmentStepMeters)
+        // Unknown continuity repeats the starting stretch: there is nothing measured or declared to lengthen.
+        let run = continuous > 0 ? max(continuous, settings.segmentStepMeters) : settings.startRunMeters
 
         if history.suffix(2).count == 2, history.suffix(2).allSatisfy(painful) {
             let shorter = max(settings.startRunMeters, run - settings.segmentStepMeters)
@@ -129,7 +132,7 @@ public enum RunWalkProgression {
             return result(.hold(afterGap: afterGap), layout(run: run, walk: walk, total: min(ceiling, session)))
         }
         // Within one step of the ceiling, the walk break goes: the session is already within the 10% cap.
-        let longer = run + settings.segmentStepMeters
+        let longer = continuous > 0 ? run + settings.segmentStepMeters : run
         let stretch = longer + settings.segmentStepMeters >= ceiling ? ceiling : longer
         return result(.progress, layout(run: stretch, walk: walk, total: ceiling))
     }
@@ -159,6 +162,11 @@ public enum RunWalkProgression {
         (0..<repeats).flatMap { index in
             index == 0 ? [Block.run(meters: run)] : [.walk(meters: walk), .run(meters: run)]
         }
+    }
+
+    private static func knownStretch(_ run: RunActivity, outcomes: [PlannedRunCompletion]) -> Double? {
+        if run.runWalk != nil { return run.longestContinuousRunMeters }
+        return outcomes.contains { $0.declaredContinuous == true && $0.matches(run) } ? run.distanceMeters : nil
     }
 
     /// The athlete's own typical walk break, measured by the watch, or the default.

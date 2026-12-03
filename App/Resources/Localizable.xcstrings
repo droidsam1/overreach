@@ -17392,6 +17392,23 @@
         }
       }
     },
+    "Ran it all without walking": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrí todo sin andar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrín todo sen andar"
+          }
+        }
+      }
+    },
     "Raw data, no hidden instructions": {
       "extractionState": "manual",
       "localizations": {
@@ -24294,6 +24311,23 @@
         }
       }
     },
+    "This recording does not show walk breaks, so your answer is used.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta grabación no muestra si caminaste, así que se usa tu respuesta."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta gravación non mostra se camiñaches, así que se usa a túa resposta."
+          }
+        }
+      }
+    },
     "This report is long. Sharing it as a file keeps the chat app responsive.": {
       "extractionState": "manual",
       "localizations": {
@@ -28285,6 +28319,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dixeches que ultimamente sentiches máis estrés do habitual."
+          }
+        }
+      }
+    },
+    "You said you ran it without walking": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dijiste que la corriste sin andar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dixeches que a corriches sen andar"
+          }
+        }
+      }
+    },
+    "You said you walked part of it": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dijiste que anduviste una parte"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dixeches que andaches unha parte"
           }
         }
       }

@@ -64,6 +64,7 @@ private struct RunningPainView: View {
     @State private var during: Int?
     @State private var after: Int?
     @State private var settled: Bool?
+    @State private var continuous: Bool?
     @Environment(\.dismiss) private var dismiss
 
     init(model: PlanModel, row: RunningGoalResultRow) {
@@ -73,6 +74,7 @@ private struct RunningPainView: View {
         _during = State(initialValue: result.severityDuring ?? result.painDuring.map { $0 ? nil : 0 } ?? nil)
         _after = State(initialValue: result.severityAfter ?? result.painAfter.map { $0 ? nil : 0 } ?? nil)
         _settled = State(initialValue: result.settledByMorning)
+        _continuous = State(initialValue: result.declaredContinuous)
     }
 
     var body: some View {
@@ -96,6 +98,17 @@ private struct RunningPainView: View {
                 } footer: {
                     Text("0 is no pain and 10 is the worst you can imagine. Not medical advice.")
                 }
+                if row.asksContinuity {
+                    Section {
+                        Picker("Ran it all without walking", selection: $continuous) {
+                            Text("Not sure").tag(nil as Bool?)
+                            Text("No").tag(Optional(false))
+                            Text("Yes").tag(Optional(true))
+                        }
+                    } footer: {
+                        Text("This recording does not show walk breaks, so your answer is used.")
+                    }
+                }
             }
             .navigationTitle("Pain report")
             #if os(iOS)
@@ -107,7 +120,8 @@ private struct RunningPainView: View {
                     Button("Save") {
                         Task {
                             let saved = await model.saveRunningPain(
-                                row, severityDuring: during, severityAfter: after, settledByMorning: settled)
+                                row, severityDuring: during, severityAfter: after, settledByMorning: settled,
+                                declaredContinuous: continuous)
                             if saved { dismiss() }
                         }
                     }

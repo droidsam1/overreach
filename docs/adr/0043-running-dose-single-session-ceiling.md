@@ -46,8 +46,9 @@ longest segment and cadence. Per-lap values are not in the list.
 5. **The watch's run/walk split is a domain value.** `RunActivity` gains `runWalk` (`RunWalkSplits`: running,
    walking and standing parts), `lapCount` and `movingDurationSeconds`, with derived `runningPaceSecondsPerKm` and
    `longestContinuousRunMeters`. `GarminImport` decodes them from the activity list with no extra request. They are
-   optional: Apple Health runs and older caches have none, and rules fall back to the whole run as one continuous
-   stretch.
+   optional: Apple Health runs and older caches have none. For those, continuity is unknown (amended 2026-12-03):
+   the goal needing it is not met and the progression does not lengthen the stretch from them, unless the athlete
+   says they ran it all without walking. A measured stretch always wins over that answer.
 6. **Distance, never pace, sets the effort.** Outdoor runs with stops make pace an unreliable target; the
    conversational-pace cue stays.
 
