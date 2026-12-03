@@ -47,95 +47,108 @@ enum RoutineSections {
         var now: Date
     }
 
-    static func make(
-        _ input: Input, row: (Routine, _ isNext: Bool, _ lastDone: String) -> RoutineRow, format: Format,
-        calendar: Calendar
-    ) -> [RoutineSection] {
-        let byID = Dictionary(input.routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let lastDone = lastDoneDates(input.sessions)
-        let lastDoneText = { (routine: Routine) in
-            lastDoneText(lastDone[routine.id], now: input.now, calendar: calendar)
-        }
-        var placed: Set<UUID> = []
-        var sections: [RoutineSection] = []
+    typealias MakeRow = (Routine, _ isNext: Bool, _ lastDone: String) -> RoutineRow
 
-        // What the athlete trains now: the running block, or else the rotation they follow.
+    static func make(_ input: Input, row: MakeRow, format: Format, calendar: Calendar) -> [RoutineSection] {
+        let byID = Dictionary(input.routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let dates = lastDoneDates(input.sessions)
+        let makeRow: (Routine, Bool) -> RoutineRow = { routine, isNext in
+            row(routine, isNext, lastDoneText(dates[routine.id], now: input.now, calendar: calendar))
+        }
+        var sections: [RoutineSection] = []
+        if let current = currentSection(input, byID: byID, row: makeRow, calendar: calendar) {
+            sections.append(current)
+        }
+        var placed = Set(sections.flatMap(\.rows).map(\.id))
+        sections += upcomingSections(
+            input, byID: byID, placed: &placed, row: makeRow, format: format, calendar: calendar
+        )
+        let rest = input.routines.filter { !placed.contains($0.id) }
+        return sections + restSections(rest, dates: dates, inUse: !sections.isEmpty, now: input.now, row: makeRow)
+    }
+
+    /// What the athlete trains now: the running block, or else the rotation they follow.
+    private static func currentSection(
+        _ input: Input, byID: [UUID: Routine], row: (Routine, Bool) -> RoutineRow, calendar: Calendar
+    ) -> RoutineSection? {
         let running = PlanSchedule.runningBlock(input.blocks, today: input.today, calendar: calendar)
         let blockRoutines = (running?.routineIDs ?? []).compactMap { byID[$0] }
         if !blockRoutines.isEmpty {
-            placed.formUnion(blockRoutines.map(\.id))
-            sections.append(RoutineSection(
+            return RoutineSection(
                 id: "current", kind: .current, title: L10n.text("This block"), detail: input.planDetail,
-                rows: blockRoutines.map { row($0, $0.id == input.planNext, lastDoneText($0)) },
-                startsCollapsed: false
-            ))
-        } else if let rotation = currentRotation(input, calendar: calendar) {
-            let rotationRoutines = rotation.order.compactMap { UUID(uuidString: $0.id).flatMap { byID[$0] } }
-            if rotationRoutines.count >= 2 {
-                let next = UUID(uuidString: rotation.next.id)
-                placed.formUnion(rotationRoutines.map(\.id))
-                sections.append(RoutineSection(
-                    id: "current", kind: .current, title: L10n.text("Your rotation"),
-                    detail: L10n.text("The order you have been following"),
-                    rows: rotationRoutines.map { row($0, $0.id == next, lastDoneText($0)) },
-                    startsCollapsed: false
-                ))
-            }
+                rows: blockRoutines.map { row($0, $0.id == input.planNext) }, startsCollapsed: false
+            )
         }
+        guard let rotation = currentRotation(input, calendar: calendar) else { return nil }
+        let routines = rotation.order.compactMap { UUID(uuidString: $0.id).flatMap { byID[$0] } }
+        guard routines.count >= 2 else { return nil }
+        let next = UUID(uuidString: rotation.next.id)
+        return RoutineSection(
+            id: "current", kind: .current, title: L10n.text("Your rotation"),
+            detail: L10n.text("The order you have been following"),
+            rows: routines.map { row($0, $0.id == next) }, startsCollapsed: false
+        )
+    }
 
-        // Blocks still to come, in order, each with the routines it adds.
+    /// Blocks still to come, in order, each with the routines it adds.
+    private static func upcomingSections(
+        _ input: Input, byID: [UUID: Routine], placed: inout Set<UUID>, row: (Routine, Bool) -> RoutineRow,
+        format: Format, calendar: Calendar
+    ) -> [RoutineSection] {
         let upcoming = input.blocks.filter { $0.isDeclared && $0.start > input.today }.sorted { $0.start < $1.start }
+        var sections: [RoutineSection] = []
         for block in upcoming {
             let routines = block.routineIDs.compactMap { byID[$0] }.filter { !placed.contains($0.id) }
             guard !routines.isEmpty else { continue }
             placed.formUnion(routines.map(\.id))
-            let name = block.name ?? block.focus.displayName
             let starts = block.start.startDate(in: calendar)
                 .formatted(.dateTime.day().month(.abbreviated).locale(format.locale))
             sections.append(RoutineSection(
-                id: "upcoming-\(block.start)", kind: .upcoming, title: L10n.format("Coming up: {1}", name),
-                detail: L10n.format("Starts {1}", starts),
-                rows: routines.map { row($0, false, lastDoneText($0)) }, startsCollapsed: false
+                id: "upcoming-\(block.start)", kind: .upcoming,
+                title: L10n.format("Coming up: {1}", block.name ?? block.focus.displayName),
+                detail: L10n.format("Starts {1}", starts), rows: routines.map { row($0, false) },
+                startsCollapsed: false
             ))
         }
+        return sections
+    }
 
-        // The rest, most recently done first; routines never done (often just created) before old ones.
-        let rest = input.routines.filter { !placed.contains($0.id) }.sorted { lhs, rhs in
-            switch (lastDone[lhs.id], lastDone[rhs.id]) {
+    /// The routines in no block or rotation, most recently done first; never done (often just created) first.
+    private static func restSections(
+        _ routines: [Routine], dates: [UUID: Date], inUse: Bool, now: Date, row: (Routine, Bool) -> RoutineRow
+    ) -> [RoutineSection] {
+        guard !routines.isEmpty else { return [] }
+        let rest = routines.sorted { lhs, rhs in
+            switch (dates[lhs.id], dates[rhs.id]) {
             case let (left?, right?): left > right
             case (nil, _?): true
             case (_?, nil): false
             case (nil, nil): lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
             }
         }
-        guard !rest.isEmpty else { return sections }
-        let dormantSince = input.now.addingTimeInterval(-Double(dormantAfterDays) * 86_400)
-        let isDormant = { (routine: Routine) in lastDone[routine.id].map { $0 < dormantSince } ?? false }
-
-        if sections.isEmpty {
-            // Nothing planned or followed: recent routines up front, old ones folded away.
-            let recent = rest.filter { !isDormant($0) }
-            let dormant = rest.filter(isDormant)
-            if !recent.isEmpty {
-                sections.append(RoutineSection(
-                    id: "other", kind: .other, title: L10n.text("Routines"), detail: nil,
-                    rows: recent.map { row($0, false, lastDoneText($0)) }, startsCollapsed: false
-                ))
-            }
-            if !dormant.isEmpty {
-                sections.append(RoutineSection(
-                    id: "dormant", kind: .dormant,
-                    title: recent.isEmpty
-                        ? L10n.text("Routines") : L10n.format("Not used lately ({1})", dormant.count),
-                    detail: nil, rows: dormant.map { row($0, false, lastDoneText($0)) },
-                    startsCollapsed: !recent.isEmpty
-                ))
-            }
-        } else {
-            sections.append(RoutineSection(
+        if inUse {
+            return [RoutineSection(
                 id: "other", kind: .other, title: L10n.format("Other routines ({1})", rest.count),
                 detail: L10n.text("Earlier blocks and routines outside your plan"),
-                rows: rest.map { row($0, false, lastDoneText($0)) }, startsCollapsed: true
+                rows: rest.map { row($0, false) }, startsCollapsed: true
+            )]
+        }
+        // Nothing planned or followed: recent routines up front, old ones folded away.
+        let since = now.addingTimeInterval(-Double(dormantAfterDays) * 86_400)
+        let dormant = rest.filter { dates[$0.id].map { $0 < since } ?? false }
+        let recent = rest.filter { routine in !dormant.contains { $0.id == routine.id } }
+        var sections: [RoutineSection] = []
+        if !recent.isEmpty {
+            sections.append(RoutineSection(
+                id: "other", kind: .other, title: L10n.text("Routines"), detail: nil,
+                rows: recent.map { row($0, false) }, startsCollapsed: false
+            ))
+        }
+        if !dormant.isEmpty {
+            sections.append(RoutineSection(
+                id: "dormant", kind: .dormant,
+                title: recent.isEmpty ? L10n.text("Routines") : L10n.format("Not used lately ({1})", dormant.count),
+                detail: nil, rows: dormant.map { row($0, false) }, startsCollapsed: !recent.isEmpty
             ))
         }
         return sections

@@ -246,7 +246,11 @@ public final class RoutinesModel {
             planNext: planNext, planDetail: planDetail, today: CalendarDay(now, calendar: calendar), now: now
         )
         return RoutineSections.make(
-            input, row: { self.row($0, names: names, isNext: $1, lastDone: $2) }, format: format, calendar: calendar
+            input,
+            row: { routine, isNext, lastDone in
+                self.row(routine, names: names, isNext: isNext, lastDone: lastDone)
+            },
+            format: format, calendar: calendar
         )
     }
 
