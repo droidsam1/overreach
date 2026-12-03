@@ -49,22 +49,14 @@ extension PlanImporter {
             explanation(of: failure)
         case .empty:
             "There are no routines, exercise settings, blocks, goal or runs."
-        case let .unnamedRoutine(index):
-            "routines[\(index)] has no name."
-        case let .emptyRoutine(name):
-            "Routine \"\(name)\" has no exercises."
-        case let .duplicateRoutine(id):
-            "Two routines use the id \"\(id)\"."
         case let .unknownExercise(name, closest):
             "\"\(name)\" is not in the catalog" + (closest.map { "; the closest is \"\($0)\"" } ?? "") + "."
         case let .missingExercise(index):
             "exerciseSettings[\(index)] does not say which exercise."
         case let .invalidValue(field, value, expected):
             "\(field) is \(value); expected \(expected)."
-        case let .unknownRoutine(name):
-            "Block routine \"\(name)\" is not the id or name of a routine in this plan or in my routines."
-        case let .prescriptionOutsideRoutine(routine, exercise):
-            "Routine \"\(routine)\" has a prescription for \"\(exercise)\", which is not one of its exercises."
+        case .unnamedRoutine, .emptyRoutine, .duplicateRoutine, .unknownRoutine, .prescriptionOutsideRoutine:
+            routineExplanation(of: issue)
         case .needsHybridGoal, .completedRun, .unknownRun, .duplicateRun:
             runExplanation(of: issue)
         }
@@ -93,6 +85,23 @@ extension PlanImporter {
             "Two runs use \"\(id)\"."
         case let .needsHybridGoal(field):
             "\(field) needs a hybrid goal: set goal.kind to \"hybrid\"."
+        default:
+            ""
+        }
+    }
+
+    private static func routineExplanation(of issue: PlanIssue) -> String {
+        switch issue {
+        case let .unnamedRoutine(index):
+            "routines[\(index)] has no name."
+        case let .emptyRoutine(name):
+            "Routine \"\(name)\" has no exercises."
+        case let .duplicateRoutine(id):
+            "Two routines use the id \"\(id)\"."
+        case let .unknownRoutine(name):
+            "Block routine \"\(name)\" is not the id or name of a routine in this plan or in my routines."
+        case let .prescriptionOutsideRoutine(routine, exercise):
+            "Routine \"\(routine)\" has a prescription for \"\(exercise)\", which is not one of its exercises."
         default:
             ""
         }

@@ -31,12 +31,6 @@ extension PlanImportModel {
             text(failure)
         case .empty:
             L10n.text("The plan has nothing to import.")
-        case .unnamedRoutine:
-            L10n.text("A routine has no name.")
-        case let .emptyRoutine(name):
-            L10n.format("Routine “{1}” has no exercises.", name)
-        case let .duplicateRoutine(id):
-            L10n.format("Two routines share the id “{1}”.", id)
         case let .unknownExercise(name, closest?):
             L10n.format("Unknown exercise “{1}”. Closest: {2}.", name, closest)
         case let .unknownExercise(name, nil):
@@ -45,10 +39,8 @@ extension PlanImportModel {
             L10n.text("Some exercise settings do not say which exercise.")
         case let .invalidValue(field, value, _):
             L10n.format("Invalid value in {1}: {2}.", field, value)
-        case let .unknownRoutine(name):
-            L10n.format("A block uses the routine “{1}”, which is not in the plan or in your routines.", name)
-        case let .prescriptionOutsideRoutine(routine, exercise):
-            L10n.format("Routine “{1}” gives sets and reps for “{2}”, which it does not include.", routine, exercise)
+        case .unnamedRoutine, .emptyRoutine, .duplicateRoutine, .unknownRoutine, .prescriptionOutsideRoutine:
+            routineText(issue)
         case .needsHybridGoal, .completedRun, .unknownRun, .duplicateRun:
             runText(issue)
         }
@@ -94,5 +86,22 @@ extension PlanImportModel {
             date(day), format.number(Double(value) / 1_000, maxFractionDigits: 2),
             format.number(Double(longest) / 1_000, maxFractionDigits: 2)
         )
+    }
+
+    private func routineText(_ issue: PlanIssue) -> String {
+        switch issue {
+        case .unnamedRoutine:
+            L10n.text("A routine has no name.")
+        case let .emptyRoutine(name):
+            L10n.format("Routine “{1}” has no exercises.", name)
+        case let .duplicateRoutine(id):
+            L10n.format("Two routines share the id “{1}”.", id)
+        case let .unknownRoutine(name):
+            L10n.format("A block uses the routine “{1}”, which is not in the plan or in your routines.", name)
+        case let .prescriptionOutsideRoutine(routine, exercise):
+            L10n.format("Routine “{1}” gives sets and reps for “{2}”, which it does not include.", routine, exercise)
+        default:
+            ""
+        }
     }
 }
