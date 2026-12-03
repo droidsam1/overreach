@@ -49,6 +49,9 @@ struct TodayHero<Action: View>: View {
         Card(tone: tone) {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 summary
+                if let notice = model.symptomAdviceNotice {
+                    Text(verbatim: notice).font(.caption).foregroundStyle(.secondary)
+                }
                 if let done {
                     TodayDoneSummary(done: done, tone: tone)
                 } else {
@@ -108,9 +111,6 @@ struct TodayHero<Action: View>: View {
                     Text(model.heroReason).font(.subheadline).foregroundStyle(.secondary)
                         .accessibilitySortPriority(2)
                     if let pain = model.visiblePainGuidance { painLink(pain) }
-                }
-                if let notice = model.symptomAdviceNotice {
-                    Text(verbatim: notice).font(.caption).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
