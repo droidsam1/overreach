@@ -104,6 +104,9 @@ struct TodayHero<Action: View>: View {
                         .accessibilitySortPriority(2)
                     if let pain = model.painGuidance { painLink(pain) }
                 }
+                if let pending = model.pendingRotationSummary {
+                    Text(verbatim: pending).font(.subheadline).foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
