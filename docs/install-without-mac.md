@@ -31,6 +31,18 @@ Pick one tool:
 Then, on the iPhone: **Settings → General → VPN & Device Management →** trust your Apple ID, and enable
 **Settings → Privacy & Security → Developer Mode** if iOS asks for it.
 
+## Renew the signature or reinstall
+
+Before renewing with Sideloadly, make a backup in **Settings → Backup** and save it outside the app.
+Use the same Apple ID and bundle identifier, and install over the existing copy. In one reported iPhone
+test, renewing with Sideloadly preserved the previous Overreach history. Open the app after renewing
+and check that your history is still there.
+
+Deleting Overreach removes its local data. Before deleting it, keep a backup in Files or on another
+device. After reinstalling, use **Settings → Backup → Restore from file** and check your history.
+The [renewal and reinstall check](https://github.com/droidsam1/overreach/issues/11) still needs an
+end-to-end test of deletion, reinstall and restore.
+
 ## Limits with a free Apple ID
 
 - The app stops opening after **7 days** and must be refreshed (AltStore can automate it).
@@ -38,8 +50,8 @@ Then, on the iPhone: **Settings → General → VPN & Device Management →** tr
 - iCloud/CloudKit and TestFlight are not available (ADR-0004).
 - **Apple Health does not work.** Verified with Sideloadly on Windows: the app shows "Missing
   com.apple.developer.healthkit entitlement". The IPA carries the entitlement, but the provisioning profile the
-  tool gets from Apple does not enable HealthKit, so the re-signed app loses it (ADR-0021). Everything else
-  works. For Health, install from a Mac (below) or use the paid account.
+  tool gets from Apple does not enable HealthKit, so the re-signed app loses it (ADR-0021). For Health,
+  install from a Mac (below) or use the paid account.
 
 ## With Apple Health: install from a Mac
 
