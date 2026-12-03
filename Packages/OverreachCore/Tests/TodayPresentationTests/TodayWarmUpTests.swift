@@ -221,7 +221,7 @@ private struct WarmUpSource: MetricsSource {
     }
 
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
-        [20.0, 7 * 24].map { hours in
+        [20.0, 168.0].map { hours in
             RunActivity(
                 id: "run-\(hours)", source: .garmin, startedAt: now.addingTimeInterval(-hours * 3_600),
                 durationSeconds: 1_800, distanceMeters: 4_000, aerobicTrainingEffect: 2
