@@ -302,7 +302,7 @@ private struct SessionList: View {
                     .foregroundStyle(.tint)
             }
             ForEach($model.exercises) { $exercise in
-                let tone: StatusTone? = exercise.isComplete ? .done : nil
+                let tone: StatusTone? = exercise.isComplete ? .completed(.strength) : nil
                 let middle = CardRowBackground(tone: tone, position: .middle)
                 Section {
                     HStack {
@@ -310,7 +310,7 @@ private struct SessionList: View {
                         VStack(alignment: .leading, spacing: Spacing.xSmall) {
                             Text(exercise.name).font(.headline)
                             if exercise.isComplete {
-                                StatusLabel(title: L10n.text("Done"), tone: .done).font(.footnote)
+                                StatusLabel(title: L10n.text("Done"), tone: .completed(.strength)).font(.footnote)
                             }
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

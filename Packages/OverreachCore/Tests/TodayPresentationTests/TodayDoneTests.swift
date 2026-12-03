@@ -48,6 +48,7 @@ struct TodayDoneTests {
         let session = try #require(done.sessions.first)
 
         #expect(done.title == "Push A completed")
+        #expect(done.activity == .strength)
         #expect(done.sessions.count == 1)
         #expect(session.duration == "60 min")
         #expect(session.sets == 1)
@@ -72,6 +73,7 @@ struct TodayDoneTests {
         let session = try #require(done.sessions.first)
 
         #expect(done.title == "Run completed")
+        #expect(done.activity == .run)
         #expect(session.duration == "30 min")
         #expect(session.distance == "5 km")
         #expect(session.pace == "6:00 /km")
@@ -91,6 +93,7 @@ struct TodayDoneTests {
         let done = try #require(model.doneToday)
 
         #expect(done.title == "Rest logged")
+        #expect(done.activity == .rest)
         #expect(done.sessions.isEmpty)
         #expect(done.tomorrow.map(\.title) == ["Easy run"])
         #expect(done.tomorrow.first?.detail == "5 km")
@@ -106,6 +109,7 @@ struct TodayDoneTests {
         let done = try #require(model.doneToday)
 
         #expect(done.title == "Run completed")
+        #expect(done.activity == nil)
         #expect(done.sessions.map(\.title) == ["Run completed", "Push A completed"])
         #expect(done.sessions.first?.distance == nil)
         #expect(done.sessions.first?.pace == nil)

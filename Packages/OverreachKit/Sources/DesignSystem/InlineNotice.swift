@@ -42,7 +42,7 @@ public struct InlineNotice: View {
         case .caution: Text("Warning")
         case .critical: Text("Error")
         case .neutral: Text("Note")
-        case .done: Text("Done")
+        case .done, .doneStrength, .doneRun, .doneWalk, .doneRest: Text("Done")
         }
     }
 }

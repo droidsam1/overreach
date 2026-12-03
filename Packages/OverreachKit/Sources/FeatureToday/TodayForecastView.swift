@@ -147,7 +147,7 @@ struct TodayWeatherToolbarLabel: View {
                 WeatherSymbol(systemName: "cloud.sun", tone: .muted)
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.caption2)
-                    .foregroundStyle(StatusTone.caution.color)
+                    .foregroundStyle(StatusTone.caution.accent)
                     .accessibilityHidden(true)
             case .ready:
                 WeatherSymbol(systemName: model.toolbarSymbol, tone: model.toolbarSky?.tone ?? .cloudy)

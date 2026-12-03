@@ -15,6 +15,17 @@ extension ReadinessLevel {
     }
 }
 
+extension TodayDone.Activity {
+    /// The palette colour of what was done today.
+    var kind: ActivityKind {
+        switch self {
+        case .strength: .strength
+        case .run: .run
+        case .rest: .rest
+        }
+    }
+}
+
 /// The primary button of the hero: the tone's accent with the text drawn on it (contrast pairs of ADR-0042).
 struct ToneButtonStyle: ButtonStyle {
     let tone: StatusTone
@@ -47,10 +58,10 @@ struct TodayHero<Action: View>: View {
 
     private var done: TodayDone? { model.doneToday }
 
-    /// Violet once training is done, green for a rest day, otherwise the readiness tone.
+    /// Once the day is done, the colour of what was done (neutral ink for a mixed day); otherwise the readiness tone.
     private var tone: StatusTone {
-        guard done != nil else { return model.readinessLevel.tone }
-        return model.nextAction == .restLogged ? .positive : .done
+        guard let done else { return model.readinessLevel.tone }
+        return .completed(done.activity?.kind)
     }
 
     var body: some View {

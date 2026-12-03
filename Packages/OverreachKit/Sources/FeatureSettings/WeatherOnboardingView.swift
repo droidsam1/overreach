@@ -89,7 +89,7 @@ struct WeatherOnboardingView: View {
             Label {
                 Text("Weather is connected.")
             } icon: {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(StatusTone.positive.color)
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(StatusTone.positive.accent)
             }
             .accessibilityElement(children: .combine)
             if let note = model.note {
@@ -99,7 +99,7 @@ struct WeatherOnboardingView: View {
             Label {
                 Text(verbatim: message)
             } icon: {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(StatusTone.caution.color)
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(StatusTone.caution.accent)
             }
             .accessibilityElement(children: .combine)
         }

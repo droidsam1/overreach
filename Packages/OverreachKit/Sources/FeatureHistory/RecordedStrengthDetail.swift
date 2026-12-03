@@ -8,7 +8,7 @@ struct RecordedStrengthRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
             Image(systemName: "dumbbell.fill")
-                .foregroundStyle(ActivityColor.strength)
+                .foregroundStyle(ActivityPalette.strength)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                 Text(recording.title).font(.headline)

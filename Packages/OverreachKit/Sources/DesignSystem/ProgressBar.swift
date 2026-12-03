@@ -60,7 +60,10 @@ public struct ProgressBar: View {
 #Preview("Progress") {
     VStack(spacing: 16) {
         ProgressBar(
-            segments: [.init(fraction: 0.33, color: .purple), .init(fraction: 0.33, color: .blue)],
+            segments: [
+                .init(fraction: 0.33, color: ActivityPalette.strength),
+                .init(fraction: 0.33, color: ActivityPalette.run),
+            ],
             accessibilityLabel: "Week", accessibilityValue: "4 of 6")
         ProgressBar(segments: [], accessibilityLabel: "Week", accessibilityValue: "0 of 6")
     }

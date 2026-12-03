@@ -60,8 +60,8 @@ struct TodayWeekCard: View {
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
             ProgressBar(
                 segments: [
-                    .init(fraction: week.strengthSegment, color: WeekDayKind.strengthColor),
-                    .init(fraction: week.runSegment, color: WeekDayKind.runColor),
+                    .init(fraction: week.strengthSegment, color: ActivityPalette.strength),
+                    .init(fraction: week.runSegment, color: ActivityPalette.run),
                 ],
                 accessibilityLabel: week.summary, accessibilityValue: ""
             )
@@ -81,7 +81,7 @@ struct TodayWeekCard: View {
 
     private func sessionRow(_ row: Row, action: @escaping () -> Void) -> some View {
         let (kind, title, detail, originalTitle, tag) = (row.kind, row.title, row.detail, row.originalTitle, row.tag)
-        let color = kind == .run ? WeekDayKind.runColor : WeekDayKind.strengthColor
+        let color = kind == .run ? ActivityPalette.run : ActivityPalette.strength
         return Button(action: action) {
             HStack(spacing: Spacing.small + Spacing.xSmall) {
                 IconTile(symbolName: kind == .run ? "figure.run" : "dumbbell.fill", color: color)

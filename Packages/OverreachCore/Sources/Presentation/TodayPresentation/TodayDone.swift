@@ -47,6 +47,23 @@ public struct TodayDone: Hashable, Sendable {
     public let title: String
     public let sessions: [Session]
     public let tomorrow: [NextSession]
+
+    /// What kind of day it was, for the colour of the done hero.
+    public enum Activity: Hashable, Sendable {
+        case strength, run, rest
+    }
+
+    /// Rest when nothing was trained, the kind of the sessions when they all share one, `nil` for a mixed day.
+    public var activity: Activity? {
+        guard !sessions.isEmpty else { return .rest }
+        let kinds = Set(sessions.map { session -> Activity in
+            switch session.id {
+            case .strength, .recording: .strength
+            case .run: .run
+            }
+        })
+        return kinds.count == 1 ? kinds.first : nil
+    }
 }
 
 extension TodayDone {

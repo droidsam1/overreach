@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Changed
+- One colour per activity everywhere (strength violet, run blue, walk pink, rest and sleep teal) from a single
+  `ActivityPalette`, so a run is no longer green in History. The done hero takes the colour of what was done and a
+  mixed day uses a neutral ink; state tones no longer use system colours. The app tint is a neutral ink and the brand
+  orange stays in the app icon and onboarding (#437, #438).
 - Automatic strength prescriptions now choose rep ranges by exercise profile (#430).
 - The daily check-in sheet asks energy, soreness, stress and sleep quality with the same symbol-and-word scales as
   the Today card (energy now uses battery symbols), puts the questions that change the recommendation first, folds

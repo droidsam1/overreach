@@ -43,7 +43,7 @@ public struct PlanProgressView: View {
                                         Text(block.summary).foregroundStyle(.secondary)
                                         if let fraction = block.fraction {
                                             ProgressBar(
-                                                segments: [.init(fraction: fraction, color: WeekDayKind.strengthColor)],
+                                                segments: [.init(fraction: fraction, color: ActivityPalette.strength)],
                                                 accessibilityLabel: block.summary, accessibilityValue: ""
                                             )
                                             .accessibilityHidden(true)
