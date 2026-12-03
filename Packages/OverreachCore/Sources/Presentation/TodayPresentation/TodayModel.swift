@@ -184,9 +184,12 @@ public final class TodayModel {
     }
 
     public func recordWarmUpQuestionSaved(_ sheet: CheckInModel) {
-        guard sheet.legResponseQuestionTitle != nil else { return }
-        let answered = sheet.legResponse != nil && sheet.legResponse != .skipped
-        rotationFeedback.chose(answered ? .answered : .skipped, for: .warmUpQuestion, on: sheet.day)
+        guard sheet.legResponseQuestionTitle != nil, let response = sheet.legResponse else { return }
+        let choice: RotationFeedback.Choice = switch response {
+        case .normal, .heavy, .limited: .answered
+        case .notWarmedUp, .skipped: .skipped
+        }
+        rotationFeedback.chose(choice, for: .warmUpQuestion, on: sheet.day)
     }
 
     public func recordRotationCapStarted() {
@@ -706,10 +709,22 @@ public final class TodayModel {
     }
 
     public var shouldAskLegResponse: Bool {
-        showsCheckIn && !isLoading && legResponseRelevant && !restLoggedToday
+        showsCheckIn && !isLoading && !restLoggedToday && hasWarmUpTarget
             && checkIn?.legResponse == nil && suggestedContextQuestion == nil
             && (readinessLevel == .green || readinessLevel == .amber)
             && symptomAdvice == nil
+    }
+
+    private var hasWarmUpTarget: Bool {
+        if legResponseRelevant { return true }
+        if strengthInputs?.assignedRoutine != nil {
+            guard case .startStrength = heroTrainingAction else { return false }
+        } else if !showsOptionalStrength {
+            return false
+        }
+        // A non-torso session can change when the athlete reports a movement limit or heavy legs.
+        guard let context = liftRunContext, let session = liftRunSession(at: context.now) else { return false }
+        return context.carryover.level != .unknown && session.demand != .none
     }
 
     private var suggestedContextQuestion: CheckIn.Context.Question? {
@@ -1267,7 +1282,7 @@ public final class TodayModel {
               let context = liftRun(
                   runs, record: record, profile: profile, since: rotation.last.day.startDate(in: calendar), now: now
               ) else { return }
-        legResponseRelevant = true
+        legResponseRelevant = context.carryover.level != .unknown
         let legResponse = checkIn?.legResponse
         let run = context.run
         let previous = context.previousLegs
@@ -1576,16 +1591,9 @@ public final class TodayModel {
     }
 
     private var strengthRunAdvice: [String] {
-        guard !isLoading, !restLoggedToday, symptomAdvice == nil, let day = loadedDay, let inputs = strengthInputs,
-              inputs.assignedRoutine != nil || showsOptionalStrength, let context = liftRunContext else { return [] }
-        let routine = inputs.assignedRoutine ?? inputs.plannedRoutine
-        let slot = routine.map { SessionRotation.Slot(id: $0.id.uuidString, name: $0.name) } ?? nextWorkout?.slot
-        guard let slot, let last = inputs.sessions.filter({
-            SessionRotation.slot(for: $0).id == slot.id && $0.isCompleted(through: context.now)
-        }).max(by: { $0.startedAt < $1.startedAt }) else { return [] }
-        let next = RotationProjection.Session(
-            day: day, slot: slot, demand: RotationProjection.demand(of: last, exercises: inputs.catalog)
-        )
+        guard !isLoading, !restLoggedToday, symptomAdvice == nil,
+              strengthInputs?.assignedRoutine != nil || showsOptionalStrength,
+              let context = liftRunContext, let next = liftRunSession(at: context.now) else { return [] }
         guard let suggestion = RotationAdjustment.suggest(
             projection: nil, session: next, carryover: context.carryover.level, readiness: readiness.level,
             previousLegSession: context.previousLegs, runDay: CalendarDay(context.run.startedAt, calendar: calendar),
@@ -1596,6 +1604,18 @@ public final class TodayModel {
             run: context.run, legResponse: checkIn?.legResponse, previousLegs: context.previousLegs,
             readiness: readiness.level, now: context.now, calendar: calendar, format: format
         ).explanation
+    }
+
+    private func liftRunSession(at now: Date) -> RotationProjection.Session? {
+        guard let day = loadedDay, let inputs = strengthInputs else { return nil }
+        let routine = inputs.assignedRoutine ?? inputs.plannedRoutine
+        let slot = routine.map { SessionRotation.Slot(id: $0.id.uuidString, name: $0.name) } ?? nextWorkout?.slot
+        guard let slot, let last = inputs.sessions.filter({
+            SessionRotation.slot(for: $0).id == slot.id && $0.isCompleted(through: now)
+        }).max(by: { $0.startedAt < $1.startedAt }) else { return nil }
+        return RotationProjection.Session(
+            day: day, slot: slot, demand: RotationProjection.demand(of: last, exercises: inputs.catalog)
+        )
     }
 
     private func rebuildStrengthOption() {
