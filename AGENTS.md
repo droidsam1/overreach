@@ -143,7 +143,8 @@ cd App && xcodegen generate && open Overreach.xcodeproj
 ## Skills
 
 Shared skills live in `.agents/skills/` (Codex) with identical copies in `.claude/skills/` (Claude Code):
-review, retro and writing-for-agents. Use writing-for-agents when editing this file.
+review, retro, writing-for-agents and run-walk-recordings (Garmin `.fit` runs). Use writing-for-agents when editing
+this file.
 
 ## Known constraints
 
