@@ -10,9 +10,10 @@ pain. This note adds to [`run-walk-progression`](../evidence.md#run-walk-progres
 [ADR-0043](../adr/0043-running-dose-single-session-ceiling.md) and the
 [hybrid planning contract](ai-hybrid-planning-contract.md), and does not repeat them.
 
-How the sources were read: targeted PubMed and web searches on 2026-12-03, not a systematic review. For every paper
-cited here **only the abstract was read** (PubMed). NHS pages were read through an automated page reader. Grades follow
-the [evidence register](../evidence.md). "No study found" means these searches found none.
+How the sources were read: targeted PubMed and web searches on 2026-12-03, not a systematic review. The author read
+abstracts only. The independent review (below) also checked passages of the open full text for some papers. NHS pages
+were read through an automated page reader; they are UK guidance, so use local services and emergency numbers. Grades
+follow the [evidence register](../evidence.md). "No study found" means these searches found none.
 
 ## Bottom line
 
@@ -38,10 +39,12 @@ guarantees completion or prevents injury. The plan below is mostly coaching heur
   associated with injury, with a non-significant trend against three versus two
   ([Kluitenberg et al. 2016](https://doi.org/10.1016/j.jsams.2015.09.006)).
 - **Body mass.** In a 3-week cohort, novices with BMI over 30 who ran more than 3 km in the first week had more
-  injuries ([Nielsen et al. 2014](https://pubmed.ncbi.nlm.nih.gov/24944852/)). Limited, exploratory.
-- **Return after injury.** For tibial bone stress injury, a [scoping review](https://doi.org/10.1007/s40279-024-02051-y)
-  describes clinician-shared decisions, pain-free walking first, often walk-run intervals, and distance before speed.
-  It rests on low-level evidence and does not transfer to other injuries.
+  injuries than novices with BMI 30 or less who ran under 3 km
+  ([Nielsen et al. 2014](https://pubmed.ncbi.nlm.nih.gov/24944852/)). Limited, exploratory.
+- **Return after injury.** For tibial bone stress injury, a [scoping
+  review](https://doi.org/10.1007/s40279-024-02051-y) describes clinician-shared decisions; before running, no bone
+  tenderness, pain-free walking and, in high-risk injuries, imaging that shows healing; then often walk-run intervals,
+  with distance before speed. It rests on low-level evidence and does not transfer to other injuries.
 
 ### Run/walk versus continuous running
 
@@ -71,16 +74,17 @@ should grow.
 
 Keep the existing rules (`localized-pain-guidance`, [ADR-0051](../adr/0051-localized-pain-check-in.md)). Additions:
 
-- Pain monitoring that allows continued running was tested in 38 patients with diagnosed Achilles tendinopathy
+- Pain monitoring that allows continued running and jumping was tested in a trial of 38 patients with diagnosed
+  Achilles tendinopathy, 19 of them in that arm
   ([Silbernagel et al. 2007](https://doi.org/10.1177/0363546506298279)). It is no permission for pain of unknown cause.
 - Injuries in novices can last: median recovery 71 days among those who recovered, after clinical diagnosis
   ([Nielsen et al. 2014](https://doi.org/10.1371/journal.pone.0099877)).
-- NHS public guidance: for knee pain,
-  [contact 111](https://www.nhs.uk/symptoms/knee-pain/) when very painful, unable to move or bear weight, badly
-  swollen or misshapen, locking or giving way, or hot and red with fever, and see a GP when it does not improve in a
-  few weeks. For [shin splints](https://www.nhs.uk/conditions/shin-splints/), stop the exercise that caused them and
-  see a GP if they worsen or do not improve. [Chest pain](https://www.nhs.uk/symptoms/chest-pain/) that is sudden and
-  persists, spreads, or comes with sweating, nausea, light-headedness or breathlessness is an emergency call.
+- NHS public guidance: for knee pain, [contact 111](https://www.nhs.uk/symptoms/knee-pain/) when very painful, unable
+  to move or bear weight, badly swollen or misshapen, locking or giving way, or hot and red with fever, and see a GP
+  when it does not improve in a few weeks. For [shin splints](https://www.nhs.uk/conditions/shin-splints/), stop the
+  exercise that caused them, contact 111 if the pain is severe or the shin is injured, and see a GP if they worsen or
+  do not improve. [Chest pain](https://www.nhs.uk/symptoms/chest-pain/) that is sudden and persists, spreads, or comes
+  with sweating, nausea, light-headedness or breathlessness is an emergency call.
 - The [ACSM screening update](https://doi.org/10.1249/MSS.0000000000000664) bases medical clearance on current
   activity, signs, symptoms or known cardiovascular, metabolic or renal disease, and intended intensity. Consensus.
 
@@ -90,39 +94,42 @@ Keep the existing rules (`localized-pain-guidance`, [ADR-0051](../adr/0051-local
 
 | For | Against |
 | --- | --- |
-| [Leppänen et al. 2024](https://doi.org/10.1136/bjsports-2023-107926), RCT, 325 novices: physiotherapist-guided hip and core work, versus stretching, lowered lower-limb injuries (HR 0.66, 95% CI 0.45–0.97). The ankle and foot arm did not, and had more acute injuries. | [Wu et al. 2024](https://doi.org/10.1007/s40279-024-01993-7), meta-analysis, 9 RCTs: no overall reduction; a post hoc benefit with supervision; mostly low quality. |
-| [Taddei et al. 2020](https://doi.org/10.1177/0363546520969205), RCT, 118 recreational runners: foot-core training, fewer injuries. | [Toresdahl et al. 2020](https://doi.org/10.1177/1941738119877180), RCT, 720 first-time marathoners: self-directed programme, no effect. [Baltich et al. 2017](https://doi.org/10.1111/sms.12743), pilot RCT, 129 novices: home strength no better than stretching. |
+| [Leppänen et al. 2024](https://doi.org/10.1136/bjsports-2023-107926), RCT, 325 novices: physiotherapist-guided hip and core work, versus stretching, lowered lower-limb injuries (HR 0.66, 95% CI 0.45–0.97). The ankle and foot arm did not, and had more acute injuries. | [Wu et al. 2024](https://doi.org/10.1007/s40279-024-01993-7), meta-analysis, 9 RCTs: no overall reduction; a post hoc benefit with supervision (three small trials); seven of the nine at high risk of bias. |
+| [Taddei et al. 2020](https://doi.org/10.1177/0363546520969205), RCT, 118 recreational runners: foot-core training, fewer injuries. | [Toresdahl et al. 2020](https://doi.org/10.1177/1941738119877180), RCT, 720 first-time marathoners: self-directed programme, no effect on overuse injury that stopped them finishing. [Baltich et al. 2017](https://doi.org/10.1111/sms.12743), pilot RCT, 129 novices: home strength no better than stretching. |
 
 A [2025 meta-analysis](https://doi.org/10.1186/s13102-025-01442-6) in track and field reports fewer injuries, from a
-mixed population with only three pooled trials and high heterogeneity (I² 88%); it does not settle the question. Grade:
-limited. **Do not promise that lifting prevents running injuries.** No study found tests ordinary barbell training in
-novice runners with injury as the outcome.
+mixed population with only three pooled trials (one in teenage athletes, one the Taddei trial above) and high
+heterogeneity (I² 88%); it does not settle the question. Grade: limited. **Do not promise that lifting prevents running
+injuries.** No study found tests ordinary barbell training in novice runners with injury as the outcome.
 
-**Performance.** High loads and combined methods improved economy and time trials in trained runners
-([economy](https://doi.org/10.1007/s40279-023-01978-y), [performance](https://doi.org/10.1007/s40279-024-02018-z)).
-Indirect for a first 5 km.
+**Performance.** High loads and combined methods improved economy and performance tests (time trial or time to
+exhaustion; certainty very low to moderate) in trained runners ([economy](https://doi.org/10.1007/s40279-023-01978-y),
+[performance](https://doi.org/10.1007/s40279-024-02018-z)). Indirect for a first 5 km.
 
 **Interference and order.** Concurrent training left maximal strength and hypertrophy intact on average, with less
 explosive strength, more so in the same session ([Schumann et al. 2022](https://doi.org/10.1007/s40279-021-01587-7)).
-Lifting first favoured lower-body dynamic strength ([Eddens et al. 2018](https://doi.org/10.1007/s40279-017-0784-1)).
+Within one session, lifting first favoured lower-body dynamic strength
+([Eddens et al. 2018](https://doi.org/10.1007/s40279-017-0784-1)).
 [Huiberts et al. 2024](https://doi.org/10.1007/s40279-023-01943-9) found small lower-body strength interference in men
 and smaller VO₂max gains in untrained endurance participants. None measures injury or reaching a continuous 5 km.
 
 ### Rest and lighter weeks
 
-**No study of planned lighter weeks in novice runners was found.** A one-week break from lifting slightly reduced
-strength gains ([Coleman et al. 2024](https://doi.org/10.7717/peerj.16777)), which is not a running or injury result.
-A lighter week is a heuristic; see [deloads and breaks](deloads-and-breaks.md). Rest days between runs are programme
-practice (NHS).
+**No study of planned lighter weeks in novice runners was found.** In trained young lifters, a one-week break from
+lifting slightly reduced strength gains ([Coleman et al. 2024](https://doi.org/10.7717/peerj.16777)), which is not a
+running or injury result. A lighter week is a heuristic; see [deloads and breaks](deloads-and-breaks.md). Rest days
+between runs are programme practice (NHS).
 
 ## What the app does today
 
 - The goal can already require continuity: `requiresContinuousRunning` (`goal.running.continuous` in the AI exchange).
-  A recording meets it when its distance and its longest watch running segment both reach the goal; with no run/walk
-  data the result is `unknownContinuity`, never met. A pain-free goal also needs no pain during and after.
-- `RunWalkProgression` keeps a session within 10% of the longest recent one and lengthens the running stretch by
-  0.25 km. By arithmetic, with every session tolerated and run as suggested, the ceiling alone takes 16 sessions from
-  1.5 km to 5 km: about 8 weeks at two runs a week. This is a floor from the rules, not a prediction.
+  A confirmed recording meets it when its distance and its longest watch running segment both reach the goal (and any
+  target time is met); with no run/walk data the result is `unknownContinuity`, never met. A pain-free goal also needs
+  "no pain" answered both during and after.
+- For a pain-free goal only, `RunWalkProgression` keeps a session within 10% of the longest run of the last 30 days and
+  lengthens the running stretch by 0.25 km. By arithmetic, with every session tolerated and run as suggested, the
+  ceiling alone takes 16 sessions from 1.5 km to 5 km: about 8 weeks at two runs a week. This is a floor from the
+  rules, not a prediction.
 - **Mismatch.** For a run without run/walk data the progression takes the whole distance as continuous (ADR-0043,
   item 5), while the goal check treats it as unknown. An athlete who walks parts of a run recorded only in Apple Health
   can be moved to longer continuous running than they have done.
@@ -158,13 +165,17 @@ do not plan around pain, and say to see a clinician when it persists or has warn
 ## Measuring "continuous"
 
 - No published validation of Garmin run/walk detection was found.
-- Two of the owner's road runs (anonymised in `scripts/fixtures/run-walk/`, read with `scripts/fit-run-walk.py`;
-  an n=1 observation on one watch, not evidence of accuracy) show that it **splits a run at 1–4 s blips**: in one,
-  the longest `RWD_RUN` segment, the API's `maxDistance` that the continuous goal reads, is 1,986 m, while cadence
-  shows 3,086 m without a stop. In the other, a single 3.2 km stretch, both agree within 35 m. A continuous 5 km
-  could therefore read as not met. Cadence separated running (about 83–87 strides/min) from walking (38–63) in
-  both; manual laps marked the switches 6–13 s early; auto laps cut through stretches; the per-second activity type
-  stayed `running` while walking; the walks were recorded with the timer running, so pauses did not mark them.
+- Two of the owner's road runs (anonymised in `scripts/fixtures/run-walk/`, read with `scripts/fit-run-walk.py`, both
+  added by [PR #488](https://github.com/droidsam1/overreach/pull/488); n=1 athlete and watch, not evidence of accuracy)
+  show that **Garmin's detection can split a run at breaks of a few seconds** (pieces of 1–4 s, up to 6 s together). In
+  one, a first stretch that cadence reads as 3,086 m is split into 302, 1,569 and 1,211 m; the longest `RWD_RUN`
+  segment of the whole recording, 1,986 m, comes from a later stretch. The 3,086 m is not an independent reference: it
+  ignores breaks under 10 s, and without that the cadence reading also stops at 1,976 m. In the other, a single 3.2 km
+  stretch, both agree within 35 m. These are FIT file values; that the API's `maxDistance`, which the goal reads,
+  matches them was not compared. A continuous 5 km could therefore read as not met. Cadence separated running (about
+  83–87 strides/min) from walking (38–63) in both; manual laps marked the switches 5–13 s early; auto laps cut through
+  stretches; the per-second activity type stayed `running` while walking; the walks were recorded with the timer
+  running, so pauses did not mark them.
 - Not tested: auto-pause, stops at crossings, other watches, and walking up steep trail climbs.
 - Sport watches' recorded distances can be off, mostly short, by up to 9%
   ([Gilgen-Ammann et al. 2020](https://doi.org/10.2196/17118), eight models, runs under 4.3 km). An exact 5,000 m
@@ -175,17 +186,42 @@ do not plan around pain, and say to see a clinician when it persists or has warn
 1. Should the progression treat a run without run/walk data as unknown continuity, or ask the athlete?
 2. May the athlete confirm a continuous run by hand when the recording has no splits?
 3. Keep the strict 5,000 m threshold, or allow a labelled tolerance for GPS error? Proposed: keep strict.
-4. Should a pain-free goal also wait for the next-morning "settled" answer? Today it reads during and after only.
+4. Should a pain-free goal also ask the next morning whether pain appeared? Today it reads the during and after
+   answers; any pain there already fails it, and the "settled" question is asked only after pain, so waiting for that
+   answer would change nothing.
 5. One continuous 5 km, or a repeat on a later day before calling the goal done? Proposed: one, as now.
 6. Offer the hip and trunk additions at all, given conflicting evidence and no supervision in the app?
 7. Update the AI format guide as above (a code change, with its own evidence review under ADR-0052)?
-8. Measure continuity more robustly: bridge breaks of a few seconds in Garmin's splits, or read the per-second
-   cadence of the recording? Either threshold is a product heuristic. Proposed: bridge breaks up to 10 s.
+8. Measure continuity more robustly: bridge breaks of a few seconds, or read the per-second cadence? Either threshold
+   is a product heuristic. The activity list the goal reads has only totals and the longest segment, so both need the
+   FIT file (today downloaded for recent runs and decoded for the track only). The author proposed bridging up to
+   10 s; two recordings do not validate that, or any, threshold.
 9. On trails, may walking up a steep climb count as part of a continuous run? Needs a trail recording first.
+
+### What the evidence can settle (independent review)
+
+| # | Ready to decide? | What the evidence says | Support |
+| --- | --- | --- | --- |
+| 1 | Yes, as a product choice | Code, not literature: the goal and the progression read the same missing data differently. Changing it changes ADR-0043 item 5. | Code only |
+| 2 | Yes, as a product choice | No source on the accuracy of self-reported continuity was searched. | None |
+| 3 | Yes, as a product choice | Watches can read short; strict errs towards asking for more running. No tolerance value follows. | Weak, indirect |
+| 4 | Yes, as a product choice | Next-morning monitoring comes from tendinopathy rehabilitation, not goal completion. | Weak, indirect |
+| 5 | Yes, as a product choice | No study found. | None |
+| 6 | Yes, as a product choice | Offering them as optional without a promise, or not at all, both fit. The positive trials were supervised, in person or remotely. | Conflicting |
+| 7 | Partly | Saying when to set `continuous` follows from the code. The training advice is heuristic and its wording needs its own review. | Code; heuristic |
+| 8 | No | Needs more recordings, including real short stops, and API values compared with FIT. | n=1 athlete |
+| 9 | No | No trail recording; what counts as continuous is also a product definition. | None |
 
 ## Adversarial check and limits
 
-The author tried to refute each claim ([ADR-0052](../adr/0052-evidence-review-instead-of-clinical-sign-off.md)); no
-independent reviewer has. Removed or weakened: any strength-prevents-injury claim, any run/walk advantage for
-novices, any evidence-based programme length or lighter-week interval. Residual risk: abstracts only, no registry or
-SPORTDiscus search, injury definitions differ, and little of the evidence includes people who already lift.
+The author tried to refute each claim, then an independent AI reviewer that did not write the note did the same
+([ADR-0052](../adr/0052-evidence-review-instead-of-clinical-sign-off.md); no clinician). The reviewer checked every
+paper's record and abstract through Europe PMC or PubMed and that its DOI is registered; passages of the open full text
+for Relph, George, Wu, Weerasinghe, Nielsen (PLOS One), Llanos-Lagos (performance), Coleman, Gilgen-Ammann and
+Videbæk; the four NHS pages; the app claims against `main`; and the two recordings with the script.
+
+Removed or weakened by the author: any strength-prevents-injury claim, any run/walk advantage for novices, any
+evidence-based programme length or lighter-week interval. Corrected by the reviewer: the comparison of Garmin and
+cadence stretches, the lap offset (5–13 s), decision 4, and the limits of several sources. Residual risk: mostly
+abstracts, no registry or SPORTDiscus search, injury definitions differ, and little of the evidence includes people who
+already lift.

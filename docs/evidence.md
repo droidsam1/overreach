@@ -645,9 +645,9 @@ Beginner programmes lose many people and injuries are common: 27.3% completed a 
 injured (110 adults), 10.9% of 1,696 novices were injured in a supervised 6-week programme, and injury was the main
 reason given for stopping within 26 weeks. A graded 13-week plan did not reduce injuries against an 8-week plan. No
 trial found compares run/walk with continuous running in novices, or tests planned lighter weeks. No programme length,
-frequency or completion chance follows for an individual. Abstracts only. Plan:
-[continuous 5 km](design/continuous-5k.md). Not medical advice. Reviewed 2026-12-03 (author's adversarial check,
-[ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md); no independent reviewer).
+frequency or completion chance follows for an individual. Abstracts, with passages of Relph's full text. Plan:
+[continuous 5 km](design/continuous-5k.md). Not medical advice. Reviewed 2026-12-03 (adversarial check by the author
+and an independent AI reviewer, [ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md)).
 [Relph et al. 2023](https://doi.org/10.3390/ijerph20176682) ·
 [Kluitenberg et al. 2015](https://doi.org/10.1111/sms.12346) ·
 [Fokkema et al. 2019](https://doi.org/10.1016/j.jsams.2018.06.003) ·
@@ -656,10 +656,12 @@ frequency or completion chance follows for an individual. Abstracts only. Plan:
 ### `running-injury-exercise-prevention` — limited (no rule)
 
 Whether strength or other exercise reduces running injuries is unsettled. A meta-analysis of 9 RCTs found no overall
-reduction, with a post hoc benefit in supervised programmes and mostly low-quality trials. A later RCT in 325 novices
-found fewer lower-limb injuries with physiotherapist-guided hip and core work (HR 0.66), not with ankle and foot work.
-A self-directed programme in 720 first-time marathoners had no effect. Do not tell the athlete that lifting prevents
-running injuries. Abstracts only. Reviewed 2026-12-03 (author's adversarial check, ADR-0052; no independent reviewer).
+reduction, with a post hoc benefit in supervised programmes (three small trials) and seven trials at high risk of
+bias. A later RCT in 325 novices found
+fewer lower-limb injuries with physiotherapist-guided hip and core work (HR 0.66), not with ankle and foot work.
+A self-directed programme in 720 first-time marathoners did not reduce overuse injuries that stopped them finishing.
+Do not tell the athlete that lifting prevents running injuries. Abstracts, with passages of Wu's full text. Reviewed
+2026-12-03 (adversarial check by the author and an independent AI reviewer, ADR-0052).
 [Wu et al. 2024](https://doi.org/10.1007/s40279-024-01993-7) ·
 [Leppänen et al. 2024](https://doi.org/10.1136/bjsports-2023-107926) ·
 [Toresdahl et al. 2020](https://doi.org/10.1177/1941738119877180)

@@ -43,7 +43,7 @@ says which side decides what, and how the contract grows without breaking replie
   included), not only planned ones.
 - Distances and durations are whole sessions with walk breaks. Continuous running is what `run-walk-progression`
   grows inside a session; it is not a plan field. A goal of "5 km without stopping" sets `goal.running.continuous`,
-  met only when a recording's longest running segment reaches the distance. Evidence and open decisions:
+  met only when a recording's longest running segment also reaches the distance. Evidence and open decisions:
   [continuous 5 km](continuous-5k.md).
 
 ## Limits
