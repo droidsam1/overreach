@@ -219,6 +219,9 @@ struct TodayWhyView<Extra: View>: View {
     }
 
     @ViewBuilder private var trainingThatCounts: some View {
+        if let comparison = model.readinessRaceComparison {
+            Text(verbatim: comparison).font(.subheadline).whyCard()
+        }
         if let context = model.readinessTrainingContext {
             VStack(alignment: .leading, spacing: Spacing.small) {
                 Text(verbatim: context.heading).font(.headline)
