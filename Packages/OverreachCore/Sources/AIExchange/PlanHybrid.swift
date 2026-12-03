@@ -86,7 +86,12 @@ extension PlanImporter {
             result.goal = goal(proposal, stored: stored, lookup: lookup, issues: &result.issues)
         }
         let proposals = message.runs ?? []
-        guard !proposals.isEmpty || !sessions.isEmpty else { return }
+        let scheduled = stored?.scheduledRuns ?? []
+        guard !proposals.isEmpty || !sessions.isEmpty else {
+            result.runs = droppedSessionRuns(stored: scheduled, declared: profile?.declaredBlocks ?? [],
+                                             planned: result, today: placement.today)
+            return
+        }
         let kind = result.goal?.kind ?? (message.goal?.kind).flatMap(TrainingGoal.Kind.init(rawValue:)) ?? stored?.kind
         if proposals.contains(where: { $0.remove != true }), kind != .hybrid {
             result.issues.append(.needsHybridGoal(field: "runs"))
@@ -94,7 +99,6 @@ extension PlanImporter {
         if let first = sessions.first, kind != .hybrid {
             result.issues.append(.needsHybridGoal(field: "\(first.field).runSessions"))
         }
-        let scheduled = stored?.scheduledRuns ?? []
         let items = proposals.enumerated().map { RunItem(proposal: $1, field: "runs[\($0)]") }
         result.runs = runs(items, stored: scheduled, placement: placement, issues: &result.issues,
                            warnings: &result.warnings)
@@ -102,6 +106,8 @@ extension PlanImporter {
         let placed = sessionRuns(stored: scheduled, taken: taken, placement: placement, into: &result)
         result.runs += runs(placed, stored: scheduled, placement: placement, issues: &result.issues,
                             warnings: &result.warnings)
+        result.runs += droppedSessionRuns(stored: scheduled, declared: profile?.declaredBlocks ?? [],
+                                          planned: result, today: placement.today)
         if !result.extendsPlan {
             result.runs += replaced(scheduled, by: result.runs)
         }

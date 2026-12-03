@@ -34,7 +34,7 @@ The context's top-level fields:
 | `format`, `version`, `about` | `overreach.context`, `1`, and a sentence saying what the data is |
 | `generatedAt`, `app`, `units` | When it was made, by which app version, and in which units |
 | `period` | `from` / `to` days the sessions, check-ins and metrics cover (4 weeks, 12 weeks or 6 months) |
-| `athlete` | `sex`, `birthYear`, `bodyMassKg`, `maxHeartRate`, `restingHeartRate`, `cycleTracking`; `goal` (`kind`: `strength`, `hypertrophy`, `general` or `hybrid`; `targetDate`; `priorityLifts` by name; `priority`: `running` or `strength` for a hybrid goal, absent when balanced); `declaredBlocks` (`focus`, `start`, `plannedWeeks`, `name`, `routines` by name, `sessionsPerWeek`, and when set `id`, `minSessionsPerWeek`, `maxSessionsPerWeek`, `optionalRoutines` and `weekAdjustments`) |
+| `athlete` | `sex`, `birthYear`, `bodyMassKg`, `maxHeartRate`, `restingHeartRate`, `cycleTracking`; `goal` (`kind`: `strength`, `hypertrophy`, `general` or `hybrid`; `targetDate`; `priorityLifts` by name; `priority`: `running` or `strength` for a hybrid goal, absent when balanced); `declaredBlocks` (`focus`, `start`, `plannedWeeks`, `name`, `routines` by name, `sessionsPerWeek`, and when set `id`, `minSessionsPerWeek`, `maxSessionsPerWeek`, `optionalRoutines`, `weekAdjustments` and `runSessions` in the plan's shape) |
 | `catalog` | Names of every exercise in the app. Proposals should use these names. |
 | `exercises` | Exercises used in the period, in routines or with their own settings: `name`, `equipment`, `primaryMuscles`, `secondaryMuscles`, `isCustom`, and `progression` when the user changed the defaults |
 | `routines` | `id`, `name`, `focus`, `exercises` (names, in order), `prescriptions` (`exercise`, `scheme`) when the routine has its own sets and reps, `kind` when not strength and `holds` (`exercise`, `sets`, `seconds`) |
@@ -276,13 +276,20 @@ preview says so. The same reply places its runs on the same days again: the plan
 day, and runs of it that the athlete completed, moved or postponed stay where they are. Dated `runs` remain for
 races, tests and appointments.
 
+**Sending a block again.** A block sent replaces the stored block with that `id` entirely, its `runSessions`
+included; the context exports them in `declaredBlocks[].runSessions` so the assistant can copy the ones to keep.
+The app places the block's sessions again and removes the future runs of sessions or weeks the reply no longer has;
+the preview lists them before the athlete confirms. Completed runs, and runs the athlete moved or postponed, always
+stay. Blocks and runs the reply does not send are not touched in `extend` mode.
+
 **`mode`.**
 
 - `replace` (default, the v1 behaviour): declared blocks from the plan's start are replaced, and planned runs from the
   plan's first run on are replaced. Completed runs, and runs the athlete moved or postponed, stay; the preview lists
   every run it removes. A plan cannot replace a block that has already ended.
 - `extend`: blocks with a known `id` are updated in place; the others start after the last declared block ends (or on
-  `startDate`, whichever is later). Runs are added or updated by id, and nothing else is removed. Importing the same
+  `startDate`, whichever is later). Runs are added or updated by id; besides runs removed by id, only the future
+  runs of a sent block that it no longer places are removed (see *Sending a block again*). Importing the same
   reply again changes nothing, so an assistant can add to the plan without restating it. An update that would make a
   block overlap the next one, or change a block that has ended, is refused.
 

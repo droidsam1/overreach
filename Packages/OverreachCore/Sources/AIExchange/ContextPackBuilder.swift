@@ -190,8 +190,21 @@ public enum ContextPackBuilder {
                              sessionsPerWeek: block.sessionsPerWeek, id: block.planKey,
                              minSessionsPerWeek: block.minSessionsPerWeek, maxSessionsPerWeek: block.maxSessionsPerWeek,
                              optionalRoutines: extras.isEmpty ? nil : extras,
-                             weekAdjustments: block.weekAdjustments.isEmpty ? nil : block.weekAdjustments)
+                             weekAdjustments: block.weekAdjustments.isEmpty ? nil : block.weekAdjustments,
+                             runSessions: block.runSessions.isEmpty ? nil : block.runSessions.map(runSession))
             }
+        )
+    }
+
+    private static func runSession(_ session: TrainingBlock.RunSession) -> ContextPack.RunSession {
+        let days = session.preferredWeekdays.compactMap { day in
+            PlanImporter.weekdays.indices.contains(day - 1) ? PlanImporter.weekdays[day - 1] : nil
+        }
+        return ContextPack.RunSession(
+            id: session.key, purpose: session.purpose.rawValue, durationMinutes: session.durationMinutes,
+            distanceMeters: session.distanceMeters, prescription: session.prescription,
+            required: session.isOptional ? false : nil, preferredDays: days.isEmpty ? nil : days,
+            avoidDayAfterLowerBody: session.avoidsDayAfterLowerBody ? true : nil
         )
     }
 

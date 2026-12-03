@@ -114,6 +114,8 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
     public var optionalRoutineIDs: [UUID]
     /// Changes to the volume and effort of single weeks of the block.
     public var weekAdjustments: [WeekAdjustment]
+    /// Runs every week without a date, placed as planned runs when the plan is imported.
+    public var runSessions: [RunSession]
 
     /// How one week of a block differs from the rest: fewer or more sets, easier or harder efforts, a shorter or
     /// longer run dose. Absent fields keep the block's prescription.
@@ -139,7 +141,8 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
         focus: TrainingFocus, start: CalendarDay, plannedWeeks: Int? = nil, isDeclared: Bool, name: String? = nil,
         routineIDs: [UUID] = [], sessionsPerWeek: Int? = nil, extendedWeeks: Int = 0,
         specializedMuscles: Set<MuscleGroup>? = nil, planKey: String? = nil, minSessionsPerWeek: Int? = nil,
-        maxSessionsPerWeek: Int? = nil, optionalRoutineIDs: [UUID] = [], weekAdjustments: [WeekAdjustment] = []
+        maxSessionsPerWeek: Int? = nil, optionalRoutineIDs: [UUID] = [], weekAdjustments: [WeekAdjustment] = [],
+        runSessions: [RunSession] = []
     ) {
         self.focus = focus
         self.start = start
@@ -155,6 +158,7 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
         self.maxSessionsPerWeek = maxSessionsPerWeek
         self.optionalRoutineIDs = optionalRoutineIDs
         self.weekAdjustments = weekAdjustments
+        self.runSessions = runSessions
     }
 
     /// Sessions a week the plan aims for: `sessionsPerWeek` (0 is a strength rest block), else one per routine and
@@ -187,7 +191,7 @@ extension TrainingBlock {
     private enum CodingKeys: String, CodingKey {
         case focus, start, plannedWeeks, isDeclared, name, routineIDs, sessionsPerWeek, extendedWeeks
         case specializedMuscles, planKey, minSessionsPerWeek, maxSessionsPerWeek, optionalRoutineIDs
-        case weekAdjustments
+        case weekAdjustments, runSessions
     }
 
     /// Tolerant decoding (ADR-0018): blocks saved before plans existed have no name or routines.
@@ -207,7 +211,8 @@ extension TrainingBlock {
             minSessionsPerWeek: try container.decodeIfPresent(Int.self, forKey: .minSessionsPerWeek),
             maxSessionsPerWeek: try container.decodeIfPresent(Int.self, forKey: .maxSessionsPerWeek),
             optionalRoutineIDs: try container.decodeIfPresent([UUID].self, forKey: .optionalRoutineIDs) ?? [],
-            weekAdjustments: try container.decodeIfPresent([WeekAdjustment].self, forKey: .weekAdjustments) ?? []
+            weekAdjustments: try container.decodeIfPresent([WeekAdjustment].self, forKey: .weekAdjustments) ?? [],
+            runSessions: try container.decodeIfPresent([RunSession].self, forKey: .runSessions) ?? []
         )
     }
 }

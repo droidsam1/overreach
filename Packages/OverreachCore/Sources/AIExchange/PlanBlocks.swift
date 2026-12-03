@@ -91,7 +91,21 @@ extension PlanImporter {
             return
         }
         guard checkSessions(runs, field: field, issues: &issues) else { return }
+        block.runSessions = runs.enumerated().compactMap { stored($1, index: $0) }
         planned.runSessions.append(BlockRunSessions(blockKey: key, field: field, sessions: runs))
+    }
+
+    /// A checked run session as the block keeps it, so the context can give it back to the assistant.
+    private static func stored(_ session: PlanMessage.RunSessionProposal, index: Int) -> TrainingBlock.RunSession? {
+        guard let purpose = session.purpose.flatMap(PlannedRun.Purpose.init(rawValue:)) else { return nil }
+        var unchecked: [PlanIssue] = []
+        return TrainingBlock.RunSession(
+            key: sessionKey(session, index: index), purpose: purpose, durationMinutes: session.durationMinutes,
+            distanceMeters: session.distanceMeters,
+            prescription: session.prescription.flatMap { runPrescription($0, field: "", issues: &unchecked) },
+            isOptional: session.required == false, preferredWeekdays: request(session).preferredWeekdays,
+            avoidsDayAfterLowerBody: session.avoidDayAfterLowerBody == true
+        )
     }
 
     /// The weekly range around the target. 0 sessions is a block without strength.
@@ -191,7 +205,7 @@ extension PlanImporter {
                   let weeks = block.plannedWeeks, weeks > 0 else { continue }
             let keys = template.sessions.enumerated().map { sessionKey($1, index: $0) }
             let runKey = { (key: String, week: Int) in "\(template.blockKey)/\(key)/w\(week)" }
-            let own = Set((1...weeks).flatMap { week in keys.map { UUID.stable("ai-run|\(runKey($0, week))") } })
+            let own = block.sessionRunIDs
             let stays = { (run: PlannedRun) in run.completion != nil || run.isAdjusted || run.isPostponed }
             let kept = Set(stored.filter { own.contains($0.id) && stays($0) }.map(\.id))
             let staying = stored.filter { own.contains($0.id) ? kept.contains($0.id) : extends || stays($0) }
@@ -200,7 +214,9 @@ extension PlanImporter {
                 let first = block.start.adding(days: (week - 1) * 7, calendar: placement.calendar)
                 let days = (0..<7).map { first.adding(days: $0, calendar: placement.calendar) }
                 guard let last = days.last, last >= placement.today else { continue }
-                let pending = keys.indices.filter { !kept.contains(UUID.stable("ai-run|\(runKey(keys[$0], week))")) }
+                let pending = keys.indices.filter {
+                    !kept.contains(TrainingBlock.runID(blockKey: template.blockKey, session: keys[$0], week: week))
+                }
                 let placed = RunSessionPlacement.days(
                     for: pending.map { request(template.sessions[$0]) }, week: days, busy: busy,
                     lowerBody: placement.lowerBodyDays, earliest: placement.today, calendar: placement.calendar
@@ -222,6 +238,23 @@ extension PlanImporter {
             }
         }
         return items
+    }
+
+    /// Future runs of the blocks this import rewrites that it does not place again: sessions or weeks the reply no
+    /// longer has, or blocks it replaces. Completed runs and runs the athlete moved or postponed stay.
+    static func droppedSessionRuns(
+        stored: [PlannedRun], declared: [TrainingBlock], planned: PlanImport, today: CalendarDay
+    ) -> [PlanImport.RunChange] {
+        guard let start = planned.blocks.first?.start else { return [] }
+        let rewritten = planned.extendsPlan
+            ? declared.filter { $0.planKey.map(planned.updatedBlockKeys.contains) ?? false }
+            : declared.filter { $0.isDeclared && $0.start >= start }
+        let previous = rewritten.reduce(into: Set<UUID>()) { $0.formUnion($1.sessionRunIDs) }
+        let touched = Set(planned.runs.map(\.run.id))
+        return stored.filter { run in
+            previous.contains(run.id) && !touched.contains(run.id) && run.day >= today && run.completion == nil
+                && !run.isAdjusted && !run.isPostponed
+        }.map { .init(run: $0, action: .remove) }
     }
 
     private static func request(_ session: PlanMessage.RunSessionProposal) -> RunSessionPlacement.Request {

@@ -41,7 +41,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   strength sessions (only the minimum counts as missed), weeks without strength, optional runs and mobility or
   skill routines that never count as missed, weekly runs without dates that the app places on preferred days and
   away from the day after leg strength, run/walk and interval structure, timed holds, and lighter or harder single
-  weeks that workouts apply to sets and effort. v1 replies still import as before (ADR-0054).
+  weeks that workouts apply to sets and effort. A block sent again replaces the stored one, its weekly runs
+  included: the context shares them so the assistant can keep them, and the preview lists the future runs it drops.
+  v1 replies still import as before (ADR-0054).
 - Today also suggests an easier day on day 3 after a heavy leg session when check-in soreness is 2 or 3 and higher than
   the day before (#411).
 - AI context exports and the Markdown report state the days since the last heavy leg session and the last run, and today's check-in soreness (0 to 3), computed by the app in `DayTraining` so the assistant does not count days. They are optional fields of `today.training` that older readers ignore (#413).

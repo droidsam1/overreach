@@ -330,7 +330,11 @@ extension PlanMessage {
         and cool-down. Grow one demand at a time and keep each run within 10% of the longest recent run.
         - "mode": "replace" (default) replaces my planned blocks and runs from the plan's start. To add to my \
         current plan without rewriting it, use "mode": "extend": blocks with a known id are updated, new blocks \
-        start after my last one, runs are added or updated by id, and { "id": "...", "remove": true } removes a run.
+        start after my last one, runs are added or updated by id, and { "id": "...", "remove": true } removes a run. \
+        Anything you leave out in "extend" stays as it is.
+        - A block you send replaces my block with that id entirely, its "runSessions" included: copy the sessions \
+        to keep from "declaredBlocks" in my context. Future runs of sessions or weeks you leave out are removed, \
+        and Overreach lists them before I confirm. Completed runs and runs I moved or postponed always stay.
         - Plan the intent and the load. The app schedules around my recovery, pain and completed training.
         - Leave out anything that should not change.
         - If I send you a correction from Overreach, fix every point and send the whole JSON again.

@@ -141,6 +141,22 @@ public struct ContextPack: Codable, Hashable, Sendable {
         /// Routine names offered as extras, never counted as missed.
         public var optionalRoutines: [String]?
         public var weekAdjustments: [TrainingBlock.WeekAdjustment]?
+        /// The block's weekly runs in the `overreach.plan` v2 shape. A plan that sends the block again must repeat
+        /// the ones it keeps: a block sent replaces the stored one.
+        public var runSessions: [RunSession]?
+    }
+
+    /// A run every week of a block, as `overreach.plan` v2 `blocks[].runSessions` gives it.
+    public struct RunSession: Codable, Hashable, Sendable {
+        public var id: String
+        public var purpose: String
+        public var durationMinutes: Int?
+        public var distanceMeters: Int?
+        public var prescription: PlannedRun.Prescription?
+        /// `false` when optional; absent when required.
+        public var required: Bool?
+        public var preferredDays: [String]?
+        public var avoidDayAfterLowerBody: Bool?
     }
 
     public struct ExerciseInfo: Codable, Hashable, Sendable {

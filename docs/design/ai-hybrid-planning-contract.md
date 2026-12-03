@@ -18,7 +18,7 @@ says which side decides what, and how the contract grows without breaking replie
 | Skill, mobility, technique | Routine `kind`; `hold` prescriptions (`sets` × `seconds`). | Starts the hold from the plan, then uses the hold progression of ADR-0053. |
 | Rest weeks | `sessionsPerWeek: 0` on a block. | Offers no strength session; the week is planned rest, never behind. |
 | Week-specific volume and intensity | `weekAdjustments`: `setsMultiplier`, `rpeOffset`, `runDoseMultiplier`. | Scales sets and target RPE of that week's workouts unless a deload is running; loads still come from history. Scales run sessions' duration and distance. |
-| Granular updates | `blocks[].id`, `runs[].id`, `mode: "extend"`. | Updates by key, appends the rest, removes only what is removed by id. |
+| Granular updates | `blocks[].id`, `runs[].id`, `mode: "extend"`. A block sent is the whole block, `runSessions` included (copied from `declaredBlocks`). | Updates by key and appends the rest. Removes runs removed by id and future runs of a sent block that it no longer places, listed in the preview. Leaves alone what is not sent. |
 
 ## Rules for every extension
 
@@ -47,7 +47,5 @@ says which side decides what, and how the contract grows without breaking replie
 ## Limits
 
 - Run sessions avoid lower-body days only when strength is dated in the calendar; an undated rotation gives none.
-- Run sessions become dated runs at import. A later reply that drops a session leaves its runs until they are
-  removed by id or replaced.
 - Optional routines are kept with the block and shared in the context; Train does not suggest them yet. They can be
   started from the routine list like any routine.

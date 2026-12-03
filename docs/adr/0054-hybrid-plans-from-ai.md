@@ -29,8 +29,11 @@ Publish `overreach.plan` v2, a superset of v1 with optional fields:
 - `blocks[].id` gives a block a stable key, stored with it and exported in the context, so a later plan can update
   it in place.
 - `mode`: `replace` (default) keeps the v1 meaning and also replaces planned runs from the plan's first run on.
-  `extend` updates blocks by key, appends the others after the last declared block, upserts runs by id and removes
-  nothing else, so importing the same reply twice changes nothing.
+  `extend` updates blocks by key, appends the others after the last declared block and upserts runs by id, so
+  importing the same reply twice changes nothing. Nothing the reply does not send changes.
+- A block sent replaces the stored block, its run sessions included. The sessions are stored with the block and
+  exported in the context; future runs of sessions or weeks the reply drops are removed and listed in the preview.
+  Completed, moved and postponed runs stay. There is no merge mode: what is sent is what the block becomes.
 - Optional work: `required: false` on runs and run sessions, and `blocks[].optionalRoutines`. Optional work shows
   and counts when done, but is never planned in the week's progress, missed or rescheduled.
 - Weekly ranges: `minSessionsPerWeek` and `maxSessionsPerWeek` around `sessionsPerWeek`. Adherence and the plan
@@ -67,8 +70,8 @@ days before them, with the Plan screen's single-session ceiling and the recorded
 - Two JSON Schemas are published; tests keep each identical to the app's copy and to its validation.
 - A hybrid week such as 2–3 lifts, a required run/walk session and an optional easy run is one block.
 - Undated runs become dated planned runs at import. The athlete moves or postpones them like any other run, and
-  Today's daily adjustment applies to them. Changing a block's run sessions in `extend` mode updates the weeks it
-  places; runs of a session the new reply no longer has stay until removed by id.
+  Today's daily adjustment applies to them. Restating a block means restating the sessions it keeps; the context
+  gives them back so the assistant does not need to remember them.
 - `blocks[].runSessions` only avoid lower-body days that are dated in the strength calendar; an undated rotation
   gives no days to avoid. The contract and what each side decides are in
   [the hybrid planning contract](../design/ai-hybrid-planning-contract.md).
