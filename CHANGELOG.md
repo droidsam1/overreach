@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Changed
+- Ask AI shares its file as Markdown with the data and the request, instead of the data alone, and recommends the file
+  for reports over 30 KB (#464).
+
+### Changed
 - Ask AI shows "Copy the reply format" first under "Import the reply", always, next to the paste and file actions (#461).
 - Ask AI is a labelled row on the Plan screen, after "View progress", so it is easy to find (#453).
 - Pain guidance no longer adds a card to Today: the hero's reason line states it with a link to the full guidance

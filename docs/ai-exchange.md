@@ -15,7 +15,8 @@ read it.
 
 ## `overreach.context` v1 — app → AI
 
-Shared from **Plan → Ask AI**. The JSON attachment contains the context data.
+Shared from **Plan → Ask AI**, as text or as a Markdown file with the same content: a header, the context as JSON in a
+code block and the request. Above 30 KB (a heuristic) the app recommends the file.
 For **Plan my next block**, the shareable text also includes the reply schema, an example, the request and any
 training availability the user enters. Choose the period and any health metric groups to include: sleep, heart rate and HRV, recovery,
 training load and fitness, steps and walks, or profile biometrics and check-ins. Each group and the cycle tracking

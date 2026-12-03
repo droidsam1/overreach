@@ -95,11 +95,20 @@ public struct AskAIView: View {
             Section {
                 Button("Preview report", systemImage: "doc.text.magnifyingglass") { showsPreview = true }
                     .disabled(model.previewMessage == nil)
-                if let message = model.message {
-                    ShareLink(item: message) {
-                        Label("Share with an AI app", systemImage: "square.and.arrow.up")
+                if model.recommendsFile {
+                    if let url = model.fileURL {
+                        fileShare(url).buttonStyle(PrimaryButtonStyle())
                     }
-                    .buttonStyle(PrimaryButtonStyle())
+                    InlineNotice(
+                        Text("This report is long. Sharing it as a file keeps the chat app responsive."), tone: .neutral
+                    )
+                }
+                if let message = model.message {
+                    if model.recommendsFile {
+                        textShare(message)
+                    } else {
+                        textShare(message).buttonStyle(PrimaryButtonStyle())
+                    }
                     Button {
                         copy(message)
                     } label: {
@@ -110,10 +119,8 @@ public struct AskAIView: View {
                         }
                     }
                 }
-                if let url = model.fileURL {
-                    ShareLink(item: url) {
-                        Label("Share as a file", systemImage: "doc")
-                    }
+                if !model.recommendsFile, let url = model.fileURL {
+                    fileShare(url)
                 }
             } header: {
                 Text("Share with an assistant")
@@ -140,6 +147,18 @@ public struct AskAIView: View {
         }
         .sheet(isPresented: $importer.isShowingPreview) {
             PlanImportPreviewView(model: importer)
+        }
+    }
+
+    private func textShare(_ message: String) -> some View {
+        ShareLink(item: message) {
+            Label("Share with an AI app", systemImage: "square.and.arrow.up")
+        }
+    }
+
+    private func fileShare(_ url: URL) -> some View {
+        ShareLink(item: url, message: Text(model.fileMessage)) {
+            Label("Share as a file", systemImage: "doc")
         }
     }
 
