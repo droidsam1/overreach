@@ -93,7 +93,7 @@ struct TodayHero<Action: View>: View {
                     } else if model.nextAction == .trainedToday {
                         Text(model.heroTitle).font(.subheadline).foregroundStyle(.secondary)
                     }
-                    if let pain = model.painGuidance {
+                    if let pain = model.visiblePainGuidance {
                         if model.symptomAdvice == nil {
                             Text(verbatim: pain.reason).font(.subheadline).foregroundStyle(.secondary)
                         }
@@ -107,7 +107,7 @@ struct TodayHero<Action: View>: View {
                         .accessibilitySortPriority(3)
                     Text(model.heroReason).font(.subheadline).foregroundStyle(.secondary)
                         .accessibilitySortPriority(2)
-                    if let pain = model.painGuidance { painLink(pain) }
+                    if let pain = model.visiblePainGuidance { painLink(pain) }
                 }
                 if let notice = model.symptomAdviceNotice {
                     Text(verbatim: notice).font(.caption).foregroundStyle(.secondary)

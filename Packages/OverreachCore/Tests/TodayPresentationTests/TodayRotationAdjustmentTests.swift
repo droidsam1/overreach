@@ -357,6 +357,26 @@ struct TodayRotationAdjustmentTests {
         }
     }
 
+    @Test func symptomPriorityKeepsDatedAssignmentsWithoutOfferingAWorkout() async throws {
+        let (store, routines) = history()
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setStrengthSchedule([PlannedStrength(day: today, routineID: routines[0].id)])
+        goal.setRunningSchedule([PlannedRun(day: today, purpose: .easy, durationMinutes: 30)])
+        try await store.save(AthleteProfile(goal: goal))
+        let soreness = LocalizedPain(zone: .thigh, extent: .diffuse, quality: .dullAche)
+        let checkIns = CheckInStore([CheckIn(day: today, exerciseWarningSigns: true, localizedPain: soreness)])
+        let model = await load(store, hoursSinceStart: 20, checkIns: checkIns)
+
+        #expect(model.scheduledStrengthToday != nil)
+        #expect(model.scheduledRunsToday.count == 1)
+        #expect(model.nextAction == .rest)
+        #expect(model.rotationExplanation.isEmpty)
+        #expect(model.runningOption == nil)
+        #expect(model.strengthOption == nil)
+        #expect(model.visiblePainGuidance == nil)
+        #expect(model.painGuidance?.emphasis == .calm)
+    }
+
     @Test func illnessAndWarningSignsTakePriorityOverALighterLift() async throws {
         let (store, routines) = history()
         let illness = CheckIn(day: today, isSick: true, legResponse: .heavy)

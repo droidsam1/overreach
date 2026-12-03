@@ -15,7 +15,7 @@ struct TodayWhyView<Extra: View>: View {
         let why = model.why
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.medium) {
-                if let advice = model.symptomAdvice, model.painGuidance?.title != advice {
+                if let advice = model.symptomAdvice, model.visiblePainGuidance?.title != advice {
                     VStack(alignment: .leading, spacing: Spacing.small) {
                         Label(advice, systemImage: "exclamationmark.triangle.fill")
                             .font(.subheadline.weight(.semibold))
@@ -28,13 +28,14 @@ struct TodayWhyView<Extra: View>: View {
                         }
                     }
                     .whyCard(tone: .critical)
-                } else if let safety = why.safetyText {
+                }
+                if let guidance = model.visiblePainGuidance { PainGuidanceView(card: guidance) }
+                if model.symptomAdvice == nil, let safety = why.safetyText {
                     Label(safety, systemImage: "exclamationmark.triangle.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(StatusTone.critical.accent)
                         .whyCard(tone: .critical)
                 }
-                if let guidance = model.painGuidance { PainGuidanceView(card: guidance) }
                 if !why.weights.isEmpty { weighing(why) }
                 ForEach(why.cards) { card in reasonCard(card) }
                 if !why.normal.isEmpty { normalSignals(why) }

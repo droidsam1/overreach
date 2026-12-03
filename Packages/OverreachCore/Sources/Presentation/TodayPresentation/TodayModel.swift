@@ -37,6 +37,11 @@ public final class TodayModel {
     public private(set) var checkIn: CheckIn?
     /// What to do with today's localized pain or soreness area, when the check-in reports one (ADR-0051).
     public private(set) var painGuidance: PainGuidanceCard?
+    /// Keep a separate reassurance about soreness out of an active symptom precaution.
+    public var visiblePainGuidance: PainGuidanceCard? {
+        guard let painGuidance else { return nil }
+        return painGuidance.emphasis != .calm || symptomAdvice == nil ? painGuidance : nil
+    }
     private var weekProgress: WeekProgress?
     /// How long today's planned routine usually takes, from its last completed session.
     private var usualStrengthMinutes: Int?
