@@ -45,7 +45,7 @@ struct PlanMessageTests {
         #expect(PlanMessageReader.read("No JSON here") == .failure(.noJSON))
         #expect(PlanMessageReader.read(#"{"format":"overreach.context","version":1}"#)
             == .failure(.notAPlan(format: "overreach.context")))
-        #expect(PlanMessageReader.read(#"{"format":"overreach.plan","version":2}"#) == .failure(.newerVersion(2)))
+        #expect(PlanMessageReader.read(#"{"format":"overreach.plan","version":3}"#) == .failure(.newerVersion(3)))
         #expect(PlanMessageReader.read(#"{"format":"overreach.plan"}"#) == .failure(.unsupportedVersion(0)))
         let wrongType = #"{"format":"overreach.plan","version":1,"routines":[{"name":"A","exercises":"Squat"}]}"#
         guard case let .failure(.invalid(detail)) = PlanMessageReader.read(wrongType) else {

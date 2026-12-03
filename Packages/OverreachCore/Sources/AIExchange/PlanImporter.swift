@@ -16,6 +16,13 @@ public enum PlanIssue: Hashable, Sendable {
     case unknownRoutine(name: String)
     /// A routine prescribes an exercise it does not have.
     case prescriptionOutsideRoutine(routine: String, exercise: String)
+    /// Runs, a running goal or a discipline priority need a hybrid goal. `field` names what asked for it.
+    case needsHybridGoal(field: String)
+    /// A run to update or remove has already been completed.
+    case completedRun(field: String)
+    /// A run to remove is not among the planned runs.
+    case unknownRun(id: String)
+    case duplicateRun(id: String)
 }
 
 /// An import preview note that does not block the import.
@@ -25,6 +32,8 @@ public enum PlanWarning: Hashable, Sendable {
     case unreducedDeload(block: String)
     case sessionDuration(routine: String, minutes: Int, limit: Int)
     case weeklyVolume(block: String, muscle: MuscleGroup, sets: Double, guide: Double)
+    /// A planned run more than 10% longer than the longest run of the 30 days before it (metres or minutes).
+    case runLongerThanRecent(day: CalendarDay, value: Int, longest: Int, isDistance: Bool)
 }
 
 /// What importing an AI reply would change, computed before anything is saved.
@@ -50,11 +59,21 @@ public struct PlanImport: Hashable, Sendable {
     public var settings: [SettingsChange] = []
     /// Declared blocks of the plan, one after another, with their routines.
     public var blocks: [TrainingBlock] = []
+    /// v2: the goal fields the plan sets.
+    public var goal: GoalChange?
+    /// v2: planned runs added, updated or removed.
+    public var runs: [RunChange] = []
+    /// Replace mode: planned runs from this day on that are not completed give way to the plan's runs.
+    public var runsReplacedFrom: CalendarDay?
+    /// Extend mode: the plan's blocks follow the declared ones and nothing planned is removed.
+    public var extendsPlan = false
     public var issues: [PlanIssue] = []
     public var warnings: [PlanWarning] = []
 
     /// Imports are all or nothing: any issue blocks them, so a half-applied plan never happens.
-    public var canImport: Bool { issues.isEmpty && !(routines.isEmpty && settings.isEmpty && blocks.isEmpty) }
+    public var canImport: Bool {
+        issues.isEmpty && !(routines.isEmpty && settings.isEmpty && blocks.isEmpty && goal == nil && runs.isEmpty)
+    }
 
     public init(
         routines: [RoutineChange] = [], settings: [SettingsChange] = [], blocks: [TrainingBlock] = [],
@@ -67,9 +86,11 @@ public struct PlanImport: Hashable, Sendable {
         self.warnings = warnings
     }
 
-    /// Declared blocks after the import: blocks that start before the plan are kept, later ones are replaced.
+    /// Declared blocks after the import: blocks that start before the plan are kept, later ones are replaced. In
+    /// extend mode the plan's blocks are added after them.
     public func applying(to declared: [TrainingBlock]) -> [TrainingBlock] {
         guard let start = blocks.first?.start else { return declared }
+        if extendsPlan { return declared + blocks }
         return declared.filter { !$0.isDeclared || $0.start < start } + blocks
     }
 }
@@ -88,10 +109,12 @@ public enum PlanImporter {
         PlanImport(issues: [.unreadable(failure)])
     }
 
-    /// - Parameter today: the first day of the plan when it gives no `startDate`.
+    /// - Parameters:
+    ///   - profile: the stored goal, planned runs and declared blocks that a v2 plan extends or changes.
+    ///   - today: the first day of the plan when it gives no `startDate`.
     public static func plan(
         _ message: PlanMessage, exercises: [Exercise], routines: [Routine], settings: [UUID: ProgressionSettings],
-        today: CalendarDay = CalendarDay(Date()), calendar: Calendar = .current
+        profile: AthleteProfile? = nil, today: CalendarDay = CalendarDay(Date()), calendar: Calendar = .current
     ) -> PlanImport {
         let lookup = ExerciseLookup(exercises)
         var result = PlanImport(warnings: message.ignoredFields.map(PlanWarning.ignoredField))
@@ -108,11 +131,24 @@ public enum PlanImporter {
                 routineIndex.add(proposal, id: change.routine.id)
             }
         }
+        let isV2 = message.version >= 2
+        if isV2, let mode = message.mode, !["replace", "extend"].contains(mode) {
+            result.issues.append(.invalidValue(field: "mode", value: mode, expected: "replace or extend"))
+        }
+        result.extendsPlan = message.isExtending
+        let planStart = firstDay(message.startDate, today: today, issues: &result.issues)
         if !(message.blocks ?? []).isEmpty {
-            let start = firstDay(message.startDate, today: today, issues: &result.issues)
+            let start = blockStart(planStart, extending: result.extendsPlan, after: profile, calendar: calendar)
             result.blocks = blocks(
                 message.blocks ?? [], from: start, routines: routineIndex, calendar: calendar, issues: &result.issues
             )
+        }
+        if isV2 {
+            // Weeks of runs count from the plan's first block, or from its start when it has none.
+            let placement = RunPlacement(
+                planStart: result.blocks.first?.start ?? planStart, today: today, calendar: calendar
+            )
+            hybrid(message, profile: profile, lookup: lookup, placement: placement, into: &result)
         }
         for (index, proposal) in (message.exerciseSettings ?? []).enumerated() {
             result.warnings += inapplicableFields(of: proposal.scheme, field: "exerciseSettings[\(index)].scheme")
@@ -128,7 +164,7 @@ public enum PlanImporter {
             )
         }
         if (message.routines ?? []).isEmpty && (message.exerciseSettings ?? []).isEmpty
-            && (message.blocks ?? []).isEmpty {
+            && (message.blocks ?? []).isEmpty && (!isV2 || message.goal == nil && (message.runs ?? []).isEmpty) {
             result.issues.append(.empty)
         }
         return result
@@ -286,74 +322,6 @@ public enum PlanImporter {
         default: ["minReps", "maxReps", "reps", "repBlocks"]  // the type itself is reported as an issue
         }
         return present.filter { $0.1 && !used.contains($0.0) }.map { .ignoredField("\(field).\($0.0)") }
-    }
-
-    // MARK: - Correction for the AI
-
-    /// The text the user pastes back into the chat to get a fixed reply. English, for the AI. With only warnings,
-    /// it asks to remove the ignored fields.
-    public static func correctionPrompt(for issues: [PlanIssue], warnings: [PlanWarning] = []) -> String {
-        var lines: [String] = []
-        if issues.isEmpty {
-            lines.append("Overreach can import your plan (overreach.plan v1). Please review these warnings and "
-                + "send the whole revised JSON:")
-        } else {
-            lines.append("Overreach could not import your plan (overreach.plan v1). Please fix these problems and "
-                + "send the whole JSON again:")
-            lines += issues.map { "- " + explanation(of: $0) }
-            if !warnings.isEmpty {
-                lines.append("Also review these warnings:")
-            }
-        }
-        lines += warnings.map { "- " + explanation(of: $0) }
-        lines.append("The reply must validate against the overreach.plan v1 JSON Schema: \(PlanMessage.schemaURL)")
-        lines.append("Use exercise names exactly as listed in the \"catalog\" of my Overreach context.")
-        return lines.joined(separator: "\n")
-    }
-
-    static func explanation(of warning: PlanWarning) -> String {
-        switch warning {
-        case let .ignoredField(path): "\(path) is not part of the format and was ignored."
-        case let .unreducedDeload(block):
-            "Deload \"\(block)\" does not reduce weekly working sets or average RPE versus the previous block."
-        case let .sessionDuration(routine, minutes, limit):
-            "Routine \"\(routine)\" takes about \(minutes) minutes including rests, "
-                + "above the \(limit)-minute limit."
-        case let .weeklyVolume(block, muscle, sets, guide):
-            "Block \"\(block)\" reaches \(sets) weekly fractional sets for \(muscle.rawValue), "
-                + "above the \(guide)-set guide."
-        }
-    }
-
-    static func explanation(of issue: PlanIssue) -> String {
-        switch issue {
-        case .unreadable(.noJSON):
-            "I could not find a JSON code block in your reply."
-        case let .unreadable(.notAPlan(format)):
-            "The JSON has format \"\(format ?? "none")\"; it must be \"overreach.plan\"."
-        case let .unreadable(.newerVersion(version)), let .unreadable(.unsupportedVersion(version)):
-            "The JSON has version \(version); use version 1."
-        case let .unreadable(.invalid(detail)):
-            "The JSON could not be read: \(detail)."
-        case .empty:
-            "There are no routines or exercise settings."
-        case let .unnamedRoutine(index):
-            "routines[\(index)] has no name."
-        case let .emptyRoutine(name):
-            "Routine \"\(name)\" has no exercises."
-        case let .duplicateRoutine(id):
-            "Two routines use the id \"\(id)\"."
-        case let .unknownExercise(name, closest):
-            "\"\(name)\" is not in the catalog" + (closest.map { "; the closest is \"\($0)\"" } ?? "") + "."
-        case let .missingExercise(index):
-            "exerciseSettings[\(index)] does not say which exercise."
-        case let .invalidValue(field, value, expected):
-            "\(field) is \(value); expected \(expected)."
-        case let .unknownRoutine(name):
-            "Block routine \"\(name)\" is not the id or name of a routine in this plan or in my routines."
-        case let .prescriptionOutsideRoutine(routine, exercise):
-            "Routine \"\(routine)\" has a prescription for \"\(exercise)\", which is not one of its exercises."
-        }
     }
 }
 

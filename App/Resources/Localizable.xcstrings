@@ -9776,6 +9776,23 @@
         }
       }
     },
+    "Imported {1} routines, {2} exercise settings, {3} blocks, {4} run changes and your goal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importadas {1} rutinas, {2} ajustes de ejercicio, {3} bloques, {4} cambios de carreras y tu objetivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importadas {1} rutinas, {2} axustes de exercicio, {3} bloques, {4} cambios de carreiras e o teu obxectivo."
+          }
+        }
+      }
+    },
     "Importing your last 60 days…": {
       "extractionState": "manual",
       "localizations": {
@@ -15896,6 +15913,40 @@
         }
       }
     },
+    "Planned runs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras planificadas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras planificadas"
+          }
+        }
+      }
+    },
+    "Planned runs from {1} that are not done are replaced.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se sustituyen las carreras planificadas desde el {1} que no estén hechas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substitúense as carreiras planificadas desde o {1} que non estean feitas."
+          }
+        }
+      }
+    },
     "Planned: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -17494,6 +17545,23 @@
         }
       }
     },
+    "Removes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina"
+          }
+        }
+      }
+    },
     "Renew key": {
       "extractionState": "manual",
       "localizations": {
@@ -19071,6 +19139,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreiras rexistradas: {1}."
+          }
+        }
+      }
+    },
+    "Runs, a running goal and a discipline priority need a hybrid goal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las carreras, un objetivo de carrera y una prioridad entre disciplinas necesitan un objetivo híbrido."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As carreiras, un obxectivo de carreira e unha prioridade entre disciplinas necesitan un obxectivo híbrido."
           }
         }
       }
@@ -23053,6 +23138,23 @@
         }
       }
     },
+    "The plan changes a run that is already done.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan cambia una carrera que ya está hecha."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plan cambia unha carreira que xa está feita."
+          }
+        }
+      }
+    },
     "The plan could not be read: {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -23070,19 +23172,70 @@
         }
       }
     },
-    "The plan has no routines or exercise settings.": {
+    "The plan has nothing to import.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El plan no tiene rutinas ni ajustes de ejercicios."
+            "value": "El plan no tiene nada que importar."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "O plan non ten rutinas nin axustes de exercicios."
+            "value": "O plan non ten nada que importar."
+          }
+        }
+      }
+    },
+    "The plan removes the run “{1}”, which is not planned.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan elimina la carrera «{1}», que no está planificada."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plan elimina a carreira «{1}», que non está planificada."
+          }
+        }
+      }
+    },
+    "The run on {1} is {2} km, over 1.1 times the longest run of the 30 days before it ({3} km).": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carrera del {1} es de {2} km, más de 1,1 veces la más larga de los 30 días anteriores ({3} km)."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A carreira do {1} é de {2} km, máis de 1,1 veces a máis longa dos 30 días anteriores ({3} km)."
+          }
+        }
+      }
+    },
+    "The run on {1} lasts {2} min, over 1.1 times the longest run of the 30 days before it ({3} min).": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carrera del {1} dura {2} min, más de 1,1 veces la más larga de los 30 días anteriores ({3} min)."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A carreira do {1} dura {2} min, máis de 1,1 veces a máis longa dos 30 días anteriores ({3} min)."
           }
         }
       }
@@ -24090,6 +24243,23 @@
         }
       }
     },
+    "Train shows each block's next session. They follow your planned blocks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenar muestra la siguiente sesión de cada bloque. Van después de tus bloques planeados."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adestrar amosa a seguinte sesión de cada bloque. Van despois dos teus bloques planeados."
+          }
+        }
+      }
+    },
     "Train your plan": {
       "extractionState": "manual",
       "localizations": {
@@ -24392,6 +24562,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dúas rutinas comparten o id «{1}»."
+          }
+        }
+      }
+    },
+    "Two runs share “{1}”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos carreras comparten «{1}»."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dúas carreiras comparten «{1}»."
           }
         }
       }
@@ -28204,6 +28391,23 @@
         }
       }
     },
+    "by {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "para el {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "para o {1}"
+          }
+        }
+      }
+    },
     "coaching heuristic": {
       "extractionState": "manual",
       "localizations": {
@@ -28489,6 +28693,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "agora"
+          }
+        }
+      }
+    },
+    "recovery {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "recuperación {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "recuperación {1}"
           }
         }
       }

@@ -131,16 +131,16 @@ routine by UUID or use a `name:` prefix for rotations inferred from workout name
 
 The pack also lists `imports`: the formats the app can read back, with this reference.
 
-## `overreach.plan` v1 — AI → app
+## `overreach.plan` v2 — AI → app
 
 The user copies the reply format from **Plan → Ask AI → Import the reply → Copy the reply format** into the chat when they want
-routines, exercise settings or a multi-week plan. The AI answers with one JSON code block. The user pastes the whole answer, or opens
+routines, exercise settings, a multi-week plan, a hybrid goal or planned runs (ADR-0054). The AI answers with one JSON code block. The user pastes the whole answer, or opens
 it as a file. The app shows what would change and saves nothing until the user confirms.
 
 ```json
 {
   "format": "overreach.plan",
-  "version": 1,
+  "version": 2,
   "routines": [
     { "id": "upper-a", "name": "Upper A", "focus": "strength",
       "exercises": ["Bench Press (Barbell)", "Bent Over Row (Barbell)"],
@@ -212,9 +212,60 @@ on `startDate` (`YYYY-MM-DD`), or on the day of the import.
   names the signals and their evidence, is for today only and changes nothing in the stored plan. A green or unknown
   light, missing readings, a finished session or no running block add nothing. An illness keeps its own advice alone.
 
+### Hybrid goal and planned runs
+
+v2 adds `goal`, `runs` and `mode`. They plan strength and running together, for example 2–3 strength sessions a
+week and 0–2 runs towards a pain-free 5 km.
+
+```json
+{
+  "format": "overreach.plan",
+  "version": 2,
+  "mode": "extend",
+  "goal": { "kind": "hybrid", "priority": "strength",
+            "running": { "distanceMeters": 5000, "aimsForPainFree": true } },
+  "runs": [
+    { "id": "w1-wed", "week": 1, "weekday": "wednesday", "purpose": "easy", "durationMinutes": 20 },
+    { "id": "w1-sat", "day": "2027-01-09", "purpose": "long", "durationMinutes": 25 },
+    { "id": "w0-sat", "remove": true }
+  ]
+}
+```
+
+**`goal`.** Changes to the training goal; fields left out keep their stored value, and its runs and pain answers
+stay. `kind` (`strength`, `hypertrophy`, `general`, `hybrid`) is required when there is no goal yet. `priority`
+(`balanced`, `running`, `strength`) and `running` (`distanceMeters` 100–1,000,000, optional `targetSeconds` and
+`aimsForPainFree`) need a hybrid goal. `targetDate` is a day; `priorityLifts` are catalog names.
+
+**`runs`.** Each entry is one planned run, as in `athlete.goal.runningSchedule` of the context:
+
+| Field | Content |
+|---|---|
+| `id` | Optional stable key. An id from `runningSchedule` in the context, or from an earlier import, updates that run. Without one, the day and purpose identify it. |
+| `day` | `YYYY-MM-DD`, today or later. Or use `week` and `weekday` instead. |
+| `week`, `weekday` | Week 1–104 of the plan and `monday`–`sunday`. Week 1 is the 7 days from the first block's start, or from `startDate` (or the import day) when the plan has no blocks. |
+| `purpose` | Required: `easy`, `intervals`, `tempo`, `threshold`, `long`, `race` or `rest`. |
+| `durationMinutes`, `distanceMeters` | Optional, 1–1440 min and 1–1,000,000 m. Duration includes walk breaks. |
+| `prescription` | Optional `repetitions` (1–100), `recoverySeconds` (1–3600), `intensityBasis` and `intensityTarget` (s/km for `pace`, 1–10 for `heartRateZone` and `perceivedEffort`). |
+| `racePriority` | `primary` or `secondary`, for a race. |
+| `remove` | `true` with an `id` removes that run. |
+
+Runs need a hybrid goal, stored or set in the same plan. Completed runs cannot be changed or removed.
+
+**`mode`.**
+
+- `replace` (default, the v1 behaviour): declared blocks from the plan's start are replaced, and planned runs that
+  are not completed are replaced from the plan's first run on.
+- `extend`: the plan's blocks start after the last declared block ends (or on `startDate`, whichever is later), runs
+  are added or updated by id, and nothing else is removed. An assistant can add to the plan without restating it.
+
+**Version 1.** The app still reads v1 messages with their v1 meaning; `goal`, `runs` and `mode` in a v1 message are
+reported as ignored. An app that only knows v1 refuses v2 and asks for an update.
+
 ### JSON Schema
 
-The format is also a JSON Schema (draft 2020-12): [`schemas/overreach.plan.v1.schema.json`](schemas/overreach.plan.v1.schema.json).
+The format is also a JSON Schema (draft 2020-12): [`schemas/overreach.plan.v2.schema.json`](schemas/overreach.plan.v2.schema.json).
+Version 1 keeps its own: [`schemas/overreach.plan.v1.schema.json`](schemas/overreach.plan.v1.schema.json).
 
 - **In the reply format.** The schema is part of what the user copies into the chat, and the context pack links it
   in `imports`.
@@ -236,6 +287,8 @@ The format is also a JSON Schema (draft 2020-12): [`schemas/overreach.plan.v1.sc
   have enough prescription data to estimate workload, the preview flags a deload that reduces neither estimated
   working sets per week nor average set RPE. See `docs/evidence.md` for the duration
   heuristic and volume dose-response.
+- **Run length.** The preview flags a planned run more than 10% longer, in distance or time, than the longest
+  completed or planned run of the 30 days before it (`run-walk-progression`). Races are not flagged.
 
 - **Ignored fields.** Fields the format does not have, or that the scheme type does not use (e.g. `reps` in a
   double progression), are listed as warnings. They do not block the import, and the correction can ask the AI to

@@ -1,0 +1,509 @@
+import Foundation
+
+// swiftlint:disable file_length
+extension PlanMessage {
+    /// JSON Schema (draft 2020-12) of `overreach.plan` v2, the current version. The same text is published in
+    /// `docs/schemas/overreach.plan.v2.schema.json`; a test keeps both identical and in line with the validation.
+    public static let jsonSchema = """
+        {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://github.com/droidsam1/overreach/blob/main/docs/schemas/overreach.plan.v2.schema.json",
+          "title": "overreach.plan v2",
+          "description": "Routines, settings, blocks, a hybrid goal and runs. Exercise names come from the catalog.",
+          "type": "object",
+          "required": [
+            "format",
+            "version"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "const": "overreach.plan"
+            },
+            "version": {
+              "const": 2
+            },
+            "mode": {
+              "enum": [
+                "replace",
+                "extend"
+              ],
+              "default": "replace",
+              "description": "replace: overwrite planned blocks and runs from the start. extend: add after them."
+            },
+            "routines": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/routine"
+              }
+            },
+            "exerciseSettings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/exerciseSettings"
+              }
+            },
+            "blocks": {
+              "type": "array",
+              "description": "Training blocks in order. Each starts when the previous one ends.",
+              "items": {
+                "$ref": "#/$defs/block"
+              }
+            },
+            "startDate": {
+              "type": "string",
+              "format": "date",
+              "description": "First day of the first block (YYYY-MM-DD). Absent: the day of the import."
+            },
+            "goal": {
+              "$ref": "#/$defs/goal"
+            },
+            "runs": {
+              "type": "array",
+              "description": "Planned runs, each on a day or on a week and weekday of the plan.",
+              "items": {
+                "$ref": "#/$defs/run"
+              }
+            }
+          },
+          "$defs": {
+            "focus": {
+              "enum": [
+                "strength",
+                "hypertrophy",
+                "mixed",
+                "endurance"
+              ]
+            },
+            "reps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "routine": {
+              "type": "object",
+              "required": [
+                "name",
+                "exercises"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Stable key: keep it when revising the routine."
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "focus": {
+                  "$ref": "#/$defs/focus"
+                },
+                "exercises": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "maxDurationMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1440,
+                  "description": "Optional session time limit in minutes, checked in the import preview."
+                },
+                "prescriptions": {
+                  "type": "array",
+                  "description": "Sets and reps for exercises of this routine only, instead of exerciseSettings.",
+                  "items": {
+                    "$ref": "#/$defs/prescription"
+                  }
+                }
+              }
+            },
+            "prescription": {
+              "type": "object",
+              "required": [
+                "exercise",
+                "scheme"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "exercise": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "One of the routine's exercises."
+                },
+                "restSeconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 900,
+                  "description": "Rest between working sets in seconds. Omit to use the app's standard rest."
+                },
+                "scheme": {
+                  "$ref": "#/$defs/scheme"
+                }
+              }
+            },
+            "block": {
+              "type": "object",
+              "required": [
+                "focus",
+                "weeks"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "focus": {
+                  "$ref": "#/$defs/focus"
+                },
+                "weeks": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 52
+                },
+                "routines": {
+                  "type": "array",
+                  "description": "Routine ids (or names) trained in this block, in rotation order.",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "isDeload": {
+                  "type": "boolean",
+                  "description": "Mark a reduced-workload block for comparison with the preceding block."
+                },
+                "sessionsPerWeek": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 14,
+                  "description": "Strength sessions planned each week. Absent: one per routine."
+                }
+              }
+            },
+            "exerciseSettings": {
+              "type": "object",
+              "required": [
+                "exercise"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "exercise": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "focus": {
+                  "$ref": "#/$defs/focus"
+                },
+                "scheme": {
+                  "$ref": "#/$defs/scheme"
+                },
+                "incrementKg": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "isMainLift": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "scheme": {
+              "type": "object",
+              "required": [
+                "type",
+                "sets"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "enum": [
+                    "doubleProgression",
+                    "linearLoad",
+                    "repCycle",
+                    "rpeBased"
+                  ]
+                },
+                "sets": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                "minReps": {
+                  "$ref": "#/$defs/reps"
+                },
+                "maxReps": {
+                  "$ref": "#/$defs/reps"
+                },
+                "reps": {
+                  "$ref": "#/$defs/reps"
+                },
+                "repBlocks": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/reps"
+                  }
+                },
+                "targetRPE": {
+                  "type": "number",
+                  "minimum": 5,
+                  "maximum": 10,
+                  "default": 8,
+                  "description": "Reps-in-reserve scale: 8 means about 2 reps left."
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "const": "doubleProgression"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "minReps",
+                      "maxReps"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "linearLoad",
+                          "rpeBased"
+                        ]
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "reps"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "const": "repCycle"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "repBlocks"
+                    ]
+                  }
+                }
+              ]
+            },
+            "goal": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Goal changes. Fields left out keep their value.",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "strength",
+                    "hypertrophy",
+                    "general",
+                    "hybrid"
+                  ]
+                },
+                "priority": {
+                  "enum": [
+                    "balanced",
+                    "running",
+                    "strength"
+                  ],
+                  "description": "Hybrid goal only."
+                },
+                "targetDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "priorityLifts": {
+                  "type": "array",
+                  "description": "Exercise names from the catalog.",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "running": {
+                  "$ref": "#/$defs/runningGoal"
+                }
+              }
+            },
+            "runningGoal": {
+              "type": "object",
+              "required": [
+                "distanceMeters"
+              ],
+              "additionalProperties": false,
+              "description": "Hybrid goal only: the run to achieve.",
+              "properties": {
+                "distanceMeters": {
+                  "type": "integer",
+                  "minimum": 100,
+                  "maximum": 1000000
+                },
+                "targetSeconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 604800
+                },
+                "aimsForPainFree": {
+                  "type": "boolean",
+                  "description": "Met only by a run without pain."
+                }
+              }
+            },
+            "run": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Stable key, or a runningSchedule id."
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "YYYY-MM-DD, or use week and weekday."
+                },
+                "week": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 104,
+                  "description": "Week 1 is the 7 days from the plan's start."
+                },
+                "weekday": {
+                  "$ref": "#/$defs/weekday"
+                },
+                "purpose": {
+                  "enum": [
+                    "easy",
+                    "intervals",
+                    "tempo",
+                    "threshold",
+                    "long",
+                    "race",
+                    "rest"
+                  ]
+                },
+                "durationMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1440,
+                  "description": "Walk breaks included."
+                },
+                "distanceMeters": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000
+                },
+                "prescription": {
+                  "$ref": "#/$defs/runPrescription"
+                },
+                "racePriority": {
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                },
+                "remove": {
+                  "type": "boolean",
+                  "description": "Removes the run with this id."
+                }
+              },
+              "if": {
+                "required": [
+                  "remove"
+                ],
+                "properties": {
+                  "remove": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "id"
+                ]
+              },
+              "else": {
+                "required": [
+                  "purpose"
+                ],
+                "oneOf": [
+                  {
+                    "required": [
+                      "day"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "week",
+                      "weekday"
+                    ]
+                  }
+                ]
+              }
+            },
+            "runPrescription": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "repetitions": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "recoverySeconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3600
+                },
+                "intensityBasis": {
+                  "enum": [
+                    "pace",
+                    "heartRateZone",
+                    "perceivedEffort"
+                  ]
+                },
+                "intensityTarget": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 86400,
+                  "description": "s/km for pace, else 1-10."
+                }
+              }
+            },
+            "weekday": {
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ]
+            }
+          }
+        }
+        """
+}

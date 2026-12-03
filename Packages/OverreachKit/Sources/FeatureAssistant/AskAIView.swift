@@ -266,6 +266,11 @@ struct PlanImportPreviewView: View {
                             }
                         }
                     }
+                    if let goal = preview.goal {
+                        Section("Goal") {
+                            ChangeRow(title: goal.title, detail: goal.detail, isUpdate: goal.isUpdate)
+                        }
+                    }
                     if !preview.routines.isEmpty {
                         Section("Routines") {
                             ForEach(preview.routines) { row in
@@ -288,7 +293,25 @@ struct PlanImportPreviewView: View {
                         } header: {
                             Text("Training blocks")
                         } footer: {
-                            Text("Train shows each block's next session. Later planned blocks are replaced.")
+                            if preview.extendsPlan {
+                                Text("Train shows each block's next session. They follow your planned blocks.")
+                            } else {
+                                Text("Train shows each block's next session. Later planned blocks are replaced.")
+                            }
+                        }
+                    }
+                    if !preview.runs.isEmpty {
+                        Section {
+                            ForEach(preview.runs) { row in
+                                ChangeRow(title: row.day, detail: row.detail, isUpdate: row.action == .update,
+                                          isRemoval: row.action == .remove)
+                            }
+                        } header: {
+                            Text("Planned runs")
+                        } footer: {
+                            if let note = preview.runsNote {
+                                Text(note)
+                            }
                         }
                     }
                 }
@@ -314,6 +337,7 @@ private struct ChangeRow: View {
     let title: String
     let detail: String
     let isUpdate: Bool
+    var isRemoval = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
@@ -321,7 +345,9 @@ private struct ChangeRow: View {
                 Text(title).bold()
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Group {
-                    if isUpdate {
+                    if isRemoval {
+                        Text("Removes")
+                    } else if isUpdate {
                         Text("Updates")
                     } else {
                         Text("New")
