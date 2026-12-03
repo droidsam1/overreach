@@ -12,11 +12,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   counts an undated strength rotation's weekly target next to dated runs, and an optional run is no longer offered a
   move. Regression tests cover optional lifts and runs, rest weeks, sessions on other weekdays than a dated
   schedule, and re-importing or updating a plan with `runSessions`.
+- A plan week's `rpeOffset` now changes the planned loads (rescaled from reps and RPE, rounded to the exercise's
+  increment), not only the target RPE. A week's `runDoseMultiplier` also scales the repetitions of interval runs, and
+  the import preview warns when a run's warm-up, repetitions and cool-down add up to more than its duration or
+  distance.
 
 ### Changed
+- Ask AI shares its file as Markdown with the data and the request, instead of the data alone, and recommends the file
+  for reports over 30 KB (#464).
 - Train groups routines: "This block" (or "Your rotation" without a plan) first with the next session marked,
   then each upcoming block, then the rest folded under "Other routines". Without a plan, routines not done for six
   weeks fold under "Not used lately". Every routine shows when it was last done (#463).
+- A block's optional routines (skill, mobility) from an AI plan show on Today as "Optional: Hip mobility" inside the
+  plan card, startable like any routine, never the main recommendation, hidden on rest days and not counted in the
+  week. Train marks them "Optional" under "This block" and shows each routine's kind. Skill goals are not part of
+  this change.
 - Ask AI shows "Copy the reply format" first under "Import the reply", always, next to the paste and file actions (#461).
 - Ask AI is a labelled row on the Plan screen, after "View progress", so it is easy to find (#453).
 - Pain guidance no longer adds a card to Today: the hero's reason line states it with a link to the full guidance
@@ -40,6 +50,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   time variation appears as a descriptive measurement (#349).
 
 ### Added
+- A running goal can require the distance to be run continuously. A 5 km activity with walk breaks no longer
+  confirms "a pain-free continuous 5 km", and a run without run/walk data shows "Continuous running not recorded"
+  instead of counting as achieved. Set it with "Run it without walk breaks" in the goal editor or `continuous` in an
+  AI plan's `goal.running`; the context shares it too.
 - AI plans (`overreach.plan` v2) can set a hybrid goal and add, change or remove planned runs next to the strength
   routines and blocks, so one reply plans 2–3 lifting sessions and 0–2 runs a week towards a goal such as a pain-free
   5 km. `"mode": "extend"` adds to the current plan without restating it, and blocks with an `id` are updated in

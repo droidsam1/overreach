@@ -271,11 +271,31 @@ extension PlanImporter {
         _ session: PlanMessage.RunSessionProposal, id: String, dose: Double
     ) -> PlanMessage.RunProposal {
         let scaled = { (value: Int?) in value.map { max(1, Int((Double($0) * dose).rounded())) } }
+        let minutes = scaled(session.durationMinutes)
         return PlanMessage.RunProposal(
-            id: id, purpose: session.purpose, durationMinutes: scaled(session.durationMinutes),
-            distanceMeters: scaled(session.distanceMeters), prescription: session.prescription,
+            id: id, purpose: session.purpose, durationMinutes: minutes,
+            distanceMeters: scaled(session.distanceMeters),
+            prescription: session.prescription.map { withDose($0, dose: dose, minutes: minutes) },
             required: session.required
         )
+    }
+
+    /// The prescription of a week with the dose: fewer or more repetitions (at least one) of the same work and
+    /// recovery. The fixed warm-up and cool-down can leave a timed structure over the scaled duration; then one
+    /// repetition at a time goes (never the last) until it fits.
+    private static func withDose(
+        _ prescription: PlanMessage.RunPrescriptionProposal, dose: Double, minutes: Int?
+    ) -> PlanMessage.RunPrescriptionProposal {
+        guard let repetitions = prescription.repetitions, repetitions > 0, dose != 1 else { return prescription }
+        var result = prescription
+        result.repetitions = max(1, Int((Double(repetitions) * dose).rounded()))
+        if let minutes {
+            while let count = result.repetitions, count > 1,
+                  let total = structureMinutes(result), total > minutes + structureToleranceMinutes {
+                result.repetitions = count - 1
+            }
+        }
+        return result
     }
 
     /// Days with a dated strength entry whose routine (stored or imported now) trains the legs.

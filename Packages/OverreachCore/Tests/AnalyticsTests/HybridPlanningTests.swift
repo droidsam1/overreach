@@ -72,7 +72,7 @@ struct HybridPlanningTests {
 
     // MARK: Week adjustments
 
-    @Test func aWeekAdjustmentScalesSetsAndShiftsEffortButKeepsLoads() throws {
+    @Test func aWeekAdjustmentScalesSetsAndShiftsEffortAndRescalesLoads() throws {
         let lighter = TrainingBlock.WeekAdjustment(week: 4, setsMultiplier: 0.6, rpeOffset: -1)
         let plan = block(adjustments: [lighter])
         #expect(PlanWeekAdjustment.current(blocks: [plan], today: day(14), calendar: calendar) == nil)
@@ -82,14 +82,38 @@ struct HybridPlanningTests {
         let target = ExerciseTarget(
             sets: Array(repeating: PlannedSet(weightKg: 100, reps: 5, targetRPE: 8), count: 5), reasons: []
         )
-        let adjusted = PlanWeekAdjustment.applied(current.adjustment, week: 4, to: target)
-        #expect(adjusted.sets == Array(repeating: PlannedSet(weightKg: 100, reps: 5, targetRPE: 7), count: 3))
+        let adjusted = PlanWeekAdjustment.applied(current.adjustment, week: 4, to: target, incrementKg: 2.5)
+        #expect(adjusted.sets == Array(repeating: PlannedSet(weightKg: 97.5, reps: 5, targetRPE: 7), count: 3))
         #expect(adjusted.reasons.first == .plannedWeek(week: 4, sets: 3, rpeOffset: -1))
 
         let harder = TrainingBlock.WeekAdjustment(week: 2, setsMultiplier: 1.5, rpeOffset: 3)
         let more = PlanWeekAdjustment.applied(harder, week: 2, to: target)
         #expect(more.sets.count == 8)
         #expect(more.sets.allSatisfy { $0.targetRPE == 10 })
+    }
+
+    @Test func aPlannedEffortOffsetChangesTheLoadsAndOnlyThat() {
+        let target = ExerciseTarget(
+            sets: [PlannedSet(weightKg: 100, reps: 5, targetRPE: 8), PlannedSet(weightKg: nil, reps: 8, targetRPE: 8),
+                   PlannedSet(weightKg: 0, reps: 8, targetRPE: 8)],
+            reasons: []
+        )
+        let easier = PlanWeekAdjustment.applied(
+            .init(week: 3, rpeOffset: -1), week: 3, to: target, incrementKg: 2.5
+        )
+        #expect(easier.sets.map(\.weightKg) == [97.5, nil, 0])
+        #expect(easier.sets.allSatisfy { $0.targetRPE == 7 })
+        let harder = PlanWeekAdjustment.applied(.init(week: 3, rpeOffset: 1), week: 3, to: target, incrementKg: 2.5)
+        #expect(harder.sets.first?.weightKg == 102.5)
+        // With a coarse step the load never moves the wrong way.
+        let coarse = PlanWeekAdjustment.applied(.init(week: 3, rpeOffset: -1), week: 3, to: target, incrementKg: 10)
+        #expect(coarse.sets.first?.weightKg == 100)
+        let raised = PlanWeekAdjustment.applied(.init(week: 3, rpeOffset: 1), week: 3, to: target, incrementKg: 10)
+        #expect(raised.sets.first?.weightKg == 100)
+        let fewer = PlanWeekAdjustment.applied(
+            .init(week: 3, setsMultiplier: 0.5), week: 3, to: target, incrementKg: 2.5
+        )
+        #expect(fewer.sets.map(\.weightKg) == [100, nil])
     }
 
     // MARK: Frequency range and rest blocks

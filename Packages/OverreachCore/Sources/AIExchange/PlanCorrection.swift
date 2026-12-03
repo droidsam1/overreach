@@ -43,6 +43,12 @@ extension PlanImporter {
         case let .runSessionNotPlaced(block, session, week):
             "Run session \"\(session)\" of block \"\(block)\" found no day in week \(week): loosen its spacing or "
                 + "plan fewer runs that week."
+        case let .runStructureOverDuration(day, structureMinutes, durationMinutes):
+            "The run on \(day) has a structure of \(structureMinutes) minutes (warm-up, repetitions, recovery, "
+                + "cool-down) but a durationMinutes of \(durationMinutes); make them agree."
+        case let .runStructureOverDistance(day, structureMeters, distanceMeters):
+            "The run on \(day) has repetitions that add up to \(structureMeters) m but a distanceMeters of "
+                + "\(distanceMeters); make them agree."
         }
     }
 

@@ -47,6 +47,7 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var distanceMeters: Int?
         public var targetSeconds: Int?
         public var aimsForPainFree: Bool?
+        public var continuous: Bool?
     }
 
     /// One planned run, on `day` or on `week` and `weekday` of the plan.
@@ -199,7 +200,7 @@ public struct PlanMessage: Codable, Hashable, Sendable {
                        "preferredDays", "avoidDayAfterLowerBody"],
         "weekAdjustment": ["week", "setsMultiplier", "rpeOffset", "runDoseMultiplier"],
         "goal": ["kind", "priority", "targetDate", "priorityLifts", "running"],
-        "runningGoal": ["distanceMeters", "targetSeconds", "aimsForPainFree"],
+        "runningGoal": ["distanceMeters", "targetSeconds", "aimsForPainFree", "continuous"],
         "run": ["id", "day", "week", "weekday", "purpose", "durationMinutes", "distanceMeters", "prescription",
                 "racePriority", "remove", "required"],
         "runPrescription": ["repetitions", "recoverySeconds", "intensityBasis", "intensityTarget", "warmUpMinutes",

@@ -246,7 +246,8 @@ extension PlanImporter {
         }
         guard issues.count == before else { return nil }
         return RunningGoal(distanceMeters: distance, targetSeconds: proposal.targetSeconds,
-                           aimsForPainFree: proposal.aimsForPainFree ?? false)
+                           aimsForPainFree: proposal.aimsForPainFree ?? false,
+                           requiresContinuousRunning: proposal.continuous ?? false)
     }
 
     /// The plan's runs against the stored ones. Weeks count from `planStart`.
@@ -338,9 +339,50 @@ extension PlanImporter {
         let id = key.matchID ?? UUID.stable(
             key.explicitID.isEmpty ? "ai-run|\(day)|\(purpose.rawValue)" : "ai-run|\(key.explicitID)"
         )
+        warnings += structureWarnings(prescription, day: day, minutes: proposal.durationMinutes,
+                                      meters: proposal.distanceMeters)
         return PlannedRun(id: id, day: day, purpose: purpose, durationMinutes: proposal.durationMinutes,
                           distanceMeters: proposal.distanceMeters, prescription: prescription, racePriority: priority,
                           isOptional: proposal.required == false)
+    }
+
+    /// Minutes of a fully timed structure may pass the duration by this much (rounding of the parts).
+    static let structureToleranceMinutes = 2
+    static let structureToleranceMeters = 200
+
+    /// Minutes of warm-up, repetitions with their recovery and cool-down, when every part is timed.
+    static func structureMinutes(_ prescription: PlanMessage.RunPrescriptionProposal) -> Int? {
+        guard let repetitions = prescription.repetitions, let work = prescription.workSeconds,
+              prescription.workMeters == nil, prescription.recoveryMeters == nil else { return nil }
+        let seconds = repetitions * (work + (prescription.recoverySeconds ?? 0))
+            + (prescription.warmUpMinutes ?? 0) * 60 + (prescription.coolDownMinutes ?? 0) * 60
+        return Int((Double(seconds) / 60).rounded())
+    }
+
+    /// Warm-up, repetitions and cool-down against the run's total, only when every part has the same unit.
+    private static func structureWarnings(
+        _ prescription: PlannedRun.Prescription?, day: CalendarDay, minutes: Int?, meters: Int?
+    ) -> [PlanWarning] {
+        guard let prescription, let repetitions = prescription.repetitions, repetitions > 0 else { return [] }
+        var result: [PlanWarning] = []
+        let proposal = PlanMessage.RunPrescriptionProposal(
+            repetitions: repetitions, recoverySeconds: prescription.recoverySeconds,
+            warmUpMinutes: prescription.warmUpMinutes, coolDownMinutes: prescription.coolDownMinutes,
+            workSeconds: prescription.workSeconds, workMeters: prescription.workMeters,
+            recoveryMeters: prescription.recoveryMeters
+        )
+        if let minutes, let total = structureMinutes(proposal), total > minutes + structureToleranceMinutes {
+            result.append(.runStructureOverDuration(day: day, structureMinutes: total, durationMinutes: minutes))
+        }
+        if let meters, let work = prescription.workMeters, prescription.workSeconds == nil,
+           prescription.recoverySeconds == nil, prescription.warmUpMinutes == nil,
+           prescription.coolDownMinutes == nil {
+            let total = repetitions * (work + (prescription.recoveryMeters ?? 0))
+            if total > meters + structureToleranceMeters {
+                result.append(.runStructureOverDistance(day: day, structureMeters: total, distanceMeters: meters))
+            }
+        }
+        return result
     }
 
     private static func runDay(

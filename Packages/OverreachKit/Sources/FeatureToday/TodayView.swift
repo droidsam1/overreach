@@ -113,8 +113,9 @@ public struct TodayView: View {
                         case .scheduledPlan:
                             TodayWeekCard(
                                 week: model.yourWeek, strength: model.scheduledStrengthToday,
-                                runs: model.scheduledRunsToday, openStrength: onOpenTrain,
-                                openRun: { showsRun = true }
+                                runs: model.scheduledRunsToday, extras: model.optionalRoutineExtras,
+                                openStrength: onOpenTrain, openRun: { showsRun = true },
+                                startExtra: startOptionalRoutine
                             )
                         case .pendingPrompt:
                             if let prompt = model.pendingPrompt(continuing: workoutContinuation) {
@@ -519,6 +520,15 @@ public struct TodayView: View {
         if let onStartStrength {
             model.recordRotationCapStarted()
             onStartStrength(routine, model.rotationCap(for: routine), model.startsFromRotationHistory(routine))
+        } else {
+            onOpenTrain()
+        }
+    }
+
+    /// Starts an optional routine of the block. It has no rotation cap or history to apply.
+    private func startOptionalRoutine(_ routine: Routine) {
+        if let onStartStrength {
+            onStartStrength(routine, nil, false)
         } else {
             onOpenTrain()
         }

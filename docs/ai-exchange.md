@@ -15,7 +15,8 @@ read it.
 
 ## `overreach.context` v1 — app → AI
 
-Shared from **Plan → Ask AI**. The JSON attachment contains the context data.
+Shared from **Plan → Ask AI**, as text or as a Markdown file with the same content: a header, the context as JSON in a
+code block and the request. Above 30 KB (a heuristic) the app recommends the file.
 For **Plan my next block**, the shareable text also includes the reply schema, an example, the request and any
 training availability the user enters. Choose the period and any health metric groups to include: sleep, heart rate and HRV, recovery,
 training load and fitness, steps and walks, or profile biometrics and check-ins. Each group and the cycle tracking
@@ -89,7 +90,7 @@ routine by UUID or use a `name:` prefix for rotations inferred from workout name
   (`irregularSleep`, `socialJetlag`, `variableTrainingTime` or `hardSessionsNearBed`), `evidenceKey` and
   `evidenceLevel`. See [circadian timing](design/circadian-timing.md) for how to interpret the observations.
 
-- **Hybrid running goal:** `athlete.goal.running` has `distanceMeters`, optional `targetSeconds` and `aimsForPainFree`.
+- **Hybrid running goal:** `athlete.goal.running` has `distanceMeters`, optional `targetSeconds`, `aimsForPainFree` and `continuous` (present only when true).
   Optional `athlete.goal.runningSchedule` contains entries with an `id`, local `day`, `purpose` (`easy`,
   `intervals`, `tempo`, `threshold`, `long`, `race`, `rest`), optional `durationMinutes` and `distanceMeters`, and
   `completed` when a recorded result has been confirmed. Optional `prescription` includes `repetitions`,
@@ -202,7 +203,7 @@ on `startDate` (`YYYY-MM-DD`), or on the day of the import.
 | `minSessionsPerWeek`, `maxSessionsPerWeek` | v2, optional, 0–14, around the target. Only the minimum counts for adherence and missed sessions; once a week reaches the maximum, Train offers the next session the following week. |
 | `optionalRoutines` | v2, optional. Routine ids or names kept with the block as extras (skill, mobility, technique). Their sessions are never planned, missed or rescheduled. |
 | `runSessions` | v2, optional; needs the block's `id`. Runs every week of the block without a date: `purpose` (`easy`, `intervals`, `tempo`, `threshold`, `long`), `durationMinutes`, `distanceMeters`, `prescription` (as in `runs`), `required`, `preferredDays` (weekdays to try first, in order), `avoidDayAfterLowerBody` and an optional `id`. See *Run sessions*. |
-| `weekAdjustments` | v2, optional. Weeks of the block that differ: `week` (1 to the block's weeks), `setsMultiplier` (0.25–2), `rpeOffset` (−3 to 2) and `runDoseMultiplier` (0.25–2). |
+| `weekAdjustments` | v2, optional. Weeks of the block that differ: `week` (1 to the block's weeks), `setsMultiplier` (0.25–2), `rpeOffset` (−3 to 2) and `runDoseMultiplier` (0.25–2). `rpeOffset` is added to each set's target RPE (5–10) and the load is rescaled to the new effort at the same reps (RIR-based RPE, rounded to the exercise's increment); bodyweight stays. |
 | `isDeload` | Optional preview check. When true, the preview compares weekly sets and average RPE with the preceding block. The routines carry the actual reduction. |
 
 - **Saved as declared blocks** in the profile (ADR-0013). Blocks that start before the plan are kept, and declared
@@ -241,8 +242,8 @@ week and 0–2 runs towards a pain-free 5 km.
 
 **`goal`.** Changes to the training goal; fields left out keep their stored value, and its runs and pain answers
 stay. `kind` (`strength`, `hypertrophy`, `general`, `hybrid`) is required when there is no goal yet. `priority`
-(`balanced`, `running`, `strength`) and `running` (`distanceMeters` 100–1,000,000, optional `targetSeconds` and
-`aimsForPainFree`) need a hybrid goal. `targetDate` is a day; `priorityLifts` are catalog names.
+(`balanced`, `running`, `strength`) and `running` (`distanceMeters` 100–1,000,000, optional `targetSeconds`,
+`aimsForPainFree` and `continuous`) need a hybrid goal. `targetDate` is a day; `priorityLifts` are catalog names.
 
 **`runs`.** Each entry is one planned run, as in `athlete.goal.runningSchedule` of the context:
 
@@ -271,7 +272,12 @@ when done, but it is never planned in the week's progress, never missed and neve
 block, as planned runs (`RunSessionPlacement`). In each week a day that already has a run, or is before today, is
 never used; a session with `avoidDayAfterLowerBody` never gets the day after a dated lower-body strength entry. Then
 `preferredDays` come first in their order, then days without a run the day before or after, then the earliest day.
-The week's `runDoseMultiplier` scales its duration and distance. A session that finds no day is left out and the
+The week's `runDoseMultiplier` scales its duration and distance, and the number of `repetitions` of a structured
+session (rounded, at least 1; work, recovery, intensity, warm-up and cool-down stay), so a lighter week does not keep
+the full interval set. If the fixed warm-up and cool-down still leave the timed structure over the scaled duration,
+repetitions are dropped until it fits. There are no per-week prescriptions. The preview warns when the warm-up,
+repetitions and cool-down of any run add up to more than its `durationMinutes` (timed parts only, 2 minutes of
+tolerance) or the repetitions to more than its `distanceMeters` (distance parts only, 200 m). A session that finds no day is left out and the
 preview says so. The same reply places its runs on the same days again: the plan's own earlier runs do not block a
 day, and runs of it that the athlete completed, moved or postponed stay where they are. Dated `runs` remain for
 races, tests and appointments.

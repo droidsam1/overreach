@@ -31,6 +31,25 @@ struct AskAIModelTests {
         )
     }
 
+    private func sharedPack(_ url: URL) throws -> ContextPack {
+        let lines = try String(contentsOf: url, encoding: .utf8).components(separatedBy: "\n")
+        let fence = try #require(lines.firstIndex(of: "```json"))
+        return try ContextMessage.decode(Data(lines[fence + 1].utf8))
+    }
+
+    @Test func theSharedFileCarriesTheRequestAndLongReportsRecommendIt() async throws {
+        let model = makeModel()
+        await model.prepare()
+        #expect(!model.recommendsFile)
+        model.setRequest(.nextBlock)
+        model.confirmPreview()
+        let url = try #require(model.fileURL)
+        #expect(url.pathExtension == "md")
+        #expect(try String(contentsOf: url, encoding: .utf8) == model.message)
+        // The reply schema of the next block request is part of the text that counts towards the size.
+        #expect(model.recommendsFile == ((model.message?.utf8.count ?? 0) > AskAIModel.largeMessageBytes))
+    }
+
     @Test func preparesTheContextOfThePeriod() async throws {
         let model = makeModel()
         await model.prepare()
@@ -46,7 +65,7 @@ struct AskAIModelTests {
         #expect(model.errorMessage == nil)
 
         let url = try #require(model.fileURL)
-        let pack = try ContextMessage.decode(Data(contentsOf: url))
+        let pack = try sharedPack(url)
         #expect(pack.sessions.count == 1)
         #expect(pack.exerciseTrends.first?.exercise == "Bench Press")
     }
@@ -78,30 +97,30 @@ struct AskAIModelTests {
 
         await model.prepare()
         model.confirmPreview()
-        let linked = try ContextMessage.decode(Data(contentsOf: #require(model.fileURL)))
+        let linked = try sharedPack(#require(model.fileURL))
         #expect(linked.runs.isEmpty)
         #expect(linked.sessions.first?.watch == nil)
         #expect(linked.today == nil)
         for group in ContextMetricGroup.allCases { model.setMetric(group, included: true) }
         model.confirmPreview()
-        let withHealth = try ContextMessage.decode(Data(contentsOf: #require(model.fileURL)))
+        let withHealth = try sharedPack(#require(model.fileURL))
         #expect(withHealth.sessions.first?.watch?.averageHeartRate == 125)
         for group in ContextMetricGroup.allCases { model.setMetric(group, included: false) }
         model.confirmPreview()
-        let withoutHealth = try ContextMessage.decode(Data(contentsOf: #require(model.fileURL)))
+        let withoutHealth = try sharedPack(#require(model.fileURL))
         #expect(withoutHealth.sessions.first?.watch == nil)
 
         choices = ActivityMatchChoices(runs: [runPair: .separate], strength: [liftPair: .separate])
         await model.prepare()
         model.confirmPreview()
-        let separated = try ContextMessage.decode(Data(contentsOf: #require(model.fileURL)))
+        let separated = try sharedPack(#require(model.fileURL))
         #expect(separated.runs.map(\.source) == ["appleHealth"])
         #expect(separated.sessions.first?.watch == nil)
         #expect(separated.sessions.first?.exercises.first?.sets.count == 1)
 
         await model.setPeriod(.sixMonths)
         model.confirmPreview()
-        let extended = try ContextMessage.decode(Data(contentsOf: #require(model.fileURL)))
+        let extended = try sharedPack(#require(model.fileURL))
         #expect(extended.runs.count == 2)
     }
 
@@ -162,11 +181,11 @@ struct AskAIModelTests {
         )
         await model.prepare()
         model.confirmPreview()
-        let withoutHealth = try ContextMessage.decode(Data(contentsOf: #require(model.fileURL)))
+        let withoutHealth = try sharedPack(#require(model.fileURL))
         #expect(withoutHealth.sleepTrainingTiming == nil)
         for group in ContextMetricGroup.allCases { model.setMetric(group, included: true) }
         model.confirmPreview()
-        let withHealth = try ContextMessage.decode(Data(contentsOf: #require(model.fileURL)))
+        let withHealth = try sharedPack(#require(model.fileURL))
         let timing = try #require(withHealth.sleepTrainingTiming)
         #expect(withHealth.version == 1)
         #expect(timing.windowDays == 28)
@@ -176,7 +195,7 @@ struct AskAIModelTests {
         #expect(timing.usualTrainingStartMinutesAfterMidnight == nil)
         for group in ContextMetricGroup.allCases { model.setMetric(group, included: false) }
         model.confirmPreview()
-        let redacted = try ContextMessage.decode(Data(contentsOf: #require(model.fileURL)))
+        let redacted = try sharedPack(#require(model.fileURL))
         #expect(redacted.sleepTrainingTiming == nil)
     }
 
@@ -210,7 +229,7 @@ struct AskAIModelTests {
         #expect(model.message == nil)
         #expect(model.fileURL == nil)
         model.confirmPreview()
-        let selected = try ContextMessage.decode(Data(contentsOf: #require(model.fileURL)))
+        let selected = try sharedPack(#require(model.fileURL))
         #expect(selected.dailyMetrics.first?.hrvMs == 47)
         #expect(selected.dailyMetrics.first?.sleepSeconds == nil)
         #expect(selected.dailyMetrics.first?.acuteLoad == nil)
@@ -222,7 +241,7 @@ struct AskAIModelTests {
         #expect(model.message == nil)
         #expect(model.fileURL == nil)
         model.confirmPreview()
-        let movement = try ContextMessage.decode(Data(contentsOf: #require(model.fileURL)))
+        let movement = try sharedPack(#require(model.fileURL))
         #expect(movement.walks?.first?.distanceMeters == 800)
         #expect(movement.walks?.first?.averageHeartRate == nil)
         #expect(movement.strengthRecordings == nil)
@@ -230,7 +249,7 @@ struct AskAIModelTests {
         await model.setPeriod(.fourWeeks)
         #expect(model.message == nil)
         model.confirmPreview()
-        let recent = try ContextMessage.decode(Data(contentsOf: #require(model.fileURL)))
+        let recent = try sharedPack(#require(model.fileURL))
         #expect(recent.walks == nil)
     }
 

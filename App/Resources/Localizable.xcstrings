@@ -4319,6 +4319,23 @@
         }
       }
     },
+    "Continuous running not recorded": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera continua no registrada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira continua non rexistrada"
+          }
+        }
+      }
+    },
     "Copied": {
       "extractionState": "manual",
       "localizations": {
@@ -12190,6 +12207,23 @@
         }
       }
     },
+    "Longest run without walking: {1} km": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tramo más largo sin caminar: {1} km"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treito máis longo sen camiñar: {1} km"
+          }
+        }
+      }
+    },
     "Low": {
       "extractionState": "manual",
       "localizations": {
@@ -19279,6 +19313,23 @@
         }
       }
     },
+    "Run it without walk breaks": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correrlo sin pausas caminando"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correlo sen pausas camiñando"
+          }
+        }
+      }
+    },
     "Run on {1}, {2} min": {
       "extractionState": "manual",
       "localizations": {
@@ -23495,6 +23546,23 @@
         }
       }
     },
+    "The attached file has my Overreach training data and my request. Read the whole file.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo adjunto tiene mis datos de entrenamiento de Overreach y mi petición. Lee el archivo completo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ficheiro anexo ten os meus datos de adestramento de Overreach e a miña petición. Le o ficheiro completo."
+          }
+        }
+      }
+    },
     "The backup contains data this device is missing. Restore it before backing up.": {
       "extractionState": "manual",
       "localizations": {
@@ -23852,6 +23920,23 @@
         }
       }
     },
+    "The repetitions add up to {1} m, more than the run’s {2} m.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las repeticiones suman {1} m, más que los {2} m de la carrera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As repeticións suman {1} m, máis cós {2} m da carreira."
+          }
+        }
+      }
+    },
     "The same weights feel harder on several lifts.": {
       "extractionState": "manual",
       "localizations": {
@@ -24205,6 +24290,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este plan usa unha versión que a app non coñece."
+          }
+        }
+      }
+    },
+    "This report is long. Sharing it as a file keeps the chat app responsive.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este informe es largo. Compartirlo como archivo evita que la app de chat se ralentice."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este informe é longo. Compartilo como ficheiro evita que a app de chat vaia lenta."
           }
         }
       }
@@ -26602,6 +26704,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Series de quecemento suxeridas"
+          }
+        }
+      }
+    },
+    "Warm-up, repetitions and cool-down add up to {1} min, more than the run’s {2} min.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calentamiento, repeticiones y vuelta a la calma suman {1} min, más que los {2} min de la carrera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quecemento, repeticións e volta á calma suman {1} min, máis cós {2} min da carreira."
           }
         }
       }
@@ -31043,6 +31162,23 @@
         }
       }
     },
+    "{1} · Not counted in your week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · No cuenta en tu semana"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · Non conta na túa semana"
+          }
+        }
+      }
+    },
     "{1} · Observed at {2} m": {
       "extractionState": "manual",
       "localizations": {
@@ -31260,6 +31396,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} × {2}, {3}"
+          }
+        }
+      }
+    },
+    "{1}, continuously": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, de forma continua"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, de forma continua"
           }
         }
       }

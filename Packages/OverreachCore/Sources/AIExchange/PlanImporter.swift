@@ -40,6 +40,10 @@ public enum PlanWarning: Hashable, Sendable {
     case runOverSessionCeiling(day: CalendarDay, ceiling: SessionCeiling.Warning)
     /// A week of a block's run session found no day: every day had a run or was ruled out by its spacing.
     case runSessionNotPlaced(block: String, session: String, week: Int)
+    /// The warm-up, repetitions and cool-down of a run add up to more minutes than its duration.
+    case runStructureOverDuration(day: CalendarDay, structureMinutes: Int, durationMinutes: Int)
+    /// The repetitions of a run add up to more metres than its distance.
+    case runStructureOverDistance(day: CalendarDay, structureMeters: Int, distanceMeters: Int)
 }
 
 /// What importing an AI reply would change, computed before anything is saved.

@@ -32,6 +32,9 @@ struct RunningGoalProgressView: View {
                                 VStack(alignment: .leading, spacing: Spacing.xSmall) {
                                     Text(row.date + " · " + row.summary).font(.headline)
                                     Text(row.painStatus).font(.subheadline).foregroundStyle(.secondary)
+                                    if let continuity = row.continuityStatus {
+                                        Text(continuity).font(.subheadline).foregroundStyle(.secondary)
+                                    }
                                     if row.meetsGoal {
                                         Label("Meets your goal", systemImage: "checkmark.circle")
                                             .font(.footnote)

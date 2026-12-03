@@ -53,6 +53,15 @@ public final class TodayModel {
     public private(set) var pendingRotationSummary: String?
     public private(set) var scheduledRunsToday: [ScheduledTrainingRow] = []
     public private(set) var strengthOption: StrengthOption?
+    private var optionalExtraCandidates: [OptionalRoutineExtra] = []
+    /// The running block's optional routines (skill, mobility) as extras to start, shown inside the plan card
+    /// (no block of their own: the budget is full). Empty when today calls for rest:
+    /// a symptom precaution, a red light or rest logged.
+    public var optionalRoutineExtras: [OptionalRoutineExtra] {
+        guard !isLoading, !restLoggedToday, symptomAdvice == nil, readiness.level != .red,
+              nextAction != .rest, nextAction != .restLogged else { return [] }
+        return optionalExtraCandidates
+    }
     public private(set) var runningOption: RunningOption?
     /// A recorded run to ask about pain, for goals that aim for pain-free running.
     public private(set) var runPainPrompt: RunPainPrompt?
@@ -498,7 +507,8 @@ public final class TodayModel {
 
     public func visibleBlocks(continuing workout: WorkoutContinuation?) -> [Block] {
         var blocks: [Block] = [.hero]
-        if yourWeek != nil || scheduledStrengthToday != nil || !scheduledRunsToday.isEmpty {
+        if yourWeek != nil || scheduledStrengthToday != nil || !scheduledRunsToday.isEmpty
+            || !optionalRoutineExtras.isEmpty {
             blocks.append(.scheduledPlan)
         }
         if pendingPrompt(continuing: workout) != nil { blocks.append(.pendingPrompt) }
@@ -994,6 +1004,7 @@ public final class TodayModel {
         weekProgress = nil
         usualStrengthMinutes = nil
         strengthOption = nil
+        optionalExtraCandidates = []
         strengthInputs = nil
         runningOption = nil
         runWindows = []
@@ -1058,6 +1069,10 @@ public final class TodayModel {
         deloadAdvice = workouts == nil ? nil : assessment.deload.map {
             DeloadAdvice.make($0, exercises: snapshot.record.exercises, calendar: calendar, format: format)
         }
+        optionalExtraCandidates = snapshot.sessionsFailed ? [] : OptionalRoutineExtra.make(
+            blocks: profile?.declaredBlocks ?? [], routines: snapshot.record.routines,
+            sessions: snapshot.record.sessions, now: now, calendar: calendar
+        )
         loadRecentTraining(
             in: weekStart...today, now: now, profile: profile, snapshot: snapshot, runningBreak: assessment.runningBreak
         )
