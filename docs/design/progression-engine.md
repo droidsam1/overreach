@@ -62,6 +62,10 @@ register](../evidence.md#progression-engine) for effect sizes, sources and the b
 
 ## Adjusting sets during the workout (proposed)
 
+First implementation: [#471](https://github.com/droidsam1/overreach/pull/471), covering
+[#467](https://github.com/droidsam1/overreach/issues/467). It offers an explicit change to the next pending
+set only. Automatic changes and applying a change to all remaining sets remain later work.
+
 Train already prefills work from `ProgressionTargets` and starts the rest timer when `WorkoutModel` completes
 a working set. Recording effort gives the athlete a way to recalibrate the next set during that rest. The
 starting target comes from the current routine, equipment and any lighter-day limits. The effective target
@@ -149,6 +153,33 @@ reason and **Undo**. Offer an explicit **Apply to remaining sets** only for matc
 Evaluate measured rest and repeated overshoots after a reduction before suggesting longer rest or one fewer
 set. A small powerlifting study showed that RPE stop rules change the volume performed. It provides limited
 support for testing a volume option as a separate decision. [Helms et al. 2018, volume study](https://pubmed.ncbi.nlm.nih.gov/29786623/)
+
+## Repeated effort differences between sessions
+
+[#468](https://github.com/droidsam1/overreach/issues/468), implemented with the next-set work in
+[#471](https://github.com/droidsam1/overreach/pull/471), compares the exercise with its latest exposure in the
+same routine within 42 days. Compare different calendar days and identical recorded starting prescriptions:
+straight sets at a positive external load, fixed reps and target RPE 6–9. Preserve starting and effective
+targets separately so an accepted reduction cannot make unexpectedly hard work disappear.
+
+In each exposure require at least two off-target ratings in the same direction, ratings on more than half
+the planned sets, and a majority of rated sets off target. Easier means RPE ≤ target − 1; harder means
+RPE > target + 1. Opposite-direction ratings suppress the finding. A hard set at RPE 10 or at least two
+points over target followed by an accepted reduction is the exception to the usual coverage requirement.
+Compare only performed sets linked to their prescription. Legacy or missing links, changed equipment,
+unavailable loads, intentionally reduced days and recorded effort caps leave the comparison unknown.
+The latest exposure blocks searching farther back when its prescription or effort cannot be compared.
+
+Show the actual and target effort, exercise and previous date as a review cue. When several exercises
+share a direction, group only findings whose `previousSessionID` matches: unrelated dates are separate
+observations. The observation can motivate reviewing an exercise target, but does not choose a cause or
+change the plan. Exact thresholds are [product heuristics](../evidence.md#repeated-effort-mismatch--heuristic).
+
+**Remaining work.** [#469](https://github.com/droidsam1/overreach/issues/469) adds a routine or block review
+of combined volume, exercise order and density, with planned versus completed sets, related muscles and
+explicit confirmation of changes. [#470](https://github.com/droidsam1/overreach/issues/470) pilots opt-in
+automatic next-set changes after checking outcomes and overrides separately for increases and reductions.
+Both extend the explicit suggestions; a repeated effort difference alone does not trigger a deload.
 
 ## Signals computed from history
 

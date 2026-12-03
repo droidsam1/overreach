@@ -208,6 +208,28 @@ Refs: [Halperin et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/),
 [`intra-session-rpe`](#intra-session-rpe--moderate), [`intra-session-fatigue`](#intra-session-fatigue--moderate).
 Reviewed 2026-12-03.
 
+### `repeated-effort-mismatch` — heuristic
+Repeated differences between prescribed and logged effort can prompt a review of that prescription.
+Halperin's scoping review and exploratory meta-analysis found a mean signed underestimate of 0.95 reps
+to failure, with substantial heterogeneity; this pooled bias is not an individual correction. Hickmott's
+meta-analysis found similar strength gains with autoregulated and fixed load prescription. The 2026 ACSM
+position stand finds insufficient evidence for exact RIR targets and does not require momentary failure.
+These findings support a cautious review, without establishing a diagnostic threshold or a volume change.
+→ Compare the latest same-routine exposure of an exercise within 42 days, on a different calendar day,
+at the same recorded straight-set prescription. In each exposure require ratings on a majority of planned
+sets, at least two off-target ratings in the same direction and a majority of rated sets in that direction,
+with no ratings in the opposite direction. Easier means RPE ≤ target − 1; harder means RPE > target + 1.
+A recorded reduction after RPE 10 or at least target + 2 can retain that hard observation even when fewer
+unchanged sets remain. Missing provenance, reduced days and changed equipment or prescriptions suppress
+comparison. Shared previous-session IDs identify co-occurrence across exercises; they do not prove a cause
+or a need for deload. The window, coverage, effort thresholds and accepted-reduction exception are product
+heuristics. See [the design](design/progression-engine.md#repeated-effort-differences-between-sessions).
+Refs: [Halperin et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/),
+[Hickmott et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35038063/),
+[ACSM 2026](https://pubmed.ncbi.nlm.nih.gov/41843416/),
+[`rir-estimation`](#rir-estimation--moderate), [`intra-session-fatigue`](#intra-session-fatigue--moderate).
+Reviewed 2026-12-03.
+
 ### `e1rm-estimation` — limited
 Lifters under-predict reps to failure by ~1 rep on average and get less accurate in higher-rep sets.
 → e1RM uses sets of ≤ 12 reps; RPE < 6 is ignored (treated as a set to failure, a conservative estimate).

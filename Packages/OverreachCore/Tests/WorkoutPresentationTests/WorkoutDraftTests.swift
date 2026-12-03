@@ -58,6 +58,53 @@ struct WorkoutDraftTests {
         )
     }
 
+    @Test func hardSetAdjustsOnlyTheNextRowAndSavesBothTargetsAfterResuming() async throws {
+        let previous = StrengthSession(
+            name: "Push", startedAt: now.addingTimeInterval(-86_400),
+            entries: [ExerciseEntry(exerciseID: bench.id, sets: (0..<3).map { _ in
+                WorkoutSet(weightKg: 25, reps: 8, rpe: 9)
+            })]
+        )
+        let store = TestStore(exercises: [bench], sessions: [previous])
+        let draft = DraftStore()
+        let first = model(store: store, draft: draft, at: now)
+        let prescription = RoutinePrescription(
+            exerciseID: bench.id, scheme: .linearLoad(sets: 3, reps: 8, targetRPE: 7)
+        )
+        await first.start(Routine(name: "Push", exerciseIDs: [bench.id], prescriptions: [prescription]))
+        let exercise = try #require(first.exercises.first)
+        let rows = exercise.workingSets
+        #expect(rows.map(\.weightKg) == [25, 25, 25])
+
+        first.setDone(true, set: rows[0].id, in: exercise.id)
+        #expect(first.nextSetAdjustment(for: exercise.id) == nil)
+        first.setEffort(10, for: rows[0].id, in: exercise.id)
+        let offer = try #require(first.nextSetAdjustment(for: exercise.id))
+        #expect(offer.canApply)
+        #expect(offer.setID == rows[1].id)
+        first.applyNextSetAdjustment(offer, to: exercise.id)
+        #expect(first.exercises[0].workingSets.map(\.weightKg) == [25, 22.5, 25])
+
+        let resumed = model(store: store, draft: draft, at: now)
+        await resumed.load()
+        await resumed.resumeSavedWorkout()
+        let applied = try #require(resumed.nextSetAdjustment(for: exercise.id))
+        #expect(applied.isApplied)
+        resumed.setDone(true, set: rows[1].id, in: exercise.id)
+        resumed.setDone(true, set: rows[2].id, in: exercise.id)
+        #expect(await resumed.finish())
+        #expect(resumed.summary?.rows.first?.outcome == .onTarget)
+        let saved = try #require(await store.sessions(from: now, to: now).first?.entries.first)
+        let target = try #require(saved.recordedStrengthTarget)
+        #expect(target.startingSets?.map(\.weightKg) == [25, 25, 25])
+        #expect(target.sets.map(\.weightKg) == [25, 22.5, 25])
+        #expect(target.performedSetIDs?[1] == rows[1].id)
+        let restored = try BackupCodec.decode(BackupCodec.encode(BackupDocument(createdAt: now, sessions: [
+            StrengthSession(name: "Push", startedAt: now, entries: [saved])
+        ])))
+        #expect(restored.sessions.first?.entries.first?.recordedStrengthTarget == target)
+    }
+
     @Test func aRelaunchPreservesTheRoutineEditsNotesAndAdjustedRest() async throws {
         let store = TestStore(exercises: [bench])
         let draft = DraftStore()

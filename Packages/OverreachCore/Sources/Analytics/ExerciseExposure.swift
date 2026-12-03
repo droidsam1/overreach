@@ -27,7 +27,7 @@ public struct ExerciseExposure: Hashable, Sendable {
                 let entries = session.entries.filter { $0.exerciseID == exerciseID && $0.countsForProgression }
                 let exposure = ExerciseExposure(
                     date: session.startedAt, sets: entries.flatMap(\.sets),
-                    adjustedTargets: entries.compactMap(\.equipmentAdjustedTarget)
+                    adjustedTargets: entries.compactMap(\.targetForStallReview)
                 )
                 return exposure.sets.isEmpty ? nil : exposure
             }
@@ -63,5 +63,12 @@ public struct ExerciseExposure: Hashable, Sendable {
             else { return nil }
             return (estimate, set)
         }.max { $0.kg < $1.kg }
+    }
+}
+
+extension ExerciseEntry {
+    var targetForStallReview: RecordedExerciseTarget? {
+        if let recordedStrengthTarget, recordedStrengthTarget.startingSets != nil { return recordedStrengthTarget }
+        return equipmentAdjustedTarget
     }
 }
