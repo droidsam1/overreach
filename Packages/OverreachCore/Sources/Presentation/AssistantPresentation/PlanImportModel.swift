@@ -242,6 +242,9 @@ public final class PlanImportModel {
         Preview(
             routines: planned.routines.map { change in
                 let names = change.exercises.map { exercise in
+                    if let hold = change.routine.hold(for: exercise.id) {
+                        return "\(exercise.displayName) (\(hold.sets) × \(hold.seconds) s)"
+                    }
                     guard let prescription = change.routine.prescriptionDetails(for: exercise.id) else {
                         return exercise.displayName
                     }
@@ -254,7 +257,8 @@ public final class PlanImportModel {
                 return RoutineRow(
                     id: change.routine.id,
                     name: change.routine.name,
-                    detail: change.routine.focus.map { "\($0.displayName) · \(names)" } ?? names,
+                    detail: [kindName(change.routine.kind), change.routine.focus?.displayName, names]
+                        .compactMap { $0 }.joined(separator: " · "),
                     isUpdate: change.isUpdate
                 )
             },
@@ -304,7 +308,8 @@ public final class PlanImportModel {
     private func runRow(_ change: PlanImport.RunChange) -> RunRow {
         let run = change.run
         var parts = [run.displayName(format: format)]
-        if let prescription = run.prescription, let repetitions = prescription.repetitions {
+        if let prescription = run.prescription, prescription.structureText(format: format) == nil,
+           let repetitions = prescription.repetitions {
             var detail = "\(repetitions) ×"
             if let recovery = prescription.recoverySeconds {
                 detail += " · " + L10n.format("recovery {1}", format.minutesAndSeconds(recovery))
@@ -323,11 +328,10 @@ public final class PlanImportModel {
     private func detail(of block: TrainingBlock) -> String {
         let start = date(block.start)
         var parts = [L10n.format("{1} weeks from {2}", block.plannedWeeks ?? 0, start)]
-        if !block.routineIDs.isEmpty {
-            let sessions = block.plannedSessionsPerWeek
-            let schedule = sessions == 1
-                ? L10n.text("1 session per week") : L10n.format("{1} sessions per week", sessions)
-            parts.append(schedule)
+        if block.isStrengthRest {
+            parts.append(L10n.text("No strength sessions"))
+        } else if !block.routineIDs.isEmpty {
+            parts.append(sessionsText(block))
         }
         if block.name != nil {
             parts.insert(block.focus.displayName, at: 0)
@@ -336,7 +340,33 @@ public final class PlanImportModel {
         if !names.isEmpty {
             parts.append(names.joined(separator: ", "))
         }
+        let extras = block.optionalRoutineIDs.compactMap { routineNames[$0] }
+        if !extras.isEmpty {
+            parts.append(L10n.format("Optional: {1}", extras.joined(separator: ", ")))
+        }
+        if !block.weekAdjustments.isEmpty {
+            let weeks = block.weekAdjustments.map(\.week).sorted().map(String.init).joined(separator: ", ")
+            parts.append(L10n.format("Adjusted weeks: {1}", weeks))
+        }
         return parts.joined(separator: " · ")
+    }
+
+    private func sessionsText(_ block: TrainingBlock) -> String {
+        let target = block.plannedSessionsPerWeek
+        let low = block.requiredSessionsPerWeek
+        let high = max(target, block.maxSessionsPerWeek ?? target)
+        if low != target || high != target {
+            return L10n.format("{1} to {2} sessions per week, aiming for {3}", low, high, target)
+        }
+        return target == 1 ? L10n.text("1 session per week") : L10n.format("{1} sessions per week", target)
+    }
+
+    private func kindName(_ kind: Routine.Kind?) -> String? {
+        switch kind {
+        case .skill: L10n.text("Skill")
+        case .mobility: L10n.text("Mobility")
+        case .strength, nil: nil
+        }
     }
 
     private func detail(of settings: ProgressionSettings) -> String {

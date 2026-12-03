@@ -20,9 +20,13 @@ public enum PerformanceProgression {
     }
 
     /// Build hold duration in small steps after a manageable set. At one minute repeat and consider a harder variation.
-    public static func holds(previous: [WorkoutSet], mayProgress: Bool = true) -> [Double] {
+    /// - Parameter start: the routine's timed sets (`RoutineHold`), used until the first hold is logged.
+    public static func holds(previous: [WorkoutSet], mayProgress: Bool = true, start: RoutineHold? = nil) -> [Double] {
         let holds = previous.filter { isPositive($0.durationSeconds) }
-        guard !holds.isEmpty else { return [20, 20, 20] }
+        guard !holds.isEmpty else {
+            guard let start, start.sets > 0, start.seconds > 0 else { return [20, 20, 20] }
+            return Array(repeating: Double(start.seconds), count: start.sets)
+        }
         return holds.map { set in
             let seconds = set.durationSeconds ?? 20
             guard mayProgress, seconds < 60, hasRoomToProgress(set) else { return seconds }

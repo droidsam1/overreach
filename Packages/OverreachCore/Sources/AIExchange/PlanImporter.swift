@@ -38,6 +38,8 @@ public enum PlanWarning: Hashable, Sendable {
     case weeklyVolume(block: String, muscle: MuscleGroup, sets: Double, guide: Double)
     /// A planned run past the single-session ceiling of its day (`SessionCeiling`, ADR-0043).
     case runOverSessionCeiling(day: CalendarDay, ceiling: SessionCeiling.Warning)
+    /// A week of a block's run session found no day: every day had a run or was ruled out by its spacing.
+    case runSessionNotPlaced(block: String, session: String, week: Int)
 }
 
 /// What importing an AI reply would change, computed before anything is saved.
@@ -71,6 +73,8 @@ public struct PlanImport: Hashable, Sendable {
     public var extendsPlan = false
     /// Extend mode: keys of declared blocks the plan updates in place.
     public var updatedBlockKeys: Set<String> = []
+    /// Run sessions of the plan's blocks, placed as runs once the blocks' dates are known.
+    var runSessions: [BlockRunSessions] = []
     public var issues: [PlanIssue] = []
     public var warnings: [PlanWarning] = []
 
@@ -147,18 +151,16 @@ public enum PlanImporter {
         result.extendsPlan = message.isExtending
         let planStart = firstDay(message.startDate, today: today, issues: &result.issues)
         if !(message.blocks ?? []).isEmpty {
-            var proposals = message.blocks ?? []
-            if !isV2 { proposals = proposals.map { var block = $0; block.id = nil; return block } }
-            result.blocks = blocks(
-                proposals, from: planStart, routines: routineIndex, calendar: calendar, issues: &result.issues
-            )
+            blocks(message, from: planStart, routines: routineIndex, calendar: calendar, into: &result)
             place(&result, declared: profile?.declaredBlocks ?? [], today: today, calendar: calendar)
         }
         if isV2 {
             // Weeks of runs count from the plan's first block, or from its start when it has none.
             let placement = RunPlacement(
                 planStart: result.blocks.first?.start ?? planStart, today: today, calendar: calendar,
-                recentRuns: recentRuns
+                recentRuns: recentRuns, lowerBodyDays: lowerBodyDays(
+                    profile, routines: routines, planned: result.routines, exercises: exercises
+                )
             )
             hybrid(message, profile: profile, lookup: lookup, placement: placement, into: &result)
         }
@@ -204,6 +206,7 @@ public enum PlanImporter {
             return nil
         }
         let focus = self.focus(proposal.focus, field: "routines[\(index)].focus", issues: &issues)
+        let kind = routineKind(proposal.kind, field: "routines[\(index)].kind", issues: &issues)
         let names = proposal.exercises ?? []
         guard !names.isEmpty else {
             issues.append(.emptyRoutine(name: name))
@@ -215,7 +218,9 @@ public enum PlanImporter {
         guard let prescriptions = prescriptions(
             proposal.prescriptions ?? [], in: (name, resolved), field: "routines[\(index)]", lookup: lookup,
             issues: &issues
-        ) else { return nil }
+        ), let holds = holds(proposal.prescriptions ?? [], in: resolved, field: "routines[\(index)]",
+                             lookup: lookup, issues: &issues)
+        else { return nil }
 
         let stableID = UUID.stable("ai-routine|\(key)")
         let match = existing.first { $0.id == stableID }
@@ -223,7 +228,7 @@ public enum PlanImporter {
             ?? existing.first { ExerciseLookup.normalize($0.name) == ExerciseLookup.normalize(name) }
         let routine = Routine(
             id: match?.id ?? stableID, name: name, focus: focus, exerciseIDs: resolved.map(\.id),
-            prescriptions: prescriptions
+            prescriptions: prescriptions, kind: kind, holds: holds
         )
         let ordered = routine.exerciseIDs.compactMap { id in resolved.first { $0.id == id } }
         return .init(routine: routine, isUpdate: match != nil, exercises: ordered)
@@ -265,7 +270,7 @@ public enum PlanImporter {
         return .init(exercise: exercise, settings: settings, isUpdate: stored[exercise.id] != nil)
     }
 
-    private static func focus(_ value: String?, field: String, issues: inout [PlanIssue]) -> TrainingFocus? {
+    static func focus(_ value: String?, field: String, issues: inout [PlanIssue]) -> TrainingFocus? {
         guard let value else { return nil }
         guard let focus = TrainingFocus(rawValue: value.lowercased()) else {
             issues.append(.invalidValue(field: field, value: value, expected: focusValues))
@@ -359,7 +364,10 @@ extension PlanImporter {
                 continue
             }
             guard let proposed = proposal.scheme else {
-                issues.append(.invalidValue(field: "\(path).scheme", value: "missing", expected: "a scheme"))
+                // A hold has timed sets instead of a scheme (`holds`).
+                if proposal.hold == nil {
+                    issues.append(.invalidValue(field: "\(path).scheme", value: "missing", expected: "a scheme"))
+                }
                 continue
             }
             if let rest = proposal.restSeconds, !(1...900).contains(rest) {
@@ -382,43 +390,6 @@ extension PlanImporter {
             return today
         }
         return day
-    }
-
-    /// Blocks one after another from `start`.
-    fileprivate static func blocks(
-        _ proposals: [PlanMessage.BlockProposal], from start: CalendarDay, routines: RoutineIndex,
-        calendar: Calendar, issues: inout [PlanIssue]
-    ) -> [TrainingBlock] {
-        var start = start
-        var result: [TrainingBlock] = []
-        for (index, proposal) in proposals.enumerated() {
-            let field = "blocks[\(index)]"
-            let before = issues.count
-            let focus = self.focus(proposal.focus, field: "\(field).focus", issues: &issues)
-            if proposal.focus == nil {
-                issues.append(.invalidValue(field: "\(field).focus", value: "missing", expected: focusValues))
-            }
-            let weeks = proposal.weeks ?? 0
-            if !weekRange.contains(weeks) {
-                let value = proposal.weeks.map(String.init) ?? "missing"
-                issues.append(.invalidValue(field: "\(field).weeks", value: value, expected: "1 to 52"))
-            }
-            if let perWeek = proposal.sessionsPerWeek, !sessionsPerWeekRange.contains(perWeek) {
-                let path = "\(field).sessionsPerWeek"
-                issues.append(.invalidValue(field: path, value: "\(perWeek)", expected: "1 to 14"))
-            }
-            let routineIDs = (proposal.routines ?? []).compactMap { routines.id(for: $0, issues: &issues) }
-            guard issues.count == before, let focus else { continue }
-            let name = proposal.name?.trimmingCharacters(in: .whitespacesAndNewlines)
-            let key = proposal.id?.trimmingCharacters(in: .whitespacesAndNewlines)
-            result.append(TrainingBlock(
-                focus: focus, start: start, plannedWeeks: weeks, isDeclared: true,
-                name: name?.isEmpty == false ? name : nil, routineIDs: routineIDs,
-                sessionsPerWeek: proposal.sessionsPerWeek, planKey: key?.isEmpty == false ? key : nil
-            ))
-            start = start.adding(days: weeks * 7, calendar: calendar)
-        }
-        return result
     }
 
     /// `2027-01-04` as a calendar day.

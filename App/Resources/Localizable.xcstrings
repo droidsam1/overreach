@@ -1276,6 +1276,23 @@
         }
       }
     },
+    "Adjusted weeks: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanas ajustadas: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanas axustadas: {1}"
+          }
+        }
+      }
+    },
     "Advice adapts to your walks and never removes the ones you can't skip.": {
       "extractionState": "manual",
       "localizations": {
@@ -12462,6 +12479,23 @@
         }
       }
     },
+    "Mobility": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movilidad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobilidade"
+          }
+        }
+      }
+    },
     "Moderate": {
       "extractionState": "manual",
       "localizations": {
@@ -14128,6 +14162,23 @@
         }
       }
     },
+    "No strength sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin sesiones de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen sesións de forza"
+          }
+        }
+      }
+    },
     "No strength workouts recorded": {
       "extractionState": "manual",
       "localizations": {
@@ -15182,6 +15233,23 @@
         }
       }
     },
+    "Optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional"
+          }
+        }
+      }
+    },
     "Optional. It is only used as training context.": {
       "extractionState": "manual",
       "localizations": {
@@ -15212,6 +15280,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opcional: 5–10 minutos de cardio suave antes de levantar adoita axudar. ({1})"
+          }
+        }
+      }
+    },
+    "Optional: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionales: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionais: {1}"
           }
         }
       }
@@ -20635,6 +20720,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desde o {1}"
+          }
+        }
+      }
+    },
+    "Skill": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Técnica"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Técnica"
           }
         }
       }
@@ -26453,6 +26555,23 @@
         }
       }
     },
+    "Week {1} of your plan: {2} working sets at {3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} de tu plan: {2} series efectivas con {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} do teu plan: {2} series efectivas con {3}."
+          }
+        }
+      }
+    },
     "Week {1} of {2} of the block": {
       "extractionState": "manual",
       "localizations": {
@@ -29105,6 +29224,23 @@
         }
       }
     },
+    "the usual effort": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el esfuerzo habitual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o esforzo habitual"
+          }
+        }
+      }
+    },
     "today's session": {
       "extractionState": "manual",
       "localizations": {
@@ -29169,6 +29305,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} ({2})"
+          }
+        }
+      }
+    },
+    "{1} RPE easier": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de RPE menos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de RPE menos"
+          }
+        }
+      }
+    },
+    "{1} RPE harder": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de RPE más"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de RPE máis"
           }
         }
       }
@@ -29462,6 +29632,23 @@
         }
       }
     },
+    "{1} jog": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} trotando"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} trotando"
+          }
+        }
+      }
+    },
     "{1} km": {
       "extractionState": "manual",
       "localizations": {
@@ -29683,6 +29870,40 @@
         }
       }
     },
+    "{1} min cool-down": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} min de vuelta a la calma"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} min de volta á calma"
+          }
+        }
+      }
+    },
+    "{1} min warm-up": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} min de calentamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} min de quecemento"
+          }
+        }
+      }
+    },
     "{1} min · {2} working sets · {3}": {
       "extractionState": "manual",
       "localizations": {
@@ -29866,6 +30087,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puideron ler {1} rexistros de Garmin. Pode que Garmin cambiase algo; o resto importouse."
+          }
+        }
+      }
+    },
+    "{1} recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de recuperación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de recuperación"
           }
         }
       }
@@ -30057,6 +30295,23 @@
         }
       }
     },
+    "{1} standing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} parado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} parado"
+          }
+        }
+      }
+    },
     "{1} steps": {
       "extractionState": "manual",
       "localizations": {
@@ -30091,6 +30346,23 @@
         }
       }
     },
+    "{1} to {2} sessions per week, aiming for {3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De {1} a {2} sesiones por semana, con objetivo de {3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De {1} a {2} sesións por semana, co obxectivo de {3}"
+          }
+        }
+      }
+    },
     "{1} usable readings in the last {2} days.": {
       "extractionState": "manual",
       "localizations": {
@@ -30104,6 +30376,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} lecturas utilizables nos últimos {2} días."
+          }
+        }
+      }
+    },
+    "{1} walk": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} caminando"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} camiñando"
           }
         }
       }
@@ -30448,6 +30737,23 @@
         }
       }
     },
+    "{1} × {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} × {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} × {2}"
+          }
+        }
+      }
+    },
     "{1} × {2} at {3}": {
       "extractionState": "manual",
       "localizations": {
@@ -30478,6 +30784,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} × {2} repeticións"
+          }
+        }
+      }
+    },
+    "{1} × {2}, {3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} × {2}, {3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} × {2}, {3}"
           }
         }
       }
@@ -30750,6 +31073,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "«{1}» remataría despois de que comece «{2}»."
+          }
+        }
+      }
+    },
+    "“{1}”, week {2}: run “{3}” has no free day that week, so it is left out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{1}», semana {2}: la carrera «{3}» no tiene ningún día libre esa semana, así que queda fuera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{1}», semana {2}: a carreira «{3}» non ten ningún día libre esa semana, así que queda fóra."
           }
         }
       }

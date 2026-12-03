@@ -1,53 +1,53 @@
-# AI hybrid planning contract: next extensions
+# AI hybrid planning contract
 
-Updated 2026-12-03 · Builds on [ADR-0054](../adr/0054-hybrid-plans-from-ai.md) and the
-[`overreach.plan` v2 reference](../ai-exchange.md#overreachplan-v2--ai--app)
+Updated 2026-12-03 · [ADR-0054](../adr/0054-hybrid-plans-from-ai.md) · Field reference:
+[`overreach.plan` v2](../ai-exchange.md#overreachplan-v2--ai--app)
 
-The assistant defines training intent: what to train, how much, how it ranks and how it progresses. Overreach
-places it in the calendar and adjusts each day from recovery, pain, availability and completed training. v2 covers
-goals, routines, blocks and dated runs. This page lists what a coach still cannot express, and how to add it without
-breaking replies that already work.
+The assistant defines training intent: what to train, how much, what ranks first and how it progresses. Overreach
+places it in the calendar and adjusts each day from recovery, pain, availability and completed training. This page
+says which side decides what, and how the contract grows without breaking replies that already work.
+
+## Who decides what
+
+| Need | The plan says | The app does |
+|---|---|---|
+| Required vs. optional sessions | `required: false` on runs and run sessions; `blocks[].optionalRoutines` for extras. | Shows and counts optional work when done. Never plans it in the week's progress (`WeekProgress`), never counts it as missed (`PlanReviewer`), never reschedules it. |
+| Weekly frequency (2–3 lifts) | `minSessionsPerWeek`, `sessionsPerWeek` (target), `maxSessionsPerWeek`. | Adherence and missed sessions use the minimum. `PlanSchedule` stops offering sessions once the week reaches the maximum. |
+| Weekly runs (0–2) | `blocks[].runSessions`, each required or not, with `preferredDays` and `avoidDayAfterLowerBody`. Dated `runs` for races, tests and appointments. | Places each session every week of the block at import (`RunSessionPlacement`): never on a day with a run or in the past, never the day after dated lower-body strength when asked, preferred days first, then spread out. Same reply, same days. |
+| Run/walk and intervals | `prescription`: warm-up, cool-down, repetitions of work and recovery by time or distance, `recovery` walk, jog or stand. | Shows the structure on the run. Duration and distance cover the whole session, so the single-session ceiling (ADR-0043) still applies. |
+| Skill, mobility, technique | Routine `kind`; `hold` prescriptions (`sets` × `seconds`). | Starts the hold from the plan, then uses the hold progression of ADR-0053. |
+| Rest weeks | `sessionsPerWeek: 0` on a block. | Offers no strength session; the week is planned rest, never behind. |
+| Week-specific volume and intensity | `weekAdjustments`: `setsMultiplier`, `rpeOffset`, `runDoseMultiplier`. | Scales sets and target RPE of that week's workouts unless a deload is running; loads still come from history. Scales run sessions' duration and distance. |
+| Granular updates | `blocks[].id`, `runs[].id`, `mode: "extend"`. | Updates by key, appends the rest, removes only what is removed by id. |
 
 ## Rules for every extension
 
 - **Optional fields within v2.** A field that older v2 readers can ignore safely stays in v2. A field whose absence
-  would be misread, such as a run with a window instead of a day, must fail validation in an older reader (here a
-  missing `day`), so the import is refused instead of half-applied. Otherwise raise the version.
+  would be misread must fail validation in an older reader, so the import is refused instead of half-applied.
+  Otherwise raise the version.
 - **Intent, not rules.** The plan states ranges, priorities and preferences. The app keeps its evidence-backed rules
-  (single-session ceiling, carry-over, readiness) and adds no new physiological thresholds for the contract.
-- **History is not rewritten.** Completed sessions, confirmed calendar changes and the prescriptions recorded in
-  past sessions stay, as v2 already guarantees.
+  (single-session ceiling, carry-over, readiness) and adds no physiological thresholds for the contract. Validation
+  ranges only reject values that make no sense.
+- **History is not rewritten.** Completed sessions, runs the athlete moved or postponed, blocks that have ended and
+  the prescriptions recorded in past sessions stay.
 - **Schema first.** Each extension adds its fields to the JSON Schema, the reader's field list and the tests that
-  keep them identical, plus a scenario test that replays a realistic hybrid week.
+  keep them identical, plus a scenario test of a realistic hybrid week (`PlanSessionsTests`, `PlanHybridTests`).
 
-## Gaps and proposals
+## Correctness
 
-| Need | Proposal | Needs in the app |
-|---|---|---|
-| Required vs. optional sessions | `required: false` on routines in a block and on run sessions. Optional work never counts as missed and never triggers a reschedule. | Follow-up and adherence (`WeekProgress`) count required sessions only. |
-| Weekly frequency ranges (2–3 lifts, 0–2 runs) | `blocks[].frequency`: `{ "strength": { "min": 2, "target": 3, "max": 3 }, "run": { "min": 0, "max": 2 } }`. `sessionsPerWeek` stays as the strength target. | Adherence against `min`; Today offers sessions up to `max`. |
-| Flexible scheduling | Run sessions per block without a date: `blocks[].runSessions[]` with `purpose`, dose, `preferredDays`, and `spacing` (e.g. not the day after `lower`). Dated `runs` stay for races and appointments. | The scheduler places sessions into the week using the run windows it already scores (`concurrent-lower-body-run`). |
-| Structured run/walk | `structure`: `warmUp` and `coolDown` (minutes or metres) and `intervals` (`repetitions`, `work` and `recovery` by time or distance, recovery `walk`, `jog` or `stand`). | `PlannedRun.Prescription` gains the structure; Today shows it. The session ceiling keeps counting the whole session. |
-| Skill, mobility, stability, technique | Routines with `kind` (`strength`, `skill`, `mobility`) and a time-based scheme (`sets` × `seconds`) that uses the hold progression of ADR-0053. | Workout logging of timed sets exists; plan and adherence treat these routines as optional by default. |
-| Full rest weeks | `sessionsPerWeek: 0` (or `frequency.strength.max: 0`) on a block. | `plannedSessionsPerWeek` allows 0; follow-up reads it as planned rest, not missed sessions. |
-| Week-specific volume and intensity | `blocks[].weeks[]`: `{ "week": 3, "setsMultiplier": 0.6, "rpeOffset": -1 }`, and the same for run sessions (`doseMultiplier`). | Prescriptions resolve the week's modifier before the load is chosen. |
-| Stable block IDs, granular updates | Shipped in v2 (`blocks[].id`, extend mode). | — |
-
-## Correctness notes from the v2 review
-
-- Re-importing the same reply in extend mode is idempotent for blocks with an `id`, routines, settings and runs,
-  including runs placed by week. Tests: `PlanHybridTests`.
+- Importing the same reply again changes nothing, in `replace` and `extend` mode, for blocks with an `id`, routines,
+  settings, dated runs and run sessions. Placement ignores the plan's own earlier runs and keeps those the athlete
+  completed, moved or postponed.
 - The run-length warning uses `SessionCeiling` with every recorded run (Garmin runs without a planned entry
   included), not only planned ones.
-- Distances are whole sessions with walk breaks. Continuous running is what `run-walk-progression` grows inside a
-  session; it is not a plan field. A goal of "5 km without stopping" would need a separate goal criterion
-  (`longestContinuousRunMeters`), decided with that evidence entry.
+- Distances and durations are whole sessions with walk breaks. Continuous running is what `run-walk-progression`
+  grows inside a session; it is not a plan field. A goal of "5 km without stopping" would need its own goal
+  criterion (`longestContinuousRunMeters`), decided with that evidence entry.
 
-## Order
+## Limits
 
-1. Required and optional sessions, frequency ranges and rest weeks, because they share the adherence change.
-2. Run sessions without dates, and the scheduler that places them.
-3. Structured run/walk and skill or mobility routines.
-4. Per-week modifiers.
-
-Each step is its own PR with a scenario test for "2–3 lifts and 0–2 runs towards a pain-free 5 km".
+- Run sessions avoid lower-body days only when strength is dated in the calendar; an undated rotation gives none.
+- Run sessions become dated runs at import. A later reply that drops a session leaves its runs until they are
+  removed by id or replaced.
+- Optional routines are kept with the block and shared in the context; Train does not suggest them yet. They can be
+  started from the routine list like any routine.

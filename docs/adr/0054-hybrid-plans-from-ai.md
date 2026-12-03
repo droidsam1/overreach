@@ -14,9 +14,13 @@ app through the Plan screen. The context pack already exports them (`athlete.goa
 v1 also rewrites declared blocks from the plan's start. An assistant that only wants to add a block or two runs
 must restate the whole plan, which it may not know.
 
+A coach also needs to say which sessions are required and which are extras, a weekly range instead of one number,
+runs without fixed dates, run/walk and interval structure, mobility or skill work with timed holds, rest weeks and
+lighter or harder single weeks.
+
 ## Decision
 
-Publish `overreach.plan` v2, a superset of v1 with three optional fields:
+Publish `overreach.plan` v2, a superset of v1 with optional fields:
 
 - `goal` changes goal fields; absent fields keep their stored value. Running fields require a hybrid goal.
 - `runs` adds, updates or removes planned runs. Each run has a `day` or a `week` and `weekday` counted from the
@@ -27,6 +31,25 @@ Publish `overreach.plan` v2, a superset of v1 with three optional fields:
 - `mode`: `replace` (default) keeps the v1 meaning and also replaces planned runs from the plan's first run on.
   `extend` updates blocks by key, appends the others after the last declared block, upserts runs by id and removes
   nothing else, so importing the same reply twice changes nothing.
+- Optional work: `required: false` on runs and run sessions, and `blocks[].optionalRoutines`. Optional work shows
+  and counts when done, but is never planned in the week's progress, missed or rescheduled.
+- Weekly ranges: `minSessionsPerWeek` and `maxSessionsPerWeek` around `sessionsPerWeek`. Adherence and the plan
+  follow-up count the minimum; the next session waits for the next week once the maximum is reached.
+  `sessionsPerWeek: 0` is a block without strength.
+- `blocks[].runSessions`: weekly runs without dates. The app places them in every week of the block when the plan
+  is imported (`RunSessionPlacement`): never on a day with a run or in the past, never the day after dated
+  lower-body strength when the session asks, preferred weekdays first, then spread out. The placement is
+  deterministic, so a re-import places them on the same days.
+- Run structure in `prescription`: warm-up, cool-down, and repetitions of work and recovery by time or distance,
+  with walking, jogging or standing recovery.
+- Routine `kind` (`strength`, `skill`, `mobility`) and `hold` prescriptions (`sets` × `seconds`) for hold exercises,
+  which start the hold progression of [ADR-0053](0053-exercise-aware-progression.md).
+- `blocks[].weekAdjustments`: a week's `setsMultiplier`, `rpeOffset` and `runDoseMultiplier`. Workouts apply the
+  sets and effort when no deload is running; loads still come from history.
+
+The plan states intent, workload, priorities and progression. Overreach keeps choosing days, loads and the daily
+adjustment, and adds no physiological threshold for these fields: the ranges it checks only guard against values
+that make no sense.
 
 Imports never change what already happened: completed runs, runs the athlete moved or postponed (unless removed
 by id) and blocks that have ended stay. The plan expresses intent; scheduling and daily autoregulation stay with
@@ -42,6 +65,10 @@ days before them, with the Plan screen's single-session ceiling and the recorded
 
 - One reply can plan strength and running together, from scratch or as an extension of the current plan.
 - Two JSON Schemas are published; tests keep each identical to the app's copy and to its validation.
-- Optional sessions, frequency ranges, flexible windows, structured and skill sessions, rest weeks and per-week
-  prescriptions need scheduling support first; they can extend v2 with optional fields later
-  ([next extensions](../design/ai-hybrid-planning-contract.md)).
+- A hybrid week such as 2–3 lifts, a required run/walk session and an optional easy run is one block.
+- Undated runs become dated planned runs at import. The athlete moves or postpones them like any other run, and
+  Today's daily adjustment applies to them. Changing a block's run sessions in `extend` mode updates the weeks it
+  places; runs of a session the new reply no longer has stay until removed by id.
+- `blocks[].runSessions` only avoid lower-body days that are dated in the strength calendar; an undated rotation
+  gives no days to avoid. The contract and what each side decides are in
+  [the hybrid planning contract](../design/ai-hybrid-planning-contract.md).

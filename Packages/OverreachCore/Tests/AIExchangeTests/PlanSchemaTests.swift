@@ -46,7 +46,7 @@ struct PlanSchemaTests {
     @Test func fieldsMatchWhatTheAppReads() throws {
         #expect(try properties(schema) == PlanMessage.fields["plan"])
         for kind in ["routine", "prescription", "block", "exerciseSettings", "scheme", "goal", "runningGoal", "run",
-                     "runPrescription"] {
+                     "runPrescription", "hold", "runSession", "weekAdjustment"] {
             #expect(try properties(definition(kind)) == PlanMessage.fields[kind], "\(kind)")
         }
         let object = try JSONSerialization.jsonObject(with: Data(PlanMessage.jsonSchemaV1.utf8))
@@ -69,6 +69,22 @@ struct PlanSchemaTests {
         #expect(Set(weekdays) == Set(PlanImporter.weekdays))
         let week = try #require(run["week"] as? [String: Any])
         #expect(number(week["maximum"]) == Double(PlanImporter.runWeekRange.upperBound))
+        let routine = try #require(try definition("routine")["properties"] as? [String: Any])
+        let routineKinds = try #require((routine["kind"] as? [String: Any])?["enum"] as? [String])
+        #expect(routineKinds == Routine.Kind.allCases.map(\.rawValue))
+        let prescription = try #require(try definition("runPrescription")["properties"] as? [String: Any])
+        let recoveries = try #require((prescription["recovery"] as? [String: Any])?["enum"] as? [String])
+        #expect(recoveries == PlannedRun.Recovery.allCases.map(\.rawValue))
+        let session = try #require(try definition("runSession")["properties"] as? [String: Any])
+        let sessionPurposes = try #require((session["purpose"] as? [String: Any])?["enum"] as? [String])
+        #expect(Set(sessionPurposes) == Set(PlanImporter.sessionPurposes.map(\.rawValue)))
+        let block = try #require(try definition("block")["properties"] as? [String: Any])
+        let perWeek = try #require(block["sessionsPerWeek"] as? [String: Any])
+        #expect(number(perWeek["minimum"]) == Double(PlanImporter.sessionsPerWeekRangeV2.lowerBound))
+        let adjustment = try #require(try definition("weekAdjustment")["properties"] as? [String: Any])
+        let rpe = try #require(adjustment["rpeOffset"] as? [String: Any])
+        #expect(number(rpe["minimum"]) == PlanImporter.rpeOffsetRange.lowerBound)
+        #expect(number(rpe["maximum"]) == PlanImporter.rpeOffsetRange.upperBound)
     }
 
     @Test func valuesAndRangesMatchTheValidation() throws {
@@ -99,7 +115,8 @@ struct PlanSchemaTests {
         let example = try PlanMessageReader.read(PlanMessage.formatGuide.components(separatedBy: "Example:")[1]).get()
         #expect(example.routines?.first?.id == "upper-a")
         #expect(example.version == 2)
-        #expect(example.runs?.count == 2)
+        #expect(example.runs?.count == 1)
+        #expect(example.blocks?.first?.runSessions?.count == 2)
         #expect(example.ignoredFields.isEmpty)
     }
 }

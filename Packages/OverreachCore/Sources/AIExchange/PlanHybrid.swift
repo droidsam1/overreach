@@ -59,6 +59,8 @@ struct RunKey {
     let field: String
     let matchID: UUID?
     let explicitID: String
+    /// The day the app placed a run session on; plan runs give theirs.
+    var day: CalendarDay?
 }
 
 /// How a plan's runs are placed: weeks count from `planStart`, and no run is before `today`.
@@ -68,6 +70,8 @@ struct RunPlacement {
     let calendar: Calendar
     /// Recorded runs of the last 30 days or more, for the single-session ceiling.
     var recentRuns: [RunActivity] = []
+    /// Days of dated lower-body strength, which run sessions can ask to avoid the day after.
+    var lowerBodyDays: Set<CalendarDay> = []
 }
 
 extension PlanImporter {
@@ -76,19 +80,28 @@ extension PlanImporter {
         _ message: PlanMessage, profile: AthleteProfile?, lookup: ExerciseLookup, placement: RunPlacement,
         into result: inout PlanImport
     ) {
+        let sessions = result.runSessions
         let stored = profile?.goal
         if let proposal = message.goal {
             result.goal = goal(proposal, stored: stored, lookup: lookup, issues: &result.issues)
         }
         let proposals = message.runs ?? []
-        guard !proposals.isEmpty else { return }
+        guard !proposals.isEmpty || !sessions.isEmpty else { return }
         let kind = result.goal?.kind ?? (message.goal?.kind).flatMap(TrainingGoal.Kind.init(rawValue:)) ?? stored?.kind
         if proposals.contains(where: { $0.remove != true }), kind != .hybrid {
             result.issues.append(.needsHybridGoal(field: "runs"))
         }
+        if let first = sessions.first, kind != .hybrid {
+            result.issues.append(.needsHybridGoal(field: "\(first.field).runSessions"))
+        }
         let scheduled = stored?.scheduledRuns ?? []
-        result.runs = runs(proposals, stored: scheduled, placement: placement, issues: &result.issues,
+        let items = proposals.enumerated().map { RunItem(proposal: $1, field: "runs[\($0)]") }
+        result.runs = runs(items, stored: scheduled, placement: placement, issues: &result.issues,
                            warnings: &result.warnings)
+        let taken = Set(result.runs.filter { $0.action != .remove }.map(\.run.day))
+        let placed = sessionRuns(stored: scheduled, taken: taken, placement: placement, into: &result)
+        result.runs += runs(placed, stored: scheduled, placement: placement, issues: &result.issues,
+                            warnings: &result.warnings)
         if !result.extendsPlan {
             result.runs += replaced(scheduled, by: result.runs)
         }
@@ -166,6 +179,8 @@ extension PlanImporter {
     static let runWeekRange = 1...104
     static let repetitionRange = 1...100
     static let recoveryRange = 1...3_600
+    static let phaseRange = 1...120
+    static let intervalMetersRange = 1...100_000
     static let weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
 
     /// The goal fields of the plan, or `nil` when it sets none or any of them is wrong.
@@ -230,13 +245,14 @@ extension PlanImporter {
 
     /// The plan's runs against the stored ones. Weeks count from `planStart`.
     static func runs(
-        _ proposals: [PlanMessage.RunProposal], stored: [PlannedRun], placement: RunPlacement,
+        _ items: [RunItem], stored: [PlannedRun], placement: RunPlacement,
         issues: inout [PlanIssue], warnings: inout [PlanWarning]
     ) -> [PlanImport.RunChange] {
         var result: [PlanImport.RunChange] = []
         var ids = Set<UUID>()
-        for (index, proposal) in proposals.enumerated() {
-            let field = "runs[\(index)]"
+        for item in items {
+            let proposal = item.proposal
+            let field = item.field
             let explicitID = proposal.id?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let match = explicitID.isEmpty ? nil : stored.first {
                 $0.id == UUID(uuidString: explicitID) || $0.id == UUID.stable("ai-run|\(explicitID)")
@@ -257,7 +273,7 @@ extension PlanImporter {
                 }
                 continue
             }
-            let key = RunKey(field: field, matchID: match?.id, explicitID: explicitID)
+            let key = RunKey(field: field, matchID: match?.id, explicitID: explicitID, day: item.day)
             guard let run = run(proposal, key: key, placement: placement, issues: &issues, warnings: &warnings) else {
                 continue
             }
@@ -287,7 +303,7 @@ extension PlanImporter {
             issues.append(.invalidValue(field: "\(field).purpose", value: proposal.purpose ?? "missing",
                                         expected: "easy, intervals, tempo, threshold, long, race or rest"))
         }
-        let day = runDay(proposal, field: field, placement: placement, issues: &issues)
+        let day = key.day ?? runDay(proposal, field: field, placement: placement, issues: &issues)
         if let day, day < placement.today {
             issues.append(.invalidValue(field: "\(field).day", value: day.description, expected: "today or later"))
         }
@@ -317,7 +333,8 @@ extension PlanImporter {
             key.explicitID.isEmpty ? "ai-run|\(day)|\(purpose.rawValue)" : "ai-run|\(key.explicitID)"
         )
         return PlannedRun(id: id, day: day, purpose: purpose, durationMinutes: proposal.durationMinutes,
-                          distanceMeters: proposal.distanceMeters, prescription: prescription, racePriority: priority)
+                          distanceMeters: proposal.distanceMeters, prescription: prescription, racePriority: priority,
+                          isOptional: proposal.required == false)
     }
 
     private static func runDay(
@@ -351,12 +368,13 @@ extension PlanImporter {
         return first.adding(days: (weekday - firstWeekday + 7) % 7, calendar: calendar)
     }
 
-    private static func runPrescription(
+    static func runPrescription(
         _ proposal: PlanMessage.RunPrescriptionProposal, field: String, issues: inout [PlanIssue]
     ) -> PlannedRun.Prescription? {
         let before = issues.count
         check(proposal.repetitions, repetitionRange, "\(field).repetitions", &issues)
         check(proposal.recoverySeconds, recoveryRange, "\(field).recoverySeconds", &issues)
+        let structure = runStructure(proposal, field: field, issues: &issues)
         var basis: PlannedRun.IntensityBasis?
         if let value = proposal.intensityBasis {
             basis = PlannedRun.IntensityBasis(rawValue: value)
@@ -374,10 +392,45 @@ extension PlanImporter {
         }
         guard issues.count == before else { return nil }
         return PlannedRun.Prescription(repetitions: proposal.repetitions, recoverySeconds: proposal.recoverySeconds,
-                                       intensityBasis: basis, intensityTarget: proposal.intensityTarget)
+                                       intensityBasis: basis, intensityTarget: proposal.intensityTarget,
+                                       structure: structure)
     }
 
-    private static func check(_ value: Int?, _ range: ClosedRange<Int>, _ field: String, _ issues: inout [PlanIssue]) {
+    /// Warm-up, cool-down and interval lengths. Interval fields need `repetitions`.
+    private static func runStructure(
+        _ proposal: PlanMessage.RunPrescriptionProposal, field: String, issues: inout [PlanIssue]
+    ) -> PlannedRun.Structure? {
+        check(proposal.warmUpMinutes, phaseRange, "\(field).warmUpMinutes", &issues)
+        check(proposal.coolDownMinutes, phaseRange, "\(field).coolDownMinutes", &issues)
+        check(proposal.workSeconds, recoveryRange, "\(field).workSeconds", &issues)
+        check(proposal.workMeters, intervalMetersRange, "\(field).workMeters", &issues)
+        check(proposal.recoveryMeters, intervalMetersRange, "\(field).recoveryMeters", &issues)
+        var recovery: PlannedRun.Recovery?
+        if let value = proposal.recovery {
+            recovery = PlannedRun.Recovery(rawValue: value)
+            if recovery == nil {
+                issues.append(.invalidValue(field: "\(field).recovery", value: value, expected: "walk, jog or stand"))
+            }
+        }
+        if proposal.workSeconds != nil, proposal.workMeters != nil {
+            issues.append(.invalidValue(field: "\(field).workMeters", value: "\(proposal.workMeters ?? 0)",
+                                        expected: "workSeconds or workMeters, not both"))
+        }
+        let intervals = [proposal.workSeconds, proposal.workMeters, proposal.recoveryMeters].contains { $0 != nil }
+            || recovery != nil
+        if intervals, proposal.repetitions == nil {
+            issues.append(.invalidValue(field: "\(field).repetitions", value: "missing",
+                                        expected: "repetitions, for the interval lengths"))
+        }
+        let structure = PlannedRun.Structure(
+            warmUpMinutes: proposal.warmUpMinutes, coolDownMinutes: proposal.coolDownMinutes,
+            workSeconds: proposal.workSeconds, workMeters: proposal.workMeters,
+            recoveryMeters: proposal.recoveryMeters, recovery: recovery
+        )
+        return structure == PlannedRun.Structure() ? nil : structure
+    }
+
+    static func check(_ value: Int?, _ range: ClosedRange<Int>, _ field: String, _ issues: inout [PlanIssue]) {
         guard let value, !range.contains(value) else { return }
         issues.append(.invalidValue(field: field, value: "\(value)",
                                     expected: "\(range.lowerBound) to \(range.upperBound)"))

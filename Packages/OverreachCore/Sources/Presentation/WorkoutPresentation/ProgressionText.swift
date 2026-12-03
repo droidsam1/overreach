@@ -131,6 +131,11 @@ extension ProgressionReason {
                 "After your run: no load increase and {1} at most.",
                 context.effortScale.text(rpe: maximumRPE, format: format)
             )
+        case let .plannedWeek(week, sets, offset):
+            let effort = offset == 0 ? L10n.text("the usual effort")
+                : offset < 0 ? L10n.format("{1} RPE easier", format.number(-offset, maxFractionDigits: 1))
+                : L10n.format("{1} RPE harder", format.number(offset, maxFractionDigits: 1))
+            return L10n.format("Week {1} of your plan: {2} working sets at {3}.", week, sets, effort)
         case let .deloadWeek(sets, reduction, maximumRPE):
             return L10n.format(
                 "Deload week: {1} working sets, about {2} less load and {3} at most, to shed fatigue.",

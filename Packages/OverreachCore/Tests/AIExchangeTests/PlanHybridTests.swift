@@ -8,6 +8,8 @@ struct PlanHybridTests {
     private let squat = Exercise(name: "Squat (Barbell)", primaryMuscles: [.quadriceps], equipment: .barbell)
     private let bench = Exercise(name: "Bench Press (Barbell)", primaryMuscles: [.chest], equipment: .barbell)
     private let row = Exercise(name: "Bent Over Row (Barbell)", primaryMuscles: [.back], equipment: .barbell)
+    private let plank = Exercise(name: "Plank", primaryMuscles: [.core], equipment: .bodyweight,
+                                 progressionProfile: .isometric)
     private let today = CalendarDay(year: 2026, month: 11, day: 19)  // a Thursday
     private let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -19,7 +21,7 @@ struct PlanHybridTests {
         _ text: String, profile: AthleteProfile? = nil, recentRuns: [RunActivity] = []
     ) throws -> PlanImport {
         let message = try PlanMessageReader.read(text).get()
-        return PlanImporter.plan(message, exercises: [squat, bench, row], routines: [], settings: [:],
+        return PlanImporter.plan(message, exercises: [squat, bench, row, plank], routines: [], settings: [:],
                                  profile: profile, recentRuns: recentRuns, today: today, calendar: calendar)
     }
 
@@ -54,10 +56,25 @@ struct PlanHybridTests {
         #expect(goal.kind == .hybrid)
         #expect(goal.priority == .strength)
         #expect(goal.running == RunningGoal(distanceMeters: 5_000, aimsForPainFree: true))
-        #expect(planned.runs.map(\.run.day) == [day(1, 6, year: 2027), day(1, 9, year: 2027)])  // Wed and Sat
-        #expect(planned.runs.map(\.run.purpose) == [.easy, .long])
+        // The dated long run, then 4 weeks of the run/walk session and the optional easy run.
+        #expect(planned.runs.count == 9)
+        #expect(planned.runs[0].run.day == day(1, 9, year: 2027) && planned.runs[0].run.purpose == .long)
         #expect(planned.runs.allSatisfy { $0.action == .add })
-        #expect(planned.runs[0].run.prescription?.intensityBasis == .perceivedEffort)
+        #expect(planned.runs.filter(\.run.isOptional).count == 4)
+        let runWalk = planned.runs.filter { $0.run.prescription?.recovery == .walk }.map(\.run)
+        // Tuesdays, the first preferred day; the fourth week has the lighter dose.
+        #expect(runWalk.map(\.day) == [day(1, 5, year: 2027), day(1, 12, year: 2027), day(1, 19, year: 2027),
+                                       day(1, 26, year: 2027)])
+        #expect(runWalk.map(\.durationMinutes) == [28, 28, 28, 22])
+        #expect(runWalk.first?.prescription?.structure?.warmUpMinutes == 5)
+        let block = try #require(planned.blocks.first)
+        #expect(block.requiredSessionsPerWeek == 2 && block.plannedSessionsPerWeek == 3)
+        #expect(block.maxSessionsPerWeek == 3)
+        #expect(block.optionalRoutineIDs.count == 1)
+        #expect(block.adjustment(week: 4)?.setsMultiplier == 0.6)
+        let core = try #require(planned.routines.first { $0.routine.name == "Core" }?.routine)
+        #expect(core.kind == .mobility)
+        #expect(core.holds == [RoutineHold(exerciseID: plank.id, sets: 3, seconds: 30)])
     }
 
     @Test func aVersionOneMessageIgnoresTheNewFields() throws {

@@ -187,7 +187,8 @@ Weekly set volume has a positive dose-response with diminishing returns for hype
 indirect sets as 0.5 (fractional) fit the weekly data best.
 → Effective sets per muscle use 1 / 0.5 weighting. Stall suggestions compare against a configurable 10–20
 weekly fractional sets range (heuristic). For the separate per-session estimate, see
-`muscle-balance-session-volume`.
+`muscle-balance-session-volume`. An AI plan's week adjustments (ADR-0054) change a week's sets by the plan's own
+multiplier; the app applies that dose and adds no threshold of its own.
 Refs: [Pelland et al. 2026](https://pubmed.ncbi.nlm.nih.gov/41343037/) (67 studies),
 [Schoenfeld et al. 2017](https://pubmed.ncbi.nlm.nih.gov/27433992/). Reviewed 2026-11-27.
 

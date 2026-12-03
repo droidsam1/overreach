@@ -62,13 +62,51 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var racePriority: String?
         /// Removes the run with this `id`.
         public var remove: Bool?
+        /// `false`: optional, never missed and never rescheduled. Absent: required.
+        public var required: Bool?
     }
 
+    /// The structure of a run: intervals, warm-up and cool-down. Run/walk is intervals with walking recovery.
     public struct RunPrescriptionProposal: Codable, Hashable, Sendable {
         public var repetitions: Int?
         public var recoverySeconds: Int?
         public var intensityBasis: String?
         public var intensityTarget: Int?
+        public var warmUpMinutes: Int?
+        public var coolDownMinutes: Int?
+        public var workSeconds: Int?
+        public var workMeters: Int?
+        public var recoveryMeters: Int?
+        /// `walk`, `jog` or `stand`.
+        public var recovery: String?
+    }
+
+    /// A run every week of a block, without a date: the app picks the day.
+    public struct RunSessionProposal: Codable, Hashable, Sendable {
+        public var id: String?
+        public var purpose: String?
+        public var durationMinutes: Int?
+        public var distanceMeters: Int?
+        public var prescription: RunPrescriptionProposal?
+        public var required: Bool?
+        /// Weekdays to try first, in order.
+        public var preferredDays: [String]?
+        /// Never the day after a dated lower-body strength session.
+        public var avoidDayAfterLowerBody: Bool?
+    }
+
+    /// How one week of a block differs from the others.
+    public struct WeekAdjustmentProposal: Codable, Hashable, Sendable {
+        public var week: Int?
+        public var setsMultiplier: Double?
+        public var rpeOffset: Double?
+        public var runDoseMultiplier: Double?
+    }
+
+    /// Timed sets for a hold, e.g. 3 × 30 s of a plank.
+    public struct HoldProposal: Codable, Hashable, Sendable {
+        public var sets: Int?
+        public var seconds: Int?
     }
 
     /// A session template. `id` identifies it across replies, so importing a revised routine updates it.
@@ -82,6 +120,8 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var prescriptions: [PrescriptionProposal]?
         /// Optional time budget to check in the import preview.
         public var maxDurationMinutes: Int?
+        /// v2: `strength` (default), `skill` or `mobility`.
+        public var kind: String?
     }
 
     /// A scheme for one exercise of one routine. It wins over the exercise's own settings in that routine.
@@ -89,6 +129,8 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var exercise: String?
         public var scheme: SchemeProposal?
         public var restSeconds: Int?
+        /// v2: timed sets for a hold exercise, instead of a scheme.
+        public var hold: HoldProposal?
     }
 
     /// A period with one focus that rotates through some routines.
@@ -104,6 +146,15 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var sessionsPerWeek: Int?
         /// The preview checks that this block reduces workload relative to the previous block.
         public var isDeload: Bool?
+        /// v2: fewest and most strength sessions a week; `sessionsPerWeek` is the target.
+        public var minSessionsPerWeek: Int?
+        public var maxSessionsPerWeek: Int?
+        /// v2: routines offered as extras (skill, mobility), never counted as missed.
+        public var optionalRoutines: [String]?
+        /// v2: runs every week of the block, placed by the app.
+        public var runSessions: [RunSessionProposal]?
+        /// v2: weeks with other sets, efforts or run doses.
+        public var weekAdjustments: [WeekAdjustmentProposal]?
     }
 
     /// How one exercise progresses. Absent fields keep their current value.
@@ -138,12 +189,21 @@ public struct PlanMessage: Codable, Hashable, Sendable {
     /// Fields of each object in v2, as in its schema. A test keeps them in line with `jsonSchema`.
     static let fields: [String: Set<String>] = fieldsV1.merging([
         "plan": fieldsV1["plan", default: []].union(["mode", "goal", "runs"]),
-        "block": fieldsV1["block", default: []].union(["id"]),
+        "routine": fieldsV1["routine", default: []].union(["kind"]),
+        "prescription": fieldsV1["prescription", default: []].union(["hold"]),
+        "hold": ["sets", "seconds"],
+        "block": fieldsV1["block", default: []].union([
+            "id", "minSessionsPerWeek", "maxSessionsPerWeek", "optionalRoutines", "runSessions", "weekAdjustments",
+        ]),
+        "runSession": ["id", "purpose", "durationMinutes", "distanceMeters", "prescription", "required",
+                       "preferredDays", "avoidDayAfterLowerBody"],
+        "weekAdjustment": ["week", "setsMultiplier", "rpeOffset", "runDoseMultiplier"],
         "goal": ["kind", "priority", "targetDate", "priorityLifts", "running"],
         "runningGoal": ["distanceMeters", "targetSeconds", "aimsForPainFree"],
         "run": ["id", "day", "week", "weekday", "purpose", "durationMinutes", "distanceMeters", "prescription",
-                "racePriority", "remove"],
-        "runPrescription": ["repetitions", "recoverySeconds", "intensityBasis", "intensityTarget"],
+                "racePriority", "remove", "required"],
+        "runPrescription": ["repetitions", "recoverySeconds", "intensityBasis", "intensityTarget", "warmUpMinutes",
+                            "coolDownMinutes", "workSeconds", "workMeters", "recoveryMeters", "recovery"],
     ]) { _, new in new }
 
     static func fields(version: Int) -> [String: Set<String>] { version >= 2 ? fields : fieldsV1 }
@@ -165,7 +225,8 @@ extension PlanMessage {
         \(jsonSchema)
         ```
 
-        Example: a hybrid plan with 3 strength sessions a week and up to 2 runs towards a pain-free 5 km.
+        Example: a hybrid plan with 2 to 3 strength sessions a week, a weekly run/walk session, an optional easy \
+        run and a lighter fourth week, towards a pain-free 5 km.
 
         ```json
         {
@@ -189,6 +250,13 @@ extension PlanMessage {
                   "scheme": { "type": "rpeBased", "sets": 5, "reps": 3, "targetRPE": 8 }
                 }
               ]
+            },
+            {
+              "id": "core",
+              "name": "Core",
+              "kind": "mobility",
+              "exercises": ["Plank"],
+              "prescriptions": [{ "exercise": "Plank", "hold": { "sets": 3, "seconds": 30 } }]
             }
           ],
           "exerciseSettings": [
@@ -202,11 +270,34 @@ extension PlanMessage {
           ],
           "startDate": "2027-01-04",
           "blocks": [
-            { "name": "Strength", "focus": "strength", "weeks": 6, "routines": ["upper-a"], "sessionsPerWeek": 3 }
+            {
+              "id": "base",
+              "name": "Strength",
+              "focus": "strength",
+              "weeks": 4,
+              "routines": ["upper-a"],
+              "minSessionsPerWeek": 2,
+              "sessionsPerWeek": 3,
+              "maxSessionsPerWeek": 3,
+              "optionalRoutines": ["core"],
+              "runSessions": [
+                {
+                  "id": "run-walk",
+                  "purpose": "easy",
+                  "durationMinutes": 28,
+                  "preferredDays": ["tuesday", "thursday"],
+                  "avoidDayAfterLowerBody": true,
+                  "prescription": {
+                    "warmUpMinutes": 5, "repetitions": 6, "workSeconds": 120, "recoverySeconds": 60,
+                    "recovery": "walk", "coolDownMinutes": 5
+                  }
+                },
+                { "id": "extra", "purpose": "easy", "durationMinutes": 20, "required": false }
+              ],
+              "weekAdjustments": [{ "week": 4, "setsMultiplier": 0.6, "rpeOffset": -1, "runDoseMultiplier": 0.8 }]
+            }
           ],
           "runs": [
-            { "id": "w1-easy", "week": 1, "weekday": "wednesday", "purpose": "easy", "durationMinutes": 20,
-              "prescription": { "intensityBasis": "perceivedEffort", "intensityTarget": 3 } },
             { "id": "w1-long", "week": 1, "weekday": "saturday", "purpose": "long", "distanceMeters": 3000 }
           ]
         }
@@ -217,16 +308,26 @@ extension PlanMessage {
         - "id" identifies a routine, a block or a run. Keep it when you revise it, so importing again updates it. \
         Ids from my context ("routines[].id", "declaredBlocks[].id", "runningSchedule[].id") update those.
         - Sets and reps per exercise go in "exerciseSettings". Use a routine's "prescriptions" only when that \
-        routine needs different sets and reps (e.g. a strength block).
-        - For a multi-week plan, list "blocks" in order; each one rotates through its routines.
+        routine needs different sets and reps (e.g. a strength block). For a hold exercise, give "hold" \
+        (sets and seconds) instead of a scheme.
+        - For a multi-week plan, list "blocks" in order; each one rotates through its routines. \
+        "sessionsPerWeek" is the target; "minSessionsPerWeek" and "maxSessionsPerWeek" give the range, and \
+        only the minimum counts as missed. "sessionsPerWeek": 0 is a week or block without strength.
         - Prescribe effort (targetRPE), not fixed loads: the app sets each load from my recent sessions.
         - If I give a session time limit, set "maxDurationMinutes" on each affected routine.
         - Use "restSeconds" in a routine prescription when it needs a specific rest interval.
-        - If I ask for a deload, use a separate block with "isDeload": true and reduce weekly sets or effort.
-        - Runs need a hybrid goal ("goal.kind": "hybrid", now or already in my context). Place each run with \
-        "week" and "weekday" (week 1 is the 7 days from the first block's start, or "startDate") or with "day". \
-        Run distances and durations are the whole session, walk breaks included. Grow one demand at a time and \
-        keep each run within 10% of the longest recent run.
+        - For a lighter or harder week inside a block, use "weekAdjustments" (setsMultiplier, rpeOffset, \
+        runDoseMultiplier). For a separate deload, use a block with "isDeload": true and reduce weekly sets or \
+        effort.
+        - Mobility, skill or technique routines ("kind") go in a block's "optionalRoutines"; optional runs have \
+        "required": false. Optional work is never counted as missed and never rescheduled.
+        - Runs need a hybrid goal ("goal.kind": "hybrid", now or already in my context). For runs every week, \
+        use a block's "runSessions" (the block needs an "id"): the app picks the days, trying "preferredDays" \
+        first. Use dated "runs" for races, tests and fixed appointments, placed with "week" and "weekday" \
+        (week 1 is the 7 days from the first block's start, or "startDate") or with "day".
+        - Run distances and durations are the whole session, walk breaks included. Describe run/walk and \
+        intervals in "prescription": warm-up, repetitions of work and recovery ("recovery": "walk" for run/walk) \
+        and cool-down. Grow one demand at a time and keep each run within 10% of the longest recent run.
         - "mode": "replace" (default) replaces my planned blocks and runs from the plan's start. To add to my \
         current plan without rewriting it, use "mode": "extend": blocks with a known id are updated, new blocks \
         start after my last one, runs are added or updated by id, and { "id": "...", "remove": true } removes a run.

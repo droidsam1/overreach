@@ -165,7 +165,8 @@ public enum PlanReviewer {
             rotation.isEmpty || session.routineID.map(rotation.contains) ?? false
         }
         let currentWeek = week(of: today, in: block, calendar: calendar)
-        let planned = block.plannedSessionsPerWeek
+        // Optional sessions above the minimum never count as missed; a strength rest block plans none.
+        let planned = block.requiredSessionsPerWeek
         var doneByWeek: [Int: Int] = [:]
         for session in counted {
             let day = CalendarDay(session.startedAt, calendar: calendar)
@@ -232,7 +233,8 @@ public enum PlanReviewer {
         let done = recent.reduce(0) { $0 + $1.done }
         guard Double(done) < Double(planned) * lowAdherence else { return result }
 
-        let perWeek = block.plannedSessionsPerWeek
+        let perWeek = block.requiredSessionsPerWeek
+        guard perWeek > 0 else { return result }
         let realistic = Int((Double(done) / Double(lookbackWeeks)).rounded(.up))
         if realistic >= 1, realistic < perWeek {
             result.append(.fewerSessions(from: perWeek, perWeek: realistic))

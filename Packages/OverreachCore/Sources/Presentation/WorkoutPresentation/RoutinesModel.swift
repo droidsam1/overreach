@@ -302,6 +302,8 @@ public final class RoutineEditorModel: Identifiable {
     public private(set) var exerciseIDs: [UUID]
     /// Kept as they are: the editor does not change sets and reps (they come from a plan).
     private let prescriptions: [RoutinePrescription]
+    private let kind: Routine.Kind?
+    private let holds: [RoutineHold]
 
     public let focusOptions: [Option<TrainingFocus>] = Option.trainingFocuses
     public let isNew: Bool
@@ -315,6 +317,8 @@ public final class RoutineEditorModel: Identifiable {
         name = routine?.name ?? ""
         focus = routine?.focus
         prescriptions = routine?.prescriptions ?? []
+        kind = routine?.kind
+        holds = routine?.holds ?? []
         // Exercises that no longer exist can't be shown or trained, so they leave the routine on save.
         let known = Set(list.catalog.map(\.id))
         exerciseIDs = routine?.exerciseIDs.filter { known.contains($0) } ?? []
@@ -380,7 +384,8 @@ public final class RoutineEditorModel: Identifiable {
     public func save() async -> Bool {
         guard canSave else { return false }
         return await list.save(Routine(
-            id: id, name: trimmedName, focus: focus, exerciseIDs: exerciseIDs, prescriptions: prescriptions
+            id: id, name: trimmedName, focus: focus, exerciseIDs: exerciseIDs, prescriptions: prescriptions,
+            kind: kind, holds: holds
         ))
     }
 }

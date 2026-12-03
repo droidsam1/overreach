@@ -87,6 +87,7 @@ public enum PlanMessageReader {
         "routines": ("routine", true), "exerciseSettings": ("exerciseSettings", true), "scheme": ("scheme", false),
         "prescriptions": ("prescription", true), "blocks": ("block", true), "goal": ("goal", false),
         "running": ("runningGoal", false), "runs": ("run", true), "prescription": ("runPrescription", false),
+        "hold": ("hold", false), "runSessions": ("runSession", true), "weekAdjustments": ("weekAdjustment", true),
     ]
 
     private static func unknown(

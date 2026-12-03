@@ -113,14 +113,22 @@
           "items": {
             "$ref": "#/$defs/prescription"
           }
+        },
+        "kind": {
+          "enum": [
+            "strength",
+            "skill",
+            "mobility"
+          ],
+          "default": "strength",
+          "description": "skill and mobility routines usually go in a block's optionalRoutines."
         }
       }
     },
     "prescription": {
       "type": "object",
       "required": [
-        "exercise",
-        "scheme"
+        "exercise"
       ],
       "additionalProperties": false,
       "properties": {
@@ -137,8 +145,23 @@
         },
         "scheme": {
           "$ref": "#/$defs/scheme"
+        },
+        "hold": {
+          "$ref": "#/$defs/hold"
         }
-      }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "scheme"
+          ]
+        },
+        {
+          "required": [
+            "hold"
+          ]
+        }
+      ]
     },
     "block": {
       "type": "object",
@@ -179,9 +202,43 @@
         },
         "sessionsPerWeek": {
           "type": "integer",
-          "minimum": 1,
+          "minimum": 0,
           "maximum": 14,
-          "description": "Strength sessions planned each week. Absent: one per routine."
+          "description": "Target strength sessions a week; 0: no strength. Absent: one per routine."
+        },
+        "minSessionsPerWeek": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 14,
+          "description": "Fewest strength sessions a week that count as done. Absent: sessionsPerWeek."
+        },
+        "maxSessionsPerWeek": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 14,
+          "description": "Most strength sessions a week the app offers. Absent: no limit."
+        },
+        "optionalRoutines": {
+          "type": "array",
+          "description": "Routine ids (or names) offered as extras, e.g. mobility. Never counted as missed.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "runSessions": {
+          "type": "array",
+          "description": "Weekly runs without a date; the app picks the days. Needs the block id.",
+          "items": {
+            "$ref": "#/$defs/runSession"
+          }
+        },
+        "weekAdjustments": {
+          "type": "array",
+          "description": "Weeks of the block with other sets, efforts or run doses.",
+          "items": {
+            "$ref": "#/$defs/weekAdjustment"
+          }
         }
       }
     },
@@ -426,6 +483,11 @@
         "remove": {
           "type": "boolean",
           "description": "Removes the run with this id."
+        },
+        "required": {
+          "type": "boolean",
+          "default": true,
+          "description": "false: optional, never missed or rescheduled."
         }
       },
       "if": {
@@ -488,7 +550,56 @@
           "minimum": 1,
           "maximum": 86400,
           "description": "s/km for pace, else 1-10."
+        },
+        "warmUpMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "coolDownMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "workSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600,
+          "description": "Each repetition, by time."
+        },
+        "workMeters": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "description": "Each repetition, by distance."
+        },
+        "recoveryMeters": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "recovery": {
+          "enum": [
+            "walk",
+            "jog",
+            "stand"
+          ],
+          "description": "How recoveries are spent; run/walk uses walk."
         }
+      },
+      "dependentRequired": {
+        "workSeconds": [
+          "repetitions"
+        ],
+        "workMeters": [
+          "repetitions"
+        ],
+        "recoveryMeters": [
+          "repetitions"
+        ],
+        "recovery": [
+          "repetitions"
+        ]
       }
     },
     "weekday": {
@@ -501,6 +612,114 @@
         "saturday",
         "sunday"
       ]
+    },
+    "hold": {
+      "type": "object",
+      "required": [
+        "sets",
+        "seconds"
+      ],
+      "additionalProperties": false,
+      "description": "Timed sets of a hold exercise. The app progresses the hold from the logged times.",
+      "properties": {
+        "sets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        }
+      }
+    },
+    "runSession": {
+      "type": "object",
+      "required": [
+        "purpose"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable key within the block."
+        },
+        "purpose": {
+          "enum": [
+            "easy",
+            "intervals",
+            "tempo",
+            "threshold",
+            "long"
+          ]
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "Walk breaks included."
+        },
+        "distanceMeters": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000,
+          "description": "Whole session, walk breaks included."
+        },
+        "prescription": {
+          "$ref": "#/$defs/runPrescription"
+        },
+        "required": {
+          "type": "boolean",
+          "default": true,
+          "description": "false: optional, never missed."
+        },
+        "preferredDays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/weekday"
+          },
+          "description": "Tried first, in order."
+        },
+        "avoidDayAfterLowerBody": {
+          "type": "boolean",
+          "description": "Never the day after a dated lower-body strength session."
+        }
+      }
+    },
+    "weekAdjustment": {
+      "type": "object",
+      "required": [
+        "week"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "week": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 52,
+          "description": "Week of the block, from 1."
+        },
+        "setsMultiplier": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 2,
+          "description": "Working sets times this."
+        },
+        "rpeOffset": {
+          "type": "number",
+          "minimum": -3,
+          "maximum": 2,
+          "description": "Added to each target RPE."
+        },
+        "runDoseMultiplier": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 2,
+          "description": "Duration and distance of the block's runSessions times this."
+        }
+      }
     }
   }
 }
