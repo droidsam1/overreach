@@ -1042,8 +1042,8 @@ swap with the next slot without heavy leg demand when every slot stays in the cy
 [Bittencourt et al. 2024](https://doi.org/10.3389/fphys.2024.1472702). Reviewed 2026-11-23.
 A warm-up response after a run adds functional context. A systematic review found heterogeneous readiness measures
 and limited evidence that they predict performance. Heavy legs with normal movement can support an effort cap.
-Limited movement can support offering torso or deferring the leg session. The answer options and actions are
-coaching heuristics for review. [Micheli et al. 2026](https://pubmed.ncbi.nlm.nih.gov/42926133/).
+Limited movement leaves the leg session pending and suppresses a swap, cap and further warm-up suggestion
+(`localized-pain-guidance`). The answer options and actions are coaching heuristics for review. [Micheli et al. 2026](https://pubmed.ncbi.nlm.nih.gov/42926133/).
 Partial replay (#273): two Garmin runs, no eligible rotation suggestions with the recorded cadence,
 and no adjusted session available for an outcome comparison. [Replay details](evidence-readiness-and-hybrid.md#partial-replay-of-rotation-adjustments).
 The calendar excludes a known conflict for the postponed workout: planned quality running, long runs, races,
@@ -1057,6 +1057,31 @@ adjustments after a runner's warm-up. Keep RIR targets, series cuts and calendar
 [ACSM 2026](https://pubmed.ncbi.nlm.nih.gov/41843416/) · [Refalo et al. 2024](https://pubmed.ncbi.nlm.nih.gov/38393985/) ·
 [Mathieu et al. 2022](https://doi.org/10.3390/sports10050075) · [Candidate review](design/review-rotation-suggestions.md#strength-candidates).
 Reviewed 2026-12-03.
+
+### `hybrid-rotation-intent` — heuristic
+
+A dated assignment or an explicit request to assess strength establishes intent for that comparison. A stable
+projection has its own due date and yields to explicit scheduling. Variable rest and repeated slots can leave
+an undated next routine pending. Keep the known slot and assess the run after the athlete supplies intent.
+Sparse history leaves exposure unknown. Session demand uses the recorded exercises, so a torso label does not
+hide leg work. Cycling before lifting reduced leg-press repetitions without a corresponding bench-press effect
+in Sporer and Wenger. Robineau compared training adaptations with different spacing. Neither study determines
+today's intent or a cutoff for a run before a particular lift. See [the paired replay](design/run-to-strength-replay.md#paired-synthetic-replay).
+[Sporer and Wenger 2003](https://pubmed.ncbi.nlm.nih.gov/14636098/) ·
+[Robineau et al. 2016](https://doi.org/10.1519/jsc.0000000000000798). Reviewed 2026-12-03.
+
+### `hybrid-warm-up-question` — heuristic
+
+A question about movement adds context to an actionable leg session after running. It should affect the action
+or explanation. A pending rotation, a completed session, a torso-only session or a symptom precaution does not
+call for that question. Leave skipped, stale and missing responses unknown. Keep normal movement separate from
+the recovery input comparison. In a rugby crossover study, running intervals four hours before lifting raised
+perceived effort without a detectable difference in bar velocity. In a controlled endurance study, vagal HRV
+increased with both functional overreaching and performance improvement. Neither study tests the question or
+predicts performance for an individual lift. See [#459](https://github.com/droidsam1/overreach/pull/459),
+`readiness-hrv`, `readiness-input-quality` and `localized-pain-guidance`.
+[Mathieu et al. 2022](https://doi.org/10.3390/sports10050075) ·
+[Bellenger et al. 2016](https://pubmed.ncbi.nlm.nih.gov/26640275/). Reviewed 2026-12-03.
 
 ### `hybrid-race-taper` — limited
 

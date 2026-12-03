@@ -138,6 +138,9 @@ uses discipline priority on strength/run days. A free-day option opens on reques
 - [x] Extend the evidence review with [candidate hybrid planning rules and replay cases](../evidence-readiness-and-hybrid.md#candidate-hybrid-planning-rules)
   for completion, symptom-sensitive and time goals. Record the evidence keys and distinguish candidate defaults
   from research findings.
-- [ ] After tasks 6–8, validate the candidates with historical replay and coach and clinician review before
-  integrating automatic planning.
-- **Done when** fixtures cover a new runner aiming to finish 5 km, a returning runner aiming to run pain-free, a competitive 5 km target, a lifter prioritizing strength, and a week with a race and two hard lower-body demands. Every proposed change explains the conflicting sessions and intended adaptation. Validate on historical replay and review with a running coach and a sports clinician before using symptom-sensitive or high-stakes prescriptions. Track missing-data behavior, unnecessary prompts, skipped suggestions and adverse recommendations in review fixtures.
+- [ ] After tasks 6–8, replay the candidates before integrating automatic planning. Use the
+  [review procedure](review-rotation-suggestions.md) and the [ADR-0052 evidence review](../adr/0052-evidence-review-instead-of-clinical-sign-off.md).
+- **Done when** fixtures cover a first 5 km, return to a pain-free 5 km, a competitive 5 km target, strength as the
+  priority, and a week with a race and two hard lower-body demands. Each proposed change explains the competing
+  sessions and intended adaptation. Record expected and actual output, missing-data behavior, unnecessary prompts,
+  skips and adverse recommendations. Use opt-in feedback for ongoing calibration when available.
