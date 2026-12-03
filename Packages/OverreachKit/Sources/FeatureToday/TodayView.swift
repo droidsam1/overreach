@@ -103,7 +103,6 @@ public struct TodayView: View {
                         switch block {
                         case .hero:
                             header
-                            if let guidance = model.painGuidance { PainGuidanceView(card: guidance) }
                             primaryDecision
                                 .onAppear {
                                     if let kind = heroFeedbackKind { model.recordRotationFeedbackShown(kind) }
@@ -177,22 +176,7 @@ public struct TodayView: View {
             .navigationDestination(isPresented: $showsRunOffer) {
                 if let offer = model.runOffer { runOfferDetails(offer) }
             }
-            .navigationDestination(isPresented: $showsRun) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Spacing.medium) {
-                        ForEach(model.scheduledRunsToday) { run in
-                            scheduledRow(run, symbol: Symbols.run)
-                        }
-                        if let option = model.runningOption { easyRun(option) }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(Spacing.medium)
-                }
-                .navigationTitle("Run details")
-                #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-                #endif
-            }
+            .navigationDestination(isPresented: $showsRun) { runDetails }
             .sheet(item: $painPrompt) { prompt in RunPainSheet(model: model, prompt: prompt) }
             .sheet(item: $checkInSheet) { sheet in
                 CheckInView(model: sheet) {
@@ -709,9 +693,9 @@ public struct TodayView: View {
         }
     }
 
-    private func easyRun(_ option: RunningOption) -> some View {
+    private func easyRun(_ option: RunningOption, showsGoal: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
-            Text(option.goal).font(.subheadline.weight(.semibold))
+            if showsGoal { Text(option.goal).font(.subheadline.weight(.semibold)) }
             if model.scheduledRunsToday.isEmpty, let plan = option.plan {
                 Text(plan).font(.subheadline).foregroundStyle(.secondary)
             }
@@ -824,14 +808,28 @@ public struct TodayView: View {
         Button(adjustment.keepTitle) { model.keepPlannedRun() }
     }
 
-    private func scheduledRow(_ row: ScheduledTrainingRow, symbol: String) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xSmall) {
-            Label(row.title, systemImage: symbol).font(.subheadline.weight(.semibold))
-            if let status = row.status {
-                Text(status).font(.footnote).foregroundStyle(.secondary)
+    /// Level 2 of the run in Today's week card: the shared session detail pattern. A summary card per planned run
+    /// first (no totals: nothing has been recorded yet), then the advice.
+    private var runDetails: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.medium) {
+                ForEach(model.scheduledRunsToday) { run in
+                    SessionDetailHeader(activity: .run, title: run.title, subtitle: run.status ?? L10n.text("Today"))
+                }
+                if let option = model.runningOption {
+                    if model.scheduledRunsToday.isEmpty {
+                        SessionDetailHeader(activity: .run, title: option.goal, subtitle: L10n.text("Today"))
+                    }
+                    Card { easyRun(option, showsGoal: !model.scheduledRunsToday.isEmpty) }
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Spacing.medium)
         }
-        .accessibilityElement(children: .combine)
+        .navigationTitle("Run details")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 
     private func strengthDetails(_ option: StrengthOption, runAdvice: [String] = []) -> some View {

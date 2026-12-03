@@ -90,6 +90,10 @@ struct TodayHero<Action: View>: View {
                     if model.nextAction == .trainedToday {
                         Text(model.heroTitle).font(.subheadline).foregroundStyle(.secondary)
                     }
+                    if let pain = model.painGuidance {
+                        Text(verbatim: pain.reason).font(.subheadline).foregroundStyle(.secondary)
+                        painLink(pain)
+                    }
                 } else {
                     StatusBadge(title: model.readinessTitle, tone: tone).accessibilitySortPriority(1)
                     Text(model.heroTitle)
@@ -98,11 +102,27 @@ struct TodayHero<Action: View>: View {
                         .accessibilitySortPriority(3)
                     Text(model.heroReason).font(.subheadline).foregroundStyle(.secondary)
                         .accessibilitySortPriority(2)
+                    if let pain = model.painGuidance { painLink(pain) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
         }
+    }
+
+    /// The way from the hero's pain reason to the full guidance under Why; the text link keeps a 44 pt target.
+    private func painLink(_ pain: PainGuidanceCard) -> some View {
+        Button(action: openWhy) {
+            HStack(spacing: Spacing.xSmall) {
+                Text(verbatim: pain.linkTitle)
+                Image(systemName: "chevron.right").imageScale(.small).accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.semibold))
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(pain.emphasis == .urgent ? StatusTone.critical.accent : tone.accent)
     }
 
     @ViewBuilder private var signals: some View {

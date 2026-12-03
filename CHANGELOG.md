@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Changed
+- Pain guidance no longer adds a card to Today: the hero's reason line states it with a link to the full guidance
+  under Why, so Today keeps at most four blocks. Sessions open with the same summary card from Today, Plan and History,
+  and Plan's Current block is a set of cards that starts with a summary, with the assistant in the toolbar (#441).
 - One primary and one secondary button style, one navigation row for Plan and Recovery & Progress, and one
   symbol per concept (strength, run, walk, rest, sleep, history, recovery, plan) across screens and tabs (#440).
 - One colour per activity everywhere (strength violet, run blue, walk pink, rest and sleep teal) from a single

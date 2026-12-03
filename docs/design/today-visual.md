@@ -54,6 +54,12 @@ take their tone or activity colour (#440).
 Ring (88 pt) · badge "Green · Ready" · verdict · one reason line. Below: three signal tiles in a row, then the full-width
 accent button with the verb. Deload, safety and loading states use the same card.
 
+Pain guidance never adds a block (#441). When the check-in reports pain or soreness, the reason line states it
+(`PainGuidanceCard.reason`, one sentence) and a text link under it, "What to do about the pain" (or "…the soreness"),
+opens the full guidance under Why. The guidance does not change the readiness light, so the hero keeps its verdict and
+tone; the reason line and the link carry it. Urgent guidance (a red flag, "Get medical care today") is the reason in
+every state, also on a done day, and its link takes the critical tone. The link is at least 44 pt high.
+
 ## Signal tiles
 
 Title, value + unit, compact trend (7–14 days) over the shaded personal band, status line. The tile behind an amber or
@@ -100,7 +106,8 @@ same card; there is no third level and no disclosure group. `TodayModel.optionCa
 
 ## Why
 
-Back to Today; title "Why "<verdict>"?". "What weighs" segmented bar with legend. One card per reason with a signal:
+Back to Today; title "Why "<verdict>"?". At the top, the pain guidance card when there is one (`PainGuidanceView`:
+title, body and the evidence disclaimer; the urgent emphasis keeps the critical tone). "What weighs" segmented bar with legend. One card per reason with a signal:
 value, 14-night chart over the band with out-of-band points in the accent, one sentence, evidence pill and source
 link; ACWR as a gauge with its usual zone. Normal signals as two small cards. Rows: training that counts, sources and
 coverage, further reading.
@@ -110,6 +117,20 @@ coverage, further reading.
 Hero in the colour of what was done: full ring with ✓, "Push A completed", "Recovery is part of the plan". Three totals, a record
 row with a trophy when the session set one, then Your week with tomorrow's session. "Log another activity" as a
 secondary button. Rest logged uses the same layout in teal.
+
+## Session detail
+
+One layout for a session from Today, Plan and History (#441), top to bottom:
+
+1. `SessionDetailHeader` (DesignSystem, display values only): a card with the activity `IconTile` in its colour, the
+   title, the date or plan day, up to three totals as `SummaryTiles` and a `TrainingRecordRow` when the session set a
+   record. VoiceOver reads the card as one sentence ("Push A, Tuesday 3 November, Sets 18, Volume 9,400 kg").
+   A planned session has no totals.
+2. The details: sets, splits, weather, movement, run advice.
+3. Sources and provenance last, as a footer row or a `NavigationCardRow`.
+
+History keeps its `List` where rows are swipeable or editable (the header is a clear, separator-free row); Today's run
+details and Plan's next-session card use the same header in a `ScrollView`. The header replaces `HistorySummaryCard`.
 
 ## Buttons
 
@@ -121,6 +142,14 @@ One primary and one secondary style (`DesignSystem/Buttons.swift`); no `.bordere
   `PrimaryButtonStyle()` for the neutral tint on plain screens. Text on the fill passes 4.5:1 in both appearances.
 - `SecondaryButtonStyle`: transparent, a 1.5 pt neutral border, same radius and height, primary text. Use it for an
   action of the same weight as the primary one (answers, "Try again", "Clear filters").
+
+## Plan level 2: Current block
+
+A `ScrollView` of cards, in this order: the summary card (block name, "Block: week N of M", this week's bar in the
+strength and run colours, the week line, "Since <date>"; read as one sentence), "Recent break" when a question is
+pending, "Worth a look" (findings with the caution symbol), "Muscle balance", then one `NavigationCardRow` each for
+"Next block and plan" (next block, coming months, start a block), "Goal", "Muscle priorities" and "Priority lifts".
+The assistant is a toolbar button (icon only, labelled "Ask AI"), not a section.
 
 ## Navigation rows
 

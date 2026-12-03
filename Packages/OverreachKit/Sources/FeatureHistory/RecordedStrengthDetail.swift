@@ -1,5 +1,6 @@
 import DesignSystem
 import HistoryPresentation
+import PresentationKit
 import SwiftUI
 
 struct RecordedStrengthRow: View {
@@ -32,24 +33,27 @@ struct RecordedStrengthDetail: View {
 
     var body: some View {
         List {
-            HistorySummaryCard(date: recording.startedAt) {
-                HistorySummaryTile(
-                    label: "Duration",
-                    value: Text(Duration.seconds(recording.durationSeconds),
-                                format: .units(allowed: [.hours, .minutes], width: .abbreviated))
-                )
-            }
-            Section {
-                Text(recording.subtitle)
-                    .foregroundStyle(.secondary)
-            }
-            RecordedStrengthMetrics(recording: recording)
+            SessionDetailHeader(
+                activity: .strength, title: recording.title, date: recording.startedAt,
+                metrics: [
+                    SummaryMetric(
+                        label: L10n.text("Duration"),
+                        value: Duration.seconds(recording.durationSeconds)
+                            .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+                    )
+                ]
+            )
             Section {
                 Button("Log this workout", systemImage: "plus.circle.fill") {
                     editor = model.makeEditor(forRecording: recording.recordingID)
                 }
             } footer: {
                 Text("Log it with its exercises and sets. The watch's heart rate and load are added to it.")
+            }
+            RecordedStrengthMetrics(recording: recording)
+            Section {
+                Text(recording.subtitle)
+                    .foregroundStyle(.secondary)
             }
         }
         .navigationTitle(recording.title)

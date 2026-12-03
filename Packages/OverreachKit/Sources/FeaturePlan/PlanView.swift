@@ -71,9 +71,11 @@ public struct PlanView<Assistant: View, Progress: View>: View {
         if let row = model.nextSessionRows.first {
             switch row {
             case let .run(run):
-                sessionCard(title: run.title, date: run.date) { runEditor = model.editRunningEntry(run.entry) }
+                sessionCard(activity: .run, title: run.title, date: run.date) {
+                    runEditor = model.editRunningEntry(run.entry)
+                }
             case let .strength(strength):
-                sessionCard(title: strength.title, date: strength.date) {
+                sessionCard(activity: .strength, title: strength.title, date: strength.date) {
                     strengthEditor = model.editStrengthEntry(strength.entry)
                 }
             }
@@ -110,17 +112,17 @@ public struct PlanView<Assistant: View, Progress: View>: View {
         }
     }
 
-    private func sessionCard(title: String, date: String, edit: @escaping () -> Void) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.small) {
-                SectionHeader(Text("Next"))
-                Text(title).font(.title2.bold())
-                Text(date).foregroundStyle(.secondary)
-                Button(action: edit) {
-                    Text("Edit session").frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(PrimaryButtonStyle())
+    /// The next dated session: the shared session summary card, then the one action.
+    private func sessionCard(
+        activity: ActivityKind, title: String, date: String, edit: @escaping () -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            SectionHeader(Text("Next"))
+            SessionDetailHeader(activity: activity, title: title, subtitle: date)
+            Button(action: edit) {
+                Text("Edit session").frame(maxWidth: .infinity, minHeight: 44)
             }
+            .buttonStyle(PrimaryButtonStyle(activity: activity))
         }
     }
 
@@ -185,69 +187,187 @@ public struct PlanView<Assistant: View, Progress: View>: View {
         .buttonStyle(.plain)
     }
 
+    /// Level 2, "Current block": a summary card, what is worth a look, the muscle balance and a row to each place
+    /// that changes the block or the plan. Cards, not a form (issue #441).
     private var blockDetails: some View {
-        Form {
-            if let message = model.errorMessage {
-                InlineNotice(Text(message), tone: .critical) { Task { await reload() } }
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.medium) {
+                if let message = model.errorMessage {
+                    InlineNotice(Text(message), tone: .critical) { Task { await reload() } }
+                }
+                blockSummaryCard
+                if !model.pendingDeloadRows.isEmpty { recentBreakCard }
+                if !model.findingLines.isEmpty { worthALookCard }
+                if !model.muscleBalanceRows.isEmpty { muscleBalanceCard }
+                blockLinks
             }
-            currentBlockSection
-            if !model.specializationOptions.isEmpty {
-                Section {
-                    NavigationLink("Muscle priorities") {
-                        Form {
-                            Section {
-                                ForEach(model.specializationOptions, id: \.value) { option in
-                                    Toggle(
-                                        option.name,
-                                        isOn: Binding(
-                                            get: { model.specializedMuscles.contains(option.value) },
-                                            set: { _ in Task { await model.toggleSpecialization(option.value) } }
-                                        )
-                                    )
-                                    .disabled(model.isSavingProfile)
-                                }
-                            } footer: {
-                                Text("Choose muscles this block intentionally prioritizes.")
-                            }
-                        }
-                        .navigationTitle("Muscle priorities")
-                    }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Spacing.medium)
+        }
+        .navigationTitle("Current block")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar {
+            if Assistant.self != EmptyView.self {
+                ToolbarItem(placement: .primaryAction) {
+                    assistant
+                        .labelStyle(.iconOnly)
+                        .accessibilityLabel(Text("Ask AI"))
                 }
             }
-            if !model.muscleBalanceRows.isEmpty {
-                Section("Muscle balance") {
-                    ForEach(model.muscleBalanceRows) { row in
-                        VStack(alignment: .leading, spacing: Spacing.small) {
-                            VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                                Text(row.text)
-                                Text(row.evidenceText).font(.footnote).foregroundStyle(.secondary)
-                            }
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityElement(children: .combine)
+        }
+    }
 
-                            Button {
-                                model.dismissMuscleBalance(row.id)
-                            } label: {
-                                Text("Dismiss")
-                                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel(Text(row.dismissAccessibilityLabel))
+    private var blockSummaryCard: some View {
+        let summary = model.blockSummary
+        return Card {
+            VStack(alignment: .leading, spacing: Spacing.small) {
+                Text("Current block").font(.footnote).foregroundStyle(.secondary)
+                Text(verbatim: summary.title).font(.title2.weight(.heavy))
+                    .fixedSize(horizontal: false, vertical: true)
+                if let line = summary.blockLine { Text(verbatim: line).font(.subheadline) }
+                if summary.hasBar {
+                    ProgressBar(
+                        segments: [
+                            .init(fraction: summary.strengthSegment, color: ActivityPalette.strength),
+                            .init(fraction: summary.runSegment, color: ActivityPalette.run),
+                        ],
+                        accessibilityLabel: summary.accessibilityLabel, accessibilityValue: ""
+                    )
+                    .accessibilityHidden(true)
+                }
+                if let line = summary.weekLine {
+                    Text(verbatim: line).font(.footnote).foregroundStyle(.secondary)
+                }
+                if let since = summary.since {
+                    Text(verbatim: since).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: summary.accessibilityLabel))
+    }
+
+    private var recentBreakCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.small) {
+                SectionHeader(Text("Recent break"))
+                ForEach(model.pendingDeloadRows) { row in
+                    DeloadQuestionView(model: model, row: row)
+                }
+            }
+        }
+    }
+
+    private var worthALookCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.medium) {
+                SectionHeader(Text("Worth a look"))
+                ForEach(Array(model.findingLines.enumerated()), id: \.offset) { _, line in
+                    HStack(alignment: .top, spacing: Spacing.small) {
+                        Image(systemName: StatusTone.caution.symbolName)
+                            .foregroundStyle(StatusTone.caution.accent)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                            Text(line.text)
+                            Text(line.evidence).font(.caption).foregroundStyle(.secondary)
+                            ReadingLinks(items: line.readings.map(ReadingLinkItem.init))
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-            if !model.pendingDeloadRows.isEmpty {
-                Section("Recent break") {
-                    ForEach(model.pendingDeloadRows) { row in
-                        DeloadQuestionView(model: model, row: row)
+        }
+    }
+
+    private var muscleBalanceCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.medium) {
+                SectionHeader(Text("Muscle balance"))
+                ForEach(model.muscleBalanceRows) { row in
+                    VStack(alignment: .leading, spacing: Spacing.small) {
+                        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                            Text(row.text)
+                            Text(row.evidenceText).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityElement(children: .combine)
+
+                        Button {
+                            model.dismissMuscleBalance(row.id)
+                        } label: {
+                            Text("Dismiss")
+                                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(Text(row.dismissAccessibilityLabel))
                     }
                 }
             }
-            if !model.findingLines.isEmpty {
-                Section("Worth a look") { ExplainedLines(lines: model.findingLines) }
+        }
+    }
+
+    /// The remaining places of the block, one row each: the plan and next block, the goal, priorities.
+    private var blockLinks: some View {
+        VStack(spacing: Spacing.small) {
+            NavigationLink {
+                planAndNextBlock
+            } label: {
+                NavigationCardRow(
+                    title: "Next block and plan", symbolName: Symbols.plan, detail: model.next?.headline
+                )
             }
+            NavigationLink {
+                GoalEditView(model: model)
+            } label: {
+                NavigationCardRow(title: "Goal", symbolName: "target", detail: model.goalSummary)
+            }
+            if !model.specializationOptions.isEmpty {
+                NavigationLink {
+                    musclePriorities
+                } label: {
+                    NavigationCardRow(title: "Muscle priorities", symbolName: Symbols.strength, activity: .strength)
+                }
+            }
+            if model.showsPriorityLifts {
+                NavigationLink {
+                    PriorityLiftsView(model: model)
+                } label: {
+                    NavigationCardRow(
+                        title: "Priority lifts", symbolName: Symbols.strength,
+                        detail: "\(model.priorityLiftCount)", activity: .strength
+                    )
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var musclePriorities: some View {
+        Form {
+            Section {
+                ForEach(model.specializationOptions, id: \.value) { option in
+                    Toggle(
+                        option.name,
+                        isOn: Binding(
+                            get: { model.specializedMuscles.contains(option.value) },
+                            set: { _ in Task { await model.toggleSpecialization(option.value) } }
+                        )
+                    )
+                    .disabled(model.isSavingProfile)
+                }
+            } footer: {
+                Text("Choose muscles this block intentionally prioritizes.")
+            }
+        }
+        .navigationTitle("Muscle priorities")
+    }
+
+    /// What comes after this block: the suggestion, the draft for the coming months and starting a new block.
+    private var planAndNextBlock: some View {
+        Form {
             if let next = model.next {
                 Section("Next") {
                     Text(next.headline).font(.headline)
@@ -256,24 +376,11 @@ public struct PlanView<Assistant: View, Progress: View>: View {
             }
             planSection
             blockSection
-            if Assistant.self != EmptyView.self { Section { assistant } }
         }
-        .navigationTitle("Current block")
+        .navigationTitle("Next block and plan")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-    }
-
-    private var currentBlockSection: some View {
-        Section("Current block") {
-            if let block = model.progress?.block { progressLine(block) }
-            if let title = model.currentBlockTitle, let start = model.currentBlockStart {
-                Text(title).font(.headline)
-                LabeledContent("Since", value: start.formatted(date: .abbreviated, time: .omitted))
-            } else {
-                Text("No training logged yet.").foregroundStyle(.secondary)
-            }
-        }
     }
 
     private var blockSection: some View {

@@ -389,6 +389,7 @@ public final class TodayModel {
             let titles = tomorrowSessions.map { [$0.title, $0.detail].compactMap { $0 }.joined(separator: " · ") }
             return L10n.format("Tomorrow: {1}", titles.joined(separator: " · "))
         }
+        if let pain = painGuidance { return pain.reason }
         if shouldAskLegResponse { return L10n.text("You ran recently and your next lift works your legs.") }
         if rotationCanBeShown, let reason = rotationDecision?.legResponseReason { return reason }
         return readinessSummary ?? readiness.reasons.first.map { text(for: $0) }

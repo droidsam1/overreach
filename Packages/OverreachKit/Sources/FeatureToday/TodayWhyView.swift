@@ -15,6 +15,7 @@ struct TodayWhyView<Extra: View>: View {
         let why = model.why
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.medium) {
+                if let guidance = model.painGuidance { PainGuidanceView(card: guidance) }
                 if let safety = why.safetyText {
                     Label(safety, systemImage: "exclamationmark.triangle.fill")
                         .font(.subheadline.weight(.semibold))

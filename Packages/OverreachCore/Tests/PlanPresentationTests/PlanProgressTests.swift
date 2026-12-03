@@ -118,4 +118,41 @@ struct PlanProgressTests {
         #expect(progress(block: openEnded) == nil)
         #expect(progress(block: finished) == nil)
     }
+
+    @Test func theWeekBarSplitsStrengthAndRun() throws {
+        let week = try #require(progress(
+            strength: [PlannedStrength(day: day(16), routineID: legs), PlannedStrength(day: day(20), routineID: push)],
+            runs: [
+                PlannedRun(day: day(17), purpose: .easy, durationMinutes: 30, completion: linked(on: 17)),
+                PlannedRun(day: day(19), purpose: .tempo, durationMinutes: 20),
+            ],
+            sessions: [session(legs, on: 16)]
+        )?.week)
+        #expect(week.strengthSegment == 0.25)
+        #expect(week.runSegment == 0.25)
+        let blockOnly = try #require(progress(blockWeek: (planned: 3, done: 1))?.week)
+        #expect(blockOnly.runSegment == 0)
+        #expect(blockOnly.strengthSegment == blockOnly.fraction)
+    }
+
+    @Test func theBlockSummaryReadsAsOneSentence() throws {
+        let block = TrainingBlock(focus: .strength, start: day(9), plannedWeeks: 5, isDeclared: true)
+        let plan = try #require(progress(blockWeek: (planned: 3, done: 1), block: block))
+        let summary = PlanBlockSummary(
+            title: "Strength", since: "Since 9 Nov 2026", week: plan.week, block: plan.block
+        )
+        #expect(summary.blockLine == "Block: week 2 of 5")
+        #expect(summary.weekLine == "This week: 1 of 3 sessions")
+        #expect(summary.hasBar)
+        #expect(summary.accessibilityLabel == "Strength, Week 2 of 5 of the block, Since 9 Nov 2026, "
+            + "1 of 3 sessions done this week")
+    }
+
+    @Test func withoutTrainingTheSummarySaysSoAndHidesTheBar() {
+        let summary = PlanBlockSummary(title: nil, since: "Since 9 Nov 2026", week: nil, block: nil)
+        #expect(summary.title == "No training logged yet.")
+        #expect(summary.since == nil)
+        #expect(!summary.hasBar)
+        #expect(summary.accessibilityLabel == "No training logged yet.")
+    }
 }

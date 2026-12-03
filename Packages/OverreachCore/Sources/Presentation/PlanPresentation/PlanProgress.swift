@@ -13,6 +13,20 @@ public struct PlanProgress: Hashable, Sendable {
         public let accessibilityLabel: String
         /// Bar value from 0 to 1. Always shown with `title`, never alone.
         public let fraction: Double
+        /// The strength and run shares of the bar, from 0 to 1 (the week's lines; the block has no split).
+        public var strengthSegment: Double
+        public var runSegment: Double
+
+        init(
+            title: String, accessibilityLabel: String, fraction: Double,
+            strengthSegment: Double? = nil, runSegment: Double = 0
+        ) {
+            self.title = title
+            self.accessibilityLabel = accessibilityLabel
+            self.fraction = fraction
+            self.strengthSegment = strengthSegment ?? fraction
+            self.runSegment = runSegment
+        }
     }
 
     public let week: Line?
@@ -50,10 +64,14 @@ public struct PlanProgress: Hashable, Sendable {
     private static func weekLine(_ progress: WeekProgress) -> Line? {
         let (planned, done) = (progress.sessionsPlanned, progress.sessionsDone)
         guard planned > 0 else { return nil }
+        let fraction = min(1, Double(done) / Double(planned))
+        let hasSplit = progress.strengthPlanned + progress.runsPlanned > 0
         return Line(
             title: L10n.format("This week: {1} of {2} sessions", done, planned),
             accessibilityLabel: L10n.format("{1} of {2} sessions done this week", done, planned),
-            fraction: min(1, Double(done) / Double(planned))
+            fraction: fraction,
+            strengthSegment: hasSplit ? min(1, Double(progress.strengthDone) / Double(planned)) : fraction,
+            runSegment: hasSplit ? min(1, Double(progress.runsDone) / Double(planned)) : 0
         )
     }
 
@@ -105,6 +123,19 @@ extension PlanModel {
 
     /// This week's sessions and the block's week, for the top of Plan. `nil` without a plan.
     public var progress: PlanProgress? { PlanProgress.make(weekProgress) }
+
+    /// The card that opens "Current block": the block, its week, this week's sessions split by activity and one line.
+    public var blockSummary: PlanBlockSummary {
+        let since = currentBlockStart.map {
+            L10n.format(
+                "Since {1}",
+                $0.formatted(Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).day().month().year())
+            )
+        }
+        return PlanBlockSummary(
+            title: currentBlockTitle, since: since, week: progress?.week, block: progress?.block
+        )
+    }
 
     public var completedTrainingCalendarRows: [CompletedTrainingCalendarRow] {
         let now = now
@@ -159,5 +190,36 @@ extension PlanModel {
                   currentBlock: currentBlock),
             now: now, calendar: calendar
         )
+    }
+}
+
+/// What the "Current block" screen says first (issue #441). Display values only.
+public struct PlanBlockSummary: Hashable, Sendable {
+    /// "Hypertrophy (detected)", or "No training logged yet." without a block.
+    public let title: String
+    /// "Block: week 2 of 5".
+    public let blockLine: String?
+    /// "Since 3 Nov 2026".
+    public let since: String?
+    /// "This week: 3 of 4 sessions"; `nil` without a dated plan.
+    public let weekLine: String?
+    /// Strength and run shares of the week's bar; the bar is hidden when `hasBar` is false.
+    public let strengthSegment: Double
+    public let runSegment: Double
+    public var hasBar: Bool { weekLine != nil }
+    /// One sentence for VoiceOver.
+    public let accessibilityLabel: String
+
+    init(title: String?, since: String?, week: PlanProgress.Line?, block: PlanProgress.Line?) {
+        self.title = title ?? L10n.text("No training logged yet.")
+        blockLine = block?.title
+        self.since = title == nil ? nil : since
+        weekLine = week?.title
+        strengthSegment = week?.strengthSegment ?? 0
+        runSegment = week?.runSegment ?? 0
+        let spoken = [
+            self.title, block?.accessibilityLabel, self.since, week?.accessibilityLabel
+        ]
+        accessibilityLabel = spoken.compactMap { $0 }.joined(separator: ", ")
     }
 }
