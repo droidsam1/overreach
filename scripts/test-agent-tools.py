@@ -16,6 +16,8 @@ def load(name):
 
 usage = load("session-usage")
 watcher = load("watch-prs")
+fit = load("fit-run-walk")
+EXAMPLES = Path(__file__).with_name("fixtures") / "run-walk"
 NOW = "2026-11-25T12:00:00Z"
 
 
@@ -70,6 +72,35 @@ class WatchTests(unittest.TestCase):
         self.assertEqual(watcher.summarize(pr(success))[0], "passed")
         self.assertEqual(watcher.summarize(pr(state="MERGED"))[0], "passed")
         self.assertEqual(watcher.summarize(pr(state="CLOSED"))[0], "failed")
+
+
+
+class RunWalkTests(unittest.TestCase):
+    def analyze(self, name, **settings):
+        return fit.analyze(fit.load(EXAMPLES / name), **settings)
+
+    def test_garmin_splits_break_a_run_that_cadence_shows_as_continuous(self):
+        longest = self.analyze("run-walk-run-laps.json")["longestContinuousMeters"]
+        self.assertLess(longest["garminSummary"], 2_000)
+        self.assertGreater(longest["cadence"], 3_000)
+        self.assertGreater(longest["garminSplitsBridged"], 3_000)
+
+    def test_segments_follow_the_switches_and_manual_laps_mark_them(self):
+        result = self.analyze("run-walk-run-laps.json")
+        moving = [s["kind"] for s in result["segmentsByCadence"] if s["seconds"] >= 60]
+        self.assertEqual(moving, ["run", "walk", "walk", "run", "walk"])
+        offsets = [m["offsetSeconds"] for m in result["manualLapSwitches"]]
+        self.assertTrue(offsets and all(0 <= o <= 20 for o in offsets))
+
+    def test_a_single_run_then_walk_agrees_across_sources(self):
+        longest = self.analyze("run-then-walk-laps.json")["longestContinuousMeters"]
+        self.assertAlmostEqual(longest["garminSummary"], longest["cadence"], delta=100)
+
+    def test_walking_up_a_steep_climb_can_bridge_a_trail_run(self):
+        run = {"kind": "run", "seconds": 300, "meters": 1_000, "gradePercent": 1}
+        climb = {"kind": "walk", "seconds": 120, "meters": 150, "gradePercent": 18}
+        self.assertEqual(fit.longest_run([run, climb, run], gap=10), 1_000)
+        self.assertEqual(fit.longest_run([run, climb, run], gap=10, climb_grade=12), 2_150)
 
 
 if __name__ == "__main__":
