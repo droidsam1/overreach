@@ -27,16 +27,8 @@ extension PlanImportModel {
 
     func text(_ issue: PlanIssue) -> String {
         switch issue {
-        case .unreadable(.noJSON):
-            L10n.text("No plan found. Copy the reply format into the chat and ask again.")
-        case .unreadable(.notAPlan):
-            L10n.text("This is not an Overreach plan.")
-        case .unreadable(.newerVersion):
-            L10n.text("This plan needs a newer version of the app.")
-        case .unreadable(.unsupportedVersion):
-            L10n.text("This plan uses a version the app does not know.")
-        case let .unreadable(.invalid(detail)):
-            L10n.format("The plan could not be read: {1}.", detail)
+        case let .unreadable(failure):
+            text(failure)
         case .empty:
             L10n.text("The plan has nothing to import.")
         case .unnamedRoutine:
@@ -59,6 +51,21 @@ extension PlanImportModel {
             L10n.format("Routine “{1}” gives sets and reps for “{2}”, which it does not include.", routine, exercise)
         case .needsHybridGoal, .completedRun, .unknownRun, .duplicateRun:
             runText(issue)
+        }
+    }
+
+    private func text(_ failure: PlanMessageReader.Failure) -> String {
+        switch failure {
+        case .noJSON:
+            L10n.text("No plan found. Copy the reply format into the chat and ask again.")
+        case .notAPlan:
+            L10n.text("This is not an Overreach plan.")
+        case .newerVersion:
+            L10n.text("This plan needs a newer version of the app.")
+        case .unsupportedVersion:
+            L10n.text("This plan uses a version the app does not know.")
+        case let .invalid(detail):
+            L10n.format("The plan could not be read: {1}.", detail)
         }
     }
 

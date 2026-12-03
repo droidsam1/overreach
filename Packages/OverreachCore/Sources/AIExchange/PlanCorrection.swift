@@ -45,14 +45,8 @@ extension PlanImporter {
 
     static func explanation(of issue: PlanIssue) -> String {
         switch issue {
-        case .unreadable(.noJSON):
-            "I could not find a JSON code block in your reply."
-        case let .unreadable(.notAPlan(format)):
-            "The JSON has format \"\(format ?? "none")\"; it must be \"overreach.plan\"."
-        case let .unreadable(.newerVersion(version)), let .unreadable(.unsupportedVersion(version)):
-            "The JSON has version \(version); use version \(PlanMessage.currentVersion)."
-        case let .unreadable(.invalid(detail)):
-            "The JSON could not be read: \(detail)."
+        case let .unreadable(failure):
+            explanation(of: failure)
         case .empty:
             "There are no routines, exercise settings, blocks, goal or runs."
         case let .unnamedRoutine(index):
@@ -71,14 +65,36 @@ extension PlanImporter {
             "Block routine \"\(name)\" is not the id or name of a routine in this plan or in my routines."
         case let .prescriptionOutsideRoutine(routine, exercise):
             "Routine \"\(routine)\" has a prescription for \"\(exercise)\", which is not one of its exercises."
-        case let .needsHybridGoal(field):
-            "\(field) needs a hybrid goal: set goal.kind to \"hybrid\"."
+        case .needsHybridGoal, .completedRun, .unknownRun, .duplicateRun:
+            runExplanation(of: issue)
+        }
+    }
+
+    private static func explanation(of failure: PlanMessageReader.Failure) -> String {
+        switch failure {
+        case .noJSON:
+            "I could not find a JSON code block in your reply."
+        case let .notAPlan(format):
+            "The JSON has format \"\(format ?? "none")\"; it must be \"overreach.plan\"."
+        case let .newerVersion(version), let .unsupportedVersion(version):
+            "The JSON has version \(version); use version \(PlanMessage.currentVersion)."
+        case let .invalid(detail):
+            "The JSON could not be read: \(detail)."
+        }
+    }
+
+    private static func runExplanation(of issue: PlanIssue) -> String {
+        switch issue {
         case let .completedRun(field):
             "\(field) changes a run that is already completed; leave it out."
         case let .unknownRun(id):
             "There is no planned run with id \"\(id)\" to remove."
         case let .duplicateRun(id):
             "Two runs use \"\(id)\"."
+        case let .needsHybridGoal(field):
+            "\(field) needs a hybrid goal: set goal.kind to \"hybrid\"."
+        default:
+            ""
         }
     }
 }

@@ -56,6 +56,13 @@ extension PlanImport {
     }
 }
 
+/// Which run a proposal is: its path in the reply, the stored run it changes and the id the AI gave.
+struct RunKey {
+    let field: String
+    let matchID: UUID?
+    let explicitID: String
+}
+
 /// How a plan's runs are placed: weeks count from `planStart`, and no run is before `today`.
 struct RunPlacement {
     let planStart: CalendarDay
@@ -202,7 +209,7 @@ extension PlanImporter {
                 }
                 continue
             }
-            let key = (field: field, matchID: match?.id, explicitID: explicitID)
+            let key = RunKey(field: field, matchID: match?.id, explicitID: explicitID)
             guard let run = run(proposal, key: key, placement: placement, issues: &issues, warnings: &warnings) else {
                 continue
             }
@@ -216,7 +223,7 @@ extension PlanImporter {
     }
 
     private static func run(
-        _ proposal: PlanMessage.RunProposal, key: (field: String, matchID: UUID?, explicitID: String),
+        _ proposal: PlanMessage.RunProposal, key: RunKey,
         placement: RunPlacement, issues: inout [PlanIssue], warnings: inout [PlanWarning]
     ) -> PlannedRun? {
         let field = key.field
