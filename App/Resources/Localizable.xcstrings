@@ -20010,6 +20010,23 @@
         }
       }
     },
+    "Share your training or import a plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparte tu entrenamiento o importa un plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparte o teu adestramento ou importa un plan"
+          }
+        }
+      }
+    },
     "Shares this summary as text. For a deeper analysis, share your full context from Plan → Ask AI.": {
       "extractionState": "manual",
       "localizations": {

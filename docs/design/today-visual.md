@@ -149,7 +149,7 @@ A `ScrollView` of cards, in this order: the summary card (block name, "Block: we
 strength and run colours, the week line, "Since <date>"; read as one sentence), "Recent break" when a question is
 pending, "Worth a look" (findings with the caution symbol), "Muscle balance", then one `NavigationCardRow` each for
 "Next block and plan" (next block, coming months, start a block), "Goal", "Muscle priorities" and "Priority lifts".
-The assistant is a toolbar button (icon only, labelled "Ask AI"), not a section.
+Ask AI is a row on the Plan screen, after "View progress", and also an icon-only toolbar button here.
 
 ## Navigation rows
 

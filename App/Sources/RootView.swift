@@ -168,11 +168,7 @@ struct RootView: View {
             }
             Tab("Plan", systemImage: Symbols.plan, value: AppTab.plan) {
                 PlanView(model: planModel, suggestedRun: $suggestedRun, assistant: {
-                    NavigationLink {
-                        AskAIView(model: askAIModel, importer: planImportModel)
-                    } label: {
-                        Label("Ask AI", systemImage: "bubble.left.and.text.bubble.right")
-                    }
+                    AskAIView(model: askAIModel, importer: planImportModel)
                 }, progress: {
                     recoveryProgress(section: .progress)
                 })
