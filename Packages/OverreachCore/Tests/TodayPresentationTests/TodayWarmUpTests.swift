@@ -21,9 +21,13 @@ struct TodayWarmUpTests {
         case projected, assigned, undated, torso, completed
     }
 
+    enum Recovery {
+        case favourable, deviations, shortNight, shortWeek, incompatibleHrv, missingHrv, staleHrv
+    }
+
     private func load(
         _ schedule: Schedule = .projected, checkIns: CheckInStore = CheckInStore(),
-        metrics: WarmUpSource.Recovery = .favourable, feedback: RotationFeedback = RotationFeedback()
+        metrics: Recovery = .favourable, feedback: RotationFeedback = RotationFeedback()
     ) async throws -> TodayModel {
         let squat = Exercise(name: "Back squat", primaryMuscles: [.quadriceps], equipment: .barbell)
         let bench = Exercise(name: "Bench press", primaryMuscles: [.chest], equipment: .barbell)
@@ -168,30 +172,34 @@ struct TodayWarmUpTests {
         #expect(model.makeCheckInModel(now: now)?.contextQuestionTitle != nil)
     }
 
-    @Test(arguments: [WarmUpSource.Recovery.shortNight, .shortWeek, .incompatibleHrv])
-    func sleepAndIncompatibleHrvDoNotSupplyAFunctionalAnswer(recovery: WarmUpSource.Recovery) async throws {
+    @Test(arguments: [Recovery.shortNight, .shortWeek, .incompatibleHrv, .missingHrv, .staleHrv])
+    func recoveryDataDoesNotSupplyAFunctionalAnswer(recovery: Recovery) async throws {
         let model = try await load(metrics: recovery)
         #expect(model.shouldAskLegResponse)
         #expect(model.checkIn?.legResponse == nil)
         #expect(model.makeCheckInModel(now: now)?.legResponse == nil)
-        if recovery == .incompatibleHrv {
-            #expect(model.readiness.hrvInput?.status == .buildingBaseline)
-            #expect(model.readiness.hrvInput?.outcome == nil)
-        } else {
+        switch recovery {
+        case .shortNight, .shortWeek:
             #expect(model.readiness.reasons == [.shortSleep(hours: 5)])
+        case .incompatibleHrv, .missingHrv, .staleHrv:
+            let expected: ReadinessInputStatus = switch recovery {
+            case .incompatibleHrv: .buildingBaseline
+            case .staleHrv: .stale
+            default: .missing
+            }
+            #expect(model.readiness.hrvInput?.status == expected)
+            #expect(model.readiness.hrvInput?.outcome == nil)
+        default:
+            Issue.record("Unexpected recovery fixture")
         }
     }
 }
 
 private struct WarmUpSource: MetricsSource {
-    enum Recovery: CaseIterable {
-        case favourable, deviations, shortNight, shortWeek, incompatibleHrv
-    }
-
     let kind = DataSourceKind.garmin
     let now: Date
     let calendar: Calendar
-    let recovery: Recovery
+    let recovery: TodayWarmUpTests.Recovery
 
     func isAvailable() async -> Bool { true }
 
@@ -205,7 +213,7 @@ private struct WarmUpSource: MetricsSource {
             metrics.restingHeartRate = recovery == .deviations && offset == 0 ? 59 : 50
             if recovery == .incompatibleHrv && offset < 7 {
                 metrics.hrvSDNNMs = 35
-            } else {
+            } else if recovery != .missingHrv && (recovery != .staleHrv || offset >= 10) {
                 metrics.hrvRMSSDMs = recovery == .deviations && offset < 7 ? 35 : 55
             }
             return metrics
