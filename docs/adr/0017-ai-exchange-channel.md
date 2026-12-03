@@ -27,7 +27,7 @@ The app and the chat app exchange **self-describing, versioned JSON messages** o
      and trends computed by the app (estimated 1RM per session, progression status).
    - It contains **no instructions**. The user asks the questions in the chat. "Ask AI" can add one optional first
      request after the data, which the user can edit there.
-   - It is shared as text (share sheet or copy) or as a `.json` file.
+   - It is shared as text (share sheet or copy) or as a Markdown file with the same text, request included (#464).
 2. **AI → App: import messages** (next step, issue #34). They use their own format names, for example
    `overreach.routines`, for what the AI proposes.
    - The app parses them from pasted text or a file.

@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Changed
+- Ask AI shares its file as Markdown with the data and the request, instead of the data alone, and recommends the file
+  for reports over 30 KB (#464).
 - Train groups routines: "This block" (or "Your rotation" without a plan) first with the next session marked,
   then each upcoming block, then the rest folded under "Other routines". Without a plan, routines not done for six
   weeks fold under "Not used lately". Every routine shows when it was last done (#463).

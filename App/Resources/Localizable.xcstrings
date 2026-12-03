@@ -23529,6 +23529,23 @@
         }
       }
     },
+    "The attached file has my Overreach training data and my request. Read the whole file.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo adjunto tiene mis datos de entrenamiento de Overreach y mi petición. Lee el archivo completo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ficheiro anexo ten os meus datos de adestramento de Overreach e a miña petición. Le o ficheiro completo."
+          }
+        }
+      }
+    },
     "The backup contains data this device is missing. Restore it before backing up.": {
       "extractionState": "manual",
       "localizations": {
@@ -24239,6 +24256,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este plan usa unha versión que a app non coñece."
+          }
+        }
+      }
+    },
+    "This report is long. Sharing it as a file keeps the chat app responsive.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este informe es largo. Compartirlo como archivo evita que la app de chat se ralentice."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este informe é longo. Compartilo como ficheiro evita que a app de chat vaia lenta."
           }
         }
       }

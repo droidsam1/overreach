@@ -66,8 +66,16 @@ public final class AskAIModel {
     public private(set) var previewMessage: String?
     /// The text to share or copy after the preview is confirmed.
     public private(set) var message: String?
-    /// The same context as a `.json` file, for chat apps that take attachments.
+    /// The same text, with the request, as a Markdown file for chat apps that take attachments.
     public private(set) var fileURL: URL?
+    /// Message size in bytes above which sharing the file is recommended. A heuristic: long messages can slow down
+    /// or be cut off in chat apps.
+    public static let largeMessageBytes = 30_000
+    public var recommendsFile: Bool { (message?.utf8.count ?? 0) > Self.largeMessageBytes }
+    /// The short text that goes with the shared file.
+    public var fileMessage: String {
+        L10n.text("The attached file has my Overreach training data and my request. Read the whole file.")
+    }
     /// "34 sessions · 12 exercises · 41 KB".
     public private(set) var summary: String?
     public private(set) var isPreparing = false
@@ -258,10 +266,10 @@ public final class AskAIModel {
     }
 
     public func confirmPreview() {
-        guard let json, let previewMessage else { return }
-        let url = directory.appendingPathComponent("overreach-context-\(UUID().uuidString).json")
+        guard let previewMessage else { return }
+        let url = directory.appendingPathComponent("overreach-context-\(UUID().uuidString).md")
         do {
-            try Data(json.utf8).write(to: url, options: .atomic)
+            try Data(previewMessage.utf8).write(to: url, options: .atomic)
             fileURL = url
             message = previewMessage
         } catch {
