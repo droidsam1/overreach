@@ -31060,6 +31060,23 @@
         }
       }
     },
+    "{1} · Not counted in your week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · No cuenta en tu semana"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · Non conta na túa semana"
+          }
+        }
+      }
+    },
     "{1} · Observed at {2} m": {
       "extractionState": "manual",
       "localizations": {

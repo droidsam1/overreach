@@ -142,9 +142,8 @@ struct StartSessionView: View {
                                     .foregroundStyle(.secondary)
                                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                             }
-                            let caption = [row.focus, row.lastDone].compactMap(\.self).joined(separator: " · ")
-                            if !caption.isEmpty {
-                                Text(verbatim: caption).font(.caption).foregroundStyle(.secondary)
+                            if !row.caption.isEmpty {
+                                Text(verbatim: row.caption).font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }

@@ -119,6 +119,57 @@ struct RoutineSectionsTests {
         #expect(!model.sections[0].startsCollapsed)
     }
 
+    @Test func theRunningBlocksOptionalRoutinesAreMarkedOptionalAndShowTheirKind() async throws {
+        let (upper, lower) = (routine("Upper"), routine("Lower"))
+        let mobility = Routine(name: "Hip mobility", exerciseIDs: [bench.id], kind: .mobility)
+        let skill = Routine(name: "Handstand practice", exerciseIDs: [bench.id], kind: .skill)
+        let block = TrainingBlock(
+            focus: .strength, start: today.adding(days: -2, calendar: calendar), plannedWeeks: 4, isDeclared: true,
+            name: "Strength", routineIDs: [upper.id, lower.id], optionalRoutineIDs: [mobility.id, skill.id, upper.id]
+        )
+        let model = try await load(routines: [upper, lower, mobility, skill], sessions: [], blocks: [block])
+
+        #expect(model.sections.map(\.kind) == [.current])
+        let rows = model.sections[0].rows
+        #expect(rows.map(\.name) == ["Upper", "Lower", "Hip mobility", "Handstand practice"])
+        #expect(rows.map(\.isOptional) == [false, false, true, true])
+        #expect(rows.map(\.badge) == ["Next", nil, "Optional", "Optional"])
+        #expect(rows.map(\.kindLabel) == [nil, nil, "Mobility", "Skill"])
+        #expect(rows[2].caption == "Mobility · Not done yet")
+        #expect(rows[0].caption == "Not done yet")
+    }
+
+    @Test func aBlockWithOnlyOptionalRoutinesStillListsThem() async throws {
+        let mobility = Routine(name: "Hip mobility", exerciseIDs: [bench.id], kind: .mobility)
+        let block = TrainingBlock(
+            focus: .strength, start: today.adding(days: -2, calendar: calendar), plannedWeeks: 4, isDeclared: true,
+            sessionsPerWeek: 0, optionalRoutineIDs: [mobility.id]
+        )
+        let model = try await load(routines: [mobility], sessions: [], blocks: [block])
+
+        #expect(model.sections.map(\.kind) == [.current])
+        #expect(model.sections[0].rows.map(\.isOptional) == [true])
+    }
+
+    @Test func aRoutineOptionalInAnotherBlockIsNotMarkedOptional() async throws {
+        let mobility = Routine(name: "Hip mobility", exerciseIDs: [bench.id], kind: .mobility)
+        let upper = routine("Upper")
+        let blocks = [
+            TrainingBlock(
+                focus: .strength, start: today.adding(days: -2, calendar: calendar), plannedWeeks: 4, isDeclared: true,
+                routineIDs: [upper.id]
+            ),
+            TrainingBlock(
+                focus: .strength, start: today.adding(days: 30, calendar: calendar), plannedWeeks: 4, isDeclared: true,
+                routineIDs: [upper.id], optionalRoutineIDs: [mobility.id]
+            ),
+        ]
+        let model = try await load(routines: [upper, mobility], sessions: [], blocks: blocks)
+
+        #expect(model.sections.flatMap(\.rows).filter(\.isOptional).isEmpty)
+        #expect(model.sections.flatMap(\.rows).first { $0.name == "Hip mobility" }?.kindLabel == "Mobility")
+    }
+
     @Test func deletingARoutineDropsItsEmptySection() async throws {
         let only = routine("Only")
         let model = try await load(routines: [only], sessions: [])
