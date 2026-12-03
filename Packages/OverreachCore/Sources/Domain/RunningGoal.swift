@@ -2,14 +2,46 @@ import Foundation
 
 /// The run the athlete wants to achieve. Target pace is a goal, independent of current training pace.
 public struct RunningGoal: Hashable, Codable, Sendable {
+    /// Whether one recording establishes the goal. `unknownContinuity` means every other criterion holds but the
+    /// recording has no run/walk data to show the distance was run without walk breaks.
+    public enum Outcome: Hashable, Sendable { case met, notMet, unknownContinuity }
+
     public let distanceMeters: Int
     public let targetSeconds: Int?
     public let aimsForPainFree: Bool
+    /// The goal distance must be run in one piece, without walk breaks.
+    public let requiresContinuousRunning: Bool
 
-    public init(distanceMeters: Int, targetSeconds: Int? = nil, aimsForPainFree: Bool = false) {
+    public init(
+        distanceMeters: Int, targetSeconds: Int? = nil, aimsForPainFree: Bool = false,
+        requiresContinuousRunning: Bool = false
+    ) {
         self.distanceMeters = distanceMeters
         self.targetSeconds = targetSeconds
         self.aimsForPainFree = aimsForPainFree
+        self.requiresContinuousRunning = requiresContinuousRunning
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case distanceMeters, targetSeconds, aimsForPainFree, requiresContinuousRunning
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(distanceMeters: try values.decode(Int.self, forKey: .distanceMeters),
+                  targetSeconds: try values.decodeIfPresent(Int.self, forKey: .targetSeconds),
+                  aimsForPainFree: try values.decode(Bool.self, forKey: .aimsForPainFree),
+                  requiresContinuousRunning: try values.decodeIfPresent(Bool.self, forKey: .requiresContinuousRunning)
+                      ?? false)
+    }
+
+    /// Written only when set, so backups of goals without it stay as they were.
+    public func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(distanceMeters, forKey: .distanceMeters)
+        try values.encodeIfPresent(targetSeconds, forKey: .targetSeconds)
+        try values.encode(aimsForPainFree, forKey: .aimsForPainFree)
+        if requiresContinuousRunning { try values.encode(true, forKey: .requiresContinuousRunning) }
     }
 
     public var targetPaceSecondsPerKm: Double? {
@@ -19,14 +51,20 @@ public struct RunningGoal: Hashable, Codable, Sendable {
 
     /// One confirmed recording must establish every selected criterion. Whole-run time is an upper bound
     /// on the time to cover the goal distance. Split times can establish additional results when available.
-    public func isMet(by result: PlannedRunCompletion) -> Bool {
+    public func isMet(by result: PlannedRunCompletion) -> Bool { outcome(of: result) == .met }
+
+    /// Missing run/walk data never counts as continuous: a goal that needs it is `unknownContinuity`.
+    public func outcome(of result: PlannedRunCompletion) -> Outcome {
         guard distanceMeters > 0, let measured = result.distanceMeters, measured.isFinite,
-              measured >= Double(distanceMeters) else { return false }
+              measured >= Double(distanceMeters) else { return .notMet }
         if let targetSeconds {
             guard targetSeconds > 0, result.durationSeconds.isFinite, result.durationSeconds > 0,
-                  result.durationSeconds <= Double(targetSeconds) else { return false }
+                  result.durationSeconds <= Double(targetSeconds) else { return .notMet }
         }
-        return !aimsForPainFree || (result.painDuring == false && result.painAfter == false)
+        if aimsForPainFree, result.painDuring != false || result.painAfter != false { return .notMet }
+        guard requiresContinuousRunning else { return .met }
+        guard let longest = result.longestContinuousRunMeters, longest.isFinite else { return .unknownContinuity }
+        return longest >= Double(distanceMeters) ? .met : .notMet
     }
 }
 
@@ -200,6 +238,9 @@ public struct PlannedRunCompletion: Hashable, Codable, Sendable {
     public var severityAfter: Int?
     /// Whether the pain was gone by the next morning. Absent until the athlete answers.
     public var settledByMorning: Bool?
+    /// Longest stretch run without a walk break, from the recording's run/walk splits. Absent when the
+    /// recording has none: that is unknown, never the whole distance.
+    public let longestContinuousRunMeters: Double?
 
     public init(_ activity: RunActivity) {
         activityID = activity.id
@@ -207,6 +248,8 @@ public struct PlannedRunCompletion: Hashable, Codable, Sendable {
         startedAt = activity.startedAt
         durationSeconds = activity.durationSeconds
         distanceMeters = activity.distanceMeters.isFinite && activity.distanceMeters > 0 ? activity.distanceMeters : nil
+        longestContinuousRunMeters = activity.runWalk?.running?.longestSegmentMeters
+            .flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
     }
 
     public func matches(_ activity: RunActivity) -> Bool {

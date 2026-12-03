@@ -89,7 +89,7 @@ routine by UUID or use a `name:` prefix for rotations inferred from workout name
   (`irregularSleep`, `socialJetlag`, `variableTrainingTime` or `hardSessionsNearBed`), `evidenceKey` and
   `evidenceLevel`. See [circadian timing](design/circadian-timing.md) for how to interpret the observations.
 
-- **Hybrid running goal:** `athlete.goal.running` has `distanceMeters`, optional `targetSeconds` and `aimsForPainFree`.
+- **Hybrid running goal:** `athlete.goal.running` has `distanceMeters`, optional `targetSeconds`, `aimsForPainFree` and `continuous` (present only when true).
   Optional `athlete.goal.runningSchedule` contains entries with an `id`, local `day`, `purpose` (`easy`,
   `intervals`, `tempo`, `threshold`, `long`, `race`, `rest`), optional `durationMinutes` and `distanceMeters`, and
   `completed` when a recorded result has been confirmed. Optional `prescription` includes `repetitions`,
@@ -241,8 +241,8 @@ week and 0–2 runs towards a pain-free 5 km.
 
 **`goal`.** Changes to the training goal; fields left out keep their stored value, and its runs and pain answers
 stay. `kind` (`strength`, `hypertrophy`, `general`, `hybrid`) is required when there is no goal yet. `priority`
-(`balanced`, `running`, `strength`) and `running` (`distanceMeters` 100–1,000,000, optional `targetSeconds` and
-`aimsForPainFree`) need a hybrid goal. `targetDate` is a day; `priorityLifts` are catalog names.
+(`balanced`, `running`, `strength`) and `running` (`distanceMeters` 100–1,000,000, optional `targetSeconds`,
+`aimsForPainFree` and `continuous`) need a hybrid goal. `targetDate` is a day; `priorityLifts` are catalog names.
 
 **`runs`.** Each entry is one planned run, as in `athlete.goal.runningSchedule` of the context:
 

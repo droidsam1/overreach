@@ -109,6 +109,8 @@ public struct ContextPack: Codable, Hashable, Sendable {
         public var distanceMeters: Int
         public var targetSeconds: Int?
         public var aimsForPainFree: Bool
+        /// Present only when the goal distance must be run without walk breaks.
+        public var continuous: Bool?
     }
 
     public struct NextRun: Codable, Hashable, Sendable {

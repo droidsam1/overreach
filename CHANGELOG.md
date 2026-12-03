@@ -33,6 +33,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   time variation appears as a descriptive measurement (#349).
 
 ### Added
+- A running goal can require the distance to be run continuously. A 5 km activity with walk breaks no longer
+  confirms "a pain-free continuous 5 km", and a run without run/walk data shows "Continuous running not recorded"
+  instead of counting as achieved. Set it with "Run it without walk breaks" in the goal editor or `continuous` in an
+  AI plan's `goal.running`; the context shares it too.
 - AI plans (`overreach.plan` v2) can set a hybrid goal and add, change or remove planned runs next to the strength
   routines and blocks, so one reply plans 2–3 lifting sessions and 0–2 runs a week towards a goal such as a pain-free
   5 km. `"mode": "extend"` adds to the current plan without restating it, and blocks with an `id` are updated in

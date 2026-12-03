@@ -9,6 +9,7 @@ public struct RunningPlanDraft: Hashable, Sendable {
     public var targetMinutes: Int
     public var targetSeconds: Int
     public var aimsForPainFree: Bool
+    public var requiresContinuousRunning: Bool
 
     init(goal: TrainingGoal?) {
         let running = goal?.running
@@ -19,6 +20,7 @@ public struct RunningPlanDraft: Hashable, Sendable {
         targetMinutes = time / 60
         targetSeconds = time % 60
         aimsForPainFree = running?.aimsForPainFree ?? false
+        requiresContinuousRunning = running?.requiresContinuousRunning ?? false
     }
 
     var isValid: Bool {
@@ -35,6 +37,7 @@ public struct RunningPlanDraft: Hashable, Sendable {
         guard enabled, isValid else { return nil }
         return RunningGoal(distanceMeters: Int((distanceKm * 1_000).rounded()),
                            targetSeconds: hasTargetTime ? targetMinutes * 60 + targetSeconds : nil,
-                           aimsForPainFree: aimsForPainFree)
+                           aimsForPainFree: aimsForPainFree,
+                           requiresContinuousRunning: requiresContinuousRunning)
     }
 }

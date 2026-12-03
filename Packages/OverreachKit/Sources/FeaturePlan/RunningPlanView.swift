@@ -16,6 +16,7 @@ struct RunningPlanView: View {
                 if model.runningDraft.enabled {
                     TextField("Distance in km", value: $model.runningDraft.distanceKm, format: .number)
                     Toggle("Aim to run without pain", isOn: $model.runningDraft.aimsForPainFree)
+                    Toggle("Run it without walk breaks", isOn: $model.runningDraft.requiresContinuousRunning)
                     Toggle("Set a target time", isOn: $model.runningDraft.hasTargetTime)
                     if model.runningDraft.hasTargetTime {
                         TextField("Target minutes", value: $model.runningDraft.targetMinutes, format: .number)

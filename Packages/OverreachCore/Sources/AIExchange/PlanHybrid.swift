@@ -246,7 +246,8 @@ extension PlanImporter {
         }
         guard issues.count == before else { return nil }
         return RunningGoal(distanceMeters: distance, targetSeconds: proposal.targetSeconds,
-                           aimsForPainFree: proposal.aimsForPainFree ?? false)
+                           aimsForPainFree: proposal.aimsForPainFree ?? false,
+                           requiresContinuousRunning: proposal.continuous ?? false)
     }
 
     /// The plan's runs against the stored ones. Weeks count from `planStart`.
