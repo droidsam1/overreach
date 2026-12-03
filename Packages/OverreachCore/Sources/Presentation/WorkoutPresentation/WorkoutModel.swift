@@ -15,6 +15,11 @@ public struct DraftSet: Identifiable, Hashable, Codable, Sendable {
     public var isDone: Bool
     /// A suggested warm-up set: saved as a warm-up, so it never counts for progress or volume.
     public let isWarmUp: Bool
+    var prescriptionIndex: Int?
+    var completionOrder: Int?
+    var effortWasEntered: Bool?
+    var effortAdjustedTarget: PlannedSet?
+    var dismissedAdjustmentSource: UUID?
 
     public init(
         id: UUID = UUID(), weightKg: Double?, reps: Int?, rpe: Double? = nil, isDone: Bool = false,
@@ -68,6 +73,7 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
     /// A non-nil value records that the athlete changed the target to fit their equipment.
     var unavailableSetIndices: [Int]?
     var differentEquipment: Bool?
+    var isReducedDay: Bool?
 
     public var canAdjustLoad: Bool {
         target.sets.enumerated().contains { index, set in
@@ -76,8 +82,15 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
     }
 
     func isCompletedWorkingSet(at index: Int) -> Bool {
+        workingSet(forPrescriptionAt: index)?.isDone == true
+    }
+
+    private func workingSet(forPrescriptionAt index: Int) -> DraftSet? {
         let working = workingSets
-        return index < working.count && working[index].isDone
+        if working.contains(where: { $0.prescriptionIndex != nil }) {
+            return working.first { $0.prescriptionIndex == index }
+        }
+        return index < working.count ? working[index] : nil
     }
 
     var recordedEquipmentTarget: RecordedExerciseTarget? {
@@ -88,17 +101,42 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
         )
     }
 
+    var effectiveTarget: ExerciseTarget {
+        let sets = target.sets.enumerated().map { index, target in
+            workingSet(forPrescriptionAt: index)?.effortAdjustedTarget ?? target
+        }
+        return ExerciseTarget(sets: sets, reasons: target.reasons)
+    }
+
+    var recordedStrengthTarget: RecordedExerciseTarget? {
+        guard !target.sets.isEmpty, workingSets.contains(where: { $0.prescriptionIndex != nil }) else { return nil }
+        let effective = effectiveTarget
+        var recorded = RecordedExerciseTarget(
+            sets: effective.sets.map(\.recorded), unavailableSetIndices: unavailableSetIndices ?? [],
+            differentEquipment: differentEquipment ?? false
+        )
+        recorded.performedSetIDs = Dictionary(workingSets.compactMap { set in
+            guard set.isDone, let index = set.prescriptionIndex else { return nil }
+            return (index, set.id)
+        }, uniquingKeysWith: { first, _ in first })
+        recorded.startingSets = effective.sets == target.sets ? nil : target.sets.map(\.recorded)
+        recorded.isReducedDay = isReducedDay
+        return recorded
+    }
+
     /// Keep a completed set's original prescription and update prefilled values in untouched fields.
     mutating func applyEquipmentTarget(_ replacement: ExerciseTarget, confirmsLoad: Bool = false) {
         let original = target.sets
         let workingIndices = sets.indices.filter { !sets[$0].isWarmUp }
+        let hasStablePositions = workingIndices.contains { sets[$0].prescriptionIndex != nil }
         var unavailable = Set(unavailableSetIndices ?? [])
         var updated = original
         for index in original.indices {
             let previous = original[index]
             let candidate = index < replacement.sets.count ? replacement.sets[index] : previous
-            if index < workingIndices.count {
-                let position = workingIndices[index]
+            let position = hasStablePositions ? workingIndices.first { sets[$0].prescriptionIndex == index }
+                : (index < workingIndices.count ? workingIndices[index] : nil)
+            if let position {
                 if sets[position].isDone {
                     updated[index] = previous
                     if (sets[position].weightKg ?? 0) < (previous.weightKg ?? 0) - 0.001 {
@@ -106,8 +144,11 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
                     }
                     continue
                 }
-                if sets[position].weightKg == previous.weightKg { sets[position].weightKg = candidate.weightKg }
-                if sets[position].reps == previous.reps { sets[position].reps = candidate.reps }
+                let active = sets[position].effortAdjustedTarget ?? previous
+                if sets[position].weightKg == active.weightKg { sets[position].weightKg = candidate.weightKg }
+                if sets[position].reps == active.reps { sets[position].reps = candidate.reps }
+                sets[position].effortAdjustedTarget = nil
+                sets[position].dismissedAdjustmentSource = nil
             }
             updated[index] = candidate
             if confirmsLoad || candidate.weightKg != previous.weightKg {
@@ -430,6 +471,8 @@ public final class WorkoutModel {
     private var format: Format { Format(weightUnit: weightUnit) }
     /// The plan of an accepted deload week covering today (ADR-0027): targets are reduced while it lasts.
     public private(set) var deloadPlan: DeloadPlan?
+    /// The plan's adjustment for this week of the running block; a deload wins over it.
+    private var plannedWeek: (week: Int, adjustment: TrainingBlock.WeekAdjustment)?
     /// "Deload week: targets have fewer sets and less load until Sunday 23 November."
     public var deloadNotice: String? {
         deloadPlan == nil ? nil : L10n.text("Deload week: today's targets have fewer sets, less load and easier efforts.")
@@ -520,6 +563,7 @@ public final class WorkoutModel {
         deloadPlan = RecoveryHistory.deloadInProgress(profile, on: today).map {
             $0.forLifeStress == true ? DeloadPlan.stressAware : DeloadPlan.standard
         }
+        plannedWeek = PlanWeekAdjustment.current(blocks: profile.declaredBlocks, today: today)
     }
 
     private func applyEffortScale(_ scale: EffortScale) {
@@ -845,7 +889,9 @@ public final class WorkoutModel {
             history: history, settings: settings, startFromBaseline: fromBaseline, weightUnit: weightUnit
         )
         // During an accepted deload week the same exercises are trained lighter (ADR-0027).
-        let adjusted = deloadPlan.map { $0.applied(to: progressed, incrementKg: settings.incrementKg) } ?? progressed
+        let adjusted = deloadPlan.map { $0.applied(to: progressed, incrementKg: settings.incrementKg) }
+            ?? plannedWeek.map { PlanWeekAdjustment.applied($0.adjustment, week: $0.week, to: progressed) }
+            ?? progressed
         let target = cappedTarget(adjusted, previousLoad: history.last?.workingWeightKg)
         let choices = fromBaseline && readSettings
             ? baselineChoices(history: history, settings: settings, exercise: exercise, focus: declaredFocus) : []
@@ -872,7 +918,8 @@ public final class WorkoutModel {
             isPrescribedByRoutine: prescribed != nil,
             firstProgressionChoices: choices,
             setsBeforeProgressionChoice: choices.isEmpty ? [] : sets,
-            lastTime: LastTimeSets.latest(of: exercise.id, in: sessions)
+            lastTime: LastTimeSets.latest(of: exercise.id, in: sessions),
+            isReducedDay: rotationRPECap != nil || deloadPlan != nil
         )
     }
 
@@ -886,7 +933,8 @@ public final class WorkoutModel {
         let sets: [DraftSet]
         switch profile {
         case .isometric:
-            sets = PerformanceProgression.holds(previous: previous, mayProgress: mayProgress).map {
+            let start = sessionRoutine?.hold(for: exercise.id)
+            sets = PerformanceProgression.holds(previous: previous, mayProgress: mayProgress, start: start).map {
                 DraftSet(weightKg: nil, reps: nil, durationSeconds: $0)
             }
         case .conditioning:
@@ -954,7 +1002,11 @@ public final class WorkoutModel {
     ) -> [DraftSet] {
         // Main lifts and the first exercise for its muscles get the warm-up; the rest only on demand.
         let warmUpSets = settings.isMainLift || !primed ? draftSets(warmUps) : []
-        return warmUpSets + target.sets.map { DraftSet(weightKg: $0.weightKg ?? fallbackWeightKg, reps: $0.reps) }
+        return warmUpSets + target.sets.enumerated().map { index, target in
+            var set = DraftSet(weightKg: target.weightKg ?? fallbackWeightKg, reps: target.reps)
+            set.prescriptionIndex = index
+            return set
+        }
     }
 
     private static func draftSets(_ plan: [WarmUpSet]) -> [DraftSet] {
@@ -1032,7 +1084,7 @@ public final class WorkoutModel {
         guard let index = exercises.firstIndex(where: { $0.id == exerciseID }) else { return }
         let last = exercises[index].sets.last { !$0.isWarmUp }
         exercises[index].sets.append(DraftSet(
-            weightKg: last?.weightKg, reps: last?.reps, rpe: last?.rpe,
+            weightKg: last?.weightKg, reps: last?.reps,
             durationSeconds: last?.durationSeconds, distanceMeters: last?.distanceMeters
         ))
     }
@@ -1043,13 +1095,69 @@ public final class WorkoutModel {
         rest.stop(setID: setID)
     }
 
+    public func setEffort(_ rpe: Double?, for setID: DraftSet.ID, in exerciseID: DraftExercise.ID) {
+        guard !isSavingSession, let index = exercises.firstIndex(where: { $0.id == exerciseID }),
+              let setIndex = exercises[index].sets.firstIndex(where: { $0.id == setID }) else { return }
+        var set = exercises[index].sets[setIndex]
+        set.rpe = rpe
+        set.effortWasEntered = rpe != nil
+        exercises[index].sets[setIndex] = set
+    }
+
+    public func nextSetAdjustment(for id: DraftExercise.ID) -> NextSetAdjustment? {
+        guard let exercise = exercises.first(where: { $0.id == id }) else { return nil }
+        let increment = exercise.appliedSettings?.incrementKg
+            ?? ProgressionSettings.defaultIncrement(for: exercise.exercise.equipment, weightUnit: weightUnit)
+        return exercise.nextSetAdjustment(
+            incrementKg: increment, allowsIncrease: rotationRPECap == nil && deloadPlan == nil,
+            format: format
+        )
+    }
+
+    public func applyNextSetAdjustment(_ adjustment: NextSetAdjustment, to id: DraftExercise.ID) {
+        guard !isSavingSession, let planned = adjustment.replacement,
+              nextSetAdjustment(for: id) == adjustment,
+              let exercise = exercises.firstIndex(where: { $0.id == id }),
+              let position = exercises[exercise].sets.firstIndex(where: { $0.id == adjustment.setID }) else { return }
+        var set = exercises[exercise].sets[position]
+        set.weightKg = planned.weightKg
+        set.reps = planned.reps
+        set.effortAdjustedTarget = planned
+        set.dismissedAdjustmentSource = adjustment.sourceID
+        exercises[exercise].sets[position] = set
+    }
+
+    public func keepNextSetTarget(_ adjustment: NextSetAdjustment, in id: DraftExercise.ID) {
+        guard !isSavingSession, nextSetAdjustment(for: id) == adjustment,
+              let exercise = exercises.firstIndex(where: { $0.id == id }),
+              let position = exercises[exercise].sets.firstIndex(where: { $0.id == adjustment.setID }) else { return }
+        exercises[exercise].sets[position].dismissedAdjustmentSource = adjustment.sourceID
+    }
+
+    public func undoNextSetAdjustment(_ adjustment: NextSetAdjustment, in id: DraftExercise.ID) {
+        guard !isSavingSession, nextSetAdjustment(for: id) == adjustment, adjustment.isApplied,
+              let exercise = exercises.firstIndex(where: { $0.id == id }),
+              let position = exercises[exercise].sets.firstIndex(where: { $0.id == adjustment.setID }),
+              let index = exercises[exercise].sets[position].prescriptionIndex,
+              exercises[exercise].target.sets.indices.contains(index) else { return }
+        let original = exercises[exercise].target.sets[index]
+        var set = exercises[exercise].sets[position]
+        if set.weightKg == set.effortAdjustedTarget?.weightKg { set.weightKg = original.weightKg }
+        if set.reps == set.effortAdjustedTarget?.reps { set.reps = original.reps }
+        set.effortAdjustedTarget = nil
+        exercises[exercise].sets[position] = set
+    }
+
     /// Marks a set as performed, which starts the rest (not after warm-ups), or undoes it, which stops the rest it
     /// started.
     public func setDone(_ isDone: Bool, set setID: DraftSet.ID, in exerciseID: DraftExercise.ID) {
         guard let index = exercises.firstIndex(where: { $0.id == exerciseID }),
               let setIndex = exercises[index].sets.firstIndex(where: { $0.id == setID }),
               exercises[index].sets[setIndex].isDone != isDone else { return }
-        exercises[index].sets[setIndex].isDone = isDone
+        var set = exercises[index].sets[setIndex]
+        set.isDone = isDone
+        set.completionOrder = isDone ? (exercises[index].sets.compactMap(\.completionOrder).max() ?? 0) + 1 : nil
+        exercises[index].sets[setIndex] = set
         if isDone {
             if !exercises[index].sets[setIndex].isWarmUp {
                 rest.start(after: setID, of: exercises[index])
@@ -1093,7 +1201,8 @@ public final class WorkoutModel {
                 id: exercise.id, exerciseID: exercise.exercise.id, sets: done, notes: Self.trimmedOrNil(exercise.notes),
                 countsForProgression: rotationRPECap == nil
                     && (countingUnfinished || !Self.isUnfinished(exercise)),
-                equipmentAdjustedTarget: exercise.recordedEquipmentTarget
+                equipmentAdjustedTarget: exercise.recordedEquipmentTarget,
+                recordedStrengthTarget: exercise.recordedStrengthTarget
             )
         }
         guard !entries.isEmpty else {
@@ -1107,7 +1216,9 @@ public final class WorkoutModel {
             routineID: startsFromRotationHistory ? nil : sessionRoutine?.id,
             rotationCap: rotationCap ?? rotationRPECap.map { .init(action: .capped, maximumRPE: $0) }
         )
-        let targets = Dictionary(exercises.map { ($0.exercise.id, $0.target) }, uniquingKeysWith: { first, _ in first })
+        let targets = Dictionary(
+            exercises.map { ($0.exercise.id, $0.effectiveTarget) }, uniquingKeysWith: { first, _ in first }
+        )
         isSavingSession = true
         do {
             try await workouts.save(finished)

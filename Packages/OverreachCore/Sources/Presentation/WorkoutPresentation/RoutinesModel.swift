@@ -10,6 +10,12 @@ public struct RoutineRow: Identifiable, Hashable, Sendable {
     /// "Squat, Leg Press, Calf Raise"
     public let exerciseList: String
     public let focus: String?
+    /// The plan's or the rotation's next session.
+    public var isNext: Bool = false
+    /// "Done 3 weeks ago", "Not done yet"
+    public var lastDone: String?
+    /// "Next", shown on the next session.
+    public var badge: String? { isNext ? L10n.text("Next") : nil }
 
     public var id: UUID { routine.id }
     public var name: String { routine.name }
@@ -55,6 +61,8 @@ public final class RoutinesModel {
     public private(set) var upNext: UpNextRow?
     /// Proposed changes to the running block (missed sessions, a break, an illness).
     public private(set) var planChecks: [PlanCheckRow] = []
+    /// The routines grouped: the ones in use now first, then later blocks, then the rest by recency.
+    public private(set) var sections: [RoutineSection] = []
 
     private let repository: any RoutineRepository
     private let exerciseRepository: any ExerciseRepository
@@ -101,13 +109,19 @@ public final class RoutinesModel {
 
     public var rows: [RoutineRow] {
         let names = exerciseNames
-        return routines.map { routine in
-            RoutineRow(
-                routine: routine,
-                exerciseList: routine.exerciseIDs.compactMap { names[$0] }.joined(separator: ", "),
-                focus: routine.focus?.displayName
-            )
-        }
+        return routines.map { row($0, names: names) }
+    }
+
+    private func row(
+        _ routine: Routine, names: [UUID: String], isNext: Bool = false, lastDone: String? = nil
+    ) -> RoutineRow {
+        RoutineRow(
+            routine: routine,
+            exerciseList: routine.exerciseIDs.compactMap { names[$0] }.joined(separator: ", "),
+            focus: routine.focus?.displayName,
+            isNext: isNext,
+            lastDone: lastDone
+        )
     }
 
     public var showsEmptyHint: Bool { routines.isEmpty && errorMessage == nil }
@@ -163,22 +177,24 @@ public final class RoutinesModel {
         await loadUpNext()
     }
 
-    /// How far back sessions are read for the follow-up: enough to notice a break before the block.
-    static let lookbackDays = 60
+    /// How far back sessions are read: when each routine was last done, and a break before the block.
+    static let historyDays = 365
 
     /// The plan's next session and its follow-up. Best effort: without a profile or sessions there is simply
     /// nothing up next.
     private func loadUpNext() async {
-        guard let profile = try? await profiles?.profile() else {
-            upNext = nil
-            planChecks = []
-            return
-        }
         let now = clock()
         let today = CalendarDay(now, calendar: calendar)
-        let lookback = today.adding(days: -Self.lookbackDays, calendar: calendar)
-        let earliest = min(profile.declaredBlocks.map(\.start).min() ?? today, lookback)
+        let profile = try? await profiles?.profile()
+        let history = today.adding(days: -Self.historyDays, calendar: calendar)
+        let earliest = min(profile?.declaredBlocks.map(\.start).min() ?? today, history)
         let sessions = (try? await workouts?.sessions(from: earliest.startDate(in: calendar), to: now)) ?? []
+        guard let profile else {
+            upNext = nil
+            planChecks = []
+            sections = makeSections(blocks: [], sessions: sessions, now: now)
+            return
+        }
         let recentCheckIns = (try? await checkIns?.checkIns(in: today.adding(days: -1, calendar: calendar)...today))
             ?? []
         let planned = PlanSchedule.next(
@@ -214,12 +230,41 @@ public final class RoutinesModel {
                 weekProgress: review.flatMap(PlanFollowUpText.weekProgress)
             )
         }
+        sections = makeSections(
+            blocks: profile.declaredBlocks, sessions: sessions, now: now, planNext: upNext?.routine.id,
+            planDetail: upNext?.detail
+        )
+    }
+
+    private func makeSections(
+        blocks: [TrainingBlock], sessions: [StrengthSession], now: Date, planNext: UUID? = nil,
+        planDetail: String? = nil
+    ) -> [RoutineSection] {
+        let names = exerciseNames
+        let input = RoutineSections.Input(
+            routines: routines, blocks: blocks, sessions: sessions.filter { $0.startedAt <= now },
+            planNext: planNext, planDetail: planDetail, today: CalendarDay(now, calendar: calendar), now: now
+        )
+        return RoutineSections.make(
+            input,
+            row: { routine, isNext, lastDone in
+                self.row(routine, names: names, isNext: isNext, lastDone: lastDone)
+            },
+            format: format, calendar: calendar
+        )
     }
 
     public func delete(_ routineID: UUID) async {
         do {
             try await repository.deleteRoutine(id: routineID)
             routines.removeAll { $0.id == routineID }
+            sections = sections.compactMap { section in
+                let rows = section.rows.filter { $0.id != routineID }
+                return rows.isEmpty ? nil : RoutineSection(
+                    id: section.id, kind: section.kind, title: section.title, detail: section.detail, rows: rows,
+                    startsCollapsed: section.startsCollapsed
+                )
+            }
             await backup?.backUpIfConfigured(now: clock())
         } catch {
             failure = .delete
@@ -257,6 +302,8 @@ public final class RoutineEditorModel: Identifiable {
     public private(set) var exerciseIDs: [UUID]
     /// Kept as they are: the editor does not change sets and reps (they come from a plan).
     private let prescriptions: [RoutinePrescription]
+    private let kind: Routine.Kind?
+    private let holds: [RoutineHold]
 
     public let focusOptions: [Option<TrainingFocus>] = Option.trainingFocuses
     public let isNew: Bool
@@ -270,6 +317,8 @@ public final class RoutineEditorModel: Identifiable {
         name = routine?.name ?? ""
         focus = routine?.focus
         prescriptions = routine?.prescriptions ?? []
+        kind = routine?.kind
+        holds = routine?.holds ?? []
         // Exercises that no longer exist can't be shown or trained, so they leave the routine on save.
         let known = Set(list.catalog.map(\.id))
         exerciseIDs = routine?.exerciseIDs.filter { known.contains($0) } ?? []
@@ -335,7 +384,8 @@ public final class RoutineEditorModel: Identifiable {
     public func save() async -> Bool {
         guard canSave else { return false }
         return await list.save(Routine(
-            id: id, name: trimmedName, focus: focus, exerciseIDs: exerciseIDs, prescriptions: prescriptions
+            id: id, name: trimmedName, focus: focus, exerciseIDs: exerciseIDs, prescriptions: prescriptions,
+            kind: kind, holds: holds
         ))
     }
 }

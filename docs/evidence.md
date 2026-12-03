@@ -177,6 +177,59 @@ Autoregulated (RPE/velocity) and percentage-based load prescription gave similar
 → RPE-based scheme offered as an option, not as superior.
 Refs: Hickmott et al. 2022, Sports Med Open 8:9 (meta-analysis, 15 studies). Reviewed 2026-11-16.
 
+### `intra-session-rpe` — moderate
+Helms et al. used target RPE ranges to adjust the next squat or bench press set in an eight-week trial
+with 21 trained men completing the protocol. Load changed by 2% for each 0.5 RPE outside the range.
+That rule was one part of a supervised protocol with 5–7 minutes of rest. Hickmott et al. pooled six
+load-autoregulation studies (RPE and velocity) and found an estimated 1RM difference of +2.07 kg
+(95% CI −0.32 to +4.46) versus fixed percentage loading. This supports offering autoregulation;
+the effects of any particular between-set threshold or load change remain uncertain.
+Refs: [Helms et al. 2018, load trial](https://doi.org/10.3389/fphys.2018.00247),
+[Hickmott et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35038063/). Reviewed 2026-12-03.
+
+### `intra-session-fatigue` — moderate
+Refalo et al. found more acute fatigue and a larger drop in reps across sets with failure than with
+1–2 RIR, with similar quadriceps growth over eight weeks in trained lifters. The ACSM 2026 position
+stand finds that momentary failure is unnecessary for adaptation. An acute crossover study found
+that shorter rests reduced subsequent repetition performance under near-maximal loads. A one-off
+hard set can justify an easier next set; its cause could include rest, load or accumulated fatigue.
+Refs: [Refalo et al. 2024](https://pubmed.ncbi.nlm.nih.gov/38393985/),
+[ACSM 2026](https://pubmed.ncbi.nlm.nih.gov/41843416/),
+[Scudese et al. 2016](https://doi.org/10.1519/JSC.0000000000001142). Reviewed 2026-12-03.
+
+### `intra-session-adjustment` — heuristic
+Use an effort band and require repeated comparable sets before suggesting an increase. Halperin et al.
+found a mean signed underestimate of 0.95 reps in reserve with high heterogeneity. This supports caution
+with a one-point difference, and the pooled bias cannot serve as an individual error margin or correction.
+The band, two-set gate, immediate reduction criteria, rest cue and adjustment caps are product choices.
+Expose them as heuristics alongside the observed sets and the research behind using RPE and avoiding
+unintended failure. See the [live progression proposal](design/progression-engine.md#adjusting-sets-during-the-workout-proposed).
+Refs: [Halperin et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/),
+[`intra-session-rpe`](#intra-session-rpe--moderate), [`intra-session-fatigue`](#intra-session-fatigue--moderate).
+Reviewed 2026-12-03.
+
+### `repeated-effort-mismatch` — heuristic
+Repeated differences between prescribed and logged effort can prompt a review of that prescription.
+Halperin's scoping review and exploratory meta-analysis found a mean signed underestimate of 0.95 reps
+to failure, with substantial heterogeneity; this pooled bias is not an individual correction. Hickmott's
+meta-analysis found similar strength gains with autoregulated and fixed load prescription. The 2026 ACSM
+position stand finds insufficient evidence for exact RIR targets and does not require momentary failure.
+These findings support a cautious review, without establishing a diagnostic threshold or a volume change.
+→ Compare the latest same-routine exposure of an exercise within 42 days, on a different calendar day,
+at the same recorded straight-set prescription. In each exposure require ratings on a majority of planned
+sets, at least two off-target ratings in the same direction and a majority of rated sets in that direction,
+with no ratings in the opposite direction. Easier means RPE ≤ target − 1; harder means RPE > target + 1.
+A recorded reduction after RPE 10 or at least target + 2 can retain that hard observation even when fewer
+unchanged sets remain. Missing provenance, reduced days and changed equipment or prescriptions suppress
+comparison. Shared previous-session IDs identify co-occurrence across exercises; they do not prove a cause
+or a need for deload. The window, coverage, effort thresholds and accepted-reduction exception are product
+heuristics. See [the design](design/progression-engine.md#repeated-effort-differences-between-sessions).
+Refs: [Halperin et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/),
+[Hickmott et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35038063/),
+[ACSM 2026](https://pubmed.ncbi.nlm.nih.gov/41843416/),
+[`rir-estimation`](#rir-estimation--moderate), [`intra-session-fatigue`](#intra-session-fatigue--moderate).
+Reviewed 2026-12-03.
+
 ### `e1rm-estimation` — limited
 Lifters under-predict reps to failure by ~1 rep on average and get less accurate in higher-rep sets.
 → e1RM uses sets of ≤ 12 reps; RPE < 6 is ignored (treated as a set to failure, a conservative estimate).
@@ -187,7 +240,8 @@ Weekly set volume has a positive dose-response with diminishing returns for hype
 indirect sets as 0.5 (fractional) fit the weekly data best.
 → Effective sets per muscle use 1 / 0.5 weighting. Stall suggestions compare against a configurable 10–20
 weekly fractional sets range (heuristic). For the separate per-session estimate, see
-`muscle-balance-session-volume`.
+`muscle-balance-session-volume`. An AI plan's week adjustments (ADR-0054) change a week's sets by the plan's own
+multiplier; the app applies that dose and adds no threshold of its own.
 Refs: [Pelland et al. 2026](https://pubmed.ncbi.nlm.nih.gov/41343037/) (67 studies),
 [Schoenfeld et al. 2017](https://pubmed.ncbi.nlm.nih.gov/27433992/). Reviewed 2026-11-27.
 
@@ -567,6 +621,8 @@ run when the goal aims for pain-free running, with or without a plan: 0–10 dur
 whether it settled. The answer is stored by run (activity id and source). The goal-met rule is unchanged: a
 pain-free goal still needs no pain. The wording follows the evidence review of [ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md). Not medical
 advice: pain that persists belongs with a clinician. Decision record: [ADR-0043](adr/0043-running-dose-single-session-ceiling.md). Reviewed 2026-11-23.
+The AI plan import preview applies the same `SessionCeiling` check to the runs a plan adds, as a warning that does not
+block the import ([ADR-0054](adr/0054-hybrid-plans-from-ai.md)).
 [Single-session spike cohort](https://doi.org/10.1136/bjsports-2024-109380) · [Graded novice programme trial](https://doi.org/10.1177/0363546507307505) · [Weekly progression cohort](https://www.jospt.org/doi/10.2519/jospt.2014.5164) · [Pain-monitoring model trial](https://doi.org/10.1177/0363546506298279)
 
 ### `single-session-ceiling` — limited
@@ -1039,8 +1095,8 @@ swap with the next slot without heavy leg demand when every slot stays in the cy
 [Bittencourt et al. 2024](https://doi.org/10.3389/fphys.2024.1472702). Reviewed 2026-11-23.
 A warm-up response after a run adds functional context. A systematic review found heterogeneous readiness measures
 and limited evidence that they predict performance. Heavy legs with normal movement can support an effort cap.
-Limited movement can support offering torso or deferring the leg session. The answer options and actions are
-coaching heuristics for review. [Micheli et al. 2026](https://pubmed.ncbi.nlm.nih.gov/42926133/).
+Limited movement leaves the leg session pending and suppresses a swap, cap and further warm-up suggestion
+(`localized-pain-guidance`). The answer options and actions are coaching heuristics for review. [Micheli et al. 2026](https://pubmed.ncbi.nlm.nih.gov/42926133/).
 Partial replay (#273): two Garmin runs, no eligible rotation suggestions with the recorded cadence,
 and no adjusted session available for an outcome comparison. [Replay details](evidence-readiness-and-hybrid.md#partial-replay-of-rotation-adjustments).
 The calendar excludes a known conflict for the postponed workout: planned quality running, long runs, races,
@@ -1054,6 +1110,31 @@ adjustments after a runner's warm-up. Keep RIR targets, series cuts and calendar
 [ACSM 2026](https://pubmed.ncbi.nlm.nih.gov/41843416/) · [Refalo et al. 2024](https://pubmed.ncbi.nlm.nih.gov/38393985/) ·
 [Mathieu et al. 2022](https://doi.org/10.3390/sports10050075) · [Candidate review](design/review-rotation-suggestions.md#strength-candidates).
 Reviewed 2026-12-03.
+
+### `hybrid-rotation-intent` — heuristic
+
+A dated assignment or an explicit request to assess strength establishes intent for that comparison. A stable
+projection has its own due date and yields to explicit scheduling. Variable rest and repeated slots can leave
+an undated next routine pending. Keep the known slot and assess the run after the athlete supplies intent.
+Sparse history leaves exposure unknown. Session demand uses the recorded exercises, so a torso label does not
+hide leg work. Cycling before lifting reduced leg-press repetitions without a corresponding bench-press effect
+in Sporer and Wenger. Robineau compared training adaptations with different spacing. Neither study determines
+today's intent or a cutoff for a run before a particular lift. See [the paired replay](design/run-to-strength-replay.md#paired-synthetic-replay).
+[Sporer and Wenger 2003](https://pubmed.ncbi.nlm.nih.gov/14636098/) ·
+[Robineau et al. 2016](https://doi.org/10.1519/jsc.0000000000000798). Reviewed 2026-12-03.
+
+### `hybrid-warm-up-question` — heuristic
+
+A question about movement adds context to an actionable leg session after running. It should affect the action
+or explanation. A pending rotation, a completed session, a torso-only session or a symptom precaution does not
+call for that question. Leave skipped, stale and missing responses unknown. Keep normal movement separate from
+the recovery input comparison. In a rugby crossover study, running intervals four hours before lifting raised
+perceived effort without a detectable difference in bar velocity. In a controlled endurance study, vagal HRV
+increased with both functional overreaching and performance improvement. Neither study tests the question or
+predicts performance for an individual lift. See [#459](https://github.com/droidsam1/overreach/pull/459),
+`readiness-hrv`, `readiness-input-quality` and `localized-pain-guidance`.
+[Mathieu et al. 2022](https://doi.org/10.3390/sports10050075) ·
+[Bellenger et al. 2016](https://pubmed.ncbi.nlm.nih.gov/26640275/). Reviewed 2026-12-03.
 
 ### `hybrid-race-taper` — limited
 

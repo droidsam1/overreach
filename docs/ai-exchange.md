@@ -35,10 +35,10 @@ The context's top-level fields:
 | `format`, `version`, `about` | `overreach.context`, `1`, and a sentence saying what the data is |
 | `generatedAt`, `app`, `units` | When it was made, by which app version, and in which units |
 | `period` | `from` / `to` days the sessions, check-ins and metrics cover (4 weeks, 12 weeks or 6 months) |
-| `athlete` | `sex`, `birthYear`, `bodyMassKg`, `maxHeartRate`, `restingHeartRate`, `cycleTracking`; `goal` (`kind`: `strength`, `hypertrophy`, `general` or `hybrid`; `targetDate`; `priorityLifts` by name; `priority`: `running` or `strength` for a hybrid goal, absent when balanced); `declaredBlocks` (`focus`, `start`, `plannedWeeks`, `name`, `routines` by name, `sessionsPerWeek`) |
+| `athlete` | `sex`, `birthYear`, `bodyMassKg`, `maxHeartRate`, `restingHeartRate`, `cycleTracking`; `goal` (`kind`: `strength`, `hypertrophy`, `general` or `hybrid`; `targetDate`; `priorityLifts` by name; `priority`: `running` or `strength` for a hybrid goal, absent when balanced); `declaredBlocks` (`focus`, `start`, `plannedWeeks`, `name`, `routines` by name, `sessionsPerWeek`, and when set `id`, `minSessionsPerWeek`, `maxSessionsPerWeek`, `optionalRoutines`, `weekAdjustments` and `runSessions` in the plan's shape) |
 | `catalog` | Names of every exercise in the app. Proposals should use these names. |
 | `exercises` | Exercises used in the period, in routines or with their own settings: `name`, `equipment`, `primaryMuscles`, `secondaryMuscles`, `isCustom`, and `progression` when the user changed the defaults |
-| `routines` | `id`, `name`, `focus`, `exercises` (names, in order), `prescriptions` (`exercise`, `scheme`) when the routine has its own sets and reps |
+| `routines` | `id`, `name`, `focus`, `exercises` (names, in order), `prescriptions` (`exercise`, `scheme`) when the routine has its own sets and reps, `kind` when not strength and `holds` (`exercise`, `sets`, `seconds`) |
 | `sessions` | Optional `rotationAdjustments` (see below). Oldest first: `id`, `date`, `startedAt`, `durationSeconds`, `name`, `focus`, `source`, `sessionRPE`, `notes`, and `exercises` with `exercise` (name), `notes`, `sets` and `countsForProgression` (`false` when the app excludes the exercise from progression, such as after a cap or an unfinished workout), and `watch` when a watch recorded the same workout (`source`, `averageHeartRate`, `maxHeartRate`, Garmin `trainingLoad` in its own units, `aerobicTrainingEffect`, `anaerobicTrainingEffect`) |
 | `exerciseTrends` | Per exercise in the period: `exposures`, `status` (`progressing`, `holding`, `stalled`, `notEnoughData`, judged over the last year with a working exposure in the last 28 days), `lastWorkingWeightKg`, and `estimatedOneRepMaxKg` per session (`date`, `kg`) |
 | `checkIns` | `date`, `isSick`, `energy` (1–5), `soreness` (0–3), `note`; optional `localizedPain` (see below) |
@@ -94,10 +94,11 @@ routine by UUID or use a `name:` prefix for rotations inferred from workout name
   Optional `athlete.goal.runningSchedule` contains entries with an `id`, local `day`, `purpose` (`easy`,
   `intervals`, `tempo`, `threshold`, `long`, `race`, `rest`), optional `durationMinutes` and `distanceMeters`, and
   `completed` when a recorded result has been confirmed. Optional `prescription` includes `repetitions`,
-  `recoverySeconds`, `intensityBasis` and `intensityTarget`. The target is seconds per kilometre for `pace`,
-  the zone number for `heartRateZone` and a 1–10 rating for `perceivedEffort`. Optional `racePriority` is
-  `primary` or `secondary`. Moved entries keep their `originalDay`. `athlete.goal.nextRun` skips entries marked
-  `postponed`, which remain in the calendar.
+  `recoverySeconds`, `intensityBasis` and `intensityTarget`, and the run structure when planned (`warmUpMinutes`,
+  `coolDownMinutes`, `workSeconds`, `workMeters`, `recoveryMeters`, `recovery`). The target is seconds per
+  kilometre for `pace`, the zone number for `heartRateZone` and a 1–10 rating for `perceivedEffort`. Optional
+  `racePriority` is `primary` or `secondary`. Moved entries keep their `originalDay`; optional runs have
+  `optional`. `athlete.goal.nextRun` skips entries marked `postponed`, which remain in the calendar.
 
 - **Run/walk split:** optional, added after v1 shipped (ADR-0043). `runWalk` has `running`, `walking` and `standing`,
   each summing the watch's segments of that kind: `distanceMeters`, `durationSeconds`, `segments`,
@@ -132,16 +133,16 @@ routine by UUID or use a `name:` prefix for rotations inferred from workout name
 
 The pack also lists `imports`: the formats the app can read back, with this reference.
 
-## `overreach.plan` v1 — AI → app
+## `overreach.plan` v2 — AI → app
 
 The user copies the reply format from **Plan → Ask AI → Import the reply → Copy the reply format** into the chat when they want
-routines, exercise settings or a multi-week plan. The AI answers with one JSON code block. The user pastes the whole answer, or opens
+routines, exercise settings, a multi-week plan, a hybrid goal or planned runs (ADR-0054). The AI answers with one JSON code block. The user pastes the whole answer, or opens
 it as a file. The app shows what would change and saves nothing until the user confirms.
 
 ```json
 {
   "format": "overreach.plan",
-  "version": 1,
+  "version": 2,
   "routines": [
     { "id": "upper-a", "name": "Upper A", "focus": "strength",
       "exercises": ["Bench Press (Barbell)", "Bent Over Row (Barbell)"],
@@ -171,7 +172,8 @@ it as a file. The app shows what would change and saves nothing until the user c
 | `focus` | Optional: `strength`, `hypertrophy`, `mixed` or `endurance`. |
 | `exercises` | Required. Names in order. They are matched to the catalog by name or alias, ignoring case, accents and extra spaces. |
 | `maxDurationMinutes` | Optional session time budget, 1–1440 minutes. Used in the import preview. |
-| `prescriptions` | Optional. `exercise` (one of the routine's exercises), `scheme` (as in exercise settings) and optional `restSeconds` (1–900). In sessions started from this routine, that scheme replaces the exercise's own. This is how one lift can be 5 × 3 in a strength block and 3 × 8–12 in a hypertrophy block. The app still sets the load from recent sessions. |
+| `prescriptions` | Optional. `exercise` (one of the routine's exercises), `scheme` (as in exercise settings) and optional `restSeconds` (1–900). In sessions started from this routine, that scheme replaces the exercise's own. This is how one lift can be 5 × 3 in a strength block and 3 × 8–12 in a hypertrophy block. The app still sets the load from recent sessions. v2: a hold exercise (e.g. Plank) can give `hold` (`sets` 1–10, `seconds` 1–600) instead of a scheme; it sets the first session, then the hold progression of ADR-0053 takes over. |
+| `kind` | v2, optional: `strength` (default), `skill` or `mobility`. Skill and mobility routines usually go in a block's `optionalRoutines`. |
 
 An `id` taken from the context pack (`routines[].id`) updates that routine.
 
@@ -192,11 +194,16 @@ on `startDate` (`YYYY-MM-DD`), or on the day of the import.
 
 | Field | Content |
 |---|---|
+| `id` | v2, optional. Stable key, exported in `declaredBlocks[].id`. In `extend` mode a block with a known key is updated in place and keeps its start. |
 | `name` | Optional, e.g. "Strength". |
 | `focus` | Required: `strength`, `hypertrophy`, `mixed` or `endurance`. |
 | `weeks` | Required, 1–52. |
 | `routines` | Optional. Routine `id`s or names, from this plan or already in the app, in rotation order. |
-| `sessionsPerWeek` | Optional, 1–14. Strength sessions planned each week; absent = one per routine. |
+| `sessionsPerWeek` | Optional, 1–14 (v2: 0–14). Target strength sessions each week; absent = one per routine. v2: 0 is a block without strength, a rest week from lifting, never counted as missed. |
+| `minSessionsPerWeek`, `maxSessionsPerWeek` | v2, optional, 0–14, around the target. Only the minimum counts for adherence and missed sessions; once a week reaches the maximum, Train offers the next session the following week. |
+| `optionalRoutines` | v2, optional. Routine ids or names kept with the block as extras (skill, mobility, technique). Their sessions are never planned, missed or rescheduled. |
+| `runSessions` | v2, optional; needs the block's `id`. Runs every week of the block without a date: `purpose` (`easy`, `intervals`, `tempo`, `threshold`, `long`), `durationMinutes`, `distanceMeters`, `prescription` (as in `runs`), `required`, `preferredDays` (weekdays to try first, in order), `avoidDayAfterLowerBody` and an optional `id`. See *Run sessions*. |
+| `weekAdjustments` | v2, optional. Weeks of the block that differ: `week` (1 to the block's weeks), `setsMultiplier` (0.25–2), `rpeOffset` (−3 to 2) and `runDoseMultiplier` (0.25–2). |
 | `isDeload` | Optional preview check. When true, the preview compares weekly sets and average RPE with the preceding block. The routines carry the actual reduction. |
 
 - **Saved as declared blocks** in the profile (ADR-0013). Blocks that start before the plan are kept, and declared
@@ -213,9 +220,96 @@ on `startDate` (`YYYY-MM-DD`), or on the day of the import.
   names the signals and their evidence, is for today only and changes nothing in the stored plan. A green or unknown
   light, missing readings, a finished session or no running block add nothing. An illness keeps its own advice alone.
 
+### Hybrid goal and planned runs
+
+v2 adds `goal`, `runs` and `mode`. They plan strength and running together, for example 2–3 strength sessions a
+week and 0–2 runs towards a pain-free 5 km.
+
+```json
+{
+  "format": "overreach.plan",
+  "version": 2,
+  "mode": "extend",
+  "goal": { "kind": "hybrid", "priority": "strength",
+            "running": { "distanceMeters": 5000, "aimsForPainFree": true } },
+  "runs": [
+    { "id": "w1-wed", "week": 1, "weekday": "wednesday", "purpose": "easy", "durationMinutes": 20 },
+    { "id": "w1-sat", "day": "2027-01-09", "purpose": "long", "durationMinutes": 25 },
+    { "id": "w0-sat", "remove": true }
+  ]
+}
+```
+
+**`goal`.** Changes to the training goal; fields left out keep their stored value, and its runs and pain answers
+stay. `kind` (`strength`, `hypertrophy`, `general`, `hybrid`) is required when there is no goal yet. `priority`
+(`balanced`, `running`, `strength`) and `running` (`distanceMeters` 100–1,000,000, optional `targetSeconds` and
+`aimsForPainFree`) need a hybrid goal. `targetDate` is a day; `priorityLifts` are catalog names.
+
+**`runs`.** Each entry is one planned run, as in `athlete.goal.runningSchedule` of the context:
+
+| Field | Content |
+|---|---|
+| `id` | Optional stable key. An id from `runningSchedule` in the context, or from an earlier import, updates that run. Without one, the day and purpose identify it. |
+| `day` | `YYYY-MM-DD`, today or later. Or use `week` and `weekday` instead. |
+| `week`, `weekday` | Week 1–104 of the plan and `monday`–`sunday`. Week 1 is the 7 days from the first block's start, or from `startDate` (or the import day) when the plan has no blocks. |
+| `purpose` | Required: `easy`, `intervals`, `tempo`, `threshold`, `long`, `race` or `rest`. |
+| `durationMinutes`, `distanceMeters` | Optional, 1–1440 min and 1–1,000,000 m, for the whole session with walk breaks, as recorded runs report them. Continuous running is not planned separately; the app grows it inside the session (`run-walk-progression`). |
+| `prescription` | Optional `repetitions` (1–100), `recoverySeconds` (1–3600), `intensityBasis` and `intensityTarget` (s/km for `pace`, 1–10 for `heartRateZone` and `perceivedEffort`). |
+| `racePriority` | `primary` or `secondary`, for a race. |
+| `remove` | `true` with an `id` removes that run. |
+
+Runs need a hybrid goal, stored or set in the same plan. Completed runs cannot be changed or removed.
+
+**Optional runs.** `"required": false` on a run or a run session makes it optional: it shows on its day and counts
+when done, but it is never planned in the week's progress, never missed and never moved by the app.
+
+**Run structure.** `prescription` also takes `warmUpMinutes` and `coolDownMinutes` (1–120), and for intervals
+`workSeconds` (1–3600) or `workMeters` (1–100,000) per repetition, `recoverySeconds` or `recoveryMeters`, and
+`recovery` (`walk`, `jog` or `stand`). Interval lengths need `repetitions`. Run/walk is intervals with
+`"recovery": "walk"`; the session's duration and distance still cover all of it, warm-up and cool-down included.
+
+**Run sessions.** A block's `runSessions` are placed by the app once the block's dates are known, every week of the
+block, as planned runs (`RunSessionPlacement`). In each week a day that already has a run, or is before today, is
+never used; a session with `avoidDayAfterLowerBody` never gets the day after a dated lower-body strength entry. Then
+`preferredDays` come first in their order, then days without a run the day before or after, then the earliest day.
+The week's `runDoseMultiplier` scales its duration and distance. A session that finds no day is left out and the
+preview says so. The same reply places its runs on the same days again: the plan's own earlier runs do not block a
+day, and runs of it that the athlete completed, moved or postponed stay where they are. Dated `runs` remain for
+races, tests and appointments.
+
+**Sending a block again.** A block sent replaces the stored block with that `id` entirely, its `runSessions`
+included; the context exports them in `declaredBlocks[].runSessions` so the assistant can copy the ones to keep.
+The app places the block's sessions again and removes the future runs of sessions or weeks the reply no longer has;
+the preview lists them before the athlete confirms. Completed runs, and runs the athlete moved or postponed, always
+stay. Blocks and runs the reply does not send are not touched in `extend` mode.
+
+**Preview.** The preview shows the plan as it will be after confirming, not only the reply: every declared block
+that has not ended and every planned run from today on, each marked new, changed, removed or unchanged, with the
+counts and whether the reply replaces the plan from a day or adds to it. Re-importing the same reply shows no
+changes. When the result is not what the athlete wanted, *Not what you expected?* copies a request for the AI with
+their note, that plan as JSON and what it would remove, asking for the whole plan again with `"mode": "replace"`.
+
+**`mode`.**
+
+- `replace` (default, the v1 behaviour): declared blocks from the plan's start are replaced, and planned runs from the
+  plan's first run on are replaced. Completed runs, and runs the athlete moved or postponed, stay; the preview lists
+  every run it removes. A plan cannot replace a block that has already ended.
+- `extend`: blocks with a known `id` are updated in place; the others start after the last declared block ends (or on
+  `startDate`, whichever is later). Runs are added or updated by id; besides runs removed by id, only the future
+  runs of a sent block that it no longer places are removed (see *Sending a block again*). Importing the same
+  reply again changes nothing, so an assistant can add to the plan without restating it. An update that would make a
+  block overlap the next one, or change a block that has ended, is refused.
+
+How these fields divide the work between the assistant and the app is in
+[the hybrid planning contract](design/ai-hybrid-planning-contract.md).
+
+**Version 1.** The app still reads v1 messages with their v1 meaning; `goal`, `runs`, `mode` and the other v2 fields
+in a v1 message are reported as ignored. An app that only knows v1 refuses v2 and asks for an update.
+
 ### JSON Schema
 
-The format is also a JSON Schema (draft 2020-12): [`schemas/overreach.plan.v1.schema.json`](schemas/overreach.plan.v1.schema.json).
+The format is also a JSON Schema (draft 2020-12): [`schemas/overreach.plan.v2.schema.json`](schemas/overreach.plan.v2.schema.json).
+Version 1 keeps its own: [`schemas/overreach.plan.v1.schema.json`](schemas/overreach.plan.v1.schema.json).
 
 - **In the reply format.** The schema is part of what the user copies into the chat, and the context pack links it
   in `imports`.
@@ -237,6 +331,9 @@ The format is also a JSON Schema (draft 2020-12): [`schemas/overreach.plan.v1.sc
   have enough prescription data to estimate workload, the preview flags a deload that reduces neither estimated
   working sets per week nor average set RPE. See `docs/evidence.md` for the duration
   heuristic and volume dose-response.
+- **Run length.** The preview applies the Plan screen's single-session ceiling (ADR-0043, `single-session-ceiling`):
+  a planned run more than 10% over the longest session of the 30 days before it, counting every recorded run and the
+  runs planned earlier, is flagged. A duration is converted with the recent pace. It never blocks the import.
 
 - **Ignored fields.** Fields the format does not have, or that the scheme type does not use (e.g. `reps` in a
   double progression), are listed as warnings. They do not block the import, and the correction can ask the AI to

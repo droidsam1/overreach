@@ -33,7 +33,7 @@ public struct ExposureIndex: Sendable {
                 setsByExercise[entry.exerciseID, default: []] += entry.sets
                 if entry.countsForProgression {
                     progressionSets[entry.exerciseID, default: []] += entry.sets
-                    if let target = entry.equipmentAdjustedTarget {
+                    if let target = entry.targetForStallReview {
                         adjustedTargets[entry.exerciseID, default: []].append(target)
                     }
                 }

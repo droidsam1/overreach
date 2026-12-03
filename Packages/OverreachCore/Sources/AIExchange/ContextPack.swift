@@ -122,6 +122,8 @@ public struct ContextPack: Codable, Hashable, Sendable {
         public var racePriority: String?
         public var originalDay: String?
         public var postponed: Bool?
+        /// Planned as optional (`overreach.plan` v2 `required: false`).
+        public var optional: Bool?
     }
 
     public struct Block: Codable, Hashable, Sendable {
@@ -132,6 +134,29 @@ public struct ContextPack: Codable, Hashable, Sendable {
         /// Routine names the block rotates through, in order (a training plan).
         public var routines: [String]?
         public var sessionsPerWeek: Int?
+        /// The key an AI plan gave the block (`overreach.plan` v2 `blocks[].id`); optional, added after v1.
+        public var id: String?
+        public var minSessionsPerWeek: Int?
+        public var maxSessionsPerWeek: Int?
+        /// Routine names offered as extras, never counted as missed.
+        public var optionalRoutines: [String]?
+        public var weekAdjustments: [TrainingBlock.WeekAdjustment]?
+        /// The block's weekly runs in the `overreach.plan` v2 shape. A plan that sends the block again must repeat
+        /// the ones it keeps: a block sent replaces the stored one.
+        public var runSessions: [RunSession]?
+    }
+
+    /// A run every week of a block, as `overreach.plan` v2 `blocks[].runSessions` gives it.
+    public struct RunSession: Codable, Hashable, Sendable {
+        public var id: String
+        public var purpose: String
+        public var durationMinutes: Int?
+        public var distanceMeters: Int?
+        public var prescription: PlannedRun.Prescription?
+        /// `false` when optional; absent when required.
+        public var required: Bool?
+        public var preferredDays: [String]?
+        public var avoidDayAfterLowerBody: Bool?
     }
 
     public struct ExerciseInfo: Codable, Hashable, Sendable {
@@ -170,6 +195,16 @@ public struct ContextPack: Codable, Hashable, Sendable {
         public var exercises: [String]
         /// Sets and reps for exercises of this routine only.
         public var prescriptions: [Prescription]?
+        /// `strength` when absent.
+        public var kind: String?
+        public var holds: [Hold]?
+    }
+
+    /// Timed sets of a hold exercise in a routine.
+    public struct Hold: Codable, Hashable, Sendable {
+        public var exercise: String
+        public var sets: Int
+        public var seconds: Int
     }
 
     public struct Prescription: Codable, Hashable, Sendable {

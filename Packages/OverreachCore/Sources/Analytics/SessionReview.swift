@@ -47,6 +47,7 @@ public struct SessionReview: Hashable, Sendable {
     public let tonnageKg: Double
     public let effectiveSets: [MuscleGroup: Double]
     public let exercises: [ExerciseReview]
+    public let effortAlignment: [EffortAlignment.Finding]
     /// The last earlier session with the same name, to compare volume.
     public let previous: StrengthSession?
     public let previousTonnageKg: Double?
@@ -98,6 +99,7 @@ public enum SessionReviewer {
                     )
                 }
             },
+            effortAlignment: EffortAlignment.findings(for: session, history: earlier),
             previous: previous,
             previousTonnageKg: previous.map { StrengthMetrics.tonnage(of: $0.entries.flatMap(\.sets)) }
         )
@@ -143,7 +145,7 @@ public enum SessionReviewer {
         _ entry: ExerciseEntry, of exercise: Exercise, in session: StrengthSession, target: ExerciseTarget?,
         earlier: [StrengthSession], settings: ProgressionSettings, startFromBaseline: Bool, weightUnit: WeightUnit
     ) -> ExerciseReview {
-        let target = entry.equipmentAdjustedTarget.map(ExerciseTarget.init(recorded:)) ?? target
+        let target = entry.targetForReview.map(ExerciseTarget.init(recorded:)) ?? target
         let working = entry.sets.filter(\.isWorking)
         let done = ExerciseExposure(date: session.startedAt, sets: working)
         let before = ExerciseExposure.history(of: exercise.id, in: earlier)
@@ -156,7 +158,7 @@ public enum SessionReviewer {
             done: done,
             target: target,
             averageRPE: rpes.isEmpty ? nil : rpes.reduce(0, +) / Double(rpes.count),
-            records: entry.equipmentAdjustedTarget?.differentEquipment == true
+            records: entry.targetForReview?.differentEquipment == true
                 ? [] : records(in: done, before: comparable),
             nextTarget: ProgressionTargets.next(
                 history: after, settings: settings, startFromBaseline: startFromBaseline, weightUnit: weightUnit
@@ -168,12 +170,33 @@ public enum SessionReviewer {
 
     static func outcome(of entry: ExerciseEntry, done: ExerciseExposure, target: ExerciseTarget?) -> TargetOutcome {
         guard entry.countsForProgression else { return .unfinished }
+        if let target, let performedIDs = entry.recordedStrengthTarget?.performedSetIDs {
+            return outcome(target: target, performedIDs: performedIDs, sets: done.sets)
+        }
         guard let target, let met = ProgressionTargets.didMeet(target, in: done) else { return .noTarget }
         guard met else { return .below(repsShort: StallDetection.shortfall(of: target, in: done)) }
         let beat = done.sets.count > target.sets.count || zip(target.sets, done.sets).contains { planned, set in
             (set.reps ?? 0) > planned.reps || (set.weightKg ?? 0) > (planned.weightKg ?? 0) + 0.001
         }
         return beat ? .exceeded : .met
+    }
+
+    private static func outcome(
+        target: ExerciseTarget, performedIDs: [Int: UUID], sets: [WorkoutSet]
+    ) -> TargetOutcome {
+        guard target.sets.allSatisfy({ $0.weightKg != nil }) else { return .noTarget }
+        let matches = target.sets.enumerated().map { index, target in
+            (target, sets.first { $0.id == performedIDs[index] })
+        }
+        let shortfall = matches.map { max(0, $0.0.reps - ($0.1?.reps ?? 0)) }.max() ?? 0
+        if shortfall > 0 || matches.contains(where: { planned, done in
+            (done?.weightKg ?? 0) < (planned.weightKg ?? 0) - 0.001
+        }) {
+            return .below(repsShort: shortfall)
+        }
+        return sets.count > target.sets.count || matches.contains { planned, done in
+            (done?.reps ?? 0) > planned.reps || (done?.weightKg ?? 0) > (planned.weightKg ?? 0) + 0.001
+        } ? .exceeded : .met
     }
 
     /// A best set, then a volume record, when this session beats every earlier one.

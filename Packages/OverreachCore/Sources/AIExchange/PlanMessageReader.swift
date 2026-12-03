@@ -68,7 +68,7 @@ public enum PlanMessageReader {
         do {
             var message = try decoder.decode(PlanMessage.self, from: data)
             if let json = try? decoder.decode(JSONValue.self, from: data) {
-                message.ignoredFields = ignoredFields(in: json)
+                message.ignoredFields = ignoredFields(in: json, version: version)
             }
             return .success(message)
         } catch {
@@ -77,19 +77,24 @@ public enum PlanMessageReader {
     }
 
     /// Paths of the fields the format does not read, e.g. `routines[0].reps`.
-    static func ignoredFields(in json: JSONValue) -> [String] {
+    static func ignoredFields(in json: JSONValue, version: Int = PlanMessage.currentVersion) -> [String] {
         var found: [String] = []
-        unknown(in: json, kind: "plan", path: "", found: &found)
+        unknown(in: json, kind: "plan", path: "", known: PlanMessage.fields(version: version), found: &found)
         return found
     }
 
     private static let children: [String: (kind: String, isList: Bool)] = [
         "routines": ("routine", true), "exerciseSettings": ("exerciseSettings", true), "scheme": ("scheme", false),
-        "prescriptions": ("prescription", true), "blocks": ("block", true),
+        "prescriptions": ("prescription", true), "blocks": ("block", true), "goal": ("goal", false),
+        "running": ("runningGoal", false), "runs": ("run", true), "prescription": ("runPrescription", false),
+        "hold": ("hold", false), "runSessions": ("runSession", true), "weekAdjustments": ("weekAdjustment", true),
     ]
 
-    private static func unknown(in json: JSONValue, kind: String, path: String, found: inout [String]) {
-        guard case let .object(fields) = json, let known = PlanMessage.fields[kind] else { return }
+    private static func unknown(
+        in json: JSONValue, kind: String, path: String, known fieldsByKind: [String: Set<String>],
+        found: inout [String]
+    ) {
+        guard case let .object(fields) = json, let known = fieldsByKind[kind] else { return }
         for key in fields.keys.sorted() {
             let keyPath = path.isEmpty ? key : "\(path).\(key)"
             guard known.contains(key) else {
@@ -99,10 +104,11 @@ public enum PlanMessageReader {
             guard let child = children[key], let value = fields[key] else { continue }
             if child.isList, case let .array(items) = value {
                 for (index, item) in items.enumerated() {
-                    unknown(in: item, kind: child.kind, path: "\(keyPath)[\(index)]", found: &found)
+                    unknown(in: item, kind: child.kind, path: "\(keyPath)[\(index)]", known: fieldsByKind,
+                            found: &found)
                 }
             } else if !child.isList {
-                unknown(in: value, kind: child.kind, path: keyPath, found: &found)
+                unknown(in: value, kind: child.kind, path: keyPath, known: fieldsByKind, found: &found)
             }
         }
     }

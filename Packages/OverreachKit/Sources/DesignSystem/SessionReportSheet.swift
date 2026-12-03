@@ -30,6 +30,7 @@ public struct SessionReportContent: Hashable, Sendable {
     public let muscles: String?
     /// Real records of the session, shown first; never a streak, points or a badge.
     public let achievements: [String]
+    public let effortNotes: [String]
     /// Shown right after finishing: the sheet leads with the confirmation that the session was saved.
     public let isJustSaved: Bool
     public let rows: [Row]
@@ -37,7 +38,8 @@ public struct SessionReportContent: Hashable, Sendable {
 
     public init(
         title: String, headline: String, adherence: String?, comparison: String?, muscles: String?,
-        totals: [SummaryMetric] = [], achievements: [String] = [], isJustSaved: Bool = false,
+        totals: [SummaryMetric] = [], achievements: [String] = [], effortNotes: [String] = [],
+        isJustSaved: Bool = false,
         rows: [Row], shareText: String
     ) {
         self.title = title
@@ -47,6 +49,7 @@ public struct SessionReportContent: Hashable, Sendable {
         self.comparison = comparison
         self.muscles = muscles
         self.achievements = achievements
+        self.effortNotes = effortNotes
         self.isJustSaved = isJustSaved
         self.rows = rows
         self.shareText = shareText
@@ -121,6 +124,9 @@ public struct SessionReportSheet: View {
                 }
                 if let comparison = content.comparison {
                     Label(comparison, systemImage: "chart.line.uptrend.xyaxis")
+                }
+                ForEach(content.effortNotes, id: \.self) { note in
+                    Label(note, systemImage: "target").font(.subheadline)
                 }
                 if let muscles = content.muscles {
                     Label(muscles, systemImage: Symbols.strength)

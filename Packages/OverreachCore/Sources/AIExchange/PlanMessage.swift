@@ -1,11 +1,12 @@
 import Foundation
 
-/// Routines and exercise settings proposed by an AI assistant (ADR-0017): `overreach.plan`, field reference in
-/// `docs/ai-exchange.md`, JSON Schema in `docs/schemas/overreach.plan.v1.schema.json` (`jsonSchema`). Every field is
-/// optional when decoding, so a reply with a missing field can be explained instead of rejected as unreadable.
+/// Routines, exercise settings, blocks, a hybrid goal and planned runs proposed by an AI assistant (ADR-0017,
+/// ADR-0054): `overreach.plan`, field reference in `docs/ai-exchange.md`, JSON Schema in
+/// `docs/schemas/overreach.plan.v2.schema.json` (`jsonSchema`). Version 1 messages stay readable and mean the same.
+/// Every field is optional when decoding, so a reply with a missing field can be explained instead of rejected.
 public struct PlanMessage: Codable, Hashable, Sendable {
     public static let formatName = "overreach.plan"
-    public static let currentVersion = 1
+    public static let currentVersion = 2
 
     public var format: String
     public var version: Int
@@ -15,12 +16,97 @@ public struct PlanMessage: Codable, Hashable, Sendable {
     public var blocks: [BlockProposal]?
     /// First day of the first block, `YYYY-MM-DD`. Absent: the day of the import.
     public var startDate: String?
+    /// v2: `replace` (default, the v1 behaviour) or `extend` (add after what is planned, remove nothing).
+    public var mode: String?
+    /// v2: changes to the training goal; absent fields keep their value.
+    public var goal: GoalProposal?
+    /// v2: planned runs to add, update or remove.
+    public var runs: [RunProposal]?
     /// Paths of fields the format does not have (e.g. `routines[0].reps`). Set by `PlanMessageReader`; they are
     /// ignored, and the user and the AI are told.
     public var ignoredFields: [String] = []
 
     private enum CodingKeys: String, CodingKey {
-        case format, version, routines, exerciseSettings, blocks, startDate
+        case format, version, routines, exerciseSettings, blocks, startDate, mode, goal, runs
+    }
+
+    /// A v1 message keeps the v1 meaning: v2 fields in it are reported as ignored, not read.
+    public var isExtending: Bool { version >= 2 && mode == "extend" }
+
+    /// Changes to the athlete's goal. Fields left out keep their current value.
+    public struct GoalProposal: Codable, Hashable, Sendable {
+        public var kind: String?
+        public var priority: String?
+        public var targetDate: String?
+        /// Exercise names from the catalog.
+        public var priorityLifts: [String]?
+        public var running: RunningGoalProposal?
+    }
+
+    public struct RunningGoalProposal: Codable, Hashable, Sendable {
+        public var distanceMeters: Int?
+        public var targetSeconds: Int?
+        public var aimsForPainFree: Bool?
+    }
+
+    /// One planned run, on `day` or on `week` and `weekday` of the plan.
+    public struct RunProposal: Codable, Hashable, Sendable {
+        public var id: String?
+        public var day: String?
+        public var week: Int?
+        public var weekday: String?
+        public var purpose: String?
+        public var durationMinutes: Int?
+        public var distanceMeters: Int?
+        public var prescription: RunPrescriptionProposal?
+        public var racePriority: String?
+        /// Removes the run with this `id`.
+        public var remove: Bool?
+        /// `false`: optional, never missed and never rescheduled. Absent: required.
+        public var required: Bool?
+    }
+
+    /// The structure of a run: intervals, warm-up and cool-down. Run/walk is intervals with walking recovery.
+    public struct RunPrescriptionProposal: Codable, Hashable, Sendable {
+        public var repetitions: Int?
+        public var recoverySeconds: Int?
+        public var intensityBasis: String?
+        public var intensityTarget: Int?
+        public var warmUpMinutes: Int?
+        public var coolDownMinutes: Int?
+        public var workSeconds: Int?
+        public var workMeters: Int?
+        public var recoveryMeters: Int?
+        /// `walk`, `jog` or `stand`.
+        public var recovery: String?
+    }
+
+    /// A run every week of a block, without a date: the app picks the day.
+    public struct RunSessionProposal: Codable, Hashable, Sendable {
+        public var id: String?
+        public var purpose: String?
+        public var durationMinutes: Int?
+        public var distanceMeters: Int?
+        public var prescription: RunPrescriptionProposal?
+        public var required: Bool?
+        /// Weekdays to try first, in order.
+        public var preferredDays: [String]?
+        /// Never the day after a dated lower-body strength session.
+        public var avoidDayAfterLowerBody: Bool?
+    }
+
+    /// How one week of a block differs from the others.
+    public struct WeekAdjustmentProposal: Codable, Hashable, Sendable {
+        public var week: Int?
+        public var setsMultiplier: Double?
+        public var rpeOffset: Double?
+        public var runDoseMultiplier: Double?
+    }
+
+    /// Timed sets for a hold, e.g. 3 × 30 s of a plank.
+    public struct HoldProposal: Codable, Hashable, Sendable {
+        public var sets: Int?
+        public var seconds: Int?
     }
 
     /// A session template. `id` identifies it across replies, so importing a revised routine updates it.
@@ -34,6 +120,8 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var prescriptions: [PrescriptionProposal]?
         /// Optional time budget to check in the import preview.
         public var maxDurationMinutes: Int?
+        /// v2: `strength` (default), `skill` or `mobility`.
+        public var kind: String?
     }
 
     /// A scheme for one exercise of one routine. It wins over the exercise's own settings in that routine.
@@ -41,10 +129,14 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var exercise: String?
         public var scheme: SchemeProposal?
         public var restSeconds: Int?
+        /// v2: timed sets for a hold exercise, instead of a scheme.
+        public var hold: HoldProposal?
     }
 
     /// A period with one focus that rotates through some routines.
     public struct BlockProposal: Codable, Hashable, Sendable {
+        /// v2: stable key; in extend mode the same key updates that block in place.
+        public var id: String?
         public var name: String?
         public var focus: String?
         public var weeks: Int?
@@ -54,6 +146,15 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var sessionsPerWeek: Int?
         /// The preview checks that this block reduces workload relative to the previous block.
         public var isDeload: Bool?
+        /// v2: fewest and most strength sessions a week; `sessionsPerWeek` is the target.
+        public var minSessionsPerWeek: Int?
+        public var maxSessionsPerWeek: Int?
+        /// v2: routines offered as extras (skill, mobility), never counted as missed.
+        public var optionalRoutines: [String]?
+        /// v2: runs every week of the block, placed by the app.
+        public var runSessions: [RunSessionProposal]?
+        /// v2: weeks with other sets, efforts or run doses.
+        public var weekAdjustments: [WeekAdjustmentProposal]?
     }
 
     /// How one exercise progresses. Absent fields keep their current value.
@@ -75,8 +176,8 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var targetRPE: Double?
     }
 
-    /// Fields of each object, as in the schema. A test keeps them in line with `jsonSchema`.
-    static let fields: [String: Set<String>] = [
+    /// Fields of each object in v1, as in its schema. A test keeps them in line with `jsonSchemaV1`.
+    static let fieldsV1: [String: Set<String>] = [
         "plan": ["format", "version", "routines", "exerciseSettings", "blocks", "startDate"],
         "routine": ["id", "name", "focus", "exercises", "prescriptions", "maxDurationMinutes"],
         "prescription": ["exercise", "scheme", "restSeconds"],
@@ -85,320 +186,58 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         "scheme": ["type", "sets", "minReps", "maxReps", "reps", "repBlocks", "targetRPE"],
     ]
 
+    /// Fields of each object in v2, as in its schema. A test keeps them in line with `jsonSchema`.
+    static let fields: [String: Set<String>] = fieldsV1.merging([
+        "plan": fieldsV1["plan", default: []].union(["mode", "goal", "runs"]),
+        "routine": fieldsV1["routine", default: []].union(["kind"]),
+        "prescription": fieldsV1["prescription", default: []].union(["hold"]),
+        "hold": ["sets", "seconds"],
+        "block": fieldsV1["block", default: []].union([
+            "id", "minSessionsPerWeek", "maxSessionsPerWeek", "optionalRoutines", "runSessions", "weekAdjustments",
+        ]),
+        "runSession": ["id", "purpose", "durationMinutes", "distanceMeters", "prescription", "required",
+                       "preferredDays", "avoidDayAfterLowerBody"],
+        "weekAdjustment": ["week", "setsMultiplier", "rpeOffset", "runDoseMultiplier"],
+        "goal": ["kind", "priority", "targetDate", "priorityLifts", "running"],
+        "runningGoal": ["distanceMeters", "targetSeconds", "aimsForPainFree"],
+        "run": ["id", "day", "week", "weekday", "purpose", "durationMinutes", "distanceMeters", "prescription",
+                "racePriority", "remove", "required"],
+        "runPrescription": ["repetitions", "recoverySeconds", "intensityBasis", "intensityTarget", "warmUpMinutes",
+                            "coolDownMinutes", "workSeconds", "workMeters", "recoveryMeters", "recovery"],
+    ]) { _, new in new }
+
+    static func fields(version: Int) -> [String: Set<String>] { version >= 2 ? fields : fieldsV1 }
+
     static let referenceURL = "https://github.com/droidsam1/overreach/blob/main/docs/ai-exchange.md"
-    static let schemaURL = "https://github.com/droidsam1/overreach/blob/main/docs/schemas/overreach.plan.v1.schema.json"
+    static let schemaURL = "https://github.com/droidsam1/overreach/blob/main/docs/schemas/"
+        + "overreach.plan.v2.schema.json"
 }
 
 extension PlanMessage {
-    /// JSON Schema (draft 2020-12) of `overreach.plan` v1. The same text is published in
-    /// `docs/schemas/overreach.plan.v1.schema.json`; a test keeps both identical and in line with the validation.
-    public static let jsonSchema = """
-        {
-          "$schema": "https://json-schema.org/draft/2020-12/schema",
-          "$id": "https://github.com/droidsam1/overreach/blob/main/docs/schemas/overreach.plan.v1.schema.json",
-          "title": "overreach.plan v1",
-          "description": "Routines and exercise settings for the Overreach app. Exercise names must come from the catalog of the Overreach context.",
-          "type": "object",
-          "required": [
-            "format",
-            "version"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "format": {
-              "const": "overreach.plan"
-            },
-            "version": {
-              "const": 1
-            },
-            "routines": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/routine"
-              }
-            },
-            "exerciseSettings": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/exerciseSettings"
-              }
-            },
-            "blocks": {
-              "type": "array",
-              "description": "Training blocks in order. Each starts when the previous one ends.",
-              "items": {
-                "$ref": "#/$defs/block"
-              }
-            },
-            "startDate": {
-              "type": "string",
-              "format": "date",
-              "description": "First day of the first block (YYYY-MM-DD). Absent: the day of the import."
-            }
-          },
-          "$defs": {
-            "focus": {
-              "enum": [
-                "strength",
-                "hypertrophy",
-                "mixed",
-                "endurance"
-              ]
-            },
-            "reps": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50
-            },
-            "routine": {
-              "type": "object",
-              "required": [
-                "name",
-                "exercises"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1,
-                  "description": "Stable key: keep it when revising the routine."
-                },
-                "name": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "focus": {
-                  "$ref": "#/$defs/focus"
-                },
-                "exercises": {
-                  "type": "array",
-                  "minItems": 1,
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "maxDurationMinutes": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 1440,
-                  "description": "Optional session time limit in minutes, checked in the import preview."
-                },
-                "prescriptions": {
-                  "type": "array",
-                  "description": "Sets and reps for exercises of this routine only, instead of exerciseSettings.",
-                  "items": {
-                    "$ref": "#/$defs/prescription"
-                  }
-                }
-              }
-            },
-            "prescription": {
-              "type": "object",
-              "required": [
-                "exercise",
-                "scheme"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "exercise": {
-                  "type": "string",
-                  "minLength": 1,
-                  "description": "One of the routine's exercises."
-                },
-                "restSeconds": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 900,
-                  "description": "Rest between working sets in seconds. Omit to use the app's standard rest."
-                },
-                "scheme": {
-                  "$ref": "#/$defs/scheme"
-                }
-              }
-            },
-            "block": {
-              "type": "object",
-              "required": [
-                "focus",
-                "weeks"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "focus": {
-                  "$ref": "#/$defs/focus"
-                },
-                "weeks": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 52
-                },
-                "routines": {
-                  "type": "array",
-                  "description": "Routine ids (or names) trained in this block, in rotation order.",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "isDeload": {
-                  "type": "boolean",
-                  "description": "Mark a reduced-workload block for comparison with the preceding block."
-                },
-                "sessionsPerWeek": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 14,
-                  "description": "Strength sessions planned each week. Absent: one per routine."
-                }
-              }
-            },
-            "exerciseSettings": {
-              "type": "object",
-              "required": [
-                "exercise"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "exercise": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "focus": {
-                  "$ref": "#/$defs/focus"
-                },
-                "scheme": {
-                  "$ref": "#/$defs/scheme"
-                },
-                "incrementKg": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 20
-                },
-                "isMainLift": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "scheme": {
-              "type": "object",
-              "required": [
-                "type",
-                "sets"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "type": {
-                  "enum": [
-                    "doubleProgression",
-                    "linearLoad",
-                    "repCycle",
-                    "rpeBased"
-                  ]
-                },
-                "sets": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 10
-                },
-                "minReps": {
-                  "$ref": "#/$defs/reps"
-                },
-                "maxReps": {
-                  "$ref": "#/$defs/reps"
-                },
-                "reps": {
-                  "$ref": "#/$defs/reps"
-                },
-                "repBlocks": {
-                  "type": "array",
-                  "minItems": 1,
-                  "items": {
-                    "$ref": "#/$defs/reps"
-                  }
-                },
-                "targetRPE": {
-                  "type": "number",
-                  "minimum": 5,
-                  "maximum": 10,
-                  "default": 8,
-                  "description": "Reps-in-reserve scale: 8 means about 2 reps left."
-                }
-              },
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "type": {
-                        "const": "doubleProgression"
-                      }
-                    }
-                  },
-                  "then": {
-                    "required": [
-                      "minReps",
-                      "maxReps"
-                    ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "type": {
-                        "enum": [
-                          "linearLoad",
-                          "rpeBased"
-                        ]
-                      }
-                    }
-                  },
-                  "then": {
-                    "required": [
-                      "reps"
-                    ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "type": {
-                        "const": "repCycle"
-                      }
-                    }
-                  },
-                  "then": {
-                    "required": [
-                      "repBlocks"
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        }
-        """
-
-    /// What the user pastes into the chat when they want routines or settings back: the schema, an example and the
-    /// rules. Shown before it is copied; the user decides when to send it.
+    /// What the user pastes into the chat when they want routines, settings, blocks or runs back: the schema, an
+    /// example and the rules. Shown before it is copied; the user decides when to send it.
     public static let formatGuide = """
-        When I ask you to create or change routines or exercise settings for my Overreach app, reply with one JSON \
-        code block that validates against this JSON Schema (overreach.plan v1). Use only the fields in the schema: \
-        anything else is ignored. Reference: \(referenceURL)
+        When I ask you to create or change routines, exercise settings, training blocks, my goal or planned runs \
+        for my Overreach app, reply with one JSON code block that validates against this JSON Schema \
+        (overreach.plan v2). Use only the fields in the schema: anything else is ignored. Reference: \(referenceURL)
 
         ```json
         \(jsonSchema)
         ```
 
-        Example:
+        Example: a hybrid plan with 2 to 3 strength sessions a week, a weekly run/walk session, an optional easy \
+        run and a lighter fourth week, towards a pain-free 5 km.
 
         ```json
         {
           "format": "overreach.plan",
-          "version": 1,
+          "version": 2,
+          "mode": "replace",
+          "goal": {
+            "kind": "hybrid",
+            "priority": "strength",
+            "running": { "distanceMeters": 5000, "aimsForPainFree": true }
+          },
           "routines": [
             {
               "id": "upper-a",
@@ -411,6 +250,13 @@ extension PlanMessage {
                   "scheme": { "type": "rpeBased", "sets": 5, "reps": 3, "targetRPE": 8 }
                 }
               ]
+            },
+            {
+              "id": "core",
+              "name": "Core",
+              "kind": "mobility",
+              "exercises": ["Plank"],
+              "prescriptions": [{ "exercise": "Plank", "hold": { "sets": 3, "seconds": 30 } }]
             }
           ],
           "exerciseSettings": [
@@ -424,21 +270,72 @@ extension PlanMessage {
           ],
           "startDate": "2027-01-04",
           "blocks": [
-            { "name": "Strength", "focus": "strength", "weeks": 6, "routines": ["upper-a"], "sessionsPerWeek": 3 }
+            {
+              "id": "base",
+              "name": "Strength",
+              "focus": "strength",
+              "weeks": 4,
+              "routines": ["upper-a"],
+              "minSessionsPerWeek": 2,
+              "sessionsPerWeek": 3,
+              "maxSessionsPerWeek": 3,
+              "optionalRoutines": ["core"],
+              "runSessions": [
+                {
+                  "id": "run-walk",
+                  "purpose": "easy",
+                  "durationMinutes": 28,
+                  "preferredDays": ["tuesday", "thursday"],
+                  "avoidDayAfterLowerBody": true,
+                  "prescription": {
+                    "warmUpMinutes": 5, "repetitions": 6, "workSeconds": 120, "recoverySeconds": 60,
+                    "recovery": "walk", "coolDownMinutes": 5
+                  }
+                },
+                { "id": "extra", "purpose": "easy", "durationMinutes": 20, "required": false }
+              ],
+              "weekAdjustments": [{ "week": 4, "setsMultiplier": 0.6, "rpeOffset": -1, "runDoseMultiplier": 0.8 }]
+            }
+          ],
+          "runs": [
+            { "id": "w1-long", "week": 1, "weekday": "saturday", "purpose": "long", "distanceMeters": 3000 }
           ]
         }
         ```
 
         Rules:
         - Use exercise names exactly as in the "catalog" of my Overreach context.
-        - "id" identifies a routine. Keep it when you revise that routine, so importing again updates it.
+        - "id" identifies a routine, a block or a run. Keep it when you revise it, so importing again updates it. \
+        Ids from my context ("routines[].id", "declaredBlocks[].id", "runningSchedule[].id") update those.
         - Sets and reps per exercise go in "exerciseSettings". Use a routine's "prescriptions" only when that \
-        routine needs different sets and reps (e.g. a strength block).
-        - For a multi-week plan, list "blocks" in order; each one rotates through its routines.
+        routine needs different sets and reps (e.g. a strength block). For a hold exercise, give "hold" \
+        (sets and seconds) instead of a scheme.
+        - For a multi-week plan, list "blocks" in order; each one rotates through its routines. \
+        "sessionsPerWeek" is the target; "minSessionsPerWeek" and "maxSessionsPerWeek" give the range, and \
+        only the minimum counts as missed. "sessionsPerWeek": 0 is a week or block without strength.
         - Prescribe effort (targetRPE), not fixed loads: the app sets each load from my recent sessions.
         - If I give a session time limit, set "maxDurationMinutes" on each affected routine.
         - Use "restSeconds" in a routine prescription when it needs a specific rest interval.
-        - If I ask for a deload, use a separate block with "isDeload": true and reduce weekly sets or effort.
+        - For a lighter or harder week inside a block, use "weekAdjustments" (setsMultiplier, rpeOffset, \
+        runDoseMultiplier). For a separate deload, use a block with "isDeload": true and reduce weekly sets or \
+        effort.
+        - Mobility, skill or technique routines ("kind") go in a block's "optionalRoutines"; optional runs have \
+        "required": false. Optional work is never counted as missed and never rescheduled.
+        - Runs need a hybrid goal ("goal.kind": "hybrid", now or already in my context). For runs every week, \
+        use a block's "runSessions" (the block needs an "id"): the app picks the days, trying "preferredDays" \
+        first. Use dated "runs" for races, tests and fixed appointments, placed with "week" and "weekday" \
+        (week 1 is the 7 days from the first block's start, or "startDate") or with "day".
+        - Run distances and durations are the whole session, walk breaks included. Describe run/walk and \
+        intervals in "prescription": warm-up, repetitions of work and recovery ("recovery": "walk" for run/walk) \
+        and cool-down. Grow one demand at a time and keep each run within 10% of the longest recent run.
+        - "mode": "replace" (default) replaces my planned blocks and runs from the plan's start. To add to my \
+        current plan without rewriting it, use "mode": "extend": blocks with a known id are updated, new blocks \
+        start after my last one, runs are added or updated by id, and { "id": "...", "remove": true } removes a run. \
+        Anything you leave out in "extend" stays as it is.
+        - A block you send replaces my block with that id entirely, its "runSessions" included: copy the sessions \
+        to keep from "declaredBlocks" in my context. Future runs of sessions or weeks you leave out are removed, \
+        and Overreach lists them before I confirm. Completed runs and runs I moved or postponed always stay.
+        - Plan the intent and the load. The app schedules around my recovery, pain and completed training.
         - Leave out anything that should not change.
         - If I send you a correction from Overreach, fix every point and send the whole JSON again.
         """

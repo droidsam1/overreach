@@ -14,13 +14,15 @@ public struct PlannedSession: Hashable, Sendable {
 /// Finds the next planned session (issue #34). Pure, no evidence involved: it only follows the order the user (or
 /// their AI) wrote. A block runs from its start for its planned weeks, or until the next block starts. Its routines
 /// rotate: the next one follows the routine of the last session started from the block, so a missed day does not
-/// skip a session.
+/// skip a session. A block with no strength sessions offers none, and once a week reaches the block's maximum the
+/// next session waits for the next week.
 public enum PlanSchedule {
     public static func next(
         blocks: [TrainingBlock], routines: [Routine], sessions: [StrengthSession], today: CalendarDay,
         calendar: Calendar = .current
     ) -> PlannedSession? {
-        guard let block = runningBlock(blocks, today: today, calendar: calendar) else { return nil }
+        guard let block = runningBlock(blocks, today: today, calendar: calendar),
+              block.plannedSessionsPerWeek > 0 else { return nil }
         let byID = Dictionary(routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let rotation = block.routineIDs.filter { byID[$0] != nil }
         guard let first = rotation.first else { return nil }
@@ -37,6 +39,15 @@ public enum PlanSchedule {
         guard let routine = byID[nextID] else { return nil }
 
         let days = calendar.dateComponents([.day], from: blockStart, to: today.startDate(in: calendar)).day ?? 0
+        if let maximum = block.maxSessionsPerWeek {
+            let weekStart = block.start.adding(days: days / 7 * 7, calendar: calendar)
+            let doneThisWeek = sessions.filter { session in
+                CalendarDay(session.startedAt, calendar: calendar) >= weekStart
+                    && CalendarDay(session.startedAt, calendar: calendar) < today
+                    && (session.routineID.map(rotation.contains) ?? false)
+            }.count
+            guard doneThisWeek < maximum else { return nil }
+        }
         return PlannedSession(block: block, routine: routine, week: days / 7 + 1, totalWeeks: block.plannedWeeks)
     }
 
