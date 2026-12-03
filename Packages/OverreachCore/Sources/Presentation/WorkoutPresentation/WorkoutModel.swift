@@ -430,6 +430,8 @@ public final class WorkoutModel {
     private var format: Format { Format(weightUnit: weightUnit) }
     /// The plan of an accepted deload week covering today (ADR-0027): targets are reduced while it lasts.
     public private(set) var deloadPlan: DeloadPlan?
+    /// The plan's adjustment for this week of the running block; a deload wins over it.
+    private var plannedWeek: (week: Int, adjustment: TrainingBlock.WeekAdjustment)?
     /// "Deload week: targets have fewer sets and less load until Sunday 23 November."
     public var deloadNotice: String? {
         deloadPlan == nil ? nil : L10n.text("Deload week: today's targets have fewer sets, less load and easier efforts.")
@@ -520,6 +522,7 @@ public final class WorkoutModel {
         deloadPlan = RecoveryHistory.deloadInProgress(profile, on: today).map {
             $0.forLifeStress == true ? DeloadPlan.stressAware : DeloadPlan.standard
         }
+        plannedWeek = PlanWeekAdjustment.current(blocks: profile.declaredBlocks, today: today)
     }
 
     private func applyEffortScale(_ scale: EffortScale) {
@@ -845,7 +848,9 @@ public final class WorkoutModel {
             history: history, settings: settings, startFromBaseline: fromBaseline, weightUnit: weightUnit
         )
         // During an accepted deload week the same exercises are trained lighter (ADR-0027).
-        let adjusted = deloadPlan.map { $0.applied(to: progressed, incrementKg: settings.incrementKg) } ?? progressed
+        let adjusted = deloadPlan.map { $0.applied(to: progressed, incrementKg: settings.incrementKg) }
+            ?? plannedWeek.map { PlanWeekAdjustment.applied($0.adjustment, week: $0.week, to: progressed) }
+            ?? progressed
         let target = cappedTarget(adjusted, previousLoad: history.last?.workingWeightKg)
         let choices = fromBaseline && readSettings
             ? baselineChoices(history: history, settings: settings, exercise: exercise, focus: declaredFocus) : []
@@ -886,7 +891,8 @@ public final class WorkoutModel {
         let sets: [DraftSet]
         switch profile {
         case .isometric:
-            sets = PerformanceProgression.holds(previous: previous, mayProgress: mayProgress).map {
+            let start = sessionRoutine?.hold(for: exercise.id)
+            sets = PerformanceProgression.holds(previous: previous, mayProgress: mayProgress, start: start).map {
                 DraftSet(weightKg: nil, reps: nil, durationSeconds: $0)
             }
         case .conditioning:

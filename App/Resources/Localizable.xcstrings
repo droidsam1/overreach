@@ -1259,6 +1259,23 @@
         }
       }
     },
+    "Adds to your plan. Blocks and runs the answer does not mention stay as they are.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se añade a tu plan. Los bloques y carreras que la respuesta no menciona se quedan como están."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engádese ao teu plan. Os bloques e carreiras que a resposta non menciona quedan como están."
+          }
+        }
+      }
+    },
     "Adjusted": {
       "extractionState": "manual",
       "localizations": {
@@ -1272,6 +1289,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Axustada"
+          }
+        }
+      }
+    },
+    "Adjusted weeks: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanas ajustadas: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanas axustadas: {1}"
           }
         }
       }
@@ -2058,6 +2092,23 @@
         }
       }
     },
+    "Asks the AI to send the whole plan again with your note. Nothing was saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pide a la IA que envíe de nuevo el plan completo con tu nota. No se ha guardado nada."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pídelle á IA que envíe de novo o plan completo coa túa nota. Non se gardou nada."
+          }
+        }
+      }
+    },
     "Assisted bodyweight": {
       "extractionState": "manual",
       "localizations": {
@@ -2530,6 +2581,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloque: semana {1} de {2}"
+          }
+        }
+      }
+    },
+    "Blocks: {1} new, {2} changed, {3} removed, {4} unchanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloques: {1} nuevos, {2} cambiados, {3} eliminados, {4} sin cambios"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloques: {1} novos, {2} cambiados, {3} eliminados, {4} sen cambios"
           }
         }
       }
@@ -3724,6 +3792,23 @@
         }
       }
     },
+    "Completed runs, and runs you moved or postponed, stay as they are.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las carreras hechas, y las que moviste o aplazaste, se quedan como están."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As carreiras feitas, e as que moviches ou aprazaches, quedan como están."
+          }
+        }
+      }
+    },
     "Completed this week": {
       "extractionState": "manual",
       "localizations": {
@@ -4196,6 +4281,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copiado"
+          }
+        }
+      }
+    },
+    "Copy a request for the AI": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar una petición para la IA"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar unha petición para a IA"
           }
         }
       }
@@ -9895,6 +9997,23 @@
         }
       }
     },
+    "Imported {1} routines, {2} exercise settings, {3} blocks, {4} run changes and your goal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importadas {1} rutinas, {2} ajustes de ejercicio, {3} bloques, {4} cambios de carreras y tu objetivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importadas {1} rutinas, {2} axustes de exercicio, {3} bloques, {4} cambios de carreiras e o teu obxectivo."
+          }
+        }
+      }
+    },
     "Importing your last 60 days…": {
       "extractionState": "manual",
       "localizations": {
@@ -12428,6 +12547,23 @@
         }
       }
     },
+    "Mobility": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movilidad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobilidade"
+          }
+        }
+      }
+    },
     "Moderate": {
       "extractionState": "manual",
       "localizations": {
@@ -13448,6 +13584,23 @@
         }
       }
     },
+    "No changes to your blocks or runs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cambia nada en tus bloques ni en tus carreras."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non cambia nada nos teus bloques nin nas túas carreiras."
+          }
+        }
+      }
+    },
     "No data yet": {
       "extractionState": "manual",
       "localizations": {
@@ -14094,6 +14247,23 @@
         }
       }
     },
+    "No strength sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin sesiones de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen sesións de forza"
+          }
+        }
+      }
+    },
     "No strength workouts recorded": {
       "extractionState": "manual",
       "localizations": {
@@ -14549,6 +14719,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sen usar últimamente ({1})"
+          }
+        }
+      }
+    },
+    "Not what you expected?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿No es lo que esperabas?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non é o que agardabas?"
           }
         }
       }
@@ -15148,6 +15335,23 @@
         }
       }
     },
+    "Optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional"
+          }
+        }
+      }
+    },
     "Optional. It is only used as training context.": {
       "extractionState": "manual",
       "localizations": {
@@ -15178,6 +15382,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opcional: 5–10 minutos de cardio suave antes de levantar adoita axudar. ({1})"
+          }
+        }
+      }
+    },
+    "Optional: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionales: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionais: {1}"
           }
         }
       }
@@ -16062,6 +16283,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descanso planificado"
+          }
+        }
+      }
+    },
+    "Planned runs after importing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras planificadas tras importar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras planificadas despois de importar"
           }
         }
       }
@@ -17664,6 +17902,23 @@
         }
       }
     },
+    "Removes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina"
+          }
+        }
+      }
+    },
     "Renew key": {
       "extractionState": "manual",
       "localizations": {
@@ -17830,6 +18085,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambia a sesión de carreira de hoxe por unha rodaxe suave a un ritmo que che permita conversar."
+          }
+        }
+      }
+    },
+    "Replaces your plan from {1}: from that day on, it is the plan below.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplaza tu plan desde el {1}: a partir de ese día, el plan es el de abajo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substitúe o teu plan desde o {1}: a partir dese día, o plan é o de abaixo."
           }
         }
       }
@@ -19245,6 +19517,23 @@
         }
       }
     },
+    "Runs, a running goal and a discipline priority need a hybrid goal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las carreras, un objetivo de carrera y una prioridad entre disciplinas necesitan un objetivo híbrido."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As carreiras, un obxectivo de carreira e unha prioridade entre disciplinas necesitan un obxectivo híbrido."
+          }
+        }
+      }
+    },
     "Runs: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -19258,6 +19547,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreiras: {1}"
+          }
+        }
+      }
+    },
+    "Runs: {1} new, {2} changed, {3} removed, {4} unchanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras: {1} nuevas, {2} cambiadas, {3} eliminadas, {4} sin cambios"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras: {1} novas, {2} cambiadas, {3} eliminadas, {4} sen cambios"
           }
         }
       }
@@ -20550,6 +20856,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desde o {1}"
+          }
+        }
+      }
+    },
+    "Skill": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Técnica"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Técnica"
           }
         }
       }
@@ -23257,6 +23580,40 @@
         }
       }
     },
+    "The plan changes a run that is already done.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan cambia una carrera que ya está hecha."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plan cambia unha carreira que xa está feita."
+          }
+        }
+      }
+    },
+    "The plan changes “{1}”, a block that has already ended.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan cambia «{1}», un bloque que ya terminó."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plan cambia «{1}», un bloque que xa rematou."
+          }
+        }
+      }
+    },
     "The plan could not be read: {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -23274,19 +23631,36 @@
         }
       }
     },
-    "The plan has no routines or exercise settings.": {
+    "The plan has nothing to import.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El plan no tiene rutinas ni ajustes de ejercicios."
+            "value": "El plan no tiene nada que importar."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "O plan non ten rutinas nin axustes de exercicios."
+            "value": "O plan non ten nada que importar."
+          }
+        }
+      }
+    },
+    "The plan removes the run “{1}”, which is not planned.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan elimina la carrera «{1}», que no está planificada."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plan elimina a carreira «{1}», que non está planificada."
           }
         }
       }
@@ -24294,19 +24668,19 @@
         }
       }
     },
-    "Train shows each block's next session. Later planned blocks are replaced.": {
+    "Train shows each block's next session.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entrenar muestra la siguiente sesión de cada bloque. Se reemplazan los bloques planeados después."
+            "value": "Entrenar muestra la siguiente sesión de cada bloque."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adestrar amosa a seguinte sesión de cada bloque. Substitúense os bloques planeados despois."
+            "value": "Adestrar amosa a seguinte sesión de cada bloque."
           }
         }
       }
@@ -24362,19 +24736,19 @@
         }
       }
     },
-    "Training blocks": {
+    "Training blocks after importing": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloques de entrenamiento"
+            "value": "Bloques de entrenamiento tras importar"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloques de adestramento"
+            "value": "Bloques de adestramento despois de importar"
           }
         }
       }
@@ -24613,6 +24987,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dúas rutinas comparten o id «{1}»."
+          }
+        }
+      }
+    },
+    "Two runs share “{1}”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos carreras comparten «{1}»."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dúas carreiras comparten «{1}»."
+          }
+        }
+      }
+    },
+    "Unchanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin cambios"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen cambios"
           }
         }
       }
@@ -26283,6 +26691,23 @@
         }
       }
     },
+    "Week {1} of your plan: {2} working sets at {3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} de tu plan: {2} series efectivas con {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} do teu plan: {2} series efectivas con {3}."
+          }
+        }
+      }
+    },
     "Week {1} of {2} of the block": {
       "extractionState": "manual",
       "localizations": {
@@ -26517,6 +26942,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Como o notas?"
+          }
+        }
+      }
+    },
+    "What should change?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué debería cambiar?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que debería cambiar?"
           }
         }
       }
@@ -28442,6 +28884,23 @@
         }
       }
     },
+    "by {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "para el {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "para o {1}"
+          }
+        }
+      }
+    },
     "coaching heuristic": {
       "extractionState": "manual",
       "localizations": {
@@ -28731,6 +29190,23 @@
         }
       }
     },
+    "recovery {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "recuperación {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "recuperación {1}"
+          }
+        }
+      }
+    },
     "reps": {
       "extractionState": "manual",
       "localizations": {
@@ -28901,6 +29377,23 @@
         }
       }
     },
+    "the usual effort": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el esfuerzo habitual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o esforzo habitual"
+          }
+        }
+      }
+    },
     "today's session": {
       "extractionState": "manual",
       "localizations": {
@@ -28965,6 +29458,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} ({2})"
+          }
+        }
+      }
+    },
+    "{1} RPE easier": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de RPE menos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de RPE menos"
+          }
+        }
+      }
+    },
+    "{1} RPE harder": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de RPE más"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de RPE máis"
           }
         }
       }
@@ -29258,6 +29785,23 @@
         }
       }
     },
+    "{1} jog": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} trotando"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} trotando"
+          }
+        }
+      }
+    },
     "{1} km": {
       "extractionState": "manual",
       "localizations": {
@@ -29479,6 +30023,40 @@
         }
       }
     },
+    "{1} min cool-down": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} min de vuelta a la calma"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} min de volta á calma"
+          }
+        }
+      }
+    },
+    "{1} min warm-up": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} min de calentamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} min de quecemento"
+          }
+        }
+      }
+    },
     "{1} min · {2} working sets · {3}": {
       "extractionState": "manual",
       "localizations": {
@@ -29662,6 +30240,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puideron ler {1} rexistros de Garmin. Pode que Garmin cambiase algo; o resto importouse."
+          }
+        }
+      }
+    },
+    "{1} recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de recuperación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} de recuperación"
           }
         }
       }
@@ -29853,6 +30448,23 @@
         }
       }
     },
+    "{1} standing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} parado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} parado"
+          }
+        }
+      }
+    },
     "{1} steps": {
       "extractionState": "manual",
       "localizations": {
@@ -29887,6 +30499,23 @@
         }
       }
     },
+    "{1} to {2} sessions per week, aiming for {3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De {1} a {2} sesiones por semana, con objetivo de {3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De {1} a {2} sesións por semana, co obxectivo de {3}"
+          }
+        }
+      }
+    },
     "{1} usable readings in the last {2} days.": {
       "extractionState": "manual",
       "localizations": {
@@ -29900,6 +30529,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} lecturas utilizables nos últimos {2} días."
+          }
+        }
+      }
+    },
+    "{1} walk": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} caminando"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} camiñando"
           }
         }
       }
@@ -30244,6 +30890,23 @@
         }
       }
     },
+    "{1} × {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} × {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} × {2}"
+          }
+        }
+      }
+    },
     "{1} × {2} at {3}": {
       "extractionState": "manual",
       "localizations": {
@@ -30274,6 +30937,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} × {2} repeticións"
+          }
+        }
+      }
+    },
+    "{1} × {2}, {3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} × {2}, {3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} × {2}, {3}"
           }
         }
       }
@@ -30529,6 +31209,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "«{1}» dura uns {2} min cos descansos. O teu límite é de {3} min."
+          }
+        }
+      }
+    },
+    "“{1}” would end after “{2}” starts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{1}» terminaría después de que empiece «{2}»."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{1}» remataría despois de que comece «{2}»."
+          }
+        }
+      }
+    },
+    "“{1}”, week {2}: run “{3}” has no free day that week, so it is left out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{1}», semana {2}: la carrera «{3}» no tiene ningún día libre esa semana, así que queda fuera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«{1}», semana {2}: a carreira «{3}» non ten ningún día libre esa semana, así que queda fóra."
           }
         }
       }

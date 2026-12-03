@@ -187,7 +187,8 @@ Weekly set volume has a positive dose-response with diminishing returns for hype
 indirect sets as 0.5 (fractional) fit the weekly data best.
 → Effective sets per muscle use 1 / 0.5 weighting. Stall suggestions compare against a configurable 10–20
 weekly fractional sets range (heuristic). For the separate per-session estimate, see
-`muscle-balance-session-volume`.
+`muscle-balance-session-volume`. An AI plan's week adjustments (ADR-0054) change a week's sets by the plan's own
+multiplier; the app applies that dose and adds no threshold of its own.
 Refs: [Pelland et al. 2026](https://pubmed.ncbi.nlm.nih.gov/41343037/) (67 studies),
 [Schoenfeld et al. 2017](https://pubmed.ncbi.nlm.nih.gov/27433992/). Reviewed 2026-11-27.
 
@@ -567,6 +568,8 @@ run when the goal aims for pain-free running, with or without a plan: 0–10 dur
 whether it settled. The answer is stored by run (activity id and source). The goal-met rule is unchanged: a
 pain-free goal still needs no pain. The wording follows the evidence review of [ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md). Not medical
 advice: pain that persists belongs with a clinician. Decision record: [ADR-0043](adr/0043-running-dose-single-session-ceiling.md). Reviewed 2026-11-23.
+The AI plan import preview applies the same `SessionCeiling` check to the runs a plan adds, as a warning that does not
+block the import ([ADR-0054](adr/0054-hybrid-plans-from-ai.md)).
 [Single-session spike cohort](https://doi.org/10.1136/bjsports-2024-109380) · [Graded novice programme trial](https://doi.org/10.1177/0363546507307505) · [Weekly progression cohort](https://www.jospt.org/doi/10.2519/jospt.2014.5164) · [Pain-monitoring model trial](https://doi.org/10.1177/0363546506298279)
 
 ### `single-session-ceiling` — limited

@@ -104,11 +104,45 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
     public var extendedWeeks: Int
     /// A declared muscle emphasis, when this block deliberately gives other muscles less work.
     public var specializedMuscles: Set<MuscleGroup>?
+    /// The key an AI plan gave the block (`blocks[].id`), so a later plan can update it in place. Absent for blocks
+    /// declared in the app and in older backups.
+    public var planKey: String?
+    /// Fewest and most strength sessions a week, around `sessionsPerWeek` (the target). Absent: the target.
+    public var minSessionsPerWeek: Int?
+    public var maxSessionsPerWeek: Int?
+    /// Extra routines (skill, mobility, technique): offered, never counted as planned or missed.
+    public var optionalRoutineIDs: [UUID]
+    /// Changes to the volume and effort of single weeks of the block.
+    public var weekAdjustments: [WeekAdjustment]
+    /// Runs every week without a date, placed as planned runs when the plan is imported.
+    public var runSessions: [RunSession]
+
+    /// How one week of a block differs from the rest: fewer or more sets, easier or harder efforts, a shorter or
+    /// longer run dose. Absent fields keep the block's prescription.
+    public struct WeekAdjustment: Hashable, Codable, Sendable {
+        /// 1-based week of the block.
+        public var week: Int
+        public var setsMultiplier: Double?
+        /// Added to each set's target RPE.
+        public var rpeOffset: Double?
+        /// Multiplies the duration and distance of the block's run sessions that week.
+        public var runDoseMultiplier: Double?
+
+        public init(week: Int, setsMultiplier: Double? = nil, rpeOffset: Double? = nil,
+                    runDoseMultiplier: Double? = nil) {
+            self.week = week
+            self.setsMultiplier = setsMultiplier
+            self.rpeOffset = rpeOffset
+            self.runDoseMultiplier = runDoseMultiplier
+        }
+    }
 
     public init(
         focus: TrainingFocus, start: CalendarDay, plannedWeeks: Int? = nil, isDeclared: Bool, name: String? = nil,
         routineIDs: [UUID] = [], sessionsPerWeek: Int? = nil, extendedWeeks: Int = 0,
-        specializedMuscles: Set<MuscleGroup>? = nil
+        specializedMuscles: Set<MuscleGroup>? = nil, planKey: String? = nil, minSessionsPerWeek: Int? = nil,
+        maxSessionsPerWeek: Int? = nil, optionalRoutineIDs: [UUID] = [], weekAdjustments: [WeekAdjustment] = [],
+        runSessions: [RunSession] = []
     ) {
         self.focus = focus
         self.start = start
@@ -119,10 +153,33 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
         self.sessionsPerWeek = sessionsPerWeek
         self.extendedWeeks = extendedWeeks
         self.specializedMuscles = specializedMuscles
+        self.planKey = planKey
+        self.minSessionsPerWeek = minSessionsPerWeek
+        self.maxSessionsPerWeek = maxSessionsPerWeek
+        self.optionalRoutineIDs = optionalRoutineIDs
+        self.weekAdjustments = weekAdjustments
+        self.runSessions = runSessions
     }
 
-    /// Sessions a week the plan expects (at least one).
-    public var plannedSessionsPerWeek: Int { max(1, sessionsPerWeek ?? routineIDs.count) }
+    /// Sessions a week the plan aims for: `sessionsPerWeek` (0 is a strength rest block), else one per routine and
+    /// at least one.
+    public var plannedSessionsPerWeek: Int {
+        if let sessionsPerWeek { return max(0, sessionsPerWeek) }
+        return max(1, routineIDs.count)
+    }
+
+    /// Sessions a week that count for adherence and missed sessions: the minimum when the plan gives a range.
+    public var requiredSessionsPerWeek: Int {
+        min(plannedSessionsPerWeek, max(0, minSessionsPerWeek ?? plannedSessionsPerWeek))
+    }
+
+    /// A block with no strength sessions planned: rest from lifting, not missed sessions.
+    public var isStrengthRest: Bool { sessionsPerWeek == 0 }
+
+    /// The adjustment of a 1-based week, if the plan gave one.
+    public func adjustment(week: Int) -> WeekAdjustment? {
+        weekAdjustments.last { $0.week == week }
+    }
 
     /// The first day after the block, when its length is known.
     public func end(calendar: Calendar = .current) -> CalendarDay? {
@@ -133,7 +190,8 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
 extension TrainingBlock {
     private enum CodingKeys: String, CodingKey {
         case focus, start, plannedWeeks, isDeclared, name, routineIDs, sessionsPerWeek, extendedWeeks
-        case specializedMuscles
+        case specializedMuscles, planKey, minSessionsPerWeek, maxSessionsPerWeek, optionalRoutineIDs
+        case weekAdjustments, runSessions
     }
 
     /// Tolerant decoding (ADR-0018): blocks saved before plans existed have no name or routines.
@@ -148,7 +206,13 @@ extension TrainingBlock {
             routineIDs: try container.decodeIfPresent([UUID].self, forKey: .routineIDs) ?? [],
             sessionsPerWeek: try container.decodeIfPresent(Int.self, forKey: .sessionsPerWeek),
             extendedWeeks: try container.decodeIfPresent(Int.self, forKey: .extendedWeeks) ?? 0,
-            specializedMuscles: try container.decodeIfPresent(Set<MuscleGroup>.self, forKey: .specializedMuscles)
+            specializedMuscles: try container.decodeIfPresent(Set<MuscleGroup>.self, forKey: .specializedMuscles),
+            planKey: try container.decodeIfPresent(String.self, forKey: .planKey),
+            minSessionsPerWeek: try container.decodeIfPresent(Int.self, forKey: .minSessionsPerWeek),
+            maxSessionsPerWeek: try container.decodeIfPresent(Int.self, forKey: .maxSessionsPerWeek),
+            optionalRoutineIDs: try container.decodeIfPresent([UUID].self, forKey: .optionalRoutineIDs) ?? [],
+            weekAdjustments: try container.decodeIfPresent([WeekAdjustment].self, forKey: .weekAdjustments) ?? [],
+            runSessions: try container.decodeIfPresent([RunSession].self, forKey: .runSessions) ?? []
         )
     }
 }

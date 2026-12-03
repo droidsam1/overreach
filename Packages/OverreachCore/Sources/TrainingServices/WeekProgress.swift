@@ -7,8 +7,10 @@ import Foundation
 /// Counting rules (the ones Plan already used):
 /// - A dated run is done only when a recording is linked to it (ADR-0040); a dated strength entry when a completed
 ///   session of its routine was logged that day.
-/// - Rest entries and postponed runs are not planned sessions, so a missed day never shows as a failure.
-/// - Without dated entries the current block's weekly target counts.
+/// - Rest entries, postponed runs and optional runs are not planned sessions, so a missed day never shows as a
+///   failure. An optional run that was done still shows on its day.
+/// - Without dated entries the current block's weekly minimum counts (its target when it gives no range); a block
+///   with no strength sessions plans none. Sessions of its optional routines do not count.
 /// - A past day with neither strength nor a run counts as rest, as does one with rest logged: a completed day,
 ///   never a missed one. There is no streak.
 public struct WeekProgress: Hashable, Sendable {
@@ -93,7 +95,8 @@ public struct WeekProgress: Hashable, Sendable {
         let completed = inputs.sessions.filter { $0.isCompleted(through: now) }
         let sessionDays = Set(completed.map { CalendarDay($0.startedAt, calendar: calendar) })
         let plannedStrength = inputs.strength.filter { inWeek.contains($0.day) && $0.routineID != nil }
-        let plannedRuns = inputs.runs.filter { inWeek.contains($0.day) && $0.purpose != .rest && !$0.isPostponed }
+        let scheduledRuns = inputs.runs.filter { inWeek.contains($0.day) && $0.purpose != .rest && !$0.isPostponed }
+        let plannedRuns = scheduledRuns.filter { !$0.isOptional }
 
         let strengthDone = plannedStrength.filter { entry in
             completed.contains { session in
@@ -110,7 +113,7 @@ public struct WeekProgress: Hashable, Sendable {
 
         let recorded = inputs.recordedRuns.filter { $0.startedAt <= now }
         let runDays = Set(recorded.map { CalendarDay($0.startedAt, calendar: calendar) })
-            .union(plannedRuns.filter { $0.completion != nil }.map(\.day))
+            .union(scheduledRuns.filter { $0.completion != nil }.map(\.day))
         let rests = Set(inputs.restDays)
         let days = weekDays.map { day -> Day in
             let strength = sessionDays.contains(day)
@@ -125,7 +128,7 @@ public struct WeekProgress: Hashable, Sendable {
             return Day(
                 day: day, isToday: day == today, done: outcome,
                 plannedStrength: plannedStrength.contains { $0.day == day },
-                plannedRun: plannedRuns.contains { $0.day == day },
+                plannedRun: scheduledRuns.contains { $0.day == day },
                 isDeload: inputs.deloadDays.contains(day)
             )
         }
@@ -148,13 +151,14 @@ public struct WeekProgress: Hashable, Sendable {
         _ inputs: Inputs, completed: [StrengthSession], inWeek: Set<CalendarDay>, calendar: Calendar
     ) -> (planned: Int, done: Int)? {
         if let blockWeek = inputs.blockWeek { return blockWeek }
-        guard let block = inputs.currentBlock, block.isDeclared, !block.routineIDs.isEmpty else { return nil }
+        guard let block = inputs.currentBlock, block.isDeclared,
+              !block.routineIDs.isEmpty || block.isStrengthRest else { return nil }
         let rotation = Set(block.routineIDs)
         let done = completed.filter { session in
             inWeek.contains(CalendarDay(session.startedAt, calendar: calendar))
                 && (session.routineID.map(rotation.contains) ?? false)
         }.count
-        return (block.plannedSessionsPerWeek, done)
+        return (block.requiredSessionsPerWeek, done)
     }
 
     private static func blockWeek(_ block: TrainingBlock, today: CalendarDay, calendar: Calendar) -> BlockWeek? {

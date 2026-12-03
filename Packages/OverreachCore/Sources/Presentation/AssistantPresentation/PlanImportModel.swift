@@ -1,8 +1,10 @@
 import AIExchange
+import Analytics
 import Domain
 import Foundation
 import Observation
 import PresentationKit
+import TrainingServices
 
 /// Brings an AI reply back (ADR-0017): reads an `overreach.plan` message from pasted text or a file, previews the
 /// routines and exercise settings it would change, and saves them only when the user confirms.
@@ -31,13 +33,44 @@ public final class PlanImportModel {
         public let name: String
         /// "6 weeks from 4 Jan 2027 · Upper A, Lower A".
         public let detail: String
+        public let action: ChangeAction
+    }
+
+    /// What confirming does to a row: adds it, changes it, removes it or leaves it as it is.
+    public enum ChangeAction: Hashable, Sendable { case add, update, remove, keep }
+
+    public struct GoalRow: Hashable, Sendable {
+        /// "Hybrid (with running)"
+        public let title: String
+        /// "Strength first · Run 5 km without pain".
+        public let detail: String
+        public let isUpdate: Bool
+    }
+
+    public struct RunRow: Identifiable, Hashable, Sendable {
+        public let id: UUID
+        /// "Wed 6 Jan 2027"
+        public let day: String
+        /// "Easy · 20 min · 4 × 3 min, 90 s recovery".
+        public let detail: String
+        public let action: ChangeAction
     }
 
     public struct Preview: Hashable, Sendable {
         public let routines: [RoutineRow]
         public let settings: [SettingsRow]
-        /// The plan's blocks, in order. They replace declared blocks from the plan's start on.
+        /// The blocks after confirming that have not ended, in order, each marked; then the blocks it removes.
         public let blocks: [BlockRow]
+        public let goal: GoalRow?
+        /// Planned runs from today on after confirming, by day, each marked; removed runs among them.
+        public let runs: [RunRow]
+        /// The plan merges with what is planned instead of replacing it.
+        public let extendsPlan: Bool
+        /// How the answer combines with the current plan: "Replaces your plan from 23 Nov 2026 …".
+        public let modeText: String?
+        /// Counts of new, changed, removed and unchanged blocks and runs.
+        public let summary: [String]
+
         /// Why it cannot be imported, in the user's language.
         public let issues: [String]
         /// Parts of the answer the app leaves out ("Ignored: routines[0].reps"). They do not block the import.
@@ -61,14 +94,17 @@ public final class PlanImportModel {
     }
 
     private var pending: PlanImport?
+    private var outcome: PlanOutcome?
     private let exercises: any ExerciseRepository
     private let routines: any RoutineRepository
     private let progression: any ProgressionSettingsRepository
     private let profiles: (any ProfileRepository)?
+    /// Where recorded runs come from, for the single-session ceiling of imported runs.
+    private let runSources: [any MetricsSource]
     private let backup: (any BackupService)?
     private let clock: @Sendable () -> Date
     private let calendar: Calendar
-    private var format: Format
+    var format: Format
 
     /// - Parameter profiles: where a plan's blocks are saved. Without it, plans with blocks cannot be imported.
     public init(
@@ -76,6 +112,7 @@ public final class PlanImportModel {
         routines: any RoutineRepository,
         progression: any ProgressionSettingsRepository,
         profiles: (any ProfileRepository)? = nil,
+        runSources: [any MetricsSource] = [],
         backup: (any BackupService)? = nil,
         clock: @escaping @Sendable () -> Date = { Date() },
         calendar: Calendar = .current,
@@ -85,6 +122,7 @@ public final class PlanImportModel {
         self.routines = routines
         self.progression = progression
         self.profiles = profiles
+        self.runSources = runSources
         self.backup = backup
         self.clock = clock
         self.calendar = calendar
@@ -96,6 +134,7 @@ public final class PlanImportModel {
         resultMessage = nil
         errorMessage = nil
         var planned: PlanImport
+        let profile = try? await profiles?.profile()
         switch PlanMessageReader.read(text) {
         case let .failure(failure):
             planned = PlanImporter.failed(failure)
@@ -106,8 +145,14 @@ public final class PlanImportModel {
                     exercises: try await exercises.allExercises(),
                     routines: try await routines.allRoutines(),
                     settings: try await progression.allProgressionSettings(),
+                    profile: profile,
+                    recentRuns: await recentRuns(),
                     today: CalendarDay(clock(), calendar: calendar),
                     calendar: calendar
+                )
+                exerciseNames = Dictionary(
+                    (try await exercises.allExercises()).map { ($0.id, $0.displayName) },
+                    uniquingKeysWith: { first, _ in first }
                 )
                 routineNames = Dictionary(
                     (try await routines.allRoutines()).map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first }
@@ -120,9 +165,21 @@ public final class PlanImportModel {
         if !planned.blocks.isEmpty, profiles == nil {
             planned.issues.append(.invalidValue(field: "blocks", value: "present", expected: "no blocks"))
         }
-        if let profile = try? await profiles?.profile() { format.weightUnit = profile.weightUnit }
+        if planned.goal != nil || !planned.runs.isEmpty, profiles == nil {
+            planned.issues.append(.invalidValue(field: "goal", value: "present", expected: "no goal or runs"))
+        }
+        if let profile { format.weightUnit = profile.weightUnit }
         pending = planned
+        outcome = planned.outcome(over: profile, today: CalendarDay(clock(), calendar: calendar), calendar: calendar)
         preview = makePreview(planned)
+    }
+
+    /// Recorded runs of the last 30 days from every source, Garmin runs without a planned entry included.
+    private func recentRuns() async -> [RunActivity] {
+        guard !runSources.isEmpty else { return [] }
+        let now = clock()
+        let start = now.addingTimeInterval(-Double(SessionCeiling.Settings().historyDays) * 86_400)
+        return await SourceReader(sources: runSources).readRuns(from: start, to: now).activities
     }
 
     /// Reads what a paste button delivers.
@@ -153,9 +210,11 @@ public final class PlanImportModel {
             for change in pending.settings {
                 try await progression.save(change.settings, for: change.exercise.id)
             }
-            if !pending.blocks.isEmpty, let profiles {
+            let changesProfile = !pending.blocks.isEmpty || pending.goal != nil || !pending.runs.isEmpty
+            if changesProfile, let profiles {
                 var profile = try await profiles.profile()
                 profile.declaredBlocks = pending.applying(to: profile.declaredBlocks)
+                profile.goal = pending.applying(to: profile.goal)
                 try await profiles.save(profile)
             }
         } catch {
@@ -163,7 +222,12 @@ public final class PlanImportModel {
             return false
         }
         await backup?.backUpIfConfigured(now: clock())
-        resultMessage = pending.blocks.isEmpty
+        resultMessage = pending.goal != nil || !pending.runs.isEmpty
+            ? L10n.format(
+                "Imported {1} routines, {2} exercise settings, {3} blocks, {4} run changes and your goal.",
+                pending.routines.count, pending.settings.count, pending.blocks.count, pending.runs.count
+            )
+            : pending.blocks.isEmpty
             ? L10n.format(
                 "Imported {1} routines and {2} exercise settings.", pending.routines.count, pending.settings.count
             )
@@ -177,7 +241,16 @@ public final class PlanImportModel {
 
     public func cancel() {
         pending = nil
+        outcome = nil
         preview = nil
+    }
+
+    /// When the previewed plan is not what the athlete wanted: their note, the resulting plan and what it removes,
+    /// asking the AI for the whole plan again in `replace` mode. English, to paste into the chat.
+    public func revisionPrompt(note: String) -> String? {
+        guard let pending, let outcome, !pending.blocks.isEmpty || !pending.runs.isEmpty else { return nil }
+        return PlanImporter.revisionPrompt(note: note, outcome: outcome, routineNames: routineNames,
+                                           extendsPlan: pending.extendsPlan)
     }
 
     // MARK: - Texts
@@ -186,6 +259,9 @@ public final class PlanImportModel {
         Preview(
             routines: planned.routines.map { change in
                 let names = change.exercises.map { exercise in
+                    if let hold = change.routine.hold(for: exercise.id) {
+                        return "\(exercise.displayName) (\(hold.sets) × \(hold.seconds) s)"
+                    }
                     guard let prescription = change.routine.prescriptionDetails(for: exercise.id) else {
                         return exercise.displayName
                     }
@@ -198,7 +274,8 @@ public final class PlanImportModel {
                 return RoutineRow(
                     id: change.routine.id,
                     name: change.routine.name,
-                    detail: change.routine.focus.map { "\($0.displayName) · \(names)" } ?? names,
+                    detail: [kindName(change.routine.kind), change.routine.focus?.displayName, names]
+                        .compactMap { $0 }.joined(separator: " · "),
                     isUpdate: change.isUpdate
                 )
             },
@@ -206,9 +283,15 @@ public final class PlanImportModel {
                 SettingsRow(id: change.exercise.id, exercise: change.exercise.displayName,
                             detail: detail(of: change.settings), isUpdate: change.isUpdate)
             },
-            blocks: planned.blocks.enumerated().map { index, block in
-                BlockRow(id: index, name: block.name ?? block.focus.displayName, detail: detail(of: block))
+            blocks: (outcome?.blocks ?? []).enumerated().map { index, entry in
+                BlockRow(id: index, name: entry.block.name ?? entry.block.focus.displayName,
+                         detail: detail(of: entry.block), action: action(entry.change))
             },
+            goal: planned.goal.map(goalRow),
+            runs: (outcome?.runs ?? []).map(runRow),
+            extendsPlan: planned.extendsPlan,
+            modeText: modeText(planned),
+            summary: summary(),
             issues: planned.issues.map(text),
             warnings: planned.warnings.map(text),
             correction: planned.issues.isEmpty && planned.warnings.isEmpty
@@ -219,16 +302,91 @@ public final class PlanImportModel {
 
     /// Names of the routines a block can rotate through: the app's and the plan's.
     private var routineNames: [UUID: String] = [:]
+    /// Names of the catalog's exercises, for a goal's priority lifts.
+    private var exerciseNames: [UUID: String] = [:]
+
+    func date(_ day: CalendarDay, weekday: Bool = false) -> String {
+        let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
+        let date = day.startDate(in: calendar)
+        return weekday
+            ? date.formatted(style.weekday(.abbreviated).day().month(.abbreviated).year())
+            : date.formatted(style.day().month(.abbreviated).year())
+    }
+
+    private func goalRow(_ change: PlanImport.GoalChange) -> GoalRow {
+        var parts: [String] = []
+        if change.kind == .hybrid, let priority = change.priority { parts.append(priority.displayName) }
+        if let running = change.running { parts.append(running.displayName(format: format)) }
+        if let target = change.targetDate { parts.append(L10n.format("by {1}", date(target))) }
+        if let lifts = change.priorityLifts, !lifts.isEmpty {
+            parts.append(lifts.compactMap { exerciseNames[$0] }.joined(separator: ", "))
+        }
+        return GoalRow(title: change.kind.displayName, detail: parts.joined(separator: " · "),
+                       isUpdate: change.isUpdate)
+    }
+
+    private func runRow(_ entry: PlanOutcome.RunEntry) -> RunRow {
+        let run = entry.run
+        var parts = [run.displayName(format: format)]
+        if let prescription = run.prescription, prescription.structureText(format: format) == nil,
+           let repetitions = prescription.repetitions {
+            var detail = "\(repetitions) ×"
+            if let recovery = prescription.recoverySeconds {
+                detail += " · " + L10n.format("recovery {1}", format.minutesAndSeconds(recovery))
+            }
+            parts.append(detail)
+        }
+        return RunRow(id: run.id, day: date(run.day, weekday: true), detail: parts.joined(separator: " · "),
+                      action: action(entry.change))
+    }
+
+    private func action(_ change: PlanOutcome.Change) -> ChangeAction {
+        switch change {
+        case .add: .add
+        case .update: .update
+        case .remove: .remove
+        case .keep: .keep
+        }
+    }
+
+    private func modeText(_ planned: PlanImport) -> String? {
+        if planned.extendsPlan {
+            return planned.blocks.isEmpty && planned.runs.isEmpty
+                ? nil : L10n.text("Adds to your plan. Blocks and runs the answer does not mention stay as they are.")
+        }
+        guard let start = [planned.blocks.first?.start, planned.runs.map(\.run.day).min()].compactMap({ $0 }).min()
+        else { return nil }
+        return L10n.format("Replaces your plan from {1}: from that day on, it is the plan below.", date(start))
+    }
+
+    private func summary() -> [String] {
+        guard let outcome else { return [] }
+        let added = outcome.count(of: .add), changed = outcome.count(of: .update)
+        let removed = outcome.count(of: .remove), kept = outcome.count(of: .keep)
+        guard outcome.hasChanges else {
+            return outcome.blocks.isEmpty && outcome.runs.isEmpty
+                ? [] : [L10n.text("No changes to your blocks or runs.")]
+        }
+        var lines: [String] = []
+        if !outcome.blocks.isEmpty {
+            lines.append(L10n.format("Blocks: {1} new, {2} changed, {3} removed, {4} unchanged",
+                                     added.blocks, changed.blocks, removed.blocks, kept.blocks))
+        }
+        if !outcome.runs.isEmpty {
+            lines.append(L10n.format("Runs: {1} new, {2} changed, {3} removed, {4} unchanged",
+                                     added.runs, changed.runs, removed.runs, kept.runs))
+        }
+        return lines
+    }
 
     private func detail(of block: TrainingBlock) -> String {
-        let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
-        let start = block.start.startDate(in: calendar).formatted(style.day().month(.abbreviated).year())
-        var parts = [L10n.format("{1} weeks from {2}", block.plannedWeeks ?? 0, start)]
-        if !block.routineIDs.isEmpty {
-            let sessions = block.plannedSessionsPerWeek
-            let schedule = sessions == 1
-                ? L10n.text("1 session per week") : L10n.format("{1} sessions per week", sessions)
-            parts.append(schedule)
+        let start = date(block.start)
+        var parts = [block.plannedWeeks.map { L10n.format("{1} weeks from {2}", $0, start) }
+            ?? L10n.format("From {1}", start)]
+        if block.isStrengthRest {
+            parts.append(L10n.text("No strength sessions"))
+        } else if !block.routineIDs.isEmpty {
+            parts.append(sessionsText(block))
         }
         if block.name != nil {
             parts.insert(block.focus.displayName, at: 0)
@@ -237,7 +395,33 @@ public final class PlanImportModel {
         if !names.isEmpty {
             parts.append(names.joined(separator: ", "))
         }
+        let extras = block.optionalRoutineIDs.compactMap { routineNames[$0] }
+        if !extras.isEmpty {
+            parts.append(L10n.format("Optional: {1}", extras.joined(separator: ", ")))
+        }
+        if !block.weekAdjustments.isEmpty {
+            let weeks = block.weekAdjustments.map(\.week).sorted().map(String.init).joined(separator: ", ")
+            parts.append(L10n.format("Adjusted weeks: {1}", weeks))
+        }
         return parts.joined(separator: " · ")
+    }
+
+    private func sessionsText(_ block: TrainingBlock) -> String {
+        let target = block.plannedSessionsPerWeek
+        let low = block.requiredSessionsPerWeek
+        let high = max(target, block.maxSessionsPerWeek ?? target)
+        if low != target || high != target {
+            return L10n.format("{1} to {2} sessions per week, aiming for {3}", low, high, target)
+        }
+        return target == 1 ? L10n.text("1 session per week") : L10n.format("{1} sessions per week", target)
+    }
+
+    private func kindName(_ kind: Routine.Kind?) -> String? {
+        switch kind {
+        case .skill: L10n.text("Skill")
+        case .mobility: L10n.text("Mobility")
+        case .strength, nil: nil
+        }
     }
 
     private func detail(of settings: ProgressionSettings) -> String {
@@ -263,58 +447,6 @@ public final class PlanImportModel {
             "\(sets) × \(reps) @ RPE \(format.number(rpe))"
         case let .repCycle(sets, blocks, rpe):
             "\(sets) × \(blocks.map(String.init).joined(separator: "/")) @ RPE \(format.number(rpe))"
-        }
-    }
-
-    private func text(_ warning: PlanWarning) -> String {
-        switch warning {
-        case let .ignoredField(path): L10n.format("Ignored: {1}. The app does not use this field.", path)
-        case let .unreducedDeload(block):
-            L10n.format(
-                "Deload “{1}” has no reduction in weekly working sets or RPE compared with the previous block.", block
-            )
-        case let .sessionDuration(routine, minutes, limit):
-            L10n.format(
-                "“{1}” takes about {2} min including rests. Your limit is {3} min.", routine, minutes, limit
-            )
-        case let .weeklyVolume(block, muscle, sets, guide):
-            L10n.format("“{1}” reaches {2} weekly fractional sets for {3}. The guide is {4}.",
-                        block, format.number(sets), muscle.displayName, format.number(guide))
-        }
-    }
-
-    private func text(_ issue: PlanIssue) -> String {
-        switch issue {
-        case .unreadable(.noJSON):
-            L10n.text("No plan found. Copy the reply format into the chat and ask again.")
-        case .unreadable(.notAPlan):
-            L10n.text("This is not an Overreach plan.")
-        case .unreadable(.newerVersion):
-            L10n.text("This plan needs a newer version of the app.")
-        case .unreadable(.unsupportedVersion):
-            L10n.text("This plan uses a version the app does not know.")
-        case let .unreadable(.invalid(detail)):
-            L10n.format("The plan could not be read: {1}.", detail)
-        case .empty:
-            L10n.text("The plan has no routines or exercise settings.")
-        case .unnamedRoutine:
-            L10n.text("A routine has no name.")
-        case let .emptyRoutine(name):
-            L10n.format("Routine “{1}” has no exercises.", name)
-        case let .duplicateRoutine(id):
-            L10n.format("Two routines share the id “{1}”.", id)
-        case let .unknownExercise(name, closest?):
-            L10n.format("Unknown exercise “{1}”. Closest: {2}.", name, closest)
-        case let .unknownExercise(name, nil):
-            L10n.format("Unknown exercise “{1}”.", name)
-        case .missingExercise:
-            L10n.text("Some exercise settings do not say which exercise.")
-        case let .invalidValue(field, value, _):
-            L10n.format("Invalid value in {1}: {2}.", field, value)
-        case let .unknownRoutine(name):
-            L10n.format("A block uses the routine “{1}”, which is not in the plan or in your routines.", name)
-        case let .prescriptionOutsideRoutine(routine, exercise):
-            L10n.format("Routine “{1}” gives sets and reps for “{2}”, which it does not include.", routine, exercise)
         }
     }
 }
