@@ -4285,6 +4285,23 @@
         }
       }
     },
+    "Copy the reply format into the chat when you want routines or exercise settings. Then paste the AI's answer here: you see every change before it is saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia el formato de respuesta en el chat cuando quieras rutinas o ajustes de ejercicios. Después pega aquí la respuesta de la IA: verás cada cambio antes de guardarlo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia o formato de resposta no chat cando queiras rutinas ou axustes de exercicios. Despois pega aquí a resposta da IA: verás cada cambio antes de gardalo."
+          }
+        }
+      }
+    },
     "Core": {
       "extractionState": "manual",
       "localizations": {
@@ -26432,23 +26449,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ao rematar a serie, pregúntate: cantas repeticións máis podería ter feito con boa técnica? Ese número son as túas repeticións en reserva."
-          }
-        }
-      }
-    },
-    "When you want routines or exercise settings, paste the reply format into the chat. Then paste the AI's answer here: you see every change before it is saved.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuando quieras rutinas o ajustes de ejercicios, pega el formato de respuesta en el chat. Después pega aquí la respuesta de la IA: verás cada cambio antes de guardarlo."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cando queiras rutinas ou axustes de exercicios, pega o formato de resposta no chat. Despois pega aquí a resposta da IA: verás cada cambio antes de gardalo."
           }
         }
       }
