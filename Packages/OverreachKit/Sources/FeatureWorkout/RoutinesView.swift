@@ -80,10 +80,17 @@ struct StartSessionView: View {
 
     @ViewBuilder private var routineCards: some View {
         if !routines.routines.isEmpty || !routines.planChecks.isEmpty || routines.showsEmptyHint {
-            VStack(alignment: .leading, spacing: Spacing.small) {
-                SectionHeader(Text("Routines"), font: .title3.weight(.semibold))
-                ForEach(routines.rows) { row in
-                    routineCard(row)
+            VStack(alignment: .leading, spacing: Spacing.large) {
+                if routines.sections.isEmpty {
+                    VStack(alignment: .leading, spacing: Spacing.small) {
+                        SectionHeader(Text("Routines"), font: .title3.weight(.semibold))
+                        ForEach(routines.rows) { routineCard($0, isActive: true) }
+                    }
+                }
+                ForEach(routines.sections) { section in
+                    RoutineSectionView(section: section) { row in
+                        routineCard(row, isActive: !section.startsCollapsed)
+                    }
                 }
                 if routines.showsEmptyHint {
                     Text("Create one with +, or save a past session as a routine from History.")
@@ -108,24 +115,36 @@ struct StartSessionView: View {
         }
     }
 
-    private func routineCard(_ row: RoutineRow) -> some View {
+    /// A routine card. Routines not in use now keep a muted tile so the ones in use stand out.
+    private func routineCard(_ row: RoutineRow, isActive: Bool) -> some View {
         Card {
             AdaptiveStack {
                 Button {
                     onStart(row.routine)
                 } label: {
                     AdaptiveStack(verticalAlignment: .top, spacing: Spacing.small) {
-                        IconTile(symbolName: "play.fill", color: .accentColor)
+                        IconTile(symbolName: "play.fill", color: isActive ? .accentColor : .secondary)
                         VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                            Text(row.name).font(.headline).foregroundStyle(.primary)
+                            HStack(spacing: Spacing.small) {
+                                Text(row.name).font(.headline).foregroundStyle(.primary)
+                                if let badge = row.badge {
+                                    Text(badge)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(Color.accentColor)
+                                        .padding(.horizontal, Spacing.small)
+                                        .padding(.vertical, 2)
+                                        .background(Color.accentColor.opacity(0.15), in: Capsule())
+                                }
+                            }
                             if !row.exerciseList.isEmpty {
                                 Text(row.exerciseList)
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                             }
-                            if let focus = row.focus {
-                                Text(focus).font(.caption).foregroundStyle(.secondary)
+                            let caption = [row.focus, row.lastDone].compactMap(\.self).joined(separator: " · ")
+                            if !caption.isEmpty {
+                                Text(verbatim: caption).font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -241,6 +260,60 @@ struct RoutineEditorView: View {
                 )
                 .task { await model.reloadCatalog() }
             }
+        }
+    }
+}
+
+/// One group of routines: a header and its cards, folded at first when the group is not in use now.
+private struct RoutineSectionView<RowContent: View>: View {
+    let section: RoutineSection
+    let card: (RoutineRow) -> RowContent
+    @State private var isExpanded: Bool
+
+    init(section: RoutineSection, @ViewBuilder card: @escaping (RoutineRow) -> RowContent) {
+        self.section = section
+        self.card = card
+        _isExpanded = State(initialValue: !section.startsCollapsed)
+    }
+
+    var body: some View {
+        if section.startsCollapsed {
+            DisclosureGroup(isExpanded: $isExpanded) {
+                cards.padding(.top, Spacing.small)
+            } label: {
+                header
+            }
+        } else {
+            VStack(alignment: .leading, spacing: Spacing.small) {
+                header
+                cards
+            }
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+            switch section.kind {
+            case .current:
+                Label(section.title, systemImage: "bolt.fill")
+                    .font(.title3.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+            case .upcoming:
+                Label(section.title, systemImage: "calendar")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+            case .other, .dormant:
+                SectionHeader(Text(verbatim: section.title), font: .headline)
+            }
+            if let detail = section.detail {
+                Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var cards: some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            ForEach(section.rows) { card($0) }
         }
     }
 }
