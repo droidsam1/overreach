@@ -172,7 +172,8 @@ public enum ContextPackBuilder {
                     priorityLifts: goal.priorityLifts.map(name),
                     running: goal.kind == .hybrid ? goal.running.map {
                         .init(distanceMeters: $0.distanceMeters, targetSeconds: $0.targetSeconds,
-                              aimsForPainFree: $0.aimsForPainFree)
+                              aimsForPainFree: $0.aimsForPainFree,
+                              continuous: $0.requiresContinuousRunning ? true : nil)
                     } : nil,
                     priority: goal.kind == .hybrid && goal.effectivePriority != .balanced
                         ? goal.effectivePriority.rawValue : nil,

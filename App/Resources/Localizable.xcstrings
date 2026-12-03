@@ -4319,6 +4319,23 @@
         }
       }
     },
+    "Continuous running not recorded": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera continua no registrada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira continua non rexistrada"
+          }
+        }
+      }
+    },
     "Copied": {
       "extractionState": "manual",
       "localizations": {
@@ -12173,6 +12190,23 @@
         }
       }
     },
+    "Longest run without walking: {1} km": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tramo más largo sin caminar: {1} km"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treito máis longo sen camiñar: {1} km"
+          }
+        }
+      }
+    },
     "Low": {
       "extractionState": "manual",
       "localizations": {
@@ -19258,6 +19292,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Corre a ritmo suave"
+          }
+        }
+      }
+    },
+    "Run it without walk breaks": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correrlo sin pausas caminando"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correlo sen pausas camiñando"
           }
         }
       }
@@ -31226,6 +31277,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} × {2}, {3}"
+          }
+        }
+      }
+    },
+    "{1}, continuously": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, de forma continua"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, de forma continua"
           }
         }
       }

@@ -101,6 +101,21 @@ struct PlanHybridTests {
         #expect(try importing(text, profile: hybridProfile(runs: [])).canImport)
     }
 
+    @Test func theRunningGoalCanRequireContinuousRunning() throws {
+        let text = """
+            {"format": "overreach.plan", "version": 2,
+             "goal": {"kind": "hybrid",
+                      "running": {"distanceMeters": 5000, "aimsForPainFree": true, "continuous": true}}}
+            """
+        let goal = try #require(try importing(text).goal)
+        #expect(goal.running == RunningGoal(distanceMeters: 5_000, aimsForPainFree: true,
+                                            requiresContinuousRunning: true))
+        let without = text.replacingOccurrences(of: ", \"continuous\": true", with: "")
+        #expect(try importing(without).goal?.running?.requiresContinuousRunning == false)
+        let wrongType = text.replacingOccurrences(of: "\"continuous\": true", with: "\"continuous\": \"yes\"")
+        if case .success = PlanMessageReader.read(wrongType) { Issue.record("a text for continuous was accepted") }
+    }
+
     @Test func aNewGoalNeedsAKind() throws {
         let text = #"{"format": "overreach.plan", "version": 2, "goal": {"priority": "running"}}"#
         #expect(try importing(text).issues == [

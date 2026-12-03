@@ -9,6 +9,8 @@ public struct RunningGoalResultRow: Identifiable, Hashable, Sendable {
     public let summary: String
     public let painStatus: String
     public let meetsGoal: Bool
+    /// Only for a goal that needs continuous running: what the recording shows about walk breaks.
+    public let continuityStatus: String?
 }
 
 public struct RunningGoalProgress: Hashable, Sendable {
@@ -40,9 +42,15 @@ public struct RunningGoalProgress: Hashable, Sendable {
             } else {
                 pain = L10n.text("Pain report incomplete")
             }
+            let continuity: String? = goal.requiresContinuousRunning ? goal.outcome(of: result) == .unknownContinuity
+                ? L10n.text("Continuous running not recorded")
+                : result.longestContinuousRunMeters.map {
+                    L10n.format("Longest run without walking: {1} km", format.number($0 / 1_000, maxFractionDigits: 2))
+                } : nil
             return RunningGoalResultRow(id: entry.id, result: result,
                                         date: entry.day.startDate(in: calendar).formatted(dateStyle),
-                                        summary: distance + time, painStatus: pain, meetsGoal: goal.isMet(by: result))
+                                        summary: distance + time, painStatus: pain, meetsGoal: goal.isMet(by: result),
+                                        continuityStatus: continuity)
         }
         status = rows.contains(where: \.meetsGoal) ? L10n.text("Goal confirmed by a linked run")
             : L10n.text("Goal not yet confirmed by linked runs")

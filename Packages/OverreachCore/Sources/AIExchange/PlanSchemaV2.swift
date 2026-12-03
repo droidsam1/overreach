@@ -430,6 +430,10 @@ extension PlanMessage {
                 "aimsForPainFree": {
                   "type": "boolean",
                   "description": "Met only by a run without pain."
+                },
+                "continuous": {
+                  "type": "boolean",
+                  "description": "Met only by a recording that shows the distance run without walk breaks."
                 }
               }
             },

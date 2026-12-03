@@ -54,7 +54,12 @@ extension PlannedRun {
 extension RunningGoal {
     public func displayName(format: Format = Format()) -> String {
         let distance = format.number(Double(distanceMeters) / 1_000, maxFractionDigits: 3)
-        return switch (targetSeconds, aimsForPainFree) {
+        let name = baseName(distance: distance, format: format)
+        return requiresContinuousRunning ? L10n.format("{1}, continuously", name) : name
+    }
+
+    private func baseName(distance: String, format: Format) -> String {
+        switch (targetSeconds, aimsForPainFree) {
         case (let seconds?, true):
             L10n.format("Run {1} km in {2} without pain", distance, format.minutesAndSeconds(seconds))
         case (let seconds?, false):
