@@ -84,7 +84,7 @@ struct TodayRotationAdjustmentTests {
         let profile = try await store.profile()
         let sessions = await store.sessions(from: .distantPast, to: now)
         let model = await load(store, hard: false, hoursSinceStart: 20)
-        #expect(model.nextAction == .train)
+        #expect(model.nextAction == .runEasy(minutes: 30))
         #expect(model.pendingRotationSummary == "Next in your rotation: A")
         #expect(model.rotationExplanation.isEmpty)
         #expect(model.rotationOffer == nil)
@@ -106,7 +106,7 @@ struct TodayRotationAdjustmentTests {
     @Test func repeatedSlotUsesTheAthletesChoiceWithoutReordering() async throws {
         let (store, _) = history(repeatC: true)
         let model = await load(store)
-        #expect(model.nextAction == .train)
+        #expect(model.nextAction == .runEasy(minutes: 30))
         #expect(model.pendingRotationSummary == nil)
         #expect(model.scheduledStrengthToday == nil)
         model.setShowsOptionalStrength(true)
@@ -118,9 +118,17 @@ struct TodayRotationAdjustmentTests {
         #expect(try await store.profile().rotationAdjustments.isEmpty)
     }
 
-    @Test func aCompletedLiftHidesTheOption() async {
-        let (store, _) = history(variableRest: true, completedToday: true)
+    @Test func aCompletedLiftHidesTheOption() async throws {
+        let (store, routines) = history(variableRest: true, completedToday: true)
+        var goal = TrainingGoal(kind: .hybrid)
+        goal.setStrengthSchedule([PlannedStrength(day: today, routineID: routines[0].id)])
+        let profile = AthleteProfile(goal: goal)
+        try await store.save(profile)
+
         let model = await load(store)
+        #expect(model.nextAction == .trainedToday)
+        #expect(model.scheduledStrengthToday?.status == "Completed")
+        #expect(try await store.profile() == profile)
         model.setShowsOptionalStrength(true)
         #expect(!model.canRequestStrengthOption)
         #expect(model.optionalStrengthRunAdvice.isEmpty)
@@ -291,6 +299,32 @@ struct TodayRotationAdjustmentTests {
         #expect(dated.rotationExplanation == advice)
         #expect(dated.rotationOffer == nil)
         #expect(!dated.canRequestStrengthOption)
+        #expect(try await store.profile() == profile)
+    }
+
+    @Test func aStableProjectionStartsOnlyOnItsProjectedDayAndYieldsToAnAssignment() async throws {
+        let (store, routines) = history()
+        let yesterday = now.addingTimeInterval(-86_400)
+        let beforeProjectedDay = await load(store, at: yesterday, hoursSinceStart: 5)
+        #expect(beforeProjectedDay.nextAction == .runEasy(minutes: 30))
+        #expect(beforeProjectedDay.pendingRotationSummary == "Next in your rotation: A")
+        #expect(beforeProjectedDay.rotationOffer == nil)
+
+        let projectedDay = await load(store, hoursSinceStart: 20)
+        #expect(projectedDay.nextAction == .startStrength(routines[0]))
+        #expect(projectedDay.pendingRotationSummary == nil)
+        #expect(projectedDay.rotationOffer?.kind == .swap)
+
+        var goal = TrainingGoal(kind: .hybrid)
+        let assignment = PlannedStrength(day: today, routineID: routines[3].id)
+        goal.setStrengthSchedule([assignment])
+        let profile = AthleteProfile(goal: goal)
+        try await store.save(profile)
+        let assigned = await load(store, hoursSinceStart: 20)
+        #expect(assigned.nextAction == .startStrength(routines[3]))
+        #expect(assigned.scheduledStrengthToday?.id == assignment.id)
+        #expect(assigned.pendingRotationSummary == nil)
+        #expect(assigned.rotationOffer == nil)
         #expect(try await store.profile() == profile)
     }
 
