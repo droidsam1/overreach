@@ -35,6 +35,9 @@ extension PlanModel {
         return L10n.format("{1} · by {2}", name, targetDate.formatted(style))
     }
 
+    /// The Ask AI row's one line: what the assistant is for.
+    public var askAIDetail: String { L10n.text("Share your training or import a plan") }
+
     /// Something to show in Progress: a recovery period or question, a stalled lift or a linked running result.
     public var hasProgress: Bool {
         hasRecoveryHistory || !liftsToUnblockRows.isEmpty || runningGoalProgress != nil || !importedPlanProgress.isEmpty

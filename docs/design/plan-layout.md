@@ -9,7 +9,7 @@ Plan opens with four blocks in this order.
 3. **Recent break.** Ask the first unresolved question when one exists. Put any remaining questions
    with the block details.
 4. **Links.** Calendar opens the full schedule. Goal opens goal and priority settings. Current block
-   opens the block, upcoming blocks, findings and Ask AI. Progress opens Recovery & Progress.
+   opens the block, upcoming blocks and findings. Progress opens Recovery & Progress. Ask AI is the last row.
 
 The calendar and the next-session button use the same editor. The Today route for a suggested move
 still opens that editor directly. The goal editor and block setup keep their native form controls.

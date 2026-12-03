@@ -18,7 +18,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
     private let progress: Progress
 
     /// - Parameters:
-    ///   - assistant: links to other features (e.g. "Ask AI"). Wired by the app.
+    ///   - assistant: the Ask AI screen, opened from a row on this screen and from the block toolbar. Wired by the app.
     ///   - progress: where "View progress" goes (Recovery & Progress). Wired by the app.
     public init(
         model: PlanModel, suggestedRun: Binding<RunningCalendarDraft?> = .constant(nil),
@@ -183,6 +183,15 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     )
                 }
             }
+            if Assistant.self != EmptyView.self {
+                NavigationLink {
+                    assistant
+                } label: {
+                    NavigationCardRow(
+                        title: "Ask AI", symbolName: "bubble.left.and.text.bubble.right", detail: model.askAIDetail
+                    )
+                }
+            }
         }
         .buttonStyle(.plain)
     }
@@ -211,9 +220,13 @@ public struct PlanView<Assistant: View, Progress: View>: View {
         .toolbar {
             if Assistant.self != EmptyView.self {
                 ToolbarItem(placement: .primaryAction) {
-                    assistant
-                        .labelStyle(.iconOnly)
-                        .accessibilityLabel(Text("Ask AI"))
+                    NavigationLink {
+                        assistant
+                    } label: {
+                        Label("Ask AI", systemImage: "bubble.left.and.text.bubble.right")
+                    }
+                    .labelStyle(.iconOnly)
+                    .accessibilityLabel(Text("Ask AI"))
                 }
             }
         }

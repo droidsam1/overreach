@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Changed
+- Ask AI is a labelled row on the Plan screen, after "View progress", so it is easy to find (#453).
 - Pain guidance no longer adds a card to Today: the hero's reason line states it with a link to the full guidance
   under Why, so Today keeps at most four blocks. Sessions open with the same summary card from Today, Plan and History,
   and Plan's Current block is a set of cards that starts with a summary, with the assistant in the toolbar (#441).
