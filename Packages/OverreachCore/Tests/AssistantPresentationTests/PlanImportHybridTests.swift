@@ -46,10 +46,13 @@ struct PlanImportHybridTests {
         #expect(preview.goal?.title == "Hybrid (with running)")
         #expect(preview.goal?.detail == "Strength first · Run 5 km without pain")
         #expect(preview.goal?.isUpdate == true)
-        #expect(preview.runs.count == 1)
-        #expect(preview.runs[0].day.contains("Nov 28"))
-        #expect(preview.runs[0].detail == "Easy run · 20 min")
-        #expect(preview.runs[0].action == .add)
+        // Every upcoming run after confirming: the earlier one stays, the plan's one is new.
+        #expect(preview.runs.map(\.action) == [.keep, .add])
+        #expect(preview.runs[1].day.contains("Nov 28"))
+        #expect(preview.runs[1].detail == "Easy run · 20 min")
+        #expect(preview.modeText
+            == "Adds to your plan. Blocks and runs the answer does not mention stay as they are.")
+        #expect(preview.summary == ["Runs: 1 new, 0 changed, 0 removed, 1 unchanged"])
 
         #expect(await model.confirm())
         #expect(model.resultMessage

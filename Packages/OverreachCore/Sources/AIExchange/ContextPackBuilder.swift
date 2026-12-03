@@ -182,18 +182,21 @@ public enum ContextPackBuilder {
                     runningSchedule: schedule.isEmpty ? nil : schedule.map(runningEntry)
                 )
             },
-            declaredBlocks: profile.declaredBlocks.map { block in
-                let names = block.routineIDs.compactMap { routineNames[$0] }
-                let extras = block.optionalRoutineIDs.compactMap { routineNames[$0] }
-                return .init(focus: block.focus.rawValue, start: block.start.description,
-                             plannedWeeks: block.plannedWeeks, name: block.name, routines: names.isEmpty ? nil : names,
-                             sessionsPerWeek: block.sessionsPerWeek, id: block.planKey,
-                             minSessionsPerWeek: block.minSessionsPerWeek, maxSessionsPerWeek: block.maxSessionsPerWeek,
-                             optionalRoutines: extras.isEmpty ? nil : extras,
-                             weekAdjustments: block.weekAdjustments.isEmpty ? nil : block.weekAdjustments,
-                             runSessions: block.runSessions.isEmpty ? nil : block.runSessions.map(runSession))
-            }
+            declaredBlocks: profile.declaredBlocks.map { block($0, routineNames: routineNames) }
         )
+    }
+
+    /// A declared block as the context shares it, routines by name.
+    static func block(_ block: TrainingBlock, routineNames: [UUID: String]) -> ContextPack.Block {
+        let names = block.routineIDs.compactMap { routineNames[$0] }
+        let extras = block.optionalRoutineIDs.compactMap { routineNames[$0] }
+        return .init(focus: block.focus.rawValue, start: block.start.description,
+                     plannedWeeks: block.plannedWeeks, name: block.name, routines: names.isEmpty ? nil : names,
+                     sessionsPerWeek: block.sessionsPerWeek, id: block.planKey,
+                     minSessionsPerWeek: block.minSessionsPerWeek, maxSessionsPerWeek: block.maxSessionsPerWeek,
+                     optionalRoutines: extras.isEmpty ? nil : extras,
+                     weekAdjustments: block.weekAdjustments.isEmpty ? nil : block.weekAdjustments,
+                     runSessions: block.runSessions.isEmpty ? nil : block.runSessions.map(runSession))
     }
 
     private static func runSession(_ session: TrainingBlock.RunSession) -> ContextPack.RunSession {
@@ -208,7 +211,7 @@ public enum ContextPackBuilder {
         )
     }
 
-    private static func runningEntry(_ entry: PlannedRun) -> ContextPack.NextRun {
+    static func runningEntry(_ entry: PlannedRun) -> ContextPack.NextRun {
         ContextPack.NextRun(id: entry.id, day: entry.day.description, purpose: entry.purpose.rawValue,
                             durationMinutes: entry.durationMinutes, distanceMeters: entry.distanceMeters,
                             completed: entry.completion != nil, prescription: entry.prescription,

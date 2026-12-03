@@ -34,6 +34,9 @@ Publish `overreach.plan` v2, a superset of v1 with optional fields:
 - A block sent replaces the stored block, its run sessions included. The sessions are stored with the block and
   exported in the context; future runs of sessions or weeks the reply drops are removed and listed in the preview.
   Completed, moved and postponed runs stay. There is no merge mode: what is sent is what the block becomes.
+- The preview shows the resulting plan (blocks not ended, runs from today on), each entry marked new, changed,
+  removed or unchanged, and offers a request for the AI to restate the whole plan in `replace` mode when it is not
+  what the athlete expected.
 - Optional work: `required: false` on runs and run sessions, and `blocks[].optionalRoutines`. Optional work shows
   and counts when done, but is never planned in the week's progress, missed or rescheduled.
 - Weekly ranges: `minSessionsPerWeek` and `maxSessionsPerWeek` around `sessionsPerWeek`. Adherence and the plan

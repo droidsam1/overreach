@@ -19,6 +19,7 @@ says which side decides what, and how the contract grows without breaking replie
 | Rest weeks | `sessionsPerWeek: 0` on a block. | Offers no strength session; the week is planned rest, never behind. |
 | Week-specific volume and intensity | `weekAdjustments`: `setsMultiplier`, `rpeOffset`, `runDoseMultiplier`. | Scales sets and target RPE of that week's workouts unless a deload is running; loads still come from history. Scales run sessions' duration and distance. |
 | Granular updates | `blocks[].id`, `runs[].id`, `mode: "extend"`. A block sent is the whole block, `runSessions` included (copied from `declaredBlocks`). | Updates by key and appends the rest. Removes runs removed by id and future runs of a sent block that it no longer places, listed in the preview. Leaves alone what is not sent. |
+| Seeing the result | Nothing. | The preview shows the whole plan after confirming: every block that has not ended and every run from today on, each marked new, changed, removed or unchanged, with counts and how the reply combines with the plan. *Not what you expected?* copies a request with the athlete's note, that plan and what it removes, asking for the whole plan again in `replace` mode. |
 
 ## Rules for every extension
 

@@ -42,7 +42,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   skill routines that never count as missed, weekly runs without dates that the app places on preferred days and
   away from the day after leg strength, run/walk and interval structure, timed holds, and lighter or harder single
   weeks that workouts apply to sets and effort. A block sent again replaces the stored one, its weekly runs
-  included: the context shares them so the assistant can keep them, and the preview lists the future runs it drops.
+  included: the context shares them so the assistant can keep them. The preview shows the whole plan after
+  importing, marking every block and run as new, changed, removed or unchanged, and can copy a request asking the AI
+  to send the whole plan again when it is not what you expected.
   v1 replies still import as before (ADR-0054).
 - Today also suggests an easier day on day 3 after a heavy leg session when check-in soreness is 2 or 3 and higher than
   the day before (#411).

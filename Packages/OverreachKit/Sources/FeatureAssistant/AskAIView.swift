@@ -227,6 +227,8 @@ public struct AskAIView: View {
 struct PlanImportPreviewView: View {
     let model: PlanImportModel
     @State private var didCopyCorrection = false
+    @State private var note = ""
+    @State private var didCopyRevision = false
 
     var body: some View {
         NavigationStack {
@@ -266,6 +268,19 @@ struct PlanImportPreviewView: View {
                             }
                         }
                     }
+                    if preview.modeText != nil || !preview.summary.isEmpty {
+                        Section {
+                            ForEach(preview.summary, id: \.self) { line in
+                                Text(line)
+                            }
+                        } header: {
+                            Text("What changes")
+                        } footer: {
+                            if let mode = preview.modeText {
+                                Text(mode)
+                            }
+                        }
+                    }
                     if let goal = preview.goal {
                         Section("Goal") {
                             ChangeRow(title: goal.title, detail: goal.detail, isUpdate: goal.isUpdate)
@@ -288,28 +303,43 @@ struct PlanImportPreviewView: View {
                     if !preview.blocks.isEmpty {
                         Section {
                             ForEach(preview.blocks) { row in
-                                ChangeRow(title: row.name, detail: row.detail, isUpdate: false)
+                                ChangeRow(title: row.name, detail: row.detail, action: row.action)
                             }
                         } header: {
-                            Text("Training blocks")
+                            Text("Training blocks after importing")
                         } footer: {
-                            if preview.extendsPlan {
-                                Text("Train shows each block's next session. They follow your planned blocks.")
-                            } else {
-                                Text("Train shows each block's next session. Later planned blocks are replaced.")
-                            }
+                            Text("Train shows each block's next session.")
                         }
                     }
                     if !preview.runs.isEmpty {
                         Section {
                             ForEach(preview.runs) { row in
-                                ChangeRow(title: row.day, detail: row.detail, isUpdate: row.action == .update,
-                                          isRemoval: row.action == .remove)
+                                ChangeRow(title: row.day, detail: row.detail, action: row.action)
                             }
                         } header: {
-                            Text("Planned runs")
+                            Text("Planned runs after importing")
                         } footer: {
                             Text("Completed runs, and runs you moved or postponed, stay as they are.")
+                        }
+                    }
+                    if let request = model.revisionPrompt(note: note) {
+                        Section {
+                            TextField("What should change?", text: $note, axis: .vertical)
+                                .lineLimit(2...6)
+                            Button {
+                                copyToClipboard(request)
+                                didCopyRevision = true
+                            } label: {
+                                if didCopyRevision {
+                                    Label("Copied", systemImage: "checkmark")
+                                } else {
+                                    Label("Copy a request for the AI", systemImage: "doc.on.doc")
+                                }
+                            }
+                        } header: {
+                            Text("Not what you expected?")
+                        } footer: {
+                            Text("Asks the AI to send the whole plan again with your note. Nothing was saved.")
                         }
                     }
                 }
@@ -334,28 +364,39 @@ struct PlanImportPreviewView: View {
 private struct ChangeRow: View {
     let title: String
     let detail: String
-    let isUpdate: Bool
-    var isRemoval = false
+    let action: PlanImportModel.ChangeAction
+
+    init(title: String, detail: String, isUpdate: Bool) {
+        self.init(title: title, detail: detail, action: isUpdate ? .update : .add)
+    }
+
+    init(title: String, detail: String, action: PlanImportModel.ChangeAction) {
+        self.title = title
+        self.detail = detail
+        self.action = action
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
             AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Spacing.xSmall) {
                 Text(title).bold()
+                    .strikethrough(action == .remove)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Group {
-                    if isRemoval {
-                        Text("Removes")
-                    } else if isUpdate {
-                        Text("Updates")
-                    } else {
-                        Text("New")
+                    switch action {
+                    case .remove: Text("Removes")
+                    case .update: Text("Updates")
+                    case .add: Text("New")
+                    case .keep: Text("Unchanged")
                     }
                 }
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(action == .keep ? .secondary : .primary)
             }
             Text(detail).font(.footnote).foregroundStyle(.secondary)
+                .strikethrough(action == .remove)
         }
+        .opacity(action == .keep ? 0.7 : 1)
         .accessibilityElement(children: .combine)
     }
 }

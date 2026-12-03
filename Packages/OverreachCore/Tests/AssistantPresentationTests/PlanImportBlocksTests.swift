@@ -45,9 +45,14 @@ struct PlanImportBlocksTests {
         await model.read(text: plan)
         let preview = try #require(model.preview)
         #expect(preview.canImport)
-        #expect(preview.blocks.map(\.name) == ["Strength", "Hypertrophy"])
-        #expect(preview.blocks[0].detail == "Strength · 6 weeks from Jan 4, 2027 · 1 session per week · Lower")
-        #expect(preview.blocks[1].detail == "4 weeks from Feb 15, 2027 · 1 session per week · Lower")
+        // The whole plan after confirming: the earlier block stays, the plan's two are new.
+        #expect(preview.blocks.map(\.name) == ["Hypertrophy", "Strength", "Hypertrophy"])
+        #expect(preview.blocks.map(\.action) == [.keep, .add, .add])
+        #expect(preview.blocks[0].detail == "From Sep 1, 2026")
+        #expect(preview.blocks[1].detail == "Strength · 6 weeks from Jan 4, 2027 · 1 session per week · Lower")
+        #expect(preview.blocks[2].detail == "4 weeks from Feb 15, 2027 · 1 session per week · Lower")
+        #expect(preview.modeText == "Replaces your plan from Jan 4, 2027: from that day on, it is the plan below.")
+        #expect(preview.summary == ["Blocks: 2 new, 0 changed, 0 removed, 1 unchanged"])
 
         #expect(await model.confirm())
         #expect(model.resultMessage == "Imported 1 routines, 0 exercise settings and a plan of 2 blocks.")

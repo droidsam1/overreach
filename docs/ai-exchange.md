@@ -282,6 +282,12 @@ The app places the block's sessions again and removes the future runs of session
 the preview lists them before the athlete confirms. Completed runs, and runs the athlete moved or postponed, always
 stay. Blocks and runs the reply does not send are not touched in `extend` mode.
 
+**Preview.** The preview shows the plan as it will be after confirming, not only the reply: every declared block
+that has not ended and every planned run from today on, each marked new, changed, removed or unchanged, with the
+counts and whether the reply replaces the plan from a day or adds to it. Re-importing the same reply shows no
+changes. When the result is not what the athlete wanted, *Not what you expected?* copies a request for the AI with
+their note, that plan as JSON and what it would remove, asking for the whole plan again with `"mode": "replace"`.
+
 **`mode`.**
 
 - `replace` (default, the v1 behaviour): declared blocks from the plan's start are replaced, and planned runs from the
