@@ -9,8 +9,8 @@ import Foundation
 ///   session of its routine was logged that day.
 /// - Rest entries, postponed runs and optional runs are not planned sessions, so a missed day never shows as a
 ///   failure. An optional run that was done still shows on its day.
-/// - Without dated entries the current block's weekly minimum counts (its target when it gives no range); a block
-///   with no strength sessions plans none. Sessions of its optional routines do not count.
+/// - Without dated strength the current block's weekly minimum counts (its target when it gives no range), next to
+///   any dated runs; a block with no strength sessions plans none. Sessions of its optional routines do not count.
 /// - A past day with neither strength nor a run counts as rest, as does one with rest logged: a completed day,
 ///   never a missed one. There is no streak.
 public struct WeekProgress: Hashable, Sendable {
@@ -104,12 +104,14 @@ public struct WeekProgress: Hashable, Sendable {
             }
         }.count
         let runsDone = plannedRuns.filter { $0.completion != nil }.count
-        var planned = plannedStrength.count + plannedRuns.count
-        var done = strengthDone + runsDone
-        if planned == 0, let target = blockTarget(inputs, completed: completed, inWeek: inWeek, calendar: calendar) {
-            planned = target.planned
-            done = target.done
+        var strengthTarget = (planned: plannedStrength.count, done: strengthDone)
+        // Strength without dates (a rotation) counts by the block's weekly target, next to any dated runs.
+        if plannedStrength.isEmpty,
+           let target = blockTarget(inputs, completed: completed, inWeek: inWeek, calendar: calendar) {
+            strengthTarget = target
         }
+        let planned = strengthTarget.planned + plannedRuns.count
+        let done = strengthTarget.done + runsDone
 
         let recorded = inputs.recordedRuns.filter { $0.startedAt <= now }
         let runDays = Set(recorded.map { CalendarDay($0.startedAt, calendar: calendar) })
@@ -135,7 +137,7 @@ public struct WeekProgress: Hashable, Sendable {
         let blockWeek = inputs.currentBlock.flatMap { Self.blockWeek($0, today: today, calendar: calendar) }
         let progress = WeekProgress(
             days: days, sessionsPlanned: planned, sessionsDone: done,
-            strengthPlanned: plannedStrength.count, strengthDone: strengthDone,
+            strengthPlanned: strengthTarget.planned, strengthDone: strengthTarget.done,
             runsPlanned: plannedRuns.count, runsDone: runsDone,
             block: blockWeek,
             hasEntries: planned > 0 || blockWeek != nil

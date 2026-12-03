@@ -1110,7 +1110,7 @@ public final class TodayModel {
             goal: goal, today: today, now: now, runs: record.runs,
             runningBreak: runningBreak, runReadFailed: record.runReadFailed,
             lowerBody: training.lowerBody,
-            rotation: rotation
+            rotation: rotation, blocks: profile?.declaredBlocks ?? []
         )
         loadWorkoutContext(today: today, profile: profile, record: record)
         updateDeloadSession()
@@ -1334,10 +1334,11 @@ public final class TodayModel {
             .union(protectedRuns.map(\.day))
     }
 
+    // swiftlint:disable:next function_parameter_count
     private func loadRunningPlan(
         goal: TrainingGoal?, today: CalendarDay, now: Date, runs: [RunActivity],
         runningBreak: DetectedDeload?, runReadFailed: Bool, lowerBody: LowerBodyLoad.Level,
-        rotation: RotationProjection?
+        rotation: RotationProjection?, blocks: [TrainingBlock]
     ) {
         let running = goal?.running
         let schedule = goal?.scheduledRuns.filter { !$0.isPostponed } ?? []
@@ -1358,7 +1359,8 @@ public final class TodayModel {
             runs: runReadFailed ? [] : runs, now: now, calendar: calendar,
             runningBreak: runReadFailed ? nil : runningBreak, strength: goal?.scheduledStrength ?? [],
             priority: goal?.effectivePriority ?? .balanced, allowEffortOnly: !runReadFailed,
-            lowerBody: lowerBody, rotation: rotation
+            lowerBody: lowerBody, rotation: rotation,
+            legSpacedRuns: blocks.reduce(into: Set<UUID>()) { $0.formUnion($1.legSpacedRunIDs) }
         ), decision != .plannedRest {
             let progression = running?.aimsForPainFree == true && !runReadFailed
                 ? RunWalkProgression.advise(

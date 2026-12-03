@@ -79,4 +79,37 @@ struct WeekProgressPlanTests {
         #expect(run == structured)
         #expect(run.prescription?.structure?.recovery == .walk)
     }
+
+    // MARK: Undated rotation next to planned runs (hybrid)
+
+    @Test func anUndatedRotationCountsByTheBlockTargetNextToTheRequiredRunsOnly() throws {
+        let required = PlannedRun(day: day(17), purpose: .easy, durationMinutes: 20)
+        let optional = PlannedRun(day: day(20), purpose: .long, distanceMeters: 3_000, isOptional: true)
+        let inputs = WeekProgress.Inputs(
+            runs: [required, optional], sessions: [session(upper, on: 16), session(mobility, on: 17)],
+            currentBlock: block(perWeek: 3, minimum: 2)
+        )
+        let week = try #require(WeekProgress.make(inputs, now: now, calendar: calendar))
+        // Two required lifts and one required run; the third lift, the mobility session and the long run are extras.
+        #expect(week.sessionsPlanned == 3)
+        #expect(week.sessionsDone == 1)
+        #expect(week.strengthPlanned == 2 && week.strengthDone == 1)
+        #expect(week.runsPlanned == 1 && week.runsDone == 0)
+    }
+
+    @Test func aTravelWeekWithNoStrengthAndNoRunsPlansNothingAndMissesNothing() throws {
+        let inputs = WeekProgress.Inputs(currentBlock: block(perWeek: 0))
+        let week = try #require(WeekProgress.make(inputs, now: now, calendar: calendar))
+        #expect(week.sessionsPlanned == 0 && week.sessionsDone == 0)
+        #expect(week.days.filter { $0.day < day(18) }.allSatisfy { $0.done == .restLogged })
+    }
+
+    @Test func aRestBlockStillShowsItsOwnRunsAsTheOnlyPlannedSessions() throws {
+        let run = PlannedRun(day: day(19), purpose: .easy, durationMinutes: 20)
+        let week = try #require(WeekProgress.make(
+            .init(runs: [run], currentBlock: block(perWeek: 0)), now: now, calendar: calendar
+        ))
+        #expect(week.sessionsPlanned == 1)
+        #expect(week.strengthPlanned == 0)
+    }
 }

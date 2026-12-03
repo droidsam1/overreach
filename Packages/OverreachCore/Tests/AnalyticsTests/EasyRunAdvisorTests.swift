@@ -18,7 +18,8 @@ struct EasyRunAdvisorTests {
         level: ReadinessLevel = .amber, reasons: [ReadinessReason] = [.shortSleep(hours: 5)],
         schedule: [PlannedRun] = [], runs: [RunActivity], withMetrics: Bool = true, painFree: Bool = false,
         runningBreak: DetectedDeload? = nil, strength: [PlannedStrength] = [],
-        priority: DisciplinePriority = .balanced, lowerBody: LowerBodyLoad.Level = .none
+        priority: DisciplinePriority = .balanced, lowerBody: LowerBodyLoad.Level = .none,
+        legSpacedRuns: Set<UUID> = []
     ) -> EasyRunAdvisor.Decision? {
         var metrics = DailyMetrics(day: today)
         metrics.sleepSeconds = (level == .green ? 8 : 5) * 3_600
@@ -26,7 +27,7 @@ struct EasyRunAdvisorTests {
             goal: RunningGoal(distanceMeters: 5_000, targetSeconds: 900, aimsForPainFree: painFree),
             targetDay: nil, schedule: schedule, readiness: Readiness(level: level, reasons: reasons),
             metrics: withMetrics ? metrics : nil, runs: runs, now: now, calendar: calendar, runningBreak: runningBreak,
-            strength: strength, priority: priority, lowerBody: lowerBody
+            strength: strength, priority: priority, lowerBody: lowerBody, legSpacedRuns: legSpacedRuns
         )
     }
 
@@ -143,5 +144,48 @@ struct EasyRunAdvisorTests {
     @Test func runningPriorityIgnoresTheLegs() {
         let runs = [run(daysAgo: 2, minutes: 30)]
         #expect(decision(runs: runs, priority: .running, lowerBody: .today) != .lowerBodyRecovery(.today))
+    }
+
+    // MARK: Hybrid coordination: a planned run that avoids the day after leg work
+
+    @Test func aPlannedQualityRunThatAvoidsTheDayAfterLegsIsEasedOnAGreenDay() {
+        let plan = PlannedRun(day: today, purpose: .tempo, durationMinutes: 40)
+        let runs = [run(daysAgo: 2, minutes: 40)]
+        let spaced: Set<UUID> = [plan.id]
+        // Without the session's request a green day keeps the run; with it the heavy legs yesterday are said.
+        #expect(decision(level: .green, reasons: [], schedule: [plan], runs: runs, lowerBody: .yesterdayHeavy) == nil)
+        #expect(decision(level: .green, reasons: [], schedule: [plan], runs: runs, lowerBody: .yesterdayHeavy,
+                         legSpacedRuns: spaced)
+            == .heavyLegsBeforePlannedRun(plan: plan, minutes: 15))
+        #expect(decision(schedule: [plan], runs: runs, lowerBody: .yesterdayHeavy, legSpacedRuns: spaced)
+            == .heavyLegsBeforePlannedRun(plan: plan, minutes: 15))
+        // No recent run to base minutes on: the athlete is still told.
+        #expect(decision(level: .green, reasons: [], schedule: [plan], runs: [], lowerBody: .yesterdayHeavy,
+                         legSpacedRuns: spaced)
+            == .heavyLegsBeforePlannedRun(plan: plan, minutes: nil))
+    }
+
+    @Test func theLegSpacingOnlyAppliesToHardRunsAfterHeavyLegsAndNotToRunningFirst() {
+        let tempo = PlannedRun(day: today, purpose: .tempo, durationMinutes: 40)
+        let easy = PlannedRun(day: today, purpose: .easy, durationMinutes: 20)
+        let runs = [run(daysAgo: 2, minutes: 40)]
+        let spaced: Set<UUID> = [tempo.id, easy.id]
+        #expect(decision(level: .green, reasons: [], schedule: [easy], runs: runs, lowerBody: .yesterdayHeavy,
+                         legSpacedRuns: spaced)
+            == .example(minutes: 15, plan: easy, isToday: true, recentRuns: 1))
+        #expect(decision(level: .green, reasons: [], schedule: [tempo], runs: runs, lowerBody: .none,
+                         legSpacedRuns: spaced) == nil)
+        #expect(decision(level: .green, reasons: [], schedule: [tempo], runs: runs, priority: .running,
+                         lowerBody: .yesterdayHeavy, legSpacedRuns: spaced) == nil)
+    }
+
+    @Test func anOptionalRunIsNeverRescheduled() {
+        let optional = PlannedRun(day: today, purpose: .long, durationMinutes: 60, isOptional: true)
+        var goal = TrainingGoal(kind: .hybrid, nextRun: optional)
+        goal.setRunningSchedule([optional])
+        #expect(EasyRunAdvisor.rescheduleDay(for: optional, goal: goal, calendar: calendar) == nil)
+        let required = PlannedRun(day: today, purpose: .long, durationMinutes: 60)
+        goal.setRunningSchedule([required])
+        #expect(EasyRunAdvisor.rescheduleDay(for: required, goal: goal, calendar: calendar) != nil)
     }
 }

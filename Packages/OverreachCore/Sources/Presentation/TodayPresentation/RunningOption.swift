@@ -87,6 +87,13 @@ public struct RunningOption: Hashable, Sendable {
                         + "explosive strength and make the second one harder. A heuristic, not a rule."
                 )
             )
+        case .heavyLegsBeforePlannedRun(let next, let minutes):
+            self = Self.heavyLegsOption(
+                title: title, plan: Self.planText(next, isToday: true, calendar: calendar, format: format),
+                minutes: minutes, adjustment: minutes.flatMap {
+                    Self.adjustment(plan: next, goal: trainingGoal, minutes: $0, calendar: calendar, format: format)
+                }
+            )
         case .returningFromBreak(let replacePlanned):
             self = Self.returningOption(
                 title: title, goal: goal, replacePlanned: replacePlanned, hasRunToday: hasRunToday
@@ -179,6 +186,28 @@ public struct RunningOption: Hashable, Sendable {
             return L10n.format("Keep today's run easy. Try {1} min at a conversational pace.", String(minutes))
         }
         return L10n.format("Try {1} min at a conversational pace in place of the planned session.", String(minutes))
+    }
+
+    /// A planned quality run the day after heavy leg work, when its session asked to avoid that: offers an easy
+    /// substitute and the move the athlete can review, or says so when there is no recent run to base minutes on.
+    private static func heavyLegsOption(
+        title: String, plan: String, minutes: Int?, adjustment: Adjustment?
+    ) -> Self {
+        let advice = minutes.map {
+            L10n.format("Try {1} min at a conversational pace in place of the planned session.", String($0))
+        } ?? L10n.text("Keep today's run easy at a conversational pace, or move it to another day in Plan.")
+        return Self(
+            goal: title, advice: advice, plan: plan,
+            context: L10n.text(
+                "You trained your legs hard yesterday, and this run was planned to avoid the day after leg work."
+            ),
+            evidence: LowerBodyLoad.evidence,
+            explanation: L10n.text(
+                "Strength and endurance work together well over a week. Sessions close together can blunt "
+                    + "explosive strength and make the second one harder. A heuristic, not a rule."
+            ),
+            adjustment: adjustment, offersEasyRun: true, suggestedMinutes: minutes
+        )
     }
 
     private static func returningOption(

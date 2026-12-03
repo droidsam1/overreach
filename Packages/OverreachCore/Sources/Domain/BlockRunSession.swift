@@ -44,4 +44,14 @@ extension TrainingBlock {
             runSessions.map { Self.runID(blockKey: planKey, session: $0.key, week: week) }
         })
     }
+
+    /// Ids of the runs whose session asked to stay off the day after lower-body strength.
+    public var legSpacedRunIDs: Set<UUID> {
+        guard let planKey, let weeks = plannedWeeks, weeks > 0 else { return [] }
+        return Set((1...weeks).flatMap { week in
+            runSessions.filter(\.avoidsDayAfterLowerBody).map {
+                Self.runID(blockKey: planKey, session: $0.key, week: week)
+            }
+        })
+    }
 }
