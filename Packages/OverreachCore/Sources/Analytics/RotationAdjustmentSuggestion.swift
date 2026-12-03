@@ -67,11 +67,13 @@ extension RotationAdjustment {
     ///   - previousLegSession: The latest leg session before the run, usually `projection.last`.
     ///   - runDay: The day of the recorded run.
     ///   - recorded: Adjustments already accepted; a session already postponed is not postponed again.
+    ///   - postponementUnavailableDays: Known conflicts for the postponed session. Other days remain unconfirmed.
     public static func suggest(
         projection: RotationProjection?, session: RotationProjection.Session? = nil,
         carryover: RunCarryover.Level, readiness: ReadinessLevel,
         previousLegSession: RotationProjection.Session?, runDay: CalendarDay,
         recorded: [RotationAdjustment] = [], legResponse: CheckIn.LegResponse? = nil,
+        postponementUnavailableDays: Set<CalendarDay> = [],
         calendar: Calendar = .current, settings: Settings = .init()
     ) -> Suggestion? {
         guard let next = projection?.upcoming.first ?? session else { return nil }
@@ -111,7 +113,9 @@ extension RotationAdjustment {
             let shiftedDay = $0.day.adding(days: days, calendar: calendar)
             return $0.day == next.day || ($0.day == originalDay && shiftedDay == next.day)
         }
-        if !alreadyPostponed, postponementKeepsHeavyGap(projection, settings: settings, calendar: calendar) {
+        let postponedDay = next.day.adding(days: settings.postponeDays, calendar: calendar)
+        if !alreadyPostponed, !postponementUnavailableDays.contains(postponedDay),
+           postponementKeepsHeavyGap(projection, settings: settings, calendar: calendar) {
             return suggestion(.postpone(days: settings.postponeDays), reasons)
         }
         return fallback

@@ -315,6 +315,21 @@ struct TodayRotationAdjustmentTests {
         #expect(sessions.first?.rotationCap == cap)
     }
 
+    @Test(arguments: [PlannedRun.Purpose.intervals, .long, .race, .rest])
+    func postponementDoesNotMoveLegWorkOntoAProtectedRunDay(purpose: PlannedRun.Purpose) async throws {
+        let (store, routines) = history(allHeavy: true)
+        let tomorrow = today.adding(days: 1, calendar: calendar)
+        let goal = TrainingGoal(kind: .hybrid, nextRun: PlannedRun(day: tomorrow, purpose: purpose))
+        try await store.save(AthleteProfile(goal: goal))
+        let model = await load(store)
+
+        #expect(model.rotationOffer == nil)
+        #expect(model.nextAction == .startStrength(routines[0]))
+        #expect(model.rotationRPECap(for: routines[0]) == 8)
+        #expect(await model.acceptRotation() == nil)
+        #expect(await store.profile().rotationAdjustments.isEmpty)
+    }
+
     @Test func keepPlanSurvivesRelaunchAndLeavesTheOriginalRoutine() async {
         let (store, routines) = history()
         var dismissed: CalendarDay?
