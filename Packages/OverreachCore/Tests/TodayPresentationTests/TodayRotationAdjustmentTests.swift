@@ -305,7 +305,7 @@ struct TodayRotationAdjustmentTests {
     @Test func aStableProjectionStartsOnlyOnItsProjectedDayAndYieldsToAnAssignment() async throws {
         let (store, routines) = history()
         let yesterday = now.addingTimeInterval(-86_400)
-        let beforeProjectedDay = await load(store, at: yesterday, hoursSinceStart: 5)
+        let beforeProjectedDay = await load(store, at: yesterday, hoursSinceStart: 44)
         #expect(beforeProjectedDay.nextAction == .runEasy(minutes: 30))
         #expect(beforeProjectedDay.pendingRotationSummary == "Next in your rotation: A")
         #expect(beforeProjectedDay.rotationOffer == nil)
