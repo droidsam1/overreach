@@ -21,9 +21,13 @@ struct TodayRotationAdjustmentTests {
 
     private func history(
         allHeavy: Bool = false, templates: Bool = true, torsoFirst: Bool = false,
-        variableRest: Bool = false, repeatC: Bool = false, completedToday: Bool = false
+        variableRest: Bool = false, repeatC: Bool = false, completedToday: Bool = false,
+        torsoWithLegs: Bool = false
     ) -> (TestStore, [Routine]) {
         let routines = ["A", "B", "C", "D"].enumerated().map { index, name in
+            if index == 0, torsoWithLegs {
+                return Routine(name: "Torso + accessories", exerciseIDs: [bench.id, squat.id])
+            }
             let heavy = allHeavy || (torsoFirst ? index == 1 : index < 2)
             return Routine(name: name, exerciseIDs: [heavy ? squat.id : bench.id])
         }
@@ -48,7 +52,8 @@ struct TodayRotationAdjustmentTests {
 
     private func load(
         _ store: TestStore, at date: Date? = nil, hard: Bool = true,
-        hoursSinceStart: Double = 30, hasEarlierRun: Bool = true, dismissed: CalendarDay? = nil,
+        hoursSinceStart: Double = 30, hasEarlierRun: Bool = true, effortKnown: Bool = true,
+        dismissed: CalendarDay? = nil,
         checkIns: (any CheckInRepository)? = nil,
         saveDismissal: @escaping @MainActor (CalendarDay) -> Void = { _ in },
         feedback: RotationFeedback = RotationFeedback()
@@ -57,7 +62,7 @@ struct TodayRotationAdjustmentTests {
         let run = RunActivity(
             id: "recent", source: .garmin, name: "Park run",
             startedAt: now.addingTimeInterval(-hoursSinceStart * 3_600), durationSeconds: 1_800,
-            distanceMeters: 4_000, elevationLossMeters: 25, aerobicTrainingEffect: hard ? 4.2 : 2
+            distanceMeters: 4_000, elevationLossMeters: 25, aerobicTrainingEffect: effortKnown ? (hard ? 4.2 : 2) : nil
         )
         let earlier = RunActivity(
             id: "earlier", source: .garmin, startedAt: now.addingTimeInterval(-7 * 86_400),
@@ -74,9 +79,15 @@ struct TodayRotationAdjustmentTests {
         return model
     }
 
-    @Test func variableRestUsesRecentRunOnlyAfterRequestingStrength() async {
+    @Test func variableRestUsesRecentRunOnlyAfterRequestingStrength() async throws {
         let (store, _) = history(variableRest: true)
+        let profile = try await store.profile()
+        let sessions = await store.sessions(from: .distantPast, to: now)
         let model = await load(store, hard: false, hoursSinceStart: 20)
+        #expect(model.nextAction == .runEasy(minutes: 30))
+        #expect(model.pendingRotationSummary == "Next in your rotation: A")
+        #expect(model.rotationExplanation.isEmpty)
+        #expect(model.rotationOffer == nil)
         #expect(model.canRequestStrengthOption)
         #expect(model.optionalStrengthRunAdvice.isEmpty)
 
@@ -88,11 +99,16 @@ struct TodayRotationAdjustmentTests {
 
         model.setShowsOptionalStrength(false)
         #expect(model.optionalStrengthRunAdvice.isEmpty)
+        #expect(try await store.profile() == profile)
+        #expect(await store.sessions(from: .distantPast, to: now).map(\.id) == sessions.map(\.id))
     }
 
     @Test func repeatedSlotUsesTheAthletesChoiceWithoutReordering() async throws {
         let (store, _) = history(repeatC: true)
         let model = await load(store)
+        #expect(model.nextAction == .runEasy(minutes: 30))
+        #expect(model.pendingRotationSummary == nil)
+        #expect(model.scheduledStrengthToday == nil)
         model.setShowsOptionalStrength(true)
         let next = try #require(model.strengthChoices.first { $0.title == "B" })
         model.chooseStrengthSession(next.id)
@@ -102,22 +118,38 @@ struct TodayRotationAdjustmentTests {
         #expect(try await store.profile().rotationAdjustments.isEmpty)
     }
 
-    @Test func aCompletedLiftHidesTheOption() async {
-        let (store, _) = history(variableRest: true, completedToday: true)
+    @Test func aCompletedLiftHidesTheOption() async throws {
+        let (store, routines) = history(variableRest: true, completedToday: true)
+        var goal = TrainingGoal(kind: .hybrid)
+        goal.setStrengthSchedule([PlannedStrength(day: today, routineID: routines[0].id)])
+        let profile = AthleteProfile(goal: goal)
+        try await store.save(profile)
+
         let model = await load(store)
+        #expect(model.nextAction == .trainedToday)
+        #expect(model.scheduledStrengthToday?.status == "Completed")
+        #expect(try await store.profile() == profile)
         model.setShowsOptionalStrength(true)
         #expect(!model.canRequestStrengthOption)
         #expect(model.optionalStrengthRunAdvice.isEmpty)
+        #expect(model.pendingRotationSummary == nil)
+        #expect(model.rotationOffer == nil)
     }
 
-    @Test func aRunTodayLeavesTheStrengthSlotPending() async {
+    @Test func aRunTodayLeavesTheStrengthSlotPending() async throws {
         let (store, _) = history(variableRest: true)
+        let profile = try await store.profile()
         let model = await load(store, hoursSinceStart: 2)
         #expect(model.nextAction == .trainedToday)
         #expect(!model.canRequestStrengthOption)
+        #expect(model.pendingRotationSummary == "Next in your rotation: A")
+        #expect(model.scheduledStrengthToday == nil)
+        #expect(model.rotationOffer == nil)
 
         let tomorrow = now.addingTimeInterval(86_400)
         let next = await load(store, at: tomorrow, hoursSinceStart: 2)
+        #expect(next.pendingRotationSummary == model.pendingRotationSummary)
+        #expect(try await store.profile() == profile)
         next.setShowsOptionalStrength(true)
         #expect(next.optionalStrengthRunAdvice.first?.contains("Keep A at the previous load") == true)
     }
@@ -206,15 +238,108 @@ struct TodayRotationAdjustmentTests {
         #expect(model.rotationExplanation.contains { $0.contains("19.5 hours ago") })
     }
 
-    @Test func aCloseHardRunReconsidersLegWorkAndPreservesTorso() async {
-        let (legs, _) = history()
-        let legsModel = await load(legs, hoursSinceStart: 20)
-        #expect(legsModel.rotationOffer != nil)
+    enum Effort: CaseIterable {
+        case easy, hard, unknown
+    }
 
-        let (torso, routines) = history(torsoFirst: true)
-        let torsoModel = await load(torso, hoursSinceStart: 20)
-        #expect(torsoModel.nextAction == .startStrength(routines[0]))
+    @Test(arguments: Effort.allCases)
+    func theSameRunIsAssessedAgainstTheActualLegDemand(effort: Effort) async {
+        let (legs, routines) = history()
+        let (torso, torsoRoutines) = history(torsoFirst: true)
+        let (torsoWithLegs, hybridRoutines) = history(torsoWithLegs: true)
+        let hard = effort == .hard
+        let known = effort != .unknown
+        let legsModel = await load(legs, hard: hard, hoursSinceStart: 20, hasEarlierRun: known, effortKnown: known)
+        let torsoModel = await load(torso, hard: hard, hoursSinceStart: 20, hasEarlierRun: known, effortKnown: known)
+        let hybridModel = await load(
+            torsoWithLegs, hard: hard, hoursSinceStart: 20, hasEarlierRun: known, effortKnown: known
+        )
+
+        #expect(torsoModel.nextAction == .startStrength(torsoRoutines[0]))
         #expect(torsoModel.rotationOffer == nil)
+        #expect(torsoModel.rotationExplanation.isEmpty)
+
+        #expect(legsModel.nextAction == .startStrength(routines[0]))
+        #expect(hybridModel.nextAction == .startStrength(hybridRoutines[0]))
+        #expect(legsModel.rotationOffer?.kind == (hard ? .swap : nil))
+        #expect(hybridModel.rotationOffer?.kind == legsModel.rotationOffer?.kind)
+        for model in [legsModel, hybridModel] {
+            #expect(model.rotationExplanation.contains { $0.contains("Park run") && $0.contains("19.5 hours ago") })
+            #expect(model.rotationExplanation.contains("Readiness: Green · coaching heuristic"))
+            if known {
+                let effect = hard ? "Aerobic training effect 4.2" : "Aerobic training effect 2"
+                #expect(model.rotationExplanation.contains { $0.contains(effect) })
+            } else {
+                #expect(model.rotationExplanation.contains("Recent running exposure is unknown."))
+                #expect(model.rotationExplanation.contains { $0.contains("Unknown · 19.5 hours ago") })
+            }
+        }
+        #expect(legsModel.rotationExplanation.first == (hard ? legsModel.rotationOffer?.title : "Keep A as planned."))
+    }
+
+    @Test func datedAndExplicitStrengthIntentAssessTheSameRunWithoutReordering() async throws {
+        let (store, routines) = history(variableRest: true)
+        let intent = await load(store, hoursSinceStart: 20)
+        #expect(intent.rotationExplanation.isEmpty)
+        intent.setShowsOptionalStrength(true)
+        let advice = intent.optionalStrengthRunAdvice
+        #expect(advice.first == "Keep A at the previous load and cap the targets at RPE 8.")
+        #expect(intent.rotationOffer == nil)
+        #expect(intent.scheduledStrengthToday == nil)
+
+        var goal = TrainingGoal(kind: .hybrid)
+        let assignment = PlannedStrength(day: today, routineID: routines[0].id)
+        goal.setStrengthSchedule([assignment])
+        let profile = AthleteProfile(goal: goal)
+        try await store.save(profile)
+        let dated = await load(store, hoursSinceStart: 20)
+        #expect(dated.scheduledStrengthToday?.id == assignment.id)
+        #expect(dated.pendingRotationSummary == nil)
+        #expect(dated.nextAction == .startStrength(routines[0]))
+        #expect(dated.rotationExplanation == advice)
+        #expect(dated.rotationOffer == nil)
+        #expect(!dated.canRequestStrengthOption)
+        #expect(try await store.profile() == profile)
+    }
+
+    @Test func aStableProjectionStartsOnlyOnItsProjectedDayAndYieldsToAnAssignment() async throws {
+        let (store, routines) = history()
+        let yesterday = now.addingTimeInterval(-86_400)
+        let beforeProjectedDay = await load(store, at: yesterday, hoursSinceStart: 44)
+        #expect(beforeProjectedDay.nextAction != .startStrength(routines[0]))
+        #expect(beforeProjectedDay.pendingRotationSummary == "Next in your rotation: A")
+        #expect(beforeProjectedDay.rotationOffer == nil)
+
+        let projectedDay = await load(store, hoursSinceStart: 20)
+        #expect(projectedDay.nextAction == .startStrength(routines[0]))
+        #expect(projectedDay.pendingRotationSummary == nil)
+        #expect(projectedDay.rotationOffer?.kind == .swap)
+
+        var goal = TrainingGoal(kind: .hybrid)
+        let assignment = PlannedStrength(day: today, routineID: routines[3].id)
+        goal.setStrengthSchedule([assignment])
+        let profile = AthleteProfile(goal: goal)
+        try await store.save(profile)
+        let assigned = await load(store, hoursSinceStart: 20)
+        #expect(assigned.nextAction == .startStrength(routines[3]))
+        #expect(assigned.scheduledStrengthToday?.id == assignment.id)
+        #expect(assigned.pendingRotationSummary == nil)
+        #expect(assigned.rotationOffer == nil)
+        #expect(try await store.profile() == profile)
+    }
+
+    @Test func aPriorityRunWinsOverAProjectedLiftWithoutReordering() async throws {
+        let (store, _) = history()
+        let interval = PlannedRun(day: today, purpose: .intervals, durationMinutes: 40)
+        let profile = AthleteProfile(goal: TrainingGoal(kind: .hybrid, nextRun: interval, priority: .running))
+        try await store.save(profile)
+
+        let model = await load(store, hoursSinceStart: 20)
+        #expect(model.nextAction == .reviewRun)
+        #expect(model.scheduledRunsToday.map(\.id) == [interval.id])
+        #expect(model.rotationOffer == nil)
+        #expect(model.rotationExplanation.isEmpty)
+        #expect(try await store.profile() == profile)
     }
 
     @Test func acceptingASwapStartsTheLighterRoutineAndRecordsItsOriginalDay() async throws {
@@ -319,9 +444,12 @@ struct TodayRotationAdjustmentTests {
         let (store, routines) = history()
         var dismissed: CalendarDay?
         let model = await load(store, saveDismissal: { dismissed = $0 })
-        #expect(model.rotationOffer != nil)
+        #expect(model.rotationOffer?.dismissTitle == "Keep plan")
+        #expect(model.rotationExplanation.contains { $0.contains("Aerobic training effect 4.2") })
         model.dismissRotation()
         #expect(model.rotationOffer == nil)
+        #expect(model.rotationExplanation.isEmpty)
+        #expect(model.nextAction == .startStrength(routines[0]))
         #expect(dismissed == today)
         let relaunched = await load(store, dismissed: dismissed)
         #expect(relaunched.rotationOffer == nil)

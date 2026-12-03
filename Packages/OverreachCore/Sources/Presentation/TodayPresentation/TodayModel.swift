@@ -45,6 +45,7 @@ public final class TodayModel {
     private var recentRunPain = false
     public private(set) var recentTrainingDays: [RecentTrainingDay] = []
     public private(set) var scheduledStrengthToday: ScheduledTrainingRow?
+    public private(set) var pendingRotationSummary: String?
     public private(set) var scheduledRunsToday: [ScheduledTrainingRow] = []
     public private(set) var strengthOption: StrengthOption?
     public private(set) var runningOption: RunningOption?
@@ -946,6 +947,7 @@ public final class TodayModel {
         isLoading = true
         newSectionHints = []
         scheduledStrengthToday = nil
+        pendingRotationSummary = nil
         scheduledRunsToday = []
         weekProgress = nil
         usualStrengthMinutes = nil
@@ -1079,12 +1081,13 @@ public final class TodayModel {
         tomorrowSessions = TodayDone.outlook(
             goal: goal, tomorrow: today.adding(days: 1, calendar: calendar), routines: record.routines, format: format
         )
-        let nextSlot = recentWorkouts?.planned ?? recentWorkouts?.rotation?.next
+        let nextSlot = recentWorkouts?.planned
         let strengthDone = training.hasStrength
         let usesRotation = recentWorkouts?.planned == nil && assignment == nil && !strengthDone
         let resolved = usesRotation
             ? rotationStrength(rotation, today: today, record: record, adjustments: adjustments)
             : RotationStrength()
+        pendingRotationSummary = usesRotation ? pendingRotation(after: resolved) : nil
         let strength = resolved.routine ?? nextSlot.flatMap { slot in
             record.routines.first { $0.id.uuidString == slot.id }
         }
@@ -1169,6 +1172,13 @@ public final class TodayModel {
         var routine: Routine?
         var swapped = false
         var postponed = false
+    }
+
+    private func pendingRotation(after resolved: RotationStrength) -> String? {
+        guard resolved.routine == nil, !resolved.postponed, let pending = recentWorkouts?.rotation?.next else {
+            return nil
+        }
+        return L10n.format("Next in your rotation: {1}", pending.name)
     }
 
     private func rotationStrength(
