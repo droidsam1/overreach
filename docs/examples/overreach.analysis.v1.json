@@ -1,0 +1,370 @@
+{
+  "asOf" : "2027-01-27",
+  "format" : "overreach.analysis",
+  "plan" : {
+    "activeBlock" : {
+      "focus" : "hypertrophy",
+      "maxSessionsPerWeek" : 3,
+      "minSessionsPerWeek" : 2,
+      "name" : "Sample block",
+      "optionalRoutines" : [
+        "Sample C"
+      ],
+      "plannedWeeks" : 6,
+      "routines" : [
+        "Sample A",
+        "Sample B"
+      ],
+      "sessionsPerWeek" : 3,
+      "start" : "2027-01-04"
+    },
+    "goal" : {
+      "kind" : "hybrid",
+      "priority" : "strength",
+      "priorityLifts" : [
+        "Sample Squat"
+      ],
+      "running" : {
+        "aimsForPainFree" : true,
+        "continuous" : true,
+        "distanceMeters" : 5000
+      }
+    },
+    "upcomingRuns" : [
+      {
+        "completed" : false,
+        "day" : "2027-01-29",
+        "durationMinutes" : 20,
+        "optional" : true,
+        "purpose" : "easy"
+      }
+    ]
+  },
+  "producer" : {
+    "name" : "Overreach",
+    "version" : "0.0.0-fixture"
+  },
+  "source" : {
+    "format" : "overreach.context",
+    "generatedAt" : "2027-01-27T20:00:00Z",
+    "period" : {
+      "from" : "2026-11-23",
+      "to" : "2027-01-27"
+    },
+    "version" : 1
+  },
+  "timeZone" : "UTC",
+  "units" : {
+    "distance" : "m",
+    "duration" : "s",
+    "heartRate" : "bpm",
+    "hrv" : "ms",
+    "sessionLoad" : "rpe·min",
+    "weight" : "kg"
+  },
+  "version" : 1,
+  "weekStart" : "monday",
+  "weeks" : [
+    {
+      "activities" : 3,
+      "coveredDays" : 7,
+      "effectiveSets" : 18,
+      "end" : "2027-01-10",
+      "partial" : false,
+      "planned" : {
+        "maximumStrengthSessions" : 3,
+        "requiredStrengthSessions" : 2
+      },
+      "runDistanceMeters" : 4000,
+      "runs" : 1,
+      "sessionLoad" : 420,
+      "sessionLoadSessions" : 1,
+      "start" : "2027-01-04",
+      "strengthSessions" : 2,
+      "trainingDays" : 3,
+      "workingSets" : 12
+    },
+    {
+      "activities" : 3,
+      "coveredDays" : 7,
+      "effectiveSets" : 18,
+      "end" : "2027-01-17",
+      "partial" : false,
+      "planned" : {
+        "completedOptionalRuns" : 0,
+        "completedRequiredRuns" : 1,
+        "maximumStrengthSessions" : 3,
+        "optionalRuns" : 1,
+        "requiredRuns" : 1,
+        "requiredStrengthSessions" : 2
+      },
+      "runDistanceMeters" : 4000,
+      "runs" : 1,
+      "sessionLoad" : 420,
+      "sessionLoadSessions" : 1,
+      "start" : "2027-01-11",
+      "strengthSessions" : 2,
+      "trainingDays" : 2,
+      "workingSets" : 12
+    },
+    {
+      "activities" : 0,
+      "coveredDays" : 7,
+      "effectiveSets" : 0,
+      "end" : "2027-01-24",
+      "partial" : false,
+      "planned" : {
+        "maximumStrengthSessions" : 3,
+        "requiredStrengthSessions" : 2
+      },
+      "runDistanceMeters" : 0,
+      "runs" : 0,
+      "sessionLoadSessions" : 0,
+      "start" : "2027-01-18",
+      "strengthSessions" : 0,
+      "trainingDays" : 0,
+      "workingSets" : 0
+    },
+    {
+      "activities" : 1,
+      "coveredDays" : 3,
+      "effectiveSets" : 9,
+      "end" : "2027-01-27",
+      "partial" : true,
+      "planned" : {
+        "completedOptionalRuns" : 0,
+        "completedRequiredRuns" : 0,
+        "maximumStrengthSessions" : 3,
+        "optionalRuns" : 1,
+        "requiredRuns" : 1,
+        "requiredStrengthSessions" : 2
+      },
+      "runDistanceMeters" : 0,
+      "runs" : 0,
+      "sessionLoadSessions" : 0,
+      "start" : "2027-01-25",
+      "strengthSessions" : 1,
+      "trainingDays" : 1,
+      "workingSets" : 6
+    }
+  ],
+  "windows" : [
+    {
+      "coverage" : {
+        "completeWeeks" : 3,
+        "coveredDays" : 24,
+        "partialWeeks" : 1,
+        "uncoveredWeeks" : 0
+      },
+      "exercises" : [
+        {
+          "bestEstimatedOneRepMax" : {
+            "date" : "2027-01-04",
+            "kg" : 82
+          },
+          "evidenceKey" : "e1rm-estimation",
+          "exercise" : "Sample Bench Press",
+          "exposures" : 5,
+          "firstEstimatedOneRepMax" : {
+            "date" : "2027-01-04",
+            "kg" : 82
+          },
+          "lastEstimatedOneRepMax" : {
+            "date" : "2027-01-25",
+            "kg" : 82
+          },
+          "status" : "stalled",
+          "warmupSets" : 0,
+          "workingSets" : 15,
+          "workingSetsWithRPE" : 15
+        },
+        {
+          "bestEstimatedOneRepMax" : {
+            "date" : "2027-01-25",
+            "kg" : 154.2
+          },
+          "evidenceKey" : "e1rm-estimation",
+          "exercise" : "Sample Squat",
+          "exposures" : 5,
+          "firstEstimatedOneRepMax" : {
+            "date" : "2027-01-04",
+            "kg" : 141.8
+          },
+          "lastEstimatedOneRepMax" : {
+            "date" : "2027-01-25",
+            "kg" : 154.2
+          },
+          "status" : "progressing",
+          "warmupSets" : 5,
+          "workingSets" : 15,
+          "workingSetsWithRPE" : 10
+        }
+      ],
+      "from" : "2027-01-04",
+      "missing" : [
+        {
+          "count" : 5,
+          "key" : "rpe",
+          "reason" : "notRecorded"
+        },
+        {
+          "count" : 3,
+          "key" : "sessionLoad",
+          "reason" : "notRecorded"
+        },
+        {
+          "count" : 2,
+          "key" : "runWalk",
+          "reason" : "notRecorded"
+        },
+        {
+          "count" : 2,
+          "key" : "pain",
+          "reason" : "absent"
+        }
+      ],
+      "muscles" : [
+        {
+          "directSets" : 15,
+          "effectiveSets" : 15,
+          "effectiveSetsPerWeek" : 4,
+          "evidenceKey" : "effective-set-threshold",
+          "fractionalSets" : 0,
+          "muscle" : "chest"
+        },
+        {
+          "directSets" : 0,
+          "effectiveSets" : 7.5,
+          "effectiveSetsPerWeek" : 2,
+          "evidenceKey" : "effective-set-threshold",
+          "fractionalSets" : 7.5,
+          "muscle" : "glutes"
+        },
+        {
+          "directSets" : 15,
+          "effectiveSets" : 15,
+          "effectiveSetsPerWeek" : 4,
+          "evidenceKey" : "effective-set-threshold",
+          "fractionalSets" : 0,
+          "muscle" : "quadriceps"
+        },
+        {
+          "directSets" : 0,
+          "effectiveSets" : 7.5,
+          "effectiveSetsPerWeek" : 2,
+          "evidenceKey" : "effective-set-threshold",
+          "fractionalSets" : 7.5,
+          "muscle" : "triceps"
+        }
+      ],
+      "pain" : {
+        "checkInsWithLocalizedPain" : 1,
+        "checkInsWithRedFlags" : 0,
+        "evidenceKey" : "localized-pain-guidance",
+        "notSettledByMorning" : 0,
+        "runsWithAnswers" : 0,
+        "runsWithoutAnswers" : 2
+      },
+      "recovery" : {
+        "hrv" : [
+          {
+            "evidenceKey" : "hrv-metric-type",
+            "metric" : "rmssd",
+            "trend" : {
+              "days" : 22,
+              "earlierMean" : 52.1,
+              "laterMean" : 51.7,
+              "mean" : 51.9,
+              "windowDays" : 24
+            }
+          },
+          {
+            "evidenceKey" : "hrv-metric-type",
+            "metric" : "sdnn",
+            "trend" : {
+              "days" : 8,
+              "earlierMean" : 40,
+              "laterMean" : 40,
+              "mean" : 40,
+              "windowDays" : 24
+            }
+          }
+        ],
+        "restingHeartRate" : {
+          "days" : 22,
+          "earlierMean" : 53,
+          "laterMean" : 52.9,
+          "mean" : 53,
+          "windowDays" : 24
+        },
+        "sleepSeconds" : {
+          "days" : 22,
+          "earlierMean" : 26550,
+          "laterMean" : 26370,
+          "mean" : 26468,
+          "windowDays" : 24
+        },
+        "sources" : [
+          "appleHealth",
+          "garmin"
+        ],
+        "steps" : {
+          "days" : 8,
+          "earlierMean" : 9000,
+          "laterMean" : 9000,
+          "mean" : 9000,
+          "windowDays" : 24
+        }
+      },
+      "running" : {
+        "distanceMeters" : 8000,
+        "duplicatesRemoved" : 0,
+        "durationSeconds" : 3600,
+        "evidenceKey" : "run-walk-progression",
+        "longestRunMeters" : 4000,
+        "runs" : 2,
+        "runsPerWeek" : {
+          "maximum" : 1,
+          "minimum" : 0,
+          "perWeek" : 0.67,
+          "total" : 2,
+          "weeks" : 3,
+          "zeroWeeks" : 1
+        },
+        "runsWithRunWalk" : 0,
+        "runsWithoutContinuityData" : 2,
+        "sources" : [
+          "appleHealth",
+          "garmin"
+        ]
+      },
+      "strength" : {
+        "activities" : 7,
+        "sessionLoad" : 840,
+        "sessionLoadEarlierPerWeek" : 420,
+        "sessionLoadLaterPerWeek" : 0,
+        "sessionLoadSessions" : 2,
+        "sessions" : 5,
+        "sessionsPerWeek" : {
+          "maximum" : 2,
+          "minimum" : 0,
+          "perWeek" : 1.33,
+          "total" : 4,
+          "weeks" : 3,
+          "zeroWeeks" : 1
+        },
+        "sources" : [
+          "app"
+        ],
+        "trainingDays" : 6,
+        "warmupSets" : 5,
+        "watchMatchedSessions" : 0,
+        "watchUnmatchedRecordings" : 1,
+        "workingSets" : 30,
+        "workingSetsWithRPE" : 25
+      },
+      "to" : "2027-01-27",
+      "weeks" : 4
+    }
+  ]
+}
