@@ -116,6 +116,22 @@ struct HybridPlanningTests {
         #expect(fewer.sets.map(\.weightKg) == [100, nil])
     }
 
+    @Test func assistanceStaysInAPlannedWeekAndADeload() {
+        let target = ExerciseTarget(
+            sets: Array(repeating: PlannedSet(weightKg: 30, reps: 5, targetRPE: 8), count: 4), reasons: []
+        )
+        for offset in [-1.0, 1.0] {
+            let week = PlanWeekAdjustment.applied(
+                .init(week: 3, rpeOffset: offset), week: 3, to: target, loadIsAssistance: true
+            )
+            #expect(week.sets.map(\.weightKg) == [30, 30, 30, 30])
+            #expect(week.sets.allSatisfy { $0.targetRPE == 8 + offset })
+        }
+        let deload = DeloadPlan.standard.applied(to: target, incrementKg: 2.5, loadIsAssistance: true)
+        #expect(deload.sets == Array(repeating: PlannedSet(weightKg: 30, reps: 5, targetRPE: 7), count: 2))
+        #expect(deload.reasons.first == .deloadWeek(sets: 2, loadReduction: 0, maximumRPE: 7))
+    }
+
     // MARK: Frequency range and rest blocks
 
     @Test func aBlockWithoutStrengthOffersNoSession() {

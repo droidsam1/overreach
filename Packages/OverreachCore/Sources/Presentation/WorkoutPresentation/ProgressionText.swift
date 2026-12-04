@@ -59,6 +59,21 @@ extension ReasonContext {
         )
     }
 
+    /// Without a load reduction the exercise is assisted: its assistance stays.
+    func deloadWeek(sets: Int, reduction: Double, maximumRPE: Double) -> String {
+        let effort = effortScale.text(rpe: maximumRPE, format: format)
+        guard reduction > 0 else {
+            return L10n.format(
+                "Deload week: {1} working sets and {2} at most, with the same assistance, to shed fatigue.",
+                sets, effort
+            )
+        }
+        return L10n.format(
+            "Deload week: {1} working sets, about {2} less load and {3} at most, to shed fatigue.",
+            sets, format.number(reduction * 100, maxFractionDigits: 0) + " %", effort
+        )
+    }
+
     func allRepsCompleted() -> String {
         guard canAddLoad else { return L10n.text("Last time you completed every rep.") }
         return L10n.format("Today: go up to {1}. Last time you completed every rep.", weight)
@@ -137,11 +152,7 @@ extension ProgressionReason {
                 : L10n.format("{1} RPE harder", format.number(offset, maxFractionDigits: 1))
             return L10n.format("Week {1} of your plan: {2} working sets at {3}.", week, sets, effort)
         case let .deloadWeek(sets, reduction, maximumRPE):
-            return L10n.format(
-                "Deload week: {1} working sets, about {2} less load and {3} at most, to shed fatigue.",
-                sets, format.number(reduction * 100, maxFractionDigits: 0) + " %",
-                context.effortScale.text(rpe: maximumRPE, format: format)
-            )
+            return context.deloadWeek(sets: sets, reduction: reduction, maximumRPE: maximumRPE)
         }
     }
 }

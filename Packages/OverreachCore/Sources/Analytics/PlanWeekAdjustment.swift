@@ -22,10 +22,12 @@ public enum PlanWeekAdjustment {
     /// `target` with the week's sets (at least one, extra sets repeat the last one) and RPE offset. A set whose RPE
     /// changes gets the load that allows its reps at the new RPE (`LoadPrescription.fractionOfOneRepMax`, evidence
     /// `rir-based-rpe`), rounded to `incrementKg`; a lowered load is never rounded up to the old one nor a raised
-    /// load down below it. Sets without a load (bodyweight) and sets whose RPE is clamped stay. The plan's reason
-    /// comes first.
+    /// load down below it. Sets without a load (bodyweight) and sets whose RPE is clamped stay. When the weight
+    /// is assistance (`loadIsAssistance`) it stays too: less of it is harder, and scaling it would need body mass
+    /// (ADR-0053). The plan's reason comes first.
     public static func applied(
-        _ adjustment: TrainingBlock.WeekAdjustment, week: Int, to target: ExerciseTarget, incrementKg: Double = 0
+        _ adjustment: TrainingBlock.WeekAdjustment, week: Int, to target: ExerciseTarget, incrementKg: Double = 0,
+        loadIsAssistance: Bool = false
     ) -> ExerciseTarget {
         guard let last = target.sets.last else { return target }
         let multiplier = adjustment.setsMultiplier ?? 1
@@ -35,7 +37,8 @@ public enum PlanWeekAdjustment {
             let planned = index < target.sets.count ? target.sets[index] : last
             let rpe = min(rpeRange.upperBound, max(rpeRange.lowerBound, planned.targetRPE + offset))
             let weight = planned.weightKg.map {
-                rescaled($0, reps: planned.reps, from: planned.targetRPE, to: rpe, incrementKg: incrementKg)
+                loadIsAssistance ? $0
+                    : rescaled($0, reps: planned.reps, from: planned.targetRPE, to: rpe, incrementKg: incrementKg)
             }
             return PlannedSet(weightKg: weight, reps: planned.reps, targetRPE: rpe)
         }

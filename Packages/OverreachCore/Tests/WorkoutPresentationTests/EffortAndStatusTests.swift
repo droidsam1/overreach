@@ -184,6 +184,32 @@ struct EffortAndStatusTests {
         #expect(line.reasons.first?.contains("Deload week") == true)
     }
 
+    @Test func aDeloadWeekKeepsTheAssistanceOfAnAssistedExercise() async throws {
+        let pullUp = Exercise(name: "Assisted Pull Up", primaryMuscles: [.lats], equipment: .machine,
+                              progressionProfile: .assistedBodyweight)
+        let past = StrengthSession(
+            name: "Pull", startedAt: now.addingTimeInterval(-3 * 86_400),
+            entries: [ExerciseEntry(exerciseID: pullUp.id, sets: Array(
+                repeating: WorkoutSet(weightKg: 30, reps: 8, rpe: 8), count: 3))]
+        )
+        let store = TestStore(exercises: [pullUp], sessions: [past])
+        var profile = AthleteProfile()
+        profile.deloads = [DeloadRecord(start: CalendarDay(now.addingTimeInterval(-86_400)), days: 7)]
+        try await store.save(profile)
+        let fixedNow = now
+        let model = WorkoutModel(
+            workouts: store, exercises: store, progression: store, profiles: store, clock: { fixedNow }
+        )
+        await model.load()
+        model.start()
+        await model.add(exerciseID: pullUp.id)
+
+        let entry = try #require(model.exercises.first)
+        #expect(!entry.target.sets.isEmpty)
+        #expect(entry.target.sets.allSatisfy { $0.weightKg == 30 })
+        #expect(entry.summary(format: format).reasons.first?.contains("same assistance") == true)
+    }
+
     @Test func aDeloadThatEndedNoLongerReducesTargets() async throws {
         let store = TestStore(exercises: [bench, row], sessions: [session(daysAgo: 3, weight: 60, reps: [12, 12, 12])])
         var profile = AthleteProfile()
