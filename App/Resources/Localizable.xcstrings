@@ -27150,6 +27150,23 @@
         }
       }
     },
+    "Weekly strength goal complete.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has cumplido el objetivo semanal de fuerza."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumpriches o obxectivo semanal de forza."
+          }
+        }
+      }
+    },
     "Weekly volume for {1} is low.": {
       "extractionState": "manual",
       "localizations": {
