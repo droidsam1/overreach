@@ -11,6 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   now say whether you ran it all without walking, and that answer counts for a continuous running goal.
 - Assisted exercises: a deload week or a plan week's `rpeOffset` no longer changes the assistance, which could make a
   lighter week harder, and the effort cap after a run no longer suggests less assistance than last time.
+- Today stops recommending another undated strength session once the block's weekly target is complete.
+  Dated sessions still appear, including optional runs.
 - Today shows HRV readings around a confirmed race in Why. The comparison uses recorded sleep and race intervals.
 - Today eases a planned tempo, threshold, interval or long run that asked to avoid the day after leg work when you
   trained your legs hard yesterday: it says why and offers the easy run and a move to another day. Week progress

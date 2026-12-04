@@ -51,6 +51,23 @@ public enum PlanSchedule {
         return PlannedSession(block: block, routine: routine, week: days / 7 + 1, totalWeeks: block.plannedWeeks)
     }
 
+    /// Whether the block's strength target is complete in the current seven-day block week.
+    public static func strengthTargetMet(
+        in block: TrainingBlock, sessions: [StrengthSession], now: Date, calendar: Calendar = .current
+    ) -> Bool {
+        let target = block.plannedSessionsPerWeek
+        guard target > 0, !block.routineIDs.isEmpty else { return false }
+        let start = block.start.startDate(in: calendar)
+        let today = calendar.startOfDay(for: now)
+        guard let days = calendar.dateComponents([.day], from: start, to: today).day, days >= 0 else { return false }
+        let weekStart = block.start.adding(days: days / 7 * 7, calendar: calendar).startDate(in: calendar)
+        let rotation = Set(block.routineIDs)
+        return sessions.count(where: { session in
+            session.startedAt >= weekStart && session.isCompleted(through: now)
+                && (session.routineID.map(rotation.contains) ?? false)
+        }) >= target
+    }
+
     /// The declared block that contains `today`: the last one started on or before it, unless it has ended.
     public static func runningBlock(
         _ blocks: [TrainingBlock], today: CalendarDay, calendar: Calendar = .current
