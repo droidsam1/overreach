@@ -329,6 +329,10 @@ extension PlanMessage {
         - Run distances and durations are the whole session, walk breaks included. Describe run/walk and \
         intervals in "prescription": warm-up, repetitions of work and recovery ("recovery": "walk" for run/walk) \
         and cool-down. Grow one demand at a time and keep each run within 10% of the longest recent run.
+        - Set "goal.running.continuous": true only when I want to run the distance without walk breaks. \
+        Towards it, start from my recent runs and prefer two runs a week. Do not promise a completion date or that \
+        strength work prevents injury; hip and trunk exercises are optional extras. Do not plan around pain: when \
+        it persists or has warning signs, tell me to see a clinician.
         - "mode": "replace" (default) replaces my planned blocks and runs from the plan's start. To add to my \
         current plan without rewriting it, use "mode": "extend": blocks with a known id are updated, new blocks \
         start after my last one, runs are added or updated by id, and { "id": "...", "remove": true } removes a run. \

@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Fixed
+- The run/walk suggestion no longer takes a run without walk-break data as continuous. In a run's pain report you can
+  now say whether you ran it all without walking, and that answer counts for a continuous running goal.
 - Today shows HRV readings around a confirmed race in Why. The comparison uses recorded sleep and race intervals.
 - Today eases a planned tempo, threshold, interval or long run that asked to avoid the day after leg work when you
   trained your legs hard yesterday: it says why and offers the easy run and a move to another day. Week progress

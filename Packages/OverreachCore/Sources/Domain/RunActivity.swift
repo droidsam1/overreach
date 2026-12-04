@@ -93,7 +93,7 @@ public struct RunActivity: Identifiable, Hashable, Codable, Sendable {
     public var runningPaceSecondsPerKm: Double? { runWalk?.running?.paceSecondsPerKm }
 
     /// The longest continuous running stretch: the watch's longest running segment, or the whole run when the
-    /// source does not split it.
+    /// source does not split it. Without run/walk data that is not evidence of continuity: check `runWalk` first.
     public var longestContinuousRunMeters: Double {
         guard let runWalk else { return distanceMeters.isFinite ? max(0, distanceMeters) : 0 }
         return runWalk.running?.longestSegmentMeters ?? runWalk.running?.distanceMeters ?? 0

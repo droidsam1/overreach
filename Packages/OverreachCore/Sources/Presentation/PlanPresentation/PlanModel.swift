@@ -568,11 +568,12 @@ extension PlanModel {
     }
 
     public func saveRunningPain(_ row: RunningGoalResultRow, during: Bool?, after: Bool?) async -> Bool {
-        await saveRunningPain(row, during: during, after: after, report: nil)
+        await saveRunningPain(row, during: during, after: after, report: nil,
+                              continuous: row.result.declaredContinuous)
     }
 
     private func saveRunningPain(
-        _ row: RunningGoalResultRow, during: Bool?, after: Bool?, report: RunPainReport?
+        _ row: RunningGoalResultRow, during: Bool?, after: Bool?, report: RunPainReport?, continuous: Bool?
     ) async -> Bool {
         guard showsRunningCalendar, !isSavingProfile else { return false }
         isSavingProfile = true
@@ -593,6 +594,7 @@ extension PlanModel {
             result.severityDuring = report?.severityDuring
             result.severityAfter = report?.severityAfter
             result.settledByMorning = report?.settledByMorning
+            result.declaredContinuous = continuous
             schedule[index] = schedule[index].updatingCompletion(result)
             goal.setRunningSchedule(schedule)
             updated.goal = goal
@@ -607,13 +609,17 @@ extension PlanModel {
         }
     }
 
-    /// Saves 0–10 pain for the run and whether it settled by the next morning (#256).
+    /// Saves 0–10 pain for the run, whether it settled by the next morning (#256) and, for a recording without
+    /// run/walk data, whether the athlete ran it all without walking.
     public func saveRunningPain(
-        _ row: RunningGoalResultRow, severityDuring: Int?, severityAfter: Int?, settledByMorning: Bool?
+        _ row: RunningGoalResultRow, severityDuring: Int?, severityAfter: Int?, settledByMorning: Bool?,
+        declaredContinuous: Bool? = nil
     ) async -> Bool {
         var report = row.result.painReport
         report.answer(during: severityDuring, after: severityAfter, settledByMorning: settledByMorning)
-        return await saveRunningPain(row, during: report.painDuring, after: report.painAfter, report: report)
+        return await saveRunningPain(row, during: report.painDuring, after: report.painAfter, report: report,
+                                     continuous: row.asksContinuity ? declaredContinuous
+                                         : row.result.declaredContinuous)
     }
 
     public var upcomingRunningEntries: [RunningCalendarRow] {

@@ -53,7 +53,8 @@ public struct RunningGoal: Hashable, Codable, Sendable {
     /// on the time to cover the goal distance. Split times can establish additional results when available.
     public func isMet(by result: PlannedRunCompletion) -> Bool { outcome(of: result) == .met }
 
-    /// Missing run/walk data never counts as continuous: a goal that needs it is `unknownContinuity`.
+    /// Missing run/walk data never counts as continuous: a goal that needs it is `unknownContinuity` until the
+    /// athlete says whether they walked.
     public func outcome(of result: PlannedRunCompletion) -> Outcome {
         guard distanceMeters > 0, let measured = result.distanceMeters, measured.isFinite,
               measured >= Double(distanceMeters) else { return .notMet }
@@ -63,7 +64,10 @@ public struct RunningGoal: Hashable, Codable, Sendable {
         }
         if aimsForPainFree, result.painDuring != false || result.painAfter != false { return .notMet }
         guard requiresContinuousRunning else { return .met }
-        guard let longest = result.longestContinuousRunMeters, longest.isFinite else { return .unknownContinuity }
+        guard let longest = result.longestContinuousRunMeters, longest.isFinite else {
+            guard let declared = result.declaredContinuous else { return .unknownContinuity }
+            return declared ? .met : .notMet
+        }
         return longest >= Double(distanceMeters) ? .met : .notMet
     }
 }
@@ -241,6 +245,9 @@ public struct PlannedRunCompletion: Hashable, Codable, Sendable {
     /// Longest stretch run without a walk break, from the recording's run/walk splits. Absent when the
     /// recording has none: that is unknown, never the whole distance.
     public let longestContinuousRunMeters: Double?
+    /// The athlete's own answer to "did you run it all without walking?". Only read when the recording has no
+    /// run/walk data; a measured stretch always wins.
+    public var declaredContinuous: Bool?
 
     public init(_ activity: RunActivity) {
         activityID = activity.id
