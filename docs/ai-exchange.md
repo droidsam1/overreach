@@ -4,6 +4,8 @@ Overreach and AI chat apps (ChatGPT, Claude, …) exchange versioned JSON messag
 clipboard or files (ADR-0017). This page is the field reference. The context pack links to it so an assistant can
 read it.
 
+For the planned offline coaching workflow and its Core boundaries, see [ADR-0055](adr/0055-offline-ai-coaching.md).
+
 ## Versioning
 
 - Every message has `format` (e.g. `overreach.context`) and an integer `version`.
