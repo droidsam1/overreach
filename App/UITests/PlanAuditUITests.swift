@@ -14,6 +14,7 @@ final class PlanAuditUITests: XCTestCase {
         let plan = app.tabBars.buttons["Plan"]
         XCTAssertTrue(plan.waitForExistence(timeout: 10))
         plan.tap()
+        XCTAssertTrue(app.navigationBars["Plan"].waitForExistence(timeout: 10), "The Plan tab opens")
         let block = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Current block")).firstMatch
         for _ in 0..<6 where !block.isHittable { app.swipeUp() }
         XCTAssertTrue(block.isHittable)
