@@ -43,6 +43,7 @@ public final class TodayModel {
         return painGuidance.emphasis != .calm || symptomAdvice == nil ? painGuidance : nil
     }
     private var weekProgress: WeekProgress?
+    private var strengthTargetMet = false
     /// How long today's planned routine usually takes, from its last completed session.
     private var usualStrengthMinutes: Int?
     /// Set by `answerQuickCheckIn(_:)` when the answer calls for the full check-in; the next answer resets it.
@@ -386,6 +387,8 @@ public final class TodayModel {
         if let symptomAdvice { return symptomAdvice }
         return switch nextAction {
         case .restLogged: L10n.text("Rest logged. Recovery is training too.")
+        case .rest where strengthTargetMet && heroTrainingAction == .rest && readinessLevel != .red:
+            L10n.text("Weekly strength goal complete.")
         case .trainedToday: L10n.text("You've trained today. Recovery is part of the plan.")
         case .checkIn where shouldAskLegResponse: CheckInModel.warmupQuestion
         case let .startStrength(routine) where checkIn?.legResponse == .heavy && rotationRPECap(for: routine) != nil:
@@ -1004,6 +1007,7 @@ public final class TodayModel {
         pendingRotationSummary = nil
         scheduledRunsToday = []
         weekProgress = nil
+        strengthTargetMet = false
         usualStrengthMinutes = nil
         strengthOption = nil
         optionalExtraCandidates = []
@@ -1114,19 +1118,15 @@ public final class TodayModel {
             lowerBody: training.lowerBody,
             rotation: rotation, blocks: profile?.declaredBlocks ?? []
         )
+        let assignment = goal?.scheduledStrength.first { $0.day == today }
+        let currentBlock = PlanSchedule.runningBlock(profile?.declaredBlocks ?? [], today: today, calendar: calendar)
+        strengthTargetMet = assignment == nil && currentBlock.map {
+            PlanSchedule.strengthTargetMet(in: $0, sessions: snapshot.allSessions, now: now, calendar: calendar)
+        } == true
         loadWorkoutContext(today: today, profile: profile, record: record)
         updateDeloadSession()
-        weekProgress = WeekProgress.make(
-            .init(
-                strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
-                sessions: snapshot.allSessions, recordedRuns: record.runs, restDays: profile?.restDays ?? [],
-                deloadDays: deloadDays(from: today),
-                currentBlock: PlanSchedule.runningBlock(profile?.declaredBlocks ?? [], today: today, calendar: calendar)
-            ),
-            now: now, calendar: calendar
-        )
+        loadWeekProgress(goal: goal, profile: profile, currentBlock: currentBlock, snapshot: snapshot, now: now)
 
-        let assignment = goal?.scheduledStrength.first { $0.day == today }
         let assignedRoutine = assignment?.routineID.flatMap { id in record.routines.first { $0.id == id } }
         scheduledStrengthToday = assignment.map {
             ScheduledTrainingRow.strength($0, routine: assignedRoutine, sessions: record.sessions,
@@ -1142,7 +1142,7 @@ public final class TodayModel {
         )
         let nextSlot = recentWorkouts?.planned
         let strengthDone = training.hasStrength
-        let usesRotation = recentWorkouts?.planned == nil && assignment == nil && !strengthDone
+        let usesRotation = !strengthTargetMet && recentWorkouts?.planned == nil && assignment == nil && !strengthDone
         let resolved = usesRotation
             ? rotationStrength(rotation, today: today, record: record, adjustments: adjustments)
             : RotationStrength()
@@ -1176,7 +1176,7 @@ public final class TodayModel {
                             routine: scheduledStrengthToday?.status == nil ? assignedRoutine : nil,
                             exercises: record.exercises, runs: activeRuns)
         )
-        guard assignment == nil || assignedRoutine != nil,
+        guard !strengthTargetMet, assignment == nil || assignedRoutine != nil,
               readiness.level == .amber || liftRunContext != nil && readiness.level != .red,
               symptomAdvice == nil,
               workouts != nil, !snapshot.sessionsFailed,
@@ -1184,6 +1184,21 @@ public final class TodayModel {
         if assignment == nil, activeRuns.contains(where: { $0.purpose == .race && $0.completion == nil }) { return }
         loadStrengthOption(
             today: today, now: now, profile: profile, assignedRoutine: assignedRoutine, snapshot: snapshot
+        )
+    }
+
+    private func loadWeekProgress(
+        goal: TrainingGoal?, profile: AthleteProfile?, currentBlock: TrainingBlock?,
+        snapshot: TrainingRecordLoader.Snapshot, now: Date
+    ) {
+        weekProgress = WeekProgress.make(
+            .init(
+                strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
+                sessions: snapshot.allSessions, recordedRuns: snapshot.record.runs, restDays: profile?.restDays ?? [],
+                deloadDays: deloadDays(from: CalendarDay(now, calendar: calendar)),
+                currentBlock: currentBlock
+            ),
+            now: now, calendar: calendar
         )
     }
 
@@ -1222,8 +1237,8 @@ public final class TodayModel {
         }
         if let runAction, priority == .running, hasScheduledRun { return runAction }
         if let strength, !strengthRest { return .startStrength(strength) }
-        if let runAction, hasScheduledRun || !strengthRest { return runAction }
-        if strengthRest || runs.contains(where: { $0.purpose == .rest }) { return .rest }
+        if let runAction, hasScheduledRun || (!strengthRest && !strengthTargetMet) { return runAction }
+        if strengthTargetMet || strengthRest || runs.contains(where: { $0.purpose == .rest }) { return .rest }
         return .train
     }
 
@@ -1562,7 +1577,7 @@ public final class TodayModel {
             .first { $0.day == today }
         let routine: Routine? = if let id = assignment?.routineID {
             record.routines.first { $0.id == id }
-        } else if assignment == nil {
+        } else if assignment == nil, !strengthTargetMet {
             PlanSchedule.next(blocks: blocks, routines: record.routines, sessions: record.sessions, today: today,
                               calendar: calendar)?.routine
         } else {
@@ -1590,7 +1605,7 @@ public final class TodayModel {
     }
 
     private func updateStrengthChoices() {
-        guard symptomAdvice == nil, let context = recentWorkouts, context.planned == nil else {
+        guard !strengthTargetMet, symptomAdvice == nil, let context = recentWorkouts, context.planned == nil else {
             strengthChoices = []
             strengthChoiceNote = nil
             return
@@ -1674,7 +1689,8 @@ public final class TodayModel {
 
     private func updateDeloadSession() {
         deloadSession = nil
-        guard symptomAdvice == nil, let advice = deloadAdvice, let context = recentWorkouts else { return }
+        guard !strengthTargetMet, symptomAdvice == nil, let advice = deloadAdvice,
+              let context = recentWorkouts else { return }
         if case .confirmBreak = advice.state { return }
         let target: (slot: SessionRotation.Slot, heading: String)
         if let planned = context.planned {

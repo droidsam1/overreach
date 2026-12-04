@@ -413,6 +413,52 @@ struct TodayWeekTests {
         #expect(Set(await store.sessions(from: .distantPast, to: now).map(\.id)) == [previous.id, easySession.id])
     }
 
+    @Test(arguments: [
+        (false, false, 1), (true, false, 1), (false, true, 1), (false, false, 2),
+    ])
+    func todayHonorsTheWeeklyStrengthTarget(datedStrength: Bool, optionalRun: Bool, target: Int) async throws {
+        let start = CalendarDay(year: 2026, month: 11, day: 19)
+        let friday = start.adding(days: 1, calendar: calendar)
+        let fridayNoon = friday.startDate(in: calendar).addingTimeInterval(12 * 3_600)
+        let thursdayNoon = start.startDate(in: calendar).addingTimeInterval(12 * 3_600)
+        let routine = Routine(name: "Transition A")
+        let finished = StrengthSession(name: routine.name, startedAt: thursdayNoon,
+                                       endedAt: thursdayNoon.addingTimeInterval(3_600), routineID: routine.id)
+        let block = TrainingBlock(focus: .mixed, start: start, plannedWeeks: 1, isDeclared: true,
+                                  routineIDs: [routine.id], sessionsPerWeek: target,
+                                  minSessionsPerWeek: target == 2 ? 1 : nil)
+        let store = TestStore(sessions: [finished], routines: [routine])
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        if datedStrength { goal.setStrengthSchedule([PlannedStrength(day: friday, routineID: routine.id)]) }
+        if optionalRun {
+            goal.setRunningSchedule([PlannedRun(day: friday, purpose: .easy, durationMinutes: 20, isOptional: true)])
+        }
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
+        var metrics = DailyMetrics(day: friday, sources: [.appleHealth])
+        metrics.sleepSeconds = 8 * 3_600
+        let model = TodayModel(sources: [WeekSource(days: [metrics])], profiles: store, workouts: store,
+                               routines: store, calendar: calendar)
+
+        await model.load(now: fridayNoon)
+
+        #expect(model.readinessLevel == .green)
+        if datedStrength || target > 1 {
+            #expect(model.nextAction == .startStrength(routine))
+        } else if optionalRun {
+            switch model.nextAction {
+            case .reviewRun, .runEasy: break
+            default: Issue.record("Offer the optional run after meeting the strength target")
+            }
+            #expect(model.scheduledRunsToday.first?.title.contains("Optional") == true)
+        } else {
+            #expect(model.nextAction == .rest)
+            #expect(model.heroTitle == "Weekly strength goal complete.")
+            #expect(model.yourWeek?.summary == "1 of 1 sessions")
+            #expect(!model.canRequestStrengthOption)
+            #expect(model.strengthChoices.isEmpty)
+        }
+    }
+
     @Test func aDatedStrengthRestDaySuppressesTheUndatedSuggestion() async throws {
         let today = CalendarDay(now, calendar: calendar)
         let run = PlannedRun(day: today, purpose: .rest)
