@@ -888,14 +888,17 @@ public final class WorkoutModel {
         let progressed = ProgressionTargets.next(
             history: history, settings: settings, startFromBaseline: fromBaseline, weightUnit: weightUnit
         )
+        let assisted = exercise.effectiveProgressionProfile == .assistedBodyweight
         // During an accepted deload week the same exercises are trained lighter (ADR-0027).
-        let adjusted = deloadPlan.map { $0.applied(to: progressed, incrementKg: settings.incrementKg) }
+        let adjusted = deloadPlan.map {
+            $0.applied(to: progressed, incrementKg: settings.incrementKg, loadIsAssistance: assisted)
+        }
             ?? plannedWeek.map {
                 PlanWeekAdjustment.applied($0.adjustment, week: $0.week, to: progressed,
-                                           incrementKg: settings.incrementKg)
+                                           incrementKg: settings.incrementKg, loadIsAssistance: assisted)
             }
             ?? progressed
-        let target = cappedTarget(adjusted, previousLoad: history.last?.workingWeightKg)
+        let target = cappedTarget(adjusted, previousLoad: history.last?.workingWeightKg, loadIsAssistance: assisted)
         let choices = fromBaseline && readSettings
             ? baselineChoices(history: history, settings: settings, exercise: exercise, focus: declaredFocus) : []
         let lift = LiftStatus.assess(exerciseID: exercise.id, history: history, settings: settings, now: now)
@@ -978,10 +981,15 @@ public final class WorkoutModel {
         return FirstProgression.choices(from: first, settings: settings, exercise: exercise, focus: focus)
     }
 
-    private func cappedTarget(_ target: ExerciseTarget, previousLoad: Double?) -> ExerciseTarget {
+    /// No load increase on a capped day. For assistance that means no less of it than last time.
+    private func cappedTarget(
+        _ target: ExerciseTarget, previousLoad: Double?, loadIsAssistance: Bool
+    ) -> ExerciseTarget {
         guard let rotationRPECap else { return target }
         let sets = target.sets.map { set in
-            let weight = previousLoad.map { min(set.weightKg ?? $0, $0) }
+            let weight = previousLoad.map {
+                loadIsAssistance ? max(set.weightKg ?? $0, $0) : min(set.weightKg ?? $0, $0)
+            }
             return PlannedSet(weightKg: weight, reps: set.reps, targetRPE: min(set.targetRPE, rotationRPECap))
         }
         let reasons = (deloadPlan == nil ? [] : target.reasons) + [.rotationEffortCap(maximumRPE: rotationRPECap)]

@@ -40,8 +40,14 @@ public struct DeloadSessionPreview: Hashable, Sendable {
                 guard let reps = sets.compactMap(\.reps).max() else { return nil }
                 let weight = exposure.workingWeightKg
                 let count = max(1, Int((Double(exposure.sets.count) * plan.setMultiplier).rounded()))
-                let lighter = weight > 0
-                    ? LoadPrescription.round(weight * plan.loadMultiplier, toIncrement: increment) : 0
+                // Assistance stays: less of it is harder (ADR-0053).
+                let lighter: Double = if exercise.effectiveProgressionProfile == .assistedBodyweight {
+                    weight
+                } else if weight > 0 {
+                    LoadPrescription.round(weight * plan.loadMultiplier, toIncrement: increment)
+                } else {
+                    0
+                }
                 return Row(
                     id: exercise.id, title: exercise.displayName,
                     reference: L10n.format(

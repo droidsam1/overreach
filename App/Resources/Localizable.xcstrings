@@ -5968,6 +5968,23 @@
         }
       }
     },
+    "Deload week: {1} working sets and {2} at most, with the same assistance, to shed fatigue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana de descarga: {1} series efectivas y {2} como máximo, con la misma asistencia, para soltar fatiga."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana de descarga: {1} series efectivas e {2} como máximo, coa mesma asistencia, para soltar fatiga."
+          }
+        }
+      }
+    },
     "Deload week: {1} working sets, about {2} less load and {3} at most, to shed fatigue.": {
       "extractionState": "manual",
       "localizations": {

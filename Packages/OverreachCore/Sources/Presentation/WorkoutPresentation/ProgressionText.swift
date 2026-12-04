@@ -137,6 +137,12 @@ extension ProgressionReason {
                 : L10n.format("{1} RPE harder", format.number(offset, maxFractionDigits: 1))
             return L10n.format("Week {1} of your plan: {2} working sets at {3}.", week, sets, effort)
         case let .deloadWeek(sets, reduction, maximumRPE):
+            guard reduction > 0 else {
+                return L10n.format(
+                    "Deload week: {1} working sets and {2} at most, with the same assistance, to shed fatigue.",
+                    sets, context.effortScale.text(rpe: maximumRPE, format: format)
+                )
+            }
             return L10n.format(
                 "Deload week: {1} working sets, about {2} less load and {3} at most, to shed fatigue.",
                 sets, format.number(reduction * 100, maxFractionDigits: 0) + " %",

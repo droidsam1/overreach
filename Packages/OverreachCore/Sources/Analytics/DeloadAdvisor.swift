@@ -68,19 +68,25 @@ public struct DeloadPlan: Hashable, Sendable {
     )
 
     /// `target` reduced for a deload week: the same exercise with fewer sets (at least one), less load rounded to the
-    /// exercise's increment, and RPE capped. Rep targets stay. The deload reason comes first.
-    public func applied(to target: ExerciseTarget, incrementKg: Double) -> ExerciseTarget {
+    /// exercise's increment, and RPE capped. Rep targets stay. When the weight is assistance (`loadIsAssistance`) it
+    /// stays: less of it is harder (ADR-0053). The deload reason comes first.
+    public func applied(
+        to target: ExerciseTarget, incrementKg: Double, loadIsAssistance: Bool = false
+    ) -> ExerciseTarget {
         guard !target.sets.isEmpty else { return target }
         let count = max(1, Int((Double(target.sets.count) * setMultiplier).rounded()))
         let sets = target.sets.prefix(count).map { planned in
             PlannedSet(
-                weightKg: planned.weightKg.map { LoadPrescription.round($0 * loadMultiplier, toIncrement: incrementKg) },
+                weightKg: planned.weightKg.map {
+                    loadIsAssistance ? $0 : LoadPrescription.round($0 * loadMultiplier, toIncrement: incrementKg)
+                },
                 reps: planned.reps,
                 targetRPE: min(planned.targetRPE, maximumRPE)
             )
         }
         let reason = ProgressionReason.deloadWeek(
-            sets: count, loadReduction: ((1 - loadMultiplier) * 1_000).rounded() / 1_000, maximumRPE: maximumRPE
+            sets: count, loadReduction: loadIsAssistance ? 0 : ((1 - loadMultiplier) * 1_000).rounded() / 1_000,
+            maximumRPE: maximumRPE
         )
         return ExerciseTarget(sets: Array(sets), reasons: [reason] + target.reasons)
     }
