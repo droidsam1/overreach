@@ -135,6 +135,73 @@ routine by UUID or use a `name:` prefix for rotations inferred from workout name
 
 The pack also lists `imports`: the formats the app can read back, with this reference.
 
+## `overreach.analysis` v1 — Core → AI
+
+A compact, deterministic summary of one `overreach.context`, for a model that should read facts instead of
+recomputing them from sessions ([ADR-0055](adr/0055-offline-ai-coaching.md), [#475](https://github.com/droidsam1/overreach/issues/475)).
+`AthleteAnalysisBuilder.build(_:asOf:calendar:sharedGroups:)` in `AIExchange` produces it and
+`AthleteAnalysisMessage` writes it as JSON with sorted keys, so the same context, day and calendar give the same
+bytes. No screen shares it yet; the offline CLI ([#477](https://github.com/droidsam1/overreach/issues/477)) will.
+[`examples/overreach.analysis.v1.json`](examples/overreach.analysis.v1.json) is the synthetic reference athlete's
+last four weeks, checked byte for byte by `AthleteAnalysisTests`.
+
+**Input and privacy.** The only input is a context after the athlete's selection (`selectingMetrics`). The analysis
+never reads repositories, provider payloads, credentials, GPS tracks or the watch's raw records, and it writes no
+notes, session names or timestamps. A group the athlete withheld is absent from the analysis as from the context.
+`sharedGroups`, when the producer knows the selection, lets `missing` say `notShared` instead of `absent`.
+
+**Calendar.** `asOf` (the context's last day by default) is the last day counted; later records are ignored.
+`timeZone` assigns sessions and runs to days from their start instant; daily metrics and check-ins keep the
+context's days. Weeks start on `weekStart`, the calendar's first weekday. `weeks` holds the 24 calendar weeks ending
+with the one that contains `asOf`, oldest first. `windows` summarise the last 4, 8, 12 and 24 of them.
+
+**Coverage and zeros.** A day is covered when it is inside the context's `period` and not after `asOf`. A week with
+no covered day has no counts: it is unknown, not zero. A week with 1–6 covered days (the current week, or one cut by
+the period) is `partial`: its counts are shown, but every per-week rate (`Rate`) divides by complete weeks only and
+counts `zeroWeeks` among them. A covered week without training, such as a travel week, reports 0.
+
+**Deduplication and pairing.** Runs recorded by two sources are combined with the app's run deduplication (Garmin
+preferred); `duplicatesRemoved` counts the dropped copies. A watch strength recording that overlaps a logged session
+is that session (`watchMatchedSessions`); copies of one recording collapse first. Recordings with no logged session
+are `watchUnmatchedRecordings` and never count as sessions, since they have no sets.
+
+**Counts.** `strengthSessions` are logged sessions; `activities` adds runs; `trainingDays` counts distinct days
+with either. `planned` holds the active declared block's `requiredStrengthSessions` (its minimum when it gives a range)
+and maximum, and the goal's dated runs that week: required and optional separately, each with how many were marked
+completed. An optional run or session is never a missed commitment.
+
+**Strength.** Warm-up sets are counted apart; drop and failure sets are working sets. `workingSetsWithRPE` over
+`workingSets` is the RPE coverage. Effective sets follow
+[`effective-set-threshold`](evidence.md#effective-set-threshold--heuristic): a working set counts unless its RPE is
+below 6; `directSets` come from exercises where the muscle is primary (1 each), `fractionalSets` from those where it
+is secondary (0.5 each). An exercise missing from the context's `exercises` is `unmapped` and adds no muscle volume.
+Estimated one-rep maxes are the app's per-session best ([`e1rm-estimation`](evidence.md#e1rm-estimation--limited));
+`status` is the app's one-year assessment from `exerciseTrends`. `sessionLoad` is session RPE × minutes for sessions
+with both; its earlier and later values are weekly means of the first and last half of complete weeks (the middle
+week is left out when their number is odd).
+
+**Running.** `distanceMeters` and `longestRunMeters` include walk breaks. `runningDistanceMeters` and
+`longestContinuousRunMeters` come only from runs whose watch split running from walking
+([`run-walk-progression`](evidence.md#run-walk-progression--heuristic)); `runsWithoutContinuityData` counts the
+others, whose distance is not evidence of continuous running.
+
+**Recovery.** One value per day and metric, from Garmin before Apple Health when both report it. HRV keeps RMSSD and
+SDNN apart ([`hrv-metric-type`](evidence.md#hrv-metric-type--moderate)). Each `Trend` gives the days with a value,
+the window's covered days, the mean and the means of the first and second half of those days. The analysis makes no
+readiness judgement.
+
+**Pain.** Counts of runs with and without pain answers, the highest severities, answers not settled by the next
+morning and check-ins with localized pain or red flags
+([`localized-pain-guidance`](evidence.md#localized-pain-guidance--limited)). It is absent when the athlete withheld
+profile data and check-ins. It reports answers, not a diagnosis.
+
+**Missing.** Each window lists what it lacks: `coverage` (uncovered weeks), `rpe`, `sessionLoad`, `muscleMapping`,
+`runWalk` and `pain` with the number of records concerned, and `hrv`, `restingHeartRate`, `sleep` and `steps` when the
+window has none. `reason` is `notInContext`, `notRecorded`, `notShared` or `absent` (withheld or not recorded).
+
+**Plan.** `plan` repeats the context's goal without its run history, the declared block in force on `asOf` and the
+dated runs from `asOf` on. Week adjustments stay in the block as the context gives them.
+
 ## `overreach.plan` v2 — AI → app
 
 The user copies the reply format from **Plan → Ask AI → Import the reply → Copy the reply format** into the chat when they want
