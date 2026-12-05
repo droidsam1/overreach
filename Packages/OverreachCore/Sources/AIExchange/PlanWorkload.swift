@@ -8,8 +8,10 @@ enum PlanWorkload {
     static let deloadEvidence = EvidenceReference(key: "deload-design", level: .limited)
     static let timeEvidence = EvidenceReference(key: "plan-duration-estimate", level: .heuristic)
 
-    private struct Workload {
+    struct Workload {
         var seconds = 0.0
+        var direct: [MuscleGroup: Double] = [:]
+        var missingExercises = 0
         var volume: [MuscleGroup: Double] = [:]
         var workingSets = 0.0
         var totalRPE = 0.0
@@ -37,11 +39,23 @@ enum PlanWorkload {
         var blockWarnings: [PlanWarning] = []
         var previous: (weeklySets: Double, averageRPE: Double)?
         for (proposal, block) in zip(message.blocks ?? [], planned.blocks) {
-            let rotation = block.routineIDs.compactMap { routines[$0] }.map {
-                workload($0, catalog: catalog, settings: effectiveSettings)
+            let routinesInOrder = block.routineIDs.compactMap { routines[$0] }
+            var position = 0
+            var weeklyLoads: [[Workload]] = []
+            for week in 1...max(1, block.plannedWeeks ?? 1) {
+                guard !routinesInOrder.isEmpty else { break }
+                let rotation = routinesInOrder.map {
+                    workload($0, catalog: catalog, settings: effectiveSettings,
+                             adjustment: block.adjustment(week: week), blockFocus: block.focus)
+                }
+                let loads = (0..<block.plannedSessionsPerWeek).map { offset in
+                    rotation[(position + offset) % rotation.count]
+                }
+                weeklyLoads.append(loads)
+                position = (position + loads.count) % rotation.count
             }
-            blockWarnings += volumeWarnings(block, rotation: rotation.map(\.volume))
-            let current = weeklyEffort(rotation, sessions: block.plannedSessionsPerWeek)
+            blockWarnings += volumeWarnings(block, weeks: weeklyLoads)
+            let current = weeklyEffort(weeklyLoads)
             if proposal.isDeload == true, let previous, let current,
                current.weeklySets >= previous.weeklySets, current.averageRPE >= previous.averageRPE {
                 blockWarnings.append(.unreducedDeload(block: block.name ?? block.focus.rawValue))
@@ -51,52 +65,64 @@ enum PlanWorkload {
         return durationWarnings + blockWarnings
     }
 
-    private static func workload(
-        _ routine: Routine, catalog: [UUID: Exercise], settings: [UUID: ProgressionSettings]
+    static func workload(
+        _ routine: Routine, catalog: [UUID: Exercise], settings: [UUID: ProgressionSettings],
+        adjustment: TrainingBlock.WeekAdjustment? = nil, blockFocus: TrainingFocus? = nil
     ) -> Workload {
         var result = Workload()
         for id in routine.exerciseIDs {
-            guard let exercise = catalog[id] else { continue }
+            guard let exercise = catalog[id] else {
+                result.missingExercises += 1
+                continue
+            }
             let stored = settings[id]
-            let focus = stored?.focus ?? routine.focus
+            let focus = stored?.focus ?? routine.focus ?? blockFocus
             let prescription = routine.prescriptionDetails(for: id)
             let scheme = ProgressionTargets.settings(
                 for: exercise, stored: stored, focus: focus, prescription: prescription?.scheme
             ).scheme
             let rest = prescription?.restSeconds ?? FocusPrescription.for(focus ?? .hypertrophy).defaultRestSeconds
-            let sets = Double(scheme.sets)
-            result.seconds += 30 * sets + Double(rest) * (sets - 1)
+            if let hold = routine.hold(for: id) {
+                result.seconds += Double(hold.seconds) * Double(hold.sets) + Double(rest) * Double(hold.sets - 1)
+                continue
+            }
+            let target = ExerciseTarget(
+                sets: Array(repeating: PlannedSet(weightKg: nil, reps: 1, targetRPE: scheme.targetRPE),
+                            count: max(0, scheme.sets)),
+                reasons: []
+            )
+            let adjusted = adjustment.map { PlanWeekAdjustment.applied($0, week: $0.week, to: target) } ?? target
+            let sets = Double(adjusted.sets.count)
+            result.seconds += 30 * sets + Double(rest) * max(0, sets - 1)
             result.workingSets += sets
-            result.totalRPE += scheme.targetRPE * sets
-            guard scheme.targetRPE >= StrengthMetrics.minimumEffectiveSetRPE else { continue }
+            result.totalRPE += adjusted.sets.reduce(0) { $0 + $1.targetRPE }
+            guard let rpe = adjusted.sets.first?.targetRPE, rpe >= StrengthMetrics.minimumEffectiveSetRPE else {
+                continue
+            }
+            for muscle in exercise.primaryMuscles {
+                result.direct[muscle, default: 0] += sets
+            }
             StrengthMetrics.addEffectiveSets(sets, for: exercise, to: &result.volume)
         }
         return result
     }
 
-    private static func weeklyEffort(
-        _ rotation: [Workload], sessions: Int
-    ) -> (weeklySets: Double, averageRPE: Double)? {
-        let sets = rotation.reduce(0) { $0 + $1.workingSets }
+    private static func weeklyEffort(_ weeks: [[Workload]]) -> (weeklySets: Double, averageRPE: Double)? {
+        let sessions = weeks.flatMap { $0 }
+        let sets = sessions.reduce(0) { $0 + $1.workingSets }
         guard sets > 0 else { return nil }
-        let averageRPE = rotation.reduce(0) { $0 + $1.totalRPE } / sets
-        return (sets * Double(sessions) / Double(rotation.count), averageRPE)
+        return (sets / Double(weeks.count), sessions.reduce(0) { $0 + $1.totalRPE } / sets)
     }
 
-    private static func volumeWarnings(_ block: TrainingBlock, rotation: [[MuscleGroup: Double]]) -> [PlanWarning] {
-        guard !rotation.isEmpty else { return [] }
-        let sessions = block.plannedSessionsPerWeek
+    private static func volumeWarnings(_ block: TrainingBlock, weeks: [[Workload]]) -> [PlanWarning] {
         let guide = StallDetection.Thresholds().weeklySetRange.upperBound
-        let weeks = block.plannedWeeks ?? 0
         var peak: [MuscleGroup: Double] = [:]
-        var position = 0
-        for _ in 0..<weeks {
+        for week in weeks {
             var total: [MuscleGroup: Double] = [:]
-            for _ in 0..<sessions {
-                for (muscle, sets) in rotation[position] {
+            for load in week {
+                for (muscle, sets) in load.volume {
                     total[muscle, default: 0] += sets
                 }
-                position = (position + 1) % rotation.count
             }
             for (muscle, sets) in total {
                 peak[muscle] = max(peak[muscle, default: 0], sets)

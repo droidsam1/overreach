@@ -135,6 +135,41 @@ routine by UUID or use a `name:` prefix for rotations inferred from workout name
 
 The pack also lists `imports`: the formats the app can read back, with this reference.
 
+## `overreach.plan-evaluation` v1
+
+`PlanImporter.evaluate(_:snapshot:)` takes UTF-8 plan text and a local
+`PlanEvaluationSnapshot` containing the catalog, routines, progression settings, profile, calendar and as-of day.
+The snapshot stays local. A missing profile represents an install without a saved plan or goal. A summary export
+alone cannot supply authoritative IDs. Use `JSONEncoder` with `.sortedKeys` for reproducible output.
+
+- `readable` reports the shared reader's format, supported version and decoding checks. `canImport` also
+  applies the catalog, range and plan-state checks of the app preview. The published plan schemas are the producer
+  contract. The reader accepts unsupported and inapplicable fields with an ignored-field warning.
+- `errors` and `warnings` include a code, field path or affected collection, and an English correction. Warnings
+  that apply evidence rules carry the registry key and evidence level. Successful import does not establish safety,
+  suitability or progress.
+- `current` and `proposed` share the snapshot, importer merge rules and run placement. `changes` reports
+  retained entries and completed runs, along with before and after routine and exercise progression prescriptions.
+  Logged strength sessions and captured prescriptions are outside the write set. Replaying a plan with stable block
+  and routine keys compares against the same entries. An unkeyed block in extend mode appends again, and removing
+  an already removed run is an error.
+- Strength projections model seven-day block weeks, with minimum, target, maximum and two- or three-session
+  scenarios where those frequencies fit. The cursor carries across weeks, starting at the next routine from
+  completed history when available. A partial first week models a full quota from that cursor. An open-ended
+  block shows four weeks. Optional routines are separate offers and do not advance the rotation or count toward a
+  shortage. Availability caps simulated strength slots and checks required run slots after app placement.
+  It does not move scheduled runs or guess weekdays for undated strength.
+- Strength estimates use the prescribed effort and set count, including planned week adjustments, with
+  effective-set filtering and half credit for secondary muscles. Session time includes intra-exercise rests and
+  30 seconds per rep-based set, excluding warm-up, transitions and pauses. Timed holds contribute time without
+  invented RPE or effective sets. Actual loads and autoregulation depend on the workout.
+- Running history uses the 28 days before the as-of day in four seven-day buckets, deduplicating across providers
+  and including unmatched recordings. An unsplit recording without a continuity answer leaves continuity unknown.
+  Session ceiling warnings use the importer's own 30-day rule. The comparison reports explicit dose in metres
+  and seconds with metric coverage counts. Ratios compare a required week's dose to the mean observed weekly dose.
+  They are omitted for an incomplete metric or a zero or unavailable baseline. An empty supplied history differs
+  from withheld history. Source coverage within the supplied interval and biometric readiness cannot be inferred.
+
 ## `overreach.analysis` v1 — Core → AI
 
 A compact, deterministic summary of one `overreach.context`, for a model that should read facts instead of

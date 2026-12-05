@@ -35,6 +35,7 @@ extension PlanImporter {
     ) {
         let isV2 = message.version >= 2
         var start = start
+        var keys = Set<String>()
         for (index, proposal) in (message.blocks ?? []).enumerated() {
             let field = "blocks[\(index)]"
             let before = planned.issues.count
@@ -58,6 +59,10 @@ extension PlanImporter {
             planned.issues += issues
             if isV2 {
                 extras(proposal, field: field, routines: routines, block: &block, into: &planned)
+                if let key = block.planKey, !keys.insert(key).inserted {
+                    planned.issues.append(.invalidValue(field: "\(field).id", value: key,
+                                                        expected: "a unique block id"))
+                }
             } else if let perWeek = proposal.sessionsPerWeek, !sessionsPerWeekRange.contains(perWeek) {
                 planned.issues.append(.invalidValue(field: "\(field).sessionsPerWeek", value: "\(perWeek)",
                                                     expected: "1 to 14"))

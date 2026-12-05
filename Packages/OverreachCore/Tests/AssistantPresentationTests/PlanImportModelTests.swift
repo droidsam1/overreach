@@ -60,6 +60,28 @@ struct PlanImportModelTests {
         #expect(try await store.allRoutines().count == 1)
     }
 
+    @Test func updatingAnExistingRoutinePreservesRecordedTargets() async throws {
+        let routine = Routine(name: "Full A", exerciseIDs: [squat.id])
+        let target = RecordedExerciseTarget(
+            sets: [.init(weightKg: 80, reps: 6, targetRPE: 7)], unavailableSetIndices: []
+        )
+        let entry = ExerciseEntry(exerciseID: squat.id, sets: [WorkoutSet(weightKg: 80, reps: 6)],
+                                  recordedStrengthTarget: target)
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let completed = StrengthSession(name: routine.name, startedAt: date, endedAt: date.addingTimeInterval(900),
+                                        entries: [entry], routineID: routine.id)
+        let store = TestStore(exercises: [bench, squat], sessions: [completed], routines: [routine])
+        let model = PlanImportModel(
+            exercises: store, routines: store, progression: store, format: Format(locale: Locale(identifier: "en_US"))
+        )
+        await model.read(text: answer)
+        #expect(await store.sessions(from: .distantPast, to: .distantFuture) == [completed])
+        #expect(await model.confirm())
+        let updatedRoutine = try #require(try await store.allRoutines().first)
+        #expect(updatedRoutine.id == routine.id && updatedRoutine.exerciseIDs == [squat.id, bench.id])
+        #expect(await store.sessions(from: .distantPast, to: .distantFuture) == [completed])
+    }
+
     @Test func problemsBlockTheImportAndComeWithACorrection() async throws {
         let (model, store) = makeModel()
         await model.read(text: answer.replacingOccurrences(of: "Bench Press (Barbell)\"]", with: "Press de banca\"]"))
