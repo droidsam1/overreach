@@ -5,7 +5,7 @@ import Foundation
 /// changed or unchanged, and what the import removes. The preview shows it so the athlete sees the whole result,
 /// not only the reply (ADR-0054).
 public struct PlanOutcome: Hashable, Sendable {
-    public enum Change: Hashable, Sendable { case add, update, remove, keep }
+    public enum Change: String, Codable, Hashable, Sendable { case add, update, remove, keep }
 
     public struct BlockEntry: Hashable, Sendable {
         public let block: TrainingBlock

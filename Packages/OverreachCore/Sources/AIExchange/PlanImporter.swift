@@ -136,6 +136,7 @@ public enum PlanImporter {
         let lookup = ExerciseLookup(exercises)
         var result = PlanImport(warnings: message.ignoredFields.map(PlanWarning.ignoredField))
         var keys = Set<String>()
+        var routineIDs = Set<UUID>()
         var routineIndex = RoutineIndex(existing: routines)
         for (index, proposal) in (message.routines ?? []).enumerated() {
             for (item, prescription) in (proposal.prescriptions ?? []).enumerated() {
@@ -144,6 +145,11 @@ public enum PlanImporter {
             }
             if let change = routine(proposal, index: index, lookup: lookup, existing: routines, keys: &keys,
                                     issues: &result.issues) {
+                guard routineIDs.insert(change.routine.id).inserted else {
+                    result.issues.append(.invalidValue(field: "routines[\(index)].id", value: change.routine.name,
+                                                       expected: "a different routine for each entry"))
+                    continue
+                }
                 result.routines.append(change)
                 routineIndex.add(proposal, id: change.routine.id)
             }

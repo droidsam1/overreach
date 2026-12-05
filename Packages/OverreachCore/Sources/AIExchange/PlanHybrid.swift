@@ -335,6 +335,9 @@ extension PlanImporter {
                           ("prescription", proposal.prescription != nil)]
             warnings += unused.filter(\.1).map { .ignoredField("\(field).\($0.0)") }
         }
+        if proposal.required == false, purpose == .rest || purpose == .race {
+            warnings.append(.ignoredField("\(field).required"))
+        }
         guard issues.count == before, let purpose, let day else { return nil }
         let id = key.matchID ?? UUID.stable(
             key.explicitID.isEmpty ? "ai-run|\(day)|\(purpose.rawValue)" : "ai-run|\(key.explicitID)"
