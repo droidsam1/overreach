@@ -51,17 +51,19 @@ struct AthleteAnalysisRecords {
         exerciseNames = names
         self.sessions = sessions
 
-        let painByID = Dictionary(
-            pack.runs.enumerated().map { (Self.runID($1, index: $0), $1.pain) }, uniquingKeysWith: { first, _ in first }
-        )
         let all = pack.runs.enumerated().map { Self.run($1, index: $0) }
+        let painByID = Dictionary(
+            uniqueKeysWithValues: zip(all, pack.runs).compactMap { run, shared in shared.pain.map { (run.id, $0) } }
+        )
         let combined = RunDeduplication.combiningSources(all)
+        let kept = Set(combined.map(\.activity.id))
+        let dropped = all.filter { !kept.contains($0.id) }
+        let pain = Self.pain(of: combined.map(\.activity), dropped: dropped, answers: painByID)
         runs = combined.map { run in
             Run(value: run.activity, day: CalendarDay(run.activity.startedAt, calendar: calendar),
-                pain: painByID[run.activity.id] ?? nil)
+                pain: pain[run.activity.id])
         }
-        let kept = Set(combined.map(\.activity.id))
-        duplicateRuns = all.filter { !kept.contains($0.id) }.map { CalendarDay($0.startedAt, calendar: calendar) }
+        duplicateRuns = dropped.map { CalendarDay($0.startedAt, calendar: calendar) }
 
         // A logged session absorbs a watch's copy of the same workout, as in the context builder. A session the
         // context already paired can absorb another source's copy that reached the file unpaired.
@@ -72,6 +74,35 @@ struct AthleteAnalysisRecords {
             sessions: sessions.map(\.value), activities: recordings
         ).unmatched
         unmatchedRecordings = unmatched.map { Recording(value: $0, day: CalendarDay($0.startedAt, calendar: calendar)) }
+    }
+
+    // MARK: - Pain
+
+    /// The answers of each kept run, including those given on a copy that deduplication dropped.
+    private static func pain(
+        of kept: [RunActivity], dropped: [RunActivity], answers: [String: ContextPack.RunPain]
+    ) -> [String: ContextPack.RunPain] {
+        var result = answers.filter { id, _ in kept.contains { $0.id == id } }
+        for copy in dropped {
+            guard let answer = answers[copy.id] else { continue }
+            let gap = { (run: RunActivity) in abs(run.startedAt.timeIntervalSince(copy.startedAt)) }
+            // The same match the app uses to find a run's pain report from another source.
+            let original = kept.filter { $0.source != copy.source && RunPainReport(copy).matches($0) }
+                .min { gap($0) < gap($1) }
+            guard let original else { continue }
+            result[original.id] = result[original.id].map { worst($0, answer) } ?? answer
+        }
+        return result
+    }
+
+    /// Two answers about one run, keeping the more cautious of each.
+    private static func worst(_ lhs: ContextPack.RunPain, _ rhs: ContextPack.RunPain) -> ContextPack.RunPain {
+        var result = lhs
+        result.severityDuring = [lhs.severityDuring, rhs.severityDuring].compactMap { $0 }.max()
+        result.severityAfter = [lhs.severityAfter, rhs.severityAfter].compactMap { $0 }.max()
+        let settled = [lhs.settledByMorning, rhs.settledByMorning].compactMap { $0 }
+        result.settledByMorning = settled.isEmpty ? nil : !settled.contains(false)
+        return result
     }
 
     // MARK: - Conversion

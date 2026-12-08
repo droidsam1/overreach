@@ -196,14 +196,16 @@ the period) is `partial`: its counts are shown, but every per-week rate (`Rate`)
 counts `zeroWeeks` among them. A covered week without training, such as a travel week, reports 0.
 
 **Deduplication and pairing.** Runs recorded by two sources are combined with the app's run deduplication (Garmin
-preferred); `duplicatesRemoved` counts the dropped copies. A watch strength recording that overlaps a logged session
+preferred); `duplicatesRemoved` counts the dropped copies. Pain answers given on a dropped copy stay with the run; when both copies
+have answers, the highest severity and "not settled" win. A watch strength recording that overlaps a logged session
 is that session (`watchMatchedSessions`); copies of one recording collapse first. Recordings with no logged session
 are `watchUnmatchedRecordings` and never count as sessions, since they have no sets.
 
 **Counts.** `strengthSessions` are logged sessions; `activities` adds runs; `trainingDays` counts distinct days
 with either. `planned` holds the active declared block's `requiredStrengthSessions` (its minimum when it gives a range)
 and maximum, and the goal's dated runs that week: required and optional separately, each with how many were marked
-completed. An optional run or session is never a missed commitment.
+completed. Rest days and postponed runs are not counted. A block's `runSessions` appear here as the dated runs the
+app placed. An optional run or session is never a missed commitment.
 
 **Strength.** Warm-up sets are counted apart; drop and failure sets are working sets. `workingSetsWithRPE` over
 `workingSets` is the RPE coverage. Effective sets follow
