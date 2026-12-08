@@ -32,8 +32,15 @@ public enum RunSessionPlacement {
     ) -> [CalendarDay?] {
         var taken = busy
         return requests.map { request in
+            // The plan's session asked for spacing: a hard run on the day after leg strength is not compatible
+            // (`ConcurrentFatigue`, ADR-0058). Dated leg strength counts as moderate: its load is not known yet.
             let afterLowerBody = { (day: CalendarDay) in
-                lowerBody.contains(day.adding(days: -1, calendar: calendar))
+                let before = day.adding(days: -1, calendar: calendar)
+                guard lowerBody.contains(before) else { return false }
+                return ConcurrentFatigue.compatibility(
+                    of: .init(day: day, kind: .run(hard: true)),
+                    with: [.init(day: before, kind: .strength(legs: .moderate))], calendar: calendar
+                ).verdict != .compatible
             }
             let candidates = week.filter { day in
                 day >= earliest && !taken.contains(day) && !(request.avoidsDayAfterLowerBody && afterLowerBody(day))

@@ -12,12 +12,13 @@ struct DayTrainingTests {
     private let squat = Exercise(name: "Back Squat", primaryMuscles: [.quadriceps], equipment: .barbell)
     private let bench = Exercise(name: "Bench Press", primaryMuscles: [.chest], equipment: .barbell)
 
-    private func session(_ exercise: Exercise, hoursAgo: Double, sets: Int = 4) -> StrengthSession {
+    private func session(_ exercise: Exercise, hoursAgo: Double, sets: Int = 4, reps: Int = 5) -> StrengthSession {
         let start = now.addingTimeInterval(-hoursAgo * 3_600)
         return StrengthSession(
             name: "S", startedAt: start, endedAt: start.addingTimeInterval(3_600),
             entries: [ExerciseEntry(
-                exerciseID: exercise.id, sets: Array(repeating: WorkoutSet(weightKg: 100, reps: 5, rpe: 7), count: sets)
+                exerciseID: exercise.id,
+                sets: Array(repeating: WorkoutSet(weightKg: 100, reps: reps, rpe: 7), count: sets)
             )]
         )
     }
@@ -50,7 +51,10 @@ struct DayTrainingTests {
     }
 
     @Test func leavesTheTimingUnknownWithoutAHeavyLegSessionOrRun() {
-        let training = assess(sessions: [session(squat, hoursAgo: 60, sets: 4), session(bench, hoursAgo: 5, sets: 10)])
+        // Four sets of 10 are moderate leg work; 5 reps or fewer would be heavy (ADR-0058).
+        let training = assess(sessions: [
+            session(squat, hoursAgo: 60, sets: 4, reps: 10), session(bench, hoursAgo: 5, sets: 10),
+        ])
         #expect(training.daysSinceHeavyLegs == nil)
         #expect(training.daysSinceRun == nil)
         #expect(training.soreness == nil)
