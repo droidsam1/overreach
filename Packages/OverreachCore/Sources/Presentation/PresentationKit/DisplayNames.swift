@@ -60,7 +60,7 @@ extension MuscleGroup {
     public var displayName: String {
         switch self {
         case .chest: L10n.text("Chest")
-        case .back: L10n.text("Back")
+        case .back: L10n.text("Back muscles")
         case .lats: L10n.text("Lats")
         case .upperBack: L10n.text("Upper back")
         case .shoulders: L10n.text("Shoulders")
