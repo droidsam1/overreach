@@ -91,14 +91,11 @@ Several agents work at once, each in its own branch or worktree.
 - **Fresh main.** Before analysing, reviewing or answering questions about code, run `git fetch` and read
   `origin/main` (a fresh worktree or `git show origin/main:<path>`), not the local checkout. If the checked-out
   branch is behind, say so instead of analysing it.
-- **Next task.** In a fresh checkout of `origin/main`, use `python3 scripts/claim-task.py --next --dry-run` to find
-  the next issue in [Priorities](docs/priorities.md). To implement it, run `--next` without `--dry-run` before
-  reading code. It opens a draft PR and prints `CLAIMED <task> #<PR> <branch>`. Pass a task link for a named
-  task or `--none "<reason>"` for work outside the backlog.
-  The oldest claim keeps a task: when `scripts/check-task-claim.py` (in `check-local.py` and CI) says another PR
-  claimed it first, close yours and run `--next`. When resuming a feature after a merge, check the previous PR.
-  Where `claim-task.py` cannot open the PR (a cloud session without a working `gh`), open a draft PR with the
-  GitHub tool whose body starts with `Task: <link>`.
+- **Next task.** Use [impl-next-priority](.agents/skills/impl-next-priority/SKILL.md) when asked to implement the next
+  Overreach priority (`$impl-next-priority` in Codex, `/impl-next-priority` in Claude Code). For a read-only lookup, run `python3 scripts/claim-task.py --next --dry-run`.
+  Pass a task link for a named task or `--none "<reason>"` for work outside the backlog.
+  The oldest claim keeps a task. When resuming a feature after a merge, check the previous PR.
+  Where `claim-task.py` cannot open the PR, open a draft PR whose body starts with `Task: <link>`.
 - **Planning work.** Open one issue per task and use GitHub dependencies for blockers. Add ready issues to
   [Priorities](docs/priorities.md), an umbrella for a group of tasks and an ADR for architectural decisions.
 - A PR's branch belongs to the session that opened it. To update or merge someone else's PR, ask that session or the
@@ -126,7 +123,7 @@ python3 scripts/ci-failures.py [PR | run id | URL]     # errors of failed CI job
 python3 scripts/merge-pr.py [PR]                       # wait for checks, squash-merge, delete the PR's branches
 gh workflow run ui-diagnostics.yml --ref <branch> -f ui_test=OverreachUITests/ClassName/testMethod  # targeted UI run
 python3 scripts/check-repo.py                          # repository rules (ADRs, evidence keys, priorities, skills)
-python3 scripts/claim-task.py --next [--dry-run]       # claim the next task or explain the choice without a PR
+python3 scripts/claim-task.py --next [--worktree | --dry-run]       # claim the next task or explain the choice without a PR
 python3 scripts/check-task-claim.py                    # no older PR claims this branch's task
 python3 scripts/check-localization.py [--fix]          # translations; --fix rewrites catalogs in canonical form
 python3 scripts/add-strings.py --template | <file> | --prune   # missing keys as JSON; add es+gl; drop unused

@@ -1,7 +1,8 @@
 # Priorities
 
 Take the first available issue in order. `scripts/claim-task.py --next --dry-run` reads the list on `origin/main`
-and shows the next issue and why earlier issues were skipped. To reserve it, run `scripts/claim-task.py --next`.
+and shows the next issue and why earlier issues were skipped. To reserve it in an isolated checkout, run
+`scripts/claim-task.py --next --worktree`.
 
 Use one issue link and a short summary per row. Record prerequisites as GitHub issue dependencies. When a PR
 finishes a task, close the issue and update this list in the same PR. Link any remaining work to its own issue.

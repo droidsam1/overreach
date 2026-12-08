@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 import importlib.util
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 
 def load(name):
@@ -19,6 +23,7 @@ watcher = load("watch-prs")
 fit = load("fit-run-walk")
 merger = load("merge-pr")
 fix_tests = load("check-fix-tests")
+claim_task = load("claim-task")
 EXAMPLES = Path(__file__).with_name("fixtures") / "run-walk"
 NOW = "2026-11-25T12:00:00Z"
 
@@ -31,6 +36,62 @@ def token_stats(total, cached, output):
     return record("event_msg", type="token_count", info={"total_token_usage": {
         "input_tokens": total, "cached_input_tokens": cached, "output_tokens": output,
     }})
+
+
+class ClaimWorktreeTests(unittest.TestCase):
+    def test_isolated_claim_preserves_checkout_and_pushes_from_main(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            repo = directory / "checkout"
+            repo.mkdir()
+            remote = directory / "remote.git"
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=repo, encoding="utf-8").strip()
+
+            git("init", "--initial-branch=main")
+            git("config", "user.name", "Overreach test")
+            git("config", "user.email", "test@example.com")
+            git("config", "commit.gpgsign", "false")
+            git("init", "--bare", str(remote))
+            git("remote", "add", "origin", str(remote))
+            tracked = repo / "work.txt"
+            tracked.write_text("base", encoding="utf-8")
+            git("add", "work.txt")
+            git("commit", "-m", "base")
+            main = git("rev-parse", "HEAD")
+            git("push", "origin", "main")
+            git("switch", "-c", "unfinished")
+            git("commit", "--allow-empty", "-m", "unfinished")
+            current = git("rev-parse", "HEAD")
+            tracked.write_text("staged", encoding="utf-8")
+            git("add", "work.txt")
+            tracked.write_text("unstaged", encoding="utf-8")
+            (repo / "local.txt").touch()
+            status = git("status", "--porcelain")
+            args = SimpleNamespace(here=False, worktree=True, branch=None, title=None, trailer=[])
+
+            run = subprocess.run
+
+            def local_git(*args, **kwargs):
+                return run(*args, **kwargs, env={**os.environ, "GIT_ALLOW_PROTOCOL": "file"})
+
+            with patch.object(claim_task, "ROOT", repo), patch.object(
+                claim_task, "gh_write", return_value={"number": 123}
+            ) as draft, patch("builtins.print"), patch.object(subprocess, "run", side_effect=local_git):
+                pull = claim_task.claim("owner", "repo", "https://github.com/owner/repo/issues/42", args, "42")
+
+            self.assertEqual(pull["number"], 123)
+            branch = pull["branch"]
+            checkout, = directory.glob("overreach-42-*")
+            self.assertEqual(git("-C", str(checkout), "rev-parse", "HEAD^"), main)
+            self.assertEqual(git("-C", str(checkout), "branch", "--show-current"), branch)
+            self.assertEqual(git("rev-parse", f"origin/{branch}"), git("rev-parse", branch))
+            self.assertEqual(git("rev-parse", "HEAD"), current)
+            self.assertEqual(git("status", "--porcelain"), status)
+            self.assertEqual(draft.call_args.args[2]["head"], branch)
+            self.assertTrue(draft.call_args.args[2]["draft"])
+            git("worktree", "remove", str(checkout))
 
 
 class SessionUsageTests(unittest.TestCase):
