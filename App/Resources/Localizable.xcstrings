@@ -868,6 +868,23 @@
         }
       }
     },
+    "Above your usual week, partly estimated": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por encima de tu semana habitual, en parte estimado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por riba da túa semana habitual, en parte estimado"
+          }
+        }
+      }
+    },
     "Accepted": {
       "extractionState": "manual",
       "localizations": {
@@ -10430,6 +10447,23 @@
         }
       }
     },
+    "Includes walking above your usual amount.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluye lo que caminaste por encima de lo habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclúe o que camiñaches por riba do habitual."
+          }
+        }
+      }
+    },
     "Increases": {
       "extractionState": "manual",
       "localizations": {
@@ -11922,6 +11956,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Exercicio"
+          }
+        }
+      }
+    },
+    "Lifting: none in your usual weeks": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza: nada en tus semanas habituales"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza: nada nas túas semanas habituais"
+          }
+        }
+      }
+    },
+    "Lifting: {1}× your usual week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza: {1}× tu semana habitual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza: {1}× a túa semana habitual"
           }
         }
       }
@@ -14153,6 +14221,74 @@
         }
       }
     },
+    "No load comparison: only {1} of {2} sessions have an effort or heart rate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin comparación de carga: solo {1} de {2} sesiones tienen esfuerzo o frecuencia cardiaca."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen comparación de carga: só {1} de {2} sesións teñen esforzo ou frecuencia cardíaca."
+          }
+        }
+      }
+    },
+    "No load comparison: some lifting sessions lack a duration or an effort.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin comparación de carga: a algunas sesiones de fuerza les falta la duración o el esfuerzo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen comparación de carga: a algunhas sesións de forza fáltalles a duración ou o esforzo."
+          }
+        }
+      }
+    },
+    "No load comparison: some runs lack heart rate and no typical run effort is known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin comparación de carga: algunas carreras no tienen frecuencia cardiaca y no hay un esfuerzo habitual de carrera con el que estimarlas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen comparación de carga: algunhas carreiras non teñen frecuencia cardíaca e non hai un esforzo habitual de carreira co que estimalas."
+          }
+        }
+      }
+    },
+    "No load comparison: your runs could not be read.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin comparación de carga: no se pudieron leer tus carreras."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen comparación de carga: non se puideron ler as túas carreiras."
+          }
+        }
+      }
+    },
     "No longer stalled": {
       "extractionState": "manual",
       "localizations": {
@@ -16257,6 +16393,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Parcialmente nubrado"
+          }
+        }
+      }
+    },
+    "Partly estimated: {1} of {2} sessions had no effort data and use your typical effort.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En parte estimado: {1} de {2} sesiones no tenían datos de esfuerzo y usan tu esfuerzo habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En parte estimado: {1} de {2} sesións non tiñan datos de esforzo e usan o teu esforzo habitual."
           }
         }
       }
@@ -20001,6 +20154,40 @@
         }
       }
     },
+    "Running: none in your usual weeks": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera: nada en tus semanas habituales"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira: nada nas túas semanas habituais"
+          }
+        }
+      }
+    },
+    "Running: {1}× your usual week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera: {1}× tu semana habitual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira: {1}× a túa semana habitual"
+          }
+        }
+      }
+    },
     "Runs": {
       "extractionState": "manual",
       "localizations": {
@@ -22738,23 +22925,6 @@
         }
       }
     },
-    "Strength and extra walking load reached {1}× your usual week.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La carga de fuerza y de caminar más de lo habitual llegó a {1} veces la de tu semana habitual."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A carga de forza e de camiñar máis do habitual chegou a {1} veces a da túa semana habitual."
-          }
-        }
-      }
-    },
     "Strength and muscle": {
       "extractionState": "manual",
       "localizations": {
@@ -25369,6 +25539,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adestramento"
+          }
+        }
+      }
+    },
+    "Training and extra walking load reached {1}× your usual week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carga de entrenamiento y de caminar más de lo habitual llegó a {1} veces la de tu semana habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A carga de adestramento e de camiñar máis do habitual chegou a {1} veces a da túa semana habitual."
           }
         }
       }

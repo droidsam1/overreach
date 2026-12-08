@@ -29,6 +29,8 @@ public struct WeeklyLoadReading: Hashable, Sendable {
     public let zone: Zone
     public let status: String
     public let usualRange: String
+    /// What the comparison counts, each discipline against its own usual week, and how much was estimated.
+    public let details: [String]
 
     init(_ load: WeeklyLoadChange, format: Format) {
         ratio = load.ratio
@@ -48,6 +50,53 @@ public struct WeeklyLoadReading: Hashable, Sendable {
             "Usual range {1}–{2}",
             format.number(usual.lowerBound), format.number(usual.upperBound)
         )
+        details = Self.details(load, format: format)
+    }
+
+    private static func details(_ load: WeeklyLoadChange, format: Format) -> [String] {
+        var lines: [String] = []
+        for (discipline, part) in load.parts.sorted(by: { $0.key.rawValue > $1.key.rawValue }) {
+            let ratio = part.ratio.map { format.number($0, maxFractionDigits: 1) }
+            switch (discipline, ratio) {
+            case let (.strength, ratio?): lines.append(L10n.format("Lifting: {1}× your usual week", ratio))
+            case let (.running, ratio?): lines.append(L10n.format("Running: {1}× your usual week", ratio))
+            case (.strength, nil): lines.append(L10n.text("Lifting: none in your usual weeks"))
+            case (.running, nil): lines.append(L10n.text("Running: none in your usual weeks"))
+            }
+        }
+        if load.walkingLastWeek > 0 { lines.append(L10n.text("Includes walking above your usual amount.")) }
+        if let coverage = load.coverage, coverage.isPartlyEstimated {
+            let estimated = coverage.lastWeek.estimated + coverage.usualWeeks.estimated
+            let total = coverage.lastWeek.sessions + coverage.usualWeeks.sessions
+            lines.append(L10n.format(
+                "Partly estimated: {1} of {2} sessions had no effort data and use your typical effort.",
+                String(estimated), String(total)
+            ))
+        }
+        // Every part of this comparison is a labelled heuristic (`weekly-load-change`, `run-effort-heart-rate`).
+        let level = load.evidence.map(\.level).min() ?? ProgressionEvidence.weeklyLoadChange.level
+        lines.append(L10n.format("Evidence: {1}", level.displayName))
+        return lines
+    }
+}
+
+/// Why there is no weekly load comparison, when missing data is the reason.
+enum WeeklyLoadGapText {
+    static func text(_ gap: WeeklyLoadComparison.Gap) -> String? {
+        switch gap {
+        case .noUsualWeek: nil
+        case .unestimated(.strength):
+            L10n.text("No load comparison: some lifting sessions lack a duration or an effort.")
+        case .unestimated(.running):
+            L10n.text("No load comparison: some runs lack heart rate and no typical run effort is known.")
+        case let .lowCoverage(measured, sessions):
+            L10n.format(
+                "No load comparison: only {1} of {2} sessions have an effort or heart rate.",
+                String(measured), String(sessions)
+            )
+        case .runsUnavailable:
+            L10n.text("No load comparison: your runs could not be read.")
+        }
     }
 }
 

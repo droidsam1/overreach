@@ -25,6 +25,8 @@ public final class RecoveryProgressModel {
     public private(set) var weeklySleep: WeeklySleepCard?
     public private(set) var loadRows: [RecentLoadRow] = []
     public private(set) var weeklyLoad: WeeklyLoadReading?
+    /// Why the weekly load comparison is missing, when missing data is the reason.
+    public private(set) var weeklyLoadGap: String?
     /// The interval of the trend charts, shared by the Recovery and Recent load details.
     public private(set) var trendRange = TrendRange.days30
     public private(set) var recoveryCharts: [TrendChart] = []
@@ -233,6 +235,15 @@ public final class RecoveryProgressModel {
             || SectionAvailability.recovery(readings: readings.filter(\.isAvailable).count)
     }
     /// Recent load needs something logged to compare: a session, a run or everyday movement.
+    private func showWeeklyLoad(_ comparison: WeeklyLoadComparison?) {
+        weeklyLoad = comparison?.change.map { WeeklyLoadReading($0, format: format) }
+        if case let .unavailable(gap)? = comparison {
+            weeklyLoadGap = WeeklyLoadGapText.text(gap)
+        } else {
+            weeklyLoadGap = nil
+        }
+    }
+
     public var showsRecentLoad: Bool {
         showsLoadTrends || !muscleBalanceRows.isEmpty || SectionAvailability.recentLoad(rows: loadRows.count)
     }
@@ -336,9 +347,7 @@ public final class RecoveryProgressModel {
         weeklySleep = WeeklySleep(history: record.metrics, today: today, calendar: calendar)
             .map(WeeklySleepCard.init)
         loadRows = RecentLoad(calendar: calendar, format: format).rows(record: record, today: today)
-        weeklyLoad = profile.flatMap {
-            record.weeklyLoad(profile: $0, today: today, calendar: calendar)
-        }.map { WeeklyLoadReading($0, format: format) }
+        showWeeklyLoad(profile.map { record.weeklyLoadComparison(profile: $0, today: today, calendar: calendar) })
         var hrvSeries: HRVSeriesID?
         if case let .hrv(series?)? = readiness.hrvInput?.input { hrvSeries = series }
         if hrvSeries == nil {
