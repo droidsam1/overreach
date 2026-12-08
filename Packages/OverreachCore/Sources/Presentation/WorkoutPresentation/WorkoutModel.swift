@@ -20,6 +20,22 @@ public struct DraftSet: Identifiable, Hashable, Codable, Sendable {
     var effortWasEntered: Bool?
     var effortAdjustedTarget: PlannedSet?
     var dismissedAdjustmentSource: UUID?
+    var adjustmentReason: String?
+    var automaticTarget: PlannedSet?
+    var automaticIncrease: Bool?
+    var hasManualTarget: Bool?
+
+    public mutating func editWeight(_ value: Double?) {
+        guard weightKg != value else { return }
+        weightKg = value
+        if !isDone { hasManualTarget = true }
+    }
+
+    public mutating func editReps(_ value: Int?) {
+        guard reps != value else { return }
+        reps = value
+        if !isDone { hasManualTarget = true }
+    }
 
     public init(
         id: UUID = UUID(), weightKg: Double?, reps: Int?, rpe: Double? = nil, isDone: Bool = false,
@@ -149,6 +165,8 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
                 if sets[position].reps == active.reps { sets[position].reps = candidate.reps }
                 sets[position].effortAdjustedTarget = nil
                 sets[position].dismissedAdjustmentSource = nil
+                sets[position].adjustmentReason = nil
+                if confirmsLoad { sets[position].hasManualTarget = true }
             }
             updated[index] = candidate
             if confirmsLoad || candidate.weightKg != previous.weightKg {
@@ -208,8 +226,8 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
         guard let lastTime else { return }
         for (index, id) in setsToFillFromLastTime() {
             guard let position = sets.firstIndex(where: { $0.id == id }) else { continue }
-            sets[position].weightKg = lastTime.sets[index].weightKg
-            sets[position].reps = lastTime.sets[index].reps
+            sets[position].editWeight(lastTime.sets[index].weightKg)
+            sets[position].editReps(lastTime.sets[index].reps)
         }
     }
 
@@ -409,6 +427,12 @@ public final class WorkoutModel {
     public var sessionName = "Workout" {
         didSet { saveDraft() }
     }
+    public var autoAdjustPendingSets = false {
+        didSet { saveDraft() }
+    }
+
+    public private(set) var adjustmentPilotResults: [String] = []
+
     /// Notes on the whole session (sleep, how it felt). Saved trimmed; empty = none.
     public var sessionNotes = "" {
         didSet { saveDraft() }
@@ -597,6 +621,7 @@ public final class WorkoutModel {
     private func beginSession(name: String, routine: Routine? = nil) {
         sessionName = name
         sessionNotes = ""
+        autoAdjustPendingSets = false
         sessionFocus = routine?.focus
         sessionRoutine = routine
         rotationRPECap = nil
@@ -1116,6 +1141,7 @@ public final class WorkoutModel {
         set.rpe = rpe
         set.effortWasEntered = rpe != nil
         exercises[index].sets[setIndex] = set
+        if set.isDone { autoAdjust(after: setID, in: exerciseID) }
     }
 
     public func nextSetAdjustment(for id: DraftExercise.ID) -> NextSetAdjustment? {
@@ -1128,44 +1154,78 @@ public final class WorkoutModel {
         )
     }
 
-    public func applyNextSetAdjustment(_ adjustment: NextSetAdjustment, to id: DraftExercise.ID) {
-        guard !isSavingSession, let planned = adjustment.replacement,
-              nextSetAdjustment(for: id) == adjustment,
-              let exercise = exercises.firstIndex(where: { $0.id == id }),
-              let position = exercises[exercise].sets.firstIndex(where: { $0.id == adjustment.setID }) else { return }
-        var set = exercises[exercise].sets[position]
-        set.weightKg = planned.weightKg
-        set.reps = planned.reps
-        set.effortAdjustedTarget = planned
-        set.dismissedAdjustmentSource = adjustment.sourceID
-        exercises[exercise].sets[position] = set
+    public func appliedNextSetAdjustment(for setID: DraftSet.ID, in id: DraftExercise.ID) -> NextSetAdjustment? {
+        exercises.first(where: { $0.id == id })?.appliedAdjustment(for: setID, format: format)
+    }
+
+    private func autoAdjust(after sourceID: DraftSet.ID, in id: DraftExercise.ID) {
+        guard autoAdjustPendingSets, let adjustment = nextSetAdjustment(for: id),
+              adjustment.canApply, adjustment.sourceID == sourceID else { return }
+        applyNextSetAdjustment(adjustment, to: id, automatically: true)
+    }
+
+    public func applyNextSetAdjustment(
+        _ adjustment: NextSetAdjustment, to id: DraftExercise.ID, matching: Bool = false
+    ) {
+        applyNextSetAdjustment(adjustment, to: id, matching: matching, automatically: false)
+    }
+
+    private func applyNextSetAdjustment(
+        _ adjustment: NextSetAdjustment, to id: DraftExercise.ID, matching: Bool = false, automatically: Bool
+    ) {
+        guard !isSavingSession, nextSetAdjustment(for: id) == adjustment,
+              let index = exercises.firstIndex(where: { $0.id == id }),
+              let proposed = adjustment.replacement else { return }
+        var exercise = exercises[index]
+        let positions = exercise.sets.indices.filter { position in
+            let set = exercise.sets[position]
+            return (!adjustment.isApplied && set.id == adjustment.setID)
+                || (matching && adjustment.matchingSetIDs.contains(set.id))
+        }
+        for position in positions {
+            var set = exercise.sets[position]
+            if automatically, let base = exercise.prescription(for: set) {
+                guard set.automaticTarget == nil else { continue }
+                set.automaticTarget = proposed
+                set.automaticIncrease = (proposed.weightKg ?? 0) > (base.weightKg ?? 0)
+                    || proposed.reps > base.reps
+            }
+            set.weightKg = proposed.weightKg
+            set.reps = proposed.reps
+            set.effortAdjustedTarget = proposed
+            set.adjustmentReason = adjustment.reason
+            set.dismissedAdjustmentSource = adjustment.sourceID
+            exercise.sets[position] = set
+        }
+        if !positions.isEmpty { exercises[index] = exercise }
     }
 
     public func keepNextSetTarget(_ adjustment: NextSetAdjustment, in id: DraftExercise.ID) {
-        guard !isSavingSession, nextSetAdjustment(for: id) == adjustment,
+        guard !isSavingSession, nextSetAdjustment(for: id) == adjustment, !adjustment.isApplied,
               let exercise = exercises.firstIndex(where: { $0.id == id }),
               let position = exercises[exercise].sets.firstIndex(where: { $0.id == adjustment.setID }) else { return }
         exercises[exercise].sets[position].dismissedAdjustmentSource = adjustment.sourceID
+        exercises[exercise].sets[position].hasManualTarget = true
     }
 
     public func undoNextSetAdjustment(_ adjustment: NextSetAdjustment, in id: DraftExercise.ID) {
-        guard !isSavingSession, nextSetAdjustment(for: id) == adjustment, adjustment.isApplied,
+        guard !isSavingSession, appliedNextSetAdjustment(for: adjustment.setID, in: id) == adjustment,
               let exercise = exercises.firstIndex(where: { $0.id == id }),
-              let position = exercises[exercise].sets.firstIndex(where: { $0.id == adjustment.setID }),
-              let index = exercises[exercise].sets[position].prescriptionIndex,
-              exercises[exercise].target.sets.indices.contains(index) else { return }
-        let original = exercises[exercise].target.sets[index]
+              let position = exercises[exercise].sets.firstIndex(where: { $0.id == adjustment.setID }) else { return }
         var set = exercises[exercise].sets[position]
+        guard let original = exercises[exercise].prescription(for: set) else { return }
         if set.weightKg == set.effortAdjustedTarget?.weightKg { set.weightKg = original.weightKg }
         if set.reps == set.effortAdjustedTarget?.reps { set.reps = original.reps }
         set.effortAdjustedTarget = nil
+        set.adjustmentReason = nil
+        set.hasManualTarget = true
         exercises[exercise].sets[position] = set
     }
 
     /// Marks a set as performed, which starts the rest (not after warm-ups), or undoes it, which stops the rest it
     /// started.
     public func setDone(_ isDone: Bool, set setID: DraftSet.ID, in exerciseID: DraftExercise.ID) {
-        guard let index = exercises.firstIndex(where: { $0.id == exerciseID }),
+        guard !isSavingSession, let index = exercises.firstIndex(where: { $0.id == exerciseID }),
               let setIndex = exercises[index].sets.firstIndex(where: { $0.id == setID }),
               exercises[index].sets[setIndex].isDone != isDone else { return }
         var set = exercises[index].sets[setIndex]
@@ -1174,6 +1234,7 @@ public final class WorkoutModel {
         exercises[index].sets[setIndex] = set
         if isDone {
             if !exercises[index].sets[setIndex].isWarmUp {
+                autoAdjust(after: setID, in: exerciseID)
                 rest.start(after: setID, of: exercises[index])
             }
         } else {
@@ -1246,6 +1307,7 @@ public final class WorkoutModel {
         if !clearStoredDraft() {
             pendingDraft = draft
         }
+        adjustmentPilotResults = AdjustmentPilot.results(for: exercises)
         close()
         summary = await makeSummary(of: finished, targets: targets, now: now)
         isSavingSession = false
@@ -1316,6 +1378,7 @@ public final class WorkoutModel {
         startedAt = pendingDraft.startedAt
         sessionName = pendingDraft.name
         sessionNotes = pendingDraft.notes
+        autoAdjustPendingSets = pendingDraft.autoAdjustPendingSets ?? false
         sessionFocus = pendingDraft.focus
         sessionRoutine = pendingDraft.routine
         rotationRPECap = pendingDraft.rotationRPECap
@@ -1346,7 +1409,7 @@ public final class WorkoutModel {
             id: sessionID, startedAt: startedAt, name: sessionName, notes: sessionNotes, focus: sessionFocus,
             routine: sessionRoutine, effortScale: effortScale, exercises: exercises, rest: rest.draft,
             rotationRPECap: rotationRPECap, startsFromRotationHistory: startsFromRotationHistory ? true : nil,
-            rotationCap: rotationCap
+            rotationCap: rotationCap, autoAdjustPendingSets: autoAdjustPendingSets
         )
     }
 

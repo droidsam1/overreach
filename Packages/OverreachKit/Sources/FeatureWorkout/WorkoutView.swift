@@ -76,7 +76,8 @@ public struct WorkoutView: View {
             .sheet(item: $model.summary) { report in
                 let change = report.routineVolumeChange
                 SessionReportSheet(
-                    content: SessionReportContent(report), volumeLabel: change?.label,
+                    content: SessionReportContent(report, pilotResults: model.adjustmentPilotResults),
+                    volumeLabel: change?.label,
                     originalSets: change?.originalSets ?? 0, combinedSets: change?.combinedSets ?? 0
                 ) { sets in
                     guard let change else { return false }
@@ -399,13 +400,16 @@ private struct SessionList: View {
                     }
                     let adjustment = model.nextSetAdjustment(for: exercise.id)
                     ForEach($exercise.sets) { $set in
-                        if let adjustment, adjustment.setID == set.id {
-                            NextSetAdjustmentRow(adjustment: adjustment) {
-                                model.applyNextSetAdjustment(adjustment, to: exercise.id)
+                        if let row = adjustment?.setID == set.id ? adjustment
+                            : model.appliedNextSetAdjustment(for: set.id, in: exercise.id) {
+                            NextSetAdjustmentRow(adjustment: row) {
+                                model.applyNextSetAdjustment(row, to: exercise.id)
+                            } applyMatching: {
+                                model.applyNextSetAdjustment(row, to: exercise.id, matching: true)
                             } keep: {
-                                model.keepNextSetTarget(adjustment, in: exercise.id)
+                                model.keepNextSetTarget(row, in: exercise.id)
                             } undo: {
-                                model.undoNextSetAdjustment(adjustment, in: exercise.id)
+                                model.undoNextSetAdjustment(row, in: exercise.id)
                             }
                             .listRowBackground(middle)
                         }
@@ -461,6 +465,11 @@ private struct SessionList: View {
                 Text("Add an exercise to see its target from your history.").foregroundStyle(.secondary)
             }
             Button("Add exercise", systemImage: "plus.circle.fill") { isPickingExercise = true }
+            Section {
+                Toggle("Auto-adjust pending sets", isOn: $model.autoAdjustPendingSets)
+            } footer: {
+                Text("For this workout, apply eligible changes to the next untouched set. Review or undo each change.")
+            }
             Section("Session notes") {
                 TextField("How did it go? Sleep, energy, anything worth remembering.", text: $model.sessionNotes,
                           axis: .vertical)
@@ -605,6 +614,7 @@ private struct TargetSummaryView: View {
 private struct NextSetAdjustmentRow: View {
     let adjustment: NextSetAdjustment
     let apply: () -> Void
+    let applyMatching: () -> Void
     let keep: () -> Void
     let undo: () -> Void
 
@@ -625,6 +635,11 @@ private struct NextSetAdjustmentRow: View {
                 }
             }
             .buttonStyle(.borderless)
+            if adjustment.canApplyToMatchingSets {
+                Button("Apply to matching pending sets", action: applyMatching)
+                    .frame(minHeight: 44)
+                    .buttonStyle(.borderless)
+            }
         }
     }
 }
@@ -645,9 +660,10 @@ private struct SetRow: View {
             SetValueFields(
                 weight: Binding(
                     get: { weightUnit.value(fromKilograms: set.weightKg) },
-                    set: { set.weightKg = weightUnit.kilograms(from: $0) }
+                    set: { set.editWeight(weightUnit.kilograms(from: $0)) }
                 ),
-                reps: $set.reps, rpe: Binding(get: { set.rpe }, set: onEffortChange),
+                reps: Binding(get: { set.reps }, set: { set.editReps($0) }),
+                rpe: Binding(get: { set.rpe }, set: onEffortChange),
                 showsRepsInReserve: showsRepsInReserve && !usesDuration,
                 weightUnit: weightUnit == .pounds ? "lb" : "kg",
                 weightAccessibilityLabel: weightUnit == .pounds ? "Weight in pounds" : "Weight in kilograms",

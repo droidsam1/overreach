@@ -58,6 +58,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   time variation appears as a descriptive measurement (#349).
 
 ### Added
+- Train can automatically adjust the next untouched working set when enabled for the workout. Each change can be
+  undone, and the saved summary shows pilot outcomes for increases and reductions separately (#470).
 
 - The offline `overreach-coach` CLI reads shared context and portable backups, reports athlete history,
   evaluates and compares plans, and exports a checked JSON proposal for manual import.

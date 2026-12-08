@@ -8,27 +8,26 @@ public struct NextSetAdjustment: Hashable, Sendable {
     public let title: String
     public let detail: String?
     public let isApplied: Bool
-    public var canApply: Bool { replacement != nil }
+    public var canApply: Bool { !isApplied && replacement != nil }
+    public var canApplyToMatchingSets: Bool { !matchingSetIDs.isEmpty }
     let sourceID: UUID
     let replacement: PlannedSet?
+    let reason: String?
+    let matchingSetIDs: [UUID]
 }
 
 extension DraftExercise {
     func nextSetAdjustment(incrementKg: Double, allowsIncrease: Bool, format: Format) -> NextSetAdjustment? {
-        guard exercise.equipment != .bodyweight, exercise.equipment != .band else { return nil }
+        guard exercise.equipment != .bodyweight, exercise.equipment != .band,
+              exercise.effectiveProgressionProfile != .assistedBodyweight else { return nil }
         let working = workingSets
         guard let nextIndex = working.firstIndex(where: { !$0.isDone }), nextIndex > 0 else { return nil }
         let next = working[nextIndex]
         let source = working[nextIndex - 1]
         guard let base = prescription(for: next) else { return nil }
-        if let accepted = next.effortAdjustedTarget {
-            return NextSetAdjustment(
-                setID: next.id, title: targetLine(accepted, format: format), detail: nil,
-                isApplied: true, sourceID: next.dismissedAdjustmentSource ?? source.id, replacement: nil
-            )
-        }
+        if let applied = appliedAdjustment(for: next.id, format: format) { return applied }
         guard !working.suffix(from: nextIndex).contains(where: \.isDone),
-              next.weightKg == base.weightKg, next.reps == base.reps, next.rpe == nil,
+              isUntouched(next, matching: base),
               next.dismissedAdjustmentSource != source.id, let order = source.completionOrder,
               order == working.compactMap(\.completionOrder).max(),
               let sourceTarget = prescription(for: source), sourceTarget == base else { return nil }
@@ -50,11 +49,44 @@ extension DraftExercise {
             setID: next.id, title: changesTarget ? targetLine(proposal.target, format: format) : detail,
             detail: changesTarget ? [detail, isDifferentLoad ? L10n.text("Apply if this weight is available.") : nil]
                 .compactMap { $0 }.joined(separator: " ") : nil,
-            isApplied: false, sourceID: source.id, replacement: changesTarget ? proposal.target : nil
+            isApplied: false, sourceID: source.id, replacement: changesTarget ? proposal.target : nil,
+            reason: detail, matchingSetIDs: changesTarget ? matchingSets(after: next.id, base: base) : []
         )
     }
 
-    private func prescription(for set: DraftSet) -> PlannedSet? {
+    func appliedAdjustment(for setID: UUID, format: Format) -> NextSetAdjustment? {
+        guard let set = sets.first(where: { $0.id == setID }), !set.isDone,
+              let sourceID = set.dismissedAdjustmentSource,
+              let accepted = set.effortAdjustedTarget, let base = prescription(for: set) else { return nil }
+        let isNext = workingSets.first(where: { !$0.isDone })?.id == setID
+        let canExtend = isNext && set.hasManualTarget != true
+            && set.weightKg == accepted.weightKg && set.reps == accepted.reps && set.rpe == nil
+        let match = canExtend ? matchingSets(after: setID, base: base) : []
+        let wasAutomatic = set.automaticTarget == accepted
+        let title = targetLine(accepted, format: format)
+        return NextSetAdjustment(
+            setID: setID, title: wasAutomatic ? L10n.format("Automatically adjusted · {1}", title) : title,
+            detail: set.adjustmentReason,
+            isApplied: true, sourceID: sourceID, replacement: accepted,
+            reason: set.adjustmentReason, matchingSetIDs: match
+        )
+    }
+
+    private func matchingSets(after setID: UUID, base: PlannedSet) -> [UUID] {
+        let working = workingSets
+        guard let index = working.firstIndex(where: { $0.id == setID }) else { return [] }
+        let pending = working.dropFirst(index + 1)
+        guard !pending.contains(where: \.isDone) else { return [] }
+        return pending.filter { isUntouched($0, matching: base) && $0.dismissedAdjustmentSource == nil }
+            .map(\.id)
+    }
+
+    private func isUntouched(_ set: DraftSet, matching base: PlannedSet) -> Bool {
+        prescription(for: set) == base && set.weightKg == base.weightKg && set.reps == base.reps
+            && set.rpe == nil && set.hasManualTarget != true && set.effortAdjustedTarget == nil
+    }
+
+    func prescription(for set: DraftSet) -> PlannedSet? {
         guard let index = set.prescriptionIndex, target.sets.indices.contains(index) else { return nil }
         return target.sets[index]
     }
