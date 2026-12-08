@@ -63,6 +63,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - Today and Plan can suggest changes to the week's schedule after missed training, several low-readiness days or
   illness. Review each change in Plan, then apply it, keep your current plan or undo an applied change (#517).
+- Trends can show how overnight Garmin HRV differed after comparable moderate runs, with the number of runs
+  and the middle half of observed changes (#509).
 - Train can automatically adjust the next untouched working set when enabled for the workout. Each change can be
   undone, and the saved summary shows pilot outcomes for increases and reductions separately (#470).
 

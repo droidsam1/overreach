@@ -56,10 +56,45 @@ The first delivery ([#75](https://github.com/droidsam1/overreach/pull/75)) group
 recovery and check-ins by local date. [ADR-0034](../adr/0034-reading-timing-and-race-tags.md) orders workouts by
 the night behind each sleep reading and tags runs the athlete linked to a planned race. In Today, open
 **Why → Training that counts** to see the closest timed readings before and after the latest confirmed race
-when HRV is below baseline. Within-person patterns across repeated bouts remain open.
+when HRV is below baseline. For repeated runs, see [Personal HRV patterns](#personal-hrv-patterns).
 
 - [x] After task 1, build a calendar-aligned timeline from metrics, check-ins, logged/imported strength and runs. Reuse History's source-matching behavior where applicable so mirrored workouts are counted once. Capture local start/end timing, run time/distance/effort where available and leg work from known muscle mappings and recorded sets/effort. Represent unclassified activities explicitly and allow confirmed race tags. Keep planned sessions out of completed load.
 - **Done when** fixtures cover duplicate exports, indoor runs, missing RPE, overnight/time-zone boundaries, an actual race before a dip, a dip before a race and an empty training history. Show simple before/after comparisons first. A later within-person pattern requires repeated comparable bouts, lag and sample counts, and an uncertainty estimate. Evaluate confounders and sparse data before adding correlation coefficients. Avoid injury thresholds from coupled ACWR and avoid adding incomparable load units.
+
+#### Personal HRV patterns
+
+The pilot from [#509](https://github.com/droidsam1/overreach/issues/509) asks one question. How did Garmin
+overnight RMSSD change from the night before a comparable moderate run to the next recorded night?
+[ADR-0058](../adr/0058-personal-run-hrv-patterns.md) sets the scope and privacy boundary.
+
+1. Look back 90 days. Select recorded Garmin activities classified as training runs lasting 30–45 minutes whose average
+   HR is at 40–59% of heart-rate reserve. Calculate reserve using Garmin resting HR for the run day
+   and the athlete's explicit maximum HR. Skip unavailable inputs.
+2. Require two Garmin overnight RMSSD readings with sleep windows: the first sleep ends before the run
+   starts and the next sleep starts after the run ends. Require 6–14 hours of recorded sleep
+   each night, with duration differing by at most one hour. Exclude overlapping comparisons, other
+   logged runs or lifts from the preceding day through the follow-up day, and known confounders in
+   that window. Incomplete source reads suppress the analysis when that failure is available. Missing
+   optional check-ins leave illness, travel, stress and other unreported factors unknown. Profiles
+   with a recorded natural cycle are outside the pilot until phase matching is available.
+3. For each bout calculate 100 × (after − before) / before. Require at least 12 non-overlapping bouts.
+   Calculate the median and the 25th and 75th percentiles by linear interpolation. Show an insight only
+   when the whole middle half lies above +15% or below −15%. The sample floor and change gate are
+   heuristic display choices. See the [evidence entry](../evidence.md#personal-run-hrv-response--heuristic).
+4. Report the two nights compared, the median percentage change, the range spanning the middle half
+   of observed changes and the number of runs. Suppress sparse, noisy and confounded histories. The
+   range describes observed variation. A confidence interval would require a model for serial
+   dependence. Similar sleep duration can help compare nights and can also select away sleep changes
+   associated with exercise. Unlogged training, device changes, run timing, stress, terrain and
+   changes in fitness can still explain a pattern. Runs may be selected when the athlete feels better
+   or worse, and any unusual first reading may move back toward typical values.
+
+Before a future time-to-baseline claim, define recovery against a pre-run range and compare repeated fixed
+lags with matched non-run nights. For readiness and performance, compare like-for-like lifts or runs
+with measurements taken before the session and account for changes in the prescribed effort. For deload
+and volume responses, use repeated comparable blocks and account for accumulated training and changing
+fitness. Prespecify outcomes and lags, account for serial dependence and multiple comparisons, and
+validate on later histories before proposing a calibration.
 
 ### 3. Ask a question that changes the decision
 

@@ -21,6 +21,7 @@ public final class RecoveryProgressModel {
     public private(set) var readings: [RecoveryReading] = []
     /// Usual sleep and training times with their observations; `nil` until there is enough data (ADR-0045).
     public private(set) var sleepTiming: SleepTimingCard?
+    public private(set) var personalRunHRV: PersonalRunHRVCard?
     /// The last 7 nights of sleep duration; `nil` without a valid night.
     public private(set) var weeklySleep: WeeklySleepCard?
     public private(set) var loadRows: [RecentLoadRow] = []
@@ -231,7 +232,7 @@ public final class RecoveryProgressModel {
     }
     /// The Recovery row needs at least one reading (ADR-0041, rule 6), or enough nights or sessions for timing.
     public var showsRecovery: Bool {
-        showsRecoveryTrends || sleepTiming != nil || weeklySleep != nil
+        showsRecoveryTrends || sleepTiming != nil || weeklySleep != nil || personalRunHRV != nil
             || SectionAvailability.recovery(readings: readings.filter(\.isAvailable).count)
     }
     /// Recent load needs something logged to compare: a session, a run or everyday movement.
@@ -299,8 +300,8 @@ public final class RecoveryProgressModel {
         let connected = await garminConnection != nil
         guard activeLoad == loadID else { return }
         let record = snapshot.record
-        let runs = RunDeduplication.resolve(snapshot.runOriginals, choices: runChoices()).unambiguousRuns
-            .filter { $0.startedAt <= now }
+        let runResolution = RunDeduplication.resolve(snapshot.runOriginals, choices: runChoices())
+        let runs = runResolution.unambiguousRuns.filter { $0.startedAt <= now }
         if !snapshot.localReadFailed {
             let findings = record.muscleBalance(profile: profile, resolvedRuns: runs, now: now, calendar: calendar)
             muscleBalanceRows = balanceDismissals.visible(
@@ -344,6 +345,9 @@ public final class RecoveryProgressModel {
             snapshot.sleepTrainingTiming(resolvedRuns: runs, now: now, calendar: calendar),
             format: format
         )
+        personalRunHRV = snapshot.personalRunHRVResponse(
+            profile: profile, runResolution: runResolution, today: today, calendar: calendar
+        ).map { PersonalRunHRVCard($0, format: format) }
         weeklySleep = WeeklySleep(history: record.metrics, today: today, calendar: calendar)
             .map(WeeklySleepCard.init)
         loadRows = RecentLoad(calendar: calendar, format: format).rows(record: record, today: today)

@@ -1,5 +1,6 @@
 import Domain
 import Foundation
+import PresentationKit
 import Testing
 import TrendsPresentation
 
@@ -24,6 +25,11 @@ private actor DaysSource: MetricsSource {
         return days.filter { range.contains($0.day) }
     }
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] { runList }
+}
+
+private struct RunHRVProfile: ProfileRepository {
+    func profile() async throws -> AthleteProfile { AthleteProfile(maxHeartRate: 190) }
+    func save(_ profile: AthleteProfile) async throws {}
 }
 
 private struct WalksSource: ActivitySource {
@@ -99,6 +105,41 @@ struct RecoveryProgressModelTests {
         #expect(model.readings.map(\.kind) == [.hrv, .restingHeartRate, .sleep])
         #expect(model.readings.allSatisfy { !$0.isAvailable && $0.value == "No reading" })
         #expect(model.recoverySummary == "No readings yet")
+        #expect(model.personalRunHRV == nil)
+    }
+
+    @Test func personalRunHRVShowsTheObservedSpreadAndCoverage() async throws {
+        let offsets = (1...12).map { -4 * $0 }
+        let runs = offsets.map { offset in
+            let morning = day(offset) { _ in }.day.startDate(in: calendar)
+            return RunActivity(
+                id: String(offset), source: .garmin, startedAt: morning.addingTimeInterval(12 * 3_600),
+                durationSeconds: 2_100, distanceMeters: 5_000, averageHeartRate: 125, kind: .training
+            )
+        }
+        let nights = offsets.enumerated().flatMap { index, offset in
+            [offset, offset + 1].map { night in
+                day(night) { metrics in
+                    let wake = metrics.day.startDate(in: calendar).addingTimeInterval(7 * 3_600)
+                    metrics.sources = [.garmin]
+                    metrics.restingHeartRate = 60
+                    metrics.hrvRMSSDMs = night == offset ? 50 : (index < 6 ? 60 : 65)
+                    metrics.sleepSeconds = 8 * 3_600
+                    metrics.sleepEnd = wake
+                    metrics.sleepStart = wake.addingTimeInterval(-8 * 3_600)
+                }
+            }
+        }
+        let model = RecoveryProgressModel(
+            sources: [DaysSource(kind: .garmin, days: nights, runs: runs)],
+            profiles: RunHRVProfile(), calendar: calendar, format: Format(locale: Locale(identifier: "en_US"))
+        )
+        await model.load(now: now)
+        let card = try #require(model.personalRunHRV)
+        #expect(card.summary == "Median HRV change from the morning of the run to the next morning was +25%.")
+        #expect(card.spread == "The middle half of observed changes ranged from +20% to +30%.")
+        #expect(card.coverage == "Based on 12 Garmin runs in the last 90 days.")
+        #expect(card.evidence == "Evidence: coaching heuristic")
     }
 
     @Test func aReadingShowsItsSourceLastUpdateAndCoverage() async {

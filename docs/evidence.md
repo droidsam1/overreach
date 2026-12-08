@@ -779,6 +779,50 @@ Refs: [Düking et al. 2021](https://doi.org/10.1016/j.jsams.2021.04.012) ·
 The daily traffic light on Today (ADR-0020). Each signal compares today with the person's own baseline; how they
 combine is a labelled heuristic.
 
+### `personal-run-hrv-response` — heuristic
+
+Show a descriptive before/after pattern for overnight Garmin RMSSD across comparable moderate runs.
+The pilot uses one predefined lag, a 12-bout floor and a ±15% display gate. No study validates those
+settings for hybrid athletes. The gate is a conservative product choice for suppressing small
+observed patterns. Within-device repeatability and the smallest useful individual change need their
+own validation. [Pilot methods](design/readiness-and-hybrid-planning.md#personal-hrv-patterns)
+
+Nuuttila et al. found similar overnight HR and HRV after two standardized low-intensity training
+sessions and lower overnight lnRMSSD after a maximal 3000 m trial in small recreational-runner
+samples. Their follow-up showed that acute responses depend on measurement window and used half of
+each person's baseline variability on the log scale as a smallest worthwhile change. Acute changes
+did not track the change in 3000 m performance. Dial et al. found a mean absolute percentage
+error of about 10.5% for Fenix 6 RMSSD against ECG in a small healthy adult sample. That comparison
+measures agreement with a reference device. It leaves the typical within-device night-to-night
+error and an individual change threshold unresolved. Dial et al. excluded Garmin from the resting
+HR comparison, so the pilot uses device-reported resting HR only to screen run intensity.
+[Nuuttila et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35894977/) ·
+[Nuuttila et al. 2024](https://doi.org/10.1186/s40798-024-00779-5) ·
+[2024 citation correction](https://doi.org/10.1186/s40798-024-00806-5) ·
+[Dial et al. 2025](https://doi.org/10.14814/phy2.70527) ·
+[ACSM position stand](https://pubmed.ncbi.nlm.nih.gov/21694556/)
+
+A large observational wearable study associated later and harder exercise with lower nocturnal HRV
+and shorter sleep. Timing and intensity can therefore confound this pilot's comparisons. Menstrual
+phase can shift HRV. Repeated observations from one athlete can share period, carryover and serial
+effects. A pre-post comparison without a control night can also pick up regression to the mean and
+the athlete's choice of when to run. The pilot fixes the window, restricts the bout and measurement
+conditions, and reports the observed interquartile range. The insight supplies descriptive context.
+[Leota et al. 2025](https://pubmed.ncbi.nlm.nih.gov/40234380/) ·
+[Schmalenberger et al. 2019](https://pubmed.ncbi.nlm.nih.gov/31726666/) ·
+[Serial correlation methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC10081537/) ·
+[Atkinson and Batterham 2015](https://doi.org/10.1113/EP085070)
+
+Reviewed 2026-12-09. Searched for newer syntheses and primary studies on within-person methods, nocturnal
+measurement error, HRV-guided prescriptions and performance prediction. An endurance prescription trial
+used nocturnal HRV alongside perceived recovery and an HR–speed index, so it leaves the contribution
+of HRV alone unresolved. The methodological meta-analysis found small, uncertain endurance effects.
+A small study in resistance-trained men found that acute HRV and squat velocity recovery were unrelated
+after an exhaustive session. These studies support keeping performance prediction and personal threshold
+calibration outside the pilot. [Nuuttila et al. 2022 training trial](https://pubmed.ncbi.nlm.nih.gov/35975912/) ·
+[Manresa-Rocamora et al. 2021](https://pubmed.ncbi.nlm.nih.gov/34639599/) ·
+[Resistance exercise study](https://pubmed.ncbi.nlm.nih.gov/32079921/).
+
 ### `readiness-hrv` — moderate
 HRV-guided training (train hard while the 7-day rolling ln HRV is inside the personal normal range, easy when it
 drops below) gives similar or slightly better endurance and VO2max changes than predefined plans, with fewer

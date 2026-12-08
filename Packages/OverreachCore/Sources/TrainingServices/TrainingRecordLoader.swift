@@ -44,6 +44,7 @@ public struct TrainingRecordLoader: Sendable {
         public let allSessions: [StrengthSession]
         public let allCheckIns: [CheckIn]
         public let checkIn: CheckIn?
+        public let checkInHistoryFailed: Bool
         public let sessionsFailed: Bool
         public let settingsFailed: Bool
         public let localReadFailed: Bool
@@ -133,7 +134,9 @@ public struct TrainingRecordLoader: Sendable {
         )
         let (sessions, exercises, progression, routines) = await (logged, catalog, stored, templates)
         let (runReading, strength) = await (runs, recordings)
-        let (history, checkIn) = await checkIns
+        let checkInReading = await checkIns
+        let history = checkInReading.history
+        let checkIn = checkInReading.current
         let recent = history.filter { (stressStart...today).contains($0.day) } + (checkIn.map { [$0] } ?? [])
         let record = TrainingRecord(
             sessions: (sessions ?? []).filter { $0.isCompleted(through: now) },
@@ -154,6 +157,7 @@ public struct TrainingRecordLoader: Sendable {
             metrics: metrics, metricsBySource: reading.value,
             allSessions: (sessions ?? []).filter { $0.startedAt >= sessionStart },
             allCheckIns: history + (checkIn.map { [$0] } ?? []), checkIn: checkIn,
+            checkInHistoryFailed: checkInReading.historyFailed,
             sessionsFailed: sessionsFailed, settingsFailed: settingsFailed,
             localReadFailed: sessionsFailed || settingsFailed || (self.exercises != nil && exercises == nil)
                 || (self.routines != nil && routines == nil)
@@ -185,7 +189,9 @@ public struct TrainingRecordLoader: Sendable {
         async let metrics = sources.readDailyMetrics(in: metricsRange)
         async let checkIns = readCheckIns(in: stressStart...today)
         async let cycleContext = readCycle(profile: profile, today: today, calendar: calendar)
-        let (history, checkIn) = await checkIns
+        let checkInReading = await checkIns
+        let history = checkInReading.history
+        let checkIn = checkInReading.current
         let record = await TrainingRecord(
             sessions: sessions, exercises: [], settings: [:], runs: runReading.value.map(\.activity),
             metrics: metrics.value, checkIns: history + (checkIn.map { [$0] } ?? []),
@@ -197,14 +203,25 @@ public struct TrainingRecordLoader: Sendable {
         )
     }
 
-    private func readCheckIns(in range: ClosedRange<CalendarDay>) async -> ([CheckIn], CheckIn?) {
-        guard let checkIns else { return ([], nil) }
+    private struct CheckInReading {
+        let history: [CheckIn]
+        let current: CheckIn?
+        let historyFailed: Bool
+    }
+
+    private func readCheckIns(in range: ClosedRange<CalendarDay>) async -> CheckInReading {
+        guard let checkIns else { return CheckInReading(history: [], current: nil, historyFailed: false) }
         let today = range.upperBound
-        let entries = (try? await checkIns.checkIns(in: range)) ?? []
+        let stored = try? await checkIns.checkIns(in: range)
+        let entries = stored ?? []
         let history = entries.filter { $0.day < today && range.contains($0.day) }
-        if let current = entries.last(where: { $0.day == today }) { return (history, current) }
+        if let current = entries.last(where: { $0.day == today }) {
+            return CheckInReading(history: history, current: current, historyFailed: false)
+        }
         let current = try? await checkIns.checkIn(for: today)
-        return (history, current.flatMap { $0.day == today ? $0 : nil })
+        return CheckInReading(
+            history: history, current: current.flatMap { $0.day == today ? $0 : nil }, historyFailed: stored == nil
+        )
     }
 
     private func readCycle(profile: AthleteProfile?, today: CalendarDay, calendar: Calendar) async -> CycleContext? {
