@@ -5,7 +5,7 @@ import PresentationKit
 
 extension SessionReportContent {
     /// The report right after finishing a session: it leads with the saved confirmation and the records.
-    init(_ report: SessionReport) {
+    init(_ report: SessionReport, pilotResults: [String]) {
         let totals = [
             report.duration.map { SummaryMetric(label: L10n.text("Duration"), value: $0) },
             report.workingSets.map { SummaryMetric(label: L10n.text("Sets"), value: String($0)) },
@@ -14,7 +14,7 @@ extension SessionReportContent {
         self.init(
             title: report.title, headline: report.headline, adherence: report.adherence,
             comparison: report.comparison, muscles: report.muscles, totals: totals,
-            achievements: report.achievements, effortNotes: report.effortNotes,
+            achievements: report.achievements, effortNotes: report.effortNotes + pilotResults,
             isJustSaved: true,
             rows: report.rows.map { row in
                 Row(id: row.id, name: row.name, outcome: Outcome(row.outcome), outcomeText: row.outcomeText,

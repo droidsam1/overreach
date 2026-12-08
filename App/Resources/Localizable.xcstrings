@@ -2109,6 +2109,23 @@
         }
       }
     },
+    "Apply to matching pending sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar a las series pendientes con el mismo objetivo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar ás series pendentes co mesmo obxectivo"
+          }
+        }
+      }
+    },
     "Apply to routine": {
       "extractionState": "manual",
       "localizations": {
@@ -2279,6 +2296,23 @@
         }
       }
     },
+    "Auto-adjust pending sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustar automáticamente las series pendientes"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axustar automaticamente as series pendentes"
+          }
+        }
+      }
+    },
     "Automatic backups": {
       "extractionState": "manual",
       "localizations": {
@@ -2292,6 +2326,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copias automáticas"
+          }
+        }
+      }
+    },
+    "Automatically adjusted · {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste automático · {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axuste automático · {1}"
           }
         }
       }
@@ -8135,6 +8186,23 @@
         }
       }
     },
+    "For this workout, apply eligible changes to the next untouched set. Review or undo each change.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durante este entrenamiento, aplica los ajustes a la próxima serie sin editar. Puedes revisar o deshacer cada cambio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durante este adestramento, aplica os axustes á seguinte serie sen editar. Podes revisar ou desfacer cada cambio."
+          }
+        }
+      }
+    },
     "For your pain-free goal, stop if you notice pain.": {
       "extractionState": "manual",
       "localizations": {
@@ -10358,6 +10426,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inclúe os datos biométricos do perfil e os check-ins para compartir os teus rexistros de dor."
+          }
+        }
+      }
+    },
+    "Increases": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subidas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subas"
           }
         }
       }
@@ -18042,6 +18127,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visibilidade reducida"
+          }
+        }
+      }
+    },
+    "Reductions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajadas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixadas"
           }
         }
       }
@@ -31540,6 +31642,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} · Observado a {2} m"
+          }
+        }
+      }
+    },
+    "{1} · Overridden {2}/{3} · In effort band {4}/{5} · RPE 10 {6}/{5} · Missed reps {7}/{8}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · Cambios revertidos o editados {2}/{3} · En el rango de esfuerzo {4}/{5} · RPE 10 {6}/{5} · Repeticiones incompletas {7}/{8}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · Cambios revertidos ou editados {2}/{3} · No rango de esforzo {4}/{5} · RPE 10 {6}/{5} · Repeticións incompletas {7}/{8}"
           }
         }
       }
