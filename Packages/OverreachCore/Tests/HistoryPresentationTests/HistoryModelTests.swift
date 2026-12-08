@@ -376,7 +376,7 @@ struct HistoryModelTests {
         try #require(runs.count == 2)
 
         #expect(runs[0].movementMetrics.map(\.label) == [
-            "Running", "Walking", "Longest continuous run", "Running pace", "Moving time", "Laps",
+            "Running", "Walk segments", "Longest continuous run", "Running pace", "Moving time", "Laps",
         ])
         #expect(runs[0].movementMetrics.map(\.value) == [
             "3.6 km · 24:00", "1.2 km · 15:00", "1.25 km", "6:40 /km", "38:50", "5",

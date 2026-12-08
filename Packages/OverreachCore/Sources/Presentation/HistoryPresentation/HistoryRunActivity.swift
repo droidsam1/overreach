@@ -75,7 +75,7 @@ extension HistoryMetric {
         let split = run.runWalk
         return [
             part(L10n.text("Running"), split?.running),
-            part(L10n.text("Walking"), split?.walking),
+            part(L10n.text("Walk segments"), split?.walking),
             split == nil || run.longestContinuousRunMeters <= 0 ? nil : Self(
                 label: L10n.text("Longest continuous run"), value: kilometres(run.longestContinuousRunMeters)
             ),

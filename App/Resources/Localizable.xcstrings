@@ -2328,7 +2328,32 @@
             "value": "Atrás"
           }
         }
-      }
+      },
+      "comment": "Navigation button that returns to the previous screen or step."
+    },
+    "Back muscles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espalda"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costas"
+          }
+        }
+      },
+      "comment": "Muscle group in the exercise catalog."
     },
     "Back up now": {
       "extractionState": "manual",
@@ -3101,13 +3126,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hay un registro de cómo te sientes hoy."
+            "value": "Has completado el registro diario de hoy."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hai un rexistro de como te sentes hoxe."
+            "value": "Completaches o rexistro diario de hoxe."
           }
         }
       }
@@ -26589,6 +26614,23 @@
         }
       }
     },
+    "Walk segments": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tramos caminados"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tramos a pé"
+          }
+        }
+      }
+    },
     "Walking": {
       "extractionState": "manual",
       "localizations": {
@@ -26612,13 +26654,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Caminando hoy: {1} min"
+            "value": "Tiempo a pie hoy: {1} min"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Camiñando hoxe: {1} min"
+            "value": "Tempo a pé hoxe: {1} min"
           }
         }
       }
@@ -26935,13 +26977,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zona del tiempo sin definir"
+            "value": "Falta elegir la zona para la previsión"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zona do tempo sen definir"
+            "value": "Falta escoller a zona para a previsión"
           }
         }
       }
@@ -26986,13 +27028,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El tiempo está conectado."
+            "value": "La conexión con OpenWeather está configurada."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "O tempo está conectado."
+            "value": "A conexión con OpenWeather está configurada."
           }
         }
       }
@@ -27462,13 +27504,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qué pesa"
+            "value": "Factores que influyen"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Que pesa"
+            "value": "Factores que inflúen"
           }
         }
       }
