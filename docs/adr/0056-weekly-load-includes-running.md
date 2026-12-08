@@ -43,9 +43,9 @@ is why practitioners sum them, but the sum is a heuristic.
    deload signal says "partly estimated" when it is.
 4. **Framing unchanged.** Uncoupled windows (last 7 days against days −27…−7), 1.5× heuristic, never an injury-risk
    measure.
-5. **No stored data changes.** The comparison is computed from existing fields. A post-run RPE is the follow-up most
-   likely to improve validity; when it is stored it must be an additive optional field (ADR-0018) and take precedence
-   over the heart-rate estimate.
+5. **No stored data changes.** The comparison is computed from existing fields. A post-run RPE
+   ([#515](https://github.com/droidsam1/overreach/issues/515)) is the follow-up most likely to improve validity; when
+   it is stored it must be an additive optional field (ADR-0018) and take precedence over the heart-rate estimate.
 
 ## Consequences
 

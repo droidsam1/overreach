@@ -235,6 +235,15 @@ public final class RecoveryProgressModel {
             || SectionAvailability.recovery(readings: readings.filter(\.isAvailable).count)
     }
     /// Recent load needs something logged to compare: a session, a run or everyday movement.
+    private func showWeeklyLoad(_ comparison: WeeklyLoadComparison?) {
+        weeklyLoad = comparison?.change.map { WeeklyLoadReading($0, format: format) }
+        if case let .unavailable(gap)? = comparison {
+            weeklyLoadGap = WeeklyLoadGapText.text(gap)
+        } else {
+            weeklyLoadGap = nil
+        }
+    }
+
     public var showsRecentLoad: Bool {
         showsLoadTrends || !muscleBalanceRows.isEmpty || SectionAvailability.recentLoad(rows: loadRows.count)
     }
@@ -338,15 +347,7 @@ public final class RecoveryProgressModel {
         weeklySleep = WeeklySleep(history: record.metrics, today: today, calendar: calendar)
             .map(WeeklySleepCard.init)
         loadRows = RecentLoad(calendar: calendar, format: format).rows(record: record, today: today)
-        let weeklyComparison = profile.map {
-            record.weeklyLoadComparison(profile: $0, today: today, calendar: calendar)
-        }
-        weeklyLoad = weeklyComparison?.change.map { WeeklyLoadReading($0, format: format) }
-        if case let .unavailable(gap)? = weeklyComparison {
-            weeklyLoadGap = WeeklyLoadGapText.text(gap)
-        } else {
-            weeklyLoadGap = nil
-        }
+        showWeeklyLoad(profile.map { record.weeklyLoadComparison(profile: $0, today: today, calendar: calendar) })
         var hrvSeries: HRVSeriesID?
         if case let .hrv(series?)? = readiness.hrvInput?.input { hrvSeries = series }
         if hrvSeries == nil {
