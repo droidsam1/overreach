@@ -144,15 +144,22 @@ Test that applying, correcting, undoing and resuming a draft preserve completed 
 History and the next-session engine distinguish adherence from performance, including legacy records. Try the
 rest flow on an iPhone with one hand, large text and VoiceOver. [iPhone UX guide](iphone-ux.md)
 
-### Later delivery
+### Opt-in pilot
 
-Replay comparable logs and pilot suggestions locally before offering **Auto-adjust pending sets** as an opt-in.
-Check how often the next set lands in the effort band, unexpectedly reaches RPE 10 or misses reps, and gets
-overridden. Check both directions separately. Start automatic changes on the next untouched set with a visible
-reason and **Undo**. Offer an explicit **Apply to remaining sets** only for matching pending prescriptions.
-Evaluate measured rest and repeated overshoots after a reduction before suggesting longer rest or one fewer
-set. A small powerlifting study showed that RPE stop rules change the volume performed. It provides limited
-support for testing a volume option as a separate decision. [Helms et al. 2018, volume study](https://pubmed.ncbi.nlm.nih.gov/29786623/)
+[#470](https://github.com/droidsam1/overreach/issues/470) adds **Auto-adjust pending sets** to the session logger.
+Turn it on for each workout. Eligible suggestions apply to the next untouched set after logging completion or
+effort. Each pending change shows its reason and **Undo**. **Apply to matching pending sets** extends the change
+to untouched sets with the same starting load, reps and target effort. Set count stays an explicit decision.
+
+The just-saved summary shows separate counts for automatic increases and reductions. Overrides include undo and
+manual target edits. Effort-band and RPE 10 counts use explicitly rated sets completed with the adjusted load and
+prescription still in effect. The effort band runs from above target RPE minus one through target RPE plus one.
+Missed reps use completed sets with reps and can overlap with edits. Record the counts before closing the summary
+when participating in the [iPhone pilot review](https://github.com/droidsam1/overreach/issues/520).
+
+Evaluate measured rest and repeated overshoots after a reduction before proposing longer rest or one fewer set.
+A small powerlifting study provides limited support for testing a separate volume decision.
+[Helms et al. 2018, volume study](https://pubmed.ncbi.nlm.nih.gov/29786623/)
 
 ## Repeated effort differences between sessions
 
@@ -181,9 +188,6 @@ With a matching saved strength routine and complete comparable counts in both wo
 can preview one fewer set on a later non-priority lift. The exact one-set change is a product heuristic.
 The preview keeps lighter-day limits and nearby key runs visible. The athlete can edit the set count and confirm the routine change from the report. Tonnage remains load × reps. Set RPE describes individual sets, and session exertion needs
 its own rating. [RPE-based volume study](https://pubmed.ncbi.nlm.nih.gov/29786623/)
-
-**Remaining work.** [#470](https://github.com/droidsam1/overreach/issues/470) pilots opt-in automatic next-set
-changes after checking outcomes and overrides separately for increases and reductions.
 
 ## Signals computed from history
 
@@ -220,7 +224,7 @@ A deload week = same exercises, −50 % sets, −10 % load, RPE ≤ 7 (`DeloadPl
 | RPE creep on several lifts over the last 2 weeks | v0.1 |
 | Performance drop: e1RM down > 3–5 % on several lifts | v0.1 |
 | Weeks since last deload ≥ planned interval (default 6) | v0.1 |
-| Last week's load > 1.5× the usual week (uncoupled) | v0.1 (strength), v0.2 (with running and walking above baseline) |
+| Last week's load > 1.5× the usual week (uncoupled) | v0.1 (strength), v0.2 (with walking above baseline and runs, ADR-0056) |
 | HRV 7-day trend below the personal range on ≥ 5 of the last 7 days (one HRV statistic, ADR-0024) | v0.2 |
 | Resting HR ≥ 5 bpm above its baseline on ≥ 4 of the last 7 days | v0.2 |
 | Short sleep (< 6 h) on ≥ 4 of the last 7 nights | v0.2 |

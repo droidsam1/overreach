@@ -105,6 +105,117 @@ struct WorkoutDraftTests {
         #expect(restored.sessions.first?.entries.first?.recordedStrengthTarget == target)
     }
 
+    @Test func automaticReductionOnlyTouchesTheNextSetAndUndoSurvivesRelaunch() async throws {
+        let fixture = await pilotWorkout()
+        let first = fixture.workout
+        let exercise = try #require(first.exercises.first)
+        let sets = exercise.workingSets
+        #expect(!first.autoAdjustPendingSets)
+        first.autoAdjustPendingSets = true
+        first.setEffort(10, for: sets[0].id, in: exercise.id)
+        first.setDone(true, set: sets[0].id, in: exercise.id)
+        #expect(first.exercises[0].workingSets.map(\.weightKg) == [100, 90, 100, 100])
+
+        let resumed = model(store: fixture.store, draft: fixture.draft, at: now)
+        await resumed.resumeSavedWorkout()
+        #expect(resumed.autoAdjustPendingSets)
+        let applied = try #require(resumed.nextSetAdjustment(for: exercise.id))
+        #expect(applied.isApplied)
+        #expect(applied.canApplyToMatchingSets)
+        resumed.undoNextSetAdjustment(applied, in: exercise.id)
+        resumed.setEffort(10, for: sets[0].id, in: exercise.id)
+        #expect(resumed.nextSetAdjustment(for: exercise.id) == nil)
+        #expect(resumed.exercises[0].workingSets.map(\.weightKg) == [100, 100, 100, 100])
+        #expect(await resumed.finish())
+        #expect(resumed.adjustmentPilotResults == [
+            "Reductions · Overridden 1/1 · In effort band 0/0 · RPE 10 0/0 · Missed reps 0/0"
+        ])
+        resumed.start()
+        #expect(!resumed.autoAdjustPendingSets)
+    }
+
+    @Test func bulkApplySkipsManuallyChosenSetsAndOffersUndoForEachChangedRow() async throws {
+        let workout = await pilotWorkout().workout
+        let exercise = try #require(workout.exercises.first)
+        let sets = exercise.workingSets
+        let third = try #require(exercise.sets.firstIndex { $0.id == sets[2].id })
+        workout.exercises[0].sets[third].editWeight(97.5)
+        workout.exercises[0].sets[third].editWeight(100)
+        workout.setDone(true, set: sets[0].id, in: exercise.id)
+        workout.setEffort(10, for: sets[0].id, in: exercise.id)
+        let proposal = try #require(workout.nextSetAdjustment(for: exercise.id))
+        #expect(proposal.canApplyToMatchingSets)
+        workout.applyNextSetAdjustment(proposal, to: exercise.id, matching: true)
+        #expect(workout.exercises[0].workingSets.map(\.weightKg) == [100, 90, 100, 90])
+
+        let later = try #require(workout.appliedNextSetAdjustment(for: sets[3].id, in: exercise.id))
+        workout.undoNextSetAdjustment(later, in: exercise.id)
+        #expect(workout.exercises[0].workingSets.map(\.weightKg) == [100, 90, 100, 100])
+    }
+
+    @Test func pilotComparesIncreaseOutcomesWithExplicitEffortAndMissedReps() async throws {
+        let workout = await pilotWorkout().workout
+        let exercise = try #require(workout.exercises.first)
+        let sets = exercise.workingSets
+        workout.autoAdjustPendingSets = true
+        for set in sets.prefix(2) {
+            workout.setDone(true, set: set.id, in: exercise.id)
+            workout.setEffort(6, for: set.id, in: exercise.id)
+        }
+        let third = try #require(exercise.sets.firstIndex { $0.id == sets[2].id })
+        #expect(workout.exercises[0].sets[third].weightKg == 102.5)
+        workout.exercises[0].sets[third].editReps(7)
+        workout.setEffort(10, for: sets[2].id, in: exercise.id)
+        workout.setDone(true, set: sets[2].id, in: exercise.id)
+        #expect(await workout.finish())
+        #expect(workout.adjustmentPilotResults == [
+            "Increases · Overridden 1/1 · In effort band 0/1 · RPE 10 1/1 · Missed reps 1/1"
+        ])
+    }
+
+    @Test func manualTargetAndKeepTargetTakePrecedenceWhenPilotIsEnabled() async throws {
+        let workout = await pilotWorkout().workout
+        let exercise = try #require(workout.exercises.first)
+        let sets = exercise.workingSets
+        workout.setDone(true, set: sets[0].id, in: exercise.id)
+        workout.setEffort(10, for: sets[0].id, in: exercise.id)
+        let proposal = try #require(workout.nextSetAdjustment(for: exercise.id))
+        workout.keepNextSetTarget(proposal, in: exercise.id)
+        workout.autoAdjustPendingSets = true
+        workout.setEffort(9.5, for: sets[0].id, in: exercise.id)
+        #expect(workout.nextSetAdjustment(for: exercise.id) == nil)
+        let third = try #require(exercise.sets.firstIndex { $0.id == sets[2].id })
+        workout.exercises[0].sets[third].editReps(6)
+        workout.setEffort(10, for: sets[1].id, in: exercise.id)
+        workout.setDone(true, set: sets[1].id, in: exercise.id)
+        #expect(workout.exercises[0].sets[third].reps == 6)
+        #expect(workout.appliedNextSetAdjustment(for: sets[2].id, in: exercise.id) == nil)
+    }
+
+    private struct PilotWorkout {
+        let workout: WorkoutModel
+        let store: TestStore
+        let draft: DraftStore
+    }
+
+    private func pilotWorkout() async -> PilotWorkout {
+        let previous = StrengthSession(
+            name: "Push", startedAt: now.addingTimeInterval(-86_400),
+            entries: [ExerciseEntry(exerciseID: bench.id, sets: (0..<4).map { _ in
+                WorkoutSet(weightKg: 100, reps: 8, rpe: 9)
+            })]
+        )
+        let store = TestStore(exercises: [bench], sessions: [previous])
+        let draft = DraftStore()
+        let workout = model(store: store, draft: draft, at: now)
+        let prescription = RoutinePrescription(
+            exerciseID: bench.id, scheme: .linearLoad(sets: 4, reps: 8, targetRPE: 7)
+        )
+        await workout.start(Routine(name: "Push", exerciseIDs: [bench.id], prescriptions: [prescription]))
+        #expect(workout.exercises.first?.workingSets.map(\.weightKg) == [100, 100, 100, 100])
+        return PilotWorkout(workout: workout, store: store, draft: draft)
+    }
+
     @Test func aRelaunchPreservesTheRoutineEditsNotesAndAdjustedRest() async throws {
         let store = TestStore(exercises: [bench])
         let draft = DraftStore()

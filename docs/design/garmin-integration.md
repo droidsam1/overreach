@@ -414,7 +414,8 @@ Steps 1–4 are the shippable unit for phase 2 (v0.2). `ReleaseNotes.all` gets a
 ### Remaining open questions
 
 - Exact rate limits; a first sync of 60 days is about 6 requests plus activity pages.
-- How to combine Garmin's per-activity load with sRPE load in ACWR (different units): needs evidence before a rule.
+- Garmin's per-activity load stays out of the weekly comparison: no independent validation was found. Runs count in
+  session-RPE units estimated from heart rate instead ([ADR-0056](../adr/0056-weekly-load-includes-running.md)).
 
 ## Sources
 

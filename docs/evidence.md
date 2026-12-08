@@ -357,12 +357,58 @@ Same load and reps over 3 exposures with RPE up ≥ 1 point → accumulated fati
 Reviewed 2026-11-16.
 
 ### `weekly-load-change` — heuristic
-The last 7 days' load against the usual week (mean of the 3 weeks before it, uncoupled). Above 1.5× it adds a weak
-deload signal (weight 1, never enough on its own). It replaced the acute:chronic workload ratio (ACWR): the coupled
-ratio (acute week inside the chronic window) creates a spurious acute–chronic correlation, the injury association
-has been argued to be largely an artefact of the ratio, and window lengths are arbitrary. Never shown as injury
-risk. Refs: Lolli et al. 2019, Br J Sports Med 53:921; Impellizzeri et al. 2020, Int J Sports Physiol Perform
-15:907; Impellizzeri et al. 2021, Sports Med 51:581. Reviewed 2026-11-20.
+The last 7 days' load against the usual week (mean of the 3 weeks before it, uncoupled), counting logged lifting,
+runs (once each across sources) and extra walking. Above 1.5× it adds a weak deload signal (weight 1, never enough on
+its own). It replaced the acute:chronic workload ratio (ACWR): the coupled ratio (acute week inside the chronic
+window) creates a spurious acute–chronic correlation, the injury association has been argued to be largely an
+artefact of the ratio, and window lengths are arbitrary. Never shown as injury risk.
+Re-checked 2026-12-08 (#505, ADR-0056). In 5,205 runners followed for 18 months, single-session distance spikes
+against the longest run of the previous 30 days were associated with overuse injury, while week-to-week ratios and
+ACWR were not (Frandsen et al. 2025, prospective cohort, self-reported injuries). A 2018 systematic review found very
+limited evidence that sudden load changes raise running injury risk (Damsted et al. 2018), and a 2025 meta-analysis
+that pooled ACWR studies still called for caution because of heterogeneous calculations and possible publication bias
+(Qin et al. 2025). None of this supports an injury threshold; the comparison stays a "this week is well above your
+usual week" fatigue cue, and 1.5× stays a configurable heuristic.
+Refs: Lolli et al. 2019, Br J Sports Med 53:921; Impellizzeri et al. 2020, Int J Sports Physiol Perform
+15:907; Impellizzeri et al. 2021, Sports Med 51:581;
+[Frandsen et al. 2025](https://doi.org/10.1136/bjsports-2024-109380) ·
+[Damsted et al. 2018](https://pubmed.ncbi.nlm.nih.gov/30534459/) ·
+[Qin et al. 2025](https://doi.org/10.1186/s13102-025-01332-x). Reviewed 2026-12-08.
+
+### `run-effort-heart-rate` — heuristic
+A run's effort for the weekly comparison is ten times the fraction of the heart-rate reserve its average heart rate
+used, bounded 1–10, times its minutes: session-RPE units, so it can be added to lifting sRPE. The reserve is the
+profile's resting and maximum heart rate; without them, the median recent resting heart rate and the higher of
+208 − 0.7 × age (Tanaka et al. 2001, meta-analysis plus lab validation) and the highest heart rate recorded on a run.
+- Session RPE is valid and reliable across endurance and team sports (Haddad et al. 2017, review of 36 studies) and
+  in resistance exercise (Lea et al. 2022, meta-analysis, r = 0.88 with physiological criteria, very high
+  heterogeneity). It is the preferred input; Overreach does not ask for it after runs yet.
+- Heart-rate TRIMP and sRPE both tracked endurance dose in 7 trained runners over 15 weeks (Wallace et al. 2014), but
+  sRPE and TRIMP agreed only moderately in outdoor running (r = 0.49) and TRIMP did not separate easy, tempo and
+  interval sessions (Scheltinga et al. 2026, n = 12). In elite skiers agreement fell from r ≈ 0.7–0.8 for easy
+  sessions to ≈ 0.3–0.5 for high intensity (Yang et al. 2024). Expect intervals to read low.
+- Wrist heart rate has a small mean bias while walking and running (−0.5 bpm) but larger during resistance exercise
+  (Zhang et al. 2020, meta-analysis of 44 studies), so lifting keeps its rated effort.
+- Garmin's training load is EPOC-based and proprietary; no independent validation of it was found, so it stays
+  display-only.
+- No study validates adding lifting and running sRPE into one number. The comparison adds them and keeps each part, so
+  Trends shows lifting and running each against their own usual week.
+Refs: [Haddad et al. 2017](https://doi.org/10.3389/fnins.2017.00612) ·
+[Lea et al. 2022](https://doi.org/10.1186/s40798-021-00386-8) ·
+[Wallace et al. 2014](https://doi.org/10.1007/s00421-013-2745-1) ·
+[Scheltinga et al. 2026](https://doi.org/10.1186/s40798-025-00969-9) ·
+[Yang et al. 2024](https://doi.org/10.3389/fnins.2024.1341972) ·
+[Zhang et al. 2020](https://doi.org/10.1080/02640414.2020.1767348) ·
+[Tanaka et al. 2001](https://doi.org/10.1016/s0735-1097(00)01054-8) ·
+[Impellizzeri et al. 2019](https://doi.org/10.1123/ijspp.2018-0935). Reviewed 2026-12-08.
+
+### `load-effort-coverage` — heuristic
+A lifting session or run without its own effort (no RPE, no usable heart rate) takes the athlete's median measured
+effort for that discipline in the 28-day window and is marked estimated; Trends and the deload signal say "partly
+estimated". The comparison is withheld, with the reason, when a session has no duration, when no typical effort
+exists for its discipline, when fewer than half of the sessions in either window have a measured effort, or when runs
+could not be read. Missing effort never counts as zero, which would make the week look light. The 50 % floor and
+median imputation are product defaults, not research findings. Reviewed 2026-12-08.
 
 ### `deload-practice` — limited
 Competitive strength and physique athletes deload for about 6 days every 5–6 weeks, mainly to manage fatigue,
@@ -693,6 +739,40 @@ A break is 14 days without strength sessions; low adherence is under two thirds 
 two finished weeks of a block; the proposed frequency is the sessions actually done per week, rounded up;
 missed sessions add whole weeks to the block, at most 4 in all, and each missed week is offered once. All
 configurable. Reviewed 2026-11-19.
+
+### `missed-session-handling` — limited
+Missed sessions are not made up by adding volume. Supporting (easy) sessions are let go; a missed key session moves to
+a free, well-spaced day only when one exists; nothing is made up after an illness or in the last week before a race.
+- Short gaps cost little and long ones cost more: in 300,000 recreational marathoners (Strava, 2014–2017), training
+  breaks of 7 days or more went with 5–8 % slower finishes than the same runners' undisrupted marathons, more for men,
+  faster runners and breaks close to race day; over half had breaks of up to 6 days (Feely et al. 2023, observational,
+  within-runner comparison, no randomisation).
+- Fitness is kept for weeks on much less training when intensity is kept: endurance for up to 15 weeks with as few as
+  2 sessions a week or 33–66 % less volume, strength and size (younger adults) for up to 32 weeks with 1 session a
+  week and 1 set per exercise (Spiering et al. 2021, narrative review; little data in athletes; the endurance data
+  date back to small 1980s studies).
+- No trial compares making up missed sessions with skipping them. Not cramming follows coaching practice and the
+  single-session spike data in `single-session-ceiling`; it is a judgement, not a tested intervention.
+- Illness: return is symptom-led and gradual (`illness-return`), so sessions missed while ill are not made up.
+Refs: [Feely et al. 2023](https://doi.org/10.3389/fspor.2022.1096124) ·
+[Spiering et al. 2021](https://doi.org/10.1519/JSC.0000000000003964). Reviewed 2026-12-08.
+
+### `week-replan` — heuristic
+What the rest-of-week re-plan (ADR-0057) does with the athlete's priorities. Races are key; quality runs are key
+unless strength comes first; dated strength is key unless running comes first; easy runs support; optional runs are
+never missed. Triggers: a missed non-optional session in the last 6 days, 3 or more consecutive amber or red days, an
+ended sick check-in in the last 7 days. A low-readiness streak moves a key quality run in the next 2 days to a fresher
+day when one fits, otherwise it becomes an easy run of at most 30 minutes; after an illness the quality runs of the
+2 following days become easy. Spacing reuses `hybrid-priority-spacing` and `concurrent-lower-body-run`
+(`EasyRunAdvisor.canReschedule`); a race ahead keeps its last 7 days free of moved long runs and its last 2 free of
+moved quality runs (`hybrid-race-taper`).
+Readiness-guided training adjusts the coming days' intensity: in HRV-guided endurance trials it beat predefined plans
+on submaximal markers (medium effect) and slightly, not significantly, on performance and VO₂peak, with fewer
+non-responders (Düking et al. 2021; Manresa-Rocamora et al. 2021, both meta-analyses of small trials). No trial
+re-plans a whole hybrid week, and none uses a traffic-light streak, so the streak length, the 2-day window and the
+30-minute cap are product defaults (`WeekReplanner.Settings`).
+Refs: [Düking et al. 2021](https://doi.org/10.1016/j.jsams.2021.04.012) ·
+[Manresa-Rocamora et al. 2021](https://doi.org/10.3390/ijerph181910299). Reviewed 2026-12-08.
 
 ## Readiness
 
