@@ -1,3 +1,6 @@
+import Domain
+import Fixtures
+import Foundation
 import Testing
 @testable import TodayPresentation
 
@@ -13,6 +16,7 @@ struct TodayPromptTests {
             case .runPain: facts.runPain = true
             case .dogRun: facts.dogRun = true
             case .checkIn: facts.checkIn = true
+            case .weekReplan: facts.weekReplan = true
             case .runOffer: facts.runOffer = true
             case .connectHealth: facts.connectHealth = true
             case .connectGarmin: facts.connectGarmin = true
@@ -51,7 +55,7 @@ struct TodayPromptTests {
     func order() {
         #expect(
             TodayPrompt.allCases
-                == [.rotationOffer, .sourceFailure, .confirmBreak, .runPain, .dogRun, .checkIn, .runOffer,
+                == [.rotationOffer, .sourceFailure, .confirmBreak, .runPain, .dogRun, .checkIn, .weekReplan, .runOffer,
                     .connectHealth, .connectGarmin, .dogWalk, .profileQuestion]
         )
         #expect(TodayPrompt.next(facts(TodayPrompt.allCases)) == .rotationOffer)
@@ -75,9 +79,39 @@ struct TodayPromptTests {
         #expect(TodayPrompt.next(facts([.connectHealth, .runOffer])) == .runOffer)
     }
 
+    @Test("Reviewing the week waits for the check-in and wins over an optional run")
+    func replanPriority() {
+        #expect(TodayPrompt.next(facts([.weekReplan, .checkIn])) == .checkIn)
+        #expect(TodayPrompt.next(facts([.weekReplan, .runOffer])) == .weekReplan)
+    }
+
     @Test("a prompt the primary action shows is not repeated; the next one takes its place")
     func notRepeated() {
         #expect(TodayPrompt.next(facts([.checkIn, .connectHealth], shownByPrimary: .checkIn)) == .connectHealth)
         #expect(TodayPrompt.next(facts([.checkIn], shownByPrimary: .checkIn)) == nil)
+    }
+}
+
+@MainActor
+@Suite("Today week re-planning")
+struct TodayWeekReplanTests {
+    @Test func aMissedKeyRunPromptsForReviewEvenWhenAnotherRunMustBePostponed() async throws {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        let calendar = Calendar(identifier: .gregorian)
+        let today = CalendarDay(now, calendar: calendar)
+        let missed = PlannedRun(day: today.adding(days: -2, calendar: calendar), purpose: .tempo)
+        let easy = PlannedRun(day: today, purpose: .easy)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 10_000))
+        goal.setRunningSchedule([missed, easy])
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let model = TodayModel(sources: [], profiles: store, workouts: store, calendar: calendar)
+        await model.load(now: now)
+        #expect(model.weekReplanReason == "A key session was missed.")
+        #expect(model.pendingPrompt == .weekReplan)
+        #expect(model.visibleBlocks.contains(.pendingPrompt))
+
+        model.dismissPendingPrompt()
+        #expect(model.pendingPrompt == nil)
     }
 }

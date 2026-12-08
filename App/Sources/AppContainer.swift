@@ -18,6 +18,7 @@ import PlanPresentation
 import PresentationKit
 import SettingsPresentation
 import TodayPresentation
+import TrainingServices
 import TrendsPresentation
 import WeatherSource
 import WorkoutPresentation
@@ -370,7 +371,12 @@ final class AppContainer {
         PlanModel(
             profiles: profiles, workouts: workouts, exercises: exercises, progression: progression,
             routines: routines, runSources: metricsSources, recordedStrength: recordedStrength,
-            balanceDismissals: muscleBalanceDismissals
+            balanceDismissals: muscleBalanceDismissals,
+            weekReplanLoader: TrainingRecordLoader(
+                sources: metricsSources, activity: [], checkIns: checkIns,
+                workouts: nil, exercises: nil, recordedStrength: nil, routines: nil,
+                progression: nil, cycle: cycleSource
+            )
         )
     }
 

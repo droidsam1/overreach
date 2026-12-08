@@ -1,6 +1,6 @@
 /// The one secondary prompt Today shows under the hero (ADR-0041, rule 2).
 public enum TodayPrompt: Int, CaseIterable, Comparable, Sendable {
-    case rotationOffer, sourceFailure, confirmBreak, runPain, dogRun, checkIn, runOffer, connectHealth,
+    case rotationOffer, sourceFailure, confirmBreak, runPain, dogRun, checkIn, weekReplan, runOffer, connectHealth,
          connectGarmin, dogWalk, profileQuestion
 
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
@@ -13,6 +13,7 @@ public enum TodayPrompt: Int, CaseIterable, Comparable, Sendable {
         var runPain = false
         var dogRun = false
         var checkIn = false
+        var weekReplan = false
         var runOffer = false
         var connectHealth = false
         var connectGarmin = false
@@ -24,13 +25,13 @@ public enum TodayPrompt: Int, CaseIterable, Comparable, Sendable {
 
     /// The strength rotation offer adjusts the hero's own session, so it comes first. A source failure or break
     /// confirmation takes precedence over the recent run question, which expires in two days, and a pain report
-    /// over the rest. The soft run offer waits behind the check-in, which can change it. The remaining prompts
-    /// follow in case order (ADR-0041).
+    /// over the rest. The check-in can change the week proposal, which takes precedence over the soft run offer.
+    /// The remaining prompts follow in case order (ADR-0041).
     static func next(_ facts: Facts) -> TodayPrompt? {
         let applicable: [TodayPrompt: Bool] = [
             .rotationOffer: facts.rotationOffer, .sourceFailure: facts.sourceFailure,
             .confirmBreak: facts.confirmBreak, .runPain: facts.runPain, .dogRun: facts.dogRun,
-            .checkIn: facts.checkIn, .runOffer: facts.runOffer,
+            .checkIn: facts.checkIn, .weekReplan: facts.weekReplan, .runOffer: facts.runOffer,
             .connectHealth: facts.connectHealth, .connectGarmin: facts.connectGarmin, .dogWalk: facts.dogWalk,
             .profileQuestion: facts.profileQuestion
         ]

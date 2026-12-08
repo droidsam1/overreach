@@ -13,11 +13,10 @@ hybrid athlete. The device and external review steps below have their own accept
 
 ## Ready to implement
 
-1. [#517](https://github.com/droidsam1/overreach/issues/517) — Wire week re-planning into Today and Plan with confirmation, decline and undo.
-2. [#507](https://github.com/droidsam1/overreach/issues/507) — Concurrent training: evidence review and one residual-fatigue model for strength and running.
-3. [#508](https://github.com/droidsam1/overreach/issues/508) — Running intensities and plan evaluation for performance goals.
-4. [#509](https://github.com/droidsam1/overreach/issues/509) — Learn the athlete's individual response to training and recovery.
-5. [#510](https://github.com/droidsam1/overreach/issues/510) — Research first: fuelling, energy availability and heat as recovery context; the owner approves the ADR first.
+1. [#507](https://github.com/droidsam1/overreach/issues/507) — Concurrent training: evidence review and one residual-fatigue model for strength and running.
+2. [#508](https://github.com/droidsam1/overreach/issues/508) — Running intensities and plan evaluation for performance goals.
+3. [#509](https://github.com/droidsam1/overreach/issues/509) — Learn the athlete's individual response to training and recovery.
+4. [#510](https://github.com/droidsam1/overreach/issues/510) — Research first: fuelling, energy availability and heat as recovery context; the owner approves the ADR first.
 
 ## Needs a person or an iPhone
 

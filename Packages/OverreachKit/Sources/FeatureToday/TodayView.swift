@@ -26,6 +26,7 @@ public struct TodayView: View {
     private var showsSettings = Binding.constant(false)
     private var settingsBadgeCount = 0
     private var onStartStrength: ((Routine, RotationAdjustment.Outcome?, Bool) -> Void)?
+    private var onReviewWeekReplan: (() -> Void)?
     private var onReviewRunMove: ((PlannedRun, CalendarDay) -> Void)?
 
     private let workoutContinuation: TodayModel.WorkoutContinuation?
@@ -92,6 +93,12 @@ public struct TodayView: View {
     public func reviewRunMove(_ action: @escaping (PlannedRun, CalendarDay) -> Void) -> TodayView {
         var copy = self
         copy.onReviewRunMove = action
+        return copy
+    }
+
+    public func reviewWeekReplan(_ action: @escaping () -> Void) -> TodayView {
+        var copy = self
+        copy.onReviewWeekReplan = action
         return copy
     }
 
@@ -366,6 +373,16 @@ public struct TodayView: View {
             }
         case .runPain:
             if let prompt = model.runPainPrompt { runPainCard(prompt) }
+        case .weekReplan:
+            if let reason = model.weekReplanReason, let onReviewWeekReplan {
+                TodayPromptCard(
+                    title: Text("Adjust this week?"), detail: Text(verbatim: reason),
+                    dismiss: model.dismissPendingPrompt
+                ) {
+                    Button("Review changes", action: onReviewWeekReplan)
+                        .buttonStyle(SecondaryButtonStyle())
+                }
+            }
         case .runOffer:
             if let offer = model.runOffer { runOfferLine(offer) }
         case .profileQuestion:

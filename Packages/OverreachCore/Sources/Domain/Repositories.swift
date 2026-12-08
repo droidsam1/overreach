@@ -79,6 +79,17 @@ public protocol RecordedStrengthSource: Sendable {
 public protocol ProfileRepository: Sendable {
     func profile() async throws -> AthleteProfile
     func save(_ profile: AthleteProfile) async throws
+    /// Atomically changes the current profile in stores that can serve competing writers.
+    func updateProfile(_ change: @Sendable (inout AthleteProfile) throws -> Void) async throws
+}
+
+extension ProfileRepository {
+    public func updateProfile(_ change: @Sendable (inout AthleteProfile) throws -> Void) async throws {
+        let current = try await profile()
+        var updated = current
+        try change(&updated)
+        if updated != current { try await save(updated) }
+    }
 }
 
 /// A source of menstrual cycle data (Apple Health, manual check-in entries). ADR-0009.

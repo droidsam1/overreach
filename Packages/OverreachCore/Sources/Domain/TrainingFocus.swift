@@ -71,6 +71,12 @@ public struct TrainingGoal: Hashable, Codable, Sendable {
         nextRun = nil
     }
 
+    mutating func restoreSchedules(from original: TrainingGoal) {
+        runningSchedule = original.runningSchedule
+        nextRun = original.nextRun
+        strengthSchedule = original.strengthSchedule
+    }
+
     public init(
         kind: Kind, targetDate: CalendarDay? = nil, priorityLifts: [UUID] = [],
         running: RunningGoal? = nil, nextRun: PlannedRun? = nil, priority: DisciplinePriority? = nil

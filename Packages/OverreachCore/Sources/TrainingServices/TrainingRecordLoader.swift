@@ -62,6 +62,17 @@ public struct TrainingRecordLoader: Sendable {
             LocalizedPainGuidance.evaluate(today: checkIn, history: allCheckIns, calendar: calendar)
         }
 
+        public func weekReplan(
+            profile: AthleteProfile?, now: Date, readinessSettings: ReadinessRules.Settings = .init(),
+            unavailableDays: Set<CalendarDay> = [], calendar: Calendar = .current
+        ) -> WeekReplanReview? {
+            guard let profile, !sessionsFailed else { return nil }
+            return record.weekReplan(
+                profile: profile, now: now, settings: readinessSettings,
+                unavailableDays: unavailableDays, calendar: calendar
+            )
+        }
+
         public func assessment(
             profile: AthleteProfile?, now: Date, settings: ReadinessRules.Settings = .init(),
             calendar: Calendar = .current
@@ -103,8 +114,7 @@ public struct TrainingRecordLoader: Sendable {
         async let allMetrics = sources.dailyMetricsBySource(in: metricsStart...today)
         let painStart = today.adding(days: 1 - LocalizedPainGuidance.Settings().windowDays, calendar: calendar)
         let checkInStart = min(stressStart, painStart, exportFrom ?? today)
-        async let checkInHistory = try? checkIns?.checkIns(in: checkInStart...today)
-        async let current = try? checkIns?.checkIn(for: today)
+        async let checkIns = readCheckIns(in: checkInStart...today)
         async let cycleContext = readCycle(profile: profile, today: today, calendar: calendar)
         async let walks = readMovement(today: today, exportFrom: exportFrom, calendar: calendar)
 
@@ -122,9 +132,8 @@ public struct TrainingRecordLoader: Sendable {
             calendar: calendar
         )
         let (sessions, exercises, progression, routines) = await (logged, catalog, stored, templates)
-        let (runReading, strength, checkIns, latest) = await (runs, recordings, checkInHistory, current)
-        let checkIn = latest.flatMap { $0.day == today ? $0 : nil } ?? checkIns?.last { $0.day == today }
-        let history = (checkIns ?? []).filter { $0.day != today }
+        let (runReading, strength) = await (runs, recordings)
+        let (history, checkIn) = await checkIns
         let recent = history.filter { (stressStart...today).contains($0.day) } + (checkIn.map { [$0] } ?? [])
         let record = TrainingRecord(
             sessions: (sessions ?? []).filter { $0.isCompleted(through: now) },
@@ -158,6 +167,44 @@ public struct TrainingRecordLoader: Sendable {
     ) async -> Readiness {
         await load(now: now, profile: profile, settings: settings, calendar: calendar)
             .assessment(profile: profile, now: now, settings: settings, calendar: calendar).readiness
+    }
+
+    /// Plan already read the training log. Read only the recovery inputs needed for the same answer as Today.
+    public func weekReplan(
+        profile: AthleteProfile, now: Date, sessions: [StrengthSession],
+        runReading: SourceReading<[RunDeduplication.CombinedRun]>, unavailableDays: Set<CalendarDay> = [],
+        calendar: Calendar = .current
+    ) async -> WeekReplanReview? {
+        guard let goal = profile.goal, !runReading.failed,
+              !goal.scheduledRuns.isEmpty || !goal.scheduledStrength.isEmpty else { return nil }
+        let today = CalendarDay(now, calendar: calendar)
+        let stressStart = today.adding(days: 1 - RecoveryTrend.stressWindowDays, calendar: calendar)
+        let metricsRange = ReadinessAssessment.historyRange(
+            today: today, tracksCycle: cycle != nil && profile.usesCyclePhase, calendar: calendar
+        )
+        async let metrics = sources.readDailyMetrics(in: metricsRange)
+        async let checkIns = readCheckIns(in: stressStart...today)
+        async let cycleContext = readCycle(profile: profile, today: today, calendar: calendar)
+        let (history, checkIn) = await checkIns
+        let record = await TrainingRecord(
+            sessions: sessions, exercises: [], settings: [:], runs: runReading.value.map(\.activity),
+            metrics: metrics.value, checkIns: history + (checkIn.map { [$0] } ?? []),
+            cycle: cycleContext
+        )
+        return record.weekReplan(
+            profile: profile, now: now, settings: .init(),
+            unavailableDays: unavailableDays, calendar: calendar
+        )
+    }
+
+    private func readCheckIns(in range: ClosedRange<CalendarDay>) async -> ([CheckIn], CheckIn?) {
+        guard let checkIns else { return ([], nil) }
+        let today = range.upperBound
+        let entries = (try? await checkIns.checkIns(in: range)) ?? []
+        let history = entries.filter { $0.day < today && range.contains($0.day) }
+        if let current = entries.last(where: { $0.day == today }) { return (history, current) }
+        let current = try? await checkIns.checkIn(for: today)
+        return (history, current.flatMap { $0.day == today ? $0 : nil })
     }
 
     private func readCycle(profile: AthleteProfile?, today: CalendarDay, calendar: Calendar) async -> CycleContext? {

@@ -76,6 +76,9 @@ public final class PlanModel {
     public private(set) var isAnalysing = false
     public private(set) var importedPlanProgress: [ImportedPlanProgressRow] = []
     public private(set) var isReviewingDeload = false
+    public private(set) var weekReplanDetails: WeekReplanDetails?
+    private var activeLoad = UUID()
+    public var canUndoWeekReplan: Bool { profile.weekReplanUndo?.applies(to: profile.goal) == true }
     private var deloads: [DetectedDeload] = []
     private var recentDeloadQuestions: [DetectedDeload] = []
     private var weeksSinceDeload: Int?
@@ -128,6 +131,7 @@ public final class PlanModel {
     let calendar: Calendar
     private let runSources: [any MetricsSource]
     private let recordedStrength: (any RecordedStrengthSource)?
+    private let weekReplanLoader: TrainingRecordLoader?
 
     public init(
         profiles: any ProfileRepository,
@@ -138,7 +142,8 @@ public final class PlanModel {
         clock: @escaping @Sendable () -> Date = { Date() },
         calendar: Calendar = .current, runSources: [any MetricsSource] = [],
         recordedStrength: (any RecordedStrengthSource)? = nil,
-        balanceDismissals: MuscleBalanceDismissals = .init()
+        balanceDismissals: MuscleBalanceDismissals = .init(),
+        weekReplanLoader: TrainingRecordLoader? = nil
     ) {
         self.profiles = profiles
         self.workouts = workouts
@@ -150,6 +155,7 @@ public final class PlanModel {
         self.runSources = runSources
         self.recordedStrength = recordedStrength
         self.dismissals = balanceDismissals
+        self.weekReplanLoader = weekReplanLoader
         targetDate = clock().addingTimeInterval(Self.defaultTargetWeeks * 7 * 86_400)
         runningDraft = RunningPlanDraft(goal: nil)
     }
@@ -287,8 +293,12 @@ public final class PlanModel {
     }
 
     public func load() async {
+        let load = UUID()
+        activeLoad = load
         do {
-            profile = try await profiles.profile()
+            let loadedProfile = try await profiles.profile()
+            guard activeLoad == load else { return }
+            profile = loadedProfile
             resetRunningPlanEditor()
             hasTargetDate = profile.goal?.targetDate != nil
             if let day = profile.goal?.targetDate { targetDate = day.startDate(in: calendar) }
@@ -303,10 +313,15 @@ public final class PlanModel {
             }.map(\.start).min()
             let planStart = firstPlanDay?.startDate(in: calendar) ?? start
             let sessions = try await workouts.sessions(from: min(planStart, start), to: now)
+            guard activeLoad == load else { return }
             errorMessage = nil
             if showsHybridCalendar { await loadCalendarRoutines() }
+            guard activeLoad == load else { return }
             await analyse(sessions: sessions, from: start, now: now)
         } catch {
+            guard activeLoad == load else { return }
+            isAnalysing = false
+            weekReplanDetails = nil
             muscleBalanceRows = []
             errorMessage = L10n.text("Could not load your plan.")
         }
@@ -329,6 +344,37 @@ public final class PlanModel {
     }
 
     // MARK: Actions
+
+    public func applyWeekReplan(_ details: WeekReplanDetails) async {
+        guard weekReplanDetails?.review == details.review else { return }
+        await saveWeekReplan { try await $0.apply(details.review) }
+    }
+
+    public func declineWeekReplan(_ details: WeekReplanDetails) async {
+        guard weekReplanDetails?.review == details.review else { return }
+        await saveWeekReplan { try await $0.decline(details.review) }
+    }
+
+    public func undoWeekReplan() async {
+        guard canUndoWeekReplan else { return }
+        await saveWeekReplan { try await $0.undo() }
+    }
+
+    private func saveWeekReplan(_ action: (WeekReplanActions) async throws -> Void) async {
+        guard !isSavingProfile else { return }
+        isSavingProfile = true
+        defer { isSavingProfile = false }
+        do {
+            try await action(WeekReplanActions(profiles: profiles))
+            savedChangeCount += 1
+            await load()
+        } catch WeekReplanActions.Failure.planChanged, WeekReplanActions.Failure.proposalDeclined {
+            await load()
+            errorMessage = L10n.text("Your plan changed. Review the latest schedule.")
+        } catch {
+            errorMessage = L10n.text("Could not save your plan. Try again.")
+        }
+    }
 
     public func reviewDeload(id: DeloadRow.Identifier, accepted: Bool) async {
         guard !isReviewingDeload, let period = deloads.first(where: {
@@ -446,8 +492,11 @@ public final class PlanModel {
 
     /// Runs `PlanAnalysis` off the main actor: with years of history it is the heaviest work in the app.
     private func analyse(sessions: [StrengthSession], from start: Date, now: Date) async {
+        let load = activeLoad
         isAnalysing = true
-        defer { isAnalysing = false }
+        defer {
+            if activeLoad == load { isAnalysing = false }
+        }
         let settings: [UUID: ProgressionSettings]
         let settingsLoaded: Bool
         do {
@@ -463,6 +512,11 @@ public final class PlanModel {
         let calendar = calendar
         let routines = (try? await routines?.allRoutines()) ?? []
         let runReading = await SourceReader(sources: runSources).readRuns(from: start, to: now)
+        let review = await weekReplanLoader?.weekReplan(
+            profile: profile, now: now, sessions: sessions, runReading: runReading, calendar: calendar
+        )
+        guard activeLoad == load else { return }
+        weekReplanDetails = review.map { WeekReplanDetails(review: $0, routines: routines, calendar: calendar) }
         let runs = runReading.activities
         recentRuns = runs
         let runReadFailed = runReading.failed
@@ -478,6 +532,7 @@ public final class PlanModel {
             )
             return (analysis, progress)
         }.value
+        guard activeLoad == load else { return }
         let weekStart = CalendarDay(now, calendar: calendar).adding(days: -7, calendar: calendar)
         weekSessions = sessions.filter { $0.startedAt >= weekStart.startDate(in: calendar) }
         let today = CalendarDay(now, calendar: calendar)
