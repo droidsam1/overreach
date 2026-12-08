@@ -3,6 +3,10 @@ import Domain
 import Foundation
 
 extension PlanImporter {
+    public static func currentPlan(snapshot: PlanEvaluationSnapshot) -> PlanEvaluation.Projection {
+        PlanProjection(snapshot, history: PlanEvaluationHistory(snapshot)).value
+    }
+
     /// Evaluate pasted text or file contents through the same reader and importer used by the app.
     public static func evaluate(_ candidate: String, snapshot: PlanEvaluationSnapshot) -> PlanEvaluation {
         let read = PlanMessageReader.read(candidate)
