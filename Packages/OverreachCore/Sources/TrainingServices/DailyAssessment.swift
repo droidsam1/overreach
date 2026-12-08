@@ -34,6 +34,8 @@ public struct DailyAssessment: Sendable {
     public let readiness: Readiness
     public let deload: DeloadAssessment?
     public let runningBreak: DetectedDeload?
+    /// The weekly load comparison the deload proposal reads, with its coverage. `nil` without a profile.
+    public let weeklyLoad: WeeklyLoadComparison?
 
     public init(
         record: TrainingRecord, profile: AthleteProfile?, checkIn: CheckIn?, now: Date,
@@ -44,6 +46,7 @@ public struct DailyAssessment: Sendable {
             today: today, history: record.metrics, checkIn: checkIn, profile: profile, cycle: record.cycle,
             settings: settings, calendar: calendar
         )
+        weeklyLoad = profile.map { record.weeklyLoadComparison(profile: $0, today: today, calendar: calendar) }
         let periods = profile.map {
             record.recoveryPeriods(profile: $0, today: today, calendar: calendar)
         } ?? []
@@ -118,13 +121,45 @@ extension TrainingRecord {
     public func weeklyLoad(
         profile: AthleteProfile, today: CalendarDay, calendar: Calendar
     ) -> WeeklyLoadChange? {
+        weeklyLoadComparison(profile: profile, today: today, calendar: calendar).change
+    }
+
+    /// Lifting, running and extra walking in the last 7 days against the usual week, or why there is no comparison
+    /// (`weekly-load-change`). Runs are counted once across sources.
+    public func weeklyLoadComparison(
+        profile: AthleteProfile, today: CalendarDay, calendar: Calendar
+    ) -> WeeklyLoadComparison {
         let range = today.adding(days: Workload.usualStartOffset, calendar: calendar)...today
-        let training = sessions.filter { range.contains(CalendarDay($0.startedAt, calendar: calendar)) }
-        let loads = training.compactMap { Workload.strengthLoad($0, calendar: calendar) }
-        // A partly recorded week could look easy simply because its sessions lack effort data.
-        guard loads.count == training.count else { return nil }
+        let rangeRuns = runs.filter { range.contains(CalendarDay($0.startedAt, calendar: calendar)) }
+        // A failed read could hide a whole week of running and make it look light.
+        guard !runReadFailed else { return .unavailable(.runsUnavailable) }
+        let sessions = Workload.sessionLoads(
+            strength: self.sessions, runs: rangeRuns,
+            reserve: heartRateReserve(profile: profile, today: today, calendar: calendar),
+            in: range, calendar: calendar
+        )
         let walking = EverydayMovement.walkingLoads(activity, in: range, profile: profile, calendar: calendar)
-        return Workload.weeklyLoadChange(loads: loads, on: today, calendar: calendar, walking: walking)
+        return Workload.weeklyComparison(sessions: sessions, on: today, calendar: calendar, walking: walking)
+    }
+
+    /// The athlete's own values first; otherwise the median resting heart rate of recent days and the higher of the
+    /// age-predicted maximum and the highest heart rate recorded on a run (heuristic).
+    func heartRateReserve(profile: AthleteProfile, today: CalendarDay, calendar: Calendar) -> HeartRateReserve? {
+        let resting = profile.restingHeartRate ?? median(metrics.compactMap(\.restingHeartRate).filter {
+            $0.isFinite && (25...120).contains($0)
+        })
+        let year = calendar.component(.year, from: today.startDate(in: calendar))
+        let predicted = profile.birthYear.flatMap { HeartRateReserve.predictedMaximum(age: year - $0) }
+        let observed = runs.compactMap(\.maxHeartRate).filter { $0.isFinite && $0 <= 240 }.max()
+        let maximum = profile.maxHeartRate ?? [predicted, observed].compactMap { $0 }.max()
+        return HeartRateReserve(resting: resting, maximum: maximum)
+    }
+
+    private func median(_ values: [Double]) -> Double? {
+        let sorted = values.sorted()
+        guard !sorted.isEmpty else { return nil }
+        let middle = sorted.count / 2
+        return sorted.count.isMultiple(of: 2) ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
     }
 
     fileprivate func recoveryPeriods(

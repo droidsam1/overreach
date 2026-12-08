@@ -224,7 +224,7 @@ A deload week = same exercises, −50 % sets, −10 % load, RPE ≤ 7 (`DeloadPl
 | RPE creep on several lifts over the last 2 weeks | v0.1 |
 | Performance drop: e1RM down > 3–5 % on several lifts | v0.1 |
 | Weeks since last deload ≥ planned interval (default 6) | v0.1 |
-| Last week's load > 1.5× the usual week (uncoupled) | v0.1 (strength), v0.2 (with running and walking above baseline) |
+| Last week's load > 1.5× the usual week (uncoupled) | v0.1 (strength), v0.2 (with walking above baseline and runs, ADR-0056) |
 | HRV 7-day trend below the personal range on ≥ 5 of the last 7 days (one HRV statistic, ADR-0024) | v0.2 |
 | Resting HR ≥ 5 bpm above its baseline on ≥ 4 of the last 7 days | v0.2 |
 | Short sleep (< 6 h) on ≥ 4 of the last 7 nights | v0.2 |

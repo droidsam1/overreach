@@ -26,6 +26,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   distance.
 
 ### Changed
+- The weekly load comparison counts runs as well as lifting and extra walking, each run once across sources, with run
+  effort estimated from heart rate. A session without an effort uses your typical effort and the comparison says it
+  is partly estimated, instead of disappearing; when too little effort data exists, Trends says why (#505).
 - Ask AI shares its file as Markdown with the data and the request, instead of the data alone, and recommends the file
   for reports over 30 KB (#464).
 - Train groups routines: "This block" (or "Your rotation" without a plan) first with the next session marked,

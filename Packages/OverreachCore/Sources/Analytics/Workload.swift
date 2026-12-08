@@ -22,14 +22,20 @@ public enum Workload {
     /// Logged strength load. When whole-session RPE is absent, the mean working-set RPE is a proxy
     /// only if every working set has a recorded effort.
     public static func strengthLoad(_ session: StrengthSession, calendar: Calendar = .current) -> DailyLoad? {
-        guard let seconds = session.durationSeconds, seconds.isFinite, seconds > 0 else { return nil }
+        guard let seconds = session.durationSeconds, seconds.isFinite, seconds > 0,
+              let rpe = strengthEffort(session) else { return nil }
+        return DailyLoad(day: CalendarDay(session.startedAt, calendar: calendar),
+                         load: sessionRPELoad(rpe: rpe, durationMinutes: seconds / 60))
+    }
+
+    /// The session's recorded effort (1–10): its session RPE, or the mean working-set RPE when every working set has
+    /// one. `nil` when the effort was not recorded.
+    public static func strengthEffort(_ session: StrengthSession) -> Double? {
         let working = session.entries.flatMap(\.sets).filter(\.isWorking)
         let efforts = session.sessionRPE.map { [$0] } ?? working.compactMap(\.rpe)
         guard session.sessionRPE != nil || efforts.count == working.count, !efforts.isEmpty,
               efforts.allSatisfy({ (1...10).contains($0) }) else { return nil }
-        let rpe = efforts.reduce(0, +) / Double(efforts.count)
-        return DailyLoad(day: CalendarDay(session.startedAt, calendar: calendar),
-                         load: sessionRPELoad(rpe: rpe, durationMinutes: seconds / 60))
+        return efforts.reduce(0, +) / Double(efforts.count)
     }
 
     /// Offsets of the two windows used by the comparison.
@@ -82,11 +88,31 @@ public struct WeeklyLoadChange: Hashable, Sendable {
     public let usualWeek: Double
 
     public let walkingLastWeek: Double
+    /// Lifting and running parts of the comparison, in the same RPE-minute units. Empty when built from bare loads.
+    public let parts: [TrainingDiscipline: WeeklyLoadPart]
+    /// How many sessions had a measured effort, in each window.
+    public let coverage: WeeklyLoadCoverage?
 
-    public init(lastWeek: Double, usualWeek: Double, walkingLastWeek: Double = 0) {
+    public init(
+        lastWeek: Double, usualWeek: Double, walkingLastWeek: Double = 0,
+        parts: [TrainingDiscipline: WeeklyLoadPart] = [:], coverage: WeeklyLoadCoverage? = nil
+    ) {
         self.lastWeek = lastWeek
         self.usualWeek = usualWeek
         self.walkingLastWeek = walkingLastWeek
+        self.parts = parts
+        self.coverage = coverage
+    }
+
+    /// Some sessions used the athlete's typical effort because their own effort was not recorded.
+    public var isPartlyEstimated: Bool { coverage?.isPartlyEstimated ?? false }
+
+    /// The entries behind this comparison: the weekly rule, and the run estimate and coverage rule when they apply.
+    public var evidence: [EvidenceReference] {
+        var references = [ProgressionEvidence.weeklyLoadChange]
+        if parts[.running] != nil { references.append(ProgressionEvidence.runEffortFromHeartRate) }
+        if isPartlyEstimated { references.append(ProgressionEvidence.loadEffortCoverage) }
+        return references
     }
 
     /// Last week divided by the usual week (1 = as usual).

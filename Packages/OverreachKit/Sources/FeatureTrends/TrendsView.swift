@@ -269,6 +269,11 @@ private struct RecentLoadDetail: View {
                 }
                 if let load = model.weeklyLoad {
                     WeeklyLoadCard(load: load)
+                } else if let gap = model.weeklyLoadGap {
+                    Card {
+                        Text(gap).font(.subheadline).foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
                 ForEach(model.loadRows) { row in
                     LoadCard(row: row)
@@ -325,6 +330,9 @@ private struct WeeklyLoadCard: View {
                 .accessibilityHidden(true)
                 Text(load.status).font(.subheadline)
                 Text(load.usualRange).font(.footnote).foregroundStyle(.secondary)
+                ForEach(load.details, id: \.self) {
+                    Text($0).font(.footnote).foregroundStyle(.secondary)
+                }
             }
         }
         .accessibilityElement(children: .combine)

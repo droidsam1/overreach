@@ -264,7 +264,7 @@ struct DeloadAdviceTests {
         }
         #expect(explanation.trainingReasons == [
             "2 main lifts have stalled. The stalled exercises are Back Squat, Bench Press.",
-            "Strength and extra walking load reached 1.6× your usual week.",
+            "Training and extra walking load reached 1.6× your usual week.",
         ])
     }
 

@@ -1073,7 +1073,10 @@ public final class TodayModel {
         questionProfile = profile
         readiness = assessment.readiness
         deloadAdvice = workouts == nil ? nil : assessment.deload.map {
-            DeloadAdvice.make($0, exercises: snapshot.record.exercises, calendar: calendar, format: format)
+            DeloadAdvice.make(
+                $0, exercises: snapshot.record.exercises, calendar: calendar, format: format,
+                weeklyLoad: assessment.weeklyLoad?.change
+            )
         }
         optionalExtraCandidates = snapshot.sessionsFailed ? [] : OptionalRoutineExtra.make(
             blocks: profile?.declaredBlocks ?? [], routines: snapshot.record.routines,

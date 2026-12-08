@@ -357,12 +357,58 @@ Same load and reps over 3 exposures with RPE up ≥ 1 point → accumulated fati
 Reviewed 2026-11-16.
 
 ### `weekly-load-change` — heuristic
-The last 7 days' load against the usual week (mean of the 3 weeks before it, uncoupled). Above 1.5× it adds a weak
-deload signal (weight 1, never enough on its own). It replaced the acute:chronic workload ratio (ACWR): the coupled
-ratio (acute week inside the chronic window) creates a spurious acute–chronic correlation, the injury association
-has been argued to be largely an artefact of the ratio, and window lengths are arbitrary. Never shown as injury
-risk. Refs: Lolli et al. 2019, Br J Sports Med 53:921; Impellizzeri et al. 2020, Int J Sports Physiol Perform
-15:907; Impellizzeri et al. 2021, Sports Med 51:581. Reviewed 2026-11-20.
+The last 7 days' load against the usual week (mean of the 3 weeks before it, uncoupled), counting logged lifting,
+runs (once each across sources) and extra walking. Above 1.5× it adds a weak deload signal (weight 1, never enough on
+its own). It replaced the acute:chronic workload ratio (ACWR): the coupled ratio (acute week inside the chronic
+window) creates a spurious acute–chronic correlation, the injury association has been argued to be largely an
+artefact of the ratio, and window lengths are arbitrary. Never shown as injury risk.
+Re-checked 2026-12-08 (#505, ADR-0056). In 5,205 runners followed for 18 months, single-session distance spikes
+against the longest run of the previous 30 days were associated with overuse injury, while week-to-week ratios and
+ACWR were not (Frandsen et al. 2025, prospective cohort, self-reported injuries). A 2018 systematic review found very
+limited evidence that sudden load changes raise running injury risk (Damsted et al. 2018), and a 2025 meta-analysis
+that pooled ACWR studies still called for caution because of heterogeneous calculations and possible publication bias
+(Qin et al. 2025). None of this supports an injury threshold; the comparison stays a "this week is well above your
+usual week" fatigue cue, and 1.5× stays a configurable heuristic.
+Refs: Lolli et al. 2019, Br J Sports Med 53:921; Impellizzeri et al. 2020, Int J Sports Physiol Perform
+15:907; Impellizzeri et al. 2021, Sports Med 51:581;
+[Frandsen et al. 2025](https://doi.org/10.1136/bjsports-2024-109380) ·
+[Damsted et al. 2018](https://pubmed.ncbi.nlm.nih.gov/30534459/) ·
+[Qin et al. 2025](https://doi.org/10.1186/s13102-025-01332-x). Reviewed 2026-12-08.
+
+### `run-effort-heart-rate` — heuristic
+A run's effort for the weekly comparison is ten times the fraction of the heart-rate reserve its average heart rate
+used, bounded 1–10, times its minutes: session-RPE units, so it can be added to lifting sRPE. The reserve is the
+profile's resting and maximum heart rate; without them, the median recent resting heart rate and the higher of
+208 − 0.7 × age (Tanaka et al. 2001, meta-analysis plus lab validation) and the highest heart rate recorded on a run.
+- Session RPE is valid and reliable across endurance and team sports (Haddad et al. 2017, review of 36 studies) and
+  in resistance exercise (Lea et al. 2022, meta-analysis, r = 0.88 with physiological criteria, very high
+  heterogeneity). It is the preferred input; Overreach does not ask for it after runs yet.
+- Heart-rate TRIMP and sRPE both tracked endurance dose in 7 trained runners over 15 weeks (Wallace et al. 2014), but
+  sRPE and TRIMP agreed only moderately in outdoor running (r = 0.49) and TRIMP did not separate easy, tempo and
+  interval sessions (Scheltinga et al. 2026, n = 12). In elite skiers agreement fell from r ≈ 0.7–0.8 for easy
+  sessions to ≈ 0.3–0.5 for high intensity (Yang et al. 2024). Expect intervals to read low.
+- Wrist heart rate has a small mean bias while walking and running (−0.5 bpm) but larger during resistance exercise
+  (Zhang et al. 2020, meta-analysis of 44 studies), so lifting keeps its rated effort.
+- Garmin's training load is EPOC-based and proprietary; no independent validation of it was found, so it stays
+  display-only.
+- No study validates adding lifting and running sRPE into one number. The comparison adds them and keeps each part, so
+  Trends shows lifting and running each against their own usual week.
+Refs: [Haddad et al. 2017](https://doi.org/10.3389/fnins.2017.00612) ·
+[Lea et al. 2022](https://doi.org/10.1186/s40798-021-00386-8) ·
+[Wallace et al. 2014](https://doi.org/10.1007/s00421-013-2745-1) ·
+[Scheltinga et al. 2026](https://doi.org/10.1186/s40798-025-00969-9) ·
+[Yang et al. 2024](https://doi.org/10.3389/fnins.2024.1341972) ·
+[Zhang et al. 2020](https://doi.org/10.1080/02640414.2020.1767348) ·
+[Tanaka et al. 2001](https://doi.org/10.1016/s0735-1097(00)01054-8) ·
+[Impellizzeri et al. 2019](https://doi.org/10.1123/ijspp.2018-0935). Reviewed 2026-12-08.
+
+### `load-effort-coverage` — heuristic
+A lifting session or run without its own effort (no RPE, no usable heart rate) takes the athlete's median measured
+effort for that discipline in the 28-day window and is marked estimated; Trends and the deload signal say "partly
+estimated". The comparison is withheld, with the reason, when a session has no duration, when no typical effort
+exists for its discipline, when fewer than half of the sessions in either window have a measured effort, or when runs
+could not be read. Missing effort never counts as zero, which would make the week look light. The 50 % floor and
+median imputation are product defaults, not research findings. Reviewed 2026-12-08.
 
 ### `deload-practice` — limited
 Competitive strength and physique athletes deload for about 6 days every 5–6 weeks, mainly to manage fatigue,

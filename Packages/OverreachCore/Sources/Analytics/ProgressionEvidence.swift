@@ -35,6 +35,10 @@ public enum ProgressionEvidence {
     public static let rpeCreep = EvidenceReference(key: "rpe-creep", level: .heuristic)
     /// Last week's load against the usual week (uncoupled); a weak signal, never an injury-risk measure.
     public static let weeklyLoadChange = EvidenceReference(key: "weekly-load-change", level: .heuristic)
+    /// Run effort from the heart-rate reserve, in session-RPE units, and the sum with lifting load.
+    public static let runEffortFromHeartRate = EvidenceReference(key: "run-effort-heart-rate", level: .heuristic)
+    /// Typical effort stands in for a missing one; under half of a window measured suppresses the comparison.
+    public static let loadEffortCoverage = EvidenceReference(key: "load-effort-coverage", level: .heuristic)
     /// Trained lifters deload about every 5–6 weeks, reducing volume and load (Rogerson et al. 2024, survey).
     public static let deloadPractice = EvidenceReference(key: "deload-practice", level: .limited)
 }

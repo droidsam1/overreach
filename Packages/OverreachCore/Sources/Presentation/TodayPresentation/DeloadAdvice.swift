@@ -35,7 +35,8 @@ public struct DeloadAdvice: Hashable, Sendable {
     let loadSignal: TodaySignal.Load?
 
     static func make(
-        _ assessment: DeloadAssessment, exercises: [Exercise], calendar: Calendar, format: Format
+        _ assessment: DeloadAssessment, exercises: [Exercise], calendar: Calendar, format: Format,
+        weeklyLoad: WeeklyLoadChange? = nil
     ) -> DeloadAdvice {
         var plan = DeloadPlan.standard
         switch assessment {
@@ -73,7 +74,12 @@ public struct DeloadAdvice: Hashable, Sendable {
                 format: format
             )
             let loadSignal = assessment.weeklyLoadRatio.map {
-                TodaySignal.Load(value: $0, status: L10n.text("Above your usual week"), tone: .amber, isReason: true)
+                TodaySignal.Load(
+                    value: $0,
+                    status: weeklyLoad?.isPartlyEstimated == true
+                        ? L10n.text("Above your usual week, partly estimated") : L10n.text("Above your usual week"),
+                    tone: .amber, isReason: true
+                )
             }
             return DeloadAdvice(state: .proposed(explanation), planText: planText, loadSignal: loadSignal)
         }
@@ -96,7 +102,7 @@ public struct DeloadAdvice: Hashable, Sendable {
         case let .noDeloadInHistory(weeks):
             L10n.format("No deload or break in the {1} weeks of training logged.", weeks)
         case let .weeklyLoadSpike(ratio) where walkingIncluded:
-            L10n.format("Strength and extra walking load reached {1}× your usual week.",
+            L10n.format("Training and extra walking load reached {1}× your usual week.",
                         format.number(ratio, maxFractionDigits: 1))
         case let .weeklyLoadSpike(ratio):
             L10n.format("Training load rose fast this week ({1}× your usual).", format.number(ratio, maxFractionDigits: 1))
