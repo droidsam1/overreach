@@ -1,0 +1,20 @@
+name: Fix tests
+
+# Separate from CI so that editing the PR title or body re-runs only this check.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+jobs:
+  fix-tests:
+    name: Fixes add a regression test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check fix PRs change a test
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 scripts/check-fix-tests.py --base "origin/${{ github.base_ref }}"

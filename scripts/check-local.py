@@ -226,8 +226,11 @@ def main():
                 "scripts/test-priority-queue.py"}:
         statuses.append(run_check("priority-queue", [sys.executable, "scripts/test-priority-queue.py"], logs))
     if paths & {"scripts/session-usage.py", "scripts/watch-prs.py", "scripts/test-agent-tools.py",
-                "scripts/fit-run-walk.py"} or any(p.startswith("scripts/fixtures/run-walk/") for p in paths):
+                "scripts/fit-run-walk.py", "scripts/merge-pr.py", "scripts/check-fix-tests.py"} or any(
+            p.startswith("scripts/fixtures/run-walk/") for p in paths):
         statuses.append(run_check("agent-tools", [sys.executable, "scripts/test-agent-tools.py"], logs))
+    fix_tests = [sys.executable, "scripts/check-fix-tests.py", "--base", base]
+    statuses.append(subprocess.run(fix_tests, cwd=ROOT).returncode)
     # Its own PASS/WARN/FAIL lines: another agent working on the same task stops this one early.
     statuses.append(subprocess.run([sys.executable, "scripts/check-task-claim.py"], cwd=ROOT).returncode)
     if translation_check:

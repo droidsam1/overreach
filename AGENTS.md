@@ -107,8 +107,8 @@ Several agents work at once, each in its own branch or worktree.
 - `CHANGELOG.md` and `*.xcstrings` have merge drivers that `scripts/check-local.py` registers. After resolving a
   String Catalog conflict by hand, run `python3 scripts/check-localization.py --fix`.
 - Commits and PR titles use Conventional Commits with a scope, as in `feat(plan): …` or `fix(history): …`.
-- For implementation requests, open a PR and merge it after its checks pass when the user asked for the merge or the
-  session allows it; otherwise report the green PR and wait.
+- For implementation requests, open a PR and merge it with `scripts/merge-pr.py` when the user asked for the merge
+  or the session allows it; otherwise report the green PR and wait.
 - One task per session: once its PR merges, end with the summary and leave the next task to a new session. Every
   call re-reads the whole conversation, so a long one makes each step dearer; for the same reason, send long output
   (full test runs, builds, logs) to a file and read only the failures.
@@ -123,6 +123,7 @@ raw logs.
 ```bash
 python3 scripts/check-local.py [--base origin/<branch>] [--fix-eol] [--clean-core]   # local check
 python3 scripts/ci-failures.py [PR | run id | URL]     # errors of failed CI jobs, by job (default: HEAD's runs)
+python3 scripts/merge-pr.py [PR]                       # wait for checks, squash-merge, delete the PR's branches
 gh workflow run ui-diagnostics.yml --ref <branch> -f ui_test=OverreachUITests/ClassName/testMethod  # targeted UI run
 python3 scripts/check-repo.py                          # repository rules (ADRs, evidence keys, priorities, skills)
 python3 scripts/claim-task.py --next [--dry-run]       # claim the next task or explain the choice without a PR

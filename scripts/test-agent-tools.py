@@ -17,6 +17,8 @@ def load(name):
 usage = load("session-usage")
 watcher = load("watch-prs")
 fit = load("fit-run-walk")
+merger = load("merge-pr")
+fix_tests = load("check-fix-tests")
 EXAMPLES = Path(__file__).with_name("fixtures") / "run-walk"
 NOW = "2026-11-25T12:00:00Z"
 
@@ -101,6 +103,29 @@ class RunWalkTests(unittest.TestCase):
         climb = {"kind": "walk", "seconds": 120, "meters": 150, "gradePercent": 18}
         self.assertEqual(fit.longest_run([run, climb, run], gap=10), 1_000)
         self.assertEqual(fit.longest_run([run, climb, run], gap=10, climb_grade=12), 2_150)
+
+
+class MergePrTests(unittest.TestCase):
+    def test_check_state(self):
+        run = lambda status, conclusion=None: {"name": "ci", "status": status, "conclusion": conclusion}
+        self.assertEqual(merger.check_state([]), ("pending", []))
+        self.assertEqual(merger.check_state([run("COMPLETED", "SUCCESS"), {"context": "x", "state": "SUCCESS"}]),
+                         ("passed", []))
+        self.assertEqual(merger.check_state([run("IN_PROGRESS")]), ("pending", []))
+        self.assertEqual(merger.check_state([run("IN_PROGRESS"), run("COMPLETED", "FAILURE")]), ("failed", ["ci"]))
+        self.assertEqual(merger.check_state([{"context": "x", "state": "PENDING"}]), ("pending", []))
+
+
+class FixTestsTests(unittest.TestCase):
+    def test_fix_title_and_test_paths(self):
+        self.assertEqual(fix_tests.FIX.match("fix(today): x").group(1), "today")
+        self.assertIsNone(fix_tests.FIX.match("feat(today): x"))
+        self.assertTrue(fix_tests.is_test("Packages/OverreachCore/Tests/DomainTests/A.swift"))
+        self.assertTrue(fix_tests.is_test("App/UITests/TrainFlowUITests.swift"))
+        self.assertTrue(fix_tests.is_test("scripts/test-agent-tools.py"))
+        self.assertFalse(fix_tests.is_test("Packages/OverreachCore/Sources/Domain/A.swift"))
+        self.assertTrue(fix_tests.WAIVER.search("Body\nNo regression test: VoiceOver label only"))
+        self.assertIsNone(fix_tests.WAIVER.search("No regression test:"))
 
 
 if __name__ == "__main__":
