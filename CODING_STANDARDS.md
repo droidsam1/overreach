@@ -53,6 +53,8 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 - Activate scenario-specific UI test fixtures from the tests that need them and inject data into the model under test.
 - Swift Testing (`import Testing`, `@Test`, `#expect`).
 - Pure logic in `OverreachCore` is covered, with realistic fixtures.
+- A fix starts with a test that fails without it, at the lowest layer that shows the bug: Presentation for what a
+  screen shows or does, `App/UITests` only for a flow that no model reaches.
 
 ## Releases and decisions
 
@@ -75,4 +77,5 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 | Frozen v1 backup fixture unchanged | `check-repo.py` |
 | Every released version has "What's new" highlights | `check-repo.py` |
 | Skill copies in sync, agent guide links resolve, no tracked bytecode | `check-repo.py` |
+| A `fix(...)` PR changes a test, or its body says `No regression test: <reason>` | `check-fix-tests.py` via `check-local.py` and CI |
 | Module dependencies | `Package.swift` |
