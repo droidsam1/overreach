@@ -42,7 +42,9 @@ public struct SessionReport: Identifiable, Hashable, Sendable {
 }
 
 extension SessionReport {
-    public init(review: SessionReview, effortScale: EffortScale, format: Format) {
+    public init(
+        review: SessionReview, effortScale: EffortScale, format: Format, goal: TrainingGoal? = nil
+    ) {
         let session = review.session
         let minutes = Self.durationMinutes(session.durationSeconds)
         let volume = format.weight(review.tonnageKg, maxFractionDigits: 0)
@@ -62,17 +64,18 @@ extension SessionReport {
                 previous.startedAt.formatted(.dateTime.day().month(.abbreviated).locale(format.locale))
             )
         }
-        let sets = review.effectiveSets
-            .sorted { $0.value == $1.value ? $0.key.rawValue < $1.key.rawValue : $0.value > $1.value }
-            .map { "\($0.key.displayName) \(format.number($0.value, maxFractionDigits: 1))" }
         let rows = review.exercises.map { exercise in
             Self.row(exercise, effortScale: effortScale, format: format,
                      effort: review.effortAlignment.first { $0.exerciseID == exercise.exercise.id })
         }
-        let muscles = sets.isEmpty ? nil : L10n.format("Effective sets: {1}", sets.joined(separator: " · "))
+        let muscles = Self.muscleSummary(review.effectiveSets, format: format)
+        let names = Dictionary(rows.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let effortNotes = review.routineEffort.flatMap { Self.effortNotes($0, names: names, format: format) }
+            + (review.routineEffort.isEmpty ? [] : Self.adjacentSessions(goal, session: session, format: format))
 
         var share = [session.name, headline]
         share += [adherence, comparison, muscles].compactMap { $0 }
+        share += effortNotes
         for row in rows {
             share.append("• \(row.name): \(row.outcomeText)")
             share += row.details.map { "  – \($0)" }
@@ -85,7 +88,7 @@ extension SessionReport {
             duration: minutes.map { L10n.format("{1} min", $0) },
             workingSets: review.workingSets > 0 ? review.workingSets : nil,
             volume: review.tonnageKg > 0 ? volume : nil, adherence: adherence, comparison: comparison,
-            muscles: muscles, achievements: achievements, effortNotes: Self.effortNotes(review.effortAlignment),
+            muscles: muscles, achievements: achievements, effortNotes: effortNotes,
             rows: rows, shareText: share.joined(separator: "\n")
         )
     }
@@ -131,13 +134,13 @@ extension SessionReport {
         }
         var lines = details(of: review, effortScale: effortScale, format: format)
         if let effort {
-            let date = effort.previousDate.formatted(.dateTime.day().month(.abbreviated).locale(format.locale))
             lines.append(L10n.format(
-                "Effort differed in {1} of {2} comparable sets across this workout and {3}. Typically {4}, target {5}.",
-                effort.offTargetSets, effort.matchedSets, date,
+                "Typical effort {1} · target {2}.",
                 effortScale.text(rpe: (effort.typicalRPE * 2).rounded() / 2, format: format),
                 effortScale.text(rpe: effort.targetRPE, format: format)
             ))
+            lines.append(countsText(effort.currentSets, label: L10n.text("This workout")))
+            lines.append(countsText(effort.previousSets, label: dateText(effort.previousDate, format: format)))
             lines.append(effort.direction == .harder
                 ? L10n.text("Review rest, starting weight, or reps for this lift.")
                 : L10n.text("Consider a small increase within the lift’s load steps or rep range."))
@@ -148,17 +151,74 @@ extension SessionReport {
         )
     }
 
-    private static func effortNotes(_ findings: [EffortAlignment.Finding]) -> [String] {
-        [EffortAlignment.Direction.harder, .easier].compactMap { direction in
-            let matching = findings.filter { $0.direction == direction }
-            let sameSessions = Dictionary(grouping: matching, by: \.previousSessionID)
-            guard sameSessions.values.contains(where: { $0.count >= 2 }) else { return nil }
-            return direction == .harder
-                ? L10n.text("Several lifts felt harder than planned in the same two workouts. "
-                            + "Review the routine’s total work and rest.")
-                : L10n.text("Several lifts felt easier than planned in the same two workouts. "
-                            + "Review which exercises are ready to progress.")
+    private static func countsText(_ counts: EffortAlignment.SetCounts, label: String) -> String {
+        L10n.format(
+            "{1} · {2} planned working sets, {3} completed · {4} of {5} comparable sets off target.",
+            label, counts.planned, counts.completed, counts.offTarget, counts.comparable
+        )
+    }
+
+    private static func effortNotes(
+        _ review: SessionReview.RoutineEffortReview, names: [UUID: String], format: Format
+    ) -> [String] {
+        let pattern = review.pattern
+        let date = dateText(pattern.previousDate, format: format)
+        let lifts = pattern.findings.compactMap { names[$0.exerciseID] }.joined(separator: " · ")
+        guard !lifts.isEmpty else { return [] }
+        var notes = [pattern.direction == .harder
+            ? L10n.format("Routine review · Harder in both this workout and {1}: {2}.", date, lifts)
+            : L10n.format("Routine review · Easier in both this workout and {1}: {2}.", date, lifts)]
+        if let muscles = muscleSummary(review.effectiveSets, format: format) {
+            notes.append(L10n.format("Affected lifts in this workout · {1}", muscles))
         }
+        let protected = review.protectedExerciseIDs.compactMap { names[$0] }
+        if !protected.isEmpty {
+            notes.append(L10n.format("Keep these lifts as planned: {1}.", protected.joined(separator: " · ")))
+        }
+        if let preview = review.volumePreview, let exercise = names[preview.exerciseID] {
+            notes.append(L10n.format(
+                "Preview for a regular day · {1}: {2} → {3} working sets. Affected lifts combined: {4} → {5}.",
+                exercise, preview.exerciseSets, preview.exerciseSets - 1, preview.combinedSets, preview.combinedSets - 1
+            ))
+            notes.append(L10n.text("Keep lighter-day limits. To use this change, edit and save the routine."))
+        }
+        return notes
+    }
+
+    private static func muscleSummary(_ muscles: [MuscleGroup: Double], format: Format) -> String? {
+        let sets = muscles
+            .sorted { $0.value == $1.value ? $0.key.rawValue < $1.key.rawValue : $0.value > $1.value }
+            .map { "\($0.key.displayName) \(format.number($0.value, maxFractionDigits: 1))" }
+        return sets.isEmpty ? nil : L10n.format("Effective sets: {1}", sets.joined(separator: " · "))
+    }
+
+    private static func adjacentSessions(_ goal: TrainingGoal?, session: StrengthSession, format: Format) -> [String] {
+        let day = CalendarDay(session.startedAt)
+        let range = day.adding(days: -1)...day.adding(days: 1)
+        let purposes: Set<PlannedRun.Purpose> = [.intervals, .threshold, .tempo, .long, .race]
+        let runs = (goal?.scheduledRuns ?? []).filter {
+            !$0.isOptional && !$0.isPostponed && range.contains($0.day) && purposes.contains($0.purpose)
+        }.sorted { $0.day < $1.day }
+        let labels = runs.map { run in
+            let purpose = run.racePriority?.displayName ?? run.purpose.displayName
+            return "\(purpose) · \(dateText(run.day.startDate(), format: format))"
+        }
+        let strengthDays = Set((goal?.scheduledStrength ?? []).filter {
+            $0.routineID != nil && $0.day != day && range.contains($0.day)
+        }.map(\.day)).sorted()
+        let strengthDates = strengthDays.map { dateText($0.startDate(), format: format) }
+        var context: [String] = []
+        if !labels.isEmpty {
+            context.append(L10n.format("Nearby key runs: {1}.", labels.joined(separator: " · ")))
+        }
+        if !strengthDates.isEmpty {
+            context.append(L10n.format("Nearby planned strength: {1}.", strengthDates.joined(separator: " · ")))
+        }
+        return context
+    }
+
+    private static func dateText(_ date: Date, format: Format) -> String {
+        date.formatted(.dateTime.day().month(.abbreviated).locale(format.locale))
     }
 
     private static func setsText(_ sets: [PlannedSet], format: Format) -> String {

@@ -1395,6 +1395,23 @@
         }
       }
     },
+    "Affected lifts in this workout · {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicios afectados en esta sesión · {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercicios afectados nesta sesión · {1}"
+          }
+        }
+      }
+    },
     "After each session: plan adherence, records and next targets. Reopen it from History.": {
       "extractionState": "manual",
       "localizations": {
@@ -7217,23 +7234,6 @@
         }
       }
     },
-    "Effort differed in {1} of {2} comparable sets across this workout and {3}. Typically {4}, target {5}.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El esfuerzo se desvió en {1} de {2} series comparables entre este entreno y el del {3}. Valor típico: {4}. Objetivo: {5}."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O esforzo desviouse en {1} de {2} series comparables entre este adestramento e o do {3}. Valor típico: {4}. Obxectivo: {5}."
-          }
-        }
-      }
-    },
     "Effort your way": {
       "extractionState": "manual",
       "localizations": {
@@ -10583,6 +10583,23 @@
         }
       }
     },
+    "Keep lighter-day limits. To use this change, edit and save the routine.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respeta los límites de los días suaves. Para aplicar el cambio, edita y guarda la rutina."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respecta os límites dos días suaves. Para aplicar o cambio, edita e garda a rutina."
+          }
+        }
+      }
+    },
     "Keep plan": {
       "extractionState": "manual",
       "localizations": {
@@ -10698,6 +10715,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manter a carreira planificada"
+          }
+        }
+      }
+    },
+    "Keep these lifts as planned: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén estos ejercicios tal como están planificados: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén estes exercicios tal como están planificados: {1}."
           }
         }
       }
@@ -13163,6 +13197,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ciclo natural"
+          }
+        }
+      }
+    },
+    "Nearby key runs: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones clave de carrera en fechas cercanas: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesións clave de carreira en datas próximas: {1}."
+          }
+        }
+      }
+    },
+    "Nearby planned strength: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones de fuerza programadas en fechas cercanas: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesións de forza programadas en datas próximas: {1}."
           }
         }
       }
@@ -16703,6 +16771,23 @@
         }
       }
     },
+    "Preview for a regular day · {1}: {2} → {3} working sets. Affected lifts combined: {4} → {5}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propuesta para un día normal · {1}: de {2} a {3} series de trabajo. Total de los ejercicios afectados: de {4} a {5}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposta para un día normal · {1}: de {2} a {3} series de traballo. Total dos exercicios afectados: de {4} a {5}."
+          }
+        }
+      }
+    },
     "Preview report": {
       "extractionState": "manual",
       "localizations": {
@@ -19236,6 +19321,40 @@
         }
       }
     },
+    "Routine review · Easier in both this workout and {1}: {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión de la rutina · Más fáciles tanto en esta sesión como el {1}: {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión da rutina · Máis doados tanto nesta sesión coma o {1}: {2}."
+          }
+        }
+      }
+    },
+    "Routine review · Harder in both this workout and {1}: {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión de la rutina · Más difíciles tanto en esta sesión como el {1}: {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión da rutina · Máis difíciles tanto nesta sesión coma o {1}: {2}."
+          }
+        }
+      }
+    },
     "Routine “{1}” gives sets and reps for “{2}”, which it does not include.": {
       "extractionState": "manual",
       "localizations": {
@@ -20694,40 +20813,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opcións de configuración"
-          }
-        }
-      }
-    },
-    "Several lifts felt easier than planned in the same two workouts. Review which exercises are ready to progress.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Varios ejercicios fueron más fáciles de lo previsto en los mismos dos entrenos. Revisa en cuáles puedes progresar."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Varios exercicios foron máis fáciles do previsto nos mesmos dous adestramentos. Revisa en cales podes progresar."
-          }
-        }
-      }
-    },
-    "Several lifts felt harder than planned in the same two workouts. Review the routine’s total work and rest.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Varios ejercicios fueron más duros de lo previsto en los mismos dos entrenos. Revisa el volumen y los descansos de la rutina."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Varios exercicios foron máis duros do previsto nos mesmos dous adestramentos. Revisa o volume e os descansos da rutina."
           }
         }
       }
@@ -24438,6 +24523,23 @@
         }
       }
     },
+    "This workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta sesión"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta sesión"
+          }
+        }
+      }
+    },
     "This workout is already saved in History.": {
       "extractionState": "manual",
       "localizations": {
@@ -25420,6 +25522,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dúas series foron máis duras do previsto."
+          }
+        }
+      }
+    },
+    "Typical effort {1} · target {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esfuerzo habitual {1} · objetivo {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esforzo habitual {1} · obxectivo {2}."
           }
         }
       }
@@ -31472,6 +31591,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} · semana {2} de {3}"
+          }
+        }
+      }
+    },
+    "{1} · {2} planned working sets, {3} completed · {4} of {5} comparable sets off target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · {2} series de trabajo planificadas, {3} completadas · {4} de {5} series comparables fuera del objetivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · {2} series de traballo planificadas, {3} completadas · {4} de {5} series comparables fóra do obxectivo."
           }
         }
       }

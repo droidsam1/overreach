@@ -125,8 +125,8 @@ public struct SessionReportSheet: View {
                 if let comparison = content.comparison {
                     Label(comparison, systemImage: "chart.line.uptrend.xyaxis")
                 }
-                ForEach(content.effortNotes, id: \.self) { note in
-                    Label(note, systemImage: "target").font(.subheadline)
+                ForEach(content.effortNotes.indices, id: \.self) { index in
+                    Label(content.effortNotes[index], systemImage: "target").font(.subheadline)
                 }
                 if let muscles = content.muscles {
                     Label(muscles, systemImage: Symbols.strength)

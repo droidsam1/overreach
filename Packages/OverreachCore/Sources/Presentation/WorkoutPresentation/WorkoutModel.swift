@@ -1256,11 +1256,12 @@ public final class WorkoutModel {
     ) async -> SessionReport {
         let history = (try? await workouts.sessions(from: now.addingTimeInterval(-Self.historyWindow), to: now)) ?? []
         let settings = (try? await progression.allProgressionSettings()) ?? [:]
+        let goal = try? await profiles?.profile().goal
         let review = SessionReviewer.review(
             session, targets: targets, history: history, exercises: catalog, settings: settings,
-            routine: sessionRoutine, weightUnit: weightUnit
+            routine: sessionRoutine, weightUnit: weightUnit, goal: goal
         )
-        return SessionReport(review: review, effortScale: effortScale, format: format)
+        return SessionReport(review: review, effortScale: effortScale, format: format, goal: goal)
     }
 
     @discardableResult

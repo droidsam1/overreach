@@ -7,13 +7,23 @@ public enum EffortAlignment {
         case easier, harder
     }
 
+    public struct SetCounts: Hashable, Sendable {
+        public let planned: Int
+        public let completed: Int
+        public let comparable: Int
+        public let offTarget: Int
+    }
+
     public struct Finding: Hashable, Sendable {
         public let exerciseID: UUID
         public let previousSessionID: UUID
         public let previousDate: Date
         public let direction: Direction
-        public let matchedSets: Int
-        public let offTargetSets: Int
+        public let currentSets: SetCounts
+        public let previousSets: SetCounts
+
+        public var matchedSets: Int { currentSets.comparable + previousSets.comparable }
+        public var offTargetSets: Int { currentSets.offTarget + previousSets.offTarget }
         public let typicalRPE: Double
         public let targetRPE: Double
 
@@ -49,10 +59,31 @@ public enum EffortAlignment {
             let median = ratings.count.isMultiple(of: 2) ? (ratings[middle - 1] + ratings[middle]) / 2 : ratings[middle]
             return Finding(
                 exerciseID: entry.exerciseID, previousSessionID: previous.id, previousDate: previous.startedAt,
-                direction: today.direction, matchedSets: ratings.count,
-                offTargetSets: today.offTarget + before.offTarget,
+                direction: today.direction, currentSets: today.counts(for: entry),
+                previousSets: before.counts(for: earlier),
                 typicalRPE: median, targetRPE: today.prescription[0].targetRPE
             )
+        }
+    }
+
+    public struct RoutinePattern: Hashable, Sendable {
+        public let findings: [Finding]
+
+        public let direction: Direction
+        public let previousDate: Date
+    }
+
+    /// The same lifts need to miss in the same direction in both of the same two workouts.
+    public static func routinePatterns(in findings: [Finding]) -> [RoutinePattern] {
+        let bySession = Dictionary(grouping: findings, by: \.previousSessionID)
+        return [Direction.harder, .easier].flatMap { direction in
+            var seen: Set<UUID> = []
+            return findings.compactMap { finding -> RoutinePattern? in
+                guard finding.direction == direction, seen.insert(finding.previousSessionID).inserted,
+                      let group = bySession[finding.previousSessionID]?.filter({ $0.direction == direction }),
+                      Set(group.map(\.exerciseID)).count >= 2 else { return nil }
+                return RoutinePattern(findings: group, direction: direction, previousDate: finding.previousDate)
+            }
         }
     }
 
@@ -61,6 +92,13 @@ public enum EffortAlignment {
         let direction: Direction
         let ratings: [Double]
         let offTarget: Int
+
+        func counts(for entry: ExerciseEntry) -> SetCounts {
+            SetCounts(
+                planned: prescription.count, completed: entry.sets.count(where: \.isWorking),
+                comparable: ratings.count, offTarget: offTarget
+            )
+        }
     }
 
     private static func observation(_ entry: ExerciseEntry) -> Observation? {

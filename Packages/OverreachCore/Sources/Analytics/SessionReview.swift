@@ -48,6 +48,20 @@ public struct SessionReview: Hashable, Sendable {
     public let effectiveSets: [MuscleGroup: Double]
     public let exercises: [ExerciseReview]
     public let effortAlignment: [EffortAlignment.Finding]
+    public let routineEffort: [RoutineEffortReview]
+
+    public struct RoutineEffortReview: Hashable, Sendable {
+        public let pattern: EffortAlignment.RoutinePattern
+        public let effectiveSets: [MuscleGroup: Double]
+        public let protectedExerciseIDs: [UUID]
+        public let volumePreview: VolumePreview?
+    }
+
+    public struct VolumePreview: Hashable, Sendable {
+        public let exerciseID: UUID
+        public let exerciseSets: Int
+        public let combinedSets: Int
+    }
     /// The last earlier session with the same name, to compare volume.
     public let previous: StrengthSession?
     public let previousTonnageKg: Double?
@@ -74,7 +88,7 @@ public enum SessionReviewer {
         history: [StrengthSession],
         exercises: [Exercise],
         settings: [UUID: ProgressionSettings],
-        routine: Routine? = nil, weightUnit: WeightUnit = .kilograms
+        routine: Routine? = nil, weightUnit: WeightUnit = .kilograms, goal: TrainingGoal? = nil
     ) -> SessionReview {
         let byID = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let earlier = history.filter { $0.id != session.id && $0.startedAt < session.startedAt }
@@ -82,6 +96,7 @@ public enum SessionReviewer {
             .filter { $0.name.localizedCaseInsensitiveCompare(session.name) == .orderedSame }
             .max { $0.startedAt < $1.startedAt }
         let allSets = session.entries.flatMap(\.sets)
+        let effort = EffortAlignment.findings(for: session, history: earlier)
         return SessionReview(
             session: session,
             workingSets: allSets.filter(\.isWorking).count,
@@ -99,7 +114,8 @@ public enum SessionReviewer {
                     )
                 }
             },
-            effortAlignment: EffortAlignment.findings(for: session, history: earlier),
+            effortAlignment: effort,
+            routineEffort: routineEffort(effort, session: session, exercises: byID, routine: routine, goal: goal),
             previous: previous,
             previousTonnageKg: previous.map { StrengthMetrics.tonnage(of: $0.entries.flatMap(\.sets)) }
         )
@@ -109,7 +125,8 @@ public enum SessionReviewer {
     /// History). Settings are today's: a scheme changed since then is not reflected.
     public static func review(
         _ session: StrengthSession, history: [StrengthSession], exercises: [Exercise],
-        settings: [UUID: ProgressionSettings], routine: Routine? = nil, weightUnit: WeightUnit = .kilograms
+        settings: [UUID: ProgressionSettings], routine: Routine? = nil, weightUnit: WeightUnit = .kilograms,
+        goal: TrainingGoal? = nil
     ) -> SessionReview {
         let earlier = history.filter { $0.id != session.id && $0.startedAt < session.startedAt }
         var targets: [UUID: ExerciseTarget] = [:]
@@ -126,7 +143,49 @@ public enum SessionReviewer {
         }
         return review(
             session, targets: targets, history: history, exercises: exercises, settings: settings, routine: routine,
-            weightUnit: weightUnit
+            weightUnit: weightUnit, goal: goal
+        )
+    }
+
+    private static func routineEffort(
+        _ findings: [EffortAlignment.Finding], session: StrengthSession, exercises: [UUID: Exercise],
+        routine: Routine?, goal: TrainingGoal?
+    ) -> [SessionReview.RoutineEffortReview] {
+        let priority = Set(goal?.priorityLifts ?? [])
+        let matchingRoutine = routine?.id == session.routineID ? routine : nil
+        let first = session.entries.first?.exerciseID
+        let protected = session.entries.map(\.exerciseID).filter {
+            $0 == first || $0 == matchingRoutine?.exerciseIDs.first || priority.contains($0)
+        }
+        return EffortAlignment.routinePatterns(in: findings).map { pattern in
+            let exerciseIDs = Set(pattern.findings.map(\.exerciseID))
+            var affected = session
+            affected.entries = session.entries.filter { exerciseIDs.contains($0.exerciseID) }
+            return SessionReview.RoutineEffortReview(
+                pattern: pattern, effectiveSets: StrengthMetrics.effectiveSets(in: affected, exercises: exercises),
+                protectedExerciseIDs: protected,
+                volumePreview: volumePreview(pattern, routine: matchingRoutine, protected: Set(protected))
+            )
+        }
+    }
+
+    private static func volumePreview(
+        _ pattern: EffortAlignment.RoutinePattern, routine: Routine?, protected: Set<UUID>
+    ) -> SessionReview.VolumePreview? {
+        guard pattern.direction == .harder, let routine, routine.effectiveKind == .strength,
+              pattern.findings.allSatisfy({
+                  $0.currentSets.planned == $0.currentSets.comparable
+                      && $0.currentSets.planned == $0.currentSets.completed
+                      && $0.previousSets.planned == $0.previousSets.comparable
+                      && $0.previousSets.planned == $0.previousSets.completed
+              }),
+              let candidate = pattern.findings.last(where: {
+                  !protected.contains($0.exerciseID) && routine.exerciseIDs.contains($0.exerciseID)
+                      && $0.currentSets.planned >= 2
+              }) else { return nil }
+        return SessionReview.VolumePreview(
+            exerciseID: candidate.exerciseID, exerciseSets: candidate.currentSets.planned,
+            combinedSets: pattern.findings.reduce(0) { $0 + $1.currentSets.planned }
         )
     }
 
