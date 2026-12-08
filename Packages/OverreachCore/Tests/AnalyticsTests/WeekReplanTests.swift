@@ -56,9 +56,9 @@ struct WeekReplanTests {
         let proposal = try #require(propose(.init(goal: goal(runs: [intervals, easy, long]))))
         #expect(proposal.changes == [
             .postponeRun(id: easy.id, day: day(1)),
-            .moveRun(id: intervals.id, from: day(-1), to: day(1)),
+            .moveRun(id: intervals.id, from: day(-1), target: day(1)),
         ])
-        #expect(proposal.reasons[.moveRun(id: intervals.id, from: day(-1), to: day(1))] == .missedKeySession)
+        #expect(proposal.reasons[.moveRun(id: intervals.id, from: day(-1), target: day(1))] == .missedKeySession)
         #expect(proposal.triggers == [.missedRun(id: intervals.id, day: day(-1))])
         let moved = try #require(proposal.runs.first { $0.id == intervals.id })
         #expect(moved.day == day(1))
@@ -74,7 +74,7 @@ struct WeekReplanTests {
         let readiness: [CalendarDay: ReadinessLevel] = [day(-2): .amber, day(-1): .amber, day(0): .amber]
         let proposal = try #require(propose(.init(goal: goal(runs: [tempo, long]), readiness: readiness)))
         #expect(proposal.triggers == [.lowReadiness(days: 3)])
-        #expect(proposal.changes == [.moveRun(id: tempo.id, from: day(0), to: day(2))])
+        #expect(proposal.changes == [.moveRun(id: tempo.id, from: day(0), target: day(2))])
         #expect(proposal.reasons[proposal.changes[0]] == .lowReadiness(days: 3))
     }
 
@@ -128,7 +128,7 @@ struct WeekReplanTests {
         let proposal = try #require(propose(.init(goal: goal(runs: [missedLong, missedIntervals, race]))))
         #expect(proposal.notMadeUp == [.notMadeUp(id: missedLong.id, day: day(-3), because: .raceSoon)])
         // The intervals keep two days clear of the race.
-        #expect(proposal.changes == [.moveRun(id: missedIntervals.id, from: day(-2), to: day(0))])
+        #expect(proposal.changes == [.moveRun(id: missedIntervals.id, from: day(-2), target: day(0))])
         #expect(proposal.runs.first { $0.id == race.id } == race)
     }
 
@@ -148,7 +148,7 @@ struct WeekReplanTests {
             goal: goal(runs: [tempo], strength: [missedLegs, upperDay], priority: .strength)
         )))
         #expect(proposal.changes == [
-            .moveStrength(id: missedLegs.id, routineID: legs, from: day(-2), to: day(4)),
+            .moveStrength(id: missedLegs.id, routineID: legs, from: day(-2), target: day(4)),
         ])
         #expect(proposal.strength.first { $0.id == missedLegs.id }?.day == day(4))
         #expect(proposal.strength.first { $0.id == upperDay.id } == upperDay)
@@ -197,8 +197,8 @@ struct WeekReplanTests {
         let lift = PlannedStrength(day: day(-1), routineID: legs)
         let proposal = try #require(propose(.init(goal: goal(runs: [intervals], strength: [lift]))))
         #expect(proposal.changes == [
-            .moveRun(id: intervals.id, from: day(-1), to: day(1)),
-            .moveStrength(id: lift.id, routineID: legs, from: day(-1), to: day(2)),
+            .moveRun(id: intervals.id, from: day(-1), target: day(1)),
+            .moveStrength(id: lift.id, routineID: legs, from: day(-1), target: day(2)),
         ])
     }
 
