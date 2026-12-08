@@ -6,6 +6,7 @@ let package = Package(
     name: "OverreachCore",
     platforms: [.iOS(.v18), .macOS(.v15)],
     products: [
+        .executable(name: "overreach-coach", targets: ["OverreachCoach"]),
         .executable(name: "muscle-balance-replay", targets: ["MuscleBalanceReplay"]),
         .executable(name: "circadian-replay", targets: ["CircadianReplay"]),
         .library(name: "Domain", targets: ["Domain"]),
@@ -32,6 +33,7 @@ let package = Package(
         .library(name: "Fixtures", targets: ["Fixtures"]),
     ],
     targets: [
+        .executableTarget(name: "OverreachCoach", dependencies: ["AIExchange", "Domain"]),
         .executableTarget(name: "MuscleBalanceReplay", dependencies: ["Analytics", "Domain"]),
         .executableTarget(name: "CircadianReplay", dependencies: ["Analytics", "Domain", "TrainingServices"]),
         // Entities and protocols. Depends on nothing.

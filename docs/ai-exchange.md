@@ -137,6 +137,8 @@ The pack also lists `imports`: the formats the app can read back, with this refe
 
 ## `overreach.plan-evaluation` v1
 
+The [offline coaching CLI](coaching-cli.md) runs this workflow against local files on Linux and macOS.
+
 `PlanImporter.evaluate(_:snapshot:)` takes UTF-8 plan text and a local
 `PlanEvaluationSnapshot` containing the catalog, routines, progression settings, profile, calendar and as-of day.
 The snapshot stays local. A missing profile represents an install without a saved plan or goal. A summary export

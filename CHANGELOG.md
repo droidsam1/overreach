@@ -58,6 +58,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   time variation appears as a descriptive measurement (#349).
 
 ### Added
+
+- The offline `overreach-coach` CLI reads shared context and portable backups, reports athlete history,
+  evaluates and compares plans, and exports a checked JSON proposal for manual import.
 - Core can dry-run an AI plan against the local snapshot and compare schedules, strength rotations and
   running dose with structured import diagnostics (#476).
 - A running goal can require the distance to be run continuously. A 5 km activity with walk breaks no longer
