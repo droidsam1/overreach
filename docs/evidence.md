@@ -740,6 +740,40 @@ two finished weeks of a block; the proposed frequency is the sessions actually d
 missed sessions add whole weeks to the block, at most 4 in all, and each missed week is offered once. All
 configurable. Reviewed 2026-11-19.
 
+### `missed-session-handling` — limited
+Missed sessions are not made up by adding volume. Supporting (easy) sessions are let go; a missed key session moves to
+a free, well-spaced day only when one exists; nothing is made up after an illness or in the last week before a race.
+- Short gaps cost little and long ones cost more: in 300,000 recreational marathoners (Strava, 2014–2017), training
+  breaks of 7 days or more went with 5–8 % slower finishes than the same runners' undisrupted marathons, more for men,
+  faster runners and breaks close to race day; over half had breaks of up to 6 days (Feely et al. 2023, observational,
+  within-runner comparison, no randomisation).
+- Fitness is kept for weeks on much less training when intensity is kept: endurance for up to 15 weeks with as few as
+  2 sessions a week or 33–66 % less volume, strength and size (younger adults) for up to 32 weeks with 1 session a
+  week and 1 set per exercise (Spiering et al. 2021, narrative review; little data in athletes; the endurance data
+  date back to small 1980s studies).
+- No trial compares making up missed sessions with skipping them. Not cramming follows coaching practice and the
+  single-session spike data in `single-session-ceiling`; it is a judgement, not a tested intervention.
+- Illness: return is symptom-led and gradual (`illness-return`), so sessions missed while ill are not made up.
+Refs: [Feely et al. 2023](https://doi.org/10.3389/fspor.2022.1096124) ·
+[Spiering et al. 2021](https://doi.org/10.1519/JSC.0000000000003964). Reviewed 2026-12-08.
+
+### `week-replan` — heuristic
+What the rest-of-week re-plan (ADR-0057) does with the athlete's priorities. Races are key; quality runs are key
+unless strength comes first; dated strength is key unless running comes first; easy runs support; optional runs are
+never missed. Triggers: a missed non-optional session in the last 6 days, 3 or more consecutive amber or red days, an
+ended sick check-in in the last 7 days. A low-readiness streak moves a key quality run in the next 2 days to a fresher
+day when one fits, otherwise it becomes an easy run of at most 30 minutes; after an illness the quality runs of the
+2 following days become easy. Spacing reuses `hybrid-priority-spacing` and `concurrent-lower-body-run`
+(`EasyRunAdvisor.canReschedule`); a race ahead keeps its last 7 days free of moved long runs and its last 2 free of
+moved quality runs (`hybrid-race-taper`).
+Readiness-guided training adjusts the coming days' intensity: in HRV-guided endurance trials it beat predefined plans
+on submaximal markers (medium effect) and slightly, not significantly, on performance and VO₂peak, with fewer
+non-responders (Düking et al. 2021; Manresa-Rocamora et al. 2021, both meta-analyses of small trials). No trial
+re-plans a whole hybrid week, and none uses a traffic-light streak, so the streak length, the 2-day window and the
+30-minute cap are product defaults (`WeekReplanner.Settings`).
+Refs: [Düking et al. 2021](https://doi.org/10.1016/j.jsams.2021.04.012) ·
+[Manresa-Rocamora et al. 2021](https://doi.org/10.3390/ijerph181910299). Reviewed 2026-12-08.
+
 ## Readiness
 
 The daily traffic light on Today (ADR-0020). Each signal compares today with the person's own baseline; how they

@@ -134,6 +134,11 @@ uses discipline priority on strength/run days. A free-day option opens on reques
   Leave a day around other quality runs and races, and around dated strength in balanced and strength-first plans.
 - **Done when** tests include hard intervals → easy, easy → shorter or unchanged, long run → a compatible alternative, race today, race soon, a strength/run double, explicit rest and no plan. Declining or skipping keeps the original schedule. Concrete example doses are configurable heuristics and never override the symptom pathway.
 
+Re-planning the rest of the week after missed sessions, a low-readiness streak or an illness
+([#506](https://github.com/droidsam1/overreach/issues/506)) has a pure planner, `WeekReplanner`, that reuses these
+spacing rules ([ADR-0057](../adr/0057-adaptive-week-replanning.md)). Today's prompt, Plan's diff and apply/undo are
+[#517](https://github.com/droidsam1/overreach/issues/517).
+
 ### 9. Research and validate hybrid planning rules before automating plans
 
 - [x] Extend the evidence review with [candidate hybrid planning rules and replay cases](../evidence-readiness-and-hybrid.md#candidate-hybrid-planning-rules)
