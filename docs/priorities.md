@@ -7,12 +7,19 @@ Use one issue link and a short summary per row. Record prerequisites as GitHub i
 finishes a task, close the issue and update this list in the same PR. Link any remaining work to its own issue.
 Keep delivery history in the relevant design document or ADR.
 
-Reviewed 2026-11-24. Give priority to work that completes a feature and improves daily decisions or logging for a
+Reviewed 2026-12-08. Give priority to work that completes a feature and improves daily decisions or logging for a
 hybrid athlete. The device and external review steps below have their own acceptance criteria.
 
 ## Ready to implement
 
 1. [#470](https://github.com/droidsam1/overreach/issues/470) — Pilot opt-in automatic adjustments during a workout.
+2. [#505](https://github.com/droidsam1/overreach/issues/505) — Include running load in the weekly load comparison and handle missing effort data.
+3. [#506](https://github.com/droidsam1/overreach/issues/506) — Re-plan the rest of the week after missed sessions or sustained low readiness.
+4. [#507](https://github.com/droidsam1/overreach/issues/507) — Concurrent training: evidence review and one residual-fatigue model for strength and running.
+5. [#508](https://github.com/droidsam1/overreach/issues/508) — Running intensities and plan evaluation for performance goals.
+6. [#509](https://github.com/droidsam1/overreach/issues/509) — Learn the athlete's individual response to training and recovery.
+7. [#510](https://github.com/droidsam1/overreach/issues/510) — Research first: fuelling, energy availability and heat as recovery context. The ADR needs the
+   owner's approval before feature code.
 
 ## Needs a person or an iPhone
 
@@ -29,8 +36,6 @@ Agents can prepare these but not finish them.
   to record large text, VoiceOver and before/after timings, including the Visual Today cards
   ([#211](https://github.com/droidsam1/overreach/issues/211), pending on a device). Revisit tab placement with those
   observations.
-- Adversarial evidence review of symptom wording ([ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md)) —
-  [hybrid backlog task 3](design/readiness-and-hybrid-planning.md#3-ask-a-question-that-changes-the-decision).
 - Close the UI consistency epic [#247](https://github.com/droidsam1/overreach/issues/247) once its issues are done:
   before screenshots (light and dark) need a Mac and simulator and are deferred, they do not block the issues; the
   owner approves the Train and Plan layouts on the design canvas. The audit is in
