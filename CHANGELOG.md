@@ -82,6 +82,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   v1 replies still import as before (ADR-0054).
 - Train suggests an editable next set from logged effort and missed reps. The workout report flags repeated
   effort differences for individual lifts and across the same routine (#467, #468).
+- Workout summaries name the lifts that repeatedly felt harder or easier together, show planned and completed
+  sets, and preview an optional routine volume change when both sessions are comparable (#469).
 - Today also suggests an easier day on day 3 after a heavy leg session when check-in soreness is 2 or 3 and higher than
   the day before (#411).
 - AI context exports and the Markdown report state the days since the last heavy leg session and the last run, and today's check-in soreness (0 to 3), computed by the app in `DayTraining` so the assistant does not count days. They are optional fields of `today.training` that older readers ignore (#413).

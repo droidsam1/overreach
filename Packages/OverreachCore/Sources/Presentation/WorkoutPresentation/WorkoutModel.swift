@@ -511,6 +511,7 @@ public final class WorkoutModel {
     public let focusOptions: [Option<TrainingFocus>] = Option.trainingFocuses
 
     private let workouts: any WorkoutRepository
+    private let routines: (any RoutineRepository)?
     private let draftStore: (any WorkoutDraftStore)?
     private let exerciseRepository: any ExerciseRepository
     private let progression: any ProgressionSettingsRepository
@@ -531,9 +532,11 @@ public final class WorkoutModel {
         restAlerts: (any RestAlertScheduler)? = nil,
         profiles: (any ProfileRepository)? = nil,
         draftStore: (any WorkoutDraftStore)? = nil,
+        routines: (any RoutineRepository)? = nil,
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.workouts = workouts
+        self.routines = routines
         self.draftStore = draftStore
         self.exerciseRepository = exercises
         self.progression = progression
@@ -1256,11 +1259,20 @@ public final class WorkoutModel {
     ) async -> SessionReport {
         let history = (try? await workouts.sessions(from: now.addingTimeInterval(-Self.historyWindow), to: now)) ?? []
         let settings = (try? await progression.allProgressionSettings()) ?? [:]
+        let goal = try? await profiles?.profile().goal
         let review = SessionReviewer.review(
             session, targets: targets, history: history, exercises: catalog, settings: settings,
-            routine: sessionRoutine, weightUnit: weightUnit
+            routine: sessionRoutine, weightUnit: weightUnit, goal: goal
         )
-        return SessionReport(review: review, effortScale: effortScale, format: format)
+        return SessionReport(
+            review: review, effortScale: effortScale, format: format, goal: goal,
+            routine: routines == nil ? nil : sessionRoutine, settings: settings
+        )
+    }
+
+    public func applyVolumeChange(_ change: RoutineVolumeChange, sets: Int) async -> Bool {
+        guard let routines else { return false }
+        return await change.apply(sets: sets, to: routines, backup: backup, now: clock())
     }
 
     @discardableResult

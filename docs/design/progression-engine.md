@@ -175,11 +175,15 @@ share a direction, group only findings whose `previousSessionID` matches: unrela
 observations. The observation can motivate reviewing an exercise target, but does not choose a cause or
 change the plan. Exact thresholds are [product heuristics](../evidence.md#repeated-effort-mismatch--heuristic).
 
-**Remaining work.** [#469](https://github.com/droidsam1/overreach/issues/469) adds a routine or block review
-of combined volume, exercise order and density, with planned versus completed sets, related muscles and
-explicit confirmation of changes. [#470](https://github.com/droidsam1/overreach/issues/470) pilots opt-in
-automatic next-set changes after checking outcomes and overrides separately for increases and reductions.
-Both extend the explicit suggestions; a repeated effort difference alone does not trigger a deload.
+The routine review ([#469](https://github.com/droidsam1/overreach/issues/469)) names the lifts and shows
+planned, completed and comparable working sets per exposure. Effective sets describe the affected muscles.
+With a matching saved strength routine and complete comparable counts in both workouts, a harder pattern
+can preview one fewer set on a later non-priority lift. The exact one-set change is a product heuristic.
+The preview keeps lighter-day limits and nearby key runs visible. The athlete can edit the set count and confirm the routine change from the report. Tonnage remains load × reps. Set RPE describes individual sets, and session exertion needs
+its own rating. [RPE-based volume study](https://pubmed.ncbi.nlm.nih.gov/29786623/)
+
+**Remaining work.** [#470](https://github.com/droidsam1/overreach/issues/470) pilots opt-in automatic next-set
+changes after checking outcomes and overrides separately for increases and reductions.
 
 ## Signals computed from history
 

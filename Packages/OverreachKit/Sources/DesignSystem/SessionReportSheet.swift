@@ -59,10 +59,26 @@ public struct SessionReportContent: Hashable, Sendable {
 /// How a session went: against the plan, records and what comes next. After finishing it, or from History.
 public struct SessionReportSheet: View {
     private let content: SessionReportContent
+    private let volumeLabel: String?
+    private let originalSets: Int
+    private let combinedSets: Int
+    private let apply: @MainActor (Int) async -> Bool
     @Environment(\.dismiss) private var dismiss
+    @State private var selectedSets: Int
+    @State private var isApplying = false
+    @State private var didApply = false
+    @State private var failed = false
 
-    public init(content: SessionReportContent) {
+    public init(
+        content: SessionReportContent, volumeLabel: String? = nil, originalSets: Int = 0, combinedSets: Int = 0,
+        apply: @escaping @MainActor (Int) async -> Bool = { _ in false }
+    ) {
         self.content = content
+        self.volumeLabel = volumeLabel
+        self.originalSets = originalSets
+        self.combinedSets = combinedSets
+        self.apply = apply
+        _selectedSets = State(initialValue: max(1, originalSets - 1))
     }
 
     public var body: some View {
@@ -71,6 +87,9 @@ public struct SessionReportSheet: View {
                 summary
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
+                if let volumeLabel, originalSets > 1 {
+                    volumeChange(volumeLabel)
+                }
                 Section("Exercises") {
                     ForEach(content.rows) { row in
                         VStack(alignment: .leading, spacing: Spacing.xSmall) {
@@ -101,6 +120,37 @@ public struct SessionReportSheet: View {
         }
     }
 
+    private func volumeChange(_ label: String) -> some View {
+        Section {
+            Text(label)
+            if didApply {
+                Label("Routine updated", systemImage: "checkmark.circle")
+            } else {
+                Stepper(value: $selectedSets, in: 1...(originalSets - 1)) {
+                    Text("\(originalSets) → \(selectedSets)").monospacedDigit()
+                }
+                .accessibilityLabel(label)
+                .accessibilityValue(Text(selectedSets.formatted()))
+                .disabled(isApplying || originalSets == 2)
+                Text("Affected lifts combined: \(combinedSets) → \(combinedSets - originalSets + selectedSets)")
+                    .font(.footnote)
+                Button("Apply to routine") {
+                    isApplying = true
+                    Task {
+                        didApply = await apply(selectedSets)
+                        failed = !didApply
+                        isApplying = false
+                    }
+                }
+                .disabled(isApplying)
+                if failed {
+                    Text("Could not save the routine. Reopen the summary to check the current routine.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
     private var summary: some View {
         Card(tone: content.isJustSaved ? .completed(.strength) : nil) {
             VStack(alignment: .leading, spacing: Spacing.medium) {
@@ -125,8 +175,8 @@ public struct SessionReportSheet: View {
                 if let comparison = content.comparison {
                     Label(comparison, systemImage: "chart.line.uptrend.xyaxis")
                 }
-                ForEach(content.effortNotes, id: \.self) { note in
-                    Label(note, systemImage: "target").font(.subheadline)
+                ForEach(content.effortNotes.indices, id: \.self) { index in
+                    Label(content.effortNotes[index], systemImage: "target").font(.subheadline)
                 }
                 if let muscles = content.muscles {
                     Label(muscles, systemImage: Symbols.strength)

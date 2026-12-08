@@ -55,6 +55,9 @@ struct EffortAlignmentTests {
         #expect(result.previousSessionID == previous.id)
         #expect(result.previousDate == previous.startedAt)
         #expect(result.direction == .easier)
+        #expect(result.currentSets.planned == 3)
+        #expect(result.currentSets.completed == 3)
+        #expect(result.previousSets.comparable == 3)
         #expect(result.matchedSets == 6)
         #expect(result.offTargetSets == 4)
         #expect(result.typicalRPE == 7)
@@ -191,11 +194,51 @@ struct EffortAlignmentTests {
         let paired = EffortAlignment.findings(for: current, history: [together], calendar: calendar)
         #expect(paired.count == 2)
         #expect(Set(paired.map(\.previousSessionID)) == [together.id])
+        #expect(EffortAlignment.routinePatterns(in: paired).first?.findings.count == 2)
+        #expect(EffortAlignment.routinePatterns(in: Array(paired.prefix(1))).isEmpty)
         let separate = EffortAlignment.findings(
             for: current, history: [session([first], daysAgo: 7), session([second], daysAgo: 6)],
             calendar: calendar
         )
         #expect(separate.count == 2)
         #expect(Set(separate.map(\.previousSessionID)).count == 2)
+        #expect(EffortAlignment.routinePatterns(in: separate).isEmpty)
+    }
+    @Test func routineReviewSeparatesDirectionsAndProtectsPriorityLifts() throws {
+        let otherHard = UUID()
+        let easyIDs = [UUID(), UUID()]
+        let entries = [entry([10, 10, 8]), entry([10, 10, 8], exercise: otherHard)]
+            + easyIDs.map { entry([7, 7, 8], exercise: $0) }
+        let current = session(entries)
+        let history = [session(entries, daysAgo: 7)]
+        let routine = Routine(id: routineID, name: "Upper", exerciseIDs: entries.map(\.exerciseID))
+        let exercises = [
+            Exercise(id: exerciseID, name: "Bench press", primaryMuscles: [.chest], secondaryMuscles: [.triceps]),
+            Exercise(id: otherHard, name: "Triceps extension", primaryMuscles: [.triceps])
+        ]
+        let review = SessionReviewer.review(
+            current, targets: [:], history: history, exercises: exercises, settings: [:], routine: routine
+        )
+        #expect(review.routineEffort.first?.effectiveSets == [.chest: 3, .triceps: 4.5])
+        #expect(review.routineEffort.map(\.pattern.direction) == [.harder, .easier])
+        let preview = try #require(review.routineEffort.first?.volumePreview)
+        #expect(preview.exerciseID == otherHard)
+        #expect(preview.exerciseSets == 3)
+        #expect(preview.combinedSets == 6)
+        #expect(review.routineEffort.last?.volumePreview == nil)
+
+        let goal = TrainingGoal(kind: .strength, priorityLifts: [otherHard])
+        let protected = SessionReviewer.review(
+            current, targets: [:], history: history, exercises: [], settings: [:], routine: routine, goal: goal
+        )
+        #expect(protected.routineEffort.first?.protectedExerciseIDs == [exerciseID, otherHard])
+        #expect(protected.routineEffort.first?.volumePreview == nil)
+
+        let partial = session([entries[0], entry([10, 10, nil], exercise: otherHard)])
+        let incomplete = SessionReviewer.review(
+            partial, targets: [:], history: history, exercises: exercises, settings: [:], routine: routine
+        )
+        #expect(incomplete.routineEffort.first?.pattern.findings.count == 2)
+        #expect(incomplete.routineEffort.first?.volumePreview == nil)
     }
 }

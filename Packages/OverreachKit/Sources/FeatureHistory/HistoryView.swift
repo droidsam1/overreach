@@ -277,7 +277,14 @@ public struct SessionDetailView: View {
                     }
                 }
                 .sheet(item: $model.report) { report in
-                    SessionReportSheet(content: SessionReportContent(report))
+                    let change = report.routineVolumeChange
+                    SessionReportSheet(
+                        content: SessionReportContent(report), volumeLabel: change?.label,
+                        originalSets: change?.originalSets ?? 0, combinedSets: change?.combinedSets ?? 0
+                    ) { sets in
+                        guard let change else { return false }
+                        return await model.applyVolumeChange(change, sets: sets)
+                    }
                 }
                 .alert(
                     model.routineNotice ?? "",
