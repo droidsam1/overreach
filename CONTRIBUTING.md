@@ -19,6 +19,12 @@ Thanks for your interest! Overreach is a small project; these rules keep it main
    `test:`, `chore:`.
 6. Update `CHANGELOG.md` under *Unreleased* when the change is user-visible.
 
+### Start the next priority with an agent
+
+Open a clone of Overreach in Codex and enter `$ship-next`, or use `/ship-next` in Claude Code. The
+[project skill](.agents/skills/ship-next/SKILL.md) ships with the repository. Reserving a task requires GitHub
+CLI authentication and permission to push a branch and open a draft PR on the repository.
+
 ### Parallel PRs
 
 When open PRs change the same files, fetch both current branch heads and preview their merge with

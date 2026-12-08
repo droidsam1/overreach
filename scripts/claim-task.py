@@ -10,6 +10,7 @@ Usage:
   scripts/claim-task.py <issue URL | #N | docs/<file>.md#anchor>
   scripts/claim-task.py --none "<reason>"      # work outside the backlog (a user request)
 Options:
+  --worktree        create a sibling worktree without switching the current checkout
   --here            claim the current branch and its commits instead of a new branch from origin/main
   --branch NAME     branch name (default: task/<task>)
   --title TITLE     PR title (default: "chore(claim): <task>"; rename it when the work is ready)
@@ -17,12 +18,14 @@ Options:
   --wait SECONDS    pause before the final check, so a PR opened at the same moment is visible (default 20)
   --dry-run         show the task --next would claim and why earlier tasks were skipped
 
-Prints `CLAIMED <task> #<PR> <branch>` and the priorities item, or exits 1 when nothing could be claimed.
+Prints `CLAIMED <task> #<PR> <branch>`, the worktree path when requested, and the priorities item.
+Exits 1 when nothing could be claimed.
 """
 import argparse
 import importlib.util
 import json
 import re
+import secrets
 import subprocess
 import sys
 import time
@@ -38,8 +41,8 @@ _spec.loader.exec_module(claims)
 MAX_ATTEMPTS = 5
 
 
-def git(*args, check=True):
-    result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, encoding="utf-8")
+def git(*args, cwd=None, check=True):
+    result = subprocess.run(["git", *args], cwd=cwd or ROOT, capture_output=True, encoding="utf-8")
     if check and result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or f"git {' '.join(args)} failed")
     return result.stdout.strip()
@@ -101,20 +104,28 @@ def open_pulls(owner, repo):
     return claims.gh(f"repos/{owner}/{repo}/pulls?state=open&per_page=100", paginate=True)
 
 
-def claim(owner, repo, link, key, args, slug):
-    """Opens the claiming draft PR and returns it. The branch starts from origin/main unless --here."""
+def claim(owner, repo, link, args, slug):
+    """Opens the draft PR from the requested checkout."""
+    checkout = ROOT
     if args.here:
         branch = git("branch", "--show-current")
         if branch in ("", "main"):
             raise RuntimeError("--here needs a feature branch, not main or a detached HEAD.")
+    elif args.worktree:
+        suffix = secrets.token_hex(4)
+        checkout = ROOT.parent / f"overreach-{slug}-{suffix}"
+        branch = args.branch or f"task/{slug}-{suffix}"
+        git("worktree", "add", "-b", branch, str(checkout), "origin/main")
+        print(f"WORKTREE {checkout}", flush=True)
     else:
         branch = args.branch or "task/" + slug
         git("checkout", "-B", branch, "origin/main")
+    if not args.here:
         message = f"chore(claim): {slug}"
         if args.trailer:
             message += "\n\n" + "\n".join(args.trailer)
-        git("commit", "--allow-empty", "-m", message)
-    git("-c", "push.negotiate=true", "push", "-u", "origin", branch)
+        git("commit", "--allow-empty", "-m", message, cwd=checkout)
+    git("-c", "push.negotiate=true", "push", "-u", "origin", branch, cwd=checkout)
     body = f"Task: {link}\n\nClaimed with `scripts/claim-task.py`. Work in progress."
     return gh_write("POST", f"repos/{owner}/{repo}/pulls", {
         "title": args.title or f"chore(claim): {slug}", "head": branch, "base": "main", "body": body, "draft": True,
@@ -143,7 +154,9 @@ def main():
     target.add_argument("task", nargs="?", help="issue URL, #N or docs/<file>.md#anchor")
     target.add_argument("--next", action="store_true", help="the first unclaimed task in docs/priorities.md")
     target.add_argument("--none", metavar="REASON", help="work outside the backlog")
-    parser.add_argument("--here", action="store_true")
+    checkout = parser.add_mutually_exclusive_group()
+    checkout.add_argument("--here", action="store_true")
+    checkout.add_argument("--worktree", action="store_true")
     parser.add_argument("--branch")
     parser.add_argument("--title")
     parser.add_argument("--trailer", action="append", default=[])
@@ -157,7 +170,7 @@ def main():
         owner, repo = claims.repository()
         git("fetch", "--quiet", "origin", "main")
         if args.none:
-            pull = claim(owner, repo, f"none — {args.none}", "none", args, slugify(args.none))
+            pull = claim(owner, repo, f"none — {args.none}", args, slugify(args.none))
             print(f"CLAIMED none #{pull['number']} {pull['branch']}")
             return 0
         priorities = ready_issues(git("show", "origin/main:docs/priorities.md")) if args.next else []
@@ -182,7 +195,7 @@ def main():
                 if taken:
                     print(f"TAKEN - #{taken[0]['number']} already claims {key}. Choose another task.")
                     return 1
-            pull = claim(owner, repo, link, key, args, slugify(key))
+            pull = claim(owner, repo, link, args, slugify(key))
             time.sleep(args.wait)
             winner = first_claim(owner, repo, pull, key)
             if winner is None:
@@ -192,7 +205,7 @@ def main():
                 return 0
             withdraw(owner, repo, pull, winner)
             print(f"LOST - #{winner['number']} claimed {key} first; #{pull['number']} is closed.")
-            if not args.next or args.here:
+            if not args.next or args.here or (args.worktree and args.branch):
                 return 1
             skip.add(key)
         print("NONE - too many races in a row. Ask the user.")
