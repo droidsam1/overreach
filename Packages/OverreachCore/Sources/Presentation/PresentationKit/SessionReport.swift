@@ -36,6 +36,7 @@ public struct SessionReport: Identifiable, Hashable, Sendable {
     /// Empty without one. Only real records against the athlete's own history, never streaks, points or badges.
     public let achievements: [String]
     public let effortNotes: [String]
+    public let routineVolumeChange: RoutineVolumeChange?
     public let rows: [Row]
     /// The same summary as plain text, to discuss it with an AI assistant.
     public let shareText: String
@@ -43,7 +44,8 @@ public struct SessionReport: Identifiable, Hashable, Sendable {
 
 extension SessionReport {
     public init(
-        review: SessionReview, effortScale: EffortScale, format: Format, goal: TrainingGoal? = nil
+        review: SessionReview, effortScale: EffortScale, format: Format, goal: TrainingGoal? = nil,
+        routine: Routine? = nil, settings: [UUID: ProgressionSettings] = [:]
     ) {
         let session = review.session
         let minutes = Self.durationMinutes(session.durationSeconds)
@@ -70,8 +72,10 @@ extension SessionReport {
         }
         let muscles = Self.muscleSummary(review.effectiveSets, format: format)
         let names = Dictionary(rows.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-        let effortNotes = review.routineEffort.flatMap { Self.effortNotes($0, names: names, format: format) }
-            + (review.routineEffort.isEmpty ? [] : Self.adjacentSessions(goal, session: session, format: format))
+        let change = Self.volumeChange(review, routine: routine, settings: settings, names: names)
+        let effortNotes = review.routineEffort.flatMap {
+            Self.effortNotes($0, names: names, format: format, editableExercise: change?.exerciseID)
+        } + (review.routineEffort.isEmpty ? [] : Self.adjacentSessions(goal, session: session, format: format))
 
         var share = [session.name, headline]
         share += [adherence, comparison, muscles].compactMap { $0 }
@@ -88,7 +92,7 @@ extension SessionReport {
             duration: minutes.map { L10n.format("{1} min", $0) },
             workingSets: review.workingSets > 0 ? review.workingSets : nil,
             volume: review.tonnageKg > 0 ? volume : nil, adherence: adherence, comparison: comparison,
-            muscles: muscles, achievements: achievements, effortNotes: effortNotes,
+            muscles: muscles, achievements: achievements, effortNotes: effortNotes, routineVolumeChange: change,
             rows: rows, shareText: share.joined(separator: "\n")
         )
     }
@@ -159,7 +163,8 @@ extension SessionReport {
     }
 
     private static func effortNotes(
-        _ review: SessionReview.RoutineEffortReview, names: [UUID: String], format: Format
+        _ review: SessionReview.RoutineEffortReview, names: [UUID: String], format: Format,
+        editableExercise: UUID?
     ) -> [String] {
         let pattern = review.pattern
         let date = dateText(pattern.previousDate, format: format)
@@ -176,13 +181,39 @@ extension SessionReport {
             notes.append(L10n.format("Keep these lifts as planned: {1}.", protected.joined(separator: " · ")))
         }
         if let preview = review.volumePreview, let exercise = names[preview.exerciseID] {
-            notes.append(L10n.format(
-                "Preview for a regular day · {1}: {2} → {3} working sets. Affected lifts combined: {4} → {5}.",
-                exercise, preview.exerciseSets, preview.exerciseSets - 1, preview.combinedSets, preview.combinedSets - 1
-            ))
-            notes.append(L10n.text("Keep lighter-day limits. To use this change, edit and save the routine."))
+            if preview.exerciseID != editableExercise {
+                notes.append(L10n.format(
+                    "Preview for a regular day · {1}: {2} → {3} working sets. "
+                        + "Affected lifts combined: {4} → {5}.",
+                    exercise, preview.exerciseSets, preview.exerciseSets - 1,
+                    preview.combinedSets, preview.combinedSets - 1
+                ))
+            }
+            notes.append(L10n.text("Keep lighter-day limits."))
         }
         return notes
+    }
+
+    private static func volumeChange(
+        _ review: SessionReview, routine: Routine?, settings: [UUID: ProgressionSettings], names: [UUID: String]
+    ) -> RoutineVolumeChange? {
+        guard let routine, routine.id == review.session.routineID else { return nil }
+        for item in review.routineEffort {
+            guard let preview = item.volumePreview, let name = names[preview.exerciseID],
+                  let exercise = review.exercises.first(where: { $0.exercise.id == preview.exerciseID })?.exercise
+            else { continue }
+            let settings = ProgressionTargets.settings(
+                for: exercise, stored: settings[preview.exerciseID], focus: review.session.focus,
+                prescription: routine.prescription(for: preview.exerciseID)
+            )
+            guard !settings.isMainLift, settings.scheme.sets == preview.exerciseSets else { continue }
+            return RoutineVolumeChange(
+                routine: routine, exerciseID: preview.exerciseID, scheme: settings.scheme,
+                combinedSets: preview.combinedSets,
+                label: L10n.format("Working sets for {1} in “{2}”", name, routine.name)
+            )
+        }
+        return nil
     }
 
     private static func muscleSummary(_ muscles: [MuscleGroup: Double], format: Format) -> String? {

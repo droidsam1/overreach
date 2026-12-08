@@ -534,7 +534,13 @@ public final class HistoryModel {
             session, history: history, exercises: catalog, settings: settings, routine: routine,
             weightUnit: format.weightUnit, goal: goal
         )
-        report = SessionReport(review: review, effortScale: effortScale, format: format, goal: goal)
+        report = SessionReport(
+            review: review, effortScale: effortScale, format: format, goal: goal, routine: routine, settings: settings
+        )
+    }
+
+    public func applyVolumeChange(_ change: RoutineVolumeChange, sets: Int) async -> Bool {
+        await change.apply(sets: sets, to: routines, backup: backup, now: clock())
     }
 
     /// A session of the list or of the month shown in the calendar (which can go further back than the list).

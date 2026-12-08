@@ -97,6 +97,7 @@ public enum SessionReviewer {
             .max { $0.startedAt < $1.startedAt }
         let allSets = session.entries.flatMap(\.sets)
         let effort = EffortAlignment.findings(for: session, history: earlier)
+        let priority = Set(goal?.priorityLifts ?? []).union(settings.keys.filter { settings[$0]?.isMainLift == true })
         return SessionReview(
             session: session,
             workingSets: allSets.filter(\.isWorking).count,
@@ -115,7 +116,9 @@ public enum SessionReviewer {
                 }
             },
             effortAlignment: effort,
-            routineEffort: routineEffort(effort, session: session, exercises: byID, routine: routine, goal: goal),
+            routineEffort: routineEffort(
+                effort, session: session, exercises: byID, routine: routine, priority: priority
+            ),
             previous: previous,
             previousTonnageKg: previous.map { StrengthMetrics.tonnage(of: $0.entries.flatMap(\.sets)) }
         )
@@ -149,9 +152,8 @@ public enum SessionReviewer {
 
     private static func routineEffort(
         _ findings: [EffortAlignment.Finding], session: StrengthSession, exercises: [UUID: Exercise],
-        routine: Routine?, goal: TrainingGoal?
+        routine: Routine?, priority: Set<UUID>
     ) -> [SessionReview.RoutineEffortReview] {
-        let priority = Set(goal?.priorityLifts ?? [])
         let matchingRoutine = routine?.id == session.routineID ? routine : nil
         let first = session.entries.first?.exerciseID
         let protected = session.entries.map(\.exerciseID).filter {

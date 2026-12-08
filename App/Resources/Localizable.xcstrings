@@ -1395,6 +1395,23 @@
         }
       }
     },
+    "Affected lifts combined: %lld → %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total de los ejercicios afectados: %lld → %lld"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total dos exercicios afectados: %lld → %lld"
+          }
+        }
+      }
+    },
     "Affected lifts in this workout · {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -2088,6 +2105,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aplícaa a todas as sesións da semana, empezando pola seguinte:"
+          }
+        }
+      }
+    },
+    "Apply to routine": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar a la rutina"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar á rutina"
           }
         }
       }
@@ -5207,6 +5241,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puido gardar a rutina."
+          }
+        }
+      }
+    },
+    "Could not save the routine. Reopen the summary to check the current routine.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar la rutina. Vuelve a abrir el resumen para consultar la rutina actual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido gardar a rutina. Volve abrir o resumo para consultar a rutina actual."
           }
         }
       }
@@ -10583,19 +10634,19 @@
         }
       }
     },
-    "Keep lighter-day limits. To use this change, edit and save the routine.": {
+    "Keep lighter-day limits.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Respeta los límites de los días suaves. Para aplicar el cambio, edita y guarda la rutina."
+            "value": "Respeta los límites de los días suaves."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Respecta os límites dos días suaves. Para aplicar o cambio, edita e garda a rutina."
+            "value": "Respecta os límites dos días suaves."
           }
         }
       }
@@ -19355,6 +19406,23 @@
         }
       }
     },
+    "Routine updated": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rutina actualizada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rutina actualizada"
+          }
+        }
+      }
+    },
     "Routine “{1}” gives sets and reps for “{2}”, which it does not include.": {
       "extractionState": "manual",
       "localizations": {
@@ -28055,6 +28123,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Efectiva"
+          }
+        }
+      }
+    },
+    "Working sets for {1} in “{2}”": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series de trabajo de {1} en «{2}»"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series de traballo de {1} en «{2}»"
           }
         }
       }
