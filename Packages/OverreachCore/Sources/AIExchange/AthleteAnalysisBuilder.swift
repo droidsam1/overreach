@@ -156,7 +156,9 @@ extension AthleteAnalysisBuilder {
             }
             let lastDay = week.start.adding(days: 6, calendar: calendar)
             let schedule = (pack.athlete.goal?.runningSchedule ?? []).filter { entry in
-                PlanImporter.day(entry.day).map { $0 >= week.start && $0 <= lastDay } ?? false
+                // As in week progress: a rest day is not a run, and a postponed one is no longer due.
+                guard entry.purpose != PlannedRun.Purpose.rest.rawValue, entry.postponed != true else { return false }
+                return PlanImporter.day(entry.day).map { $0 >= week.start && $0 <= lastDay } ?? false
             }
             if !schedule.isEmpty {
                 let required = schedule.filter { $0.optional != true }

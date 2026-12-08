@@ -162,6 +162,47 @@ struct AthleteAnalysisTests {
         #expect(pain.checkInsWithRedFlags == 0)
     }
 
+    @Test func keepsPainAnsweredOnlyOnTheDroppedCopyOfARun() throws {
+        var pack = try Fixture.pack()
+        let copied = Fixture.day(week: 2, weekday: 1).description
+        let index = try #require(pack.runs.firstIndex { $0.date == copied && $0.source == "appleHealth" })
+        pack.runs[index].pain = try Fixture.decode(#"{"severityDuring":6,"settledByMorning":false}"#)
+        let pain = try #require(try window(try analysis(pack: pack), weeks: 12).pain)
+        #expect(pain.runsWithAnswers == 2)
+        #expect(pain.runsWithoutAnswers == 6)
+        #expect(pain.maximumSeverityDuring == 6)
+        #expect(pain.notSettledByMorning == 2)
+    }
+
+    @Test func combinesTheAnswersOfBothCopiesKeepingTheWorst() throws {
+        var pack = try Fixture.pack()
+        let copied = Fixture.day(week: 2, weekday: 1).description
+        for index in pack.runs.indices where pack.runs[index].date == copied {
+            pack.runs[index].pain = try Fixture.decode(
+                pack.runs[index].source == "garmin"
+                    ? #"{"severityDuring":1,"severityAfter":5,"settledByMorning":true}"#
+                    : #"{"severityDuring":4,"settledByMorning":false}"#
+            )
+        }
+        let pain = try #require(try window(try analysis(pack: pack), weeks: 12).pain)
+        #expect(pain.runsWithAnswers == 2)
+        #expect(pain.maximumSeverityDuring == 4)
+        #expect(pain.maximumSeverityAfter == 5)
+        #expect(pain.notSettledByMorning == 2)
+    }
+
+    @Test func leavesRestDaysAndPostponedRunsOutOfPlannedRuns() throws {
+        var pack = try Fixture.pack()
+        pack.athlete.goal?.runningSchedule?.append(contentsOf: [
+            try Fixture.decode(#"{"day":"2027-01-12","purpose":"rest"}"#),
+            try Fixture.decode(#"{"day":"2027-01-14","purpose":"easy","postponed":true}"#),
+        ])
+        let week = try #require(try analysis(pack: pack).weeks.first { $0.start == "2027-01-11" })
+        #expect(week.planned?.requiredRuns == 1)
+        #expect(week.planned?.completedRequiredRuns == 1)
+        #expect(week.planned?.optionalRuns == 1)
+    }
+
     @Test func respectsTheSharedSelection() throws {
         let shared: Set<ContextMetricGroup> = [.sleep, .load]
         let pack = try Fixture.pack().selectingMetrics(shared, cycle: false)
