@@ -86,6 +86,12 @@ public actor InMemoryStore: WorkoutRepository, ExerciseRepository, CheckInReposi
         storedProfile = profile
     }
 
+    public func updateProfile(_ change: @Sendable (inout AthleteProfile) throws -> Void) throws {
+        var updated = storedProfile
+        try change(&updated)
+        storedProfile = updated
+    }
+
     // MARK: RoutineRepository
 
     public func allRoutines() -> [Routine] {

@@ -42,6 +42,7 @@ struct RootView: View {
     @State private var askAIModel: AskAIModel
     @State private var planImportModel: PlanImportModel
     @State private var suggestedRun: RunningCalendarDraft?
+    @State private var showsWeekReplan = false
     @State private var selectedTab: AppTab
     @State private var onboardingDestination: OnboardingDestination?
     @State private var showsStrongImport = false
@@ -149,6 +150,10 @@ struct RootView: View {
                         )
                     }
                 }
+                .reviewWeekReplan {
+                    showsWeekReplan = true
+                    selectedTab = .plan
+                }
                 .reviewRunMove { entry, day in
                     suggestedRun = planModel.reviewRunMove(entry, to: day)
                     selectedTab = .plan
@@ -167,11 +172,11 @@ struct RootView: View {
                 HistoryView(model: historyModel, onOpenTrain: openWorkout)
             }
             Tab("Plan", systemImage: Symbols.plan, value: AppTab.plan) {
-                PlanView(model: planModel, suggestedRun: $suggestedRun, assistant: {
-                    AskAIView(model: askAIModel, importer: planImportModel)
-                }, progress: {
-                    recoveryProgress(section: .progress)
-                })
+                PlanView(
+                    model: planModel, suggestedRun: $suggestedRun, showsWeekReplan: $showsWeekReplan,
+                    assistant: { AskAIView(model: askAIModel, importer: planImportModel) },
+                    progress: { recoveryProgress(section: .progress) }
+                )
             }
             Tab("Recovery", systemImage: Symbols.recovery, value: AppTab.recovery) {
                 NavigationStack {
@@ -227,6 +232,9 @@ struct RootView: View {
             Task { await recoveryModel.load() }
         }
         .onChange(of: planModel.profile.goal) {
+            Task { await todayModel.load() }
+        }
+        .onChange(of: planModel.profile.declinedWeekReplanKeys) {
             Task { await todayModel.load() }
         }
         .onChange(of: trainingSettingsModel.weightUnit) {

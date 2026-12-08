@@ -545,6 +545,23 @@
         }
       }
     },
+    "A key session was missed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedó pendiente una sesión clave."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedou pendente unha sesión clave."
+          }
+        }
+      }
+    },
     "A leg-heavy workout follows tomorrow, so keep this one short and easy.": {
       "extractionState": "manual",
       "localizations": {
@@ -1310,6 +1327,23 @@
         }
       }
     },
+    "Adjust this week?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Ajustar esta semana?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axustar esta semana?"
+          }
+        }
+      }
+    },
     "Adjusted": {
       "extractionState": "manual",
       "localizations": {
@@ -1442,6 +1476,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Exercicios afectados nesta sesión · {1}"
+          }
+        }
+      }
+    },
+    "After": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despois"
           }
         }
       }
@@ -2160,6 +2211,23 @@
         }
       }
     },
+    "Apply week changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar cambios a la semana"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar cambios á semana"
+          }
+        }
+      }
+    },
     "Approximate comparison · {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -2640,6 +2708,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A partir dunha sesión recente · {1}"
+          }
+        }
+      }
+    },
+    "Before": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes"
           }
         }
       }
@@ -7115,6 +7200,23 @@
         }
       }
     },
+    "Ease back into training after illness.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retoma el entrenamiento poco a poco tras la enfermedad."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retoma o adestramento pouco a pouco tras a enfermidade."
+          }
+        }
+      }
+    },
     "Easier planned runs": {
       "extractionState": "manual",
       "localizations": {
@@ -10702,6 +10804,23 @@
         }
       }
     },
+    "Keep current plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener el plan actual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter o plan actual"
+          }
+        }
+      }
+    },
     "Keep each rep fast and controlled. End the set when speed or technique drops.": {
       "extractionState": "manual",
       "localizations": {
@@ -12674,6 +12793,23 @@
         }
       }
     },
+    "Making up a supporting session would add fatigue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar una sesión complementaria aumentaría la fatiga."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar unha sesión complementaria aumentaría a fatiga."
+          }
+        }
+      }
+    },
     "Male": {
       "extractionState": "manual",
       "localizations": {
@@ -12942,6 +13078,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repeticións mínimas: %lld"
+          }
+        }
+      }
+    },
+    "Missed sessions changed this week's plan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay sesiones pendientes que afectan al plan de esta semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai sesións pendentes que afectan o plan desta semana."
+          }
+        }
+      }
+    },
+    "Missed sessions to let go": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones pendientes que no se recuperarán"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesións pendentes que non se recuperarán"
           }
         }
       }
@@ -14034,6 +14204,23 @@
         }
       }
     },
+    "No available day leaves enough recovery time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún día disponible deja tiempo suficiente para recuperarte."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún día dispoñible deixa tempo suficiente para recuperarte."
+          }
+        }
+      }
+    },
     "No changes to your blocks or runs.": {
       "extractionState": "manual",
       "localizations": {
@@ -14931,6 +15118,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sen tempo de carreiras pasadas."
+          }
+        }
+      }
+    },
+    "No week changes to review.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay cambios en la semana para revisar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai cambios na semana para revisar."
           }
         }
       }
@@ -17842,6 +18046,23 @@
         }
       }
     },
+    "Readiness has been low for {1} days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu nivel de preparación lleva {1} días bajo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu nivel de preparación leva {1} días baixo."
+          }
+        }
+      }
+    },
     "Readiness light": {
       "extractionState": "manual",
       "localizations": {
@@ -19304,6 +19525,40 @@
         }
       }
     },
+    "Return gradually after illness.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a entrenar de forma gradual tras la enfermedad."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volve adestrar de xeito gradual tras a enfermidade."
+          }
+        }
+      }
+    },
+    "Review changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar cambios"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar cambios"
+          }
+        }
+      }
+    },
     "Review move to {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -19504,6 +19759,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisa a carreira de hoxe"
+          }
+        }
+      }
+    },
+    "Review week changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar los cambios de la semana"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar os cambios da semana"
           }
         }
       }
@@ -24404,6 +24676,23 @@
         }
       }
     },
+    "The race is too close to make up this session.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carrera está demasiado cerca para recuperar esta sesión."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A carreira está demasiado preto para recuperar esta sesión."
+          }
+        }
+      }
+    },
     "The repetitions add up to {1} m, more than the run’s {2} m.": {
       "extractionState": "manual",
       "localizations": {
@@ -24655,6 +24944,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta previsión vai en tramos de 3 horas."
+          }
+        }
+      }
+    },
+    "This frees a day for a key session.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Así queda un día libre para una sesión clave."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Así queda un día libre para unha sesión clave."
           }
         }
       }
@@ -25981,6 +26287,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desfacer a coincidencia de forza"
+          }
+        }
+      }
+    },
+    "Undo week changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer los cambios de la semana"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfacer os cambios da semana"
           }
         }
       }
@@ -27617,6 +27940,23 @@
         }
       }
     },
+    "Week plan updated": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan semanal actualizado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan semanal actualizado"
+          }
+        }
+      }
+    },
     "Week {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -28858,6 +29198,23 @@
         }
       }
     },
+    "You reported unusual stress.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicabas que tenías más estrés de lo habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicabas que tiñas máis estrés do habitual."
+          }
+        }
+      }
+    },
     "You rotate through {1}. Next up: {2}.": {
       "extractionState": "manual",
       "localizations": {
@@ -29704,6 +30061,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A túa propia chave con subscrición a One Call. Precisa tarxeta."
+          }
+        }
+      }
+    },
+    "Your plan changed. Review the latest schedule.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan ha cambiado. Revisa el calendario actualizado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu plan cambiou. Revisa o calendario actualizado."
           }
         }
       }

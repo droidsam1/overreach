@@ -107,6 +107,10 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
     /// Swaps and postponements of the strength rotation the person accepted, oldest first (ADR-0044). Absent in
     /// older backups.
     public var rotationAdjustments: [RotationAdjustment]
+    /// Proposal keys the athlete declined (ADR-0057). Absent in older backups.
+    public var declinedWeekReplanKeys: [String]?
+    /// The latest confirmed week re-plan, while it can be undone.
+    public var weekReplanUndo: WeekReplanUndo?
 
     public init(
         sex: BiologicalSex? = nil,
@@ -178,6 +182,7 @@ extension AthleteProfile {
         case sex, birthYear, bodyMassKg, maxHeartRate, restingHeartRate, cycleTracking, walkingRoutine, goal
         case declaredBlocks, effortScale, wearables, deloads, deloadPostponedUntil, deloadDecisions, restDays
         case countsBreaksAutomatically, rotationAdjustments, weightUnit
+        case declinedWeekReplanKeys, weekReplanUndo
     }
 
     /// Tolerant decoding: fields added in later versions fall back to their defaults, so older stores and
@@ -211,6 +216,8 @@ extension AthleteProfile {
             ) ?? [],
             weightUnit: try container.decodeIfPresent(WeightUnit.self, forKey: .weightUnit) ?? .kilograms
         )
+        declinedWeekReplanKeys = try container.decodeIfPresent([String].self, forKey: .declinedWeekReplanKeys)
+        weekReplanUndo = try container.decodeIfPresent(WeekReplanUndo.self, forKey: .weekReplanUndo)
     }
 }
 

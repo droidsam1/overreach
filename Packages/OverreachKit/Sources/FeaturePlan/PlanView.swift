@@ -14,6 +14,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
     @State private var runEditor: RunningCalendarDraft?
     @State private var strengthEditor: StrengthCalendarDraft?
     @Binding private var suggestedRun: RunningCalendarDraft?
+    @Binding private var showsWeekReplan: Bool
     private let assistant: Assistant
     private let progress: Progress
 
@@ -22,10 +23,12 @@ public struct PlanView<Assistant: View, Progress: View>: View {
     ///   - progress: where "View progress" goes (Recovery & Progress). Wired by the app.
     public init(
         model: PlanModel, suggestedRun: Binding<RunningCalendarDraft?> = .constant(nil),
+        showsWeekReplan: Binding<Bool> = .constant(false),
         @ViewBuilder assistant: () -> Assistant, @ViewBuilder progress: () -> Progress
     ) {
         _model = State(initialValue: model)
         _suggestedRun = suggestedRun
+        _showsWeekReplan = showsWeekReplan
         self.assistant = assistant()
         self.progress = progress()
     }
@@ -39,6 +42,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     }
                     nextSessionCard
                     weekCard
+                    weekReplanLink
                     if let row = model.pendingDeloadRows.first {
                         Card {
                             VStack(alignment: .leading, spacing: Spacing.small) {
@@ -63,7 +67,28 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                 suggestedRun = nil
             }
             .refreshable { await reload() }
+            .navigationDestination(isPresented: $showsWeekReplan) {
+                WeekReplanView(model: model)
+            }
             .calendarEditors(model: model, run: $runEditor, strength: $strengthEditor)
+        }
+    }
+
+    @ViewBuilder private var weekReplanLink: some View {
+        if let details = model.weekReplanDetails {
+            NavigationLink {
+                WeekReplanView(model: model)
+            } label: {
+                NavigationCardRow(title: "Review week changes", symbolName: "calendar", detail: details.leadingReason)
+            }
+            .buttonStyle(.plain)
+        } else if model.canUndoWeekReplan {
+            NavigationLink {
+                WeekReplanView(model: model)
+            } label: {
+                NavigationCardRow(title: "Week plan updated", symbolName: "calendar")
+            }
+            .buttonStyle(.plain)
         }
     }
 

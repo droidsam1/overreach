@@ -117,6 +117,8 @@ targets:
       - package: OverreachCore
         product: TodayPresentation
       - package: OverreachCore
+        product: TrainingServices
+      - package: OverreachCore
         product: TrendsPresentation
       - package: OverreachCore
         product: OnboardingPresentation

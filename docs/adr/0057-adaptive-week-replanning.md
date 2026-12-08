@@ -1,6 +1,6 @@
 # 0057 — Re-plan the rest of the week after missed sessions or low readiness
 
-- **Status:** Accepted (planner); wiring in [#517](https://github.com/droidsam1/overreach/issues/517)
+- **Status:** Accepted. App wiring in [#517](https://github.com/droidsam1/overreach/issues/517)
 - **Date:** 2026-12-08
 
 ## Context
@@ -62,9 +62,10 @@ What the evidence says (searched 2026-12-08, details in `week-replan` and `misse
 
 ## Consequences
 
-- The planner and its fixtures ship first; nothing changes for the athlete until #517 wires it.
 - Because the spacing comes from `canReschedule`, a week with strength every other day often has no free day for a
   missed quality run: the proposal says so instead of cramming. #492, #493 and #507 may widen or narrow those days;
   the planner follows.
 - All thresholds are configurable heuristics (`WeekReplanner.Settings`). A notable unplanned run (`RunCarryover`) and
-  travel as triggers are not in this slice; travel can feed `unavailableDays` once it is asked for.
+  travel as triggers stay out of week re-planning. The carryover evidence supports adjusting the next lift
+  (`run-before-strength-carryover`). Travel context alone supplies no dates the athlete cannot train.
+  When the athlete specifies those dates, the service can pass them as `unavailableDays`.

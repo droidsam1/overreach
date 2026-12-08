@@ -270,6 +270,20 @@ public actor SwiftDataStore: WorkoutRepository, ExerciseRepository, CheckInRepos
         try modelContext.save()
     }
 
+    public func updateProfile(_ change: @Sendable (inout AthleteProfile) throws -> Void) throws {
+        let current = try profile()
+        var updated = current
+        try change(&updated)
+        if updated != current {
+            do {
+                try save(updated)
+            } catch {
+                modelContext.rollback()
+                throw error
+            }
+        }
+    }
+
     // MARK: ProgressionSettingsRepository
 
     public func progressionSettings(for exerciseID: UUID) throws -> ProgressionSettings? {

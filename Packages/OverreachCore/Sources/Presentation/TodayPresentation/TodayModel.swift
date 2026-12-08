@@ -470,6 +470,8 @@ public final class TodayModel {
     /// load, not at once.
     public var pendingPrompt: TodayPrompt? { pendingPrompt(continuing: nil) }
 
+    public private(set) var weekReplanReason: String?
+
     /// While a workout is in progress the hero continues it, so no strength offer is made.
     public func pendingPrompt(continuing workout: WorkoutContinuation?) -> TodayPrompt? {
         guard promptHandledLoad != activeLoadCount else { return nil }
@@ -481,6 +483,7 @@ public final class TodayModel {
         facts.rotationOffer = workout == nil && rotationOffer != nil
         facts.runPain = runPainPrompt != nil
         facts.runOffer = runOffer != nil
+        facts.weekReplan = weekReplanReason != nil
         guard showsReadinessCard else { return facts }
         facts.sourceFailure = showsSourceWarning || trainingReadNote != nil
         if symptomAdvice == nil, case .confirmBreak = deloadAdvice?.state { facts.confirmBreak = true }
@@ -1007,6 +1010,7 @@ public final class TodayModel {
         pendingRotationSummary = nil
         scheduledRunsToday = []
         weekProgress = nil
+        weekReplanReason = nil
         strengthTargetMet = false
         usualStrengthMinutes = nil
         strengthOption = nil
@@ -1041,8 +1045,12 @@ public final class TodayModel {
         )
         let calendar = calendar
         let settings = readinessSettings
-        let assessment = await Task.detached(priority: .userInitiated) {
-            snapshot.assessment(profile: profile, now: now, settings: settings, calendar: calendar)
+        let (assessment, weekReplan) = await Task.detached(priority: .userInitiated) {
+            let assessment = snapshot.assessment(profile: profile, now: now, settings: settings, calendar: calendar)
+            let weekReplan = snapshot.weekReplan(
+                profile: profile, now: now, readinessSettings: settings, calendar: calendar
+            )
+            return (assessment, weekReplan)
         }.value
         let garminConnected = await garminConnection != nil
         guard activeLoad == loadID else { return }
@@ -1072,6 +1080,7 @@ public final class TodayModel {
         wearsGarmin = profile?.wearables.contains(.garmin) ?? false
         questionProfile = profile
         readiness = assessment.readiness
+        weekReplanReason = weekReplan.map { WeekReplanText.leadingReason($0.proposal) }
         deloadAdvice = workouts == nil ? nil : assessment.deload.map {
             DeloadAdvice.make(
                 $0, exercises: snapshot.record.exercises, calendar: calendar, format: format,

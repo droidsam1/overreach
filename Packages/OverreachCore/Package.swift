@@ -133,7 +133,7 @@ let package = Package(
         ),
         .testTarget(
             name: "PlanPresentationTests",
-            dependencies: ["PlanPresentation", "PresentationKit", "Domain", "Fixtures"]
+            dependencies: ["PlanPresentation", "PresentationKit", "Domain", "Fixtures", "TrainingServices"]
         ),
         .testTarget(
             name: "SettingsPresentationTests",
