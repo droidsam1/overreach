@@ -91,8 +91,9 @@ Several agents work at once, each in its own branch or worktree.
 - **Fresh main.** Before analysing, reviewing or answering questions about code, run `git fetch` and read
   `origin/main` (a fresh worktree or `git show origin/main:<path>`), not the local checkout. If the checked-out
   branch is behind, say so instead of analysing it.
-- **Next task.** Use [impl-next-priority](.agents/skills/impl-next-priority/SKILL.md) when asked to implement the next
-  Overreach priority (`$impl-next-priority` in Codex, `/impl-next-priority` in Claude Code). For a read-only lookup, run `python3 scripts/claim-task.py --next --dry-run`.
+- **Next task.** Use [ship-next](.agents/skills/ship-next/SKILL.md) for the next Overreach priority
+  (`$ship-next` in Codex, `/ship-next` in Claude Code). For a read-only lookup, run
+  `python3 scripts/claim-task.py --next --dry-run`.
   Pass a task link for a named task or `--none "<reason>"` for work outside the backlog.
   The oldest claim keeps a task. When resuming a feature after a merge, check the previous PR.
   Where `claim-task.py` cannot open the PR, open a draft PR whose body starts with `Task: <link>`.

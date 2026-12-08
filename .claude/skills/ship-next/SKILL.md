@@ -1,6 +1,6 @@
 ---
-name: impl-next-priority
-description: Claim and implement the next available Overreach priority in an isolated worktree. Use for /impl-next-priority or a request to implement the next Overreach task.
+name: ship-next
+description: Claim and implement the next available Overreach priority in an isolated worktree. Use for /ship-next or a request to implement the next Overreach task.
 ---
 
 # Implement the next Overreach priority
