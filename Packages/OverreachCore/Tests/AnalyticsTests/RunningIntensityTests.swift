@@ -1,0 +1,106 @@
+import Analytics
+import Domain
+import Foundation
+import Testing
+
+@Suite("Running intensities and plan review")
+struct RunningIntensityTests {
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
+        return calendar
+    }()
+    private let today = CalendarDay(year: 2026, month: 11, day: 20)
+
+    private func run(
+        daysAgo: Int, meters: Double = 5_000, seconds: Double = 1_500, kind: RunActivity.Kind? = nil,
+        loss: Double? = nil
+    ) -> RunActivity {
+        let start = today.adding(days: -daysAgo, calendar: calendar).startDate(in: calendar)
+        return RunActivity(id: "\(daysAgo)-\(meters)", source: .garmin, startedAt: start, durationSeconds: seconds,
+                           distanceMeters: meters, elevationLossMeters: loss, kind: kind)
+    }
+
+    private func planned(
+        _ days: Int, _ purpose: PlannedRun.Purpose = .easy, minutes: Int? = 30
+    ) -> PlannedRun {
+        PlannedRun(day: today.adding(days: days, calendar: calendar), purpose: purpose, durationMinutes: minutes)
+    }
+
+    private func estimate(_ runs: [RunActivity], schedule: [PlannedRun] = []) -> RunningIntensity.Estimate? {
+        RunningIntensity.estimate(runs: runs, schedule: schedule, today: today, calendar: calendar)
+    }
+
+    private func findings(_ schedule: [PlannedRun], target: CalendarDay? = nil) -> [RunningPlanReview.Finding] {
+        RunningPlanReview.findings(schedule: schedule, targetDate: target, today: today, calendar: calendar)
+    }
+
+    @Test func aNoviceWithOnlyEasyRunsGetsNoEstimate() {
+        #expect(estimate((1...8).map { run(daysAgo: $0 * 3, seconds: 2_100) }) == nil)
+    }
+
+    @Test func aLinkedFiveKilometreRaceGivesOrderedPaces() throws {
+        let race = run(daysAgo: 10)
+        let entry = PlannedRun(day: today.adding(days: -10, calendar: calendar), purpose: .race,
+                               completion: PlannedRunCompletion(race))
+        let found = try #require(estimate([race], schedule: [entry]))
+        #expect(found.confidence == .recentRace)
+
+        let targets = RunningIntensity.targets(for: found, goal: nil)
+        #expect(targets.map(\.zone) == [.easy, .threshold, .interval])
+        #expect(targets[0].paceSecondsPerKm.lowerBound > targets[1].paceSecondsPerKm.upperBound)
+        #expect(targets[1].paceSecondsPerKm.lowerBound > targets[2].paceSecondsPerKm.lowerBound)
+        #expect((310...320).contains(targets[1].paceSecondsPerKm.lowerBound / 0.98))
+    }
+
+    @Test func noisyRecordingsAreNotReadAsRaces() {
+        let jump = run(daysAgo: 3, seconds: 600, kind: .race)
+        let downhill = run(daysAgo: 4, kind: .race, loss: 200)
+        let stale = run(daysAgo: 90, kind: .race)
+        #expect(estimate([jump, downhill, stale]) == nil)
+        #expect(estimate([run(daysAgo: 60, kind: .race)])?.confidence == .olderRace)
+    }
+
+    @Test func aGoalFarBeyondCurrentFitnessIsSaid() throws {
+        let found = try #require(estimate([run(daysAgo: 7, kind: .race)]))
+        let realism = { (seconds: Int, weeks: Int) in
+            RunningIntensity.realism(
+                goal: RunningGoal(distanceMeters: 5_000, targetSeconds: seconds), estimate: found,
+                targetDate: today.adding(days: weeks * 7, calendar: calendar), today: today, calendar: calendar
+            )
+        }
+        #expect(realism(1_100, 8) == .farBeyond)
+        #expect(realism(1_470, 12) == .plausible)
+        #expect(realism(1_510, 12) == .withinCurrent)
+    }
+
+    @Test func aPlanWithTooMuchIntensityIsFlagged() {
+        let found = findings([planned(0, .intervals), planned(2, .tempo), planned(4, .threshold), planned(5)])
+        #expect(found.contains(.manyHardSessions(week: today, count: 3)))
+        #expect(found.contains(.hardShare(week: today, fraction: 0.75)))
+    }
+
+    @Test func aPlanWithoutTaperIsFlaggedAndATaperedOnePasses() {
+        let race = today.adding(days: 28, calendar: calendar)
+        let build = [7, 9, 11, 14, 16, 18].map { planned($0) }
+        let flat = build + [21, 23, 25].map { planned($0) } + [planned(28, .race)]
+        let tapered = build + [planned(22, minutes: 20), planned(25, minutes: 20), planned(28, .race)]
+        #expect(findings(flat).contains(.missingTaper(race: race)))
+        #expect(!findings(tapered).contains(.missingTaper(race: race)))
+    }
+
+    @Test func theTaperIsStillCheckedInTheLastWeeksFromRecordedRuns() {
+        let race = today.adding(days: 7, calendar: calendar)
+        let recorded = [2, 5, 9, 12].map { run(daysAgo: $0, seconds: 1_800) }
+        let schedule = [planned(1), planned(3), planned(7, .race)]
+        let found = RunningPlanReview.findings(
+            schedule: schedule, targetDate: nil, today: today, calendar: calendar, runs: recorded
+        )
+        #expect(found.contains(.missingTaper(race: race)))
+        #expect(!findings(schedule).contains(.missingTaper(race: race)))
+    }
+
+    @Test func missingDurationsAreReportedNotReadAsFine() {
+        #expect(findings([planned(1, minutes: nil)]) == [.missingDurations(week: today)])
+    }
+}

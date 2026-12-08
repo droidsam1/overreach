@@ -1451,3 +1451,38 @@ distance after a manageable conditioning interval is a small editable starting a
 
 [Oranchuk et al. 2019](https://pubmed.ncbi.nlm.nih.gov/30580468/) ·
 [ACSM 2026](https://doi.org/10.1249/MSS.0000000000003897)
+
+## Running intensities and plan checks
+
+Searched 2026-12-09, from search summaries and abstracts. See ADR-0058.
+
+### `running-fitness-estimate` — limited
+
+Riegel's equivalence was well calibrated up to a half marathon and too fast for the marathon in 2,303 recreational
+runners. → Paces come from a race of 1.5 km to a half marathon in the last 12 weeks (window: heuristic). Critical
+speed from habitual training agreed with time trials in 23 recreational runners, but needs efforts known to be hard,
+so it is not used. Refs: [Vickers and Vertosick 2016](https://doi.org/10.1186/s13102-016-0052-y);
+[remote critical speed 2023](https://doi.org/10.1123/ijspp.2023-0276). Reviewed 2026-12-09.
+
+### `running-intensity-zones` — heuristic
+
+Threshold is the pace the race predicts for one hour, intervals the predicted 5 km pace, easy 1.2–1.35 times the
+threshold pace, as common coaching practice. Without a race, the talk test. Age-based maximal heart rate errs by
+about 10 bpm, so no heart-rate zones are derived. Goal realism bands (gap over 4% or 10%, or over 0.5% or 1% a week)
+are product defaults. Refs: [talk test](https://pubmed.ncbi.nlm.nih.gov/21311346/);
+[maximal heart rate](https://pubmed.ncbi.nlm.nih.gov/11153730/). Reviewed 2026-12-09.
+
+### `running-intensity-distribution` — heuristic
+
+Polarized and pyramidal distributions gave similar time-trial results; recreational athletes may gain more from
+pyramidal. No distribution, long-run share or weekly increase is proven optimal. → Review more than two hard runs a
+week, over 30% hard time or a long run over half the time (three or more runs), or over 30% more weekly time.
+Refs: [Rosenblat et al. 2025](https://doi.org/10.1007/s40279-024-02149-3);
+[Oliveira et al. 2024](https://doi.org/10.1007/s40279-024-02034-z);
+[running injuries review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9528699/). Reviewed 2026-12-09.
+
+### `running-race-taper` — limited
+
+Tapers of up to 21 days with 41–60% less volume at the same intensity and frequency improved time trials in mixed
+endurance athletes. → Review a plan whose final week cuts less than 20% from the two weeks before (threshold:
+heuristic). Ref: [Wang et al. 2023](https://doi.org/10.1371/journal.pone.0282838). Reviewed 2026-12-09.

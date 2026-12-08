@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Running goal progress shows training paces from a recent race (or effort guidance without one), how realistic a time
+  goal is, and planned runs worth reviewing: intensity mix, long-run share, weekly increase and taper. The AI plan
+  evaluation reports the same checks.
+
 ### Fixed
 - Clarified Spanish and Galician labels for back muscles, walking during a run, and the Today screen.
 - The run/walk suggestion no longer takes a run without walk-break data as continuous. In a run's pain report you can

@@ -1,0 +1,127 @@
+import Analytics
+import Domain
+import Foundation
+import PresentationKit
+import TrainingServices
+
+/// Training paces with their basis, goal realism and checks on the planned runs (ADR-0058). Nothing here changes
+/// the plan.
+public struct RunningIntensityNotice: Hashable, Sendable {
+    /// Where the paces come from, or why there are none.
+    public let basis: ExplainedLine
+    public let targets: [ExplainedLine]
+    /// Goal realism and the easy-pace check.
+    public let notes: [ExplainedLine]
+    public let findings: [ExplainedLine]
+
+    /// - Parameter isTimeGoal: completion goals get plan checks only, so `basis` explains the missing paces.
+    init(_ assessment: RunningIntensityAssessment, isTimeGoal: Bool, calendar: Calendar, format: Format = .init()) {
+        let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
+            .day().month(.abbreviated)
+        let date = { (day: CalendarDay) in day.startDate(in: calendar).formatted(style) }
+        basis = Self.basis(assessment.estimate, isTimeGoal: isTimeGoal, date: date, format: format)
+        targets = assessment.estimate == nil
+            ? Self.effortGuide()
+            : assessment.targets.map { Self.line($0, format: format) }
+        var notes: [ExplainedLine] = []
+        if let realism = assessment.realism {
+            notes.append(ExplainedLine(text: Self.text(realism), evidence: RunningIntensity.zoneEvidence))
+        }
+        if assessment.easyRunsTooFast {
+            notes.append(ExplainedLine(
+                text: L10n.text("Most of your last four easy runs were faster than the easy range. Slow down, "
+                    + "or race again if your fitness has moved on."),
+                evidence: RunningIntensity.zoneEvidence
+            ))
+        }
+        self.notes = notes
+        findings = assessment.findings.map { finding in
+            ExplainedLine(text: Self.text(finding, date: date, format: format), evidence: finding.evidence)
+        }
+    }
+
+    private static func basis(
+        _ estimate: RunningIntensity.Estimate?, isTimeGoal: Bool, date: (CalendarDay) -> String, format: Format
+    ) -> ExplainedLine {
+        let text: String
+        if let estimate {
+            let kilometres = format.number(estimate.distanceMeters / 1_000, maxFractionDigits: 1)
+            let time = format.minutesAndSeconds(Int(estimate.seconds.rounded()))
+            text = estimate.confidence == .recentRace
+                ? L10n.format("From your race on {1}: {2} km in {3}.", date(estimate.day), kilometres, time)
+                : L10n.format("From an older race, {1}: {2} km in {3}. Treat these paces with caution.",
+                              date(estimate.day), kilometres, time)
+        } else if isTimeGoal {
+            text = L10n.text("No race in the last 12 weeks, so there are no paces yet. Train by effort. Link a "
+                + "race or an all-out time trial as a planned race to get paces.")
+        } else {
+            text = L10n.text("Your goal has no target time, so train by effort.")
+        }
+        return ExplainedLine(text: text, evidence: RunningIntensity.fitnessEvidence)
+    }
+
+    private static func effortGuide() -> [ExplainedLine] {
+        [
+            L10n.text("Easy: you can talk in full sentences."),
+            L10n.text("Threshold: you can say short phrases."),
+            L10n.text("Intervals: only a few words at a time."),
+        ].map { ExplainedLine(text: $0, evidence: RunningIntensity.zoneEvidence) }
+    }
+
+    private static func line(_ target: RunningIntensity.Target, format: Format) -> ExplainedLine {
+        let pace = { (seconds: Double) in format.minutesAndSeconds(Int(seconds.rounded())) }
+        let range = pace(target.paceSecondsPerKm.lowerBound) + "–" + pace(target.paceSecondsPerKm.upperBound)
+        let text = switch target.zone {
+        case .easy: L10n.format("Easy: {1} /km", range)
+        case .threshold: L10n.format("Threshold: {1} /km", range)
+        case .interval: L10n.format("Intervals: {1} /km", range)
+        case .goal: L10n.format("Goal pace: {1} /km", pace(target.paceSecondsPerKm.lowerBound))
+        }
+        return ExplainedLine(text: text, evidence: RunningIntensity.zoneEvidence)
+    }
+
+    private static func text(_ realism: RunningIntensity.Realism) -> String {
+        switch realism {
+        case .withinCurrent: L10n.text("Your goal time is within what your race suggests today.")
+        case .plausible: L10n.text("Your goal time is a little faster than your race suggests today.")
+        case .ambitious: L10n.text("Your goal is ambitious for your current fitness and the time left.")
+        case .farBeyond:
+            L10n.text("Your goal is far beyond your current estimate. Consider a later date or a slower time.")
+        }
+    }
+
+    private static func text(
+        _ finding: RunningPlanReview.Finding, date: (CalendarDay) -> String, format: Format
+    ) -> String {
+        let percent = { (fraction: Double) in
+            fraction.formatted(.percent.precision(.fractionLength(0)).locale(format.locale))
+        }
+        return switch finding {
+        case let .manyHardSessions(week, count):
+            L10n.format("Week of {1}: {2} hard runs. Most weeks work with two or fewer.", date(week), count)
+        case let .hardShare(week, fraction):
+            L10n.format("Week of {1}: {2} of your running time is hard. Keep most of it easy.",
+                        date(week), percent(fraction))
+        case let .longRunShare(week, fraction):
+            L10n.format("Week of {1}: the long run is {2} of your running time.", date(week), percent(fraction))
+        case let .weeklyIncrease(week, fraction):
+            L10n.format("Week of {1}: {2} more running time than the week before.", date(week), percent(fraction))
+        case let .missingTaper(race):
+            L10n.format("Race on {1}: the week before barely cuts running. Consider less volume at the same paces.",
+                        date(race))
+        case let .missingDurations(week):
+            L10n.format("Week of {1}: add durations to every run to check this week.", date(week))
+        }
+    }
+}
+
+extension PlanModel {
+    /// Nil without a running goal.
+    public var runningIntensity: RunningIntensityNotice? {
+        guard showsRunningCalendar, let goal = profile.goal, let running = goal.running else { return nil }
+        let assessment = RunningIntensityAssessment.assess(
+            goal: goal, runs: recentRuns, today: CalendarDay(clock(), calendar: calendar), calendar: calendar
+        )
+        return RunningIntensityNotice(assessment, isTimeGoal: running.targetSeconds != nil, calendar: calendar)
+    }
+}

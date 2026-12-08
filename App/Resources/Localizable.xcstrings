@@ -7353,6 +7353,40 @@
         }
       }
     },
+    "Easy: you can talk in full sentences.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suave: puedes hablar con frases completas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suave: podes falar con frases completas."
+          }
+        }
+      }
+    },
+    "Easy: {1} /km": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suave: {1} /km"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suave: {1} /km"
+          }
+        }
+      }
+    },
     "Edit": {
       "extractionState": "manual",
       "localizations": {
@@ -8424,6 +8458,40 @@
         }
       }
     },
+    "From an older race, {1}: {2} km in {3}. Treat these paces with caution.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir de una carrera antigua, {1}: {2} km en {3}. Toma estos ritmos con cautela."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir dunha carreira antiga, {1}: {2} km en {3}. Toma estes ritmos con cautela."
+          }
+        }
+      }
+    },
+    "From your race on {1}: {2} km in {3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir de tu carrera del {1}: {2} km en {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir da túa carreira do {1}: {2} km en {3}."
+          }
+        }
+      }
+    },
     "From {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -8896,6 +8964,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ritmo obxectivo de {1} por km"
+          }
+        }
+      }
+    },
+    "Goal pace: {1} /km": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritmo objetivo: {1} /km"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritmo obxectivo: {1} /km"
           }
         }
       }
@@ -10715,6 +10800,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Series"
+          }
+        }
+      }
+    },
+    "Intervals: only a few words at a time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series: solo unas pocas palabras seguidas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series: só unhas poucas palabras seguidas."
+          }
+        }
+      }
+    },
+    "Intervals: {1} /km": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series: {1} /km"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series: {1} /km"
           }
         }
       }
@@ -13354,6 +13473,23 @@
         }
       }
     },
+    "Most of your last four easy runs were faster than the easy range. Slow down, or race again if your fitness has moved on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mayoría de tus últimos cuatro rodajes suaves fueron más rápidos que el rango suave. Baja el ritmo o vuelve a competir si has mejorado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A maioría das túas últimas catro rodaxes suaves foron máis rápidas ca o rango suave. Baixa o ritmo ou volve competir se melloraches."
+          }
+        }
+      }
+    },
     "Most people guess about 1 rep too few, more so in long sets and with light loads. If you hesitate between two values, pick the one with more reps left. (moderate evidence)": {
       "extractionState": "manual",
       "localizations": {
@@ -14761,6 +14897,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aínda non hai progreso. Rexistra adestramentos ou vincula carreiras para ver recuperación, exercicios estancados e resultados do obxectivo."
+          }
+        }
+      }
+    },
+    "No race in the last 12 weeks, so there are no paces yet. Train by effort. Link a race or an all-out time trial as a planned race to get paces.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ninguna carrera en las últimas 12 semanas, así que aún no hay ritmos. Entrena por esfuerzo. Vincula una carrera o un test al máximo como carrera planificada para obtenerlos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai ningunha carreira nas últimas 12 semanas, así que aínda non hai ritmos. Adestra por esforzo. Vincula unha carreira ou un test ao máximo como carreira planificada para obtelos."
           }
         }
       }
@@ -17145,6 +17298,23 @@
         }
       }
     },
+    "Planned runs to review": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras planificadas por revisar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras planificadas por revisar"
+          }
+        }
+      }
+    },
     "Planned: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -18042,6 +18212,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Competición"
+          }
+        }
+      }
+    },
+    "Race on {1}: the week before barely cuts running. Consider less volume at the same paces.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera del {1}: la semana anterior apenas reduce la carrera. Plantéate menos volumen a los mismos ritmos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira do {1}: a semana anterior apenas reduce a carreira. Considera menos volume aos mesmos ritmos."
           }
         }
       }
@@ -25356,6 +25543,40 @@
         }
       }
     },
+    "Threshold: you can say short phrases.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbral: puedes decir frases cortas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limiar: podes dicir frases curtas."
+          }
+        }
+      }
+    },
+    "Threshold: {1} /km": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbral: {1} /km"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limiar: {1} /km"
+          }
+        }
+      }
+    },
     "Thunderstorms": {
       "extractionState": "manual",
       "localizations": {
@@ -26015,6 +26236,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloques de adestramento despois de importar"
+          }
+        }
+      }
+    },
+    "Training intensity": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidad de entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidade de adestramento"
           }
         }
       }
@@ -28059,6 +28297,91 @@
         }
       }
     },
+    "Week of {1}: add durations to every run to check this week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana del {1}: añade la duración a todas las carreras para revisar esta semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana do {1}: engade a duración a todas as carreiras para revisar esta semana."
+          }
+        }
+      }
+    },
+    "Week of {1}: the long run is {2} of your running time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana del {1}: la tirada larga es el {2} de tu tiempo corriendo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana do {1}: a tirada longa é o {2} do teu tempo correndo."
+          }
+        }
+      }
+    },
+    "Week of {1}: {2} hard runs. Most weeks work with two or fewer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana del {1}: {2} sesiones duras. La mayoría de semanas funcionan con dos o menos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana do {1}: {2} sesións duras. A maioría das semanas funcionan con dúas ou menos."
+          }
+        }
+      }
+    },
+    "Week of {1}: {2} more running time than the week before.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana del {1}: {2} más de tiempo corriendo que la semana anterior."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana do {1}: {2} máis de tempo correndo ca a semana anterior."
+          }
+        }
+      }
+    },
+    "Week of {1}: {2} of your running time is hard. Keep most of it easy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana del {1}: el {2} de tu tiempo corriendo es intenso. Haz suave la mayor parte."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana do {1}: o {2} do teu tempo correndo é intenso. Fai suave a maior parte."
+          }
+        }
+      }
+    },
     "Week plan updated": {
       "extractionState": "manual",
       "localizations": {
@@ -29891,6 +30214,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "A túa chave gratuíta de OpenWeather."
+          }
+        }
+      }
+    },
+    "Your goal has no target time, so train by effort.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu objetivo no tiene tiempo, así que entrena por esfuerzo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu obxectivo non ten tempo, así que adestra por esforzo."
+          }
+        }
+      }
+    },
+    "Your goal is ambitious for your current fitness and the time left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu objetivo es ambicioso para tu forma actual y el tiempo que queda."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu obxectivo é ambicioso para a túa forma actual e o tempo que queda."
+          }
+        }
+      }
+    },
+    "Your goal is far beyond your current estimate. Consider a later date or a slower time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu objetivo queda muy lejos de tu estimación actual. Plantéate una fecha posterior o un tiempo más lento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu obxectivo queda moi lonxe da túa estimación actual. Considera unha data posterior ou un tempo máis lento."
+          }
+        }
+      }
+    },
+    "Your goal time is a little faster than your race suggests today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu tiempo objetivo es algo más rápido de lo que indica tu carrera hoy."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu tempo obxectivo é algo máis rápido do que indica a túa carreira hoxe."
+          }
+        }
+      }
+    },
+    "Your goal time is within what your race suggests today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu tiempo objetivo está dentro de lo que indica tu carrera hoy."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu tempo obxectivo está dentro do que indica a túa carreira hoxe."
           }
         }
       }
