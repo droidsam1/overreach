@@ -1147,6 +1147,87 @@ Eating the main meal late was linked to less weight lost in a 20-week programme 
 night. Overreach does not record meals, so this has no rule or insight; it may appear later as optional advice.
 Reviewed 2026-11-25.
 
+## Fuelling and heat
+
+Research entries for [ADR-0059](adr/0059-fuelling-and-heat-as-recovery-context.md) (proposed; no rule ships before the
+owner accepts it). Searched 2026-12-09 from abstracts and excerpts; full texts not read.
+
+### `energy-availability-screening` — limited (no rule)
+The IOC 2023 consensus defines REDs as harms from low energy availability and adds the clinician tool REDs CAT2.
+LEAF-Q was validated for female endurance athletes and about 12 items concern menstruation, so it does not apply to
+men; the male tool SEAQ-I has thin validation. Energy availability is hard to measure outside a lab, and self-reported
+intake in athletes runs about 10–50 % low (`dietary-intake-self-report`). → No questionnaire, no energy-availability
+number in the app; the cue tells the user a clinician or dietitian can assess it. Refs:
+[Mountjoy et al. 2023](https://pubmed.ncbi.nlm.nih.gov/37752011/) ·
+[LEA/RED-S questionnaires review, J Eat Disord 2021](https://doi.org/10.1186/s40337-021-00396-7) ·
+[CAT2 biomarker review, Sports Med 2024](https://doi.org/10.1007/s40279-024-02108-y). Reviewed 2026-12-09.
+
+### `fuelling-pattern-cue` — heuristic
+Under-recovery from low energy availability looks like overtraining (fatigue, flat performance, HRV or resting HR off
+baseline). LEA looks common in male endurance athletes in small, competitive samples (about 47 % high risk in 108 men
+with female cut-points); no prevalence for recreational hybrid athletes was found. → Planned cue, opt-in only: three or
+more of body-mass trend decline, low energy answers, flat or falling performance, persistent HRV deviation (resting HR
+alone never counts: it did not differ between low and adequate energy days in one 2026 abstract) and, with natural-cycle tracking, missing or irregular cycle over about 4 weeks. Wording is "consider
+fuelling / talk to a doctor or sports dietitian", noting overtraining looks the same and a normal weight does not
+exclude it; never a diagnosis, never a load change, no calorie target, no
+weight-loss nudge. The combination and window are a heuristic following IOC listing of the same indicators. Refs:
+[Mountjoy et al. 2023](https://pubmed.ncbi.nlm.nih.gov/37752011/) ·
+[male endurance LEA survey](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6843850/) ·
+[male LEA systematic review](https://pure.ul.ie/en/publications/low-energy-availability-in-male-athletes-a-systematic-review-of-i/).
+Reviewed 2026-12-09.
+
+### `body-mass-trend` — heuristic
+Daily body mass moves with hydration, glycogen and gut content (NATA ties a session loss above 5 % to impaired
+performance). No validated threshold for a trend that should prompt a fuelling question was found. One man's day-to-day variation was 0.53 % (SD), 0.69 % over 7 days, and mass is higher early in the week
+(PMID 24504358). → Read body mass from Apple Health only on opt-in; use a median of about 14 days (whole weeks) with at
+least 4 readings in 28 days, otherwise show nothing; count a decline only when two consecutive medians differ by 2 % or
+more (about three times the weekly noise; heuristic, no source gives a threshold); hide the signal when the user marks
+an intentional change. Refs:
+[NATA 2017](https://pubmed.ncbi.nlm.nih.gov/28985128/) · [ACSM 2007](https://pubmed.ncbi.nlm.nih.gov/17277604/).
+Reviewed 2026-12-09.
+
+### `dietary-intake-self-report` — limited (not read)
+Self-reported athlete intake is about 10–50 % below doubly-labelled-water expenditure, mostly from under-recording
+(mean about 19 % low in a systematic review of 11 comparisons); photo logging helps burden, not individual accuracy.
+→ Dietary energy and water are not read from Apple Health. Protein (ISSN 1.4–2.0 g/kg/day) and carbohydrate (about
+1.2 g/kg/h only when under 4 h to refill) stay educational; no target is computed. Refs:
+[Nutr J 2014;13:41](https://doi.org/10.1186/1475-2891-13-41) · [ISSN protein 2017](https://doi.org/10.1186/s12970-017-0177-8) ·
+[ISSN nutrient timing 2017](https://doi.org/10.1186/s12970-017-0189-4). Reviewed 2026-12-09.
+
+### `menstrual-red-flag` — limited (referral wording)
+Secondary amenorrhea is usually defined as 3 months or more without periods in women with regular cycles (6 months if
+irregular before); the exercise literature also uses fewer than 5 periods in 12 months, and oligomenorrhea is cycles
+over 35 days. World Athletics gives 3 to 12 consecutive missed menses, so the cut-off varies. Reviews call
+exercise-related amenorrhea abnormal even in elite runners and a diagnosis of exclusion; pregnancy comes first. The Triad
+consensus links menstrual irregularity to bone stress injury. → With natural-cycle tracking and no hormonal
+contraception, pregnancy, breastfeeding or menopause recorded, 3 months without a period (6 if previously irregular),
+fewer than 5 periods in 12 months or repeated cycles over 35 days show only "see a doctor", no training advice. For men
+nothing is scored; help text names persistent loss of morning erections or low libido as a reason to see a doctor
+(general medical guidance, not an athlete screen). Refs:
+[AAP Triad handout](https://www.aap.org/globalassets/publications/coya/female-athlete-triad_final_secured.1.0.pdf) ·
+[AFP 2018](https://www.aafp.org/pubs/afp/issues/2018/0415/p499.html) ·
+[StatPearls](https://www.ncbi.nlm.nih.gov/books/NBK430787/) ·
+[Amenorrhea in the Female Athlete, PMID 27031318](https://pubmed.ncbi.nlm.nih.gov/27031318/). Reviewed 2026-12-09.
+
+### `nutrition-tracking-harms` — limited (guardrail)
+Calorie-tracker use associates with eating concern and restraint (cross-sectional; Simpson and Mazzeo 2017); athlete data
+are thin. → No default calorie goals, no weight-loss nudges, no eating questions; red flags go to "see a clinician".
+Refs: [Simpson and Mazzeo 2017](https://pubmed.ncbi.nlm.nih.gov/28214452/). Reviewed 2026-12-09.
+
+### `heat-run-context` — heuristic
+Marathon speed is best at about 10–12 °C and falls progressively from 5 to 25 °C WBGT, more for slower runners; race
+data show about 0.3–0.4 % per degree WBGT outside roughly 7.5–15 °C. Acclimatisation improves performance in trials, but
+its offset of pace loss is not quantified. Coaches pace by temperature plus dew point (°F): about 2–3 % slower at
+131–140, 3–4.5 % at 141–150, no hard running above 180 (Hadley's table; no primary source), and by effort or heart rate.
+→ A run on a hot day shows a heat note in tiers of temperature plus dew point (dew point from forecast temperature and
+humidity): from 131 "about 2–3 % slower, run by effort", from 151 "4–6 % slower, ease off", above 180 "postpone or
+move indoors". The bands are coaching practice, configurable. Without humidity a soft note appears only above 24 °C.
+It may be named as a cause of HRV or resting HR deviation; no load change, no acclimatisation plan, no fluid
+prescription. Refs: [Sports Med 2023](https://doi.org/10.1007/s40279-023-01972-4) ·
+[El Helou et al. 2012](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0037407) ·
+[RunnersConnect](https://runnersconnect.net/dew-point-effect-running/) ·
+[COROS](https://coros.com/au/stories/coros-coaches/c/training-and-racing-in-the-heat). Reviewed 2026-12-09.
+
 ## Wearable data
 
 How Today presents numbers from the devices (evidence review 2026-11, §5). Only measured values and Overreach's own
