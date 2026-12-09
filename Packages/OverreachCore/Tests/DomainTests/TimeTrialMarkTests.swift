@@ -23,8 +23,8 @@ struct TimeTrialMarkTests {
     @Test func olderBackupsWithoutTheMarkStillLoad() throws {
         let run = #"{"id": "g1", "source": "garmin", "startedAt": 0, "durationSeconds": 720, "distanceMeters": 3000}"#
         let garmin = #"{"metrics": [], "runs": [\#(run)], "strength": [], "walks": []}"#
-        let old = Data(#"{"formatVersion": 1, "createdAt": 0, "profile": {"cycleTracking": "off"}, "garmin": \#(garmin)}"#
-            .utf8)
+        let profile = #"{"cycleTracking": "off"}"#
+        let old = Data(#"{"formatVersion": 1, "createdAt": 0, "profile": \#(profile), "garmin": \#(garmin)}"#.utf8)
         let decoded = try BackupCodec.decode(old)
         #expect(decoded.profile.timeTrialRuns == nil)
         #expect(decoded.garmin?.runs.first?.isTimeTrial == nil)
