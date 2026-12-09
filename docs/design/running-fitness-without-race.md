@@ -1,6 +1,6 @@
 # Running fitness without a race
 
-Follow-up plan for issue #508. The time trial marker shipped in #539. Evidence: `running-critical-speed`,
+Follow-up plan for issue #508. Evidence: `running-time-trial`, `running-critical-speed`,
 `running-training-best-efforts` and `running-heart-rate-pace` in the [evidence register](../evidence.md#running-intensities-and-plan-checks).
 Builds on [ADR-0061](../adr/0061-race-based-running-intensities.md), which gives paces only from a race.
 
@@ -19,10 +19,11 @@ when the history supports it. [ADR-0063](../adr/0063-review-first-running-week.m
 
 ## Rules for every estimate
 
-1. A race in the last 84 days wins; the estimates below only apply without one.
+1. A qualifying race or marked time trial in the last 84 days supplies the race-equivalent estimate.
+   The training estimates below apply when neither is available.
 2. A training estimate is a range with a floor and carries the label "at least" in every language.
-3. It never marks a goal "far beyond" (only a race can); it can only show the goal as within what the runner already
-   ran.
+3. A training estimate can show a goal as within what the runner already ran. A "far beyond" assessment
+   requires a race-equivalent estimate.
 4. Suggestions only (ADR-0013); no automatic plan change.
 5. No heart-rate zones, no VO₂max, no D′.
 
@@ -30,8 +31,11 @@ when the history supports it. [ADR-0063](../adr/0063-review-first-running-week.m
 
 Each slice is one PR, pure Swift first so it tests on Linux.
 
-0. **Time trial** (`Domain`, `Analytics`, `FeaturePlan`). An optional marker on a run activity, additive (ADR-0018),
-   that makes `RunningIntensity.estimate` treat it like a race. Plan suggests a 12-minute test when there is no race.
+0. **Time trial** (shipped in [#539](https://github.com/droidsam1/overreach/pull/539)). Plan offers a 12-minute test
+   when no qualifying race or marked trial supplies paces. The athlete can mark an eligible 10–15 minute run
+   from the last 84 days. The marker is additive (ADR-0018) and survives portable backup. The estimate uses the
+   same Riegel distance range (1.5–21.2 km), pace and net-descent checks as a race. The validity of a
+   12-minute test for running remains unverified.
 
 1. **Best efforts curve** (`Analytics`, new `RunningBestEfforts`). From the runs' samples or laps, the fastest pace
    over fixed distances (400 m to 10 km) and times (3, 5, 8, 12, 20, 30 min) in the last 42 days. Pace is distance
@@ -47,7 +51,7 @@ Each slice is one PR, pure Swift first so it tests on Linux.
    pace derived as CS-pace plus a documented offset: decide in the ADR, since CS is a 30–40 minute pace, not the
    one-hour pace our threshold uses.
 3. **Assessment** (`TrainingServices`). `RunningIntensityAssessment` returns the training-based estimate when there is
-   no race, with `source: .training`. Realism check capped at "within current" (rule 3).
+   no race-equivalent estimate, with `source: .training`. Realism check capped at "within current" (rule 3).
 4. **Presentation and strings** (`RunningIntensityNotice`). Basis line "Estimated from your best recent efforts; at
    least this fast", plus a caveat that a hard race gives better paces. en/es/gl via `add-strings.py`.
 5. **Heart-rate pace trend** (`Analytics`, new `RunningEfficiencyTrend`). Pace at the run's average heart rate for
