@@ -59,7 +59,7 @@ struct RunningIntensityTests {
         let targets = RunningIntensity.targets(for: found, goal: nil)
         #expect(abs(targets[0].paceSecondsPerKm.lowerBound - 306) <= 2)
         #expect(abs(targets[1].paceSecondsPerKm.lowerBound / 0.98 - 256) <= 3)
-        #expect(abs((targets[2].paceSecondsPerKm.lowerBound + targets[2].paceSecondsPerKm.upperBound) / 2 - 235) <= 6)
+        #expect(targets[2].paceSecondsPerKm.contains(235))
     }
 
     @Test func noisyRecordingsAreNotReadAsRaces() {
@@ -80,6 +80,9 @@ struct RunningIntensityTests {
         }
         #expect(realism(1_100, 8) == .farBeyond)
         #expect(realism(1_470, 12) == .plausible)
+        #expect(realism(1_440, 10) == .ambitious)
+        #expect(realism(1_440, 20) == .plausible)
+        #expect(realism(1_300, 30) == .farBeyond)
         #expect(realism(1_510, 12) == .withinCurrent)
     }
 
@@ -87,6 +90,16 @@ struct RunningIntensityTests {
         let found = findings([planned(0, .intervals), planned(2, .tempo), planned(4, .threshold), planned(5)])
         #expect(found.contains(.manyHardSessions(week: today, count: 3)))
         #expect(found.contains(.hardShare(week: today, fraction: 0.75)))
+    }
+
+    @Test func longRunLimitsFollowTheNumberOfRuns() {
+        let threeRuns = [planned(0), planned(2), planned(4, .long, minutes: 60)]
+        let fourRuns = [planned(0, minutes: 30), planned(2, minutes: 30), planned(3, minutes: 30),
+                        planned(4, .long, minutes: 70)]
+        let lengthy = [planned(0), planned(2), planned(3), planned(4, .long, minutes: 160), planned(5, minutes: 120)]
+        #expect(findings(threeRuns).isEmpty)
+        #expect(findings(fourRuns).contains(.longRunShare(week: today, fraction: 70.0 / 160)))
+        #expect(findings(lengthy).contains(.longRunLength(week: today, minutes: 160)))
     }
 
     @Test func aPlanWithoutTaperIsFlaggedAndATaperedOnePasses() {

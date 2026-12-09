@@ -28297,6 +28297,23 @@
         }
       }
     },
+    "Week of {1}: a {2}-minute long run. Coaching guides usually cap long runs at about 150 minutes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana del {1}: una tirada larga de {2} minutos. Las guías de entrenadores suelen limitar la tirada larga a unos 150 minutos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana do {1}: unha tirada longa de {2} minutos. As guías de adestradores adoitan limitar a tirada longa a uns 150 minutos."
+          }
+        }
+      }
+    },
     "Week of {1}: add durations to every run to check this week.": {
       "extractionState": "manual",
       "localizations": {

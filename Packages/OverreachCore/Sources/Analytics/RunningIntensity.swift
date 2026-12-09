@@ -18,6 +18,14 @@ public enum RunningIntensity {
         /// Easy pace as a multiple of the pace held for an hour, fast end first.
         public var easyFactors = (fast: 1.2, slow: 1.35)
         public var rangeFraction = 0.02
+        /// Gains seen in about ten weeks of training: 3% to 5% over the period, per week and per block.
+        public var plausibleWeeklyGain = 0.003
+        public var ambitiousWeeklyGain = 0.005
+        public var plausibleBlockGain = 0.03
+        public var ambitiousBlockGain = 0.05
+        /// A gap above this is beyond any single block. Below the noise floor the goal is the current fitness.
+        public var maximumGap = 0.10
+        public var noiseGap = 0.015
         /// Net descent per kilometre above which a race time is not comparable.
         public var maximumNetDescentPerKm = 10.0
 
@@ -95,8 +103,10 @@ public enum RunningIntensity {
                 (hourPace * settings.easyFactors.fast)...(hourPace * settings.easyFactors.slow)),
             Target(zone: .threshold, paceSecondsPerKm: around(hourPace)),
         ]
-        if let fiveK = estimate.predictedSeconds(for: 5_000, settings: settings) {
-            targets.append(Target(zone: .interval, paceSecondsPerKm: around(fiveK / 5)))
+        // Interval pace is the pace of a 3 to 5 minute effort: 3 km to 5 km race pace.
+        if let threeK = estimate.predictedSeconds(for: 3_000, settings: settings),
+           let fiveK = estimate.predictedSeconds(for: 5_000, settings: settings) {
+            targets.append(Target(zone: .interval, paceSecondsPerKm: (threeK / 3)...(fiveK / 5)))
         }
         if let pace = goal?.targetPaceSecondsPerKm {
             targets.append(Target(zone: .goal, paceSecondsPerKm: pace...pace))
@@ -114,15 +124,20 @@ public enum RunningIntensity {
         else { return nil }
         let gap = (predicted - Double(target)) / predicted
         if gap <= 0 { return .withinCurrent }
+        if gap <= settings.noiseGap { return .plausible }
+        if gap > settings.maximumGap { return .farBeyond }
         let weeks = targetDate.map { date in
             Double(calendar.dateComponents(
                 [.day], from: today.startDate(in: calendar), to: date.startDate(in: calendar)
             ).day ?? 0) / 7
         }
-        let perWeek = weeks.map { $0 > 0 ? gap / $0 : .infinity }
-        if gap > 0.1 || (perWeek ?? 0) > 0.01 { return .farBeyond }
-        if gap > 0.04 || (perWeek ?? 0) > 0.005 { return .ambitious }
-        return .plausible
+        guard let weeks else {
+            if gap <= settings.plausibleBlockGain { return .plausible }
+            return gap <= settings.ambitiousBlockGain ? .ambitious : .farBeyond
+        }
+        let perWeek = weeks > 0 ? gap / weeks : .infinity
+        if perWeek <= settings.plausibleWeeklyGain { return .plausible }
+        return perWeek <= settings.ambitiousWeeklyGain ? .ambitious : .farBeyond
     }
 
     private static func isComparable(_ run: RunActivity, settings: Settings) -> Bool {

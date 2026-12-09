@@ -1466,17 +1466,23 @@ so it is not used. Refs: [Vickers and Vertosick 2016](https://doi.org/10.1186/s1
 
 ### `running-intensity-zones` — heuristic
 
-Threshold is the pace the race predicts for one hour, intervals the predicted 5 km pace, easy 1.2–1.35 times the
+Threshold is the pace the race predicts for one hour, intervals the pace of a 3 to 5 km race, easy 1.2–1.35 times the
 threshold pace, as common coaching practice. Without a race, the talk test. Age-based maximal heart rate errs by
-about 10 bpm, so no heart-rate zones are derived. Goal realism bands (gap over 4% or 10%, or over 0.5% or 1% a week)
-are product defaults. Refs: [talk test](https://pubmed.ncbi.nlm.nih.gov/21311346/);
+about 10 bpm, so no heart-rate zones are derived. Goal realism follows the gain seen in controlled 10-week trials
+of recreational runners, about 3–5% of race time (extrapolated from 10 km results; no 5 km trial found): plausible
+up to 0.3% a week (3% in a block), ambitious up to 0.5% a week (5%), beyond that or over a 10% gap far beyond; under
+1.5% is within the noise of the equivalence. These are product defaults. Ref: [Esteve-Lanao et al. 2013](https://pubmed.ncbi.nlm.nih.gov/23752040/). Refs: [talk test](https://pubmed.ncbi.nlm.nih.gov/21311346/);
 [maximal heart rate](https://pubmed.ncbi.nlm.nih.gov/11153730/). Reviewed 2026-12-09.
 
 ### `running-intensity-distribution` — heuristic
 
 Polarized and pyramidal distributions gave similar time-trial results; recreational athletes may gain more from
 pyramidal. No distribution, long-run share or weekly increase is proven optimal. → Review more than two hard runs a
-week, over 30% hard time or a long run over half the time (three or more runs), or over 30% more weekly time.
+week; over 25% hard time (Daniels caps threshold near 10% and intervals near 8% of weekly distance, and Seiler's
+elites keep about 20% hard); a long run over 30% of the week's time, or 1.5 times an average run when that is more (50%
+with three runs; Daniels and Hansons cap it near 25–30%), or over 150 minutes (Daniels' cap; one source says 120);
+over 30% more weekly time than the week before (Nielsen et al. 2014: more than 30% in two weeks went with more
+distance-related injuries in novices, not significant overall; the 10% rule has no support here).
 Refs: [Rosenblat et al. 2025](https://doi.org/10.1007/s40279-024-02149-3);
 [Oliveira et al. 2024](https://doi.org/10.1007/s40279-024-02034-z);
 [running injuries review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9528699/). Reviewed 2026-12-09.
@@ -1484,8 +1490,11 @@ Refs: [Rosenblat et al. 2025](https://doi.org/10.1007/s40279-024-02149-3);
 ### `running-race-taper` — limited
 
 Tapers of up to 21 days with 41–60% less volume at the same intensity and frequency improved time trials in mixed
-endurance athletes. → Review a plan whose final week cuts less than 20% from the two weeks before (threshold:
-heuristic). Ref: [Wang et al. 2023](https://doi.org/10.1371/journal.pone.0282838). Reviewed 2026-12-09.
+endurance athletes. Mujika and Padilla recommend progressive tapers that cut volume by up to 60–90%
+and frequency by no more than 20%, for 4 to over 28 days. → Review a plan whose final week cuts less than 30% from the
+two weeks before. The line sits between surveyed practice (22% for high mileage) and the 41–60% target.
+cut is shown with the target. Refs: [Wang et al. 2023](https://doi.org/10.1371/journal.pone.0282838);
+[Mujika and Padilla 2003](https://pubmed.ncbi.nlm.nih.gov/12840640/). Reviewed 2026-12-09.
 
 ### Practitioner guidance for the running rules
 
@@ -1497,7 +1506,8 @@ none is cited.
   interval and repetition paces and warns that a non-maximal or poor-conditions race gives paces that are too slow
   ([VDOT definitions](https://vdoto2.com/LearnMore/TrainingDefinitions)). A third-party VDOT calculator gives a 20:00
   5 km 5:06–5:28 /km easy, 4:16 threshold and 3:55 intervals ([the5krunner](https://the5krunner.com/tools/running-calculators/vdot-calculator/));
-  our table gives 5:06–5:44, 4:15 and 4:00 (`RunningIntensityTests`). We add no marathon or repetition pace. Coaching
+  our table gives 5:06–5:44, 4:15 and 3:53–4:00 (`RunningIntensityTests`). The easy range is 61–71% of VDOT by the
+published Daniels–Gilbert oxygen-cost equation (my check), inside Daniels' 59–74%. We add no marathon or repetition pace. Coaching
   articles agree most runners run easy days too fast and judge by talk test, which is why a race is needed and the
   too-fast easy check exists ([Tom's Guide](https://www.tomsguide.com/features/youre-probably-running-your-easy-miles-too-fast-heres-how-to-pace-yourself)).
 - **Distribution** (`running-intensity-distribution`). Seiler's review of elite endurance athletes found roughly 80%
@@ -1507,15 +1517,14 @@ none is cited.
   practice supports no single distribution. The Norwegian double-threshold method rests on practitioner lactate data;
   coaching critiques say 30–60 km/week amateurs gain more from base volume and easy running than from copying it, and
   its main risk is running the threshold sessions too fast ([Marathon Handbook](https://marathonhandbook.com/double-threshold-training/)).
-  → The app prescribes no lactate-guided threshold work. Our 30% hard-time limit is lenient beside the 80:20 pattern
-  because recreational runners have few sessions to spread it over.
+  → The app prescribes no lactate-guided threshold work. Our 25% hard-time limit sits just above Daniels' caps and the 80:20 pattern
+  because durations include some easy running.
 - **Long run** (`running-intensity-distribution`). A secondary source gives the Hansons long-run cap as 25–30% of
   weekly mileage ([Athletics Weekly](https://athleticsweekly.com/?p=45900)); Magness argues a weekly long run is not
   required ([Running Magazine](https://runningmagazine.ca/sections/training/why-you-dont-need-to-do-a-long-run-every-weekend/)).
-  A 25–30% limit would flag most three-run weeks, so ours (over 50%, three or more runs) catches only extreme weeks.
+  The 30% limit would flag most three-run weeks, so it rises to 1.5 times an average run (50% with three runs).
 - **Taper** (`running-race-taper`). Pfitzinger advises shorter long and easy runs and extra rest days while keeping
   short VO2max and tempo work ([article](https://www.goodreads.com/author_blog_posts/13758916-tips-for-nailing-your-marathon-taper)).
   Suunto's survey of existing marathon plans found peak-to-race-week cuts of 22% ± 12% above 90 km/week and
   50% ± 24% below 40 km/week; it reports practice, not an optimum ([Suunto](https://us.suunto.com/blogs/blog/marathon-taper)).
-  Our 20% minimum matches the high-mileage end; most recreational runners probably need more. No Canova source
-  was found.
+  Our 30% minimum is above the high-mileage practice and below low-mileage practice. No Canova source was found.

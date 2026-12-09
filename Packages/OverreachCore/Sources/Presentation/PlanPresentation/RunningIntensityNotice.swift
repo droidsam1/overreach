@@ -104,6 +104,9 @@ public struct RunningIntensityNotice: Hashable, Sendable {
                         date(week), percent(fraction))
         case let .longRunShare(week, fraction):
             L10n.format("Week of {1}: the long run is {2} of your running time.", date(week), percent(fraction))
+        case let .longRunLength(week, minutes):
+            L10n.format("Week of {1}: a {2}-minute long run. Coaching guides usually cap long runs at about "
+                + "150 minutes.", date(week), minutes)
         case let .weeklyIncrease(week, fraction):
             L10n.format("Week of {1}: {2} more running time than the week before.", date(week), percent(fraction))
         case let .missingTaper(race):

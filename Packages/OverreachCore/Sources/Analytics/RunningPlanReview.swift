@@ -9,10 +9,14 @@ public enum RunningPlanReview {
 
     public struct Settings: Sendable {
         public var maximumHardSessions = 2
-        public var maximumHardShare = 0.3
-        public var maximumLongShare = 0.5
+        /// Threshold up to 10% and intervals up to 8% of weekly distance, about 20% with some margin.
+        public var maximumHardShare = 0.25
+        /// A long run above 30% of the week, or 1.5 times an average run when that is more (three runs: 50%).
+        public var maximumLongShare = 0.3
+        public var longRunShareOverAverage = 1.5
+        public var maximumLongRunMinutes = 150
         public var maximumWeeklyIncrease = 0.3
-        public var minimumTaperReduction = 0.2
+        public var minimumTaperReduction = 0.3
 
         public init() {}
     }
@@ -21,6 +25,7 @@ public enum RunningPlanReview {
         case manyHardSessions(week: CalendarDay, count: Int)
         case hardShare(week: CalendarDay, fraction: Double)
         case longRunShare(week: CalendarDay, fraction: Double)
+        case longRunLength(week: CalendarDay, minutes: Int)
         case weeklyIncrease(week: CalendarDay, fraction: Double)
         case missingTaper(race: CalendarDay)
         /// Some runs of the week have no duration, so its shares and increase were not checked.
@@ -67,8 +72,12 @@ public enum RunningPlanReview {
             }
             let longest = runs.filter { $0.purpose == .long }.compactMap(\.durationMinutes).max() ?? 0
             let longShare = Double(longest) / Double(total)
-            if runs.count >= 3, longShare > settings.maximumLongShare {
+            let allowed = max(settings.maximumLongShare, settings.longRunShareOverAverage / Double(runs.count))
+            if runs.count >= 3, longShare > allowed {
                 result.append(.longRunShare(week: start, fraction: longShare))
+            }
+            if longest > settings.maximumLongRunMinutes {
+                result.append(.longRunLength(week: start, minutes: longest))
             }
             if let previousMinutes, previousIndex == index - 1, !runs.contains(where: { $0.purpose == .race }) {
                 let increase = Double(total - previousMinutes) / Double(previousMinutes)

@@ -20,6 +20,8 @@ extension PlanProjection {
                 (day, issue) = (week, ("runHardShare", "Keep most running time easy."))
             case let .longRunShare(week, _):
                 (day, issue) = (week, ("runLongShare", "Spread running beyond the long run."))
+            case let .longRunLength(week, _):
+                (day, issue) = (week, ("runLongLength", "Keep the long run to about 150 minutes."))
             case let .weeklyIncrease(week, _):
                 (day, issue) = (week, ("runWeeklyIncrease", "Raise weekly running time more slowly."))
             case let .missingTaper(race):
