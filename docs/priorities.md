@@ -16,7 +16,10 @@ hybrid athlete. The device and external review steps below have their own accept
 1. [#507](https://github.com/droidsam1/overreach/issues/507) — Concurrent training: evidence review and one residual-fatigue model for strength and running.
 2. [#508](https://github.com/droidsam1/overreach/issues/508) — Running intensities and plan evaluation for performance goals.
 3. [#509](https://github.com/droidsam1/overreach/issues/509) — Learn the athlete's individual response to training and recovery.
-3. [#510](https://github.com/droidsam1/overreach/issues/510) — Research first: fuelling, energy availability and heat as recovery context; the owner approves the ADR first.
+4. [#526](https://github.com/droidsam1/overreach/issues/526) — Read body-mass trend from Apple Health, opt-in (fuelling context, ADR-0059).
+5. [#527](https://github.com/droidsam1/overreach/issues/527) — Detect the fuelling pattern and menstrual red flags in Analytics.
+6. [#528](https://github.com/droidsam1/overreach/issues/528) — Show the fuelling cue and red flags in Today and the Assistant.
+7. [#529](https://github.com/droidsam1/overreach/issues/529) — Heat note on runs from temperature and dew point.
 
 ## Needs a person or an iPhone
 

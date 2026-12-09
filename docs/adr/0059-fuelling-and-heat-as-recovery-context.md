@@ -1,6 +1,6 @@
 # 0059 — Fuelling, body-mass trend and heat as recovery context
 
-- **Status:** Proposed (the owner approves before any feature code; issue #510)
+- **Status:** Accepted
 - **Date:** 2026-12-09
 
 ## Context
@@ -137,11 +137,11 @@ sources were read from abstracts or excerpts, not full text (see Limits).
 
 - New evidence entries `energy-availability-screening`, `fuelling-pattern-cue`, `body-mass-trend`, `dietary-intake-self-report`,
   `nutrition-tracking-harms` and `heat-run-context` in [evidence.md](../evidence.md#fuelling-and-heat).
-- Nothing in this PR changes code. If accepted, candidate issues (each its own PR): (1) opt-in body-mass trend
-  reading and its Health permission with backup-compatible optional fields (ADR-0004/0018); (2) pure `Analytics`
-  fuelling-pattern detection with fixtures: true pattern, intentional diet, missing data, cycle tracking off;
-  (3) cue UI and strings in en/es/gl, plus the Assistant-context exclusion; (4) heat note on run assessments reusing
-  the ADR-0046 forecast. None starts before the owner accepts this ADR.
+- Nothing in this PR changes code. The owner accepted the ADR on 2026-12-09. Follow-up issues, each its own PR:
+  [#526](https://github.com/droidsam1/overreach/issues/526) opt-in body-mass trend and its Health permission,
+  [#527](https://github.com/droidsam1/overreach/issues/527) pure `Analytics` pattern detection and menstrual red flags
+  (blocked by #526), [#528](https://github.com/droidsam1/overreach/issues/528) cue UI, strings and Assistant exclusion
+  (blocked by #527), [#529](https://github.com/droidsam1/overreach/issues/529) heat note on runs.
 - Risk: a false positive could worry an athlete, or a false negative could miss a deficit. The cue needs three
   signals, shows reasons and caveats, and can be turned off. Thresholds (2 % decline, 14-day median, 4-week window,
   heat bands) are heuristics. No source validates the 3-signal combination; replay it on real histories before release, as in [ADR-0047](0047-muscle-balance-alerts.md).
