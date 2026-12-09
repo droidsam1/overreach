@@ -1506,11 +1506,18 @@ pyramidal. No distribution, long-run share or weekly increase is proven optimal.
 week; over 25% hard time (Daniels caps threshold near 10% and intervals near 8% of weekly distance, and Seiler's
 elites keep about 20% hard); a long run over 30% of the week's time, or 1.5 times an average run when that is more (50%
 with three runs; Daniels and Hansons cap it near 25–30%), or over 150 minutes (Daniels' cap; one source says 120);
-over 30% more weekly time than the week before (Nielsen et al. 2014: more than 30% in two weeks went with more
-distance-related injuries in novices, not significant overall; the 10% rule has no support here).
+over 30% more weekly running time than the week before. The first planned week uses recorded running time from
+the preceding seven days when the history read succeeds and the recorded runs have known, positive durations.
+The 30% threshold is a coaching prompt to review progression. Nielsen et al. found no significant association
+between a greater than 30% distance increase over two weeks and distance-related injuries in novice runners
+(HR 1.59, 95% CI 0.96–2.66). Frandsen et al. found no significant week-to-week distance association with overuse
+injury in 5,205 adult runners. Both studies measured distance. The app compares duration and makes no injury-risk
+inference.
 Refs: [Rosenblat et al. 2025](https://doi.org/10.1007/s40279-024-02149-3);
 [Oliveira et al. 2024](https://doi.org/10.1007/s40279-024-02034-z);
-[running injuries review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9528699/). Reviewed 2026-12-09.
+[running injuries review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9528699/);
+[Nielsen et al. 2014](https://doi.org/10.2519/jospt.2014.5164);
+[Frandsen et al. 2025](https://doi.org/10.1136/bjsports-2024-109380). Reviewed 2026-12-09.
 
 ### `running-race-taper` — limited
 

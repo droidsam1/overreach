@@ -8,7 +8,8 @@ extension PlanProjection {
     var runningReview: [PlanEvaluation.Diagnostic] {
         guard let goal, goal.running != nil else { return [] }
         let assessment = RunningIntensityAssessment.assess(
-            goal: goal, runs: history.runs ?? [], today: snapshot.today, calendar: snapshot.calendar
+            goal: goal, runs: history.runs ?? [], today: snapshot.today, calendar: snapshot.calendar,
+            historyComplete: snapshot.coversPreviousRunningWeek
         )
         var result = assessment.findings.map { finding -> PlanEvaluation.Diagnostic in
             let day: CalendarDay

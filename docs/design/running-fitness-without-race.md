@@ -1,8 +1,11 @@
 # Running fitness without a race
 
-Plan for the rest of issue #508. Nothing here is built. Evidence: `running-critical-speed`,
+Follow-up plan for issue #508. The time trial marker shipped in #539. Evidence: `running-critical-speed`,
 `running-training-best-efforts` and `running-heart-rate-pace` in the [evidence register](../evidence.md#running-intensities-and-plan-checks).
 Builds on [ADR-0061](../adr/0061-race-based-running-intensities.md), which gives paces only from a race.
+
+Plan and AI plan evaluation also compare the first planned week with the preceding seven days of recorded running
+when the history supports it. [ADR-0063](../adr/0063-review-first-running-week.md)
 
 ## What the evidence allows
 
