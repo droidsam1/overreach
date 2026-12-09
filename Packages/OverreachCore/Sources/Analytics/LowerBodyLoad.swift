@@ -5,10 +5,8 @@ import Foundation
 /// The defaults are `concurrent-lower-body-run` in the evidence register.
 public enum LowerBodyLoad {
     public struct Settings: Sendable {
-        /// Lower-body working sets from which yesterday's session counts as heavy.
-        public var heavySets = 8
-        /// A lower-body set at this RPE or higher makes the session heavy.
-        public var heavyRPE = 9.0
+        /// What makes a session heavy for the legs: the one rule of `ConcurrentFatigue` (ADR-0060).
+        public var fatigue = ConcurrentFatigue.Settings()
         /// Whole calendar days after a heavy leg session from which soreness counts as lasting: 4 days is at least
         /// 72 h, when typical soreness has faded (`soreness-after-heavy-legs`, a heuristic).
         public var lingeringSorenessDays = 4
@@ -47,35 +45,32 @@ public enum LowerBodyLoad {
         sessions: [StrengthSession], exercises: [Exercise], now: Date, calendar: Calendar = .current,
         settings: Settings = .init()
     ) -> Level {
-        let lower = Set(exercises.lazy.filter { $0.primaryMuscles.contains { $0.region == .lower } }.map(\.id))
+        let lower = ConcurrentFatigue.lowerBodyExercises(exercises)
         let today = CalendarDay(now, calendar: calendar)
         let yesterday = today.adding(days: -1, calendar: calendar)
         var level = Level.none
         for session in sessions where session.startedAt <= now {
             let day = CalendarDay(session.startedAt, calendar: calendar)
             guard day == today || day == yesterday else { continue }
-            let sets = session.entries.filter { lower.contains($0.exerciseID) }.flatMap(\.sets).filter(\.isWorking)
-            guard !sets.isEmpty else { continue }
+            let demand = ConcurrentFatigue.legDemand(of: session, lowerBody: lower, settings: settings.fatigue)
+            guard demand != .none else { continue }
             if day == today { return .today }
-            let hard = sets.count >= settings.heavySets
-                || sets.contains { ($0.rpe ?? 0) >= settings.heavyRPE }
-            if hard { level = .yesterdayHeavy }
+            if demand == .heavy { level = .yesterdayHeavy }
         }
         return level
     }
 
-    /// The most recent session up to `now` that was heavy for the legs: `Settings.heavySets` or more lower-body
-    /// working sets, or a lower-body working set at `Settings.heavyRPE` or higher (the same rule as `assess`).
+    /// The most recent session up to `now` that was heavy for the legs (`ConcurrentFatigue.legDemand`, the same rule
+    /// as `assess`).
     /// `nil` when there is none; the search is as old as the sessions given.
     public static func lastHeavy(
         sessions: [StrengthSession], exercises: [Exercise], now: Date, calendar: Calendar = .current,
         settings: Settings = .init()
     ) -> HeavySession? {
-        let lower = Set(exercises.lazy.filter { $0.primaryMuscles.contains { $0.region == .lower } }.map(\.id))
+        let lower = ConcurrentFatigue.lowerBodyExercises(exercises)
         let today = CalendarDay(now, calendar: calendar)
-        let heavy = sessions.filter { $0.startedAt <= now }.filter { session in
-            let sets = session.entries.filter { lower.contains($0.exerciseID) }.flatMap(\.sets).filter(\.isWorking)
-            return sets.count >= settings.heavySets || sets.contains { ($0.rpe ?? 0) >= settings.heavyRPE }
+        let heavy = sessions.filter { $0.startedAt <= now }.filter {
+            ConcurrentFatigue.legDemand(of: $0, lowerBody: lower, settings: settings.fatigue) == .heavy
         }
         guard let last = heavy.max(by: { $0.startedAt < $1.startedAt }) else { return nil }
         let day = CalendarDay(last.startedAt, calendar: calendar)

@@ -34,9 +34,10 @@ Non-goals: medical diagnosis, App Store publication (for now), sharing data betw
 - Session load (sRPE), run load (session-RPE units from the heart-rate reserve, ADR-0056), this week's lifting,
   running and extra walking against the usual week (not the acute:chronic ratio: `weekly-load-change` in
   `docs/evidence.md`), with missing effort shown as partly estimated or withheld.
-- Per-muscle fatigue with recovery decay (48–72 h legs/back, 24–48 h shoulders/arms).
 - Progressive-overload detection (double progression, load progression, rep cycles, deloads), stall alerts.
-- Run/lift interference and "what if I run X km today?" simulation.
+- Run/lift interference: one residual-fatigue model with rule-based windows by system (legs, running), not
+  per-muscle recovery curves, which the evidence does not support (`concurrent-residual-fatigue`, ADR-0060). It
+  decides how compatible a session is with the days around it for Today, Plan and AI plan checks.
 - Daily steps and walks vs the personal baseline: walking above baseline as low-weight leg load, walks as
   active recovery, walking routine (e.g. a dog) as a constraint (`docs/design/daily-activity.md`).
 - Training focus per block/session/exercise (declared or inferred), balance findings against the goal, and

@@ -38,6 +38,8 @@ public enum PlanWarning: Hashable, Sendable {
     case weeklyVolume(block: String, muscle: MuscleGroup, sets: Double, guide: Double)
     /// A planned run past the single-session ceiling of its day (`SessionCeiling`, ADR-0043).
     case runOverSessionCeiling(day: CalendarDay, ceiling: SessionCeiling.Warning)
+    /// A planned hard run the day after dated leg strength (`ConcurrentFatigue`, ADR-0060).
+    case hardRunAfterLegStrength(day: CalendarDay)
     /// A week of a block's run session found no day: every day had a run or was ruled out by its spacing.
     case runSessionNotPlaced(block: String, session: String, week: Int)
     /// The warm-up, repetitions and cool-down of a run add up to more minutes than its duration.

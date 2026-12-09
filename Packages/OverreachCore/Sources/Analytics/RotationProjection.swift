@@ -27,11 +27,8 @@ public struct RotationProjection: Hashable, Sendable {
     }
 
     public struct Settings: Sendable {
-        public var lowerBody = LowerBodyLoad.Settings()
-        /// A lower-body working set of this many reps or fewer counts as a heavy, low-rep set.
-        public var lowRepMaximum = 5
-        /// Low-rep lower-body working sets from which a session counts as heavy.
-        public var lowRepSets = 3
+        /// What makes a workout heavy for the legs, and how rest days next to it suit a run (ADR-0060).
+        public var fatigue = ConcurrentFatigue.Settings()
         /// Longest usual gap between sessions that is still projected.
         public var longestCadenceDays = 4
 
@@ -79,7 +76,7 @@ public struct RotationProjection: Hashable, Sendable {
         guard let cadence = gaps.first, (1...settings.longestCadenceDays).contains(cadence),
               gaps.allSatisfy({ $0 == cadence }), let latest = timeline.last else { return nil }
 
-        let lower = Set(exercises.lazy.filter { $0.primaryMuscles.contains { $0.region == .lower } }.map(\.id))
+        let lower = ConcurrentFatigue.lowerBodyExercises(exercises)
         let demand: (SessionRotation.Slot) -> Demand = { slot in
             timeline.last { $0.slot.id == slot.id }.map { classify($0.session, lower: lower, settings: settings) }
                 ?? .none
@@ -123,20 +120,37 @@ public struct RotationProjection: Hashable, Sendable {
             guard !sessions.contains(where: { $0.day == day }) else { continue }
             let before = sessions.first { $0.day == day.adding(days: -1, calendar: calendar) }
             let after = sessions.first { $0.day == day.adding(days: 1, calendar: calendar) }
-            windows.append(Self.window(day: day, before: before, after: after))
+            windows.append(
+                Self.window(day: day, before: before, after: after, calendar: calendar, settings: .init())
+            )
         }
         return windows
     }
 
-    private static func window(day: CalendarDay, before: Session?, after: Session?) -> RunWindow {
-        if let before, before.demand == .heavy {
-            return RunWindow(day: day, quality: .avoid, reason: .afterHeavyLower(before.slot))
+    /// The day scored for a hard run by `ConcurrentFatigue`: a conflict is *avoid*, a caution *good*.
+    private static func window(
+        day: CalendarDay, before: Session?, after: Session?, calendar: Calendar, settings: ConcurrentFatigue.Settings
+    ) -> RunWindow {
+        let neighbours = [before, after].compactMap { $0 }
+        let answer = ConcurrentFatigue.compatibility(
+            of: ConcurrentFatigue.Session(day: day, kind: .run(hard: true)),
+            with: neighbours.map { ConcurrentFatigue.Session(day: $0.day, kind: .strength(legs: $0.demand.legs)) },
+            calendar: calendar, settings: settings
+        )
+        for reason in answer.reasons {
+            if case .hardRunAfterHeavyLegs = reason, let before {
+                return RunWindow(day: day, quality: .avoid, reason: .afterHeavyLower(before.slot))
+            }
         }
-        if let after, after.demand == .heavy {
-            return RunWindow(day: day, quality: .good, reason: .beforeHeavyLower(after.slot))
+        for reason in answer.reasons {
+            if case .heavyLegsAfterHardRun = reason, let after {
+                return RunWindow(day: day, quality: .good, reason: .beforeHeavyLower(after.slot))
+            }
         }
-        if let before, before.demand == .moderate {
-            return RunWindow(day: day, quality: .good, reason: .afterModerateLower(before.slot))
+        for reason in answer.reasons {
+            if case .hardRunAfterLegs = reason, let before {
+                return RunWindow(day: day, quality: .good, reason: .afterModerateLower(before.slot))
+            }
         }
         return RunWindow(day: day, quality: .best, reason: .awayFromLowerBody)
     }
@@ -145,7 +159,7 @@ public struct RotationProjection: Hashable, Sendable {
     public static func previousLegSession(
         before date: Date, sessions: [StrengthSession], exercises: [Exercise], calendar: Calendar
     ) -> Session? {
-        let lower = Set(exercises.lazy.filter { $0.primaryMuscles.contains { $0.region == .lower } }.map(\.id))
+        let lower = ConcurrentFatigue.lowerBodyExercises(exercises)
         for session in sessions.sorted(by: { $0.startedAt > $1.startedAt }) where session.isCompleted(through: date) {
             let demand = classify(session, lower: lower, settings: .init())
             if demand != .none {
@@ -157,20 +171,27 @@ public struct RotationProjection: Hashable, Sendable {
     }
 
     public static func demand(of session: StrengthSession, exercises: [Exercise]) -> Demand {
-        let lower = Set(exercises.lazy.filter { $0.primaryMuscles.contains { $0.region == .lower } }.map(\.id))
+        let lower = ConcurrentFatigue.lowerBodyExercises(exercises)
         return classify(session, lower: lower, settings: .init())
     }
 
     static func classify(_ session: StrengthSession, lower: Set<UUID>, settings: Settings) -> Demand {
-        let sets = session.entries.filter { lower.contains($0.exerciseID) }.flatMap(\.sets).filter(\.isWorking)
-        guard !sets.isEmpty else { return .none }
-        let lowRep = sets.filter { set in
-            set.reps.map { (1...settings.lowRepMaximum).contains($0) } == true && (set.weightKg ?? 0) > 0
+        switch ConcurrentFatigue.legDemand(of: session, lowerBody: lower, settings: settings.fatigue) {
+        case .heavy: .heavy
+        case .moderate: .moderate
+        case .none: .none
         }
-        let heavy = sets.count >= settings.lowerBody.heavySets
-            || sets.contains { ($0.rpe ?? 0) >= settings.lowerBody.heavyRPE }
-            || lowRep.count >= settings.lowRepSets
-        return heavy ? .heavy : .moderate
+    }
+}
+
+extension RotationProjection.Demand {
+    /// The same demand in `ConcurrentFatigue` terms.
+    public var legs: ConcurrentFatigue.LegDemand {
+        switch self {
+        case .heavy: .heavy
+        case .moderate: .moderate
+        case .none: .none
+        }
     }
 }
 

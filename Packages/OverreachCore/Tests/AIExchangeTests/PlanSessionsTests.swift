@@ -111,6 +111,18 @@ struct PlanSessionsTests {
         #expect(spaced.runs.first.map { $0.run.day != day(11, 24) } == true)
     }
 
+    @Test func aHardRunTheDayAfterLegStrengthIsWarnedNotBlocked() throws {
+        let legs = Routine(name: "Legs", exerciseIDs: [squat.id])
+        let upper = Routine(name: "Upper", exerciseIDs: [bench.id])
+        var profile = hybridProfile
+        // Leg strength the Friday before the first Saturday long run, upper body before the second.
+        profile.goal?.setStrengthSchedule([PlannedStrength(day: day(11, 27), routineID: legs.id),
+                                           PlannedStrength(day: day(12, 4), routineID: upper.id)])
+        let planned = try importing(plan(), profile: profile, routines: [legs, upper])
+        #expect(planned.canImport)
+        #expect(planned.warnings == [.hardRunAfterLegStrength(day: day(11, 28))])
+    }
+
     @Test func aSessionWithoutAFreeDayIsLeftOutAndSaid() throws {
         let session = #"{"purpose": "easy", "durationMinutes": 20}"#
         let sessions = Array(repeating: session, count: 8).joined(separator: ", ")

@@ -40,6 +40,9 @@ extension PlanImporter {
         case let .runOverSessionCeiling(day, ceiling):
             "The run on \(day) is about \(ceiling.plannedMeters) m, more than 10% over the longest session of the 30 "
                 + "days before it (\(ceiling.longestMeters) m); keep it at or under \(ceiling.ceilingMeters) m."
+        case let .hardRunAfterLegStrength(day):
+            "The hard run on \(day) follows leg strength the day before; residual leg fatigue can lower its quality. "
+                + "Move one of them, or set avoidDayAfterLowerBody on the run session."
         case let .runSessionNotPlaced(block, session, week):
             "Run session \"\(session)\" of block \"\(block)\" found no day in week \(week): loosen its spacing or "
                 + "plan fewer runs that week."

@@ -67,3 +67,18 @@ in these comparisons are unknown.
   trimming accessory sets, repeated cuts from a single cut and a free-looking date from confirmed availability.
   These remain evaluation candidates. Use the [review procedure](review-rotation-suggestions.md) to record
   expected benefit, priority and accessory work actually completed, disagreements and any required revision.
+
+## Residual-fatigue replay fixtures (#507)
+
+`ConcurrentFatigueReplayTests` replays the cases of the single model (ADR-0060, `concurrent-residual-fatigue`) with
+sessions shaped as the app stores them:
+
+| Case | Answer |
+|---|---|
+| Intervals the day after 8 heavy squat sets | Conflict (`hardRunAfterHeavyLegs`); compatible two days later |
+| Easy run after an upper-body day (12 sets at RPE 10) | Compatible, also on the same day |
+| Long hilly run (95 min, 26 m/km descent) before a heavy leg day | Caution (`heavyLegsAfterHardRun`) |
+| The same 40-minute run before a heavy leg day: habituated runner vs novice | Compatible vs caution (unaccustomed run) |
+| Same-day double: legs 08:00 then intervals 18:00; intervals 07:00 then legs 08:30 | Caution with order and gap; the second also `shortGap` |
+
+These are synthetic fixtures; a replay on private histories remains for the device review.

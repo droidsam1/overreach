@@ -26,6 +26,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   distance.
 
 ### Changed
+- One residual-fatigue model now decides how strength and running affect each other in Today, Plan and AI plan
+  checks, based on a new evidence review. Three or more loaded leg sets of 5 reps or fewer now count as a
+  heavy leg day everywhere, and importing or evaluating a plan warns about a hard run the day after leg strength.
+  Per-muscle recovery curves were dropped from the product definition: the evidence does not support them.
 - The weekly load comparison counts runs as well as lifting and extra walking, each run once across sources, with run
   effort estimated from heart rate. A session without an effort uses your typical effort and the comparison says it
   is partly estimated, instead of disappearing; when too little effort data exists, Trends says why (#505).

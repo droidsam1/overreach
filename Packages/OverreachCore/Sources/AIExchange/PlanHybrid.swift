@@ -120,6 +120,24 @@ extension PlanImporter {
         result.warnings += proposed.compactMap { change in
             warnings[change.run.id].map { .runOverSessionCeiling(day: change.run.day, ceiling: $0) }
         }
+        result.warnings += proposed.compactMap { change in
+            hardRunAfterLegs(change.run, placement: placement) == nil
+                ? nil : .hardRunAfterLegStrength(day: change.run.day)
+        }
+    }
+
+    /// A planned hard run the day after dated leg strength (`ConcurrentFatigue`, ADR-0060). The routine's load is
+    /// not known before it is done, so the leg day counts as moderate: a caution, never a block.
+    static func hardRunAfterLegs(_ run: PlannedRun, placement: RunPlacement) -> ConcurrentFatigue.Answer? {
+        guard ConcurrentFatigue.isHard(run.purpose), run.completion == nil, !run.isPostponed else { return nil }
+        let calendar = placement.calendar
+        let legs = placement.lowerBodyDays.filter { $0 < run.day }.map {
+            ConcurrentFatigue.Session(day: $0, kind: .strength(legs: .moderate))
+        }
+        let answer = ConcurrentFatigue.compatibility(
+            of: .init(day: run.day, kind: .run(hard: true)), with: legs, calendar: calendar
+        )
+        return answer.verdict == .compatible ? nil : answer
     }
 
     /// Replace mode: stored runs from the plan's first run on that give way to it. Completed runs stay, and so do

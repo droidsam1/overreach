@@ -12,13 +12,15 @@ struct LowerBodyLoadTests {
     private let squat = Exercise(name: "Back Squat", primaryMuscles: [.quadriceps], equipment: .barbell)
     private let bench = Exercise(name: "Bench Press", primaryMuscles: [.chest], equipment: .barbell)
 
-    private func session(_ exercise: Exercise, hoursAgo: Double, sets: Int = 4, rpe: Double = 7) -> StrengthSession {
+    private func session(
+        _ exercise: Exercise, hoursAgo: Double, sets: Int = 4, reps: Int = 5, rpe: Double = 7
+    ) -> StrengthSession {
         let start = now.addingTimeInterval(-hoursAgo * 3_600)
         return StrengthSession(
             name: "S", startedAt: start, endedAt: start.addingTimeInterval(3_600),
             entries: [ExerciseEntry(
                 exerciseID: exercise.id,
-                sets: Array(repeating: WorkoutSet(weightKg: 100, reps: 5, rpe: rpe), count: sets)
+                sets: Array(repeating: WorkoutSet(weightKg: 100, reps: reps, rpe: rpe), count: sets)
             )]
         )
     }
@@ -37,7 +39,9 @@ struct LowerBodyLoadTests {
     }
 
     @Test func lightLegsYesterdayIsNoConflict() {
-        #expect(level([session(squat, hoursAgo: 24, sets: 3)]) == .none)
+        #expect(level([session(squat, hoursAgo: 24, sets: 3, reps: 10)]) == .none)
+        // Three loaded sets of 5 reps or fewer are heavy (ConcurrentFatigue, ADR-0060).
+        #expect(level([session(squat, hoursAgo: 24, sets: 3)]) == .yesterdayHeavy)
     }
 
     @Test func upperBodyOnlyOrOlderSessionsAreNoConflict() {
@@ -64,14 +68,16 @@ struct LowerBodyLoadTests {
     }
 
     @Test func lightUpperBodyOrFutureSessionsAreNotTheLastHeavyOne() {
-        #expect(lastHeavy([session(squat, hoursAgo: 24, sets: 3)]) == nil)
+        #expect(lastHeavy([session(squat, hoursAgo: 24, sets: 3, reps: 10)]) == nil)
         #expect(lastHeavy([session(bench, hoursAgo: 24, sets: 10, rpe: 10)]) == nil)
         #expect(lastHeavy([session(squat, hoursAgo: -2, sets: 10)]) == nil)
         #expect(lastHeavy([]) == nil)
     }
 
     @Test func theMostRecentHeavySessionWinsOverALightLaterOne() {
-        let found = lastHeavy([session(squat, hoursAgo: 72, sets: 8), session(squat, hoursAgo: 24, sets: 3)])
+        let found = lastHeavy([
+            session(squat, hoursAgo: 72, sets: 8), session(squat, hoursAgo: 24, sets: 3, reps: 10),
+        ])
         #expect(found?.daysSince == 3)
     }
 }

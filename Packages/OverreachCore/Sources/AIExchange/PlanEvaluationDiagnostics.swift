@@ -44,6 +44,8 @@ extension PlanEvaluation.Diagnostic {
             self.init("weeklyVolume", "blocks", correction, evidence: PlanWorkload.volumeEvidence)
         case let .runOverSessionCeiling(day, _):
             self.init("runOverSessionCeiling", "schedule[\(day)]", correction, evidence: SessionCeiling.evidence)
+        case let .hardRunAfterLegStrength(day):
+            self.init("hardRunAfterLegStrength", "schedule[\(day)]", correction, evidence: ConcurrentFatigue.evidence)
         case .runSessionNotPlaced:
             self.init("runSessionNotPlaced", "blocks", correction)
         case let .runStructureOverDuration(day, _, _):

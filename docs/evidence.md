@@ -1253,6 +1253,40 @@ day. Treat the calendar window as a review trigger and use actual timing when av
 the lower-priority session to a compatible available slot before proposing reduced work. Concurrent
 training outcomes and acute fatigue studies inform the check. [Evidence and replay cases](evidence-readiness-and-hybrid.md#candidate-hybrid-planning-rules)
 
+### `concurrent-residual-fatigue` — limited
+
+One model of how strength and running sessions affect each other, used by Today, Plan placement and the AI plan
+evaluator (`ConcurrentFatigue`, ADR-0060, #507). Searched 2026-12-09 (meta-analyses and reviews first, then trials).
+*Chronic:* concurrent training does not blunt hypertrophy or maximal strength on average; explosive strength is the
+outcome most affected, mostly within one session (Schumann et al. 2022). Lower-limb maximal strength is slightly lower
+with most endurance modes, interval running no worse than others, all intervals crossing zero (Chen et al. 2024,
+network meta-analysis, 40 studies). Interference appeared mainly in trained men, not women (sex and training-status
+analysis below). *Acute:* one lower-body strength session lowers peak torque and raises soreness and CK in runners for
+24–48 h with little effect on submaximal running (de Carvalho e Silva et al. 2022, meta-analysis of 13 studies);
+running economy was impaired up to 48 h in some trials and not at 24 h in highly trained runners. Recovery lengthens
+with volume, training to failure, lower-body, multi-joint, eccentric and lengthened work, with wide individual
+variation (Sousa et al. 2024, narrative review). Over three bouts, submaximal running recovered faster (repeated-bout
+effect) but maximal running stayed 12–20 % down at 24 h (Doma et al. 2017). After a marathon, strength and jump
+recover in 48–72 h. Same-day order changed power but not strength or aerobic fitness with a 3 h gap (2020 trial
+below); strength first favours lower-body strength (Eddens et al. 2018). *Refuting evidence and gaps:* no study derives
+numeric per-muscle recovery curves, so the "48–72 h legs / 24–48 h arms" windows are not used as decay constants;
+no trial tests an easy run after leg work; samples are small, mostly young men; no NSCA or UKSCA position stand on
+hybrid weekly structure was found. → Rule-based windows, all heuristics (`ConcurrentFatigue.Settings`): heavy legs
+(8+ lower-body working sets, a set at RPE ≥ 9, or 3+ loaded sets of ≤ 5 reps, heavy relative loads on multi-joint leg work) then a hard run
+(quality, long, race, or a recorded run with a notable carry-over) the next day is a *conflict*, an easy run a
+*caution*; moderate legs then a hard run, or a hard run then heavy legs, a *caution*; two heavy-leg sessions under
+2 days apart a *conflict*; the same day a *caution* with the order and gap, under 3 h called out. Upper-body strength
+never limits a run. Habituation comes from `run-before-strength-carryover` (an unaccustomed run is notable).
+Refs: [Schumann et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34757594/) ·
+[Chen et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10767279/) ·
+[de Carvalho e Silva et al. 2022](https://doi.org/10.1186/s40798-022-00497-w) ·
+[Sousa et al. 2024](https://doi.org/10.5114/jhk/186659) ·
+[Doma et al. 2017](https://researchonline.jcu.edu.au/49494/) ·
+[Eddens et al. 2018](https://pubmed.ncbi.nlm.nih.gov/28917030/) ·
+[Same-day order trial 2020](https://doi.org/10.1371/journal.pone.0233134) ·
+[Post-marathon recovery review](https://doi.org/10.3389/fphys.2023.1117687) ·
+[Sex and training-status analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC10933151/). Reviewed 2026-12-09.
+
 ### `concurrent-lower-body-run` — heuristic
 
 Leg strength work today, or a heavy leg session yesterday, holds back an *unplanned* easy run in Today; a run
@@ -1264,12 +1298,14 @@ explosive strength is the outcome most affected, the lower-body strength effect 
 mainly with both in one session, and a hard second session is limited by acute fatigue (Doma and Deakin 2013).
 Direct trials of an easy run after leg work are missing, so the rule is a conservative default for an extra,
 unplanned run and never overrides the athlete's own plan. → Implemented defaults (`LowerBodyLoad.Settings`):
-"heavy" is 8 or more lower-body working sets, or any set at RPE 9 or higher; the window is today and yesterday,
+"heavy" is the one rule of `concurrent-residual-fatigue` (8 or more lower-body working sets, any set at RPE 9 or
+higher, or 3 or more loaded sets of 5 reps or fewer); the window is today and yesterday,
 by calendar day; a lower-body exercise is one with a lower-body primary muscle. Without dated strength, a rotation
 repeated at a steady gap (`RotationProjection`, at most every 4 days) supplies tomorrow's session; its leg demand
-comes from that workout's last session, where 3 or more lower-body working sets of 5 reps or fewer with load also
-count as heavy. Rest days in the projected cycle are scored as run windows: the day after a heavy leg session is
-*avoid*, the day before one or after a moderate one is *good*, the rest are *best*. These are product heuristics.
+comes from that workout's last session by the same rule. Rest days in the projected cycle are scored as run windows
+by `concurrent-residual-fatigue` for a hard run: a conflict (the day after a heavy leg session) is *avoid*, a caution
+(the day before one or after a moderate one) is *good*, the rest are *best*. These are product heuristics.
+Re-reviewed with `concurrent-residual-fatigue` on 2026-12-09: no newer trial changes the window.
 Refs: [Schumann et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34757594/) ·
 [Eddens et al. 2018](https://pubmed.ncbi.nlm.nih.gov/28917030/) ·
 [Doma and Deakin 2013](https://pubmed.ncbi.nlm.nih.gov/23724883/) ·

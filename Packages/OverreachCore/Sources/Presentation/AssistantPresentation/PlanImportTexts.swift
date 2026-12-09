@@ -23,6 +23,10 @@ extension PlanImportModel {
                         block, format.number(sets), muscle.displayName, format.number(guide))
         case let .runOverSessionCeiling(day, warning):
             date(day) + ": " + ceilingText(warning)
+        case let .hardRunAfterLegStrength(day):
+            date(day) + ": " + L10n.text(
+                "Hard run the day after leg strength. Tired legs can lower its quality; consider moving one of them."
+            )
         case let .runSessionNotPlaced(block, session, week):
             L10n.format(
                 "“{1}”, week {2}: run “{3}” has no free day that week, so it is left out.", block, week, session

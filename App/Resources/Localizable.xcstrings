@@ -9257,6 +9257,23 @@
         }
       }
     },
+    "Hard run the day after leg strength. Tired legs can lower its quality; consider moving one of them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera exigente el día después de fuerza de piernas. Las piernas cansadas pueden restarle calidad; plantéate mover una de las dos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira esixente o día despois de forza de pernas. As pernas cansas poden restarlle calidade; considera mover unha das dúas."
+          }
+        }
+      }
+    },
     "Harder than planned: {1} vs {2}.": {
       "extractionState": "manual",
       "localizations": {
