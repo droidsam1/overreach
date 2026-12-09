@@ -1166,9 +1166,10 @@ number in the app; the cue tells the user a clinician or dietitian can assess it
 Under-recovery from low energy availability looks like overtraining (fatigue, flat performance, HRV or resting HR off
 baseline). LEA looks common in male endurance athletes in small, competitive samples (about 47 % high risk in 108 men
 with female cut-points); no prevalence for recreational hybrid athletes was found. → Planned cue, opt-in only: three or
-more of body-mass trend decline, low energy answers, flat or falling performance, persistent HRV or resting HR
-deviation and, with natural-cycle tracking, missing or irregular cycle over about 4 weeks. Wording is "consider
-fuelling / talk to a doctor or sports dietitian", never a diagnosis, never a load change, no calorie target, no
+more of body-mass trend decline, low energy answers, flat or falling performance, persistent HRV deviation (resting HR
+alone never counts: it did not differ between low and adequate energy days in one 2026 abstract) and, with natural-cycle tracking, missing or irregular cycle over about 4 weeks. Wording is "consider
+fuelling / talk to a doctor or sports dietitian", noting overtraining looks the same and a normal weight does not
+exclude it; never a diagnosis, never a load change, no calorie target, no
 weight-loss nudge. The combination and window are a heuristic following IOC listing of the same indicators. Refs:
 [Mountjoy et al. 2023](https://pubmed.ncbi.nlm.nih.gov/37752011/) ·
 [male endurance LEA survey](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6843850/) ·
@@ -1177,9 +1178,11 @@ Reviewed 2026-12-09.
 
 ### `body-mass-trend` — heuristic
 Daily body mass moves with hydration, glycogen and gut content (NATA ties a session loss above 5 % to impaired
-performance). No validated threshold for a trend that should prompt a fuelling question was found. → Read body mass
-from Apple Health only on opt-in; use a median of about 14 days with at least 4 readings in 28 days, otherwise show
-nothing; hide the signal when the user marks an intentional change. Refs:
+performance). No validated threshold for a trend that should prompt a fuelling question was found. One man's day-to-day variation was 0.53 % (SD), 0.69 % over 7 days, and mass is higher early in the week
+(PMID 24504358). → Read body mass from Apple Health only on opt-in; use a median of about 14 days (whole weeks) with at
+least 4 readings in 28 days, otherwise show nothing; count a decline only when two consecutive medians differ by 2 % or
+more (about three times the weekly noise; heuristic, no source gives a threshold); hide the signal when the user marks
+an intentional change. Refs:
 [NATA 2017](https://pubmed.ncbi.nlm.nih.gov/28985128/) · [ACSM 2007](https://pubmed.ncbi.nlm.nih.gov/17277604/).
 Reviewed 2026-12-09.
 
@@ -1197,11 +1200,18 @@ are thin. → No default calorie goals, no weight-loss nudges, no eating questio
 Refs: [Simpson and Mazzeo 2017](https://pubmed.ncbi.nlm.nih.gov/28214452/). Reviewed 2026-12-09.
 
 ### `heat-run-context` — heuristic
-Race data show about 0.3–0.4 % slower per degree WBGT outside roughly 7.5–15 °C WBGT (10–17.5 °C air); acclimatisation
-improves performance in trials but its offset of pace loss is not quantified. → A run on a hot day shows a heat note and
-may be named as a cause of HRV or resting HR deviation; no load change, no acclimatisation plan, no fluid
-prescription. The 24 °C start is a configurable heuristic; no WBGT without a humidity source. Refs:
-[Sports Med 2023 heat acclimatisation review](https://doi.org/10.1007/s40279-023-01972-4). Reviewed 2026-12-09.
+Marathon speed is best at about 10–12 °C and falls progressively from 5 to 25 °C WBGT, more for slower runners; race
+data show about 0.3–0.4 % per degree WBGT outside roughly 7.5–15 °C. Acclimatisation improves performance in trials, but
+its offset of pace loss is not quantified. Coaches pace by temperature plus dew point (°F): about 2–3 % slower at
+131–140, 3–4.5 % at 141–150, no hard running above 180 (Hadley's table; no primary source), and by effort or heart rate.
+→ A run on a hot day shows a heat note in tiers of temperature plus dew point (dew point from forecast temperature and
+humidity): from 131 "about 2–3 % slower, run by effort", from 151 "4–6 % slower, ease off", above 180 "postpone or
+move indoors". The bands are coaching practice, configurable. Without humidity a soft note appears only above 24 °C.
+It may be named as a cause of HRV or resting HR deviation; no load change, no acclimatisation plan, no fluid
+prescription. Refs: [Sports Med 2023](https://doi.org/10.1007/s40279-023-01972-4) ·
+[El Helou et al. 2012](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0037407) ·
+[RunnersConnect](https://runnersconnect.net/dew-point-effect-running/) ·
+[COROS](https://coros.com/au/stories/coros-coaches/c/training-and-racing-in-the-heat). Reviewed 2026-12-09.
 
 ## Wearable data
 
