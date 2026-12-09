@@ -168,6 +168,7 @@ private struct RecoveryDetail: View {
                 }
                 if let sleep = model.weeklySleep { WeeklySleepCardView(card: sleep) }
                 if let timing = model.sleepTiming { SleepTimingCardView(card: timing) }
+                if let response = model.personalRunHRV { PersonalRunHRVCardView(card: response) }
                 if model.showsRecoveryTrends { TrendSection(model: model, charts: model.recoveryCharts) }
             }
             .padding(Spacing.medium)
@@ -246,6 +247,33 @@ private struct SleepTimingCardView: View {
                     .accessibilityElement(children: .combine)
                 }
                 Text(card.footnote).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+private struct PersonalRunHRVCardView: View {
+    let card: PersonalRunHRVCard
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.small) {
+                Text("HRV after comparable runs").font(.headline).accessibilityAddTraits(.isHeader)
+                Text(card.summary).font(.subheadline)
+                Text(card.spread).font(.subheadline).foregroundStyle(.secondary)
+                Text(card.limitation).font(.footnote).foregroundStyle(.secondary)
+                DisclosureGroup("Source and coverage") {
+                    VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                        Text(card.coverage)
+                        Text(card.screening)
+                        Text(card.evidence)
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, Spacing.xSmall)
+                }
+                .font(.subheadline)
             }
         }
     }

@@ -2712,6 +2712,23 @@
         }
       }
     },
+    "Based on {1} Garmin runs in the last {2} days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se analizaron {1} carreras registradas con Garmin en los últimos {2} días."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analizáronse {1} carreiras rexistradas con Garmin nos últimos {2} días."
+          }
+        }
+      }
+    },
     "Before": {
       "extractionState": "manual",
       "localizations": {
@@ -3966,6 +3983,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nos días ámbar, compara a sesión de forza prevista cunha opción lixeira. Se fixeches series suaves hai pouco, verás un peso inicial cando sexan comparables."
+          }
+        }
+      }
+    },
+    "Compared overnight Garmin HRV (RMSSD) around runs of 30–45 minutes at similar effort, with similar sleep and no other runs or lifts logged nearby.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se comparó la VFC nocturna de Garmin (RMSSD) antes y después de carreras de 30–45 minutos con un esfuerzo y un sueño similares, sin otras carreras ni sesiones de fuerza registradas en los días cercanos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparouse a VFC nocturna de Garmin (RMSSD) antes e despois de carreiras de 30–45 minutos cun esforzo e un sono similares, sen outras carreiras nin sesións de forza rexistradas nos días próximos."
           }
         }
       }
@@ -9070,6 +9104,23 @@
         }
       }
     },
+    "HRV after comparable runs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VFC tras carreras comparables"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VFC tras carreiras comparables"
+          }
+        }
+      }
+    },
     "HRV below your usual range.": {
       "extractionState": "manual",
       "localizations": {
@@ -12912,6 +12963,23 @@
         }
       }
     },
+    "Median HRV change from the morning of the run to the next morning was {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mediana del cambio en la VFC entre la mañana de la carrera y la mañana siguiente fue de {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mediana do cambio na VFC entre a mañá da carreira e a mañá seguinte foi do {1}."
+          }
+        }
+      }
+    },
     "Median cadence {1} steps/min": {
       "extractionState": "manual",
       "localizations": {
@@ -16172,6 +16240,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Outro"
+          }
+        }
+      }
+    },
+    "Other factors, such as unrecorded training or stress, could explain these changes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros factores, como el entrenamiento no registrado o el estrés, podrían explicar estos cambios."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros factores, como o adestramento non rexistrado ou o estrés, poderían explicar estes cambios."
           }
         }
       }
@@ -24536,6 +24621,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A carreira vinculada cambiou. Abre o progreso de novo e téntao outra vez."
+          }
+        }
+      }
+    },
+    "The middle half of observed changes ranged from {1} to {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mitad central de los cambios observados estuvo entre {1} y {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A metade central dos cambios observados estivo entre {1} e {2}."
           }
         }
       }
