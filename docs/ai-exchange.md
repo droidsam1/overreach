@@ -148,7 +148,7 @@ alone cannot supply authoritative IDs. Use `JSONEncoder` with `.sortedKeys` for 
   applies the catalog, range and plan-state checks of the app preview. The published plan schemas are the producer
   contract. The reader accepts unsupported and inapplicable fields with an ignored-field warning.
 - Running warnings (`runHardSessions`, `runHardShare`, `runLongShare`, `runWeeklyIncrease`, `runTaper`,
-  `runDurationsMissing`, `runGoalFarBeyond`) are the checks Plan shows (ADR-0058).
+  `runDurationsMissing`, `runGoalFarBeyond`) are the checks Plan shows (ADR-0059).
 - `errors` and `warnings` include a code, field path or affected collection, and an English correction. Warnings
   that apply evidence rules carry the registry key and evidence level. Successful import does not establish safety,
   suitability or progress.

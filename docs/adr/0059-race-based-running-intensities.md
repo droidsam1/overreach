@@ -1,4 +1,4 @@
-# 0058 — Race-based running intensities and plan checks
+# 0059 — Race-based running intensities and plan checks
 
 - Status: accepted
 - Date: 2026-12-09

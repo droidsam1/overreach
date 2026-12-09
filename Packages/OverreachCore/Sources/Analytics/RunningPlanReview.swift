@@ -1,7 +1,7 @@
 import Domain
 import Foundation
 
-/// Checks planned runs for intensity mix, long-run share, weekly increase and taper (ADR-0058). Findings are
+/// Checks planned runs for intensity mix, long-run share, weekly increase and taper (ADR-0059). Findings are
 /// suggestions: nothing changes the plan (as ADR-0013).
 public enum RunningPlanReview {
     public static let distributionEvidence = EvidenceReference(key: "running-intensity-distribution", level: .heuristic)
