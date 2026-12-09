@@ -7,7 +7,7 @@ extension RotationAdjustment {
     public static let evidence = EvidenceReference(key: "rotation-reorder-after-run", level: .heuristic)
 
     public struct Settings: Sendable {
-        /// Days that must separate two heavy-leg sessions (48 h): `ConcurrentFatigue` (ADR-0059).
+        /// Days that must separate two heavy-leg sessions (48 h): `ConcurrentFatigue` (ADR-0060).
         public var minimumHeavyGapDays = ConcurrentFatigue.Settings().minimumHeavyLegGapDays
         /// A heavy-leg session this many days or fewer before the run counts as fatigue the run adds to: the same
         /// window as the gap between two heavy-leg sessions.

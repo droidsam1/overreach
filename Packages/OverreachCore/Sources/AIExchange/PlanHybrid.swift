@@ -126,7 +126,7 @@ extension PlanImporter {
         }
     }
 
-    /// A planned hard run the day after dated leg strength (`ConcurrentFatigue`, ADR-0059). The routine's load is
+    /// A planned hard run the day after dated leg strength (`ConcurrentFatigue`, ADR-0060). The routine's load is
     /// not known before it is done, so the leg day counts as moderate: a caution, never a block.
     static func hardRunAfterLegs(_ run: PlannedRun, placement: RunPlacement) -> ConcurrentFatigue.Answer? {
         guard ConcurrentFatigue.isHard(run.purpose), run.completion == nil, !run.isPostponed else { return nil }

@@ -70,7 +70,7 @@ in these comparisons are unknown.
 
 ## Residual-fatigue replay fixtures (#507)
 
-`ConcurrentFatigueReplayTests` replays the cases of the single model (ADR-0059, `concurrent-residual-fatigue`) with
+`ConcurrentFatigueReplayTests` replays the cases of the single model (ADR-0060, `concurrent-residual-fatigue`) with
 sessions shaped as the app stores them:
 
 | Case | Answer |

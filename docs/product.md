@@ -36,7 +36,7 @@ Non-goals: medical diagnosis, App Store publication (for now), sharing data betw
   `docs/evidence.md`), with missing effort shown as partly estimated or withheld.
 - Progressive-overload detection (double progression, load progression, rep cycles, deloads), stall alerts.
 - Run/lift interference: one residual-fatigue model with rule-based windows by system (legs, running), not
-  per-muscle recovery curves, which the evidence does not support (`concurrent-residual-fatigue`, ADR-0059). It
+  per-muscle recovery curves, which the evidence does not support (`concurrent-residual-fatigue`, ADR-0060). It
   decides how compatible a session is with the days around it for Today, Plan and AI plan checks.
 - Daily steps and walks vs the personal baseline: walking above baseline as low-weight leg load, walks as
   active recovery, walking routine (e.g. a dog) as a constraint (`docs/design/daily-activity.md`).

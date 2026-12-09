@@ -40,7 +40,7 @@ struct LowerBodyLoadTests {
 
     @Test func lightLegsYesterdayIsNoConflict() {
         #expect(level([session(squat, hoursAgo: 24, sets: 3, reps: 10)]) == .none)
-        // Three loaded sets of 5 reps or fewer are heavy (ConcurrentFatigue, ADR-0059).
+        // Three loaded sets of 5 reps or fewer are heavy (ConcurrentFatigue, ADR-0060).
         #expect(level([session(squat, hoursAgo: 24, sets: 3)]) == .yesterdayHeavy)
     }
 
