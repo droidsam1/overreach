@@ -20,7 +20,11 @@ struct RunningGoalProgressView: View {
                         }
                     }
                     if let intensity = model.runningIntensity {
-                        RunningIntensityCards(intensity: intensity)
+                        RunningIntensityCards(
+                            intensity: intensity,
+                            mark: { candidate in Task { await model.markTimeTrial(candidate) } },
+                            unmark: { Task { await model.clearTimeTrials() } }
+                        )
                     }
                     SectionHeader(Text("Linked runs"))
                     if progress.rows.isEmpty {
@@ -63,10 +67,37 @@ struct RunningGoalProgressView: View {
 
 private struct RunningIntensityCards: View {
     let intensity: RunningIntensityNotice
+    let mark: (TimeTrialOffer.Candidate) -> Void
+    let unmark: () -> Void
 
     var body: some View {
         SectionHeader(Text("Training intensity"))
         card([intensity.basis] + intensity.targets + intensity.notes)
+        if intensity.canUnmarkTimeTrial {
+            Button("Not a time trial", action: unmark).frame(minHeight: 44)
+        }
+        if let offer = intensity.timeTrialOffer {
+            SectionHeader(Text("12-minute time trial"))
+            Card {
+                VStack(alignment: .leading, spacing: Spacing.small) {
+                    ExplainedLines(lines: [offer.guide])
+                    if offer.candidates.isEmpty {
+                        Text(offer.noCandidatesText).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    ForEach(offer.candidates) { candidate in
+                        Button { mark(candidate) } label: {
+                            VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                                Text(candidate.title).font(.subheadline)
+                                Text("Mark as time trial").font(.footnote).foregroundStyle(.secondary)
+                            }
+                            .frame(minHeight: 44, alignment: .leading)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
         if !intensity.findings.isEmpty {
             SectionHeader(Text("Planned runs to review"))
             card(intensity.findings)

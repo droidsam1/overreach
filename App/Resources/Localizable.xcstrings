@@ -239,6 +239,23 @@
         }
       }
     },
+    "12-minute time trial": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrarreloj de 12 minutos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrarreloxo de 12 minutos"
+          }
+        }
+      }
+    },
     "14 days ago": {
       "extractionState": "manual",
       "localizations": {
@@ -8373,6 +8390,23 @@
         }
       }
     },
+    "For paces, try a 12-minute time trial: after a warm-up, on flat ground, rested and in mild weather, run as far as you can in 12 minutes at an even, hard effort. Then mark the run here. How well a 12-minute test fits running was not verified.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para obtener ritmos, prueba una contrarreloj de 12 minutos: tras calentar, en terreno llano, descansado y con clima suave, corre lo más lejos que puedas en 12 minutos a un esfuerzo fuerte y constante. Luego marca la carrera aquí. No se ha verificado qué tan bien encaja una prueba de 12 minutos en la carrera a pie."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para obter ritmos, proba unha contrarreloxo de 12 minutos: tras quentar, en terreo chan, descansado e con clima suave, corre o máis lonxe que poidas en 12 minutos a un esforzo forte e constante. Despois marca a carreira aquí. Non se verificou canto encaixa unha proba de 12 minutos na carreira a pé."
+          }
+        }
+      }
+    },
     "For this workout, apply eligible changes to the next untouched set. Review or undo each change.": {
       "extractionState": "manual",
       "localizations": {
@@ -8475,6 +8509,23 @@
         }
       }
     },
+    "From an older time trial, {1}: {2} km in {3}. Treat these paces with caution.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De una contrarreloj anterior, {1}: {2} km en {3}. Toma estos ritmos con cautela."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dunha contrarreloxo anterior, {1}: {2} km en {3}. Toma estes ritmos con cautela."
+          }
+        }
+      }
+    },
     "From your race on {1}: {2} km in {3}.": {
       "extractionState": "manual",
       "localizations": {
@@ -8488,6 +8539,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A partir da túa carreira do {1}: {2} km en {3}."
+          }
+        }
+      }
+    },
+    "From your time trial on {1}: {2} km in {3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De tu contrarreloj del {1}: {2} km en {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da túa contrarreloxo do {1}: {2} km en {3}."
           }
         }
       }
@@ -13031,6 +13099,23 @@
         }
       }
     },
+    "Mark as time trial": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como contrarreloj"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como contrarreloxo"
+          }
+        }
+      }
+    },
     "Mark sick if you have a fever or feel ill today.": {
       "extractionState": "manual",
       "localizations": {
@@ -15020,6 +15105,23 @@
         }
       }
     },
+    "No recent run of 10 to 15 minutes to mark yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay una carrera reciente de 10 a 15 minutos para marcar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aínda non hai unha carreira recente de 10 a 15 minutos para marcar."
+          }
+        }
+      }
+    },
     "No recent run to build on, so this starts gently.": {
       "extractionState": "manual",
       "localizations": {
@@ -15424,6 +15526,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ningunha. Sen conta nin chave."
+          }
+        }
+      }
+    },
+    "Not a time trial": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es una contrarreloj"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non é unha contrarreloxo"
           }
         }
       }
@@ -32900,6 +33019,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} · semana {2} de {3}"
+          }
+        }
+      }
+    },
+    "{1} · {2} km in {3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · {2} km en {3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · {2} km en {3}"
           }
         }
       }

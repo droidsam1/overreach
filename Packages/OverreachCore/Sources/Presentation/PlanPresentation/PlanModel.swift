@@ -677,6 +677,36 @@ extension PlanModel {
                                          : row.result.declaredContinuous)
     }
 
+    /// Marks a recent run as the athlete's 12-minute time trial. Paces then come from it (ADR-0062).
+    public func markTimeTrial(_ candidate: TimeTrialOffer.Candidate) async {
+        await saveTimeTrials { marks in
+            if !marks.contains(candidate.mark) { marks.append(candidate.mark) }
+        }
+    }
+
+    /// Takes back every time-trial mark.
+    public func clearTimeTrials() async {
+        await saveTimeTrials { $0.removeAll() }
+    }
+
+    private func saveTimeTrials(_ change: (inout [RunMark]) -> Void) async {
+        guard showsRunningCalendar, !isSavingProfile else { return }
+        isSavingProfile = true
+        defer { isSavingProfile = false }
+        do {
+            var updated = try await profiles.profile()
+            var marks = updated.timeTrialRuns ?? []
+            change(&marks)
+            updated.timeTrialRuns = marks.isEmpty ? nil : marks
+            try await profiles.save(updated)
+            savedChangeCount += 1
+            profile = updated
+            errorMessage = nil
+        } catch {
+            errorMessage = L10n.text("Could not save your plan. Try again.")
+        }
+    }
+
     public var upcomingRunningEntries: [RunningCalendarRow] {
         let today = CalendarDay(clock(), calendar: calendar)
         let warnings = sessionCeilingWarnings

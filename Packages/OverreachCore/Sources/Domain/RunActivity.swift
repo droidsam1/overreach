@@ -39,6 +39,8 @@ public struct RunActivity: Identifiable, Hashable, Codable, Sendable {
     /// Wall-clock time from start to finish, including pauses.
     public var elapsedSeconds: Double?
     public var kind: Kind?
+    /// The athlete marked this run as an all-out 12-minute time trial (ADR-0062). Absent in older backups.
+    public var isTimeTrial: Bool?
 
     public init(
         id: String,
@@ -60,7 +62,8 @@ public struct RunActivity: Identifiable, Hashable, Codable, Sendable {
         runWalk: RunWalkSplits? = nil,
         laps: [RunLap]? = nil,
         elapsedSeconds: Double? = nil,
-        kind: Kind? = nil
+        kind: Kind? = nil,
+        isTimeTrial: Bool? = nil
     ) {
         self.id = id
         self.source = source
@@ -82,6 +85,15 @@ public struct RunActivity: Identifiable, Hashable, Codable, Sendable {
         self.laps = laps
         self.elapsedSeconds = elapsedSeconds
         self.kind = kind
+        self.isTimeTrial = isTimeTrial
+    }
+
+    /// The same run with the athlete's time-trial mark applied, when `marks` names it.
+    public func applying(_ marks: [RunMark]) -> RunActivity {
+        guard isTimeTrial != true, marks.contains(where: { $0.matches(self) }) else { return self }
+        var marked = self
+        marked.isTimeTrial = true
+        return marked
     }
 
     /// Average pace in seconds per kilometre, if distance is known.
