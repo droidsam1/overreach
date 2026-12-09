@@ -1479,7 +1479,7 @@ distance after a manageable conditioning interval is a small editable starting a
 
 ## Running intensities and plan checks
 
-Searched 2026-12-09, from search summaries and abstracts. See ADR-0059.
+Searched 2026-12-09, from search summaries and abstracts. See ADR-0060.
 
 ### `running-fitness-estimate` — limited
 

@@ -4,7 +4,7 @@ import Foundation
 import TrainingServices
 
 extension PlanProjection {
-    /// The running checks Plan shows, for the proposed schedule (ADR-0059).
+    /// The running checks Plan shows, for the proposed schedule (ADR-0060).
     var runningReview: [PlanEvaluation.Diagnostic] {
         guard let goal, goal.running != nil else { return [] }
         let assessment = RunningIntensityAssessment.assess(

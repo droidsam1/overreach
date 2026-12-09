@@ -2,7 +2,7 @@ import Analytics
 import Domain
 import Foundation
 
-/// One answer about running intensity for Plan and the AI plan evaluation (ADR-0035, ADR-0059).
+/// One answer about running intensity for Plan and the AI plan evaluation (ADR-0035, ADR-0060).
 public struct RunningIntensityAssessment: Sendable, Equatable {
     public let estimate: RunningIntensity.Estimate?
     public let targets: [RunningIntensity.Target]
