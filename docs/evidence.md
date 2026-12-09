@@ -1496,6 +1496,77 @@ two weeks before. The line sits between surveyed practice (22% for high mileage)
 Refs: [Wang et al. 2023](https://doi.org/10.1371/journal.pone.0282838);
 [Mujika and Padilla 2003](https://pubmed.ncbi.nlm.nih.gov/12840640/). Reviewed 2026-12-09.
 
+### `running-critical-speed` — limited (planned, no rule yet)
+
+Critical speed (CS) is the boundary between speeds the body can hold in a steady state and speeds it cannot. It is
+fitted from two or three maximal efforts of about 2–15 minutes (distance against time). See the plan in
+[running fitness without a race](design/running-fitness-without-race.md).
+- A cycling comparison of field and laboratory tests found a mean error of 2.2% for CP but 27% for W′ (the work above
+  it); Karsten et al. validated 3, 7 and 12-minute field tests, and a single-visit running field test gave a D′
+  significantly different from the real one (Galbraith et al. 2015). I did not read these papers in full.
+  → Use CS only, never D′.
+- Efforts shorter than 3 minutes raise CS and efforts longer than 30 minutes lower it; different valid trial sets
+  give different CS (Vandewalle et al. 1997; Jones et al. 2010). → Accept efforts of 3–30 minutes only.
+- Speed from watch GNSS or shoe sensors varied about twice as much as power-meter data (CV 10.9% vs 4.9% when predicting a
+  60-minute run from 1, 3 and 10-minute trials; Ruiz-Alías et al. 2024). GNSS speed is also worse on bends and sudden
+  changes. → Take pace over windows of distance and time, never instantaneous speed.
+- Raw Strava-style training data from 31,190 marathoners gave a CS from the best 400 m, 800 m and 5 km that predicted
+  marathon time with 7.7% error (R² 0.695; Smyth and Muniz-Pumares 2020). That is useful for pacing, not precise, and
+  the study did not check CS against a lab test.
+- The moderate–heavy boundary (top of easy running) lies at 82.3% of CS (95% CI 81.1–83.6; 26 studies, 527 runners;
+  80.6% at low CS, 84.2% at high; Hunter et al. 2024). Our easy range (1.2–1.35 × one-hour pace) sits close to this.
+- Critics argue the hyperbolic model holds only for maximal efforts of roughly 2–15 minutes and that published CS often
+  matches a 20–60 minute pace; part of its popularity comes from power-meter marketing (Run-Motion commentary, not
+  peer reviewed). Treat CS as a pace that a runner can hold for about 30–40 minutes, not as a physiological constant.
+Refs: [Karsten et al. 2015](https://research.aber.ac.uk/en/publications/validity-and-reliability-of-critical-power-field-testing/) ·
+[Smyth and Muniz-Pumares 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7664951) ·
+[Ruiz-Alías et al. 2024](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11534629/) ·
+[Hunter et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11933073/) ·
+[Run-Motion](https://en.run-motion.com/critical-speed-running-science-debunks/). Reviewed 2026-12-09.
+
+### `running-training-best-efforts` — heuristic (planned, no rule yet)
+
+A hard effort found in training is a lower bound on fitness, not a measurement: nothing tells the app the runner was
+at the limit. Daniels warns that a non-maximal or easy race gives paces that are too slow
+([VDOT](https://vdoto2.com/LearnMore/TrainingDefinitions)), and the training-data CS above is only as good as the
+best efforts the runner happened to run. COROS uses the last six weeks of training for its running-fitness and race
+predictions ([COROS](https://coros.com/stories/coros-metrics/introducing-running-fitness)); Stryd checks its critical
+power against reported effort ([Stryd](https://blog.stryd.com/2026/02/17/closer-look-improved-critical-power-accuracy-in-adaptive-training/)).
+Both are vendor claims, not validation. Stryd's CP from its website was a realistic but method-dependent estimate,
+about the level of a 3-test CP (Dearing and Paton 2022;
+[Biology of Sport](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10286607/)); a Slowtwitch thread agrees on repeatability
+but notes accuracy was not tested ([thread](https://forum.slowtwitch.com/t/stryd-power-estimates/758319)).
+→ A fitness estimate from training is shown as "at least", never as a limit, and cannot make a goal look
+unrealistic; only a race can. Reviewed 2026-12-09.
+
+### `running-heart-rate-pace` — limited (planned, no rule on paces)
+
+The heart-rate/speed line of an individual is close to linear in submaximal running, but its slope and intercept
+differ between runners, and heat, hills, fatigue and dehydration move it without any change in fitness.
+- Watch VO₂max estimates (heart rate plus pace) carry real error: the Apple Watch read 6.1 mL/kg/min low on average
+  (mean absolute error 13%, n = 30; [Apple Watch 2025](https://pubmed.ncbi.nlm.nih.gov/40373042/)); Garmin and Polar
+  estimates showed large random error ([Polar V800 and Garmin 230](https://pubmed.ncbi.nlm.nih.gov/30640299/)) and
+  mixed results in trained athletes ([Forerunner 245](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12881131/)). A
+  maximal heart rate set 15 bpm low gives about 9% error in the estimate (secondary source,
+  [Wareable](https://www.wareable.com/garmin/how-garmin-calculates-estimates-vo2-max-accuracy)). → No VO₂max or paces
+  from heart rate. Use the watch value only as the user's own device number, if at all.
+- In an older comparison, the heart-rate deflection point gave a threshold speed above the lactate one and could not
+  be validated, and a 30-minute time trial still had a standard error of 0.21 m/s (about 0.76 km/h) for lactate-threshold
+  speed in 27 competitive runners ([methods comparison](https://pubmed.ncbi.nlm.nih.gov/16095403/); summaries only,
+  I could not tie each figure to one paper). → No threshold from the heart-rate curve.
+- Aerobic decoupling (pace-to-heart-rate drift, "Pa:HR") under 5% on a long steady run is Friel's practitioner
+  benchmark; no study validates the 5% line, and heat and dehydration inflate drift
+  ([TrainingPeaks](https://www.trainingpeaks.com/learn/articles/aerobic-endurance-and-decoupling/),
+  [Polar](https://www.polar.com/en/guide/cardiac-drift-effect-on-training)). → May be shown as information on steady runs of
+  an hour or more, labelled a convention, with no recommendation tied to it.
+- A fall in pace at the same heart rate is ambiguous: a summer of data showed drift above 8% and slower pace at similar
+  effort ([Wareable](https://www.wareable.com/smartwatches/my-summer-running-pace-got-slower-what-my-garmin-data-really-showed)),
+  and COROS says heat first lowers efficiency and acclimation restores it
+  ([COROS](https://coros.com/us/stories/coros-coaches/c/training-and-racing-in-the-heat)). A pace × heart-rate
+  "efficiency" correlated with volume and season progress in a small sample ([arXiv 2509.05961](https://arxiv.org/pdf/2509.05961v2)).
+  → Compare only like with like: similar duration, grade and conditions, over several runs, and never state a change in
+  fitness from one run. Reviewed 2026-12-09.
+
 ### Practitioner guidance for the running rules
 
 Checked 2026-12-09 from search summaries. Coaches' books, coaching articles and one elite case study are expert
@@ -1528,3 +1599,12 @@ published Daniels–Gilbert oxygen-cost equation (my check), inside Daniels' 59�
   Suunto's survey of existing marathon plans found peak-to-race-week cuts of 22% ± 12% above 90 km/week and
   50% ± 24% below 40 km/week; it reports practice, not an optimum ([Suunto](https://us.suunto.com/blogs/blog/marathon-taper)).
   Our 30% minimum is above the high-mileage practice and below low-mileage practice. No Canova source was found.
+
+#### Not found for critical speed and heart rate
+
+Checked 2026-12-09. No Magness, Pfitzinger or Canova source prescribes critical speed or a fitness estimate from
+training; Magness's split-threshold session (threshold work broken up with easy recovery when form slips) is the
+nearest practice ([Running Magazine](https://runningmagazine.ca/?p=110911)). No LetsRun or Reddit thread was read;
+the only forum source is the Slowtwitch thread above, cited for repeatability only. No study validates the 5%
+decoupling line or a fitness estimate from training-run best efforts against a race. The plan therefore ships no
+pace from these methods as fact.
