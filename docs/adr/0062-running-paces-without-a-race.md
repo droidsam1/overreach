@@ -1,12 +1,12 @@
-# 0061 — Running paces without a race
+# 0062 — Running paces without a race
 
 - Status: accepted
 - Date: 2026-12-09
-- Amends: [ADR-0060](0060-race-based-running-intensities.md)
+- Amends: [ADR-0061](0061-race-based-running-intensities.md)
 
 ## Context
 
-ADR-0060 gives paces only from a race, so athletes who never race see only the talk test. The evidence
+ADR-0061 gives paces only from a race, so athletes who never race see only the talk test. The evidence
 (`running-critical-speed`, `running-training-best-efforts`) allows a critical-speed estimate from hard training
 efforts, but only as a lower bound: nothing shows a training effort was maximal, and watch speed is noisy. A short
 maximal time trial is the clean source of a maximal effort.

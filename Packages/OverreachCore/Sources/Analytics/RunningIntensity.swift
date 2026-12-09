@@ -2,7 +2,7 @@ import Domain
 import Foundation
 
 /// Current running fitness from race results, the training paces that follow from it and how realistic a time goal
-/// is (ADR-0060). Training runs are never read as maximal efforts: without a recent race there is no pace table.
+/// is (ADR-0061). Training runs are never read as maximal efforts: without a recent race there is no pace table.
 public enum RunningIntensity {
     public static let fitnessEvidence = EvidenceReference(key: "running-fitness-estimate", level: .limited)
     public static let zoneEvidence = EvidenceReference(key: "running-intensity-zones", level: .heuristic)

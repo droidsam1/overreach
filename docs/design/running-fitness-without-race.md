@@ -2,7 +2,7 @@
 
 Plan for the rest of issue #508. Nothing here is built. Evidence: `running-critical-speed`,
 `running-training-best-efforts` and `running-heart-rate-pace` in the [evidence register](../evidence.md#running-intensities-and-plan-checks).
-Builds on [ADR-0060](../adr/0060-race-based-running-intensities.md), which gives paces only from a race.
+Builds on [ADR-0061](../adr/0061-race-based-running-intensities.md), which gives paces only from a race.
 
 ## What the evidence allows
 
@@ -64,7 +64,7 @@ Each slice is one PR, pure Swift first so it tests on Linux.
 
 ## Decisions
 
-Decided 2026-12-09 and recorded in [ADR-0061](../adr/0061-running-paces-without-a-race.md): training-derived paces
+Decided 2026-12-09 and recorded in [ADR-0062](../adr/0062-running-paces-without-a-race.md): training-derived paces
 are shown as "at least", and a 12-minute time trial is offered as the clean source (slice 0). Still open: whether the
 heart-rate trend also appears in Trends (default: Plan only).
 

@@ -4,7 +4,7 @@ import Foundation
 import PresentationKit
 import TrainingServices
 
-/// Training paces with their basis, goal realism and checks on the planned runs (ADR-0060). Nothing here changes
+/// Training paces with their basis, goal realism and checks on the planned runs (ADR-0061). Nothing here changes
 /// the plan.
 public struct RunningIntensityNotice: Hashable, Sendable {
     /// Where the paces come from, or why there are none.
