@@ -9,6 +9,8 @@ Checks:
 - Relative links in agent guidance resolve.
 - No Python bytecode is tracked.
 - Presentation accesses shared training rules and sources through TrainingServices.
+- The week-day vocabulary (`plannedRun`, `plannedStrength`…) is declared once in Domain and DesignSystem, and
+  `WeekDayKind` is built from a `WeekDayState` only in DomainDisplay, so Today and Plan cannot draw it differently.
 - Every evidence key used in code has an entry in docs/evidence.md (ADR-0012).
 - Every row under "Ready to implement" in docs/priorities.md names one unique issue.
 
@@ -123,6 +125,25 @@ def training_services_boundary():
     return problems
 
 
+WEEK_DAY_VOCABULARY = {
+    "Packages/OverreachCore/Sources/Domain/WeekDayState.swift",
+    "Packages/OverreachKit/Sources/DesignSystem/WeekStrip.swift",
+}
+
+
+def week_day_vocabulary():
+    """A new enum of per-day states is how Today and Plan drifted apart (#543): reuse WeekDayState."""
+    declaration = re.compile(r"^\s*case\s+(?!\.)[A-Za-z][A-Za-z, ]*\bplannedRun\b", re.M)
+    problems = []
+    for path in sorted((ROOT / "Packages").rglob("*.swift")):
+        relative = path.relative_to(ROOT).as_posix()
+        if "/Tests/" in relative or relative in WEEK_DAY_VOCABULARY:
+            continue
+        if declaration.search(text(path)):
+            problems.append(f"{relative}: do not declare another planned-run day state; use WeekDayState (Domain).")
+    return problems
+
+
 def evidence_keys():
     registered = set(re.findall(r"^###\s+`([^`]+)`", text(ROOT / "docs/evidence.md"), re.M))
     problems = []
@@ -146,7 +167,7 @@ def priorities():
 
 def main():
     problems = adrs() + backup_fixture() + release_notes() + skills() + links() + bytecode()
-    problems += training_services_boundary() + evidence_keys() + priorities()
+    problems += training_services_boundary() + week_day_vocabulary() + evidence_keys() + priorities()
     print("\n".join(problems) or "Repository rules hold.")
     return 1 if problems else 0
 

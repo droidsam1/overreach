@@ -117,4 +117,21 @@ struct WeekProgressTests {
         #expect(week.days[2].done == .strength && week.days[2].isToday)
         #expect(week.sessionsDone == week.sessionsPlanned)
     }
+
+    @Test func everyDayHasOneStateThatKeepsRunsAndStrengthApart() throws {
+        let linked = PlannedRunCompletion(run(on: 17))
+        let week = try #require(progress(.init(
+            strength: [PlannedStrength(day: day(20), routineID: push)],
+            runs: [
+                PlannedRun(day: day(17), purpose: .easy, durationMinutes: 30, completion: linked),
+                PlannedRun(day: day(19), purpose: .easy, durationMinutes: 20, isOptional: true),
+                PlannedRun(day: day(20), purpose: .easy, durationMinutes: 20),
+            ],
+            sessions: [session(legs, on: 16)], recordedRuns: [run(on: 17)], restDays: [day(18)]
+        )))
+
+        #expect(week.days.map(\.state) == [
+            .strengthDone, .runDone, .restLogged, .plannedRun, .plannedStrength, .empty, .empty,
+        ])
+    }
 }

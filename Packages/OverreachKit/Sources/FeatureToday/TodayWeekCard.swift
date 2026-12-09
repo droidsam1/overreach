@@ -1,5 +1,6 @@
 import DesignSystem
 import Domain
+import DomainDisplay
 import PresentationKit
 import SwiftUI
 import TodayPresentation
@@ -160,13 +161,7 @@ struct TodayWeekCard: View {
     }
 
     static func day(_ cell: TodayWeek.DayCell) -> WeekDay {
-        let kind: WeekDayKind = switch cell.kind {
-        case .strength, .both: .strengthDone
-        case .run: .runDone
-        case .restLogged: .restLogged
-        case .planned: cell.isToday ? .today : .plannedStrength
-        case .nothing: cell.isToday ? .today : .empty
-        }
+        let kind = WeekDayKind(cell.state, isToday: cell.isToday)
         return WeekDay(
             id: cell.id.hashValue, initial: cell.label, kind: kind, accessibilityLabel: cell.accessibilityLabel,
             marksRunWindow: cell.hasRunWindow

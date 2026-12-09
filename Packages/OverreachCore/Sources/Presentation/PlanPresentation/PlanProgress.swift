@@ -85,13 +85,10 @@ public struct PlanProgress: Hashable, Sendable {
 }
 
 public struct PlanWeekDay: Identifiable, Hashable, Sendable {
-    public enum Kind: Hashable, Sendable {
-        case strengthDone, runDone, restLogged, plannedStrength, plannedRun, today, empty
-    }
-
     public let id: CalendarDay
     public let initial: String
-    public let kind: Kind
+    public let state: WeekDayState
+    public let isToday: Bool
     public let accessibilityLabel: String
 
     init(_ day: WeekProgress.Day, calendar: Calendar) {
@@ -100,19 +97,9 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
         let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
         initial = date.formatted(style.weekday(.narrow))
         let weekday = date.formatted(style.weekday(.wide))
-        let state: String
-        switch day.done {
-        case .strength: (kind, state) = (.strengthDone, L10n.text("Strength done"))
-        case .run: (kind, state) = (.runDone, L10n.text("Run done"))
-        case .both: (kind, state) = (.strengthDone, L10n.text("Strength and run done"))
-        case .restLogged: (kind, state) = (.restLogged, L10n.text("Rest logged"))
-        case .nothing where day.plannedStrength: (kind, state) = (.plannedStrength, L10n.text("Planned"))
-        case .nothing where day.plannedRun: (kind, state) = (.plannedRun, L10n.text("Planned"))
-        case .nothing: (kind, state) = (day.isToday ? .today : .empty, L10n.text("Nothing planned"))
-        }
-        accessibilityLabel = day.isToday
-            ? L10n.format("{1}, today: {2}", weekday, state)
-            : L10n.format("{1}: {2}", weekday, state)
+        state = day.state
+        isToday = day.isToday
+        accessibilityLabel = state.accessibilityLabel(weekday: weekday, isToday: day.isToday)
     }
 }
 
