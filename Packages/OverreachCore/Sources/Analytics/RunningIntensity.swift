@@ -2,10 +2,12 @@ import Domain
 import Foundation
 
 /// Current running fitness from race results, the training paces that follow from it and how realistic a time goal
-/// is (ADR-0061). Training runs are never read as maximal efforts: without a recent race there is no pace table.
+/// is (ADR-0061). Training runs are never read as maximal efforts: without a recent race or a time trial the athlete
+/// marked (ADR-0062) there is no pace table.
 public enum RunningIntensity {
     public static let fitnessEvidence = EvidenceReference(key: "running-fitness-estimate", level: .limited)
     public static let zoneEvidence = EvidenceReference(key: "running-intensity-zones", level: .heuristic)
+    public static let timeTrialEvidence = EvidenceReference(key: "running-time-trial", level: .heuristic)
 
     public struct Settings: Sendable {
         /// A race older than this no longer describes current fitness.
@@ -28,6 +30,9 @@ public enum RunningIntensity {
         public var noiseGap = 0.015
         /// Net descent per kilometre above which a race time is not comparable.
         public var maximumNetDescentPerKm = 10.0
+        /// Durations of a run the athlete can mark as a 12-minute time trial, in minutes. A warm-up lap or a stop
+        /// moves the recorded time a little, so the test is not held to exactly 12.
+        public var timeTrialMinutes = 10.0...15.0
 
         public init() {}
     }
@@ -44,6 +49,8 @@ public enum RunningIntensity {
         public let seconds: Double
         public let day: CalendarDay
         public let confidence: Confidence
+        /// The effort is a time trial the athlete marked, not a race.
+        public let isTimeTrial: Bool
 
         /// Equivalent time for another distance. Nil outside the distances the formula was checked on.
         public func predictedSeconds(for meters: Double, settings: Settings = .init()) -> Double? {
@@ -64,8 +71,8 @@ public enum RunningIntensity {
         case withinCurrent, plausible, ambitious, farBeyond
     }
 
-    /// The fastest equivalent performance among recent races. A race is an activity marked as one or linked to a
-    /// planned race.
+    /// The fastest equivalent performance among recent races and time trials. A race is an activity marked as one or
+    /// linked to a planned race; a time trial is a run the athlete marked as one (ADR-0062). Both count the same.
     public static func estimate(
         runs: [RunActivity], schedule: [PlannedRun], today: CalendarDay, calendar: Calendar,
         settings: Settings = .init()
@@ -76,16 +83,31 @@ public enum RunningIntensity {
         let races = RunDeduplication.removingDuplicates(runs).compactMap { run -> Estimate? in
             let day = CalendarDay(run.startedAt, calendar: calendar)
             guard day >= oldest, day <= today,
-                  run.kind == .race || linked.contains(where: { $0.matches(run) }),
+                  run.kind == .race || run.isTimeTrial == true || linked.contains(where: { $0.matches(run) }),
                   isComparable(run, settings: settings) else { return nil }
             return Estimate(distanceMeters: run.distanceMeters, seconds: run.elapsedSeconds ?? run.durationSeconds,
-                            day: day, confidence: day >= current ? .recentRace : .olderRace)
+                            day: day, confidence: day >= current ? .recentRace : .olderRace,
+                            isTimeTrial: run.kind != .race && run.isTimeTrial == true)
         }
         // Compared at 5 km so races of different lengths rank together.
         return races.min {
             ($0.predictedSeconds(for: 5_000, settings: settings) ?? .infinity)
                 < ($1.predictedSeconds(for: 5_000, settings: settings) ?? .infinity)
         }
+    }
+
+    /// Recent runs the athlete can mark as a time trial: about 12 minutes long and passing the same distance, pace
+    /// and descent checks as a race. Newest first.
+    public static func timeTrialCandidates(
+        runs: [RunActivity], today: CalendarDay, calendar: Calendar, settings: Settings = .init()
+    ) -> [RunActivity] {
+        let oldest = today.adding(days: -settings.raceWindowDays, calendar: calendar)
+        return RunDeduplication.removingDuplicates(runs).filter { run in
+            let day = CalendarDay(run.startedAt, calendar: calendar)
+            let minutes = (run.elapsedSeconds ?? run.durationSeconds) / 60
+            return day >= oldest && day <= today && settings.timeTrialMinutes.contains(minutes)
+                && isComparable(run, settings: settings)
+        }.sorted { $0.startedAt > $1.startedAt }
     }
 
     /// Pace ranges derived from the estimate. The goal row is the goal's own pace, not a training prescription.

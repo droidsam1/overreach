@@ -14,11 +14,11 @@ struct RunningIntensityTests {
 
     private func run(
         daysAgo: Int, meters: Double = 5_000, seconds: Double = 1_500, kind: RunActivity.Kind? = nil,
-        loss: Double? = nil
+        loss: Double? = nil, timeTrial: Bool? = nil
     ) -> RunActivity {
         let start = today.adding(days: -daysAgo, calendar: calendar).startDate(in: calendar)
         return RunActivity(id: "\(daysAgo)-\(meters)", source: .garmin, startedAt: start, durationSeconds: seconds,
-                           distanceMeters: meters, elevationLossMeters: loss, kind: kind)
+                           distanceMeters: meters, elevationLossMeters: loss, kind: kind, isTimeTrial: timeTrial)
     }
 
     private func planned(
@@ -68,6 +68,55 @@ struct RunningIntensityTests {
         let stale = run(daysAgo: 90, kind: .race)
         #expect(estimate([jump, downhill, stale]) == nil)
         #expect(estimate([run(daysAgo: 60, kind: .race)])?.confidence == .olderRace)
+    }
+
+    @Test func aMarkedTwelveMinuteRunCountsLikeARace() throws {
+        let trial = run(daysAgo: 5, meters: 3_000, seconds: 720, timeTrial: true)
+        let found = try #require(estimate([trial]))
+        let race = try #require(estimate([run(daysAgo: 5, meters: 3_000, seconds: 720, kind: .race)]))
+        #expect(found.isTimeTrial && !race.isTimeTrial)
+        #expect(found.distanceMeters == 3_000 && found.seconds == 720 && found.confidence == .recentRace)
+        #expect(found.predictedSeconds(for: 5_000) == race.predictedSeconds(for: 5_000))
+        let zones = RunningIntensity.targets(for: found, goal: nil)
+        #expect(zones == RunningIntensity.targets(for: race, goal: nil))
+        #expect(zones.map(\.zone) == [.easy, .threshold, .interval])
+        // A run that is not marked stays a training run.
+        #expect(estimate([run(daysAgo: 5, meters: 3_000, seconds: 720)]) == nil)
+        #expect(estimate([run(daysAgo: 5, meters: 3_000, seconds: 720, timeTrial: false)]) == nil)
+    }
+
+    @Test func aMarkedRunTooShortTooLongOrDownhillIsNotUsed() {
+        #expect(estimate([run(daysAgo: 5, meters: 1_400, seconds: 720, timeTrial: true)]) == nil)
+        #expect(estimate([run(daysAgo: 5, meters: 22_000, seconds: 7_200, timeTrial: true)]) == nil)
+        #expect(estimate([run(daysAgo: 5, meters: 3_000, seconds: 720, loss: 150, timeTrial: true)]) == nil)
+        #expect(estimate([run(daysAgo: 5, meters: 3_000, seconds: 300, timeTrial: true)]) == nil)
+        #expect(estimate([run(daysAgo: 5, meters: 1_500, seconds: 600, timeTrial: true)]) != nil)
+    }
+
+    @Test func aMarkedRunOlderThanTheWindowIsNotUsed() {
+        #expect(estimate([run(daysAgo: 85, meters: 3_000, seconds: 720, timeTrial: true)]) == nil)
+        #expect(estimate([run(daysAgo: 84, meters: 3_000, seconds: 720, timeTrial: true)])?.confidence == .olderRace)
+    }
+
+    @Test func aMarkIsAppliedByTheRunsIdentityAndSurvivesDeduplication() throws {
+        let watch = run(daysAgo: 5, meters: 3_000, seconds: 720)
+        var health = watch
+        health.source = .appleHealth
+        let marked = [health, watch].map { $0.applying([RunMark(health)]) }
+        #expect(marked.map { $0.isTimeTrial } == [true, nil])
+        #expect(RunDeduplication.removingDuplicates(marked).map { $0.isTimeTrial } == [true])
+        #expect(try #require(estimate(marked)).isTimeTrial)
+    }
+
+    @Test func onlyRunsOfAboutTwelveMinutesCanBeMarked() {
+        let twelve = run(daysAgo: 5, meters: 3_000, seconds: 720)
+        let long = run(daysAgo: 4, meters: 9_000, seconds: 3_000)
+        let downhill = run(daysAgo: 3, meters: 3_000, seconds: 720, loss: 150)
+        let old = run(daysAgo: 90, meters: 3_000, seconds: 720)
+        let candidates = RunningIntensity.timeTrialCandidates(
+            runs: [old, downhill, long, twelve], today: today, calendar: calendar
+        )
+        #expect(candidates == [twelve])
     }
 
     @Test func aGoalFarBeyondCurrentFitnessIsSaid() throws {

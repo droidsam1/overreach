@@ -80,6 +80,7 @@ public enum RunDeduplication {
     static func filling(_ kept: RunActivity, from other: RunActivity) -> RunActivity {
         var run = kept
         run.name = run.name ?? other.name
+        run.isTimeTrial = run.isTimeTrial ?? other.isTimeTrial
         run.averageHeartRate = run.averageHeartRate ?? other.averageHeartRate
         run.maxHeartRate = run.maxHeartRate ?? other.maxHeartRate
         run.elevationGainMeters = run.elevationGainMeters ?? other.elevationGainMeters

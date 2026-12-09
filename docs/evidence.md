@@ -1564,6 +1564,19 @@ but notes accuracy was not tested ([thread](https://forum.slowtwitch.com/t/stryd
 → A fitness estimate from training is shown as "at least", never as a limit, and cannot make a goal look
 unrealistic; only a race can. Reviewed 2026-12-09.
 
+### `running-time-trial` — heuristic
+
+A run the athlete marks as a 12-minute all-out time trial counts like a race for the pace table (ADR-0062). The
+validity of a 12-minute test for running was **not verified**: I found no running study I could tie to this exact
+test, and I did not read any in full. The only support is the range check of `running-fitness-estimate`: Riegel's
+equivalence was calibrated from 1.5 km up to a half marathon, and a 12-minute run lies inside it (about 2.5–4 km for
+most runners). The 12-minute length itself comes from field tests of cycling critical power
+(Karsten et al. 2015, see `running-critical-speed`), which is another sport. An effort that was not maximal gives paces
+that are too slow (Daniels, see `running-training-best-efforts`), and nothing in the app can tell. So the test is a
+suggestion, with the conditions that keep it comparable: flat ground, rested, mild weather and a warm-up. Distance
+must be 1.5–21.2 km, the pace and net-descent checks of a race apply, and the 84-day window applies. A run of 10–15
+minutes can be marked; the exact length is not tested. → Heuristic. Refs: none beyond those cited here. Reviewed 2026-12-09.
+
 ### `running-heart-rate-pace` — limited (planned, no rule on paces)
 
 The heart-rate/speed line of an individual is close to linear in submaximal running, but its slope and intercept

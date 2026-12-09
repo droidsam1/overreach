@@ -13,9 +13,18 @@ public struct RunningIntensityNotice: Hashable, Sendable {
     /// Goal realism and the easy-pace check.
     public let notes: [ExplainedLine]
     public let findings: [ExplainedLine]
+    /// A 12-minute test, offered only while there is no race or time trial in the window (ADR-0062).
+    public let timeTrialOffer: TimeTrialOffer?
+    /// The paces come from a run the athlete marked, so the mark can be taken back.
+    public let canUnmarkTimeTrial: Bool
 
-    /// - Parameter isTimeGoal: completion goals get plan checks only, so `basis` explains the missing paces.
-    init(_ assessment: RunningIntensityAssessment, isTimeGoal: Bool, calendar: Calendar, format: Format = .init()) {
+    /// - Parameters:
+    ///   - isTimeGoal: completion goals get plan checks only, so `basis` explains the missing paces.
+    ///   - timeTrialCandidates: recent runs that could be marked as a time trial.
+    init(
+        _ assessment: RunningIntensityAssessment, isTimeGoal: Bool, timeTrialCandidates: [RunActivity] = [],
+        calendar: Calendar, format: Format = .init()
+    ) {
         let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
             .day().month(.abbreviated)
         let date = { (day: CalendarDay) in day.startDate(in: calendar).formatted(style) }
@@ -35,6 +44,9 @@ public struct RunningIntensityNotice: Hashable, Sendable {
             ))
         }
         self.notes = notes
+        canUnmarkTimeTrial = assessment.estimate?.isTimeTrial == true
+        timeTrialOffer = isTimeGoal && assessment.estimate == nil
+            ? TimeTrialOffer(candidates: timeTrialCandidates, calendar: calendar, date: date, format: format) : nil
         findings = assessment.findings.map { finding in
             ExplainedLine(text: Self.text(finding, date: date, format: format), evidence: finding.evidence)
         }
@@ -47,17 +59,27 @@ public struct RunningIntensityNotice: Hashable, Sendable {
         if let estimate {
             let kilometres = format.number(estimate.distanceMeters / 1_000, maxFractionDigits: 1)
             let time = format.minutesAndSeconds(Int(estimate.seconds.rounded()))
-            text = estimate.confidence == .recentRace
-                ? L10n.format("From your race on {1}: {2} km in {3}.", date(estimate.day), kilometres, time)
-                : L10n.format("From an older race, {1}: {2} km in {3}. Treat these paces with caution.",
-                              date(estimate.day), kilometres, time)
+            let recent = estimate.confidence == .recentRace
+            text = switch (estimate.isTimeTrial, recent) {
+            case (false, true):
+                L10n.format("From your race on {1}: {2} km in {3}.", date(estimate.day), kilometres, time)
+            case (false, false):
+                L10n.format("From an older race, {1}: {2} km in {3}. Treat these paces with caution.",
+                            date(estimate.day), kilometres, time)
+            case (true, true):
+                L10n.format("From your time trial on {1}: {2} km in {3}.", date(estimate.day), kilometres, time)
+            case (true, false):
+                L10n.format("From an older time trial, {1}: {2} km in {3}. Treat these paces with caution.",
+                            date(estimate.day), kilometres, time)
+            }
         } else if isTimeGoal {
             text = L10n.text("No race in the last 12 weeks, so there are no paces yet. Train by effort. Link a "
                 + "race or an all-out time trial as a planned race to get paces.")
         } else {
             text = L10n.text("Your goal has no target time, so train by effort.")
         }
-        return ExplainedLine(text: text, evidence: RunningIntensity.fitnessEvidence)
+        return ExplainedLine(text: text, evidence: estimate?.isTimeTrial == true
+            ? RunningIntensity.timeTrialEvidence : RunningIntensity.fitnessEvidence)
     }
 
     private static func effortGuide() -> [ExplainedLine] {
@@ -122,9 +144,13 @@ extension PlanModel {
     /// Nil without a running goal.
     public var runningIntensity: RunningIntensityNotice? {
         guard showsRunningCalendar, let goal = profile.goal, let running = goal.running else { return nil }
-        let assessment = RunningIntensityAssessment.assess(
-            goal: goal, runs: recentRuns, today: CalendarDay(clock(), calendar: calendar), calendar: calendar
+        let today = CalendarDay(clock(), calendar: calendar)
+        let runs = recentRuns.map { $0.applying(profile.timeTrialRuns ?? []) }
+        let assessment = RunningIntensityAssessment.assess(goal: goal, runs: runs, today: today, calendar: calendar)
+        return RunningIntensityNotice(
+            assessment, isTimeGoal: running.targetSeconds != nil,
+            timeTrialCandidates: RunningIntensity.timeTrialCandidates(runs: runs, today: today, calendar: calendar),
+            calendar: calendar
         )
-        return RunningIntensityNotice(assessment, isTimeGoal: running.targetSeconds != nil, calendar: calendar)
     }
 }

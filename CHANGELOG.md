@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Running goal progress shows training paces from a recent race (or effort guidance without one), how realistic a time
   goal is, and planned runs worth reviewing: intensity mix, long-run share, weekly increase and taper. The AI plan
   evaluation reports the same checks.
+- Without a race in the last 12 weeks, running goal progress suggests a 12-minute time trial (warm-up, flat ground,
+  rested, mild weather) and lets you mark a recent run of 10 to 15 minutes as one. A marked run counts like a race for
+  training paces. The validity of a 12-minute test for running is not verified.
 
 ### Fixed
 - Clarified Spanish and Galician labels for back muscles, walking during a run, and the Today screen.
