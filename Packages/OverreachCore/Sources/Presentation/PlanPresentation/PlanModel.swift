@@ -86,6 +86,7 @@ public final class PlanModel {
     private var stalledLifts: [StalledLift] = []
     /// Recorded runs read for the analysis, for the single-session ceiling of dated runs.
     private(set) var recentRuns: [RunActivity] = []
+    private(set) var recentRunHistoryComplete = false
     /// Lifts whose next step was applied on this screen; their stall stays until new sessions show progress.
     private var changedLifts: Set<UUID> = []
     public private(set) var isApplyingLiftChange = false
@@ -519,6 +520,7 @@ public final class PlanModel {
         weekReplanDetails = review.map { WeekReplanDetails(review: $0, routines: routines, calendar: calendar) }
         let runs = runReading.activities
         recentRuns = runs
+        recentRunHistoryComplete = runReading.didRead && !runReading.failed
         let runReadFailed = runReading.failed
         let recordings = (try? await recordedStrength?.strengthActivities(from: start, to: now)) ?? []
         let (analysis, blockProgress) = await Task.detached(priority: .userInitiated) {

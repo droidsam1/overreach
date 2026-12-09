@@ -30,11 +30,16 @@ public enum ContextPlanSnapshot {
         var profile = AthleteProfile()
         profile.goal = try pack.athlete.goal.map { try goal($0, calendar: calendar) }
         profile.declaredBlocks = try pack.athlete.declaredBlocks.map { try block($0, routines: routines) }
+        let coversPreviousWeek = PlanImporter.day(pack.period.from).map {
+            $0 <= today.adding(days: -7, calendar: calendar)
+        } == true && PlanImporter.day(pack.period.to).map {
+            $0 >= today.adding(days: -1, calendar: calendar)
+        } == true
         return PlanEvaluationSnapshot(
             today: today, calendar: calendar, exercises: exercises, routines: routines,
             settings: Dictionary(settings, uniquingKeysWith: { first, _ in first }), profile: profile,
             runs: records.runs.isEmpty ? nil : records.runs.map(\.value),
-            strengthSessions: records.sessions.map(\.value)
+            strengthSessions: records.sessions.map(\.value), coversPreviousRunningWeek: coversPreviousWeek
         )
     }
 

@@ -174,4 +174,41 @@ struct RunningIntensityTests {
     @Test func missingDurationsAreReportedNotReadAsFine() {
         #expect(findings([planned(1, minutes: nil)]) == [.missingDurations(week: today)])
     }
+
+    @Test func firstPlannedWeekUsesTheSevenDaysBeforeToday() {
+        let prior = run(daysAgo: 7, seconds: 2_400)
+        var duplicate = prior
+        duplicate.source = .appleHealth
+        let recorded = [prior, duplicate, run(daysAgo: 8), run(daysAgo: 0)]
+        let schedule = [planned(1), planned(3), planned(8, minutes: 90)]
+        let found = RunningPlanReview.findings(
+            schedule: schedule, targetDate: nil, today: today, calendar: calendar, runs: recorded
+        )
+        #expect(found == [.weeklyIncrease(week: today, fraction: 0.5),
+                          .weeklyIncrease(week: today.adding(days: 7, calendar: calendar), fraction: 0.5)])
+    }
+
+    @Test func incompleteHistorySuppressesTheFirstWeekComparison() {
+        let schedule = [planned(1, minutes: 60)]
+        let prior = run(daysAgo: 3, seconds: 1_800)
+        let invalid = run(daysAgo: 5, seconds: 0)
+        #expect(RunningPlanReview.findings(
+            schedule: schedule, targetDate: nil, today: today, calendar: calendar, runs: [prior, invalid]
+        ).isEmpty)
+        #expect(RunningPlanReview.findings(
+            schedule: schedule, targetDate: nil, today: today, calendar: calendar, runs: [prior],
+            historyComplete: false
+        ).isEmpty)
+        #expect(findings(schedule).isEmpty)
+    }
+
+    @Test func aGapOrRaceWeekDoesNotUseTheRecordedBaseline() {
+        let prior = run(daysAgo: 3, seconds: 1_800)
+        for schedule in [[planned(8, minutes: 60)], [planned(1, .race, minutes: 60)]] {
+            let found = RunningPlanReview.findings(
+                schedule: schedule, targetDate: nil, today: today, calendar: calendar, runs: [prior]
+            )
+            #expect(found.isEmpty)
+        }
+    }
 }
