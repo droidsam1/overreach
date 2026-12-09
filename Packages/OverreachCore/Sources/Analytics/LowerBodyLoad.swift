@@ -5,7 +5,7 @@ import Foundation
 /// The defaults are `concurrent-lower-body-run` in the evidence register.
 public enum LowerBodyLoad {
     public struct Settings: Sendable {
-        /// What makes a session heavy for the legs: the one rule of `ConcurrentFatigue` (ADR-0058).
+        /// What makes a session heavy for the legs: the one rule of `ConcurrentFatigue` (ADR-0059).
         public var fatigue = ConcurrentFatigue.Settings()
         /// Whole calendar days after a heavy leg session from which soreness counts as lasting: 4 days is at least
         /// 72 h, when typical soreness has faded (`soreness-after-heavy-legs`, a heuristic).

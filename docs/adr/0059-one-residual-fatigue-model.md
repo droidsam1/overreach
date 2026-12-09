@@ -1,4 +1,4 @@
-# 0058 — One residual-fatigue model for strength and running
+# 0059 — One residual-fatigue model for strength and running
 
 - **Status:** Accepted
 - **Date:** 2026-12-09

@@ -1,7 +1,7 @@
 import Domain
 import Foundation
 
-/// One model of how strength and running sessions affect each other (`concurrent-residual-fatigue`, ADR-0058).
+/// One model of how strength and running sessions affect each other (`concurrent-residual-fatigue`, ADR-0059).
 ///
 /// The evidence supports rule-based windows by system, not numeric per-muscle recovery curves: recovery after heavy
 /// lower-body work varies with volume, proximity to failure, exercise and the person, and the repeated-bout effect

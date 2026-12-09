@@ -4,7 +4,7 @@ import Testing
 
 @testable import Analytics
 
-/// Replay fixtures for the residual-fatigue model (#507, ADR-0058): recorded sessions in the shape the app stores
+/// Replay fixtures for the residual-fatigue model (#507, ADR-0059): recorded sessions in the shape the app stores
 /// them, and the answer the model gives for the next one.
 @Suite("Concurrent fatigue replay")
 struct ConcurrentFatigueReplayTests {

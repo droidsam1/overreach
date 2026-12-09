@@ -51,7 +51,7 @@ struct DayTrainingTests {
     }
 
     @Test func leavesTheTimingUnknownWithoutAHeavyLegSessionOrRun() {
-        // Four sets of 10 are moderate leg work; 5 reps or fewer would be heavy (ADR-0058).
+        // Four sets of 10 are moderate leg work; 5 reps or fewer would be heavy (ADR-0059).
         let training = assess(sessions: [
             session(squat, hoursAgo: 60, sets: 4, reps: 10), session(bench, hoursAgo: 5, sets: 10),
         ])

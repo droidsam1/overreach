@@ -27,7 +27,7 @@ public struct RotationProjection: Hashable, Sendable {
     }
 
     public struct Settings: Sendable {
-        /// What makes a workout heavy for the legs, and how rest days next to it suit a run (ADR-0058).
+        /// What makes a workout heavy for the legs, and how rest days next to it suit a run (ADR-0059).
         public var fatigue = ConcurrentFatigue.Settings()
         /// Longest usual gap between sessions that is still projected.
         public var longestCadenceDays = 4

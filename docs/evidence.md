@@ -1256,7 +1256,7 @@ training outcomes and acute fatigue studies inform the check. [Evidence and repl
 ### `concurrent-residual-fatigue` — limited
 
 One model of how strength and running sessions affect each other, used by Today, Plan placement and the AI plan
-evaluator (`ConcurrentFatigue`, ADR-0058, #507). Searched 2026-12-09 (meta-analyses and reviews first, then trials).
+evaluator (`ConcurrentFatigue`, ADR-0059, #507). Searched 2026-12-09 (meta-analyses and reviews first, then trials).
 *Chronic:* concurrent training does not blunt hypertrophy or maximal strength on average; explosive strength is the
 outcome most affected, mostly within one session (Schumann et al. 2022). Lower-limb maximal strength is slightly lower
 with most endurance modes, interval running no worse than others, all intervals crossing zero (Chen et al. 2024,
