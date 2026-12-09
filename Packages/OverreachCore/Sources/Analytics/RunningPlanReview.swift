@@ -38,19 +38,19 @@ public enum RunningPlanReview {
     }
 
     /// Reviews the seven-day weeks starting today. Optional, postponed, completed and rest entries are left out.
-    /// `targetDate` stands for the race when the schedule has no primary race. Recorded `runs` give the days before
-    /// today in the taper comparison.
+    /// `targetDate` stands for the race when the schedule has no primary race. Recorded runs give the days before
+    /// today in the taper comparison and, when the read succeeded, the first week's progression baseline.
     public static func findings(
         schedule: [PlannedRun], targetDate: CalendarDay?, today: CalendarDay, calendar: Calendar,
-        runs recorded: [RunActivity] = [], settings: Settings = .init()
+        runs recorded: [RunActivity] = [], historyComplete: Bool = true, settings: Settings = .init()
     ) -> [Finding] {
         let pending = schedule.filter {
             $0.day >= today && $0.purpose != .rest && !$0.isPostponed && !$0.isOptional && $0.completion == nil
         }
         let weeks = Dictionary(grouping: pending) { days(from: today, to: $0.day, calendar: calendar) / 7 }
         var result: [Finding] = []
-        var previousMinutes: Int?
-        var previousIndex: Int?
+        var previousMinutes = historyComplete ? baselineMinutes(recorded, today: today, calendar: calendar) : nil
+        var previousIndex = -1
         for index in weeks.keys.sorted() {
             let runs = weeks[index, default: []]
             let start = today.adding(days: index * 7, calendar: calendar)
@@ -80,12 +80,12 @@ public enum RunningPlanReview {
                 result.append(.longRunLength(week: start, minutes: longest))
             }
             if let previousMinutes, previousIndex == index - 1, !runs.contains(where: { $0.purpose == .race }) {
-                let increase = Double(total - previousMinutes) / Double(previousMinutes)
+                let increase = (Double(total) - previousMinutes) / previousMinutes
                 if increase > settings.maximumWeeklyIncrease {
                     result.append(.weeklyIncrease(week: start, fraction: increase))
                 }
             }
-            previousMinutes = total
+            previousMinutes = Double(total)
             previousIndex = index
         }
         if let race = raceDay(pending, targetDate: targetDate, today: today),
@@ -94,6 +94,16 @@ public enum RunningPlanReview {
             result.append(.missingTaper(race: race))
         }
         return result
+    }
+
+    private static func baselineMinutes(_ runs: [RunActivity], today: CalendarDay, calendar: Calendar) -> Double? {
+        let start = today.adding(days: -7, calendar: calendar).startDate(in: calendar)
+        let end = today.startDate(in: calendar)
+        let durations = RunDeduplication.removingDuplicates(runs.filter { $0.startedAt >= start && $0.startedAt < end })
+            .map(\.durationSeconds)
+        guard !durations.isEmpty, durations.allSatisfy({ $0.isFinite && $0 > 0 }) else { return nil }
+        let minutes = durations.reduce(0, +) / 60
+        return minutes.isFinite && minutes > 0 ? minutes : nil
     }
 
     private static func isHard(_ run: PlannedRun) -> Bool {

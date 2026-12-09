@@ -4,6 +4,9 @@ Follow-up plan for issue #508. Evidence: `running-time-trial`, `running-critical
 `running-training-best-efforts` and `running-heart-rate-pace` in the [evidence register](../evidence.md#running-intensities-and-plan-checks).
 Builds on [ADR-0061](../adr/0061-race-based-running-intensities.md), which gives paces only from a race.
 
+Plan and AI plan evaluation also compare the first planned week with the preceding seven days of recorded running
+when the history supports it. [ADR-0063](../adr/0063-review-first-running-week.md)
+
 ## What the evidence allows
 
 - **Critical speed (CS) from training best efforts: yes, as "at least".** Efforts of 3–30 minutes can be fitted, CS

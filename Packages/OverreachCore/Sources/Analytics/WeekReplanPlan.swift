@@ -174,7 +174,7 @@ struct WeekReplanPlan {
         return !races.contains { race in race >= today && target >= day(-days, from: race) }
     }
 
-    // TODO(#507): use the session-compatibility / residual-fatigue API once it exists instead of these checks.
+    // TODO(#547): place moved sessions with `ConcurrentFatigue` (ADR-0060) instead of these checks.
     /// A free day from today to the end of the lookback window ahead: no other dated strength or strength rest
     /// that day or next to it, no quality run or race that day or the next (`concurrent-lower-body-run`).
     func strengthTarget(for entry: PlannedStrength) -> CalendarDay? {

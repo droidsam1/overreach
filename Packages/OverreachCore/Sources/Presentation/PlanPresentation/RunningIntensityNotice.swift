@@ -146,7 +146,9 @@ extension PlanModel {
         guard showsRunningCalendar, let goal = profile.goal, let running = goal.running else { return nil }
         let today = CalendarDay(clock(), calendar: calendar)
         let runs = recentRuns.map { $0.applying(profile.timeTrialRuns ?? []) }
-        let assessment = RunningIntensityAssessment.assess(goal: goal, runs: runs, today: today, calendar: calendar)
+        let assessment = RunningIntensityAssessment.assess(
+            goal: goal, runs: runs, today: today, calendar: calendar, historyComplete: recentRunHistoryComplete
+        )
         return RunningIntensityNotice(
             assessment, isTimeGoal: running.targetSeconds != nil,
             timeTrialCandidates: RunningIntensity.timeTrialCandidates(runs: runs, today: today, calendar: calendar),

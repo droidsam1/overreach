@@ -125,6 +125,21 @@ struct PlanEvaluationTests {
         #expect(second.changes?.routines.allSatisfy { $0.action == .keep } == true)
     }
 
+    @Test(arguments: [true, false])
+    func firstPlannedWeekUsesRecordedRunningWhenCovered(_ covered: Bool) {
+        let candidate = plan
+            .replacingOccurrences(of: #"{"kind": "hybrid"}"#,
+                                  with: #"{"kind": "hybrid", "running": {"distanceMeters": 5000}}"#)
+            .replacingOccurrences(of: #""distanceMeters": 2000"#, with: #""durationMinutes": 30"#)
+        let snapshot = PlanEvaluationSnapshot(
+            today: start, calendar: calendar, exercises: [exercise],
+            runs: [recorded("prior", daysAgo: 4, meters: 3_000)], coversPreviousRunningWeek: covered
+        )
+        let report = PlanImporter.evaluate(candidate, snapshot: snapshot)
+        #expect(report.canImport)
+        #expect(report.warnings.contains { $0.code == "runWeeklyIncrease" } == covered)
+    }
+
     @Test func reflectsSharedPlacementAndDistanceFitting() throws {
         // #491 and #492 own the shared fitting and placement fixes.
         let candidate = """

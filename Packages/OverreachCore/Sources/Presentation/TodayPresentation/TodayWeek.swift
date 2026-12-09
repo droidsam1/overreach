@@ -7,22 +7,11 @@ import TrainingServices
 /// progress and its segments, one summary line and today's session. The counts come from `WeekProgress`, the answer
 /// Plan shares.
 public struct TodayWeek: Hashable, Sendable {
-    public enum DayKind: Hashable, Sendable {
-        /// Filled circle: a strength session, a run or both were done.
-        case strength, run, both
-        /// Green outline with a moon: rest was logged.
-        case restLogged
-        /// Outline: something is planned and not done yet.
-        case planned
-        /// Dashed: nothing planned, nothing done.
-        case nothing
-    }
-
     public struct DayCell: Identifiable, Hashable, Sendable {
         public let id: CalendarDay
         /// Narrow weekday: "M", "T", "W"…
         public let label: String
-        public let kind: DayKind
+        public let state: WeekDayState
         public let isToday: Bool
         /// A small dot: a rest day of the strength rotation that suits an easy run. Nothing is planned for it.
         public let hasRunWindow: Bool
@@ -77,8 +66,8 @@ extension TodayWeek {
             let window = today.runWindowDays.contains(day.day) && day.done == .nothing && !day.isPlanned
             let windowNote = window ? ". " + L10n.text("Good day for an easy run") : ""
             return DayCell(
-                id: day.day, label: label, kind: kind(of: day), isToday: day.isToday, hasRunWindow: window,
-                accessibilityLabel: accessibility(full, day) + windowNote
+                id: day.day, label: label, state: day.state, isToday: day.isToday, hasRunWindow: window,
+                accessibilityLabel: day.state.accessibilityLabel(weekday: full, isToday: day.isToday) + windowNote
             )
         }
         let planned = progress.sessionsPlanned
@@ -100,28 +89,6 @@ extension TodayWeek {
             summary: summary(progress),
             session: session(today, progress: progress, format: format)
         )
-    }
-
-    private static func kind(of day: WeekProgress.Day) -> DayKind {
-        switch day.done {
-        case .strength: .strength
-        case .run: .run
-        case .both: .both
-        case .restLogged: .restLogged
-        case .nothing: day.isPlanned ? .planned : .nothing
-        }
-    }
-
-    private static func accessibility(_ weekday: String, _ day: WeekProgress.Day) -> String {
-        let state = switch day.done {
-        case .strength: L10n.text("Strength done")
-        case .run: L10n.text("Run done")
-        case .both: L10n.text("Strength and run done")
-        case .restLogged: L10n.text("Rest logged")
-        case .nothing where day.isPlanned: L10n.text("Planned")
-        case .nothing: L10n.text("Nothing planned")
-        }
-        return day.isToday ? L10n.format("{1}, today: {2}", weekday, state) : L10n.format("{1}: {2}", weekday, state)
     }
 
     private static func summary(_ progress: WeekProgress) -> String {

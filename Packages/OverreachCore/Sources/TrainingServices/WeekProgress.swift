@@ -30,6 +30,17 @@ public struct WeekProgress: Hashable, Sendable {
         public let isDeload: Bool
 
         public var isPlanned: Bool { plannedStrength || plannedRun }
+
+        /// The one answer every week strip draws (Today and Plan).
+        public var state: WeekDayState {
+            switch done {
+            case .strength: .strengthDone
+            case .run: .runDone
+            case .both: .bothDone
+            case .restLogged: .restLogged
+            case .nothing: plannedStrength ? .plannedStrength : plannedRun ? .plannedRun : .empty
+            }
+        }
     }
 
     /// The week of the declared block that contains today.

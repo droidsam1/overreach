@@ -12,7 +12,7 @@ public struct RunningIntensityAssessment: Sendable, Equatable {
     public let easyRunsTooFast: Bool
 
     public static func assess(
-        goal: TrainingGoal, runs: [RunActivity], today: CalendarDay, calendar: Calendar
+        goal: TrainingGoal, runs: [RunActivity], today: CalendarDay, calendar: Calendar, historyComplete: Bool = true
     ) -> Self {
         let schedule = goal.scheduledRuns
         // A completion-only goal gets no pace prescription.
@@ -27,7 +27,7 @@ public struct RunningIntensityAssessment: Sendable, Equatable {
         }
         let findings = RunningPlanReview.findings(
             schedule: schedule, targetDate: goal.running?.targetSeconds == nil ? nil : goal.targetDate,
-            today: today, calendar: calendar, runs: runs
+            today: today, calendar: calendar, runs: runs, historyComplete: historyComplete
         )
         return Self(estimate: estimate, targets: targets, realism: realism, findings: findings,
                     easyRunsTooFast: easyRunsTooFast(schedule, estimate: estimate, targets: targets,

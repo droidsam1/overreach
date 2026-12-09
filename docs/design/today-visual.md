@@ -29,6 +29,12 @@ Today and the charts all read it). Green, amber and red are states and never mea
 | Done surface, dark / light | `#1E1836` / `#EEE9FD` | `#0F1E33` / `#E8F0FC` | `#2A1424` / `#FCE7F3` | `#0F2624` / `#E0F5F2` |
 | Done border, dark / light | `#3A2E66` / `#CFC2F6` | `#1E3F66` / `#B5CDF2` | `#5C2A4A` / `#F5B8D9` | `#1E4F4A` / `#A7DDD5` |
 
+**One vocabulary for days.** Every surface that draws a week (Today, Plan, any future one) uses `WeekDayState`
+(Domain), decided by `WeekProgress.Day.state` and drawn through `WeekDayKind(_:isToday:)` (`DomainDisplay`): filled =
+done, outline = planned, the symbol and colour name the activity (a planned run is a blue runner, a planned lift a violet
+dumbbell), a ring marks today while it is open. Never add a per-screen day enum or map a state in a feature.
+`scripts/check-repo.py` and the tests in `DomainDisplayTests` and `DesignSystemTests` enforce it.
+
 Done takes the colour of what was done (`StatusTone.completed(_:)`): strength violet, run blue, walk pink, rest teal.
 A mixed day, or one the model cannot classify, uses the neutral ink `StatusTone.done` (light values: accent
 `#111827`, surface `#F1F2F4`, border `#D1D5DB`). `StatusTone.color` equals `accent`: no system `.green`, `.orange`,
