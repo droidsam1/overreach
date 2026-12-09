@@ -32,7 +32,8 @@ extension PlanImporter {
             candidateVersion: version, readable: proposal != nil, canImport: preview.canImport,
             mode: proposal.map { $0.isExtending ? "extend" : "replace" },
             errors: preview.issues.map(PlanEvaluation.Diagnostic.init),
-            warnings: preview.warnings.map(PlanEvaluation.Diagnostic.init) + (proposed?.constraints ?? []),
+            warnings: preview.warnings.map(PlanEvaluation.Diagnostic.init)
+                + (proposed?.constraints ?? []) + (proposed?.runningReview ?? []),
             current: current.value, proposed: proposed?.value, changes: proposed?.changes(preview),
             actualRunning: history.value
         )

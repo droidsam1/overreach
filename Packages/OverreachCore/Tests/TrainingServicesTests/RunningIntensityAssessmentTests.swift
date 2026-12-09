@@ -1,0 +1,50 @@
+import Analytics
+import Domain
+import Foundation
+import Testing
+import TrainingServices
+
+@Suite("Running intensity assessment")
+struct RunningIntensityAssessmentTests {
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
+        return calendar
+    }()
+    private let today = CalendarDay(year: 2026, month: 11, day: 20)
+
+    private func run(daysAgo: Int, seconds: Double, kind: RunActivity.Kind? = nil) -> RunActivity {
+        let start = today.adding(days: -daysAgo, calendar: calendar).startDate(in: calendar)
+        return RunActivity(id: "\(daysAgo)", source: .garmin, startedAt: start, durationSeconds: seconds,
+                           distanceMeters: 5_000, kind: kind)
+    }
+
+    private func goal(targetSeconds: Int?, easy: [RunActivity]) -> TrainingGoal {
+        var goal = TrainingGoal(kind: .hybrid)
+        goal.running = RunningGoal(distanceMeters: 5_000, targetSeconds: targetSeconds)
+        goal.setRunningSchedule(easy.map {
+            PlannedRun(day: CalendarDay($0.startedAt, calendar: calendar), purpose: .easy,
+                       completion: PlannedRunCompletion($0))
+        })
+        return goal
+    }
+
+    @Test func easyRunsRunTooFastAreNoticed() {
+        let easy = [2, 4, 6, 8].map { run(daysAgo: $0, seconds: 1_600) }
+        let assessment = RunningIntensityAssessment.assess(
+            goal: goal(targetSeconds: 1_440, easy: easy), runs: easy + [run(daysAgo: 20, seconds: 1_500, kind: .race)],
+            today: today, calendar: calendar
+        )
+        #expect(assessment.easyRunsTooFast)
+        #expect(assessment.targets.map(\.zone) == [.easy, .threshold, .interval, .goal])
+    }
+
+    @Test func aGoalWithoutATimeGetsNoPaces() {
+        let assessment = RunningIntensityAssessment.assess(
+            goal: goal(targetSeconds: nil, easy: []), runs: [run(daysAgo: 20, seconds: 1_500, kind: .race)],
+            today: today, calendar: calendar
+        )
+        #expect(assessment.estimate == nil)
+        #expect(assessment.targets.isEmpty)
+    }
+}

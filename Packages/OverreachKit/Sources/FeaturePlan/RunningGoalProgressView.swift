@@ -19,6 +19,9 @@ struct RunningGoalProgressView: View {
                             Text(progress.status).foregroundStyle(.secondary)
                         }
                     }
+                    if let intensity = model.runningIntensity {
+                        RunningIntensityCards(intensity: intensity)
+                    }
                     SectionHeader(Text("Linked runs"))
                     if progress.rows.isEmpty {
                         Text("Link a recorded run in the running calendar to see it here.")
@@ -55,6 +58,28 @@ struct RunningGoalProgressView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .sheet(item: $selected) { row in RunningPainView(model: model, row: row) }
+    }
+}
+
+private struct RunningIntensityCards: View {
+    let intensity: RunningIntensityNotice
+
+    var body: some View {
+        SectionHeader(Text("Training intensity"))
+        card([intensity.basis] + intensity.targets + intensity.notes)
+        if !intensity.findings.isEmpty {
+            SectionHeader(Text("Planned runs to review"))
+            card(intensity.findings)
+        }
+    }
+
+    private func card(_ lines: [ExplainedLine]) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.small) {
+                ExplainedLines(lines: lines)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
