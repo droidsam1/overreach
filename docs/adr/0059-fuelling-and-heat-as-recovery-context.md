@@ -77,6 +77,18 @@ sources were read from abstracts or excerpts, not full text (see Limits).
     early-detection tool exists. One 2026 conference abstract in active adults found HRV (RMSSD) higher on adequate
     than on low energy availability days while heart rate did not differ. Resting HR is therefore a weak signal.
 
+11. **Menstrual red flag.** Secondary amenorrhea is usually defined as 3 months or more without periods in women who
+    were regular (6 months if previously irregular); the exercise literature also uses fewer than 5 periods in 12
+    months, and oligomenorrhea is cycles longer than 35 days. Sources: [AAP Triad handout](https://www.aap.org/globalassets/publications/coya/female-athlete-triad_final_secured.1.0.pdf),
+    [AFP 2018 Triad review](https://www.aafp.org/pubs/afp/issues/2018/0415/p499.html), [StatPearls](https://www.ncbi.nlm.nih.gov/books/NBK430787/).
+    World Athletics gives 3 to 12 consecutive missed menses, so the cut-off varies by source. Reviews call
+    exercise-related amenorrhea a diagnosis of exclusion that is abnormal even in elite runners and should not be
+    dismissed as normal training ([Amenorrhea in the Female Athlete, PMID 27031318](https://pubmed.ncbi.nlm.nih.gov/27031318/)).
+    The IOC and the Triad Coalition (2014 consensus, 2025 update in *Sports Med*) tie menstrual irregularity to bone
+    stress injury and call for medical evaluation. Pregnancy must be excluded first. I did not read the 2025
+    update, and REDs CAT2 indicator lists (its red tier is 3 primary indicators plus 2 secondary, or 4 primary) were
+    only seen in snippets.
+
 ## Decision
 
 1. **No energy-availability number, no calorie or macro targets, no food logging, no supplement advice.** Findings 3
@@ -102,9 +114,14 @@ sources were read from abstracts or excerpts, not full text (see Limits).
 5. **Missing data lowers confidence.** Fewer than three signals with data, or no body-mass data, shows nothing.
    Intentional diet changes are acknowledged: "I am changing weight on purpose" (one tap, remembered for 8 weeks)
    hides the body-mass signal but not the others. A "don't show fuelling cues" setting turns the cue off for good.
-6. **Red flags escalate to "see a clinician".** Missing periods for 3 months or more, stress-fracture or recurrent bone
-   pain, fainting, a rapid unplanned drop in mass, or eating distress go straight to the clinician message with no
-   training advice. The app does not ask about eating disorders; it points to professional help when the user reports
+6. **Red flags escalate to "see a clinician".** For users with natural-cycle tracking, no period for 3 months or more
+   (6 months if cycles were irregular before), fewer than 5 periods in 12 months or cycles longer than 35 days
+   repeatedly; also a stress fracture or recurrent bone pain, fainting, a rapid unplanned drop in mass, or eating
+   distress. These go straight to the clinician message with no training advice. The menstrual flags apply only
+   when no hormonal contraception, pregnancy, breastfeeding or menopause is recorded, since those explain missing
+   periods. For men no flag is scored: persistent loss of morning erections or low libido is named in the help text
+   as a reason to see a doctor, because it is the most specific symptom of low testosterone, which low energy
+   availability can suppress; the source is general medical guidance, not a validated athlete screen. The app does not ask about eating disorders; it points to professional help when the user reports
    distress.
 7. **Heat is run context, not a rule on load.** Compute dew point from the forecast's temperature and relative humidity
    (`WeatherImport` already fetches both) and show a note on a planned or recorded run in tiers of temperature plus
@@ -136,6 +153,8 @@ Simpson and Mazzeo were not read in full text, and the WBGT race analysis, the 2
 CAT2 biomarker review were not opened. Coaching sources are blogs and calculators of a commercial nature. I found no
 forum thread, no published position of elite coaches (Magness, Canova, Daniels), no recreational hybrid-athlete
 prevalence, no validated trend threshold for body mass, no 2025 concurrent-training protein stand and no urine-colour
-or drink-to-thirst source. The "3 months without a period" red flag was not verified against a source (check before
-release). The ACSM 2007 statement predates the debate on drinking to thirst and is older than the five-year window; it
-is cited as a landmark only.
+or drink-to-thirst source. The 3-month menstrual flag now rests on clinical reviews and handouts; the 2025 Triad
+update and the CAT2 indicator lists were not read in full. The male symptom guidance comes from general medical pages.
+Coaching blogs mention missed periods as a red flag, but no statement by a named elite coach was found. The ACSM 2007
+statement predates the debate on drinking to thirst and is older than the five-year window; it is cited as a landmark
+only.

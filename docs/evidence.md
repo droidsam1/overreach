@@ -1194,6 +1194,21 @@ Self-reported athlete intake is about 10–50 % below doubly-labelled-water expe
 [Nutr J 2014;13:41](https://doi.org/10.1186/1475-2891-13-41) · [ISSN protein 2017](https://doi.org/10.1186/s12970-017-0177-8) ·
 [ISSN nutrient timing 2017](https://doi.org/10.1186/s12970-017-0189-4). Reviewed 2026-12-09.
 
+### `menstrual-red-flag` — limited (referral wording)
+Secondary amenorrhea is usually defined as 3 months or more without periods in women with regular cycles (6 months if
+irregular before); the exercise literature also uses fewer than 5 periods in 12 months, and oligomenorrhea is cycles
+over 35 days. World Athletics gives 3 to 12 consecutive missed menses, so the cut-off varies. Reviews call
+exercise-related amenorrhea abnormal even in elite runners and a diagnosis of exclusion; pregnancy comes first. The Triad
+consensus links menstrual irregularity to bone stress injury. → With natural-cycle tracking and no hormonal
+contraception, pregnancy, breastfeeding or menopause recorded, 3 months without a period (6 if previously irregular),
+fewer than 5 periods in 12 months or repeated cycles over 35 days show only "see a doctor", no training advice. For men
+nothing is scored; help text names persistent loss of morning erections or low libido as a reason to see a doctor
+(general medical guidance, not an athlete screen). Refs:
+[AAP Triad handout](https://www.aap.org/globalassets/publications/coya/female-athlete-triad_final_secured.1.0.pdf) ·
+[AFP 2018](https://www.aafp.org/pubs/afp/issues/2018/0415/p499.html) ·
+[StatPearls](https://www.ncbi.nlm.nih.gov/books/NBK430787/) ·
+[Amenorrhea in the Female Athlete, PMID 27031318](https://pubmed.ncbi.nlm.nih.gov/27031318/). Reviewed 2026-12-09.
+
 ### `nutrition-tracking-harms` — limited (guardrail)
 Calorie-tracker use associates with eating concern and restraint (cross-sectional; Simpson and Mazzeo 2017); athlete data
 are thin. → No default calorie goals, no weight-loss nudges, no eating questions; red flags go to "see a clinician".
