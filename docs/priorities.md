@@ -24,6 +24,8 @@ hybrid athlete. The device and external review steps below have their own accept
 
 Agents can prepare these but not finish them.
 
+- Check the running intensity views with large text and VoiceOver — [#537](https://github.com/droidsam1/overreach/issues/537).
+
 - Review opt-in automatic next-set changes, overrides and set outcomes on iPhone — [#520](https://github.com/droidsam1/overreach/issues/520).
 
 - Validate the circadian timing thresholds on real histories — [#349](https://github.com/droidsam1/overreach/issues/349).

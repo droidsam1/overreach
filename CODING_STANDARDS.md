@@ -31,7 +31,9 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 - Anything that produces a recommendation returns its reasons, each with an evidence level.
 - A rule that recommends, proposes or evaluates (progression, stalls, deloads, readiness, load, cycle, walking,
   nutrition) rests on the most robust recent evidence: current meta-analyses, position stands and RCTs, searched
-  before writing the rule. Where evidence runs out, use a labelled heuristic.
+  before writing the rule, then checked against expert committees, elite coaches, specialist forums and professional
+  heuristics ([where to look](docs/evidence.md#where-to-look)); those never raise a level. Where evidence runs out,
+  use a labelled heuristic.
 - Record the evidence in [docs/evidence.md](docs/evidence.md) and cite its key in code with `EvidenceReference`;
   `check-repo.py` fails on a key with no entry.
 - Health-facing advice ships with the evidence disclaimer and after an adversarial evidence review

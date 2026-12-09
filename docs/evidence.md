@@ -7,6 +7,31 @@ configurable). Keys are referenced from code as `EvidenceReference(key:level:)`.
 
 Latest full review: `docs/evidence-review-2026-11.md` (2026-11-20), with open findings and proposed entries.
 
+## Where to look
+
+Before a rule, search in this order (ADR-0012, ADR-0052) and write down what each step found, including nothing:
+1. **Syntheses and trials**: umbrella reviews, meta-analyses, systematic reviews, RCTs.
+2. **Expert committees and position stands**: ACSM, NSCA, ISSN, ECSS, IOC, BASES, UKSCA, World Athletics and national
+   federations.
+3. **Elite and world-class coaches and recognised practitioners**, in their books, articles and interviews. Running:
+   Daniels, Pfitzinger, Magness, Canova, Hansons, Seiler, Fitzgerald. Strength and hypertrophy: Helms, Schoenfeld,
+   Israetel (Renaissance Periodization), Nuckols (Stronger By Science), Tuchscherer (RPE), Zourdos (RIR), Krieger, and
+   bodybuilding coaches' published practice. A coach's method is a heuristic, not a finding.
+4. **Specialist forums** to find the questions, failure modes and edge cases that trials miss. Running: LetsRun,
+   r/AdvancedRunning, Slowtwitch, Strength Running. Strength and bodybuilding: Stronger By Science forum,
+   r/weightroom, r/naturalbodybuilding, Elitefts, T-Nation. A forum thread is anecdote.
+5. **Professional heuristics** from coaching education and federations (rules of thumb such as set ranges, RIR targets,
+   weekly volume landmarks, taper or long-run shares).
+
+Rules for using the last three steps:
+- They never raise an evidence level. They can confirm a `heuristic`, show where practice disagrees with the trials, or
+  send you back to step 1 with a sharper question.
+- Cite the source with a link and the date read. Name a forum thread only if it was read, and say it is anecdote.
+- State disagreements between experts and between experts and trials as residual uncertainty; do not pick silently.
+- Flag commercial methods (vendor metrics, brand-specific protocols) that have no independent validation.
+- The same pass applies to running and to strength and hypertrophy rules. Put sources checked and what changed in the
+  PR description and in the entry's `Reviewed` line.
+
 ## Menstrual cycle
 
 ### `cycle-phase-performance` — limited (no phase-based rules)
