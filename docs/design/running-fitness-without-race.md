@@ -27,6 +27,9 @@ Builds on [ADR-0059](../adr/0059-race-based-running-intensities.md), which gives
 
 Each slice is one PR, pure Swift first so it tests on Linux.
 
+0. **Time trial** (`Domain`, `Analytics`, `FeaturePlan`). An optional marker on a run activity, additive (ADR-0018),
+   that makes `RunningIntensity.estimate` treat it like a race. Plan suggests a 12-minute test when there is no race.
+
 1. **Best efforts curve** (`Analytics`, new `RunningBestEfforts`). From the runs' samples or laps, the fastest pace
    over fixed distances (400 m to 10 km) and times (3, 5, 8, 12, 20, 30 min) in the last 42 days. Pace is distance
    over time of a window, not instantaneous speed. Skip windows with pauses, net descent over 10 m/km, or implausible
@@ -59,14 +62,11 @@ Each slice is one PR, pure Swift first so it tests on Linux.
 - Anonymised `.fit` recordings from `run-walk-recordings` for realistic GPS noise.
 - Heart-rate trend: heat-free fixtures, too few runs gives nothing, a mix of hilly and flat runs is rejected.
 
-## Open decisions for the owner
+## Decisions
 
-1. Show training-derived paces at all when there is no race, or keep "log a race or time trial" as the only route?
-   Recommendation: show them as "at least", because the alternative leaves non-racers with the talk test only.
-2. Offer an in-app 12-minute time trial (a field test) as the clean source of a maximal effort. It is the strongest
-   evidence route and removes most of rule 2's uncertainty, but adds a flow.
-3. Heart-rate trend surface: Plan card only, or also Trends?
-4. Ask for ADR-0060 once 1 and 2 are decided; it records the threshold offset from CS.
+Decided 2026-12-09 and recorded in [ADR-0060](../adr/0060-running-paces-without-a-race.md): training-derived paces
+are shown as "at least", and a 12-minute time trial is offered as the clean source (slice 0). Still open: whether the
+heart-rate trend also appears in Trends (default: Plan only).
 
 ## Not planned
 
