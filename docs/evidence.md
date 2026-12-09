@@ -1147,6 +1147,62 @@ Eating the main meal late was linked to less weight lost in a 20-week programme 
 night. Overreach does not record meals, so this has no rule or insight; it may appear later as optional advice.
 Reviewed 2026-11-25.
 
+## Fuelling and heat
+
+Research entries for [ADR-0059](adr/0059-fuelling-and-heat-as-recovery-context.md) (proposed; no rule ships before the
+owner accepts it). Searched 2026-12-09 from abstracts and excerpts; full texts not read.
+
+### `energy-availability-screening` — limited (no rule)
+The IOC 2023 consensus defines REDs as harms from low energy availability and adds the clinician tool REDs CAT2.
+LEAF-Q was validated for female endurance athletes and about 12 items concern menstruation, so it does not apply to
+men; the male tool SEAQ-I has thin validation. Energy availability is hard to measure outside a lab, and self-reported
+intake in athletes runs about 10–50 % low (`dietary-intake-self-report`). → No questionnaire, no energy-availability
+number in the app; the cue tells the user a clinician or dietitian can assess it. Refs:
+[Mountjoy et al. 2023](https://pubmed.ncbi.nlm.nih.gov/37752011/) ·
+[LEA/RED-S questionnaires review, J Eat Disord 2021](https://doi.org/10.1186/s40337-021-00396-7) ·
+[CAT2 biomarker review, Sports Med 2024](https://doi.org/10.1007/s40279-024-02108-y). Reviewed 2026-12-09.
+
+### `fuelling-pattern-cue` — heuristic
+Under-recovery from low energy availability looks like overtraining (fatigue, flat performance, HRV or resting HR off
+baseline). LEA looks common in male endurance athletes in small, competitive samples (about 47 % high risk in 108 men
+with female cut-points); no prevalence for recreational hybrid athletes was found. → Planned cue, opt-in only: three or
+more of body-mass trend decline, low energy answers, flat or falling performance, persistent HRV or resting HR
+deviation and, with natural-cycle tracking, missing or irregular cycle over about 4 weeks. Wording is "consider
+fuelling / talk to a doctor or sports dietitian", never a diagnosis, never a load change, no calorie target, no
+weight-loss nudge. The combination and window are a heuristic following IOC listing of the same indicators. Refs:
+[Mountjoy et al. 2023](https://pubmed.ncbi.nlm.nih.gov/37752011/) ·
+[male endurance LEA survey](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6843850/) ·
+[male LEA systematic review](https://pure.ul.ie/en/publications/low-energy-availability-in-male-athletes-a-systematic-review-of-i/).
+Reviewed 2026-12-09.
+
+### `body-mass-trend` — heuristic
+Daily body mass moves with hydration, glycogen and gut content (NATA ties a session loss above 5 % to impaired
+performance). No validated threshold for a trend that should prompt a fuelling question was found. → Read body mass
+from Apple Health only on opt-in; use a median of about 14 days with at least 4 readings in 28 days, otherwise show
+nothing; hide the signal when the user marks an intentional change. Refs:
+[NATA 2017](https://pubmed.ncbi.nlm.nih.gov/28985128/) · [ACSM 2007](https://pubmed.ncbi.nlm.nih.gov/17277604/).
+Reviewed 2026-12-09.
+
+### `dietary-intake-self-report` — limited (not read)
+Self-reported athlete intake is about 10–50 % below doubly-labelled-water expenditure, mostly from under-recording
+(mean about 19 % low in a systematic review of 11 comparisons); photo logging helps burden, not individual accuracy.
+→ Dietary energy and water are not read from Apple Health. Protein (ISSN 1.4–2.0 g/kg/day) and carbohydrate (about
+1.2 g/kg/h only when under 4 h to refill) stay educational; no target is computed. Refs:
+[Nutr J 2014;13:41](https://doi.org/10.1186/1475-2891-13-41) · [ISSN protein 2017](https://doi.org/10.1186/s12970-017-0177-8) ·
+[ISSN nutrient timing 2017](https://doi.org/10.1186/s12970-017-0189-4). Reviewed 2026-12-09.
+
+### `nutrition-tracking-harms` — limited (guardrail)
+Calorie-tracker use associates with eating concern and restraint (cross-sectional; Simpson and Mazzeo 2017); athlete data
+are thin. → No default calorie goals, no weight-loss nudges, no eating questions; red flags go to "see a clinician".
+Refs: [Simpson and Mazzeo 2017](https://pubmed.ncbi.nlm.nih.gov/28214452/). Reviewed 2026-12-09.
+
+### `heat-run-context` — heuristic
+Race data show about 0.3–0.4 % slower per degree WBGT outside roughly 7.5–15 °C WBGT (10–17.5 °C air); acclimatisation
+improves performance in trials but its offset of pace loss is not quantified. → A run on a hot day shows a heat note and
+may be named as a cause of HRV or resting HR deviation; no load change, no acclimatisation plan, no fluid
+prescription. The 24 °C start is a configurable heuristic; no WBGT without a humidity source. Refs:
+[Sports Med 2023 heat acclimatisation review](https://doi.org/10.1007/s40279-023-01972-4). Reviewed 2026-12-09.
+
 ## Wearable data
 
 How Today presents numbers from the devices (evidence review 2026-11, §5). Only measured values and Overreach's own
