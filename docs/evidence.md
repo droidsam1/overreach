@@ -1584,10 +1584,13 @@ suggestion, with the conditions that keep it comparable: flat ground, rested, mi
 must be 1.5–21.2 km, the pace and net-descent checks of a race apply, and the 84-day window applies. A run of 10–15
 minutes can be marked; the exact length is not tested. → Heuristic. Refs: none beyond those cited here. Reviewed 2026-12-09.
 
-### `running-heart-rate-pace` — limited (planned, no rule on paces)
+### `running-heart-rate-pace` — limited
 
 The heart-rate/speed line of an individual is close to linear in submaximal running, but its slope and intercept
-differ between runners, and heat, hills, fatigue and dehydration move it without any change in fitness.
+differ between runners, and heat, hills, fatigue and dehydration move it without any change in fitness. In a small
+controlled study, average heart rate rose over time during steady running in the heat
+([running and cycling in heat](https://pubmed.ncbi.nlm.nih.gov/32102057/)). Plan compares similar linked easy runs
+using heuristic distance, elevation and temperature limits. The study does not validate those limits.
 - Watch VO₂max estimates (heart rate plus pace) carry real error: the Apple Watch read 6.1 mL/kg/min low on average
   (mean absolute error 13%, n = 30; [Apple Watch 2025](https://pubmed.ncbi.nlm.nih.gov/40373042/)); Garmin and Polar
   estimates showed large random error ([Polar V800 and Garmin 230](https://pubmed.ncbi.nlm.nih.gov/30640299/)) and

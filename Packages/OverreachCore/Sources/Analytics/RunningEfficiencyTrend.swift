@@ -1,0 +1,85 @@
+import Domain
+import Foundation
+
+/// A descriptive comparison of linked easy runs, independent of pace prescriptions (ADR-0062).
+public enum RunningEfficiencyTrend {
+    public static let evidence = EvidenceReference(key: "running-heart-rate-pace", level: .limited)
+
+    public enum Direction: Equatable, Sendable {
+        case improving, steady, declining, mixed
+    }
+
+    /// The same terrain limits apply to gross ascent and descent so a rolling loop cannot pass on net grade alone.
+    public static func eligibleRuns(
+        _ runs: [RunActivity], schedule: [PlannedRun], today: CalendarDay, calendar: Calendar
+    ) -> [RunActivity] {
+        let start = today.adding(days: -83, calendar: calendar)
+        let completions = schedule.filter { $0.purpose == .easy }.compactMap(\.completion)
+        return RunDeduplication.removingDuplicates(runs.filter {
+            let day = CalendarDay($0.startedAt, calendar: calendar)
+            return day >= start && day <= today
+        }).filter { run in
+            guard run.kind != .race, run.kind != .treadmill, run.isTimeTrial != true,
+                  run.distanceMeters.isFinite, let pace = run.paceSecondsPerKm, (120...900).contains(pace),
+                  let heartRate = run.averageHeartRate, heartRate.isFinite, heartRate > 0,
+                  let climb = run.elevationGainMeters, let descent = run.elevationLossMeters,
+                  (0..<(run.distanceMeters / 100)).contains(climb),
+                  (0..<(run.distanceMeters / 100)).contains(descent) else { return false }
+            return completions.contains { $0.matches(run) }
+        }
+    }
+
+    /// Compare runs returned by `eligibleRuns`. The newest usable group must span 28 calendar days.
+    /// Distance and known temperature must agree pairwise.
+    public static func direction(
+        for runs: [RunActivity], temperatures: [RunActivity: Double] = [:], calendar: Calendar
+    ) -> Direction? {
+        let samples = runs.compactMap { run -> Sample? in
+            guard let pace = run.paceSecondsPerKm, let heartRate = run.averageHeartRate else { return nil }
+            let temperature = temperatures[run].flatMap { $0.isFinite ? $0 : nil }
+            return Sample(day: CalendarDay(run.startedAt, calendar: calendar), distance: run.distanceMeters,
+                          pace: pace, heartRate: heartRate, temperature: temperature)
+        }
+        let newestFirst = samples.sorted { $0.day > $1.day }
+        for index in newestFirst.indices {
+            var group: [Sample] = []
+            for sample in newestFirst[index...] where group.allSatisfy({ $0.isComparable(to: sample) }) {
+                group.append(sample)
+            }
+            guard group.count >= 4, let newest = group.first, let oldest = group.last,
+                  newest.day >= oldest.day.adding(days: 28, calendar: calendar) else { continue }
+            let half = group.count / 2
+            let early = group.suffix(half)
+            let late = group.prefix(half)
+            let paceChange = median(late.map(\.pace)) / median(early.map(\.pace)) - 1
+            let heartRateChange = median(late.map(\.heartRate)) - median(early.map(\.heartRate))
+            // Small differences count as similar. If pace and heart rate both rise or both fall, effort may differ.
+            switch (paceChange, heartRateChange) {
+            case (...(-0.03), ...5), (...0.03, ...(-5)): return .improving
+            case (0.03..., (-5)...), ((-0.03)..., 5...): return .declining
+            case ((-0.03)...0.03, (-5)...5): return .steady
+            default: return .mixed
+            }
+        }
+        return nil
+    }
+
+    private struct Sample {
+        let day: CalendarDay
+        let distance: Double
+        let pace: Double
+        let heartRate: Double
+        let temperature: Double?
+
+        func isComparable(to other: Self) -> Bool {
+            guard max(distance, other.distance) <= min(distance, other.distance) * 1.25 else { return false }
+            guard let temperature, let otherTemperature = other.temperature else { return true }
+            return abs(temperature - otherTemperature) <= 5
+        }
+    }
+
+    private static func median(_ values: [Double]) -> Double {
+        let sorted = values.sorted()
+        return (sorted[(sorted.count - 1) / 2] + sorted[sorted.count / 2]) / 2
+    }
+}

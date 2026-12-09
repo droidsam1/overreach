@@ -47,11 +47,13 @@ Each slice is one PR, pure Swift first so it tests on Linux.
    no race, with `source: .training`. Realism check capped at "within current" (rule 3).
 4. **Presentation and strings** (`RunningIntensityNotice`). Basis line "Estimated from your best recent efforts; at
    least this fast", plus a caveat that a hard race gives better paces. en/es/gl via `add-strings.py`.
-5. **Heart-rate pace trend** (`Analytics`, new `RunningEfficiencyTrend`). Pace at the run's average heart rate for
-   easy linked runs of similar length (±25%), grade (net climb under 10 m/km) and without a recorded temperature
-   difference if known. Show only with at least 4 comparable runs over 4 weeks, as a direction ("same pace at lower
-   heart rate"), with the heat/hills/fatigue caveat. Optionally aerobic decoupling on steady runs of 60 minutes or
-   more, labelled a convention. No effect on paces.
+5. **Heart-rate pace trend** (#535) (`Analytics`, new `RunningEfficiencyTrend`). Pace at the run's average heart rate for
+   recorded easy runs explicitly linked in Plan. Running goal progress shows a direction when at least four runs
+   in the last 12 weeks span 28 days. The longest run can be at most 25% longer than the shortest. Each run needs
+   recorded ascent and descent below 10 m/km each, including on loop routes. Known temperatures must be within 5 °C
+   across the group. Plan uses the same past-run weather lookup as History when available. It compares median pace
+   and average heart rate in the earlier and later halves (3% and 5 bpm count as similar) and always shows the caveat
+   about heat, hills and fatigue. These comparison limits are heuristics. The trend does not change paces.
 6. **Drift detection** (`TrainingServices`). Extend `easyRunsTooFast` with the other direction: planned threshold or
    interval runs executed more than 5% slower than their prescribed pace in 3 of the last 4 sessions suggests
    rechecking the estimate. Suggestion only.

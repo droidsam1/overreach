@@ -368,7 +368,8 @@ final class AppContainer {
     }
 
     func makePlanModel() -> PlanModel {
-        PlanModel(
+        let runWeather = self.runWeather
+        return PlanModel(
             profiles: profiles, workouts: workouts, exercises: exercises, progression: progression,
             routines: routines, runSources: metricsSources, recordedStrength: recordedStrength,
             balanceDismissals: muscleBalanceDismissals,
@@ -376,7 +377,8 @@ final class AppContainer {
                 sources: metricsSources, activity: [], checkIns: checkIns,
                 workouts: nil, exercises: nil, recordedStrength: nil, routines: nil,
                 progression: nil, cycle: cycleSource
-            )
+            ),
+            runTemperature: { run in await runWeather?.weather(for: run)?.temperatureCelsius }
         )
     }
 
