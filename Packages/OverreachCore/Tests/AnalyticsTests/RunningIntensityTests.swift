@@ -53,6 +53,15 @@ struct RunningIntensityTests {
         #expect((310...320).contains(targets[1].paceSecondsPerKm.lowerBound / 0.98))
     }
 
+    /// A third-party VDOT calculator gives a 20:00 5 km easy 5:06–5:28, threshold 4:16 and intervals 3:55 /km.
+    @Test func pacesStayCloseToAPublishedVDOTExample() throws {
+        let found = try #require(estimate([run(daysAgo: 7, seconds: 1_200, kind: .race)]))
+        let targets = RunningIntensity.targets(for: found, goal: nil)
+        #expect(abs(targets[0].paceSecondsPerKm.lowerBound - 306) <= 2)
+        #expect(abs(targets[1].paceSecondsPerKm.lowerBound / 0.98 - 256) <= 3)
+        #expect(abs((targets[2].paceSecondsPerKm.lowerBound + targets[2].paceSecondsPerKm.upperBound) / 2 - 235) <= 6)
+    }
+
     @Test func noisyRecordingsAreNotReadAsRaces() {
         let jump = run(daysAgo: 3, seconds: 600, kind: .race)
         let downhill = run(daysAgo: 4, kind: .race, loss: 200)
