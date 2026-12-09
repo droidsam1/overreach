@@ -1556,7 +1556,7 @@ Refs: [Karsten et al. 2015](https://research.aber.ac.uk/en/publications/validity
 [Hunter et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11933073/) ·
 [Run-Motion](https://en.run-motion.com/critical-speed-running-science-debunks/). Reviewed 2026-12-09.
 
-### `running-training-best-efforts` — heuristic (planned, no rule yet)
+### `running-training-best-efforts` — heuristic
 
 A hard effort found in training is a lower bound on fitness, not a measurement: nothing tells the app the runner was
 at the limit. Daniels warns that a non-maximal or easy race gives paces that are too slow
@@ -1569,7 +1569,11 @@ about the level of a 3-test CP (Dearing and Paton 2022;
 [Biology of Sport](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10286607/)); a Slowtwitch thread agrees on repeatability
 but notes accuracy was not tested ([thread](https://forum.slowtwitch.com/t/stryd-power-estimates/758319)).
 → A fitness estimate from training is shown as "at least", never as a limit, and cannot make a goal look
-unrealistic; only a race can. Reviewed 2026-12-09.
+unrealistic; only a race can. `RunningBestEfforts` finds the efforts: the fastest time over 400 m–10 km and the
+longest distance in 3–30 minutes, over whole windows of the last 42 days. A window with a pause (a sample gap over
+10 s, a stop of 5 s or more, a stopped timer), a GPS jump over 10 m/s, net descent over 10 m/km or a pace outside
+2:30–12:00 /km is skipped; runs without a recorded track use whole laps, distances only. These limits are product
+heuristics. Reviewed 2026-12-09.
 
 ### `running-time-trial` — heuristic
 

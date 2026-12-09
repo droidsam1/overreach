@@ -13,20 +13,19 @@ hybrid athlete. The device and external review steps below have their own accept
 
 ## Ready to implement
 
-1. [#531](https://github.com/droidsam1/overreach/issues/531) — Running follow-up: best efforts curve from recorded runs.
-2. [#532](https://github.com/droidsam1/overreach/issues/532) — Running follow-up: critical speed from best efforts; needs the previous running follow-up.
-3. [#533](https://github.com/droidsam1/overreach/issues/533) — Running follow-up: training-based estimate when there is no race; needs the previous running follow-up.
-4. [#534](https://github.com/droidsam1/overreach/issues/534) — Running follow-up: show training-derived paces with their basis; needs the previous running follow-up.
-5. [#535](https://github.com/droidsam1/overreach/issues/535) — Running follow-up: heart-rate pace trend for easy runs.
-6. [#536](https://github.com/droidsam1/overreach/issues/536) — Running follow-up: detect runs slower than prescribed pace.
-7. [#548](https://github.com/droidsam1/overreach/issues/548) — AI plan evaluation: include running fitness marks, not only races.
-8. [#515](https://github.com/droidsam1/overreach/issues/515) — Ask for a session RPE after runs and use it in the weekly load.
-9. [#547](https://github.com/droidsam1/overreach/issues/547) — Week re-plan: place moved sessions with the residual-fatigue model.
-10. [#538](https://github.com/droidsam1/overreach/issues/538) — Re-check strength and hypertrophy evidence against experts, elite coaches and practitioners.
-11. [#526](https://github.com/droidsam1/overreach/issues/526) — Read body-mass trend from Apple Health, opt-in (fuelling context, ADR-0059).
-12. [#527](https://github.com/droidsam1/overreach/issues/527) — Detect the fuelling pattern and menstrual red flags in Analytics.
-13. [#528](https://github.com/droidsam1/overreach/issues/528) — Show the fuelling cue and red flags in Today and the Assistant.
-14. [#529](https://github.com/droidsam1/overreach/issues/529) — Heat note on runs from temperature and dew point.
+1. [#532](https://github.com/droidsam1/overreach/issues/532) — Running follow-up: critical speed from best efforts; needs the previous running follow-up.
+2. [#533](https://github.com/droidsam1/overreach/issues/533) — Running follow-up: training-based estimate when there is no race; needs the previous running follow-up.
+3. [#534](https://github.com/droidsam1/overreach/issues/534) — Running follow-up: show training-derived paces with their basis; needs the previous running follow-up.
+4. [#535](https://github.com/droidsam1/overreach/issues/535) — Running follow-up: heart-rate pace trend for easy runs.
+5. [#536](https://github.com/droidsam1/overreach/issues/536) — Running follow-up: detect runs slower than prescribed pace.
+6. [#548](https://github.com/droidsam1/overreach/issues/548) — AI plan evaluation: include running fitness marks, not only races.
+7. [#515](https://github.com/droidsam1/overreach/issues/515) — Ask for a session RPE after runs and use it in the weekly load.
+8. [#547](https://github.com/droidsam1/overreach/issues/547) — Week re-plan: place moved sessions with the residual-fatigue model.
+9. [#538](https://github.com/droidsam1/overreach/issues/538) — Re-check strength and hypertrophy evidence against experts, elite coaches and practitioners.
+10. [#526](https://github.com/droidsam1/overreach/issues/526) — Read body-mass trend from Apple Health, opt-in (fuelling context, ADR-0059).
+11. [#527](https://github.com/droidsam1/overreach/issues/527) — Detect the fuelling pattern and menstrual red flags in Analytics.
+12. [#528](https://github.com/droidsam1/overreach/issues/528) — Show the fuelling cue and red flags in Today and the Assistant.
+13. [#529](https://github.com/droidsam1/overreach/issues/529) — Heat note on runs from temperature and dew point.
 
 ## Tracking
 
