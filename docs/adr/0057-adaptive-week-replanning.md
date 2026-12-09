@@ -1,6 +1,7 @@
 # 0057 — Re-plan the rest of the week after missed sessions or low readiness
 
-- **Status:** Accepted. App wiring in [#517](https://github.com/droidsam1/overreach/issues/517)
+- **Status:** Accepted. Implemented in #516 and wired into Today and Plan in #521 (#517). Placement with the
+  residual-fatigue model of ADR-0060: [#547](https://github.com/droidsam1/overreach/issues/547).
 - **Date:** 2026-12-08
 
 ## Context
