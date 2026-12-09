@@ -46,6 +46,7 @@ Packages/
     AIKit                 LLMProvider protocol + adapters
     LocalAlerts           Local notifications (rest timer, Garmin key expiry reminder)
     DesignSystem          Colors, spacing, reusable components and charts. No domain types.
+    DomainDisplay         The only place domain states become DesignSystem values (for example `WeekDayKind`).
     Feature*              SwiftUI views of one screen/flow (Today, Workout, History, Trends,
                           Exercises, Plan, Assistant, Settings, Onboarding). UI only (ADR-0014).
 docs/                     Product definition, design notes, evidence register and ADRs
@@ -59,7 +60,7 @@ scripts/                  Local checks, merge drivers and test helpers
 2. `Analytics`, `StrongImport`, `GarminImport`, `Reports` depend only on `Domain` (and `Reports` on `Analytics`).
 3. Data modules (`Persistence`, `HealthKitSource`, `GarminSource`, `AIKit`, `LocalAlerts`) depend on `Domain`
    (+ `Reports` for `AIKit`) and implement its protocols.
-4. `FeatureX` depends on `XPresentation`, `PresentationKit`, `DesignSystem` and `Domain` (value types only;
+4. `FeatureX` depends on `XPresentation`, `PresentationKit`, `DesignSystem`, `DomainDisplay` and `Domain` (value types only;
    `AIKit` only for Today and Assistant). It imports no `Analytics`, no other feature and no concrete data module.
 5. `<X>Presentation` depends on `Domain`, `Analytics`, `TrainingServices` and `PresentationKit`
    (`AssistantPresentation` also on `AIExchange`); never on SwiftUI or another presentation module. It reads

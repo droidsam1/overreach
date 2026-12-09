@@ -74,8 +74,8 @@ struct TodayWeekProgressTests {
 
         #expect(week.days.count == 7)
         #expect(week.days.map(\.label) == ["M", "T", "W", "T", "F", "S", "S"])
-        #expect(week.days[0].kind == .strength)
-        #expect(week.days[2].kind == .planned && week.days[2].isToday)
+        #expect(week.days[0].state == .strengthDone)
+        #expect(week.days[2].state == .plannedStrength && week.days[2].isToday)
         #expect(week.blockTitle == "Strength block · week 2 of 4")
         #expect(week.fraction == 0.5)
         #expect(week.strengthSegment == 0.5 && week.runSegment == 0)
@@ -101,7 +101,7 @@ struct TodayWeekProgressTests {
         )
         let week = try #require(loaded.yourWeek)
 
-        #expect(week.days[1].kind == .restLogged)
+        #expect(week.days[1].state == .restLogged)
         #expect(week.summary == "0 of 1 sessions")
     }
 
@@ -113,7 +113,7 @@ struct TodayWeekProgressTests {
         )
         let week = try #require(loaded.yourWeek)
 
-        #expect(week.days[2].kind == .strength)
+        #expect(week.days[2].state == .strengthDone)
         #expect(week.session == nil)
         #expect(week.fraction == 1)
     }
@@ -123,8 +123,31 @@ struct TodayWeekProgressTests {
         let loaded = try await model(sessions: [finished(upper, on: 17)])
         let week = try #require(loaded.yourWeek)
 
-        #expect(week.days[1].kind == .strength)
+        #expect(week.days[1].state == .strengthDone)
         #expect(week.summary == "Days trained this week: 1")
         #expect(week.session == nil)
+    }
+
+    /// A run planned for a later day is not a strength session: its cell must say run, not dumbbell.
+    @Test func aPlannedRunOnALaterDayIsNotShownAsStrength() async throws {
+        let upper = Routine(name: "Upper")
+        let loaded = try await model(
+            strength: [PlannedStrength(day: day(18), routineID: upper.id)],
+            runs: [PlannedRun(day: day(22), purpose: .easy, durationMinutes: 28, isOptional: true)],
+            routines: [upper]
+        )
+        let week = try #require(loaded.yourWeek)
+
+        #expect(week.days[6].state == .plannedRun)
+    }
+
+    @Test func aDayWithBothPlannedShowsStrength() async throws {
+        let upper = Routine(name: "Upper")
+        let loaded = try await model(
+            strength: [PlannedStrength(day: day(20), routineID: upper.id)],
+            runs: [PlannedRun(day: day(20), purpose: .easy, durationMinutes: 20)], routines: [upper]
+        )
+
+        #expect(try #require(loaded.yourWeek).days[4].state == .plannedStrength)
     }
 }

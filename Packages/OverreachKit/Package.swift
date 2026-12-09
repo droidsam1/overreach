@@ -13,6 +13,7 @@ let uiDependencies: [Target.Dependency] = [
     .product(name: "Domain", package: core),
     .product(name: "PresentationKit", package: core),
     "DesignSystem",
+    "DomainDisplay",
 ]
 
 let package = Package(
@@ -27,6 +28,7 @@ let package = Package(
         .library(name: "AIKit", targets: ["AIKit"]),
         .library(name: "LocalAlerts", targets: ["LocalAlerts"]),
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
+        .library(name: "DomainDisplay", targets: ["DomainDisplay"]),
         .library(name: "FeatureToday", targets: ["FeatureToday"]),
         .library(name: "FeatureWorkout", targets: ["FeatureWorkout"]),
         .library(name: "FeatureHistory", targets: ["FeatureHistory"]),
@@ -62,6 +64,8 @@ let package = Package(
         // MARK: UI foundation
         // Generic components that take display values: no domain types (ADR-0014).
         .target(name: "DesignSystem"),
+        // The only place domain states become DesignSystem display values, so screens cannot map them differently.
+        .target(name: "DomainDisplay", dependencies: [.product(name: "Domain", package: core), "DesignSystem"]),
 
         // MARK: Features (UI only; logic comes from the presentation modules)
         .target(name: "FeatureToday", dependencies: uiDependencies + [
@@ -94,6 +98,9 @@ let package = Package(
 
         // MARK: Tests
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
+        .testTarget(name: "DomainDisplayTests", dependencies: [
+            "DomainDisplay", "DesignSystem", .product(name: "Domain", package: core),
+        ]),
         .testTarget(name: "PersistenceTests", dependencies: [
             "Persistence", .product(name: "Domain", package: core), .product(name: "Fixtures", package: core),
         ]),

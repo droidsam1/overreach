@@ -419,7 +419,7 @@ struct PlanModelTests {
         ])
 
         #expect(model.completedTrainingCalendarRows.map(\.title) == ["Easy run", "Upper", "Lower"])
-        #expect(model.weekDays.last(where: { $0.id == CalendarDay(now, calendar: calendar) })?.kind == .strengthDone)
+        #expect(model.weekDays.last(where: { $0.id == CalendarDay(now, calendar: calendar) })?.state == .bothDone)
     }
 
     @Test func strengthCalendarIsAvailableWithoutARunningGoal() async {
