@@ -1493,7 +1493,7 @@ Tapers of up to 21 days with 41–60% less volume at the same intensity and freq
 endurance athletes. Mujika and Padilla recommend progressive tapers that cut volume by up to 60–90%
 and frequency by no more than 20%, for 4 to over 28 days. → Review a plan whose final week cuts less than 30% from the
 two weeks before. The line sits between surveyed practice (22% for high mileage) and the 41–60% target.
-cut is shown with the target. Refs: [Wang et al. 2023](https://doi.org/10.1371/journal.pone.0282838);
+Refs: [Wang et al. 2023](https://doi.org/10.1371/journal.pone.0282838);
 [Mujika and Padilla 2003](https://pubmed.ncbi.nlm.nih.gov/12840640/). Reviewed 2026-12-09.
 
 ### Practitioner guidance for the running rules
