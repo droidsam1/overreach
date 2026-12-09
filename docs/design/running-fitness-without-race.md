@@ -37,6 +37,9 @@ Each slice is one PR, pure Swift first so it tests on Linux.
    over fixed distances (400 m to 10 km) and times (3, 5, 8, 12, 20, 30 min) in the last 42 days. Pace is distance
    over time of a window, not instantaneous speed. Skip windows with pauses, net descent over 10 m/km, or implausible
    pace (existing limits). Needs the run-sample access `RunSegmentation` already has; check its data shape first.
+   *Done (#531):* reads `RunningTrack` samples by activity id, as `RunningPerformance` does; a pause is a sample gap
+   over 10 s, a stop of 5 s or more or a stopped timer, and a jump over 10 m/s is GPS noise. Runs without a track
+   (Apple Health) fall back to whole laps, for distances only. Nothing reads the curve yet: slice 2 does.
 2. **Critical speed** (`Analytics`, new `CriticalSpeed`). Linear fit of distance on time for at least two efforts of
    3–30 min whose durations differ by a factor of 2 or more, best-effort curve points only. Reject a fit with a
    negative or implausible intercept. Output: CS with a range of ±3% on the slow side only ("at least"). Easy ceiling
