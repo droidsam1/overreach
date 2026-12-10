@@ -430,6 +430,12 @@ struct RoutineIndex {
     }
 
     func id(for reference: String, issues: inout [PlanIssue]) -> UUID? {
+        if let id = id(for: reference) { return id }
+        issues.append(.unknownRoutine(name: reference))
+        return nil
+    }
+
+    func id(for reference: String) -> UUID? {
         let key = ExerciseLookup.normalize(reference)
         if let id = byKey[key] { return id }
         let trimmed = reference.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -440,7 +446,6 @@ struct RoutineIndex {
         }) {
             return routine.id
         }
-        issues.append(.unknownRoutine(name: reference))
         return nil
     }
 }

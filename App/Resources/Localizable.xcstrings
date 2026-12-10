@@ -7591,6 +7591,23 @@
         }
       }
     },
+    "Eligible strength dates": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechas disponibles para fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datas dispoñibles para forza"
+          }
+        }
+      }
+    },
     "Empty sets and exercises without sets are removed when you save.": {
       "extractionState": "manual",
       "localizations": {
@@ -31765,6 +31782,23 @@
         }
       }
     },
+    "{1} can be done {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes hacer {1} {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podes facer {1} {2}."
+          }
+        }
+      }
+    },
     "{1} completed": {
       "extractionState": "manual",
       "localizations": {
@@ -33257,6 +33291,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}, últimos {2} días: {3} na última semana, {4} de media por semana completa, máximo de {5} nunha semana completa."
+          }
+        }
+      }
+    },
+    "{1}, session {2}, days {3}–{4} of each block week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, sesión {2}, días {3}–{4} de cada semana del bloque"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, sesión {2}, días {3}–{4} de cada semana do bloque"
+          }
+        }
+      }
+    },
+    "{1}, session {2}, eligible {3}–{4}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, sesión {2}, disponible del {3} al {4}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, sesión {2}, dispoñible do {3} ao {4}"
           }
         }
       }

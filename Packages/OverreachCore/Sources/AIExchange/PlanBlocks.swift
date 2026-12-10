@@ -88,6 +88,9 @@ extension PlanImporter {
         block.weekAdjustments = weekAdjustments(
             proposal.weekAdjustments ?? [], weeks: proposal.weeks ?? 0, field: field, issues: &issues
         )
+        block.strengthWindows = strengthWindows(
+            proposal.strengthWindows ?? [], block: block, routines: routines, field: field, issues: &issues
+        )
         let runs = proposal.runSessions ?? []
         guard !runs.isEmpty else { return }
         guard !key.isEmpty else {

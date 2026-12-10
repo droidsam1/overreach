@@ -1573,7 +1573,9 @@ unrealistic; only a race can. `RunningBestEfforts` finds the efforts: the fastes
 longest distance in 3–30 minutes, over whole windows of the last 42 days. A window with a pause (a sample gap over
 10 s, a stop of 5 s or more, a stopped timer), a GPS jump over 10 m/s, net descent over 10 m/km or a pace outside
 2:30–12:00 /km is skipped; runs without a recorded track use whole laps, distances only. These limits are product
-heuristics. Reviewed 2026-12-09.
+heuristics. The training assessment excludes linked easy runs and requires the shortest effort's pace to be more
+than 1.5% faster than the longest effort's pace. This applies the existing pace-noise allowance as a heuristic for
+a nearly flat curve, since unlabelled runs have no verified effort rating. Reviewed 2026-12-09.
 
 ### `running-time-trial` — heuristic
 

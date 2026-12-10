@@ -1,9 +1,7 @@
 import Domain
 import Foundation
 
-/// Current running fitness from race results, the training paces that follow from it and how realistic a time goal
-/// is (ADR-0061). Training runs are never read as maximal efforts: without a recent race or a time trial the athlete
-/// marked (ADR-0062) there is no pace table.
+/// Running fitness, the training paces that follow from it and how realistic a time goal is (ADR-0061, ADR-0062).
 public enum RunningIntensity {
     public static let fitnessEvidence = EvidenceReference(key: "running-fitness-estimate", level: .limited)
     public static let zoneEvidence = EvidenceReference(key: "running-intensity-zones", level: .heuristic)
@@ -44,13 +42,17 @@ public enum RunningIntensity {
         case olderRace
     }
 
+    public enum Source: Sendable, Equatable { case race, timeTrial, training }
+
     public struct Estimate: Sendable, Equatable {
         public let distanceMeters: Double
         public let seconds: Double
         public let day: CalendarDay
-        public let confidence: Confidence
-        /// The effort is a time trial the athlete marked, not a race.
-        public let isTimeTrial: Bool
+        public let confidence: Confidence?
+        public let source: Source
+        public var isTimeTrial: Bool { source == .timeTrial }
+        /// One-sided uncertainty in fitted training pace, in seconds per kilometre.
+        public let trainingPaceRangeSecondsPerKm: ClosedRange<Double>?
 
         /// Equivalent time for another distance. Nil outside the distances the formula was checked on.
         public func predictedSeconds(for meters: Double, settings: Settings = .init()) -> Double? {
@@ -88,13 +90,21 @@ public enum RunningIntensity {
                   isComparable(run, settings: settings) else { return nil }
             return Estimate(distanceMeters: run.distanceMeters, seconds: run.elapsedSeconds ?? run.durationSeconds,
                             day: day, confidence: day >= current ? .recentRace : .olderRace,
-                            isTimeTrial: run.kind != .race && run.isTimeTrial == true)
+                            source: run.kind != .race && run.isTimeTrial == true ? .timeTrial : .race,
+                            trainingPaceRangeSecondsPerKm: nil)
         }
         // Compared at 5 km so races of different lengths rank together.
         return races.min {
             ($0.predictedSeconds(for: 5_000, settings: settings) ?? .infinity)
                 < ($1.predictedSeconds(for: 5_000, settings: settings) ?? .infinity)
         }
+    }
+
+    /// Use the fitted speed as a 30-minute performance (ADR-0062).
+    public static func trainingEstimate(_ speed: CriticalSpeed.Estimate, day: CalendarDay) -> Estimate {
+        Estimate(distanceMeters: speed.equivalentDistanceMeters, seconds: CriticalSpeed.Estimate.equivalentSeconds,
+                 day: day, confidence: nil, source: .training,
+                 trainingPaceRangeSecondsPerKm: speed.paceRangeSecondsPerKm)
     }
 
     /// Recent runs the athlete can mark as a time trial: about 12 minutes long and passing the same distance, pace
@@ -115,7 +125,16 @@ public enum RunningIntensity {
     public static func targets(
         for estimate: Estimate, goal: RunningGoal?, settings: Settings = .init()
     ) -> [Target] {
-        targets(distanceMeters: estimate.distanceMeters, seconds: estimate.seconds, goal: goal, settings: settings)
+        let targets = targets(
+            distanceMeters: estimate.distanceMeters, seconds: estimate.seconds, goal: goal, settings: settings
+        )
+        guard let range = estimate.trainingPaceRangeSecondsPerKm else { return targets }
+        let slowFactor = range.upperBound / range.lowerBound
+        return targets.map { target in
+            guard target.zone != .goal else { return target }
+            let pace = target.paceSecondsPerKm
+            return Target(zone: target.zone, paceSecondsPerKm: pace.lowerBound...(pace.upperBound * slowFactor))
+        }
     }
 
     static func targets(
@@ -160,6 +179,7 @@ public enum RunningIntensity {
         else { return nil }
         let gap = (predicted - Double(target)) / predicted
         if gap <= 0 { return .withinCurrent }
+        if estimate.source == .training { return nil }
         if gap <= settings.noiseGap { return .plausible }
         if gap > settings.maximumGap { return .farBeyond }
         let weeks = targetDate.map { date in

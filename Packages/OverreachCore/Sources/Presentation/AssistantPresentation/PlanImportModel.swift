@@ -403,7 +403,20 @@ public final class PlanImportModel {
             let weeks = block.weekAdjustments.map(\.week).sorted().map(String.init).joined(separator: ", ")
             parts.append(L10n.format("Adjusted weeks: {1}", weeks))
         }
+        parts += (block.strengthWindows ?? []).map { strengthWindow($0, starting: block.start) }
         return parts.joined(separator: " · ")
+    }
+
+    private func strengthWindow(_ window: TrainingBlock.StrengthWindow, starting start: CalendarDay) -> String {
+        let name = routineNames[window.routineID] ?? L10n.text("Scheduled routine unavailable")
+        if let week = window.week {
+            let first = start.adding(days: (week - 1) * 7 + window.startDay, calendar: calendar)
+            let last = start.adding(days: (week - 1) * 7 + window.endDay, calendar: calendar)
+            return L10n.format("{1}, session {2}, eligible {3}–{4}",
+                               name, window.occurrence, date(first), date(last))
+        }
+        return L10n.format("{1}, session {2}, days {3}–{4} of each block week",
+                           name, window.occurrence, window.startDay + 1, window.endDay + 1)
     }
 
     private func sessionsText(_ block: TrainingBlock) -> String {

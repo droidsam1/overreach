@@ -154,7 +154,9 @@ extension PlanModel {
         let today = CalendarDay(clock(), calendar: calendar)
         let runs = recentRuns.map { $0.applying(profile.timeTrialRuns ?? []) }
         let assessment = RunningIntensityAssessment.assess(
-            goal: goal, runs: runs, today: today, calendar: calendar, historyComplete: recentRunHistoryComplete
+            // Show the training fallback once its localized basis is available (#534).
+            goal: goal, runs: runs, today: today, calendar: calendar, historyComplete: recentRunHistoryComplete,
+            tracks: nil
         )
         return RunningIntensityNotice(
             assessment, isTimeGoal: running.targetSeconds != nil,

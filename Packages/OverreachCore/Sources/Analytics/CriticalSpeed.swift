@@ -13,11 +13,13 @@ public enum CriticalSpeed {
 
         /// Treating critical speed as a 30-minute performance is a heuristic (ADR-0062).
         public func targets(settings: RunningIntensity.Settings = .init()) -> [RunningIntensity.Target] {
-            let seconds = 30.0 * 60
-            return RunningIntensity.targets(
-                distanceMeters: seconds / paceSecondsPerKm * 1_000, seconds: seconds, goal: nil, settings: settings
+            RunningIntensity.targets(
+                distanceMeters: equivalentDistanceMeters, seconds: Self.equivalentSeconds, goal: nil, settings: settings
             )
         }
+
+        static let equivalentSeconds = 30.0 * 60
+        var equivalentDistanceMeters: Double { Self.equivalentSeconds / paceSecondsPerKm * 1_000 }
     }
 
     /// Requires at least two eligible durations spanning a factor of two. At equal durations, keep the farthest.

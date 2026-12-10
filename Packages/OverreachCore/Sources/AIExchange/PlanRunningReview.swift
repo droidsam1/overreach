@@ -4,13 +4,17 @@ import Foundation
 import TrainingServices
 
 extension PlanProjection {
+    var runningAssessment: RunningIntensityAssessment? {
+        guard let goal, goal.running != nil else { return nil }
+        return RunningIntensityAssessment.assess(
+            goal: goal, runs: snapshot.runs ?? [], today: snapshot.today, calendar: snapshot.calendar,
+            historyComplete: snapshot.coversPreviousRunningWeek, tracks: snapshot.runningTracks
+        )
+    }
+
     /// The running checks Plan shows, for the proposed schedule (ADR-0061).
     var runningReview: [PlanEvaluation.Diagnostic] {
-        guard let goal, goal.running != nil else { return [] }
-        let assessment = RunningIntensityAssessment.assess(
-            goal: goal, runs: history.runs ?? [], today: snapshot.today, calendar: snapshot.calendar,
-            historyComplete: snapshot.coversPreviousRunningWeek
-        )
+        guard let assessment = runningAssessment else { return [] }
         var result = assessment.findings.map { finding -> PlanEvaluation.Diagnostic in
             let day: CalendarDay
             let issue: (code: String, correction: String)
