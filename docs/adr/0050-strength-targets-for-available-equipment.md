@@ -85,3 +85,28 @@ performance without the original sets and effort.
 The workout can stay open while the athlete corrects an exercise increment. A session-only alternative also
 works at a different gym. Implementation must preserve targets through draft resume and history, handle older
 data, and keep the recommendation and report consistent across both paths.
+
+## Workout UX follow-ups
+
+From **Load unavailable**, ask what the athlete can do now. Show the current exercise, available weight,
+and **Apply to this workout** together. Keep **Change exercise** visible while the weight field is empty.
+Put the persistent **Edit load increment** setting after the session actions.
+
+- **Adjust the weight.** Default to **Same equipment**. Offer **Different setup for the same exercise**
+  for a machine or setup whose results are hard to compare. When selected, explain immediately that the
+  sets count toward today's workout and are excluded from future load progression comparisons. Show the
+  pending-set preview once the weight is valid, including the existing demand caveat where applicable.
+  Applying the adjustment uses the current workout's target and comparison rules. [#557](https://github.com/droidsam1/overreach/issues/557)
+- **Change the exercise.** Open the exercise picker with similar movements first and the full catalogue
+  searchable. Return to the load sheet with its input intact on cancel. Replace an untouched exercise in
+  place. After any logged sets, keep the original entry and its logged sets, retire its pending work,
+  and insert the substitute next. Start the substitute with the remaining working-set count and its own
+  loading guidance. Record each set under the exercise performed. [#556](https://github.com/droidsam1/overreach/issues/556)
+
+Example: if the prescribed dumbbells are unavailable, enter a selectable weight. If the same movement
+uses a setup that changes how the weight feels, select the different setup. If the bench is occupied
+and a cable row is the practical alternative, choose **Change exercise** and select the cable row.
+
+Verify both paths on the active workout, through draft resume, and in the completed session. Check
+localized decimal input and weight units, all three app languages, large text and VoiceOver. Use the
+[iPhone UX guide](../design/iphone-ux.md#repeatable-beforeafter-check) for the device pass.
