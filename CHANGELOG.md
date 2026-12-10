@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Running goal progress shows training paces from a recent race (or effort guidance without one), how realistic a time
   goal is, and planned runs worth reviewing: intensity mix, long-run share, weekly increase and taper. The AI plan
   evaluation reports the same checks.
+- AI plan evaluation includes the app-computed running fitness basis, including marked time trials without a race.
 - Plan suggests rechecking your paces when at least three of four recent comparable threshold or interval runs
   were more than 5% slower than prescribed.
 - Plan and AI plan evaluation review the first planned week's running time against the preceding seven days of

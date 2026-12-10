@@ -135,7 +135,7 @@ routine by UUID or use a `name:` prefix for rotations inferred from workout name
 
 The pack also lists `imports`: the formats the app can read back, with this reference.
 
-## `overreach.plan-evaluation` v1
+## `overreach.plan-evaluation` v2
 
 The [offline coaching CLI](coaching-cli.md) runs this workflow against local files on Linux and macOS.
 
@@ -147,6 +147,16 @@ alone cannot supply authoritative IDs. Use `JSONEncoder` with `.sortedKeys` for 
 - `readable` reports the shared reader's format, supported version and decoding checks. `canImport` also
   applies the catalog, range and plan-state checks of the app preview. The published plan schemas are the producer
   contract. The reader accepts unsupported and inapplicable fields with an ignored-field warning.
+- v2 adds optional [`runningFitness`](schemas/overreach.running-fitness.v1.schema.json): the performance selected by the shared app assessment for the proposed
+  time goal (or current goal when the candidate is rejected). `day` is `YYYY-MM-DD`; `source` is `race`,
+  `timeTrial` or `training`; `distanceMeters` and `seconds` are the observed performance or training equivalence.
+  Optional `paceRangeSecondsPerKm` has `fast` and `slow` bounds for training uncertainty. It is absent without
+  a time goal or usable estimate. The AI interprets these computed values; it does not fit its own fitness model.
+  Example: `{"day":"2027-01-01","source":"timeTrial","distanceMeters":2500,"seconds":720}`.
+  Plan input versions 1 and 2 remain readable. Context stays v1 with compatible optional run fields: `kind`
+  (`unknown`, `training`, `treadmill`, `race`), `isTimeTrial` (boolean), `elapsedSeconds` (seconds including pauses), and
+  `elevationLossMeters` (metres). Omitted fields retain their previous unknown meaning. Time-trial marks are
+  applied locally before sharing; no provider identifiers, GPS tracks or additional personal details are added.
 - Running warnings (`runHardSessions`, `runHardShare`, `runLongShare`, `runWeeklyIncrease`, `runTaper`,
   `runDurationsMissing`, `runGoalFarBeyond`) are the checks Plan shows (ADR-0061).
 - `errors` and `warnings` include a code, field path or affected collection, and an English correction. Warnings

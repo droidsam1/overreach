@@ -420,6 +420,11 @@ public struct ContextPack: Codable, Hashable, Sendable {
         public var runWalk: RunWalk?
         /// The athlete's pain answers for this run, when given. Optional, added after v1 shipped.
         public var pain: RunPain?
+        /// Fitness basis retained without provider payloads or tracks.
+        public var kind: String?
+        public var isTimeTrial: Bool?
+        public var elapsedSeconds: Double?
+        public var elevationLossMeters: Double?
     }
 
     public struct RunPain: Codable, Hashable, Sendable {

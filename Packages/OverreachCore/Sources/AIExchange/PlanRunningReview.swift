@@ -7,7 +7,8 @@ extension PlanProjection {
     var runningAssessment: RunningIntensityAssessment? {
         guard let goal, goal.running != nil else { return nil }
         return RunningIntensityAssessment.assess(
-            goal: goal, runs: snapshot.runs ?? [], today: snapshot.today, calendar: snapshot.calendar,
+            goal: goal, runs: (snapshot.runs ?? []).map { $0.applying(snapshot.profile?.timeTrialRuns ?? []) },
+            today: snapshot.today, calendar: snapshot.calendar,
             historyComplete: snapshot.coversPreviousRunningWeek, tracks: snapshot.runningTracks
         )
     }
