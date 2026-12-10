@@ -51,8 +51,12 @@ Each slice is one PR, pure Swift first so it tests on Linux.
    slow-side allowance is a pacing heuristic for noise in the fitted speed.
    The 30-minute performance heuristic in ADR-0062 feeds the existing Riegel pace calculation. Tests compare its
    one-hour pace and easy range with CS and the 82% easy speed in Hunter et al.
-3. **Assessment** (`TrainingServices`). `RunningIntensityAssessment` returns the training-based estimate when there is
-   no race-equivalent estimate, with `source: .training`. Realism check capped at "within current" (rule 3).
+3. **Assessment** (implemented in [#563](https://github.com/droidsam1/overreach/pull/563)).
+   Plan evaluation uses the shared assessment with recorded tracks when supplied and whole-lap efforts when timed
+   windows are unavailable. Linked easy runs and nearly flat pace curves are excluded. The latter uses the existing
+   1.5% noise allowance as a heuristic. The 30-minute estimate has `source: .training` and widens the Riegel
+   pace ranges on the slow side. It reports "within current" when supported and leaves faster goals unclassified.
+   Plan continues to show race and trial paces until the training basis can be displayed in slice 4.
 4. **Presentation and strings** (`RunningIntensityNotice`). Basis line "Estimated from your best recent efforts; at
    least this fast", plus a caveat that a hard race gives better paces. en/es/gl via `add-strings.py`.
 5. **Heart-rate pace trend** (`Analytics`, new `RunningEfficiencyTrend`). Pace at the run's average heart rate for

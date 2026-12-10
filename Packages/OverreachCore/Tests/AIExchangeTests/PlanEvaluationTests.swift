@@ -1,4 +1,4 @@
-import AIExchange
+@testable import AIExchange
 import Domain
 import Foundation
 import Testing
@@ -138,6 +138,28 @@ struct PlanEvaluationTests {
         let report = PlanImporter.evaluate(candidate, snapshot: snapshot)
         #expect(report.canImport)
         #expect(report.warnings.contains { $0.code == "runWeeklyIncrease" } == covered)
+    }
+
+    @Test func sharedRunningAssessmentUsesWholeLapEffortsWithoutCallingTheGoalFarBeyond() throws {
+        var short = recorded("short", daysAgo: 4, meters: 1_000)
+        short.laps = [RunLap(distanceMeters: 1_000, durationSeconds: 225)]
+        var long = recorded("long", daysAgo: 6, meters: 3_000)
+        long.laps = [RunLap(distanceMeters: 3_000, durationSeconds: 750)]
+        let candidate = plan.replacingOccurrences(
+            of: #"{"kind": "hybrid"}"#,
+            with: #"{"kind": "hybrid", "running": {"distanceMeters": 5000, "targetSeconds": 900}}"#
+        )
+        let snapshot = PlanEvaluationSnapshot(today: start, calendar: calendar, exercises: [exercise],
+                                              runs: [short, long])
+        let preview = PlanImporter.plan(try PlanMessageReader.read(candidate).get(), exercises: [exercise],
+                                        routines: [], settings: [:], today: start, calendar: calendar)
+        let assessment = PlanProjection(snapshot, history: PlanEvaluationHistory(snapshot), preview: preview)
+            .runningAssessment
+        #expect(assessment?.estimate?.source == .training)
+        #expect(assessment?.realism == nil)
+        let report = PlanImporter.evaluate(candidate, snapshot: snapshot)
+        #expect(report.canImport)
+        #expect(!report.warnings.contains { $0.code == "runGoalFarBeyond" })
     }
 
     @Test func reflectsSharedPlacementAndDistanceFitting() throws {
