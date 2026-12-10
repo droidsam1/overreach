@@ -19,7 +19,9 @@ variant replaces whole-week and reactive deload reductions for that session; day
 Keep assistance unchanged, because decreasing assistance makes the exercise harder. Timed exercises retain
 their time targets; working-set counts and omissions can change.
 
-Preview and start use the same prepared exercises. Save the selected adaptation with the draft so resuming or
+`RoutineExerciseTargets` in Analytics resolves repetition, power and timed prescriptions. Today and Train use
+this resolver and the same display formatting. Timed prescriptions take precedence over stored repetition
+settings; power exercises apply explicit rep and effort overrides. Preview and start use the same prepared exercises. Save the selected adaptation with the draft so resuming or
 changing the date does not recalculate its contents from the current week. Retain the base routine ID for
 rotation and bookings. Record actual completed work and exclude intentionally reduced targets from progression.
 The next plain week resumes the base prescription without rewriting history or the routine.

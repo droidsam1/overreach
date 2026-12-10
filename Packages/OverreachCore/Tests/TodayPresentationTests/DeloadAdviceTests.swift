@@ -456,7 +456,19 @@ struct DeloadAdviceTests {
         let session = try #require(model.deloadSession)
         #expect(session.heading == "Next in your rotation: Full body")
         #expect(session.rows.map(\.reference) == ["Last time · 3 × 4 · 102.5 kg", "Last time · 3 × 4 · 102.5 kg"])
-        #expect(session.rows.map(\.deload) == ["Deload · 2 × 4 · 92.5 kg", "Deload · 2 × 4 · 92.5 kg"])
+        await model.acceptDeload(now: now)
+        let logger = WorkoutModel(workouts: store, exercises: store, progression: store, profiles: store,
+                                  clock: { now })
+        let last = try #require(stalledSessions.last)
+        await logger.start(Routine(from: last))
+        let loggedTargets = logger.exercises.map { exercise in
+            let sets = exercise.target.sets.map {
+                RoutineExerciseTargets.SetValues(weightKg: $0.weightKg, reps: $0.reps, targetRPE: $0.targetRPE)
+            }
+            return "Deload · " + RoutinePrescriptionText.lines(sets, effortScale: .rpe, format: format)
+                .joined(separator: "; ")
+        }
+        #expect(session.rows.map(\.deload) == loggedTargets)
         #expect(model.deloadHowTo == "Apply it to every session of the week, starting with the next one:")
     }
 
@@ -484,6 +496,44 @@ struct DeloadAdviceTests {
         let pull = try #require(model.strengthChoices.first { $0.title == "Legs" })
         model.chooseStrengthSession(pull.id)
         #expect(model.deloadSession?.heading == "Your choice: Legs")
+    }
+
+    @Test(arguments: [TrainingBlock.RoutineVariantReason.deload, .returnAfterDeload, .returnAfterBreak])
+    func plannedVariantAndReactiveDeloadHaveTheSameTodayAndTrainPreview(
+        reason: TrainingBlock.RoutineVariantReason
+    ) async throws {
+        let routine = Routine(name: "Full body", exerciseIDs: [squat.id, bench.id], prescriptions: [
+            .init(exerciseID: squat.id, scheme: .linearLoad(sets: 4, reps: 6, targetRPE: 8)),
+        ])
+        let store = TestStore(exercises: [squat, bench], sessions: stalledSessions, routines: [routine])
+        try await store.save(mainLift, for: squat.id)
+        var profile = AthleteProfile(deloads: [.init(start: today, days: 7)])
+        profile.declaredBlocks = [.init(
+            focus: .strength, start: today, plannedWeeks: 2, isDeclared: true, routineIDs: [routine.id],
+            weekAdjustments: [.init(week: 1, setsMultiplier: 0.5, rpeOffset: -1, routineVariants: [
+                .init(routineID: routine.id, reason: reason, exercises: [
+                    .init(exerciseID: squat.id, workingSets: 2, reps: 4, targetRPE: 6),
+                    .init(exerciseID: bench.id, omitted: true),
+                ]),
+            ])]
+        )]
+        try await store.save(profile)
+        let model = TodayModel(sources: [], profiles: store, workouts: store, exercises: store,
+                               routines: store, progression: store, calendar: calendar, format: format)
+        await model.load(now: now)
+        let todayPreview = try #require(model.deloadSession)
+        let logger = WorkoutModel(workouts: store, exercises: store, progression: store, profiles: store,
+                                  clock: { now })
+        await logger.start(routine)
+        let trainPreview = try #require(logger.routinePreview)
+        #expect(todayPreview.reason == trainPreview.reason)
+        #expect(todayPreview.rows.map(\.deload) == trainPreview.adapted.map {
+            "Adapted workout · " + $0.sets.joined(separator: "; ")
+        })
+        logger.startPreviewedRoutine(adapted: true)
+        #expect(logger.exercises.count == 1)
+        #expect(logger.exercises[0].target.sets.count == 2)
+        #expect(logger.exercises[0].target.sets.allSatisfy { $0.reps == 4 && $0.targetRPE == 6 })
     }
 
     /// A hybrid athlete whose runs could not be read: a week without lifting needs their confirmation (ADR-0029).

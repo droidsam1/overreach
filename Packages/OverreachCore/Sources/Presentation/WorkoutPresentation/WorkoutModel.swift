@@ -1026,28 +1026,23 @@ public final class WorkoutModel {
         let history = ExerciseExposure.history(of: exercise.id, in: sessions)
         let (stored, readSettings) = await workoutSettings(for: exercise, override: storedOverride)
         let declaredFocus = stored?.focus ?? context.focus
-        if stored == nil, context.routine?.prescription(for: exercise.id) == nil,
-           let draft = preparePerformance(exercise, id: id, sessions: sessions, context: context) {
-            return draft
+        let resolved = RoutineExerciseTargets.resolve(
+            exercise, sessions: sessions, stored: stored,
+            context: .init(routine: context.routine, focus: context.focus, dose: context.dose,
+                           maximumRPE: context.cap, weightUnit: weightUnit)
+        )
+        if resolved.performanceSets != nil {
+            return performanceDraft(exercise, id: id, resolved: resolved, context: context, stored: stored)
         }
-        // A routine's prescription wins in that routine; the engine still sets the load from history.
         let prescription = context.routine?.prescriptionDetails(for: exercise.id)
         let prescribed = prescription?.scheme
-        let settings = ProgressionTargets.settings(for: exercise, stored: stored, focus: declaredFocus,
-                                                   prescription: prescribed, weightUnit: weightUnit)
+        let settings = resolved.settings
         let inferredFocus = FocusClassifier.dominant(history.indices.suffix(3).compactMap { index in
             FocusClassifier.focus(of: history[index], previous: Array(history[..<index]))
         })
         let focus = declaredFocus ?? inferredFocus
         let fromBaseline = stored == nil && prescribed == nil
-        let progressed = ProgressionTargets.next(
-            history: history, settings: settings, startFromBaseline: fromBaseline, weightUnit: weightUnit
-        )
-        let assisted = exercise.effectiveProgressionProfile == .assistedBodyweight
-        let adjusted = context.dose.applied(to: progressed, exerciseID: exercise.id, incrementKg: settings.incrementKg,
-                                            loadIsAssistance: assisted)
-        let target = cappedTarget(adjusted, cap: context.cap, previousLoad: history.last?.workingWeightKg,
-                                  loadIsAssistance: assisted, keepReasons: context.dose.deload != nil)
+        let target = resolved.target
         let choices = fromBaseline && readSettings && !context.isReduced
             ? baselineChoices(history: history, settings: settings, exercise: exercise, focus: declaredFocus) : []
         let lift = LiftStatus.assess(exerciseID: exercise.id, history: history, settings: settings, now: now)
@@ -1075,47 +1070,20 @@ public final class WorkoutModel {
         )
     }
 
-    private func preparePerformance(
-        _ exercise: Exercise, id: UUID, sessions: [StrengthSession], context: Preparation
-    ) -> DraftExercise? {
-        guard let profile = exercise.effectiveProgressionProfile,
-              profile == .isometric || profile == .conditioning || profile == .power else { return nil }
-        let previous = PerformanceProgression.latest(exerciseID: exercise.id, sessions: sessions)
-        let mayProgress = !context.isReduced
-        let sets: [DraftSet]
-        switch profile {
-        case .isometric:
-            let start = context.routine?.hold(for: exercise.id)
-            sets = PerformanceProgression.holds(previous: previous, mayProgress: mayProgress, start: start).map {
-                DraftSet(weightKg: nil, reps: nil, durationSeconds: $0)
-            }
-        case .conditioning:
-            let intervals = PerformanceProgression.intervals(previous: previous, mayProgress: mayProgress)
-            sets = intervals.isEmpty ? [DraftSet(weightKg: nil, reps: nil)] : intervals.map {
-                DraftSet(weightKg: $0.weightKg, reps: nil, durationSeconds: $0.durationSeconds,
-                         distanceMeters: $0.distanceMeters)
-            }
-        case .power:
-            let weight = mayProgress ? previous.first?.weightKg : nil
-            sets = (0..<3).map { _ in DraftSet(weightKg: weight, reps: 3) }
-        default:
-            return nil
-        }
-        let override = context.dose.exerciseOverride(for: exercise.id)
-        let adjusted: [DraftSet]
-        if let count = override?.workingSets, let last = sets.last {
-            adjusted = (0..<min(20, max(1, count))).map { index in
-                let base = sets.indices.contains(index) ? sets[index] : last
-                return DraftSet(weightKg: base.weightKg, reps: base.reps, durationSeconds: base.durationSeconds,
-                                distanceMeters: base.distanceMeters)
-            }
-        } else {
-            adjusted = sets
+    private func performanceDraft(
+        _ exercise: Exercise, id: UUID, resolved: RoutineExerciseTargets.Result,
+        context: Preparation, stored: ProgressionSettings?
+    ) -> DraftExercise {
+        let sets = resolved.sets.enumerated().map { index, set in
+            var draft = DraftSet(weightKg: set.weightKg, reps: set.reps,
+                                 durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters)
+            if resolved.target.sets.indices.contains(index) { draft.prescriptionIndex = index }
+            return draft
         }
         return DraftExercise(
-            id: id, exercise: exercise, target: ExerciseTarget(sets: [], reasons: []),
-            status: .notEnoughData, sets: adjusted, focus: context.focus, isFocusInferred: false,
-            restSeconds: 90...180, scheme: .default, effortScale: effortScale, isReducedDay: context.isReduced
+            id: id, exercise: exercise, target: resolved.target, status: .notEnoughData, sets: sets,
+            focus: stored?.focus ?? context.focus, isFocusInferred: false, restSeconds: 90...180,
+            appliedSettings: stored, scheme: .default, effortScale: effortScale, isReducedDay: context.isReduced
         )
     }
 
@@ -1136,21 +1104,6 @@ public final class WorkoutModel {
     ) -> [FirstProgression.Choice] {
         guard history.count == 1, let first = history.first else { return [] }
         return FirstProgression.choices(from: first, settings: settings, exercise: exercise, focus: focus)
-    }
-
-    /// No load increase on a capped day. For assistance that means no less of it than last time.
-    private func cappedTarget(
-        _ target: ExerciseTarget, cap: Double?, previousLoad: Double?, loadIsAssistance: Bool, keepReasons: Bool
-    ) -> ExerciseTarget {
-        guard let rotationRPECap = cap else { return target }
-        let sets = target.sets.map { set in
-            let weight = previousLoad.map {
-                loadIsAssistance ? max(set.weightKg ?? $0, $0) : min(set.weightKg ?? $0, $0)
-            }
-            return PlannedSet(weightKg: weight, reps: set.reps, targetRPE: min(set.targetRPE, rotationRPECap))
-        }
-        let reasons = (keepReasons ? target.reasons : []) + [.rotationEffortCap(maximumRPE: rotationRPECap)]
-        return ExerciseTarget(sets: sets, reasons: reasons)
     }
 
     private func warmUpPlan(
