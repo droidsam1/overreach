@@ -7608,6 +7608,23 @@
         }
       }
     },
+    "Eligible strength dates": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechas disponibles para fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datas dispoñibles para forza"
+          }
+        }
+      }
+    },
     "Empty sets and exercises without sets are removed when you save.": {
       "extractionState": "manual",
       "localizations": {
@@ -13592,6 +13609,23 @@
         }
       }
     },
+    "Most of your last four comparable threshold or interval runs were slower than prescribed. Consider rechecking your training paces.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mayoría de tus últimas cuatro sesiones comparables de umbral o series fueron más lentas de lo previsto. Plantéate revisar tus ritmos de entrenamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A maioría das túas últimas catro sesións comparables de limiar ou series foron máis lentas do previsto. Pensa en revisar os teus ritmos de adestramento."
+          }
+        }
+      }
+    },
     "Most of your last four easy runs were faster than the easy range. Slow down, or race again if your fitness has moved on.": {
       "extractionState": "manual",
       "localizations": {
@@ -14166,6 +14200,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Próximo bloque e plan"
+          }
+        }
+      }
+    },
+    "Next dated session": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima sesión con fecha"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima sesión con data"
           }
         }
       }
@@ -18603,6 +18654,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lecturas fóra do rango plausible."
+          }
+        }
+      }
+    },
+    "Ready to train.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes entrenar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podes adestrar."
           }
         }
       }
@@ -23826,6 +23894,23 @@
         }
       }
     },
+    "Strength pending this week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza pendiente esta semana"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza pendente esta semana"
+          }
+        }
+      }
+    },
     "Strength plan": {
       "extractionState": "manual",
       "localizations": {
@@ -27141,19 +27226,19 @@
         }
       }
     },
-    "Upcoming training days": {
+    "Upcoming training": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Próximos días de entrenamiento"
+            "value": "Próximos entrenamientos"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Próximos días de adestramento"
+            "value": "Próximos adestramentos"
           }
         }
       }
@@ -31799,6 +31884,23 @@
         }
       }
     },
+    "{1} can be done {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes hacer {1} {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podes facer {1} {2}."
+          }
+        }
+      }
+    },
     "{1} completed": {
       "extractionState": "manual",
       "localizations": {
@@ -31965,6 +32067,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} só se adestra para {2}. O teu obxectivo precisa forza e volume muscular."
+          }
+        }
+      }
+    },
+    "{1} is pending for the block week {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} está pendiente para la semana del bloque ({2})."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} está pendente para a semana do bloque ({2})."
           }
         }
       }
@@ -33274,6 +33393,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}, últimos {2} días: {3} na última semana, {4} de media por semana completa, máximo de {5} nunha semana completa."
+          }
+        }
+      }
+    },
+    "{1}, session {2}, days {3}–{4} of each block week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, sesión {2}, días {3}–{4} de cada semana del bloque"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, sesión {2}, días {3}–{4} de cada semana do bloque"
+          }
+        }
+      }
+    },
+    "{1}, session {2}, eligible {3}–{4}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, sesión {2}, disponible del {3} al {4}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, sesión {2}, dispoñible do {3} ao {4}"
           }
         }
       }

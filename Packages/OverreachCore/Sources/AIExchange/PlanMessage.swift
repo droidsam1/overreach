@@ -1,9 +1,8 @@
 import Foundation
 
 /// Routines, exercise settings, blocks, a hybrid goal and planned runs proposed by an AI assistant (ADR-0017,
-/// ADR-0054): `overreach.plan`, field reference in `docs/ai-exchange.md`, JSON Schema in
-/// `docs/schemas/overreach.plan.v2.schema.json` (`jsonSchema`). Version 1 messages stay readable and mean the same.
-/// Every field is optional when decoding, so a reply with a missing field can be explained instead of rejected.
+/// ADR-0054): `overreach.plan`, with its field reference in `docs/ai-exchange.md`.
+/// `jsonSchema` describes the current v2 revision. Version 1 messages remain readable.
 public struct PlanMessage: Codable, Hashable, Sendable {
     public static let formatName = "overreach.plan"
     public static let currentVersion = 2
@@ -156,6 +155,16 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var runSessions: [RunSessionProposal]?
         /// v2: weeks with other sets, efforts or run doses.
         public var weekAdjustments: [WeekAdjustmentProposal]?
+        public var strengthWindows: [StrengthWindow]?
+    }
+
+    /// The shared wire shape for imports and exported block revisions.
+    public struct StrengthWindow: Codable, Hashable, Sendable {
+        public let routine: String
+        public let occurrence: Int
+        public let week: Int?
+        public let startDay: Int
+        public let endDay: Int
     }
 
     /// How one exercise progresses. Absent fields keep their current value.
@@ -195,9 +204,11 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         "hold": ["sets", "seconds"],
         "block": fieldsV1["block", default: []].union([
             "id", "minSessionsPerWeek", "maxSessionsPerWeek", "optionalRoutines", "runSessions", "weekAdjustments",
+            "strengthWindows",
         ]),
         "runSession": ["id", "purpose", "durationMinutes", "distanceMeters", "prescription", "required",
                        "preferredDays", "avoidDayAfterLowerBody"],
+        "strengthWindow": ["routine", "occurrence", "week", "startDay", "endDay"],
         "weekAdjustment": ["week", "setsMultiplier", "rpeOffset", "runDoseMultiplier"],
         "goal": ["kind", "priority", "targetDate", "priorityLifts", "running"],
         "runningGoal": ["distanceMeters", "targetSeconds", "aimsForPainFree", "continuous"],
@@ -210,8 +221,9 @@ public struct PlanMessage: Codable, Hashable, Sendable {
     static func fields(version: Int) -> [String: Set<String>] { version >= 2 ? fields : fieldsV1 }
 
     static let referenceURL = "https://github.com/droidsam1/overreach/blob/main/docs/ai-exchange.md"
-    static let schemaURL = "https://github.com/droidsam1/overreach/blob/main/docs/schemas/"
-        + "overreach.plan.v2.schema.json"
+    // Published revisions are frozen. Add a new path when the bundled contract changes.
+    static let schemaURL = "https://raw.githubusercontent.com/droidsam1/overreach/main/docs/schemas/"
+        + "v2-strength-windows/overreach.plan.v2.schema.json"
 }
 
 extension PlanMessage {
@@ -220,7 +232,8 @@ extension PlanMessage {
     public static let formatGuide = """
         When I ask you to create or change routines, exercise settings, training blocks, my goal or planned runs \
         for my Overreach app, reply with one JSON code block that validates against this JSON Schema \
-        (overreach.plan v2). Use only the fields in the schema: anything else is ignored. Reference: \(referenceURL)
+        (overreach.plan v2). Use only the fields in this installation's schema. Download: \(schemaURL)
+        Reference: \(referenceURL)
 
         ```json
         \(jsonSchema)
@@ -281,6 +294,7 @@ extension PlanMessage {
               "sessionsPerWeek": 3,
               "maxSessionsPerWeek": 3,
               "optionalRoutines": ["core"],
+              "strengthWindows": [{ "routine": "upper-a", "occurrence": 2, "startDay": 3, "endDay": 5 }],
               "runSessions": [
                 {
                   "id": "run-walk",
@@ -314,6 +328,10 @@ extension PlanMessage {
         - For a multi-week plan, list "blocks" in order; each one rotates through its routines. \
         "sessionsPerWeek" is the target; "minSessionsPerWeek" and "maxSessionsPerWeek" give the range, and \
         only the minimum counts as missed. "sessionsPerWeek": 0 is a week or block without strength.
+        - Use "strengthWindows" for eligible ranges within a seven-day block week. "routine" is a rotation \
+        routine's id or name. "occurrence" is its 1-based session number within that week. "startDay" and \
+        "endDay" are inclusive offsets from the week start (0–6, startDay ≤ endDay). Omit "week" to repeat, \
+        or give a 1-based block week to override that occurrence there. I confirm exact dates in the app.
         - Prescribe effort (targetRPE), not fixed loads: the app sets each load from my recent sessions.
         - If I give a session time limit, set "maxDurationMinutes" on each affected routine.
         - Use "restSeconds" in a routine prescription when it needs a specific rest interval.
@@ -337,7 +355,8 @@ extension PlanMessage {
         current plan without rewriting it, use "mode": "extend": blocks with a known id are updated, new blocks \
         start after my last one, runs are added or updated by id, and { "id": "...", "remove": true } removes a run. \
         Anything you leave out in "extend" stays as it is.
-        - A block you send replaces my block with that id entirely, its "runSessions" included: copy the sessions \
+        - A block you send replaces my block with that id entirely, its "runSessions" and \
+        "strengthWindows" included: copy the entries \
         to keep from "declaredBlocks" in my context. Future runs of sessions or weeks you leave out are removed, \
         and Overreach lists them before I confirm. Completed runs and runs I moved or postponed always stay.
         - Plan the intent and the load. The app schedules around my recovery, pain and completed training.

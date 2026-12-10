@@ -1,6 +1,7 @@
 import DesignSystem
 import Domain
 import PlanPresentation
+import PresentationKit
 import SwiftUI
 
 struct HybridCalendarView: View {
@@ -27,8 +28,10 @@ struct HybridCalendarView: View {
                 }
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.small) {
-                        SectionHeader(Text("Upcoming training days"))
-                        if model.upcomingCalendarRows.isEmpty {
+                        SectionHeader(Text("Upcoming training"))
+                        if let pending = model.pendingBlockStrength {
+                            PendingBlockStrengthLabel(row: pending)
+                        } else if model.upcomingCalendarRows.isEmpty {
                             Text("No upcoming training days.").foregroundStyle(.secondary)
                         }
                         rows(model.upcomingCalendarRows)
@@ -83,6 +86,17 @@ struct HybridCalendarView: View {
     private func rows(_ rows: [HybridCalendarRow]) -> some View {
         CalendarRows(model: model, rows: rows, runEditor: $runEditor, strengthEditor: $strengthEditor)
             .buttonStyle(.plain)
+    }
+}
+
+struct PendingBlockStrengthLabel: View {
+    let row: PendingBlockStrengthRow
+
+    var body: some View {
+        CalendarRowLabel(
+            title: row.title, date: row.dateRange, status: row.status,
+            symbol: Symbols.strength, activity: .strength, isRest: false
+        )
     }
 }
 

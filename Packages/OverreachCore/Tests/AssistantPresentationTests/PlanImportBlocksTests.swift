@@ -64,6 +64,40 @@ struct PlanImportBlocksTests {
         #expect(routine.prescription(for: squat.id) == .linearLoad(sets: 5, reps: 5, targetRPE: 8))
     }
 
+    @Test func previewsStrengthWindowsAndKeepsConfirmedDatesAcrossRevisions() async throws {
+        let routine = Routine(name: "Lower", exerciseIDs: [squat.id])
+        let store = TestStore(exercises: [squat], routines: [routine])
+        let booked = PlannedStrength(day: .init(year: 2027, month: 1, day: 5), routineID: routine.id)
+        var profile = AthleteProfile(goal: TrainingGoal(kind: .hybrid))
+        profile.goal?.setStrengthSchedule([booked])
+        try await store.save(profile)
+        let model = model(store)
+        let reply = """
+            {"format":"overreach.plan","version":2,"mode":"extend","startDate":"2027-01-04",
+             "blocks":[{"id":"base","focus":"strength","weeks":4,"routines":["Lower"],
+               "strengthWindows":[{"routine":"Lower","occurrence":1,"startDay":3,"endDay":5}]}]}
+            """
+
+        await model.read(text: reply)
+        #expect(model.preview?.blocks.first?.detail.contains("Lower, session 1, days 4–6 of each block week") == true)
+        #expect(try await store.profile().declaredBlocks.isEmpty)
+        #expect(await model.confirm())
+        let initial = try await store.profile()
+        #expect(initial.declaredBlocks.first?.strengthWindows?.first?.startDay == 3)
+        #expect(initial.goal?.scheduledStrength == [booked])
+
+        await model.read(text: reply)
+        #expect(await model.confirm())
+        #expect(try await store.profile().declaredBlocks == initial.declaredBlocks)
+
+        await model.read(text: reply.replacingOccurrences(of: "\"startDay\":3", with: "\"startDay\":4"))
+        #expect(await model.confirm())
+        let revised = try await store.profile()
+        #expect(revised.declaredBlocks.count == 1)
+        #expect(revised.declaredBlocks.first?.strengthWindows?.first?.startDay == 4)
+        #expect(revised.goal?.scheduledStrength == [booked])
+    }
+
     @Test func blocksNeedSomewhereToBeSaved() async {
         let model = model(TestStore(exercises: [squat]), profiles: false)
         await model.read(text: plan)

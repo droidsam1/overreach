@@ -85,3 +85,27 @@ performance without the original sets and effort.
 The workout can stay open while the athlete corrects an exercise increment. A session-only alternative also
 works at a different gym. Implementation must preserve targets through draft resume and history, handle older
 data, and keep the recommendation and report consistent across both paths.
+
+## Workout UX follow-ups
+
+Make **Apply to this workout** visible beside the available weight input. Keep **Change exercise** visible
+with empty input. Put **Edit load increment** after the session actions.
+
+- **Same exercise, comparable weight.** Keep the normal path to one input and confirmation. If the usual
+  stack skips 47.5 kg, enter 45 kg and see the rep preview. Keep the existing demand caveat where relevant.
+  The same movement with comparable dumbbells at another gym follows this path. [#557](https://github.com/droidsam1/overreach/issues/557)
+- **Same exercise, different resistance.** Remove the generic toggle. Offer a secondary **Weight isn't
+  comparable** action for machine and cable exercises. Example: two cable rows show 45 kg but pulley
+  ratios differ. Opening the action immediately explains “We'll log these sets and leave them out of your
+  weight progression.” Use the new stack's indicated weight and calibrate by reps and effort. Skip the
+  old machine's load-based rep prediction. Keep the weight editable and preserve entered values as
+  unconfirmed on mode change. Offer **Undo** before applying and show the result on return to the logger.
+  Apply the existing comparison flag to the confirmed adjustment. Keep this release focused on machine
+  and cable setups, where the difference is easiest to explain and encounter.
+- **Different exercise.** Choose **Change exercise**. When the bench is occupied, the picker explains
+  whether a cable row keeps the original goal and previews its own target. Follow the
+  [substitution design](../design/exercise-substitution.md). [#556](https://github.com/droidsam1/overreach/issues/556)
+
+Verify blank, invalid and valid input, the preview and confirmation, Undo, draft resume and history.
+Check localized decimal input, both weight units, all three app languages, large text and VoiceOver.
+Use the [iPhone UX guide](../design/iphone-ux.md#repeatable-beforeafter-check) for the device pass.

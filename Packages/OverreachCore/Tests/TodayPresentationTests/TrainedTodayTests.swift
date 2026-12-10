@@ -14,8 +14,8 @@ struct TrainedTodayTests {
         calendar.timeZone = TimeZone(identifier: "UTC")!  // swiftlint:disable:this force_unwrapping
         return calendar
     }()
-    /// Mid-afternoon, so a morning session has finished.
-    private let now = Date(timeIntervalSince1970: 1_795_000_000 + 12 * 3_600)
+    /// Thursday afternoon, so a morning session has finished.
+    private let now = Date(timeIntervalSince1970: 1_790_259_200)
     private let format = Format(locale: Locale(identifier: "en_US"))
     private var today: CalendarDay { CalendarDay(now, calendar: calendar) }
     private var morning: Date { calendar.startOfDay(for: now).addingTimeInterval(8 * 3_600) }
@@ -55,9 +55,59 @@ struct TrainedTodayTests {
         #expect(model.nextAction == .trainedToday)
     }
 
-    @Test func noTrainingTodayKeepsTheUsualAdvice() async {
+    @Test func greenReadinessWithoutABookingSaysReadyToTrain() async {
         let model = await model()
         #expect(model.nextAction != .trainedToday)
+        #expect(model.heroTitle == "Ready to train.")
+    }
+
+    @Test func declaredStrengthIsPendingUntilItsConfirmedDay() async throws {
+        let first = Routine(name: "Routine A")
+        let second = Routine(name: "Routine B")
+        let block = TrainingBlock(focus: .strength, start: today.adding(days: -3, calendar: calendar),
+                                  plannedWeeks: 4, isDeclared: true, routineIDs: [first.id, second.id],
+                                  sessionsPerWeek: 2)
+        let run = PlannedRun(day: today.adding(days: 3, calendar: calendar), purpose: .easy, isOptional: true)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: run)
+        let yesterday = morning.addingTimeInterval(-86_400)
+        let done = StrengthSession(name: first.name, startedAt: yesterday, endedAt: yesterday.addingTimeInterval(3_600),
+                                   routineID: first.id)
+        let store = TestStore(exercises: [squat], sessions: [done], routines: [first, second])
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
+        let model = TodayModel(
+            sources: [RestedSource(day: today, runs: [])], profiles: store, workouts: store, exercises: store,
+            routines: store, calendar: calendar, format: format
+        )
+        await model.load(now: now)
+
+        #expect(model.readinessLevel == .green)
+        #expect(model.nextAction == .startStrength(second))
+        #expect(model.heroTitle == "Strength pending this week")
+        #expect(model.heroReason.hasPrefix("Routine B is pending for the block week Sep 21"))
+        #expect(model.heroReason.hasSuffix("27."))
+        #expect(model.scheduledStrengthToday == nil)
+
+        goal.setStrengthSchedule([
+            PlannedStrength(day: today.adding(days: -2, calendar: calendar), routineID: second.id),
+            PlannedStrength(day: today.adding(days: 1, calendar: calendar), routineID: first.id)
+        ])
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
+        await model.load(now: now)
+        #expect(model.nextAction == .startStrength(second))
+        #expect(model.heroTitle == "Strength pending this week")
+
+        let tomorrow = today.adding(days: 1, calendar: calendar)
+        goal.setStrengthSchedule([PlannedStrength(day: tomorrow, routineID: second.id)])
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
+        await model.load(now: now)
+        #expect(model.nextAction != .startStrength(second))
+        #expect(model.scheduledStrengthToday == nil)
+
+        goal.setStrengthSchedule([PlannedStrength(day: today, routineID: second.id)])
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
+        await model.load(now: now)
+        #expect(model.nextAction == .startStrength(second))
+        #expect(model.scheduledStrengthToday != nil)
         #expect(model.heroTitle == "Train as planned.")
     }
 

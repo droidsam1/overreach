@@ -147,6 +147,8 @@ public struct GarminActivity: Hashable, Sendable {
     public var lapCount: Int?
     public var movingDurationSeconds: Double?
     public var runWalk: RunWalkSplits?
+    /// Average pace of recorded workout work steps, in seconds per kilometre.
+    public var workPaceSecondsPerKm: Double?
     public var elapsedSeconds: Double?
     public var eventTypeKey: String?
 
@@ -171,6 +173,7 @@ public struct GarminActivity: Hashable, Sendable {
         lapCount: Int? = nil,
         movingDurationSeconds: Double? = nil,
         runWalk: RunWalkSplits? = nil,
+        workPaceSecondsPerKm: Double? = nil,
         elapsedSeconds: Double? = nil,
         eventTypeKey: String? = nil
     ) {
@@ -194,6 +197,7 @@ public struct GarminActivity: Hashable, Sendable {
         self.lapCount = lapCount
         self.movingDurationSeconds = movingDurationSeconds
         self.runWalk = runWalk
+        self.workPaceSecondsPerKm = workPaceSecondsPerKm
         self.elapsedSeconds = elapsedSeconds
         self.eventTypeKey = eventTypeKey
     }

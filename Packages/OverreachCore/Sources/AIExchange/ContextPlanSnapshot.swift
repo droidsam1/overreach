@@ -92,7 +92,14 @@ public enum ContextPlanSnapshot {
             routineIDs: resolve(input.routines), sessionsPerWeek: input.sessionsPerWeek, planKey: input.id,
             minSessionsPerWeek: input.minSessionsPerWeek, maxSessionsPerWeek: input.maxSessionsPerWeek,
             optionalRoutineIDs: resolve(input.optionalRoutines), weekAdjustments: input.weekAdjustments ?? [],
-            runSessions: (input.runSessions ?? []).map(runSession)
+            runSessions: (input.runSessions ?? []).map(runSession),
+            strengthWindows: input.strengthWindows?.map { window in
+                guard let id = RoutineIndex(existing: routines).id(for: window.routine) else {
+                    throw Failure.incompletePlan
+                }
+                return .init(routineID: id, occurrence: window.occurrence, week: window.week,
+                             startDay: window.startDay, endDay: window.endDay)
+            }
         )
     }
 

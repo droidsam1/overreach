@@ -7,9 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- AI plans can give a strength session an eligible date range within a block week. Preview shows the range before
+  import, Plan shows it for pending strength, and an exact date can be confirmed in the calendar (#559).
 - Running goal progress shows training paces from a recent race (or effort guidance without one), how realistic a time
   goal is, and planned runs worth reviewing: intensity mix, long-run share, weekly increase and taper. The AI plan
   evaluation reports the same checks.
+- Plan suggests rechecking your paces when at least three of four recent comparable threshold or interval runs
+  were more than 5% slower than prescribed.
 - Plan and AI plan evaluation review the first planned week's running time against the preceding seven days of
   recorded running when enough history is available.
 - Without a race in the last 12 weeks, running goal progress suggests a 12-minute time trial (warm-up, flat ground,
@@ -28,6 +32,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   lighter week harder, and the effort cap after a run no longer suggests less assistance than last time.
 - Today stops recommending another undated strength session once the block's weekly target is complete.
   Dated sessions still appear, including optional runs.
+- Today, Plan and the hybrid calendar show the same pending strength routine and its block week. Dated runs
+  retain their dates and optional labels, and a confirmed strength day appears on its calendar date (#555).
 - Today shows HRV readings around a confirmed race in Why. The comparison uses recorded sleep and race intervals.
 - Today eases a planned tempo, threshold, interval or long run that asked to avoid the day after leg work when you
   trained your legs hard yesterday: it says why and offers the easy run and a move to another day. Week progress

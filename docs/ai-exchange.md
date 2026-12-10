@@ -37,7 +37,7 @@ The context's top-level fields:
 | `format`, `version`, `about` | `overreach.context`, `1`, and a sentence saying what the data is |
 | `generatedAt`, `app`, `units` | When it was made, by which app version, and in which units |
 | `period` | `from` / `to` days the sessions, check-ins and metrics cover (4 weeks, 12 weeks or 6 months) |
-| `athlete` | `sex`, `birthYear`, `bodyMassKg`, `maxHeartRate`, `restingHeartRate`, `cycleTracking`; `goal` (`kind`: `strength`, `hypertrophy`, `general` or `hybrid`; `targetDate`; `priorityLifts` by name; `priority`: `running` or `strength` for a hybrid goal, absent when balanced); `declaredBlocks` (`focus`, `start`, `plannedWeeks`, `name`, `routines` by name, `sessionsPerWeek`, and when set `id`, `minSessionsPerWeek`, `maxSessionsPerWeek`, `optionalRoutines`, `weekAdjustments` and `runSessions` in the plan's shape) |
+| `athlete` | `sex`, `birthYear`, `bodyMassKg`, `maxHeartRate`, `restingHeartRate`, `cycleTracking`; `goal` (`kind`: `strength`, `hypertrophy`, `general` or `hybrid`; `targetDate`; `priorityLifts` by name; `priority`: `running` or `strength` for a hybrid goal, absent when balanced); `declaredBlocks` (`focus`, `start`, `plannedWeeks`, `name`, `routines` by name, `sessionsPerWeek`, and when set `id`, `minSessionsPerWeek`, `maxSessionsPerWeek`, `optionalRoutines`, `weekAdjustments`, `strengthWindows` and `runSessions` in the plan's shape) |
 | `catalog` | Names of every exercise in the app. Proposals should use these names. |
 | `exercises` | Exercises used in the period, in routines or with their own settings: `name`, `equipment`, `primaryMuscles`, `secondaryMuscles`, `isCustom`, and `progression` when the user changed the defaults |
 | `routines` | `id`, `name`, `focus`, `exercises` (names, in order), `prescriptions` (`exercise`, `scheme`) when the routine has its own sets and reps, `kind` when not strength and `holds` (`exercise`, `sets`, `seconds`) |
@@ -312,6 +312,7 @@ on `startDate` (`YYYY-MM-DD`), or on the day of the import.
 | `sessionsPerWeek` | Optional, 1–14 (v2: 0–14). Target strength sessions each week; absent = one per routine. v2: 0 is a block without strength, a rest week from lifting, never counted as missed. |
 | `minSessionsPerWeek`, `maxSessionsPerWeek` | v2, optional, 0–14, around the target. Only the minimum counts for adherence and missed sessions; once a week reaches the maximum, Train offers the next session the following week. |
 | `optionalRoutines` | v2, optional. Routine ids or names kept with the block as extras (skill, mobility, technique). Their sessions are never planned, missed or rescheduled. |
+| `strengthWindows` | Optional in the v2 strength-windows revision. Eligible ranges for occurrences of strength routines. See *Strength windows*. |
 | `runSessions` | v2, optional; needs the block's `id`. Runs every week of the block without a date: `purpose` (`easy`, `intervals`, `tempo`, `threshold`, `long`), `durationMinutes`, `distanceMeters`, `prescription` (as in `runs`), `required`, `preferredDays` (weekdays to try first, in order), `avoidDayAfterLowerBody` and an optional `id`. See *Run sessions*. |
 | `weekAdjustments` | v2, optional. Weeks of the block that differ: `week` (1 to the block's weeks), `setsMultiplier` (0.25–2), `rpeOffset` (−3 to 2) and `runDoseMultiplier` (0.25–2). `rpeOffset` is added to each set's target RPE (5–10) and the load is rescaled to the new effort at the same reps (RIR-based RPE, rounded to the exercise's increment); bodyweight and the assistance of assisted exercises stay. |
 | `isDeload` | Optional preview check. When true, the preview compares weekly sets and average RPE with the preceding block. The routines carry the actual reduction. |
@@ -321,6 +322,9 @@ on `startDate` (`YYYY-MM-DD`), or on the day of the import.
 - **Up next.** Train shows the running block's next session, with its week ("Strength · week 2 of 6"). Routines
   rotate: the next one follows the routine of the last session started from the block, so a missed day moves the
   plan back rather than skipping a session. Sessions not started from one of its routines do not move it.
+- **Pending strength.** Each block week is seven days counted from the block's start. While the strength target
+  is open, Today can offer the next undated routine and Plan shows it with the block week's date range. In the
+  hybrid calendar it stays in the upcoming list until a matching strength day is confirmed for that week.
 - **Follow-up.** Train shows this week's planned and completed sessions, and proposes changes (ADR-0019,
   `docs/evidence.md`): rest while ill, ease back in after a break of 14 days or more, and after two weeks below
   two thirds of the planned sessions, fewer sessions a week and a longer block. The user accepts or ignores each.
@@ -329,6 +333,19 @@ on `startDate` (`YYYY-MM-DD`), or on the day of the import.
   (a walk or a very easy session, light if lifting), and warning signs, illness or pain skipping it. The proposal
   names the signals and their evidence, is for today only and changes nothing in the stored plan. A green or unknown
   light, missing readings, a finished session or no running block add nothing. An illness keeps its own advice alone.
+
+**Strength windows.** `strengthWindows` entries identify a rotation `routine` by id or name and its 1-based
+`occurrence` within a block week. The count resets each week and advances when that routine is completed.
+`startDay` and `endDay` are inclusive offsets from the start of the week (0 through 6, in order). For a block
+starting Monday, `3` through `5` means Thursday through Saturday. Omit `week` to apply the window every week.
+Specify a 1-based week within the block to override the recurring window for that occurrence in that week.
+
+The importer checks bounds, routine membership, occurrences within the weekly strength target and duplicate
+routine/occurrence/week combinations. With no matching window, the next session is eligible all week.
+Plan shows the range for the pending session, and Today offers the pending session during its range. The
+rotation and manual workout logging remain available. Confirm a date in the calendar to book a session.
+Plan revisions preserve completed workouts and confirmed strength dates, including dates outside a revised range.
+When revising a block, copy the windows to keep from `declaredBlocks[].strengthWindows`.
 
 ### Hybrid goal and planned runs
 
@@ -423,7 +440,11 @@ in a v1 message are reported as ignored. An app that only knows v1 refuses v2 an
 
 ### JSON Schema
 
-The format is also a JSON Schema (draft 2020-12): [`schemas/overreach.plan.v2.schema.json`](schemas/overreach.plan.v2.schema.json).
+The current [v2 strength-windows schema](schemas/v2-strength-windows/overreach.plan.v2.schema.json) is a
+draft 2020-12 JSON Schema. Each advertised schema revision is frozen. The
+[original v2 path](schemas/overreach.plan.v2.schema.json) remains available for earlier installations.
+Use the schema advertised by the recipient installation, even when both schemas say v2. Earlier v2 importers
+can ignore `strengthWindows` with a warning.
 Version 1 keeps its own: [`schemas/overreach.plan.v1.schema.json`](schemas/overreach.plan.v1.schema.json).
 
 - **In the reply format.** The schema is part of what the user copies into the chat, and the context pack links it

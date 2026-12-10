@@ -122,6 +122,27 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
     public var weekAdjustments: [WeekAdjustment]
     /// Runs every week without a date, placed as planned runs when the plan is imported.
     public var runSessions: [RunSession]
+    /// Eligible ranges for occurrences of routines in the weekly rotation.
+    public var strengthWindows: [StrengthWindow]?
+
+    public struct StrengthWindow: Hashable, Codable, Sendable {
+        public let routineID: UUID
+        /// 1-based occurrence of this routine within the block week.
+        public let occurrence: Int
+        /// 1-based block week, or nil for every week without an override.
+        public let week: Int?
+        /// Inclusive, zero-based bounds measured from the first day of the block week.
+        public let startDay: Int
+        public let endDay: Int
+
+        public init(routineID: UUID, occurrence: Int, week: Int?, startDay: Int, endDay: Int) {
+            self.routineID = routineID
+            self.occurrence = occurrence
+            self.week = week
+            self.startDay = startDay
+            self.endDay = endDay
+        }
+    }
 
     /// How one week of a block differs from the rest: fewer or more sets, easier or harder efforts, a shorter or
     /// longer run dose. Absent fields keep the block's prescription.
@@ -148,7 +169,7 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
         routineIDs: [UUID] = [], sessionsPerWeek: Int? = nil, extendedWeeks: Int = 0,
         specializedMuscles: Set<MuscleGroup>? = nil, planKey: String? = nil, minSessionsPerWeek: Int? = nil,
         maxSessionsPerWeek: Int? = nil, optionalRoutineIDs: [UUID] = [], weekAdjustments: [WeekAdjustment] = [],
-        runSessions: [RunSession] = []
+        runSessions: [RunSession] = [], strengthWindows: [StrengthWindow]? = nil
     ) {
         self.focus = focus
         self.start = start
@@ -165,6 +186,7 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
         self.optionalRoutineIDs = optionalRoutineIDs
         self.weekAdjustments = weekAdjustments
         self.runSessions = runSessions
+        self.strengthWindows = strengthWindows
     }
 
     /// Sessions a week the plan aims for: `sessionsPerWeek` (0 is a strength rest block), else one per routine and
@@ -197,7 +219,7 @@ extension TrainingBlock {
     private enum CodingKeys: String, CodingKey {
         case focus, start, plannedWeeks, isDeclared, name, routineIDs, sessionsPerWeek, extendedWeeks
         case specializedMuscles, planKey, minSessionsPerWeek, maxSessionsPerWeek, optionalRoutineIDs
-        case weekAdjustments, runSessions
+        case weekAdjustments, runSessions, strengthWindows
     }
 
     /// Tolerant decoding (ADR-0018): blocks saved before plans existed have no name or routines.
@@ -218,7 +240,8 @@ extension TrainingBlock {
             maxSessionsPerWeek: try container.decodeIfPresent(Int.self, forKey: .maxSessionsPerWeek),
             optionalRoutineIDs: try container.decodeIfPresent([UUID].self, forKey: .optionalRoutineIDs) ?? [],
             weekAdjustments: try container.decodeIfPresent([WeekAdjustment].self, forKey: .weekAdjustments) ?? [],
-            runSessions: try container.decodeIfPresent([RunSession].self, forKey: .runSessions) ?? []
+            runSessions: try container.decodeIfPresent([RunSession].self, forKey: .runSessions) ?? [],
+            strengthWindows: try container.decodeIfPresent([StrengthWindow].self, forKey: .strengthWindows)
         )
     }
 }

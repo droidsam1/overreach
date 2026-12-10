@@ -101,8 +101,8 @@ extension PlanImporter {
         }
         lines.append("""
             Send the whole plan again as overreach.plan v2 with "mode": "replace": every block, with its \
-            "runSessions", and every dated run I should have from the first block's start, including what I keep \
-            from above. Completed runs and runs I moved or postponed stay anyway.
+            "runSessions" and "strengthWindows", and every dated run I should have from the first block's start, \
+            including what I keep from above. Completed runs and runs I moved or postponed stay anyway.
             """)
         lines.append("The reply must validate against the overreach.plan v2 JSON Schema: \(PlanMessage.schemaURL)")
         return lines.joined(separator: "\n")

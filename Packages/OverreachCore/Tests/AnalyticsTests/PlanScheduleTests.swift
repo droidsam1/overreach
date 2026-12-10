@@ -38,6 +38,32 @@ struct PlanScheduleTests {
         )
     }
 
+    @Test func windowsFollowCompletionsAndKeepAConfirmedDateOutsideTheRange() throws {
+        var block = strength()
+        block.strengthWindows = [
+            .init(routineID: lowerA.id, occurrence: 1, week: nil, startDay: 3, endDay: 5),
+            .init(routineID: lowerA.id, occurrence: 1, week: 2, startDay: 4, endDay: 4),
+        ]
+        for week in 1...3 {
+            let monday = start.adding(days: (week - 1) * 7, calendar: calendar)
+            let wednesday = monday.adding(days: 2, calendar: calendar)
+            var completed = session(upperA, on: monday)
+            completed.endedAt = completed.startedAt.addingTimeInterval(3_600)
+            let pending = try #require(PlanSchedule.pendingStrength(
+                in: block, routines: [upperA, lowerA], sessions: [completed],
+                now: wednesday.startDate(in: calendar), calendar: calendar
+            ))
+            let first = monday.adding(days: week == 2 ? 4 : 3, calendar: calendar)
+            let last = monday.adding(days: week == 2 ? 4 : 5, calendar: calendar)
+            #expect(pending.routine == lowerA)
+            #expect(pending.window == first...last)
+            #expect(!pending.isEligible(on: wednesday))
+            #expect(pending.isEligible(on: first))
+            #expect(pending.isEligible(on: last))
+            #expect(pending.isScheduled(in: [PlannedStrength(day: wednesday, routineID: lowerA.id)], from: wednesday))
+        }
+    }
+
     @Test func startsWithTheFirstRoutineOfTheBlock() throws {
         let planned = try #require(next([strength()], today: start))
         #expect(planned.routine == upperA)

@@ -1528,7 +1528,7 @@ two weeks before. The line sits between surveyed practice (22% for high mileage)
 Refs: [Wang et al. 2023](https://doi.org/10.1371/journal.pone.0282838);
 [Mujika and Padilla 2003](https://pubmed.ncbi.nlm.nih.gov/12840640/). Reviewed 2026-12-09.
 
-### `running-critical-speed` — limited (planned, no rule yet)
+### `running-critical-speed` — limited
 
 Critical speed (CS) is the boundary between speeds the body can hold in a steady state and speeds it cannot. It is
 fitted from two or three maximal efforts of about 2–15 minutes (distance against time). See the plan in
@@ -1553,7 +1553,7 @@ fitted from two or three maximal efforts of about 2–15 minutes (distance again
 Refs: [Karsten et al. 2015](https://research.aber.ac.uk/en/publications/validity-and-reliability-of-critical-power-field-testing/) ·
 [Smyth and Muniz-Pumares 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7664951) ·
 [Ruiz-Alías et al. 2024](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11534629/) ·
-[Hunter et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11933073/) ·
+[Hunter et al. 2024](https://pubmed.ncbi.nlm.nih.gov/39048094/) ·
 [Run-Motion](https://en.run-motion.com/critical-speed-running-science-debunks/). Reviewed 2026-12-09.
 
 ### `running-training-best-efforts` — heuristic
@@ -1573,7 +1573,9 @@ unrealistic; only a race can. `RunningBestEfforts` finds the efforts: the fastes
 longest distance in 3–30 minutes, over whole windows of the last 42 days. A window with a pause (a sample gap over
 10 s, a stop of 5 s or more, a stopped timer), a GPS jump over 10 m/s, net descent over 10 m/km or a pace outside
 2:30–12:00 /km is skipped; runs without a recorded track use whole laps, distances only. These limits are product
-heuristics. Reviewed 2026-12-09.
+heuristics. The training assessment excludes linked easy runs and requires the shortest effort's pace to be more
+than 1.5% faster than the longest effort's pace. This applies the existing pace-noise allowance as a heuristic for
+a nearly flat curve, since unlabelled runs have no verified effort rating. Reviewed 2026-12-09.
 
 ### `running-time-trial` — heuristic
 
@@ -1588,7 +1590,15 @@ suggestion, with the conditions that keep it comparable: flat ground, rested, mi
 must be 1.5–21.2 km, the pace and net-descent checks of a race apply, and the 84-day window applies. A run of 10–15
 minutes can be marked; the exact length is not tested. → Heuristic. Refs: none beyond those cited here. Reviewed 2026-12-09.
 
-### `running-heart-rate-pace` — limited
+### `running-pace-drift` — heuristic
+
+Buchheit and Laursen (Sports Med 2013, [PMID 23539308](https://pubmed.ncbi.nlm.nih.gov/23539308/)) describe work
+and recovery intensity as distinct inputs to interval training. Compare recorded work pace with the session's
+prescribed pace. For a steady threshold prescription, use the whole-run pace if work steps are unavailable.
+More than 5% slower in at least three of the last four comparable sessions is a coaching heuristic for suggesting a
+pace review. The cutoff and the count have no validation. The cue does not update the fitness estimate or plan.
+
+### `running-heart-rate-pace` — limited (planned, no rule on paces)
 
 The heart-rate/speed line of an individual is close to linear in submaximal running, but its slope and intercept
 differ between runners, and heat, hills, fatigue and dehydration move it without any change in fitness. In a small
