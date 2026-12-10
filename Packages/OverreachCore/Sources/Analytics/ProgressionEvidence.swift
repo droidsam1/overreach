@@ -21,6 +21,8 @@ public enum ProgressionEvidence {
     public static let effectiveSetThreshold = EvidenceReference(key: "effective-set-threshold", level: .heuristic)
     /// Deload definition and design principles from expert consensus (Bell et al. 2023, Delphi).
     public static let deloadDesign = EvidenceReference(key: "deload-design", level: .limited)
+    /// One-RPE-lower optional first session after a strength break; no validated return dose or ramp.
+    public static let returnSessionDose = EvidenceReference(key: "return-session-dose", level: .heuristic)
     /// A 1-week training break mid-programme reduced strength gains, no effect on hypertrophy (Coleman 2024).
     public static let deloadCost = EvidenceReference(key: "deload-cost", level: .moderate)
     /// Stall window, miss counts, resets, microloading, variation swaps: coaching defaults.

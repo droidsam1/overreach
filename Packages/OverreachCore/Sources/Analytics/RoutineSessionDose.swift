@@ -38,18 +38,19 @@ public enum RoutineSessionDose: Hashable, Codable, Sendable {
     ) -> ExerciseTarget {
         switch self {
         case .original:
-            target
+            return target
         case .reactiveDeload:
-            deload?.applied(to: target, incrementKg: incrementKg, loadIsAssistance: loadIsAssistance) ?? target
+            return deload?.applied(to: target, incrementKg: incrementKg, loadIsAssistance: loadIsAssistance) ?? target
         case let .plannedWeek(week, adjustment):
-            PlanWeekAdjustment.applied(adjustment, week: week, to: target, incrementKg: incrementKg,
+            return PlanWeekAdjustment.applied(adjustment, week: week, to: target, incrementKg: incrementKg,
                                        loadIsAssistance: loadIsAssistance)
         case .variant:
-            AdaptedRoutineTargets.applied(exerciseOverride(for: exerciseID), to: target,
+            return AdaptedRoutineTargets.applied(exerciseOverride(for: exerciseID), to: target,
                                           incrementKg: incrementKg, loadIsAssistance: loadIsAssistance)
-        case .returnAfterBreak:
-            PlanWeekAdjustment.applied(.init(week: 1, rpeOffset: -1), week: 1, to: target,
-                                       incrementKg: incrementKg, loadIsAssistance: loadIsAssistance)
+        case let .returnAfterBreak(daysOff):
+            let adjusted = PlanWeekAdjustment.applied(.init(week: 1, rpeOffset: -1), week: 1, to: target,
+                                                      incrementKg: incrementKg, loadIsAssistance: loadIsAssistance)
+            return .init(sets: adjusted.sets, reasons: [.returnSession(daysOff: daysOff)])
         }
     }
 }

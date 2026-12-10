@@ -4,7 +4,7 @@ import Foundation
 
 /// A first-session option after strength inactivity, distinct from a week of lighter lifting.
 public enum StrengthReturnOption {
-    public static let evidence = EvidenceReference(key: "return-session-dose", level: .heuristic)
+    public static let evidence = ProgressionEvidence.returnSessionDose
 
     public static func daysOff(
         record: TrainingRecord, profile: AthleteProfile, today: CalendarDay, calendar: Calendar = .current

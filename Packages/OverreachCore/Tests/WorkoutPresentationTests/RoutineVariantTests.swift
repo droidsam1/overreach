@@ -153,6 +153,8 @@ struct RoutineVariantTests {
         #expect(!model.isSessionActive)
         model.startPreviewedRoutine(adapted: true)
         #expect(model.exercises.first?.target.sets.first?.targetRPE == 7)
+        #expect(model.exercises.first?.target.reasons.first?.evidence.level == .heuristic)
+        #expect(model.exercises.first?.target.reasons.count == 1)
         #expect(await store.profile() == profile)
     }
 
