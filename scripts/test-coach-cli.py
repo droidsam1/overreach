@@ -33,7 +33,7 @@ def main():
     for version in capabilities["planVersions"]:
         published = root / "docs" / "schemas" / f"overreach.plan.v{version}.schema.json"
         if version == 2:
-            published = published.parent / "v2-strength-windows" / published.name
+            published = published.parent / "v2-routine-variants" / published.name
         assert run("schema", "--plan-version", version) == json.loads(published.read_text(encoding="utf-8"))
 
     with tempfile.TemporaryDirectory() as directory:
@@ -74,6 +74,12 @@ def main():
         assert not artifact.exists()
 
         plan["routines"][0]["exercises"] = ["Synthetic Press"]
+        plan["blocks"][0]["weekAdjustments"] = [{"week": 1, "routineVariants": [{
+            "routine": "test-day", "reason": "returnAfterBreak", "exercises": [{
+                "exercise": "Synthetic Press", "workingSets": 2, "reps": 5, "targetRPE": 6,
+            }],
+        }]}]
+        schema.validate(plan)
         write_json(candidate, plan)
         accepted = run("compare", *evaluation)["result"]
         assert accepted["canImport"] and accepted["proposed"]["blocks"][0]["id"] == "test-block"
