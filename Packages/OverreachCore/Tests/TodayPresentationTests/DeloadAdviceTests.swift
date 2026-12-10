@@ -518,10 +518,16 @@ struct DeloadAdviceTests {
             ])]
         )]
         try await store.save(profile)
-        let model = TodayModel(sources: [], profiles: store, workouts: store, exercises: store,
+        var readings = metrics(poorWeek: false)
+        readings[0].sleepSeconds = 5.5 * 3_600
+        let model = TodayModel(sources: [DayMetrics(days: readings)], profiles: store,
+                               workouts: store, exercises: store,
                                routines: store, progression: store, calendar: calendar, format: format)
         await model.load(now: now)
         let todayPreview = try #require(model.deloadSession)
+        model.setShowsOptionalStrength(true)
+        let easyOption = try #require(model.strengthOption)
+        #expect(easyOption.exerciseRows.map(\.suggestion) == todayPreview.rows.map(\.deload))
         let logger = WorkoutModel(workouts: store, exercises: store, progression: store, profiles: store,
                                   clock: { now })
         await logger.start(routine)

@@ -1717,10 +1717,33 @@ public final class TodayModel {
             return
         }
         let routine = inputs.assignedRoutine ?? inputs.plannedRoutine
+        if let routine, let option = plannedVariantOption(routine, inputs: inputs) {
+            strengthOption = option
+            return
+        }
         strengthOption = StrengthOption.make(
             routine: routine, isDated: inputs.assignedRoutine != nil, sessions: inputs.sessions,
             exercises: inputs.catalog, settings: inputs.settings, historyStart: inputs.historyStart,
             familiarityStart: inputs.familiarityStart, format: format, basis: routine == nil ? nextWorkout : nil
+        )
+    }
+
+    private func plannedVariantOption(_ routine: Routine, inputs: StrengthInputs) -> StrengthOption? {
+        guard let context = recentWorkouts,
+              let variant = AdaptedRoutineTargets.variant(in: context.adjustment, routineID: routine.id),
+              let preview = DeloadSessionPreview.make(.init(
+                heading: routine.name, routine: routine, sessions: context.prescriptionSessions,
+                exercises: inputs.catalog, settings: inputs.settings,
+                context: .init(routine: routine, focus: routine.focus, dose: .variant(variant),
+                               maximumRPE: rotationRPECap(for: routine), weightUnit: format.weightUnit),
+                format: format, effortScale: context.effortScale
+              )) else { return nil }
+        return StrengthOption(
+            heading: L10n.format("Up next in your plan · {1}", routine.name),
+            exerciseRows: preview.rows.map {
+                .init(id: $0.id, title: $0.title, reference: $0.reference, suggestion: $0.deload)
+            },
+            guidance: preview.reason ?? "", evidence: ProgressionEvidence.deloadDesign.level.displayName
         )
     }
 
