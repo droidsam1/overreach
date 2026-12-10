@@ -13,8 +13,12 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 
 - `XModel` and its screen state live in `XPresentation` (OverreachCore); `XView` in `FeatureX` renders state and
   calls intents.
-- Views keep layout, styling, accessibility, static copy and purely visual `@State` (sheet open, focus). Rule-based
-  conditions, computations over data and texts derived from rules belong in the model.
+- Views keep layout, styling, accessibility, static copy and purely visual `@State` (sheet open, focus).
+  Presentation models turn application results into screen state and handle user intents.
+- When features answer the same training question, give the rule one implementation. Put pure training rules in
+  `Analytics` and shared assessments that read sources in `TrainingServices`. Presentation models decide what
+  each screen shows from those results. Test the rule where it lives and cover affected screen behavior in
+  Presentation tests.
 - One model per screen or flow; sub-screens get a model from the parent.
 - Presentation tests are the feature's contract: a redesign is safe when they pass.
 - Interface changes follow the [iPhone UX guide](docs/design/iphone-ux.md): action hierarchy, progressive
@@ -44,10 +48,24 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 - A new field in a persisted type is optional or decoded with a default.
 - A change to existing stored data bumps the backup format and adds a migration step in `BackupCodec.migrate`.
 
+## AI Exchange (ADR-0017)
+
+- Treat the messages and the template that describes them as a public API. Define the wire format with dedicated
+  Swift types and a published, machine-readable schema. Document field types, constraints, units, defaults and
+  operation semantics in the contract, with valid examples.
+- Keep the published schema, the template sent to the AI and what the app accepts in sync. Test their agreement
+  and link to a stable, compatible revision when pointing to an external schema.
+- Identify each message with `format` and `version`. Keep compatible additions optional and preserve existing
+  behavior. Bump the version for breaking changes and test previously documented imports through the importer.
+- Make imports idempotent. Use stable IDs for imported items and test that replaying the same message leaves the
+  resulting training data unchanged after the first successful import.
+
 ## Localization (ADR-0015)
 
 - User-facing strings go through `App/Resources/Localizable.xcstrings` with English keys and es and gl
   translations. Models use `L10n.text` or `L10n.format("Step {1} of {2}", …)`.
+- Review ambiguous labels in their screen context. Use distinct keys when identical English labels have
+  different meanings.
 - Code, comments and docs are in English. Spanish and Galician appear only in translations and quoted examples.
 
 ## Tests
