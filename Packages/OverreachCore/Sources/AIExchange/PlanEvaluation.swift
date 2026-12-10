@@ -52,7 +52,7 @@ public struct PlanEvaluationSnapshot: Sendable {
 /// Versioned dry-run result for the offline coaching workflow (ADR-0055).
 public struct PlanEvaluation: Encodable, Sendable {
     public static let formatName = "overreach.plan-evaluation"
-    public static let currentVersion = 1
+    public static let currentVersion = 2
 
     public let format = formatName
     public let version = currentVersion
@@ -70,6 +70,21 @@ public struct PlanEvaluation: Encodable, Sendable {
     public let proposed: Projection?
     public let changes: Changes?
     public let actualRunning: RunningHistory?
+    /// The app-computed performance selected to set paces, absent when no time goal or usable mark exists.
+    public let runningFitness: RunningFitness?
+
+    public struct RunningFitness: Encodable, Sendable {
+        public let day: CalendarDay
+        public let source: String
+        public let distanceMeters: Double
+        public let seconds: Double
+        public let paceRangeSecondsPerKm: PaceRange?
+    }
+
+    public struct PaceRange: Encodable, Sendable {
+        public let fast: Double
+        public let slow: Double
+    }
 
     public struct Diagnostic: Codable, Hashable, Sendable {
         public let code: String

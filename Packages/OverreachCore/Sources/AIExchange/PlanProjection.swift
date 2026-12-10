@@ -35,7 +35,13 @@ extension PlanImporter {
             warnings: preview.warnings.map(PlanEvaluation.Diagnostic.init)
                 + (proposed?.constraints ?? []) + (proposed?.runningReview ?? []),
             current: current.value, proposed: proposed?.value, changes: proposed?.changes(preview),
-            actualRunning: history.value
+            actualRunning: history.value,
+            runningFitness: (proposed ?? current).runningAssessment?.estimate.map {
+                .init(day: $0.day, source: String(describing: $0.source), distanceMeters: $0.distanceMeters,
+                      seconds: $0.seconds, paceRangeSecondsPerKm: $0.trainingPaceRangeSecondsPerKm.map {
+                          .init(fast: $0.lowerBound, slow: $0.upperBound)
+                      })
+            }
         )
     }
 }

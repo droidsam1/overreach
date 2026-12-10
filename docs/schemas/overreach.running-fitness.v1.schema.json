@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Overreach plan evaluation v2 runningFitness",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "day",
+    "source",
+    "distanceMeters",
+    "seconds"
+  ],
+  "properties": {
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "source": {
+      "enum": [
+        "race",
+        "timeTrial",
+        "training"
+      ]
+    },
+    "distanceMeters": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "paceRangeSecondsPerKm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fast",
+        "slow"
+      ],
+      "properties": {
+        "fast": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "slow": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    }
+  }
+}
