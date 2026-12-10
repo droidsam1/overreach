@@ -37,7 +37,7 @@ struct RunningGoalProgressView: View {
                         } label: {
                             Card {
                                 VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                                    Text(row.date + " · " + row.summary).font(.headline)
+                                    Text(row.date + " Â· " + row.summary).font(.headline)
                                     Text(row.painStatus).font(.subheadline).foregroundStyle(.secondary)
                                     if let continuity = row.continuityStatus {
                                         Text(continuity).font(.subheadline).foregroundStyle(.secondary)
@@ -150,7 +150,7 @@ private struct RunningPainView: View {
                         }
                     }
                 } header: {
-                    Text(row.date + " · " + row.summary)
+                    Text(row.date + " Â· " + row.summary)
                 } footer: {
                     Text("0 is no pain and 10 is the worst you can imagine. Not medical advice.")
                 }
@@ -194,3 +194,23 @@ private struct RunningPainView: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Race paces") { RunningIntensityPreview(scenario: .race) }
+#Preview("Time trial paces") { RunningIntensityPreview(scenario: .timeTrial) }
+#Preview("Training paces") { RunningIntensityPreview(scenario: .training) }
+#Preview("No estimate") { RunningIntensityPreview(scenario: .noEstimate) }
+
+private struct RunningIntensityPreview: View {
+    let scenario: RunningIntensityNotice.PreviewScenario
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.medium) {
+                RunningIntensityCards(intensity: .preview(scenario), mark: { _ in }, unmark: {})
+            }
+            .padding(Spacing.medium)
+        }
+    }
+}
+#endif

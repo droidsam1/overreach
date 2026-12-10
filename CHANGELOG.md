@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   evaluation reports the same checks.
 - Plan suggests rechecking your paces when at least three of four recent comparable threshold or interval runs
   were more than 5% slower than prescribed.
+- Running goal progress also shows paces from your best recent training efforts, labelled "at least this fast",
+  with their evidence level and a reminder that a hard race or time trial gives better paces.
 - Plan and AI plan evaluation review the first planned week's running time against the preceding seven days of
   recorded running when enough history is available.
 - Without a race in the last 12 weeks, running goal progress suggests a 12-minute time trial (warm-up, flat ground,

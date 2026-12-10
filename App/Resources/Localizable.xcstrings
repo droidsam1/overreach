@@ -562,6 +562,23 @@
         }
       }
     },
+    "A hard race or an all-out time trial gives better training paces.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una carrera exigente o una contrarreloj al máximo permite estimar mejor los ritmos de entrenamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unha carreira esixente ou unha contrarreloxo ao máximo permite estimar mellor os ritmos de adestramento."
+          }
+        }
+      }
+    },
     "A key session was missed.": {
       "extractionState": "manual",
       "localizations": {
@@ -7808,6 +7825,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "1RM estimada"
+          }
+        }
+      }
+    },
+    "Estimated from your best recent efforts; at least this fast.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimado a partir de tus mejores esfuerzos recientes; al menos así de rápido."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimado a partir dos teus mellores esforzos recentes; polo menos así de rápido."
           }
         }
       }
@@ -30520,6 +30554,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O teu tempo obxectivo está dentro do que indica a túa carreira hoxe."
+          }
+        }
+      }
+    },
+    "Your goal time is within what your recent efforts already support.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu tiempo objetivo está dentro de lo que ya respaldan tus esfuerzos recientes."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu tempo obxectivo está dentro do que xa apoian os teus esforzos recentes."
           }
         }
       }

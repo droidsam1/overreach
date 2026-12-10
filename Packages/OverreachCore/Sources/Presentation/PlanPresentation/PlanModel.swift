@@ -86,6 +86,7 @@ public final class PlanModel {
     private var stalledLifts: [StalledLift] = []
     /// Recorded runs read for the analysis, for the single-session ceiling of dated runs.
     private(set) var recentRuns: [RunActivity] = []
+    private(set) var recentRunningTracks: [String: RunningTrack] = [:]
     private(set) var recentRunHistoryComplete = false
     /// Lifts whose next step was applied on this screen; their stall stays until new sessions show progress.
     private var changedLifts: Set<UUID> = []
@@ -132,6 +133,7 @@ public final class PlanModel {
     let clock: @Sendable () -> Date
     let calendar: Calendar
     private let runSources: [any MetricsSource]
+    private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
     private let recordedStrength: (any RecordedStrengthSource)?
     private let weekReplanLoader: TrainingRecordLoader?
 
@@ -145,7 +147,8 @@ public final class PlanModel {
         calendar: Calendar = .current, runSources: [any MetricsSource] = [],
         recordedStrength: (any RecordedStrengthSource)? = nil,
         balanceDismissals: MuscleBalanceDismissals = .init(),
-        weekReplanLoader: TrainingRecordLoader? = nil
+        weekReplanLoader: TrainingRecordLoader? = nil,
+        runningTrack: @escaping @Sendable (RunActivity) async -> RunningTrack? = { _ in nil }
     ) {
         self.profiles = profiles
         self.workouts = workouts
@@ -155,6 +158,7 @@ public final class PlanModel {
         self.calendar = calendar
         self.routines = routines
         self.runSources = runSources
+        self.runningTrack = runningTrack
         self.recordedStrength = recordedStrength
         self.dismissals = balanceDismissals
         self.weekReplanLoader = weekReplanLoader
@@ -518,7 +522,13 @@ public final class PlanModel {
         let review = await weekReplanLoader?.weekReplan(
             profile: profile, now: now, sessions: sessions, runReading: runReading, calendar: calendar
         )
+        var tracks: [String: RunningTrack] = [:]
+        let oldestEffort = CalendarDay(now, calendar: calendar).adding(days: -42, calendar: calendar)
+        for run in runReading.activities where CalendarDay(run.startedAt, calendar: calendar) >= oldestEffort {
+            tracks[run.id] = await runningTrack(run)
+        }
         guard activeLoad == load else { return }
+        recentRunningTracks = tracks
         weekReplanDetails = review.map { WeekReplanDetails(review: $0, routines: routines, calendar: calendar) }
         let runs = runReading.activities
         recentRuns = runs
