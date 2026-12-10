@@ -5687,6 +5687,23 @@
         }
       }
     },
+    "Couldn't save run effort. Tap your answer to try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el esfuerzo. Toca tu respuesta para reintentarlo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido gardar o esforzo. Toca a túa resposta para tentalo de novo."
+          }
+        }
+      }
+    },
     "Count breaks as rest automatically": {
       "extractionState": "manual",
       "localizations": {
@@ -10086,6 +10103,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Como responden as pernas ao quentar?"
+          }
+        }
+      }
+    },
+    "How hard was your run?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué esfuerzo te supuso la carrera?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canto esforzo che supuxo a carreira?"
           }
         }
       }
@@ -18692,6 +18726,23 @@
         }
       }
     },
+    "Rate the whole session: 0 is rest, 10 is your maximum effort.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valora toda la sesión: 0 es reposo y 10 es tu esfuerzo máximo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valora toda a sesión: 0 é repouso e 10 é o teu esforzo máximo."
+          }
+        }
+      }
+    },
     "Raw data, no hidden instructions": {
       "extractionState": "manual",
       "localizations": {
@@ -20834,6 +20885,23 @@
         }
       }
     },
+    "Run effort: %lld out of 10": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esfuerzo de la carrera: %lld de 10"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esforzo da carreira: %lld de 10"
+          }
+        }
+      }
+    },
     "Run it without walk breaks": {
       "extractionState": "manual",
       "localizations": {
@@ -22683,6 +22751,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Omitir configuración"
+          }
+        }
+      }
+    },
+    "Skip this run": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir esta carrera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir esta carreira"
           }
         }
       }

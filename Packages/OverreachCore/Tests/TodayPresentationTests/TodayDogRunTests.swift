@@ -49,7 +49,8 @@ struct TodayDogRunTests {
     @Test func recentUnplannedRunWithoutWalkReadingsAsksByName() async {
         let model = model(runs: [run()])
         await model.load(now: now)
-        #expect(model.pendingPrompt == .dogRun)
+        #expect(model.pendingPrompt == .runEffort)
+        #expect(model.dogRunQuestion != nil)
         #expect(model.dogRunQuestion?.text == "With Nanoq?")
     }
 
@@ -72,7 +73,7 @@ struct TodayDogRunTests {
         await first.load(now: now)
         let question = try #require(first.dogRunQuestion)
         first.answerDogRun(question, withDog: withDog)
-        #expect(first.pendingPrompt == nil)
+        #expect(first.pendingPrompt == .runEffort)
         #expect(stored == [DogRunAnswers.Key(health): withDog])
 
         let refreshed = model(runs: [health, run()], answers: DogRunAnswers(stored))

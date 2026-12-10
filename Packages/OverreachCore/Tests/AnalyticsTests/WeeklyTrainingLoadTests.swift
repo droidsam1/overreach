@@ -40,11 +40,13 @@ struct WeeklyTrainingLoadTests {
 
     private func comparison(
         strength: [StrengthSession] = [], runs: [RunActivity] = [], reserve: HeartRateReserve?? = nil,
+        runEffortReports: [RunEffortReport] = [],
         walking: [EverydayMovement.WalkingLoad] = []
     ) -> WeeklyLoadComparison {
         let range = today.adding(days: Workload.usualStartOffset, calendar: calendar)...today
         let sessions = Workload.sessionLoads(
-            strength: strength, runs: runs, reserve: reserve ?? self.reserve, in: range, calendar: calendar
+            strength: strength, runs: runs, reserve: reserve ?? self.reserve, runEffortReports: runEffortReports,
+            in: range, calendar: calendar
         )
         return Workload.weeklyComparison(sessions: sessions, on: today, calendar: calendar, walking: walking)
     }
@@ -128,6 +130,32 @@ struct WeeklyTrainingLoadTests {
         let copies = pattern.map { run($0, source: .appleHealth) }
         let both = try #require(comparison(runs: pattern.map { run($0) } + copies).change)
         #expect(both == single)
+    }
+
+    @Test func aReportFromTheDuplicateOverridesHeartRateOnce() throws {
+        let runs = pattern.map { run($0) }
+        let duplicate = run(0, source: .appleHealth)
+        let change = try #require(comparison(
+            runs: runs + [duplicate], runEffortReports: [RunEffortReport(duplicate, sessionRPE: 9)]
+        ).change)
+        #expect(change.lastWeek == 40 * (9 + 6 + 6))
+        #expect(change.coverage?.lastWeek == WeeklyLoadCoverage.Window(sessions: 3, measured: 3))
+    }
+
+    @Test func aSkippedRunKeepsItsHeartRateEstimate() throws {
+        let runs = pattern.map { run($0) }
+        let change = try #require(comparison(
+            runs: runs, runEffortReports: [RunEffortReport(run(0), skipped: true)]
+        ).change)
+        #expect(change.lastWeek == 3 * 240)
+    }
+
+    @Test func recordedRunEffortWorksWithoutHeartRate() throws {
+        let runs = pattern.map { run($0, heartRate: nil) }
+        let reports = runs.map { RunEffortReport($0, sessionRPE: 7) }
+        let change = try #require(comparison(runs: runs, reserve: .some(nil), runEffortReports: reports).change)
+        #expect(change.lastWeek == 3 * 280)
+        #expect(change.coverage?.lastWeek == WeeklyLoadCoverage.Window(sessions: 3, measured: 3))
     }
 
     @Test func extraWalkingIsStillCounted() throws {

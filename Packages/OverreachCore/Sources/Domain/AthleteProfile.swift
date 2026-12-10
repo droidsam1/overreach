@@ -113,6 +113,7 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
     public var weekReplanUndo: WeekReplanUndo?
     /// Runs marked as a 12-minute time trial (ADR-0062). Absent in older backups.
     public var timeTrialRuns: [RunMark]?
+    private var effortReports: [RunEffortReport]?
 
     public init(
         sex: BiologicalSex? = nil,
@@ -166,6 +167,13 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
         deloadDecisions.append(decision)
     }
 
+    /// Effort answers and skips for recorded runs. Older backups have none.
+    public var runEffortReports: [RunEffortReport] { effortReports ?? [] }
+
+    public mutating func record(_ report: RunEffortReport) {
+        effortReports = runEffortReports.filter { !$0.matches(report) } + [report]
+    }
+
     /// Marks `day` as a deliberate rest. Marking it again changes nothing.
     public mutating func logRest(on day: CalendarDay) {
         if !restDays.contains(day) { restDays.append(day) }
@@ -184,7 +192,7 @@ extension AthleteProfile {
         case sex, birthYear, bodyMassKg, maxHeartRate, restingHeartRate, cycleTracking, walkingRoutine, goal
         case declaredBlocks, effortScale, wearables, deloads, deloadPostponedUntil, deloadDecisions, restDays
         case countsBreaksAutomatically, rotationAdjustments, weightUnit
-        case declinedWeekReplanKeys, weekReplanUndo, timeTrialRuns
+        case declinedWeekReplanKeys, weekReplanUndo, timeTrialRuns, effortReports
     }
 
     /// Tolerant decoding: fields added in later versions fall back to their defaults, so older stores and
@@ -221,6 +229,7 @@ extension AthleteProfile {
         declinedWeekReplanKeys = try container.decodeIfPresent([String].self, forKey: .declinedWeekReplanKeys)
         weekReplanUndo = try container.decodeIfPresent(WeekReplanUndo.self, forKey: .weekReplanUndo)
         timeTrialRuns = try container.decodeIfPresent([RunMark].self, forKey: .timeTrialRuns)
+        effortReports = try container.decodeIfPresent([RunEffortReport].self, forKey: .effortReports)
     }
 }
 
