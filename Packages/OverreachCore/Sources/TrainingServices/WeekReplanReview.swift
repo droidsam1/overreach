@@ -36,7 +36,7 @@ extension TrainingRecord {
         let inputs = WeekReplanner.Inputs(
             goal: goal, sessions: sessions.filter { $0.isCompleted(through: now) }, recordedRuns: runs,
             readiness: assessments.mapValues(\.level), sickDays: Set(checkIns.filter(\.isSick).map(\.day)),
-            lifeStress: lifeStress, unavailableDays: unavailableDays
+            lifeStress: lifeStress, unavailableDays: unavailableDays, routines: routines, exercises: exercises
         )
         guard let proposal = WeekReplanner.propose(inputs, today: today, calendar: calendar),
               profile.declinedWeekReplanKeys?.contains(proposal.key) != true else { return nil }

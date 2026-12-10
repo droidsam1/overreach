@@ -1,7 +1,7 @@
 # 0057 — Re-plan the rest of the week after missed sessions or low readiness
 
 - **Status:** Accepted. Implemented in #516 and wired into Today and Plan in #521 (#517). Placement with the
-  residual-fatigue model of ADR-0060: [#547](https://github.com/droidsam1/overreach/issues/547).
+  residual-fatigue model of ADR-0060 implemented in [#547](https://github.com/droidsam1/overreach/issues/547).
 - **Date:** 2026-12-08
 
 ## Context
@@ -39,12 +39,15 @@ What the evidence says (searched 2026-12-08, details in `week-replan` and `misse
    sick today there is no proposal: the illness pathway decides.
 3. **Proposal semantics.** Pure and deterministic (`WeekReplanner.propose`). It only moves, eases or postpones planned
    entries; it never adds sessions or volume.
-   - A missed key run moves to the first day, from today, that `EasyRunAdvisor.canReschedule` accepts (two to seven
-     days after its date, a free day around other quality runs, races and, unless running comes first, dated strength),
-     that is not unavailable and that leaves a race ahead clear (no long run in its last 7 days, no quality run in its
-     last 2). A supporting run on that day is postponed, so the day keeps one session.
-   - A missed key strength session moves to the first day within 6 days of its date with no other dated strength or
-     strength rest on or next to it and no quality run or race that day or the next.
+   - A missed key run moves two to seven days after its date, keeping the existing run/run spacing and race
+     buffers (no long run in the last 7 days, no quality run in the last 2). A supporting run on the target day is
+     postponed. Unavailable days stay excluded.
+   - Moved runs and strength must receive `compatible` from `ConcurrentFatigue` (ADR-0060); cautions and conflicts
+     both exclude a day. Planned leg work counts as moderate, upper-only work as none, and unknown routine details
+     conservatively as moderate. Recorded strength uses actual working sets; recorded runs use `RunCarryover`.
+     Past missed entries are excluded from fatigue, and recordings replace planned entries on their day.
+   - A missed key strength session moves within 6 days of its date. Another strength entry or explicit strength rest
+     still occupies its day; a lift already performed today and a race today or tomorrow also exclude placement.
    - Supporting sessions are let go. So is everything missed during an illness, a long run in a race week, and key
      sessions when the athlete reports unusual stress. Each one is listed with its reason.
    - After a low-readiness streak, a key quality run in the next 2 days moves to a fresher day when one fits, otherwise
@@ -63,9 +66,10 @@ What the evidence says (searched 2026-12-08, details in `week-replan` and `misse
 
 ## Consequences
 
-- Because the spacing comes from `canReschedule`, a week with strength every other day often has no free day for a
-  missed quality run: the proposal says so instead of cramming. #492, #493 and #507 may widen or narrow those days;
-  the planner follows.
+- Placement now uses ADR-0060 (#547). One #506 fixture expectation changes: the strength-first missed leg day
+  moves today instead of four days later because adjacent moderate strength is compatible. The alternating-leg-days
+  run fixture stays blocked: every gap follows moderate legs, which is a caution. Upper-only strength can now share
+  a moved run's day, while recorded heavy legs exclude a next-day hard run even when running comes first. No thresholds or evidence claims change.
 - All thresholds are configurable heuristics (`WeekReplanner.Settings`). A notable unplanned run (`RunCarryover`) and
   travel as triggers stay out of week re-planning. The carryover evidence supports adjusting the next lift
   (`run-before-strength-carryover`). Travel context alone supplies no dates the athlete cannot train.

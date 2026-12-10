@@ -8,7 +8,7 @@ import Foundation
 public enum WeekReplanner {
     public static let evidence = EvidenceReference(key: "week-replan", level: .heuristic)
     public static let missedSessionEvidence = EvidenceReference(key: "missed-session-handling", level: .limited)
-    /// Spacing reused from the hybrid rules (`EasyRunAdvisor.canReschedule`, `LowerBodyLoad`).
+    /// Run/run and race spacing reused from `EasyRunAdvisor.canReschedule`.
     public static let spacingEvidence = EvidenceReference(key: "hybrid-priority-spacing", level: .heuristic)
 
     /// How much a planned session matters for the athlete's goal this week.
@@ -48,6 +48,8 @@ public enum WeekReplanner {
         public var sessions: [StrengthSession]
         /// Recorded runs; a planned run with a recording on its day is not missed even when it is not linked yet.
         public var recordedRuns: [RunActivity]
+        public var routines: [Routine]
+        public var exercises: [Exercise]
         /// The readiness light of recent days, today included when known.
         public var readiness: [CalendarDay: ReadinessLevel]
         /// Days the athlete checked in as sick.
@@ -60,8 +62,10 @@ public enum WeekReplanner {
         public init(
             goal: TrainingGoal, sessions: [StrengthSession] = [], recordedRuns: [RunActivity] = [],
             readiness: [CalendarDay: ReadinessLevel] = [:], sickDays: Set<CalendarDay> = [], lifeStress: Bool = false,
-            unavailableDays: Set<CalendarDay> = []
+            unavailableDays: Set<CalendarDay> = [], routines: [Routine] = [], exercises: [Exercise] = []
         ) {
+            self.routines = routines
+            self.exercises = exercises
             self.goal = goal
             self.sessions = sessions
             self.recordedRuns = recordedRuns
@@ -124,7 +128,8 @@ public enum WeekReplanner {
         public let strength: [PlannedStrength]
 
         public var evidence: [EvidenceReference] {
-            [WeekReplanner.evidence, WeekReplanner.missedSessionEvidence, WeekReplanner.spacingEvidence]
+            [WeekReplanner.evidence, WeekReplanner.missedSessionEvidence,
+             WeekReplanner.spacingEvidence, ConcurrentFatigue.evidence]
         }
 
         /// Stable across recomputation of the same situation, so a declined proposal can be remembered.
