@@ -314,6 +314,9 @@ extension PlanMessage {
         - For a multi-week plan, list "blocks" in order; each one rotates through its routines. \
         "sessionsPerWeek" is the target; "minSessionsPerWeek" and "maxSessionsPerWeek" give the range, and \
         only the minimum counts as missed. "sessionsPerWeek": 0 is a week or block without strength.
+        - Strength routines rotate within each seven-day week counted from their block's start. The reply \
+        format has no strength dates, preferred weekdays or narrower per-routine windows. I can confirm a \
+        strength day in the app's calendar.
         - Prescribe effort (targetRPE), not fixed loads: the app sets each load from my recent sessions.
         - If I give a session time limit, set "maxDurationMinutes" on each affected routine.
         - Use "restSeconds" in a routine prescription when it needs a specific rest interval.

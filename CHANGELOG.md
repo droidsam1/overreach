@@ -25,6 +25,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   lighter week harder, and the effort cap after a run no longer suggests less assistance than last time.
 - Today stops recommending another undated strength session once the block's weekly target is complete.
   Dated sessions still appear, including optional runs.
+- Today, Plan and the hybrid calendar show the same pending strength routine and its block week. Dated runs
+  retain their dates and optional labels, and a confirmed strength day appears on its calendar date (#555).
 - Today shows HRV readings around a confirmed race in Why. The comparison uses recorded sleep and race intervals.
 - Today eases a planned tempo, threshold, interval or long run that asked to avoid the day after leg work when you
   trained your legs hard yesterday: it says why and offers the easy run and a move to another day. Week progress

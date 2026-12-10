@@ -11,12 +11,35 @@ public struct PlannedSession: Hashable, Sendable {
     public let totalWeeks: Int?
 }
 
+/// The next rotation slot still needed to meet the strength target in the current block week.
+public struct PendingBlockStrength: Hashable, Sendable {
+    public let routine: Routine
+    public let week: ClosedRange<CalendarDay>
+
+    public func isScheduled(in entries: [PlannedStrength], from today: CalendarDay) -> Bool {
+        entries.contains { $0.routineID == routine.id && $0.day >= today && week.contains($0.day) }
+    }
+}
+
 /// Finds the next planned session (issue #34). Pure, no evidence involved: it only follows the order the user (or
 /// their AI) wrote. A block runs from its start for its planned weeks, or until the next block starts. Its routines
 /// rotate: the next one follows the routine of the last session started from the block, so a missed day does not
 /// skip a session. A block with no strength sessions offers none, and once a week reaches the block's maximum the
 /// next session waits for the next week.
 public enum PlanSchedule {
+    public static func pendingStrength(
+        in block: TrainingBlock, routines: [Routine], sessions: [StrengthSession], now: Date,
+        calendar: Calendar = .current
+    ) -> PendingBlockStrength? {
+        let today = CalendarDay(now, calendar: calendar)
+        let completed = sessions.filter { $0.isCompleted(through: now) }
+        guard !strengthTargetMet(in: block, sessions: completed, now: now, calendar: calendar),
+              let next = next(blocks: [block], routines: routines, sessions: completed, today: today,
+                              calendar: calendar) else { return nil }
+        let start = block.start.adding(days: (next.week - 1) * 7, calendar: calendar)
+        return PendingBlockStrength(routine: next.routine, week: start...start.adding(days: 6, calendar: calendar))
+    }
+
     public static func next(
         blocks: [TrainingBlock], routines: [Routine], sessions: [StrengthSession], today: CalendarDay,
         calendar: Calendar = .current
