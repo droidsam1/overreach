@@ -66,14 +66,27 @@ public enum PlanMessageReader {
         guard version <= PlanMessage.currentVersion else { return .failure(.newerVersion(version)) }
         guard version >= 1 else { return .failure(.unsupportedVersion(version)) }
         do {
-            var message = try decoder.decode(PlanMessage.self, from: data)
-            if let json = try? decoder.decode(JSONValue.self, from: data) {
-                message.ignoredFields = ignoredFields(in: json, version: version)
-            }
+            let json = try? decoder.decode(JSONValue.self, from: data)
+            let ignored = json.map { ignoredFields(in: $0, version: version) } ?? []
+            let payload = version == 1 && ignored.contains(where: { $0.hasSuffix("].strengthWindows") })
+                ? try removingStrengthWindows(from: data) : data
+            var message = try decoder.decode(PlanMessage.self, from: payload)
+            message.ignoredFields = ignored
             return .success(message)
         } catch {
             return .failure(.invalid(describe(error)))
         }
+    }
+
+    /// V1 treated this field as unknown regardless of its JSON type.
+    private static func removingStrengthWindows(from data: Data) throws -> Data {
+        guard var root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              var blocks = root["blocks"] as? [[String: Any]] else { return data }
+        for index in blocks.indices {
+            blocks[index].removeValue(forKey: "strengthWindows")
+        }
+        root["blocks"] = blocks
+        return try JSONSerialization.data(withJSONObject: root)
     }
 
     /// Paths of the fields the format does not read, e.g. `routines[0].reps`.
@@ -87,6 +100,7 @@ public enum PlanMessageReader {
         "routines": ("routine", true), "exerciseSettings": ("exerciseSettings", true), "scheme": ("scheme", false),
         "prescriptions": ("prescription", true), "blocks": ("block", true), "goal": ("goal", false),
         "running": ("runningGoal", false), "runs": ("run", true), "prescription": ("runPrescription", false),
+        "strengthWindows": ("strengthWindow", true),
         "hold": ("hold", false), "runSessions": ("runSession", true), "weekAdjustments": ("weekAdjustment", true),
     ]
 

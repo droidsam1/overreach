@@ -6,17 +6,23 @@ public struct PendingBlockStrengthRow: Sendable {
     public let title: String
     public let week: ClosedRange<CalendarDay>
     public let dateRange: String
+    public let hasWindow: Bool
+    public var status: String {
+        hasWindow ? L10n.text("Eligible strength dates") : L10n.text("Strength pending this week")
+    }
 
     public init(_ pending: PendingBlockStrength, calendar: Calendar, locale: Locale = .current) {
         title = pending.routine.name
         week = pending.week
+        hasWindow = pending.window != nil
+        let range = pending.window ?? pending.week
         let formatter = DateIntervalFormatter()
         formatter.locale = locale
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         formatter.dateTemplate = "MMMd"
-        dateRange = formatter.string(from: week.lowerBound.startDate(in: calendar),
-                                     to: week.upperBound.startDate(in: calendar))
+        dateRange = formatter.string(from: range.lowerBound.startDate(in: calendar),
+                                     to: range.upperBound.startDate(in: calendar))
     }
 }
 

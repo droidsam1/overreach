@@ -426,7 +426,9 @@ public final class TodayModel {
         if rotationCanBeShown, let reason = rotationDecision?.legResponseReason { return reason }
         if let pending = offeredBlockStrength {
             let row = PendingBlockStrengthRow(pending, calendar: calendar, locale: format.locale)
-            return L10n.format("{1} is pending for the block week {2}.", row.title, row.dateRange)
+            return row.hasWindow
+                ? L10n.format("{1} can be done {2}.", row.title, row.dateRange)
+                : L10n.format("{1} is pending for the block week {2}.", row.title, row.dateRange)
         }
         return readinessSummary ?? readiness.reasons.first.map { text(for: $0) }
             ?? L10n.text("No recovery signals call for reducing training today.")
@@ -1147,7 +1149,7 @@ public final class TodayModel {
         )
         let assignment = goal?.scheduledStrength.first { $0.day == today }
         let currentBlock = PlanSchedule.runningBlock(profile?.declaredBlocks ?? [], today: today, calendar: calendar)
-        let blockStrengthIsBooked = loadBlockStrength(
+        let blockStrengthUnavailable = loadBlockStrength(
             currentBlock, schedule: goal?.scheduledStrength ?? [], snapshot: snapshot, today: today, now: now
         )
         let assignedRoutine = assignment?.routineID.flatMap { id in record.routines.first { $0.id == id } }
@@ -1170,7 +1172,7 @@ public final class TodayModel {
         )
         let nextSlot = recentWorkouts?.planned
         let strengthDone = training.hasStrength
-        let usesRotation = !strengthTargetMet && !blockStrengthIsBooked && recentWorkouts?.planned == nil
+        let usesRotation = !strengthTargetMet && !blockStrengthUnavailable && recentWorkouts?.planned == nil
             && assignment == nil && !strengthDone
         let resolved = usesRotation
             ? rotationStrength(rotation, today: today, record: record, adjustments: adjustments)
@@ -1229,8 +1231,9 @@ public final class TodayModel {
             now: now, calendar: calendar
         )
         let isBooked = candidate?.isScheduled(in: schedule, from: today) == true
-        pendingBlockStrength = isBooked ? nil : candidate
-        return isBooked
+        let unavailable = isBooked || candidate?.isEligible(on: today) == false
+        pendingBlockStrength = unavailable ? nil : candidate
+        return unavailable
     }
 
     private func loadWeekProgress(

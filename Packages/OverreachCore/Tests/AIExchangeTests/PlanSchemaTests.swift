@@ -39,14 +39,15 @@ struct PlanSchemaTests {
     }
 
     @Test func thePublishedFilesAreTheSameSchemas() throws {
-        #expect(try published("overreach.plan.v2.schema.json") == PlanMessage.jsonSchema)
+        #expect(try published("v2-strength-windows/overreach.plan.v2.schema.json") == PlanMessage.jsonSchema)
+        #expect(try schema["$id"] as? String == PlanMessage.schemaURL)
         #expect(try published("overreach.plan.v1.schema.json") == PlanMessage.jsonSchemaV1)
     }
 
     @Test func fieldsMatchWhatTheAppReads() throws {
         #expect(try properties(schema) == PlanMessage.fields["plan"])
         for kind in ["routine", "prescription", "block", "exerciseSettings", "scheme", "goal", "runningGoal", "run",
-                     "runPrescription", "hold", "runSession", "weekAdjustment"] {
+                     "runPrescription", "hold", "runSession", "weekAdjustment", "strengthWindow"] {
             #expect(try properties(definition(kind)) == PlanMessage.fields[kind], "\(kind)")
         }
         let object = try JSONSerialization.jsonObject(with: Data(PlanMessage.jsonSchemaV1.utf8))
@@ -112,11 +113,13 @@ struct PlanSchemaTests {
 
     @Test func theGuideCarriesTheSchemaAndAValidExample() throws {
         #expect(PlanMessage.formatGuide.contains(PlanMessage.jsonSchema))
+        #expect(PlanMessage.formatGuide.contains("Download: \(PlanMessage.schemaURL)"))
         let example = try PlanMessageReader.read(PlanMessage.formatGuide.components(separatedBy: "Example:")[1]).get()
         #expect(example.routines?.first?.id == "upper-a")
         #expect(example.version == 2)
         #expect(example.runs?.count == 1)
         #expect(example.blocks?.first?.runSessions?.count == 2)
+        #expect(example.blocks?.first?.strengthWindows?.first?.startDay == 3)
         #expect(example.ignoredFields.isEmpty)
     }
 }
@@ -182,7 +185,7 @@ struct IgnoredFieldsTests {
         let prompt = PlanImporter.correctionPrompt(for: planned.issues, warnings: planned.warnings)
         #expect(prompt.hasPrefix("Overreach can import your plan"))
         #expect(prompt.contains("- routines[0].sets is not part of the format and was ignored."))
-        #expect(prompt.contains("overreach.plan.v2.schema.json"))
+        #expect(prompt.contains(PlanMessage.schemaURL))
     }
 
     @Test func aCleanPlanHasNoWarnings() throws {
