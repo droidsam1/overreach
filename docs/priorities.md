@@ -24,6 +24,9 @@ hybrid athlete. The device and external review steps below have their own accept
 9. [#528](https://github.com/droidsam1/overreach/issues/528) — Show the fuelling cue and red flags in Today and the Assistant.
 10. [#529](https://github.com/droidsam1/overreach/issues/529) — Heat note on runs from temperature and dew point.
 
+14. [#556](https://github.com/droidsam1/overreach/issues/556) — Change exercise from Load unavailable.
+15. [#557](https://github.com/droidsam1/overreach/issues/557) — Clarify available load and equipment comparability.
+
 ## Tracking
 
 - [#508](https://github.com/droidsam1/overreach/issues/508) tracks running intensities and plan evaluation.
