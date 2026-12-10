@@ -10,7 +10,7 @@ public struct RunningIntensityNotice: Hashable, Sendable {
     /// Where the paces come from, or why there are none.
     public let basis: ExplainedLine
     public let targets: [ExplainedLine]
-    /// Goal realism and the easy-pace check.
+    /// Goal realism and checks on recently completed runs.
     public let notes: [ExplainedLine]
     public let findings: [ExplainedLine]
     /// A 12-minute test, offered only while there is no race or time trial in the window (ADR-0062).
@@ -41,6 +41,13 @@ public struct RunningIntensityNotice: Hashable, Sendable {
                 text: L10n.text("Most of your last four easy runs were faster than the easy range. Slow down, "
                     + "or race again if your fitness has moved on."),
                 evidence: RunningIntensity.zoneEvidence
+            ))
+        }
+        if assessment.hardRunsTooSlow {
+            notes.append(ExplainedLine(
+                text: L10n.text("Most of your last four comparable threshold or interval runs were slower than "
+                    + "prescribed. Consider rechecking your training paces."),
+                evidence: RunningIntensityAssessment.paceDriftEvidence
             ))
         }
         self.notes = notes

@@ -13575,6 +13575,23 @@
         }
       }
     },
+    "Most of your last four comparable threshold or interval runs were slower than prescribed. Consider rechecking your training paces.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mayoría de tus últimas cuatro sesiones comparables de umbral o series fueron más lentas de lo previsto. Plantéate revisar tus ritmos de entrenamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A maioría das túas últimas catro sesións comparables de limiar ou series foron máis lentas do previsto. Pensa en revisar os teus ritmos de adestramento."
+          }
+        }
+      }
+    },
     "Most of your last four easy runs were faster than the easy range. Slow down, or race again if your fitness has moved on.": {
       "extractionState": "manual",
       "localizations": {

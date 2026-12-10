@@ -110,6 +110,16 @@ struct GarminDecodingTests {
         #expect(activities.filter(\.isStrength).allSatisfy { $0.runWalk == nil })
     }
 
+    @Test func workPaceUsesOnlyTheActiveStepOfAStructuredRecording() throws {
+        let activities = try GarminDecoding.activities(from: fixture("activities")).records
+        let runs = GarminMapping.runs(activities)
+        let structured = try #require(runs.first { $0.id == "10000014" })
+        let workPace = try #require(structured.workPaceSecondsPerKm)
+        #expect(abs(workPace - 293.6) < 0.1)
+        let unstructured = try #require(runs.first { $0.id == "10000004" })
+        #expect(unstructured.workPaceSecondsPerKm == nil)
+    }
+
     @Test func runWalkSplitIgnoresIntervalSplitsAndIsAbsentWithoutDetection() {
         #expect(GarminDecoding.runWalk([["splitType": "INTERVAL_ACTIVE", "distance": 4_000, "duration": 1_500]]) == nil)
         #expect(GarminDecoding.runWalk(nil) == nil)

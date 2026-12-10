@@ -1590,6 +1590,14 @@ suggestion, with the conditions that keep it comparable: flat ground, rested, mi
 must be 1.5–21.2 km, the pace and net-descent checks of a race apply, and the 84-day window applies. A run of 10–15
 minutes can be marked; the exact length is not tested. → Heuristic. Refs: none beyond those cited here. Reviewed 2026-12-09.
 
+### `running-pace-drift` — heuristic
+
+Buchheit and Laursen (Sports Med 2013, [PMID 23539308](https://pubmed.ncbi.nlm.nih.gov/23539308/)) describe work
+and recovery intensity as distinct inputs to interval training. Compare recorded work pace with the session's
+prescribed pace. For a steady threshold prescription, use the whole-run pace if work steps are unavailable.
+More than 5% slower in at least three of the last four comparable sessions is a coaching heuristic for suggesting a
+pace review. The cutoff and the count have no validation. The cue does not update the fitness estimate or plan.
+
 ### `running-heart-rate-pace` — limited (planned, no rule on paces)
 
 The heart-rate/speed line of an individual is close to linear in submaximal running, but its slope and intercept

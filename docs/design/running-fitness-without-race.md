@@ -64,9 +64,10 @@ Each slice is one PR, pure Swift first so it tests on Linux.
    difference if known. Show only with at least 4 comparable runs over 4 weeks, as a direction ("same pace at lower
    heart rate"), with the heat/hills/fatigue caveat. Optionally aerobic decoupling on steady runs of 60 minutes or
    more, labelled a convention. No effect on paces.
-6. **Drift detection** (`TrainingServices`). Extend `easyRunsTooFast` with the other direction: planned threshold or
-   interval runs executed more than 5% slower than their prescribed pace in 3 of the last 4 sessions suggests
-   rechecking the estimate. Suggestion only.
+6. **Drift detection** ([#536](https://github.com/droidsam1/overreach/issues/536)). Plan suggests rechecking training
+   paces when at least three of the four latest comparable linked threshold or interval runs were more than 5%
+   slower than their explicit pace targets. Garmin workout steps supply work pace for structured sessions.
+   A steady threshold prescription can use whole-run pace. Sessions without comparable pace data are skipped.
 7. **UI check** (`FeaturePlan`). Previews, Dynamic Type and VoiceOver for the new lines (still owed from #508).
 
 ## Tests

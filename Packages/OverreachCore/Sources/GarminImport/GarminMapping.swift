@@ -90,6 +90,7 @@ public enum GarminMapping {
                 lapCount: activity.lapCount,
                 movingDurationSeconds: activity.movingDurationSeconds,
                 runWalk: activity.runWalk,
+                workPaceSecondsPerKm: activity.workPaceSecondsPerKm,
                 elapsedSeconds: activity.elapsedSeconds,
                 kind: runKind(activity)
             )
