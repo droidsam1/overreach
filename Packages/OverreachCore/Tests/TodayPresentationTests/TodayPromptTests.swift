@@ -14,6 +14,7 @@ struct TodayPromptTests {
             case .sourceFailure: facts.sourceFailure = true
             case .confirmBreak: facts.confirmBreak = true
             case .runPain: facts.runPain = true
+            case .runEffort: facts.runEffort = true
             case .dogRun: facts.dogRun = true
             case .checkIn: facts.checkIn = true
             case .weekReplan: facts.weekReplan = true
@@ -55,7 +56,8 @@ struct TodayPromptTests {
     func order() {
         #expect(
             TodayPrompt.allCases
-                == [.rotationOffer, .sourceFailure, .confirmBreak, .runPain, .dogRun, .checkIn, .weekReplan, .runOffer,
+                == [.rotationOffer, .sourceFailure, .confirmBreak, .runPain, .runEffort, .dogRun, .checkIn, .weekReplan,
+                    .runOffer,
                     .connectHealth, .connectGarmin, .dogWalk, .profileQuestion]
         )
         #expect(TodayPrompt.next(facts(TodayPrompt.allCases)) == .rotationOffer)

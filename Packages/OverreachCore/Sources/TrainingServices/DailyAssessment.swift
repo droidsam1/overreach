@@ -136,6 +136,7 @@ extension TrainingRecord {
         let sessions = Workload.sessionLoads(
             strength: self.sessions, runs: rangeRuns,
             reserve: heartRateReserve(profile: profile, today: today, calendar: calendar),
+            runEffortReports: profile.runEffortReports,
             in: range, calendar: calendar
         )
         let walking = EverydayMovement.walkingLoads(activity, in: range, profile: profile, calendar: calendar)

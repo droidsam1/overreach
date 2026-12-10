@@ -67,6 +67,7 @@ public final class TodayModel {
     public private(set) var runningOption: RunningOption?
     /// A recorded run to ask about pain, for goals that aim for pain-free running.
     public private(set) var runPainPrompt: RunPainPrompt?
+    public private(set) var runEffortPrompt: RunEffortPrompt?
     private var keptPlannedRunDay: CalendarDay?
     /// Rest days of the projected strength rotation scored as run windows, from today to the end of the cycle.
     private var runWindows: [RunWindow] = []
@@ -497,6 +498,7 @@ public final class TodayModel {
         var facts = TodayPrompt.Facts()
         facts.rotationOffer = workout == nil && rotationOffer != nil
         facts.runPain = runPainPrompt != nil
+        facts.runEffort = runEffortPrompt != nil
         facts.runOffer = runOffer != nil
         facts.weekReplan = weekReplanReason != nil
         guard showsReadinessCard else { return facts }
@@ -1045,6 +1047,7 @@ public final class TodayModel {
         rotationSaveError = nil
         recentRunPain = false
         runPainPrompt = nil
+        runEffortPrompt = nil
         dogRunCandidates = []
         defer {
             if activeLoad == loadID {
@@ -1142,7 +1145,7 @@ public final class TodayModel {
             adjustments: adjustments
         )
         loadRunningPlan(
-            goal: goal, today: today, now: now, runs: record.runs,
+            goal: goal, effortReports: profile?.runEffortReports ?? [], today: today, now: now, runs: record.runs,
             runningBreak: runningBreak, runReadFailed: record.runReadFailed,
             lowerBody: training.lowerBody,
             rotation: rotation, blocks: profile?.declaredBlocks ?? []
@@ -1402,10 +1405,13 @@ public final class TodayModel {
 
     // swiftlint:disable:next function_parameter_count
     private func loadRunningPlan(
-        goal: TrainingGoal?, today: CalendarDay, now: Date, runs: [RunActivity],
+        goal: TrainingGoal?, effortReports: [RunEffortReport], today: CalendarDay, now: Date, runs: [RunActivity],
         runningBreak: DetectedDeload?, runReadFailed: Bool, lowerBody: LowerBodyLoad.Level,
         rotation: RotationProjection?, blocks: [TrainingBlock]
     ) {
+        runEffortPrompt = !runReadFailed && profiles != nil
+            ? RunEffortPrompt.next(runs: runs, reports: effortReports, now: now, calendar: calendar,
+                                   format: format) : nil
         let running = goal?.running
         let schedule = goal?.scheduledRuns.filter { !$0.isPostponed } ?? []
         let yesterday = today.adding(days: -1, calendar: calendar).startDate(in: calendar)
@@ -1474,6 +1480,17 @@ public final class TodayModel {
             goal.record(report)
         }
         profile.goal = goal
+        guard (try? await profiles.save(profile)) != nil else { return false }
+        await load(now: now)
+        return true
+    }
+
+    /// A nil answer explicitly skips this run; it keeps the heart-rate estimate rather than storing zero effort.
+    @discardableResult
+    public func saveRunEffort(_ prompt: RunEffortPrompt, rpe: Double?, now: Date = .now) async -> Bool {
+        if let rpe, !rpe.isFinite || !(0...10).contains(rpe) { return false }
+        guard let profiles, var profile = try? await profiles.profile() else { return false }
+        profile.record(RunEffortReport(prompt.report.asActivity, sessionRPE: rpe, skipped: rpe == nil ? true : nil))
         guard (try? await profiles.save(profile)) != nil else { return false }
         await load(now: now)
         return true

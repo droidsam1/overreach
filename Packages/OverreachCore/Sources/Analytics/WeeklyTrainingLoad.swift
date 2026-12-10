@@ -162,6 +162,7 @@ extension Workload {
     /// session without its own effort takes the athlete's median measured effort for that discipline in `range`.
     public static func sessionLoads(
         strength: [StrengthSession], runs: [RunActivity], reserve: HeartRateReserve?,
+        runEffortReports: [RunEffortReport] = [],
         in range: ClosedRange<CalendarDay>, calendar: Calendar = .current, settings: CombinedLoadSettings = .init()
     ) -> [SessionLoad] {
         func minutes(_ seconds: Double?) -> Double? {
@@ -177,16 +178,29 @@ extension Workload {
                 effort: strengthEffort(session).map(SessionLoad.Effort.recorded) ?? .unknown
             ))
         }
-        for run in RunDeduplication.removingDuplicates(runs) {
+        let uniqueRuns = RunDeduplication.removingDuplicates(runs)
+        let recordedEfforts = recordedRunEfforts(runEffortReports, runs: uniqueRuns)
+        for (index, run) in uniqueRuns.enumerated() {
             let day = CalendarDay(run.startedAt, calendar: calendar)
             guard range.contains(day) else { continue }
+            let effort = recordedEfforts[index].map(SessionLoad.Effort.recorded)
+                ?? runEffort(run, reserve: reserve, settings: settings).map(SessionLoad.Effort.heartRate)
+                ?? .unknown
             loads.append(SessionLoad(
-                day: day, discipline: .running, minutes: minutes(run.durationSeconds),
-                effort: runEffort(run, reserve: reserve, settings: settings).map(SessionLoad.Effort.heartRate)
-                    ?? .unknown
+                day: day, discipline: .running, minutes: minutes(run.durationSeconds), effort: effort
             ))
         }
         return imputingMissingEfforts(loads)
+    }
+
+    /// Assigns each answer once, even when two distinct runs overlap in time.
+    private static func recordedRunEfforts(_ reports: [RunEffortReport], runs: [RunActivity]) -> [Int: Double] {
+        var efforts: [Int: Double] = [:]
+        for report in reports {
+            guard let rating = report.validRPE else { continue }
+            if let index = report.matchingIndex(in: runs) { efforts[index] = rating }
+        }
+        return efforts
     }
 
     /// Fills unknown efforts with the median measured effort of the same discipline, when there is one.

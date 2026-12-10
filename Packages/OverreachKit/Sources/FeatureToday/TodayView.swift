@@ -20,6 +20,8 @@ public struct TodayView: View {
     private var forecastModel: TodayForecastModel?
     private var forecastSettings: (() -> AnyView)?
     @State private var painPrompt: RunPainPrompt?
+    @State private var savingRunEffort = false
+    @State private var runEffortSaveFailed = false
     private let onConnectGarmin: () -> Void
     private let recoveryHistory: (() -> AnyView)?
     private var settingsDestination: (() -> AnyView)?
@@ -371,8 +373,8 @@ public struct TodayView: View {
                     .onAppear { model.recordRotationFeedbackShown(offer.kind) }
                     .onChange(of: offer.kind) { _, kind in model.recordRotationFeedbackShown(kind) }
             }
-        case .runPain:
-            if let prompt = model.runPainPrompt { runPainCard(prompt) }
+        case .runPain, .runEffort:
+            recentRunPrompt(prompt)
         case .weekReplan:
             if let reason = model.weekReplanReason, let onReviewWeekReplan {
                 TodayPromptCard(
@@ -392,6 +394,26 @@ public struct TodayView: View {
                     later: model.postponeProfileQuestion
                 )
             }
+        }
+    }
+
+    @ViewBuilder private func recentRunPrompt(_ prompt: TodayPrompt) -> some View {
+        switch prompt {
+        case .runPain:
+            if let prompt = model.runPainPrompt { runPainCard(prompt) }
+        case .runEffort:
+            if let prompt = model.runEffortPrompt {
+                RunEffortCard(prompt: prompt, isSaving: savingRunEffort, saveFailed: runEffortSaveFailed) { rpe in
+                    savingRunEffort = true
+                    runEffortSaveFailed = false
+                    Task {
+                        let saved = await model.saveRunEffort(prompt, rpe: rpe)
+                        savingRunEffort = false
+                        runEffortSaveFailed = !saved
+                    }
+                }
+            }
+        default: EmptyView()
         }
     }
 
