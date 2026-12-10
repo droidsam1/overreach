@@ -11,6 +11,8 @@ public struct PlanEvaluationSnapshot: Sendable {
     public let profile: AthleteProfile?
     /// Nil means the source was unavailable or withheld. An empty array represents a supplied empty history.
     public let runs: [RunActivity]?
+    /// Optional device-local tracks keyed by run ID.
+    public let runningTracks: [String: RunningTrack]
     /// Whether the supplied records cover the seven days before today.
     public let coversPreviousRunningWeek: Bool
     /// Optional maximum sessions during the seven days starting on the given day, keyed by block week start.
@@ -31,7 +33,7 @@ public struct PlanEvaluationSnapshot: Sendable {
         today: CalendarDay, calendar: Calendar, exercises: [Exercise], routines: [Routine] = [],
         settings: [UUID: ProgressionSettings] = [:], profile: AthleteProfile? = nil, runs: [RunActivity]? = nil,
         availability: [CalendarDay: Availability] = [:], strengthSessions: [StrengthSession] = [],
-        coversPreviousRunningWeek: Bool = true
+        coversPreviousRunningWeek: Bool = true, runningTracks: [String: RunningTrack] = [:]
     ) {
         self.today = today
         self.calendar = calendar
@@ -40,6 +42,7 @@ public struct PlanEvaluationSnapshot: Sendable {
         self.settings = settings
         self.profile = profile
         self.runs = runs
+        self.runningTracks = runningTracks
         self.coversPreviousRunningWeek = runs != nil && coversPreviousRunningWeek
         self.availability = availability
         self.strengthSessions = strengthSessions
