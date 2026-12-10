@@ -32,9 +32,20 @@ public struct RunningIntensityNotice: Hashable, Sendable {
         targets = assessment.estimate == nil
             ? Self.effortGuide()
             : assessment.targets.map { Self.line($0, format: format) }
+        let training = assessment.estimate?.source == .training
         var notes: [ExplainedLine] = []
+        if training {
+            notes.append(ExplainedLine(
+                text: L10n.text("A hard race or an all-out time trial gives better training paces."),
+                evidence: CriticalSpeed.evidence
+            ))
+        }
         if let realism = assessment.realism {
-            notes.append(ExplainedLine(text: Self.text(realism), evidence: RunningIntensity.zoneEvidence))
+            notes.append(ExplainedLine(
+                text: training ? L10n.text("Your goal time is within what your recent efforts already support.")
+                    : Self.text(realism),
+                evidence: training ? CriticalSpeed.evidence : RunningIntensity.zoneEvidence
+            ))
         }
         if assessment.easyRunsTooFast {
             notes.append(ExplainedLine(
@@ -52,7 +63,7 @@ public struct RunningIntensityNotice: Hashable, Sendable {
         }
         self.notes = notes
         canUnmarkTimeTrial = assessment.estimate?.isTimeTrial == true
-        timeTrialOffer = isTimeGoal && assessment.estimate == nil
+        timeTrialOffer = isTimeGoal && (assessment.estimate == nil || training)
             ? TimeTrialOffer(candidates: timeTrialCandidates, calendar: calendar, date: date, format: format) : nil
         findings = assessment.findings.map { finding in
             ExplainedLine(text: Self.text(finding, date: date, format: format), evidence: finding.evidence)
@@ -63,6 +74,12 @@ public struct RunningIntensityNotice: Hashable, Sendable {
         _ estimate: RunningIntensity.Estimate?, isTimeGoal: Bool, date: (CalendarDay) -> String, format: Format
     ) -> ExplainedLine {
         let text: String
+        if estimate?.source == .training {
+            return ExplainedLine(
+                text: L10n.text("Estimated from your best recent efforts; at least this fast."),
+                evidence: CriticalSpeed.evidence
+            )
+        }
         if let estimate {
             let kilometres = format.number(estimate.distanceMeters / 1_000, maxFractionDigits: 1)
             let time = format.minutesAndSeconds(Int(estimate.seconds.rounded()))
@@ -154,9 +171,8 @@ extension PlanModel {
         let today = CalendarDay(clock(), calendar: calendar)
         let runs = recentRuns.map { $0.applying(profile.timeTrialRuns ?? []) }
         let assessment = RunningIntensityAssessment.assess(
-            // Show the training fallback once its localized basis is available (#534).
             goal: goal, runs: runs, today: today, calendar: calendar, historyComplete: recentRunHistoryComplete,
-            tracks: nil
+            tracks: recentRunningTracks
         )
         return RunningIntensityNotice(
             assessment, isTimeGoal: running.targetSeconds != nil,
@@ -165,3 +181,32 @@ extension PlanModel {
         )
     }
 }
+
+#if DEBUG
+extension RunningIntensityNotice {
+    public enum PreviewScenario: CaseIterable { case race, timeTrial, training, noEstimate }
+
+    public static func preview(_ scenario: PreviewScenario) -> Self {
+        let calendar = Calendar(identifier: .gregorian)
+        let today = CalendarDay(year: 2026, month: 12, day: 10)
+        let start = today.adding(days: -2, calendar: calendar).startDate(in: calendar)
+        let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000, targetSeconds: 1_500))
+        var runs: [RunActivity] = []
+        if scenario != .noEstimate {
+            runs = [RunActivity(id: "preview", source: .garmin, startedAt: start, durationSeconds: 720,
+                                distanceMeters: 3_000, kind: scenario == .race ? .race : .training,
+                                isTimeTrial: scenario == .timeTrial)]
+        }
+        if scenario == .training {
+            runs = [(180.0, 800.0), (750.0, 3_000.0)].enumerated().map { index, effort in
+                RunActivity(id: "effort-\(index)", source: .garmin,
+                            startedAt: start.addingTimeInterval(-Double(index) * 86_400),
+                            durationSeconds: effort.0, distanceMeters: effort.1,
+                            laps: [RunLap(distanceMeters: effort.1, durationSeconds: effort.0)])
+            }
+        }
+        return Self(RunningIntensityAssessment.assess(goal: goal, runs: runs, today: today, calendar: calendar),
+                    isTimeGoal: true, calendar: calendar)
+    }
+}
+#endif

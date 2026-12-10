@@ -368,7 +368,8 @@ final class AppContainer {
     }
 
     func makePlanModel() -> PlanModel {
-        PlanModel(
+        let trackSource = garmin as? any RunningTrackSource
+        return PlanModel(
             profiles: profiles, workouts: workouts, exercises: exercises, progression: progression,
             routines: routines, runSources: metricsSources, recordedStrength: recordedStrength,
             balanceDismissals: muscleBalanceDismissals,
@@ -376,7 +377,8 @@ final class AppContainer {
                 sources: metricsSources, activity: [], checkIns: checkIns,
                 workouts: nil, exercises: nil, recordedStrength: nil, routines: nil,
                 progression: nil, cycle: cycleSource
-            )
+            ),
+            runningTrack: { [trackSource] in await trackSource?.runningTrack(for: $0) }
         )
     }
 

@@ -56,9 +56,11 @@ Each slice is one PR, pure Swift first so it tests on Linux.
    windows are unavailable. Linked easy runs and nearly flat pace curves are excluded. The latter uses the existing
    1.5% noise allowance as a heuristic. The 30-minute estimate has `source: .training` and widens the Riegel
    pace ranges on the slow side. It reports "within current" when supported and leaves faster goals unclassified.
-   Plan continues to show race and trial paces until the training basis can be displayed in slice 4.
-4. **Presentation and strings** (`RunningIntensityNotice`). Basis line "Estimated from your best recent efforts; at
-   least this fast", plus a caveat that a hard race gives better paces. en/es/gl via `add-strings.py`.
+   Plan displays the training basis in slice 4.
+4. **Presentation and strings** (implemented in [#569](https://github.com/droidsam1/overreach/pull/569)).
+   Plan reads available tracks and falls back to whole laps. The basis says "Estimated from your best recent efforts;
+   at least this fast", with a caveat that a hard race or all-out trial gives better paces. The trial offer remains
+   available. en/es/gl strings and race, trial, training and no-estimate previews are included.
 5. **Heart-rate pace trend** (`Analytics`, new `RunningEfficiencyTrend`). Pace at the run's average heart rate for
    easy linked runs of similar length (±25%), grade (net climb under 10 m/km) and without a recorded temperature
    difference if known. Show only with at least 4 comparable runs over 4 weeks, as a direction ("same pace at lower
