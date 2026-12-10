@@ -45,7 +45,10 @@ public struct WorkoutView: View {
                         notice: model.draftNotice,
                         onStartEmpty: { model.start() },
                         onStart: { routine in Task { await model.start(routine) } },
-                        onEdit: { routineEditor = routines.editor(for: $0) }
+                        onEdit: { routineEditor = routines.editor(for: $0) },
+                        onReturn: { routine, days in
+                            Task { await model.start(routine, returnAfterBreakDays: days) }
+                        }
                     )
                 }
             }
@@ -67,6 +70,14 @@ public struct WorkoutView: View {
                 )
                 // Exercises may have been created since this screen first appeared.
                 .task { await model.load() }
+            }
+            .sheet(isPresented: Binding(
+                get: { model.routinePreview != nil },
+                set: { if !$0 { model.cancelRoutinePreview() } }
+            )) {
+                if let preview = model.routinePreview {
+                    RoutinePreviewSheet(preview: preview, model: model)
+                }
             }
             .sheet(item: $loadAdjustmentExercise) { exercise in
                 NavigationStack {

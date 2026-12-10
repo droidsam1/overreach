@@ -70,7 +70,10 @@ enum PlanWorkload {
         adjustment: TrainingBlock.WeekAdjustment? = nil, blockFocus: TrainingFocus? = nil
     ) -> Workload {
         var result = Workload()
+        let variant = AdaptedRoutineTargets.variant(in: adjustment, routineID: routine.id)
         for id in routine.exerciseIDs {
+            let override = variant?.exercises.first { $0.exerciseID == id }
+            if override?.omitted == true { continue }
             guard let exercise = catalog[id] else {
                 result.missingExercises += 1
                 continue
@@ -83,7 +86,8 @@ enum PlanWorkload {
             ).scheme
             let rest = prescription?.restSeconds ?? FocusPrescription.for(focus ?? .hypertrophy).defaultRestSeconds
             if let hold = routine.hold(for: id) {
-                result.seconds += Double(hold.seconds) * Double(hold.sets) + Double(rest) * Double(hold.sets - 1)
+                let count = override?.workingSets ?? hold.sets
+                result.seconds += Double(hold.seconds * count + rest * max(0, count - 1))
                 continue
             }
             let target = ExerciseTarget(
@@ -91,7 +95,8 @@ enum PlanWorkload {
                             count: max(0, scheme.sets)),
                 reasons: []
             )
-            let adjusted = adjustment.map { PlanWeekAdjustment.applied($0, week: $0.week, to: target) } ?? target
+            let adjusted = variant != nil ? AdaptedRoutineTargets.applied(override, to: target)
+                : adjustment.map { PlanWeekAdjustment.applied($0, week: $0.week, to: target) } ?? target
             let sets = Double(adjusted.sets.count)
             result.seconds += 30 * sets + Double(rest) * max(0, sets - 1)
             result.workingSets += sets

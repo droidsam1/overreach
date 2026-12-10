@@ -142,7 +142,7 @@ public struct ContextPack: Codable, Hashable, Sendable {
         public var maxSessionsPerWeek: Int?
         /// Routine names offered as extras, never counted as missed.
         public var optionalRoutines: [String]?
-        public var weekAdjustments: [TrainingBlock.WeekAdjustment]?
+        public var weekAdjustments: [PlanMessage.WeekAdjustmentProposal]?
         /// The block's weekly runs in the `overreach.plan` v2 shape. A plan that sends the block again must repeat
         /// the ones it keeps: a block sent replaces the stored one.
         public var runSessions: [RunSession]?

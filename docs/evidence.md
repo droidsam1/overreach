@@ -290,6 +290,12 @@ and strength-endurance with two reduced-volume weeks in untrained men. The trial
 a reduction. Overreach's fatigue requirement is a product heuristic ([ADR-0036](adr/0036-deload-needs-fatigue.md)).
 Refs: Bell et al. 2023, Sports Med Open 9:87. Reviewed 2026-11-21.
 
+For explicitly planned routine variants, the athlete or imported plan chooses sets, reps, effort and omissions.
+The Delphi consensus supports these controls, including exercise selection, but establishes no universal dose.
+The app calculates loads using its existing reps/RIR model and retains assistance (ADR-0053). A planned return
+week after lighter lifting is distinct from a return after no lifting; neither implies a mandatory second week.
+[Bell 2023](https://doi.org/10.1186/s40798-023-00633-0). Reviewed 2026-12-10.
+
 ### `deload-cost` — moderate
 A 1-week training break mid-programme slightly reduced lower-body strength gains and did not change
 hypertrophy. → Deloads are proposed from fatigue signals, not on a timer alone, and reduce training instead
@@ -630,6 +636,18 @@ than restart or shorten it.
 Refs: Halonen et al. 2024, Scand J Med Sci Sports 34:e14739 (RCT, n = 55); Ogasawara et al. 2011, Clin Physiol
 Funct Imaging 31:399 (randomised, PubMed 21771261); Encarnação et al. 2022, Muscles 1:1 (systematic review); Grgic 2022, Int J Environ Res
 Public Health 19:14048 (meta-analysis, older adults). Reviewed 2026-11-19.
+
+### `return-session-dose` — heuristic
+
+An optional first session after a detected strength break lowers target RPE by one, keeps the routine and rep
+targets, and calculates corresponding loads through the existing load model. The athlete must accept it.
+This is a product starting option, not a validated return protocol. Halonen's ten-week detraining trial in
+previously untrained adults supports recovery of adaptations with retraining, but does not establish a safe
+dose, a one-RPE reduction, or a ramp length after a short vacation. Coleman tested complete cessation during
+one week, not a lighter return week. Explicit planned return weeks are allowed without the 14-day threshold;
+illness continues through symptom-led guidance. No automatic multiweek progression follows from either reason.
+[Halonen 2024](https://doi.org/10.1111/sms.14739) ·
+[Coleman 2024](https://doi.org/10.7717/peerj.16777). Reviewed 2026-12-10.
 
 ### `illness-return` — limited
 For acute respiratory illness in athletes, return to training is decided by symptoms, severity and warning signs,

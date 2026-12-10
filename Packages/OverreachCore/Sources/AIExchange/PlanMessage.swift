@@ -101,6 +101,21 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var setsMultiplier: Double?
         public var rpeOffset: Double?
         public var runDoseMultiplier: Double?
+        public var routineVariants: [RoutineVariantProposal]?
+    }
+
+    public struct RoutineVariantProposal: Codable, Hashable, Sendable {
+        public var routine: String?
+        public var reason: String?
+        public var exercises: [ExerciseOverrideProposal]?
+    }
+
+    public struct ExerciseOverrideProposal: Codable, Hashable, Sendable {
+        public var exercise: String?
+        public var workingSets: Int?
+        public var reps: Int?
+        public var targetRPE: Double?
+        public var omitted: Bool?
     }
 
     /// Timed sets for a hold, e.g. 3 × 30 s of a plank.
@@ -209,7 +224,9 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         "runSession": ["id", "purpose", "durationMinutes", "distanceMeters", "prescription", "required",
                        "preferredDays", "avoidDayAfterLowerBody"],
         "strengthWindow": ["routine", "occurrence", "week", "startDay", "endDay"],
-        "weekAdjustment": ["week", "setsMultiplier", "rpeOffset", "runDoseMultiplier"],
+        "weekAdjustment": ["week", "setsMultiplier", "rpeOffset", "runDoseMultiplier", "routineVariants"],
+        "routineVariant": ["routine", "reason", "exercises"],
+        "exerciseOverride": ["exercise", "workingSets", "reps", "targetRPE", "omitted"],
         "goal": ["kind", "priority", "targetDate", "priorityLifts", "running"],
         "runningGoal": ["distanceMeters", "targetSeconds", "aimsForPainFree", "continuous"],
         "run": ["id", "day", "week", "weekday", "purpose", "durationMinutes", "distanceMeters", "prescription",
@@ -223,7 +240,7 @@ public struct PlanMessage: Codable, Hashable, Sendable {
     static let referenceURL = "https://github.com/droidsam1/overreach/blob/main/docs/ai-exchange.md"
     // Published revisions are frozen. Add a new path when the bundled contract changes.
     static let schemaURL = "https://raw.githubusercontent.com/droidsam1/overreach/main/docs/schemas/"
-        + "v2-strength-windows/overreach.plan.v2.schema.json"
+        + "v2-routine-variants/overreach.plan.v2.schema.json"
 }
 
 extension PlanMessage {
@@ -338,6 +355,14 @@ extension PlanMessage {
         - For a lighter or harder week inside a block, use "weekAdjustments" (setsMultiplier, rpeOffset, \
         runDoseMultiplier). For a separate deload, use a block with "isDeload": true and reduce weekly sets or \
         effort.
+        - For a temporary named routine in a deload or return week, add "routineVariants" to that week's \
+        adjustment: [{"routine":"lower-b","reason":"returnAfterDeload","exercises":[{"exercise":"Squat", \
+        "workingSets":2,"reps":5,"targetRPE":6},{"exercise":"Calf Raise","omitted":true}]}]. Use catalog names \
+        and a routine id or name in the block. Reasons: deload, returnAfterDeload, returnAfterBreak. Omitted targets \
+        inherit the base routine; an omitted exercise has no other targets. Sets 1–20, reps 1–100, RPE 5–10. \
+        Timed exercises accept only workingSets or omission. Keep at least one exercise; no duplicates. Variants \
+        replace whole-week strength and reactive deload reductions once; day caps still apply. A return week \
+        must be explicitly planned; do not infer a mandatory ramp after a vacation or lighter week.
         - Mobility, skill or technique routines ("kind") go in a block's "optionalRoutines"; optional runs have \
         "required": false. Optional work is never counted as missed and never rescheduled.
         - Runs need a hybrid goal ("goal.kind": "hybrid", now or already in my context). For runs every week, \

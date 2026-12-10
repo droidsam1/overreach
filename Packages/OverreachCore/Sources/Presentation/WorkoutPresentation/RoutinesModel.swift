@@ -3,6 +3,7 @@ import Domain
 import Foundation
 import Observation
 import PresentationKit
+import TrainingServices
 
 /// One routine as shown in the list.
 public struct RoutineRow: Identifiable, Hashable, Sendable {
@@ -70,6 +71,7 @@ public final class RoutinesModel {
     public private(set) var upNext: UpNextRow?
     /// Proposed changes to the running block (missed sessions, a break, an illness).
     public private(set) var planChecks: [PlanCheckRow] = []
+    public private(set) var returnAfterBreakDays: Int?
     /// The routines grouped: the ones in use now first, then later blocks, then the rest by recency.
     public private(set) var sections: [RoutineSection] = []
 
@@ -80,6 +82,7 @@ public final class RoutinesModel {
     private let workouts: (any WorkoutRepository)?
     private let checkIns: (any CheckInRepository)?
     private let readiness: (@Sendable (Date, AthleteProfile) async -> Readiness?)?
+    private let training: TrainingRecordLoader?
     private let format: Format
     private let calendar: Calendar
     private let clock: @Sendable () -> Date
@@ -98,6 +101,7 @@ public final class RoutinesModel {
         workouts: (any WorkoutRepository)? = nil,
         checkIns: (any CheckInRepository)? = nil,
         readiness: (@Sendable (Date, AthleteProfile) async -> Readiness?)? = nil,
+        training: TrainingRecordLoader? = nil,
         format: Format = Format(),
         calendar: Calendar = .current,
         clock: @escaping @Sendable () -> Date = { Date() }
@@ -109,6 +113,7 @@ public final class RoutinesModel {
         self.workouts = workouts
         self.checkIns = checkIns
         self.readiness = readiness
+        self.training = training
         self.format = format
         self.calendar = calendar
         self.clock = clock
@@ -192,12 +197,19 @@ public final class RoutinesModel {
     /// The plan's next session and its follow-up. Best effort: without a profile or sessions there is simply
     /// nothing up next.
     private func loadUpNext() async {
+        returnAfterBreakDays = nil
         let now = clock()
         let today = CalendarDay(now, calendar: calendar)
         let profile = try? await profiles?.profile()
+        let snapshot = await training?.load(now: now, profile: profile, calendar: calendar)
         let history = today.adding(days: -Self.historyDays, calendar: calendar)
         let earliest = min(profile?.declaredBlocks.map(\.start).min() ?? today, history)
-        let sessions = (try? await workouts?.sessions(from: earliest.startDate(in: calendar), to: now)) ?? []
+        let sessions: [StrengthSession]
+        if let snapshot {
+            sessions = snapshot.record.sessions
+        } else {
+            sessions = (try? await workouts?.sessions(from: earliest.startDate(in: calendar), to: now)) ?? []
+        }
         guard let profile else {
             upNext = nil
             planChecks = []
@@ -217,7 +229,14 @@ public final class RoutinesModel {
             }
             return done ? nil : planned.routine
         }
-        let assessment = dueRoutine == nil ? nil : await readiness?(now, profile)
+        let assessment: Readiness?
+        if dueRoutine == nil {
+            assessment = nil
+        } else if let snapshot {
+            assessment = snapshot.assessment(profile: profile, now: now, calendar: calendar).readiness
+        } else {
+            assessment = await readiness?(now, profile)
+        }
         let review = PlanReviewer.review(
             blocks: profile.declaredBlocks, sessions: sessions, checkIns: recentCheckIns, today: today,
             readiness: assessment, sessionDue: dueRoutine != nil, calendar: calendar
@@ -226,6 +245,11 @@ public final class RoutinesModel {
             assessment.map { PlanToday(session: routine.name, readiness: $0) }
         }
         planChecks = review.map { PlanFollowUpText.rows($0, today: planToday, format: format) } ?? []
+        let record = snapshot?.record ?? TrainingRecord(
+            sessions: sessions, exercises: catalog, settings: [:], routines: routines,
+                                    runs: [], checkIns: recentCheckIns)
+        returnAfterBreakDays = StrengthReturnOption.daysOff(record: record, profile: profile, today: today,
+                                                           calendar: calendar)
         upNext = planned.map { planned in
             let block = planned.block.name ?? planned.block.focus.displayName
             let detail = planned.totalWeeks.map { L10n.format("{1} · week {2} of {3}", block, planned.week, $0) }

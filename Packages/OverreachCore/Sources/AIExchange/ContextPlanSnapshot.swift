@@ -29,7 +29,9 @@ public enum ContextPlanSnapshot {
         }
         var profile = AthleteProfile()
         profile.goal = try pack.athlete.goal.map { try goal($0, calendar: calendar) }
-        profile.declaredBlocks = try pack.athlete.declaredBlocks.map { try block($0, routines: routines) }
+        profile.declaredBlocks = try pack.athlete.declaredBlocks.map {
+            try block($0, routines: routines, exercises: ExerciseLookup(exercises))
+        }
         let coversPreviousWeek = PlanImporter.day(pack.period.from).map {
             $0 <= today.adding(days: -7, calendar: calendar)
         } == true && PlanImporter.day(pack.period.to).map {
@@ -74,7 +76,9 @@ public enum ContextPlanSnapshot {
         )
     }
 
-    private static func block(_ input: ContextPack.Block, routines: [Routine]) throws -> TrainingBlock {
+    private static func block(
+        _ input: ContextPack.Block, routines: [Routine], exercises: ExerciseLookup
+    ) throws -> TrainingBlock {
         let byName = Dictionary(grouping: routines, by: \.name)
         func resolve(_ names: [String]?) throws -> [UUID] {
             try (names ?? []).map { name in
@@ -87,20 +91,36 @@ public enum ContextPlanSnapshot {
         guard let start = PlanImporter.day(input.start), let focus = TrainingFocus(rawValue: input.focus) else {
             throw Failure.incompletePlan
         }
-        return try TrainingBlock(
+        let routineIndex = RoutineIndex(existing: routines)
+        var block = try TrainingBlock(
             focus: focus, start: start, plannedWeeks: input.plannedWeeks, isDeclared: true, name: input.name,
             routineIDs: resolve(input.routines), sessionsPerWeek: input.sessionsPerWeek, planKey: input.id,
             minSessionsPerWeek: input.minSessionsPerWeek, maxSessionsPerWeek: input.maxSessionsPerWeek,
-            optionalRoutineIDs: resolve(input.optionalRoutines), weekAdjustments: input.weekAdjustments ?? [],
+            optionalRoutineIDs: resolve(input.optionalRoutines),
             runSessions: (input.runSessions ?? []).map(runSession),
             strengthWindows: input.strengthWindows?.map { window in
-                guard let id = RoutineIndex(existing: routines).id(for: window.routine) else {
+                guard let id = routineIndex.id(for: window.routine) else {
                     throw Failure.incompletePlan
                 }
                 return .init(routineID: id, occurrence: window.occurrence, week: window.week,
                              startDay: window.startDay, endDay: window.endDay)
             }
         )
+        var issues: [PlanIssue] = []
+        block.weekAdjustments = try (input.weekAdjustments ?? []).map { adjustment in
+            guard let week = adjustment.week else { throw Failure.incompletePlan }
+            let variants = adjustment.routineVariants.map {
+                PlanImporter.routineVariants(
+                    $0, references: .init(allowed: Set(block.routineIDs + block.optionalRoutineIDs),
+                                         routines: routineIndex, exercises: exercises),
+                    field: "routineVariants", issues: &issues
+                )
+            }
+            return .init(week: week, setsMultiplier: adjustment.setsMultiplier, rpeOffset: adjustment.rpeOffset,
+                         runDoseMultiplier: adjustment.runDoseMultiplier, routineVariants: variants)
+        }
+        guard issues.isEmpty else { throw Failure.incompletePlan }
+        return block
     }
 
     private static func runSession(_ input: ContextPack.RunSession) throws -> TrainingBlock.RunSession {

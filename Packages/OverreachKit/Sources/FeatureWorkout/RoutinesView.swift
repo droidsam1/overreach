@@ -15,6 +15,7 @@ struct StartSessionView: View {
     let onStartEmpty: () -> Void
     let onStart: (Routine) -> Void
     let onEdit: (UUID) -> Void
+    let onReturn: (Routine, Int) -> Void
 
     var body: some View {
         ScrollView {
@@ -105,6 +106,10 @@ struct StartSessionView: View {
                                     PlanCheckView(check: check) {
                                         Task { await routines.accept(check) }
                                     }
+                                }
+                                if let days = routines.returnAfterBreakDays, let next = routines.upNext {
+                                    Button("Preview return workout") { onReturn(next.routine, days) }
+                                        .buttonStyle(SecondaryButtonStyle())
                                 }
                             }
                             .padding(.top, Spacing.small)

@@ -450,7 +450,7 @@ in a v1 message are reported as ignored. An app that only knows v1 refuses v2 an
 
 ### JSON Schema
 
-The current [v2 strength-windows schema](schemas/v2-strength-windows/overreach.plan.v2.schema.json) is a
+The current [v2 strength-windows schema](schemas/v2-routine-variants/overreach.plan.v2.schema.json) is a
 draft 2020-12 JSON Schema. Each advertised schema revision is frozen. The
 [original v2 path](schemas/overreach.plan.v2.schema.json) remains available for earlier installations.
 Use the schema advertised by the recipient installation, even when both schemas say v2. Earlier v2 importers
@@ -486,3 +486,33 @@ Version 1 keeps its own: [`schemas/overreach.plan.v1.schema.json`](schemas/overr
   remove them.
 - **Versions.** A newer version is refused with a request to update the app. Every version documented here stays
   readable.
+
+### Temporary routine variants (v2 routine-variants revision)
+
+A block's `weekAdjustments[]` can contain optional `routineVariants`, scoped to that block week and routine.
+Each variant requires `routine` (a routine key, UUID or name in the block), `reason` (`deload`,
+`returnAfterDeload` or `returnAfterBreak`) and a nonempty `exercises` array. Each entry requires an exercise
+catalog name belonging to the routine and at least one change: `workingSets` (integer 1–20), `reps` (integer
+1–100), `targetRPE` (number 5–10), or `omitted: true`. Omission cannot accompany targets. Timed exercises
+accept only working sets or omission. Other targets inherit the base routine. Duplicate routines or exercises,
+unknown references, invalid bounds, and an empty resulting workout block import.
+
+```json
+{"week": 4, "routineVariants": [{"routine": "lower-b", "reason": "returnAfterDeload", "exercises": [
+  {"exercise": "Squat (Barbell)", "workingSets": 2, "reps": 5, "targetRPE": 6},
+  {"exercise": "Calf Raise (Standing)", "omitted": true}
+]}]}
+```
+
+Train previews original and adapted targets and omissions, then starts the same prepared sets. A selected
+variant replaces generic strength week adjustments and accepted reactive deload reductions for that session;
+day-level caps still apply last. Loads use the existing reps/RIR model and equipment increments; unloaded
+exercises stay unloaded and assistance stays unchanged. Drafts retain the chosen dose across resume and date
+changes. Routine identity, rotation, bookings and completed history remain intact. Actual work contributes to
+history and load; intentionally reduced work does not advance progression or create stalls on its own. The
+base routine resumes when the scoped week ends. Reimport updates the same block without creating a routine copy.
+
+Planned return weeks can follow a deload or a known vacation without reaching the detected-break threshold.
+No automatic ramp is inferred. A detected strength break offers an optional one-RPE-lower starting session,
+labelled as a heuristic; illness remains symptom-led. These controls do not establish a validated return dose.
+See [ADR-0064](adr/0064-temporary-strength-routine-variants.md). V1 and earlier v2 plans remain readable.

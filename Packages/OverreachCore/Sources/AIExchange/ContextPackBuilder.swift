@@ -184,12 +184,14 @@ public enum ContextPackBuilder {
                     runningSchedule: schedule.isEmpty ? nil : schedule.map(runningEntry)
                 )
             },
-            declaredBlocks: profile.declaredBlocks.map { block($0, routineNames: routineNames) }
+            declaredBlocks: profile.declaredBlocks.map { block($0, routineNames: routineNames, exerciseName: name) }
         )
     }
 
     /// A declared block as the context shares it, routines by name.
-    static func block(_ block: TrainingBlock, routineNames: [UUID: String]) -> ContextPack.Block {
+    static func block(
+        _ block: TrainingBlock, routineNames: [UUID: String], exerciseName: (UUID) -> String?
+    ) -> ContextPack.Block {
         let names = block.routineIDs.compactMap { routineNames[$0] }
         let extras = block.optionalRoutineIDs.compactMap { routineNames[$0] }
         let windows = (block.strengthWindows ?? []).compactMap { window -> PlanMessage.StrengthWindow? in
@@ -197,12 +199,29 @@ public enum ContextPackBuilder {
             return .init(routine: window.routineID.uuidString, occurrence: window.occurrence, week: window.week,
                          startDay: window.startDay, endDay: window.endDay)
         }
+        let adjustments = block.weekAdjustments.map { adjustment in
+            let variants = adjustment.routineVariants?.compactMap { variant -> PlanMessage.RoutineVariantProposal? in
+                guard routineNames[variant.routineID] != nil else { return nil }
+                let overrides = variant.exercises.compactMap { row -> PlanMessage.ExerciseOverrideProposal? in
+                    guard let name = exerciseName(row.exerciseID) else { return nil }
+                    return .init(exercise: name, workingSets: row.workingSets, reps: row.reps,
+                                 targetRPE: row.targetRPE, omitted: row.omitted)
+                }
+                guard !overrides.isEmpty else { return nil }
+                return .init(routine: variant.routineID.uuidString, reason: variant.reason.rawValue,
+                             exercises: overrides)
+            }
+            return PlanMessage.WeekAdjustmentProposal(
+                week: adjustment.week, setsMultiplier: adjustment.setsMultiplier, rpeOffset: adjustment.rpeOffset,
+                runDoseMultiplier: adjustment.runDoseMultiplier, routineVariants: variants
+            )
+        }
         return .init(focus: block.focus.rawValue, start: block.start.description,
                      plannedWeeks: block.plannedWeeks, name: block.name, routines: names.isEmpty ? nil : names,
                      sessionsPerWeek: block.sessionsPerWeek, id: block.planKey,
                      minSessionsPerWeek: block.minSessionsPerWeek, maxSessionsPerWeek: block.maxSessionsPerWeek,
                      optionalRoutines: extras.isEmpty ? nil : extras,
-                     weekAdjustments: block.weekAdjustments.isEmpty ? nil : block.weekAdjustments,
+                     weekAdjustments: adjustments.isEmpty ? nil : adjustments,
                      runSessions: block.runSessions.isEmpty ? nil : block.runSessions.map(runSession),
                      strengthWindows: windows.isEmpty ? nil : windows)
     }

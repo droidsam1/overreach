@@ -76,14 +76,19 @@ extension PlanImporter {
     /// would leave and what it would remove, and a request for the whole plan again in `replace` mode, so the next
     /// reply does not depend on what is stored. English, for the AI.
     public static func revisionPrompt(
-        note: String, outcome: PlanOutcome, routineNames: [UUID: String], extendsPlan: Bool
+        note: String, outcome: PlanOutcome, routineNames: [UUID: String], exerciseNames: [UUID: String] = [:],
+        extendsPlan: Bool
     ) -> String {
         let kept = outcome.blocks.filter { $0.change != .remove }
         let runs = outcome.runs.filter { $0.change != .remove }
         let removed = outcome.blocks.filter { $0.change == .remove }.map { "- block " + summary(of: $0.block) }
             + outcome.runs.filter { $0.change == .remove }.map { "- run " + summary(of: $0.run) }
-        let shared = RevisionPlan(blocks: kept.map { ContextPackBuilder.block($0.block, routineNames: routineNames) },
-                                  runs: runs.map { ContextPackBuilder.runningEntry($0.run) })
+        let shared = RevisionPlan(
+            blocks: kept.map { entry in
+                ContextPackBuilder.block(entry.block, routineNames: routineNames, exerciseName: { exerciseNames[$0] })
+            },
+            runs: runs.map { ContextPackBuilder.runningEntry($0.run) }
+        )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         let json = (try? encoder.encode(shared)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
@@ -101,7 +106,8 @@ extension PlanImporter {
         }
         lines.append("""
             Send the whole plan again as overreach.plan v2 with "mode": "replace": every block, with its \
-            "runSessions" and "strengthWindows", and every dated run I should have from the first block's start, \
+            "weekAdjustments" (including "routineVariants"), "runSessions" and "strengthWindows", and every dated \
+            run I should have from the first block's start, \
             including what I keep from above. Completed runs and runs I moved or postponed stay anyway.
             """)
         lines.append("The reply must validate against the overreach.plan v2 JSON Schema: \(PlanMessage.schemaURL)")

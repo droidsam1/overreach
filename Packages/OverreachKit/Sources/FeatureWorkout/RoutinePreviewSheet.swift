@@ -1,0 +1,54 @@
+import DesignSystem
+import PresentationKit
+import SwiftUI
+import WorkoutPresentation
+
+struct RoutinePreviewSheet: View {
+    let preview: RoutinePreview
+    let model: WorkoutModel
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(preview.reason)
+                    if let guidance = preview.guidance {
+                        Text(guidance).foregroundStyle(.secondary)
+                        Text(HealthAdviceText.disclaimer).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                Section("Adapted workout") {
+                    rows(preview.adapted)
+                }
+                Section {
+                    DisclosureGroup("Original routine") { rows(preview.original) }
+                }
+                Section {
+                    Button("Start adapted workout") { model.startPreviewedRoutine(adapted: true) }
+                        .buttonStyle(PrimaryButtonStyle(activity: .strength))
+                    Button("Start original routine") { model.startPreviewedRoutine(adapted: false) }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
+            }
+            .navigationTitle(preview.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { model.cancelRoutinePreview() }
+                }
+            }
+        }
+    }
+
+    private func rows(_ rows: [RoutinePreview.ExerciseRow]) -> some View {
+        ForEach(rows) { row in
+            VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                Text(row.name).font(.headline)
+                ForEach(Array(row.sets.enumerated()), id: \.offset) { _, target in
+                    Text(target).foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}

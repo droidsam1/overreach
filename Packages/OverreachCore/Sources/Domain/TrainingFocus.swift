@@ -154,13 +154,16 @@ public struct TrainingBlock: Hashable, Codable, Sendable {
         public var rpeOffset: Double?
         /// Multiplies the duration and distance of the block's run sessions that week.
         public var runDoseMultiplier: Double?
+        /// Temporary contents of named routines in this week only. Absent targets inherit the base prescription.
+        public var routineVariants: [RoutineVariant]?
 
         public init(week: Int, setsMultiplier: Double? = nil, rpeOffset: Double? = nil,
-                    runDoseMultiplier: Double? = nil) {
+                    runDoseMultiplier: Double? = nil, routineVariants: [RoutineVariant]? = nil) {
             self.week = week
             self.setsMultiplier = setsMultiplier
             self.rpeOffset = rpeOffset
             self.runDoseMultiplier = runDoseMultiplier
+            self.routineVariants = routineVariants
         }
     }
 
