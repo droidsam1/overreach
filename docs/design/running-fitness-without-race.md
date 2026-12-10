@@ -61,11 +61,14 @@ Each slice is one PR, pure Swift first so it tests on Linux.
    Plan reads available tracks and falls back to whole laps. The basis says "Estimated from your best recent efforts;
    at least this fast", with a caveat that a hard race or all-out trial gives better paces. The trial offer remains
    available. en/es/gl strings and race, trial, training and no-estimate previews are included.
-5. **Heart-rate pace trend** (`Analytics`, new `RunningEfficiencyTrend`). Pace at the run's average heart rate for
-   easy linked runs of similar length (±25%), grade (net climb under 10 m/km) and without a recorded temperature
-   difference if known. Show only with at least 4 comparable runs over 4 weeks, as a direction ("same pace at lower
-   heart rate"), with the heat/hills/fatigue caveat. Optionally aerobic decoupling on steady runs of 60 minutes or
-   more, labelled a convention. No effect on paces.
+5. **Heart-rate pace trend** (#535) (`Analytics`, new `RunningEfficiencyTrend`). Pace at the run's average heart rate for
+   recorded easy runs explicitly linked in Plan. Running goal progress shows a direction when at least four runs
+   in the last 12 weeks span 28 days. The longest run can be at most 25% longer than the shortest. Each run needs
+   recorded ascent and descent below 10 m/km each, including on loop routes. Known temperatures must be within 5 °C
+   across the group. Plan uses the same past-run weather lookup as History when available. It compares median pace
+   and average heart rate in the earlier and later halves (3% and 5 bpm count as similar) and always shows the caveat
+   about heat, hills and fatigue, plus the shared evidence disclaimer. These comparison limits are heuristics.
+   The trend does not change paces. Aerobic decoupling is optional in #535 and is not included in this slice.
 6. **Drift detection** ([#536](https://github.com/droidsam1/overreach/issues/536)). Plan suggests rechecking training
    paces when at least three of the four latest comparable linked threshold or interval runs were more than 5%
    slower than their explicit pace targets. Garmin workout steps supply work pace for structured sessions.
@@ -79,6 +82,11 @@ Each slice is one PR, pure Swift first so it tests on Linux.
 - A cross-check against the Hunter 82% easy ceiling and the existing VDOT-based table.
 - Anonymised `.fit` recordings from `run-walk-recordings` for realistic GPS noise.
 - Heart-rate trend: heat-free fixtures, too few runs gives nothing, a mix of hilly and flat runs is rejected.
+  Analytics tests also cover the date window, missing metrics, inclusive similarity boundaries and steady, declining and mixed directions.
+  Plan presentation contracts cover direction, evidence, caveat and disclaimer, weather filtering and caching,
+  unlinked runs, local time-trial marks, unlink/reload, cancellation/retry and a goal removed during weather loading.
+  Loading the trend preserves both the running-intensity notice and the stored profile.
+  iPhone Dynamic Type, VoiceOver and appearance checks remain in #537; Linux tests do not replace them.
 
 ## Decisions
 

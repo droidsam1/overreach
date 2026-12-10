@@ -368,6 +368,7 @@ final class AppContainer {
     }
 
     func makePlanModel() -> PlanModel {
+        let runWeather = self.runWeather
         let trackSource = garmin as? any RunningTrackSource
         return PlanModel(
             profiles: profiles, workouts: workouts, exercises: exercises, progression: progression,
@@ -378,6 +379,7 @@ final class AppContainer {
                 workouts: nil, exercises: nil, recordedStrength: nil, routines: nil,
                 progression: nil, cycle: cycleSource
             ),
+            runTemperature: { run in await runWeather?.weather(for: run)?.temperatureCelsius },
             runningTrack: { [trackSource] in await trackSource?.runningTrack(for: $0) }
         )
     }

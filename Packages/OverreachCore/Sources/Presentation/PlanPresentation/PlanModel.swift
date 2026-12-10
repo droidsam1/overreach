@@ -136,6 +136,8 @@ public final class PlanModel {
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
     private let recordedStrength: (any RecordedStrengthSource)?
     private let weekReplanLoader: TrainingRecordLoader?
+    let runTemperature: @Sendable (RunActivity) async -> Double?
+    var efficiencyReading: RunningEfficiencyReading?
 
     public init(
         profiles: any ProfileRepository,
@@ -148,6 +150,7 @@ public final class PlanModel {
         recordedStrength: (any RecordedStrengthSource)? = nil,
         balanceDismissals: MuscleBalanceDismissals = .init(),
         weekReplanLoader: TrainingRecordLoader? = nil,
+        runTemperature: @escaping @Sendable (RunActivity) async -> Double? = { _ in nil },
         runningTrack: @escaping @Sendable (RunActivity) async -> RunningTrack? = { _ in nil }
     ) {
         self.profiles = profiles
@@ -162,6 +165,7 @@ public final class PlanModel {
         self.recordedStrength = recordedStrength
         self.dismissals = balanceDismissals
         self.weekReplanLoader = weekReplanLoader
+        self.runTemperature = runTemperature
         targetDate = clock().addingTimeInterval(Self.defaultTargetWeeks * 7 * 86_400)
         runningDraft = RunningPlanDraft(goal: nil)
     }

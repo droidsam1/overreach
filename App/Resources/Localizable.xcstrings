@@ -7387,6 +7387,23 @@
         }
       }
     },
+    "Easy-run heart rate and pace": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecuencia cardíaca y ritmo en rodajes suaves"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecuencia cardíaca e ritmo en rodaxes suaves"
+          }
+        }
+      }
+    },
     "Easy: you can talk in full sentences.": {
       "extractionState": "manual",
       "localizations": {
@@ -9610,6 +9627,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calor"
+          }
+        }
+      }
+    },
+    "Heat, hills and fatigue can affect pace and heart rate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El calor, las cuestas y la fatiga pueden afectar al ritmo y a la frecuencia cardíaca."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A calor, as costas e a fatiga poden afectar ao ritmo e á frecuencia cardíaca."
           }
         }
       }
@@ -16822,6 +16856,40 @@
         }
       }
     },
+    "Pace and average heart rate changed together, so the trend is unclear.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ritmo y la frecuencia cardíaca media cambiaron a la vez, así que la tendencia no está clara."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ritmo e a frecuencia cardíaca media cambiaron á vez, polo que a tendencia non está clara."
+          }
+        }
+      }
+    },
+    "Pace and average heart rate were similar across comparable easy runs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ritmo y la frecuencia cardíaca media fueron similares en los rodajes suaves comparables."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ritmo e a frecuencia cardíaca media foron similares nas rodaxes suaves comparables."
+          }
+        }
+      }
+    },
     "Page %lld of %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -18671,6 +18739,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pausa recente"
+          }
+        }
+      }
+    },
+    "Recent easy runs were faster at a similar or lower heart rate, or had a lower heart rate at a similar pace.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En tus rodajes suaves recientes, corriste más rápido con una frecuencia cardíaca similar o menor, o mantuviste un ritmo similar con una frecuencia cardíaca menor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nas túas rodaxes suaves recentes, corriches máis rápido cunha frecuencia cardíaca similar ou menor, ou mantiveches un ritmo similar cunha frecuencia cardíaca menor."
+          }
+        }
+      }
+    },
+    "Recent easy runs were slower at a similar or higher heart rate, or had a higher heart rate at a similar pace.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En tus rodajes suaves recientes, corriste más despacio con una frecuencia cardíaca similar o mayor, o mantuviste un ritmo similar con una frecuencia cardíaca mayor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nas túas rodaxes suaves recentes, corriches máis amodo cunha frecuencia cardíaca similar ou maior, ou mantiveches un ritmo similar cunha frecuencia cardíaca maior."
           }
         }
       }

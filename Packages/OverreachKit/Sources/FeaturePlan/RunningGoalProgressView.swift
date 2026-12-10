@@ -26,6 +26,18 @@ struct RunningGoalProgressView: View {
                             unmark: { Task { await model.clearTimeTrials() } }
                         )
                     }
+                    if let line = model.runningEfficiencyLine {
+                        SectionHeader(Text("Easy-run heart rate and pace"))
+                        Card {
+                            VStack(alignment: .leading, spacing: Spacing.small) {
+                                ExplainedLines(lines: [line])
+                                if let disclaimer = model.runningEfficiencyDisclaimer {
+                                    Text(disclaimer).font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
                     SectionHeader(Text("Linked runs"))
                     if progress.rows.isEmpty {
                         Text("Link a recorded run in the running calendar to see it here.")
@@ -57,6 +69,7 @@ struct RunningGoalProgressView: View {
                 .padding(Spacing.medium)
             }
         }
+        .task(id: model.runningEfficiencyRuns) { await model.loadRunningEfficiency() }
         .navigationTitle("Running goal progress")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
