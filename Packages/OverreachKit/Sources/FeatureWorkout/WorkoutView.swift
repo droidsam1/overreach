@@ -702,7 +702,7 @@ private struct SetRow: View {
 extension View {
     /// Leave more vertical room for logging when the session is active.
     @ViewBuilder
-    fileprivate func inlineTitle(_ isInline: Bool) -> some View {
+    func inlineTitle(_ isInline: Bool) -> some View {
         #if os(iOS)
         navigationBarTitleDisplayMode(isInline ? .inline : .large)
         #else

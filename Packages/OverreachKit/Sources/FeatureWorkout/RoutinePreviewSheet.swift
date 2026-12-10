@@ -31,7 +31,7 @@ struct RoutinePreviewSheet: View {
                 }
             }
             .navigationTitle(preview.name)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineTitle(true)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { model.cancelRoutinePreview() }
