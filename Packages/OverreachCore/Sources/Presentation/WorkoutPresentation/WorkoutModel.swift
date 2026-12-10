@@ -1355,7 +1355,7 @@ public final class WorkoutModel {
             }
             return done.isEmpty ? nil : ExerciseEntry(
                 id: exercise.id, exerciseID: exercise.exercise.id, sets: done, notes: Self.trimmedOrNil(exercise.notes),
-                countsForProgression: exercise.isReducedDay != true
+                countsForProgression: rotationRPECap == nil && exercise.isReducedDay != true
                     && (countingUnfinished || !Self.isUnfinished(exercise)),
                 equipmentAdjustedTarget: exercise.recordedEquipmentTarget,
                 recordedStrengthTarget: exercise.recordedStrengthTarget

@@ -186,4 +186,28 @@ struct RoutineVariantTests {
         #expect((target.weightKg ?? 0) == (load ?? 0))
         #expect(target.reps == 4 && target.targetRPE == 6)
     }
+
+    @Test func legacyCappedDraftStillDoesNotCountForProgression() async throws {
+        let routine = routine
+        let store = TestStore(exercises: [squat, curl])
+        let draft = VariantDraftStore()
+        let first = model(store, on: day, draft: draft)
+        await first.start(routine, rotationRPECap: 6)
+        let data = try #require(draft.data)
+        var object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var exercises = try #require(object["exercises"] as? [[String: Any]])
+        for index in exercises.indices { exercises[index].removeValue(forKey: "isReducedDay") }
+        object["exercises"] = exercises
+        object.removeValue(forKey: "dose")
+        draft.data = try JSONSerialization.data(withJSONObject: object)
+        let resumed = model(store, on: day, draft: draft)
+        await resumed.load()
+        await resumed.resumeSavedWorkout()
+        for exercise in resumed.exercises {
+            for set in exercise.workingSets { resumed.setDone(true, set: set.id, in: exercise.id) }
+        }
+        #expect(await resumed.finish())
+        let session = try #require(await store.sessions(from: .distantPast, to: .distantFuture).first)
+        #expect(session.entries.allSatisfy { !$0.countsForProgression })
+    }
 }
