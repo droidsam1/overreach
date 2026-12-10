@@ -102,6 +102,7 @@ public enum PlanMessageReader {
         "running": ("runningGoal", false), "runs": ("run", true), "prescription": ("runPrescription", false),
         "strengthWindows": ("strengthWindow", true),
         "hold": ("hold", false), "runSessions": ("runSession", true), "weekAdjustments": ("weekAdjustment", true),
+        "routineVariants": ("routineVariant", true),
     ]
 
     private static func unknown(
@@ -115,14 +116,15 @@ public enum PlanMessageReader {
                 found.append(keyPath)
                 continue
             }
-            guard let child = children[key], let value = fields[key] else { continue }
-            if child.isList, case let .array(items) = value {
+            let child = kind == "routineVariant" && key == "exercises" ? ("exerciseOverride", true) : children[key]
+            guard let (childKind, isList) = child, let value = fields[key] else { continue }
+            if isList, case let .array(items) = value {
                 for (index, item) in items.enumerated() {
-                    unknown(in: item, kind: child.kind, path: "\(keyPath)[\(index)]", known: fieldsByKind,
+                    unknown(in: item, kind: childKind, path: "\(keyPath)[\(index)]", known: fieldsByKind,
                             found: &found)
                 }
-            } else if !child.isList {
-                unknown(in: value, kind: child.kind, path: keyPath, known: fieldsByKind, found: &found)
+            } else if !isList {
+                unknown(in: value, kind: childKind, path: keyPath, known: fieldsByKind, found: &found)
             }
         }
     }

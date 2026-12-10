@@ -1154,7 +1154,7 @@ public final class TodayModel {
         )
         let assignedRoutine = assignment?.routineID.flatMap { id in record.routines.first { $0.id == id } }
         loadWorkoutContext(today: today, profile: profile, record: record,
-                           plannedRoutine: assignedRoutine ?? pendingBlockStrength?.routine)
+                           plannedRoutine: assignedRoutine ?? pendingBlockStrength?.routine, now: now)
         updateDeloadSession()
         loadWeekProgress(goal: goal, profile: profile, currentBlock: currentBlock, snapshot: snapshot, now: now)
 
@@ -1597,6 +1597,10 @@ public final class TodayModel {
         /// The routine a declared plan or today's assignment has next. It wins over a detected rotation.
         let planned: SessionRotation.Slot?
         let recent: [SessionRotation.Slot]
+        let routine: Routine?
+        let prescriptionSessions: [StrengthSession]
+        let adjustment: TrainingBlock.WeekAdjustment?
+        let effortScale: EffortScale
     }
 
     private struct StrengthInputs {
@@ -1610,7 +1614,7 @@ public final class TodayModel {
     }
 
     private func loadWorkoutContext(
-        today: CalendarDay, profile: AthleteProfile?, record: TrainingRecord, plannedRoutine: Routine?
+        today: CalendarDay, profile: AthleteProfile?, record: TrainingRecord, plannedRoutine: Routine?, now: Date
     ) {
         guard workouts != nil else {
             recentWorkouts = nil
@@ -1627,7 +1631,13 @@ public final class TodayModel {
                 in: recent, adjustments: profile?.rotationAdjustments ?? [], calendar: calendar
             ),
             planned: plannedRoutine.map { SessionRotation.Slot(id: $0.id.uuidString, name: $0.name) },
-            recent: SessionRotation.recentWorkouts(in: recent)
+            recent: SessionRotation.recentWorkouts(in: recent), routine: plannedRoutine,
+            prescriptionSessions: record.sessions.filter {
+                $0.startedAt >= now.addingTimeInterval(-ProgressionTargets.historyWindow) && $0.startedAt <= now
+            },
+            adjustment: PlanWeekAdjustment.current(blocks: profile?.declaredBlocks ?? [], today: today,
+                                                   calendar: calendar)?.adjustment,
+            effortScale: profile?.effortScale ?? .rpe
         )
         updateStrengthChoices()
     }
@@ -1707,10 +1717,33 @@ public final class TodayModel {
             return
         }
         let routine = inputs.assignedRoutine ?? inputs.plannedRoutine
+        if let routine, let option = plannedVariantOption(routine, inputs: inputs) {
+            strengthOption = option
+            return
+        }
         strengthOption = StrengthOption.make(
             routine: routine, isDated: inputs.assignedRoutine != nil, sessions: inputs.sessions,
             exercises: inputs.catalog, settings: inputs.settings, historyStart: inputs.historyStart,
             familiarityStart: inputs.familiarityStart, format: format, basis: routine == nil ? nextWorkout : nil
+        )
+    }
+
+    private func plannedVariantOption(_ routine: Routine, inputs: StrengthInputs) -> StrengthOption? {
+        guard let context = recentWorkouts,
+              let variant = AdaptedRoutineTargets.variant(in: context.adjustment, routineID: routine.id),
+              let preview = DeloadSessionPreview.make(.init(
+                heading: routine.name, routine: routine, sessions: context.prescriptionSessions,
+                exercises: inputs.catalog, settings: inputs.settings,
+                context: .init(routine: routine, focus: routine.focus, dose: .variant(variant),
+                               maximumRPE: rotationRPECap(for: routine), weightUnit: format.weightUnit),
+                format: format, effortScale: context.effortScale
+              )) else { return nil }
+        return StrengthOption(
+            heading: L10n.format("Up next in your plan · {1}", routine.name),
+            exerciseRows: preview.rows.map {
+                .init(id: $0.id, title: $0.title, reference: $0.reference, suggestion: $0.deload)
+            },
+            guidance: preview.reason ?? "", evidence: ProgressionEvidence.deloadDesign.level.displayName
         )
     }
 
@@ -1740,12 +1773,19 @@ public final class TodayModel {
         } else {
             return
         }
-        guard let session = context.sessions.filter({ SessionRotation.slot(for: $0).id == target.slot.id })
-            .max(by: { $0.startedAt < $1.startedAt }) else { return }
-        deloadSession = DeloadSessionPreview.make(
-            heading: target.heading, session: session, exercises: context.catalog, settings: context.settings,
-            plan: deloadPlan, format: format
-        )
+        let last = context.sessions.filter { SessionRotation.slot(for: $0).id == target.slot.id }
+            .max { $0.startedAt < $1.startedAt }
+        guard let routine = context.routine ?? last.map(Routine.init(from:)) else { return }
+        let variant = AdaptedRoutineTargets.variant(in: context.adjustment, routineID: routine.id)
+        let dose: RoutineSessionDose = variant.map { .variant($0) }
+            ?? .reactiveDeload(stressAware: deloadPlan == .stressAware)
+        deloadSession = DeloadSessionPreview.make(.init(
+            heading: target.heading, routine: routine, sessions: context.prescriptionSessions,
+            exercises: context.catalog, settings: context.settings,
+            context: .init(routine: routine, focus: routine.focus, dose: dose,
+                           maximumRPE: rotationRPECap(for: routine), weightUnit: format.weightUnit),
+            format: format, effortScale: context.effortScale
+        ))
     }
 
     /// The deload card holds the next-session choice when it shows; the strength option has it otherwise.
@@ -1755,6 +1795,7 @@ public final class TodayModel {
     public var deloadHowTo: String? {
         guard let advice = deloadAdvice else { return nil }
         if case .confirmBreak = advice.state { return nil }
+        if let reason = deloadSession?.reason { return reason }
         if deloadSession != nil {
             return L10n.text("Apply it to every session of the week, starting with the next one:")
         }

@@ -1,0 +1,50 @@
+import Analytics
+import Domain
+import Foundation
+import PresentationKit
+import TrainingServices
+
+/// The two prepared versions of a routine awaiting the athlete's choice.
+public struct RoutinePreview: Identifiable {
+    public var id: UUID { routine.id }
+    public var name: String { routine.name }
+    public let reason: String
+    public var guidance: String? {
+        guard case .returnAfterBreak = adjustment else { return nil }
+        let evidence = StrengthReturnOption.evidence
+        return L10n.format("A starting option, not a validated return protocol. Adjust to how you feel. ({1})",
+                           evidence.level.displayName)
+    }
+    public let original: [ExerciseRow]
+    public let adapted: [ExerciseRow]
+
+    let routine: Routine
+    let originalDrafts: [DraftExercise]
+    let adaptedDrafts: [DraftExercise]
+    let adjustment: WorkoutDose
+    let rotationRPECap: Double?
+    let rotationCap: RotationAdjustment.Outcome?
+    let startsFromRotationHistory: Bool
+
+    public struct ExerciseRow: Identifiable {
+        public let id: UUID
+        public let name: String
+        public let sets: [String]
+    }
+
+    static func row(
+        for exercise: DraftExercise, format: Format
+    ) -> ExerciseRow {
+        let sets = exercise.workingSets.enumerated().map { index, set in
+            RoutineExerciseTargets.SetValues(
+                weightKg: set.weightKg, reps: set.reps, durationSeconds: set.durationSeconds,
+                distanceMeters: set.distanceMeters,
+                targetRPE: exercise.target.sets.indices.contains(index) ? exercise.target.sets[index].targetRPE : nil
+            )
+        }
+        return ExerciseRow(id: exercise.exercise.id, name: exercise.name,
+                           sets: RoutinePrescriptionText.lines(sets, effortScale: exercise.effortScale, format: format))
+    }
+}
+
+typealias WorkoutDose = RoutineSessionDose

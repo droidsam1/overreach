@@ -153,7 +153,7 @@ public enum PlanImporter {
                     continue
                 }
                 result.routines.append(change)
-                routineIndex.add(proposal, id: change.routine.id)
+                routineIndex.add(proposal, routine: change.routine)
             }
         }
         let isV2 = message.version >= 2
@@ -163,7 +163,8 @@ public enum PlanImporter {
         result.extendsPlan = message.isExtending
         let planStart = firstDay(message.startDate, today: today, issues: &result.issues)
         if !(message.blocks ?? []).isEmpty {
-            blocks(message, from: planStart, routines: routineIndex, calendar: calendar, into: &result)
+            blocks(message, from: planStart, routines: routineIndex, exercises: lookup, calendar: calendar,
+                   into: &result)
             place(&result, declared: profile?.declaredBlocks ?? [], today: today, calendar: calendar)
         }
         if isV2 {
@@ -417,16 +418,22 @@ extension PlanImporter {
 struct RoutineIndex {
     let existing: [Routine]
     private var byKey: [String: UUID] = [:]
+    private var imported: [UUID: Routine] = [:]
 
     init(existing: [Routine]) {
         self.existing = existing
     }
 
-    mutating func add(_ proposal: PlanMessage.RoutineProposal, id: UUID) {
+    mutating func add(_ proposal: PlanMessage.RoutineProposal, routine: Routine) {
+        imported[routine.id] = routine
         let keys = [proposal.id, proposal.name]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-        for key in keys { byKey[ExerciseLookup.normalize(key)] = id }
+        for key in keys { byKey[ExerciseLookup.normalize(key)] = routine.id }
+    }
+
+    func routine(id: UUID) -> Routine? {
+        imported[id] ?? existing.first { $0.id == id }
     }
 
     func id(for reference: String, issues: inout [PlanIssue]) -> UUID? {

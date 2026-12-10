@@ -162,7 +162,7 @@ extension TrainingRecord {
         return sorted.count.isMultiple(of: 2) ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
     }
 
-    fileprivate func recoveryPeriods(
+    func recoveryPeriods(
         profile: AthleteProfile, today: CalendarDay, calendar: Calendar
     ) -> [DetectedDeload] {
         DeloadDetection.periods(

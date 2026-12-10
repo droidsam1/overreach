@@ -30,7 +30,8 @@ extension PlanImporter {
     /// Blocks one after another from `start`. v2 blocks also give a frequency range, optional routines, week
     /// adjustments and run sessions; the run sessions are collected in `sessions` for `hybrid`.
     static func blocks(
-        _ message: PlanMessage, from start: CalendarDay, routines: RoutineIndex, calendar: Calendar,
+        _ message: PlanMessage, from start: CalendarDay, routines: RoutineIndex, exercises: ExerciseLookup,
+        calendar: Calendar,
         into planned: inout PlanImport
     ) {
         let isV2 = message.version >= 2
@@ -58,7 +59,7 @@ extension PlanImporter {
             )
             planned.issues += issues
             if isV2 {
-                extras(proposal, field: field, routines: routines, block: &block, into: &planned)
+                extras(proposal, field: field, routines: routines, exercises: exercises, block: &block, into: &planned)
                 if let key = block.planKey, !keys.insert(key).inserted {
                     planned.issues.append(.invalidValue(field: "\(field).id", value: key,
                                                         expected: "a unique block id"))
@@ -74,8 +75,8 @@ extension PlanImporter {
     }
 
     private static func extras(
-        _ proposal: PlanMessage.BlockProposal, field: String, routines: RoutineIndex, block: inout TrainingBlock,
-        into planned: inout PlanImport
+        _ proposal: PlanMessage.BlockProposal, field: String, routines: RoutineIndex, exercises: ExerciseLookup,
+        block: inout TrainingBlock, into planned: inout PlanImport
     ) {
         var issues: [PlanIssue] = []
         defer { planned.issues += issues }
@@ -86,7 +87,10 @@ extension PlanImporter {
             routines.id(for: $0, issues: &issues)
         }
         block.weekAdjustments = weekAdjustments(
-            proposal.weekAdjustments ?? [], weeks: proposal.weeks ?? 0, field: field, issues: &issues
+            proposal.weekAdjustments ?? [], block: block,
+            references: .init(allowed: Set(block.routineIDs + block.optionalRoutineIDs),
+                              routines: routines, exercises: exercises),
+            field: field, issues: &issues
         )
         block.strengthWindows = strengthWindows(
             proposal.strengthWindows ?? [], block: block, routines: routines, field: field, issues: &issues
@@ -140,26 +144,32 @@ extension PlanImporter {
         }
     }
 
-    private static func weekAdjustments(
-        _ proposals: [PlanMessage.WeekAdjustmentProposal], weeks: Int, field: String, issues: inout [PlanIssue]
+    static func weekAdjustments(
+        _ proposals: [PlanMessage.WeekAdjustmentProposal], block: TrainingBlock, references: VariantReferences,
+        field: String, issues: inout [PlanIssue]
     ) -> [TrainingBlock.WeekAdjustment] {
         var seen = Set<Int>()
+        let weeks = max(1, block.plannedWeeks ?? 0)
         return proposals.enumerated().compactMap { item, proposal in
             let path = "\(field).weekAdjustments[\(item)]"
             let before = issues.count
             let week = proposal.week ?? 0
-            if !(1...max(1, weeks)).contains(week) {
+            if !(1...weeks).contains(week) {
                 issues.append(.invalidValue(field: "\(path).week", value: proposal.week.map(String.init) ?? "missing",
-                                            expected: "1 to \(max(1, weeks))"))
+                                            expected: "1 to \(weeks)"))
             } else if !seen.insert(week).inserted {
                 issues.append(.invalidValue(field: "\(path).week", value: "\(week)", expected: "one entry per week"))
             }
             check(proposal.setsMultiplier, multiplierRange, "\(path).setsMultiplier", &issues)
             check(proposal.rpeOffset, rpeOffsetRange, "\(path).rpeOffset", &issues)
             check(proposal.runDoseMultiplier, multiplierRange, "\(path).runDoseMultiplier", &issues)
+            let variants = proposal.routineVariants.map {
+                routineVariants($0, references: references,
+                                field: "\(path).routineVariants", issues: &issues)
+            }
             guard issues.count == before else { return nil }
             return .init(week: week, setsMultiplier: proposal.setsMultiplier, rpeOffset: proposal.rpeOffset,
-                         runDoseMultiplier: proposal.runDoseMultiplier)
+                         runDoseMultiplier: proposal.runDoseMultiplier, routineVariants: variants)
         }
     }
 

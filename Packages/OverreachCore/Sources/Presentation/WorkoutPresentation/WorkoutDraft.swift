@@ -19,6 +19,7 @@ struct WorkoutDraft: Codable {
     var startsFromRotationHistory: Bool?
     var rotationCap: RotationAdjustment.Outcome?
     var autoAdjustPendingSets: Bool?
+    var dose: WorkoutDose?
 }
 
 struct RestTimerDraft: Codable {

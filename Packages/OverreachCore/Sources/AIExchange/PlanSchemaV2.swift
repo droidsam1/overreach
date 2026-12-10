@@ -737,6 +737,14 @@ extension PlanMessage {
                   "minimum": 0.25,
                   "maximum": 2,
                   "description": "Duration and distance of the block's runSessions times this."
+                },
+                "routineVariants": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/routineVariant"
+                  },
+                  "description": "Temporary routine targets replace generic and reactive reductions; day caps apply."
                 }
               }
             },
@@ -779,6 +787,128 @@ extension PlanMessage {
                   "description": "Last eligible day, at least startDay."
                 }
               }
+            },
+            "routineVariant": {
+              "type": "object",
+              "required": [
+                "routine",
+                "reason",
+                "exercises"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "routine": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "enum": [
+                    "deload",
+                    "returnAfterDeload",
+                    "returnAfterBreak"
+                  ]
+                },
+                "exercises": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/exerciseOverride"
+                  }
+                }
+              }
+            },
+            "exerciseOverride": {
+              "type": "object",
+              "required": [
+                "exercise"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "exercise": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "workingSets": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "reps": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "targetRPE": {
+                  "type": "number",
+                  "minimum": 5,
+                  "maximum": 10
+                },
+                "omitted": {
+                  "type": "boolean"
+                }
+              },
+              "anyOf": [
+                {
+                  "required": [
+                    "workingSets"
+                  ]
+                },
+                {
+                  "required": [
+                    "reps"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRPE"
+                  ]
+                },
+                {
+                  "required": [
+                    "omitted"
+                  ],
+                  "properties": {
+                    "omitted": {
+                      "const": true
+                    }
+                  }
+                }
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "required": [
+                      "omitted"
+                    ],
+                    "properties": {
+                      "omitted": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "then": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "workingSets"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "reps"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "targetRPE"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
             }
           }
         }

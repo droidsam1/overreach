@@ -447,6 +447,9 @@ public final class WorkoutModel {
     private var rotationRPECap: Double?
     private var rotationCap: RotationAdjustment.Outcome?
     private var startsFromRotationHistory = false
+    private var workoutDose: WorkoutDose?
+    public private(set) var routinePreview: RoutinePreview?
+    public var routineAdaptationNotice: String? { workoutDose?.reason }
     /// Exercises of the session in progress. Views bind to it directly (`$model.exercises`).
     public var exercises: [DraftExercise] = [] {
         didSet { saveDraft() }
@@ -499,8 +502,17 @@ public final class WorkoutModel {
     private var plannedWeek: (week: Int, adjustment: TrainingBlock.WeekAdjustment)?
     /// "Deload week: targets have fewer sets and less load until Sunday 23 November."
     public var deloadNotice: String? {
-        deloadPlan == nil ? nil : L10n.text("Deload week: today's targets have fewer sets, less load and easier efforts.")
+        guard (isSessionActive ? sessionDose.deload : deloadPlan) != nil else { return nil }
+        return L10n.text("Deload week: today's targets have fewer sets, less load and easier efforts.")
     }
+    private var currentDose: WorkoutDose {
+        if let deloadPlan { return .reactiveDeload(stressAware: deloadPlan == .stressAware) }
+        if let plannedWeek { return .plannedWeek(plannedWeek.week, plannedWeek.adjustment) }
+        return .original
+    }
+
+    private var sessionDose: WorkoutDose { workoutDose ?? currentDose }
+
     public var showsRepsInReserve: Bool { effortScale == .repsInReserve }
 
     /// Asks before finishing when some exercises are unfinished (see `unfinishedExplanation`).
@@ -613,8 +625,9 @@ public final class WorkoutModel {
     }
 
     public func start(name: String = L10n.text("Workout")) {
-        guard !isSessionActive, !needsDraftRecovery, !isSavingSession else { return }
+        guard canPrepareRoutine else { return }
         beginSession(name: name)
+        workoutDose = currentDose
         saveDraft()
     }
 
@@ -627,6 +640,7 @@ public final class WorkoutModel {
         rotationRPECap = nil
         rotationCap = nil
         startsFromRotationHistory = false
+        workoutDose = nil
         exercises = []
         failure = nil
         draftNotice = nil
@@ -634,24 +648,118 @@ public final class WorkoutModel {
         startedAt = clock()
     }
 
-    /// Prefills a routine before exposing the editable draft, so recovery never restores half a routine.
+    private var canPrepareRoutine: Bool {
+        !isSessionActive && !needsDraftRecovery && !isSavingSession && !isPreparingSession && routinePreview == nil
+    }
+
+    /// Prefills the routine, offering an explicit choice when a scoped version or a break follow-up is available.
     public func start(
         _ routine: Routine, rotationRPECap: Double? = nil, startsFromRotationHistory: Bool = false,
-        rotationCap: RotationAdjustment.Outcome? = nil
+        rotationCap: RotationAdjustment.Outcome? = nil, returnAfterBreakDays: Int? = nil
     ) async {
-        guard !isSessionActive, !needsDraftRecovery, !isSavingSession else { return }
+        guard canPrepareRoutine else { return }
+        isPreparingSession = true
+        await load()
+        let now = clock()
+        let sessions = await recentSessions(now: now)
+        let cap = rotationCap?.maximumRPE ?? rotationRPECap
+        let dose = adaptedDose(for: routine, returnAfterBreakDays: returnAfterBreakDays)
+        let original = await prepareRoutine(routine, dose: dose == nil ? currentDose : .original,
+                                            cap: cap, sessions: sessions, now: now)
+        if let dose, let reason = dose.reason {
+            let adapted = await prepareRoutine(routine, dose: dose, cap: cap, sessions: sessions, now: now)
+            if !adapted.isEmpty {
+                routinePreview = RoutinePreview(
+                    reason: reason, original: original.map { RoutinePreview.row(for: $0, format: format) },
+                    adapted: previewRows(drafts: adapted, routine: routine, dose: dose),
+                    routine: routine, originalDrafts: original, adaptedDrafts: adapted,
+                    adjustment: dose, rotationRPECap: cap, rotationCap: rotationCap,
+                    startsFromRotationHistory: startsFromRotationHistory
+                )
+                isPreparingSession = false
+                return
+            }
+        }
+        beginPreparedRoutine(
+            routine, drafts: original, dose: dose == nil ? currentDose : .original,
+            rotation: .init(cap: cap, outcome: rotationCap, fromHistory: startsFromRotationHistory)
+        )
+    }
+
+    public func cancelRoutinePreview() {
+        routinePreview = nil
+    }
+
+    public func startPreviewedRoutine(adapted: Bool) {
+        guard let preview = routinePreview, !isSessionActive, !needsDraftRecovery, !isPreparingSession else { return }
+        routinePreview = nil
+        beginPreparedRoutine(
+            preview.routine, drafts: adapted ? preview.adaptedDrafts : preview.originalDrafts,
+            dose: adapted ? preview.adjustment : .original,
+            rotation: .init(cap: preview.rotationRPECap, outcome: preview.rotationCap,
+                            fromHistory: preview.startsFromRotationHistory)
+        )
+    }
+
+    private func adaptedDose(for routine: Routine, returnAfterBreakDays: Int?) -> WorkoutDose? {
+        guard routine.effectiveKind == .strength else { return nil }
+        if let variant = AdaptedRoutineTargets.variant(in: plannedWeek?.adjustment, routineID: routine.id) {
+            return .variant(variant)
+        }
+        return returnAfterBreakDays.map { .returnAfterBreak(daysOff: $0) }
+    }
+
+    private func previewRows(
+        drafts: [DraftExercise], routine: Routine, dose: WorkoutDose
+    ) -> [RoutinePreview.ExerciseRow] {
+        let rows = Dictionary(uniqueKeysWithValues: drafts.map { draft in
+            (draft.exercise.id, RoutinePreview.row(for: draft, format: format))
+        })
+        return routine.exerciseIDs.compactMap { id in
+            if let row = rows[id] { return row }
+            guard dose.exerciseOverride(for: id)?.omitted == true,
+                  let exercise = catalog.first(where: { $0.id == id })
+            else { return nil }
+            return RoutinePreview.ExerciseRow(id: id, name: exercise.displayName, sets: [L10n.text("Omitted")])
+        }
+    }
+
+    private struct StartRotation {
+        let cap: Double?
+        let outcome: RotationAdjustment.Outcome?
+        let fromHistory: Bool
+    }
+
+    private func beginPreparedRoutine(
+        _ routine: Routine, drafts: [DraftExercise], dose: WorkoutDose,
+        rotation: StartRotation
+    ) {
+        let preparationFailure = failure
         isPreparingSession = true
         beginSession(name: routine.name, routine: routine)
-        self.rotationRPECap = rotationCap?.maximumRPE ?? rotationRPECap
-        self.rotationCap = rotationCap
-        self.startsFromRotationHistory = startsFromRotationHistory
-        await load()
-        for exerciseID in routine.exerciseIDs {
-            guard let exercise = catalog.first(where: { $0.id == exerciseID }) else { continue }
-            exercises.append(await prepare(exercise, id: UUID()))
-        }
+        self.rotationRPECap = rotation.cap
+        self.rotationCap = rotation.outcome
+        self.startsFromRotationHistory = rotation.fromHistory
+        workoutDose = dose
+        exercises = drafts
+        failure = preparationFailure
         isPreparingSession = false
         saveDraft()
+    }
+
+    private func prepareRoutine(
+        _ routine: Routine, dose: WorkoutDose, cap: Double?, sessions: [StrengthSession], now: Date
+    ) async -> [DraftExercise] {
+        var drafts: [DraftExercise] = []
+        for id in routine.exerciseIDs {
+            guard dose.exerciseOverride(for: id)?.omitted != true,
+                  let exercise = catalog.first(where: { $0.id == id })
+            else { continue }
+            let context = Preparation(routine: routine, focus: routine.focus, dose: dose, cap: cap,
+                                      primed: Self.isPrimed(exercise, after: drafts))
+            drafts.append(await prepare(exercise, id: UUID(), context: context, sessions: sessions, now: now))
+        }
+        return drafts
     }
 
     /// Adds an exercise with sets prefilled from its next progression target.
@@ -889,48 +997,56 @@ public final class WorkoutModel {
         }
     }
 
-    /// Target, status, focus and rest for `exercise`. A declared exercise focus wins over the session focus;
-    /// without stored settings, the focus picks the default scheme (`FocusPrescription`).
+    private struct Preparation {
+        let routine: Routine?
+        let focus: TrainingFocus?
+        let dose: WorkoutDose
+        let cap: Double?
+        let primed: Bool
+        var isReduced: Bool { dose.isReduced || cap != nil }
+    }
+
     private func prepare(
         _ exercise: Exercise, id: UUID, storedOverride: ProgressionSettings? = nil
     ) async -> DraftExercise {
         let now = clock()
+        let earlier = exercises.prefix { $0.id != id }
+        let context = Preparation(routine: sessionRoutine, focus: sessionFocus, dose: sessionDose, cap: rotationRPECap,
+                                  primed: Self.isPrimed(exercise, after: earlier))
         let sessions = await recentSessions(now: now)
+        return await prepare(exercise, id: id, context: context, sessions: sessions, now: now,
+                             storedOverride: storedOverride)
+    }
+
+    /// Target, status, focus and rest for an exercise. The exercise's declared focus wins over the session focus.
+    private func prepare(
+        _ exercise: Exercise, id: UUID, context: Preparation, sessions: [StrengthSession], now: Date,
+        storedOverride: ProgressionSettings? = nil
+    ) async -> DraftExercise {
         let history = ExerciseExposure.history(of: exercise.id, in: sessions)
         let (stored, readSettings) = await workoutSettings(for: exercise, override: storedOverride)
-        let declaredFocus = stored?.focus ?? sessionFocus
-        if stored == nil, sessionRoutine?.prescription(for: exercise.id) == nil,
-           let draft = preparePerformance(exercise, id: id, sessions: sessions) {
-            return draft
+        let declaredFocus = stored?.focus ?? context.focus
+        let resolved = RoutineExerciseTargets.resolve(
+            exercise, sessions: sessions, stored: stored,
+            context: .init(routine: context.routine, focus: context.focus, dose: context.dose,
+                           maximumRPE: context.cap, weightUnit: weightUnit)
+        )
+        if resolved.performanceSets != nil {
+            return performanceDraft(exercise, id: id, resolved: resolved, context: context, stored: stored)
         }
-        // A routine's prescription wins in that routine; the engine still sets the load from history.
-        let prescription = sessionRoutine?.prescriptionDetails(for: exercise.id)
+        let prescription = context.routine?.prescriptionDetails(for: exercise.id)
         let prescribed = prescription?.scheme
-        let settings = ProgressionTargets.settings(for: exercise, stored: stored, focus: declaredFocus,
-                                                   prescription: prescribed, weightUnit: weightUnit)
+        let settings = resolved.settings
         let inferredFocus = FocusClassifier.dominant(history.indices.suffix(3).compactMap { index in
             FocusClassifier.focus(of: history[index], previous: Array(history[..<index]))
         })
         let focus = declaredFocus ?? inferredFocus
         let fromBaseline = stored == nil && prescribed == nil
-        let progressed = ProgressionTargets.next(
-            history: history, settings: settings, startFromBaseline: fromBaseline, weightUnit: weightUnit
-        )
-        let assisted = exercise.effectiveProgressionProfile == .assistedBodyweight
-        // During an accepted deload week the same exercises are trained lighter (ADR-0027).
-        let adjusted = deloadPlan.map {
-            $0.applied(to: progressed, incrementKg: settings.incrementKg, loadIsAssistance: assisted)
-        }
-            ?? plannedWeek.map {
-                PlanWeekAdjustment.applied($0.adjustment, week: $0.week, to: progressed,
-                                           incrementKg: settings.incrementKg, loadIsAssistance: assisted)
-            }
-            ?? progressed
-        let target = cappedTarget(adjusted, previousLoad: history.last?.workingWeightKg, loadIsAssistance: assisted)
-        let choices = fromBaseline && readSettings
+        let target = resolved.target
+        let choices = fromBaseline && readSettings && !context.isReduced
             ? baselineChoices(history: history, settings: settings, exercise: exercise, focus: declaredFocus) : []
         let lift = LiftStatus.assess(exerciseID: exercise.id, history: history, settings: settings, now: now)
-        let primed = isPrimed(exercise, before: id)
+        let primed = context.primed
         let fallbackWeightKg = history.last?.workingWeightKg
         let plan = warmUpPlan(
             for: target, exercise: exercise, settings: settings, primed: primed, fallbackWeightKg: fallbackWeightKg
@@ -943,50 +1059,31 @@ public final class WorkoutModel {
             isFocusInferred: declaredFocus == nil && focus != nil,
             restSeconds: FocusPrescription.for(focus ?? .hypertrophy).restSeconds,
             prescribedRestSeconds: prescription?.restSeconds,
-            appliedSettings: stored,
-            scheme: settings.scheme,
-            warmUpPlan: plan,
-            isPrimed: primed,
+            appliedSettings: stored, scheme: settings.scheme, warmUpPlan: plan, isPrimed: primed,
             stallFacts: lift.facts,
             effortScale: effortScale,
             isPrescribedByRoutine: prescribed != nil,
             firstProgressionChoices: choices,
             setsBeforeProgressionChoice: choices.isEmpty ? [] : sets,
             lastTime: LastTimeSets.latest(of: exercise.id, in: sessions),
-            isReducedDay: rotationRPECap != nil || deloadPlan != nil
+            isReducedDay: context.isReduced
         )
     }
 
-    private func preparePerformance(
-        _ exercise: Exercise, id: UUID, sessions: [StrengthSession]
-    ) -> DraftExercise? {
-        guard let profile = exercise.effectiveProgressionProfile,
-              profile == .isometric || profile == .conditioning || profile == .power else { return nil }
-        let previous = PerformanceProgression.latest(exerciseID: exercise.id, sessions: sessions)
-        let mayProgress = rotationRPECap == nil && deloadPlan == nil
-        let sets: [DraftSet]
-        switch profile {
-        case .isometric:
-            let start = sessionRoutine?.hold(for: exercise.id)
-            sets = PerformanceProgression.holds(previous: previous, mayProgress: mayProgress, start: start).map {
-                DraftSet(weightKg: nil, reps: nil, durationSeconds: $0)
-            }
-        case .conditioning:
-            let intervals = PerformanceProgression.intervals(previous: previous, mayProgress: mayProgress)
-            sets = intervals.isEmpty ? [DraftSet(weightKg: nil, reps: nil)] : intervals.map {
-                DraftSet(weightKg: $0.weightKg, reps: nil, durationSeconds: $0.durationSeconds,
-                         distanceMeters: $0.distanceMeters)
-            }
-        case .power:
-            let weight = mayProgress ? previous.first?.weightKg : nil
-            sets = (0..<3).map { _ in DraftSet(weightKg: weight, reps: 3) }
-        default:
-            return nil
+    private func performanceDraft(
+        _ exercise: Exercise, id: UUID, resolved: RoutineExerciseTargets.Result,
+        context: Preparation, stored: ProgressionSettings?
+    ) -> DraftExercise {
+        let sets = resolved.sets.enumerated().map { index, set in
+            var draft = DraftSet(weightKg: set.weightKg, reps: set.reps,
+                                 durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters)
+            if resolved.target.sets.indices.contains(index) { draft.prescriptionIndex = index }
+            return draft
         }
         return DraftExercise(
-            id: id, exercise: exercise, target: ExerciseTarget(sets: [], reasons: []),
-            status: .notEnoughData, sets: sets, focus: sessionFocus, isFocusInferred: false,
-            restSeconds: 90...180, scheme: .default, effortScale: effortScale
+            id: id, exercise: exercise, target: resolved.target, status: .notEnoughData, sets: sets,
+            focus: stored?.focus ?? context.focus, isFocusInferred: false, restSeconds: 90...180,
+            appliedSettings: stored, scheme: .default, effortScale: effortScale, isReducedDay: context.isReduced
         )
     }
 
@@ -1005,23 +1102,8 @@ public final class WorkoutModel {
     private func baselineChoices(
         history: [ExerciseExposure], settings: ProgressionSettings, exercise: Exercise, focus: TrainingFocus?
     ) -> [FirstProgression.Choice] {
-        guard deloadPlan == nil, rotationRPECap == nil, history.count == 1, let first = history.first else { return [] }
+        guard history.count == 1, let first = history.first else { return [] }
         return FirstProgression.choices(from: first, settings: settings, exercise: exercise, focus: focus)
-    }
-
-    /// No load increase on a capped day. For assistance that means no less of it than last time.
-    private func cappedTarget(
-        _ target: ExerciseTarget, previousLoad: Double?, loadIsAssistance: Bool
-    ) -> ExerciseTarget {
-        guard let rotationRPECap else { return target }
-        let sets = target.sets.map { set in
-            let weight = previousLoad.map {
-                loadIsAssistance ? max(set.weightKg ?? $0, $0) : min(set.weightKg ?? $0, $0)
-            }
-            return PlannedSet(weightKg: weight, reps: set.reps, targetRPE: min(set.targetRPE, rotationRPECap))
-        }
-        let reasons = (deloadPlan == nil ? [] : target.reasons) + [.rotationEffortCap(maximumRPE: rotationRPECap)]
-        return ExerciseTarget(sets: sets, reasons: reasons)
     }
 
     private func warmUpPlan(
@@ -1053,8 +1135,7 @@ public final class WorkoutModel {
     }
 
     /// Whether the muscles of `exercise` were worked (primary or secondary) by an exercise before `id` in the session.
-    private func isPrimed(_ exercise: Exercise, before id: DraftExercise.ID) -> Bool {
-        let earlier = exercises.firstIndex { $0.id == id }.map { Array(exercises[..<$0]) } ?? exercises
+    private static func isPrimed(_ exercise: Exercise, after earlier: some Sequence<DraftExercise>) -> Bool {
         let worked = earlier.reduce(into: Set<MuscleGroup>()) { worked, previous in
             worked.formUnion(previous.exercise.primaryMuscles)
             worked.formUnion(previous.exercise.secondaryMuscles)
@@ -1149,7 +1230,7 @@ public final class WorkoutModel {
         let increment = exercise.appliedSettings?.incrementKg
             ?? ProgressionSettings.defaultIncrement(for: exercise.exercise.equipment, weightUnit: weightUnit)
         return exercise.nextSetAdjustment(
-            incrementKg: increment, allowsIncrease: rotationRPECap == nil && deloadPlan == nil,
+            incrementKg: increment, allowsIncrease: rotationRPECap == nil && !sessionDose.isReduced,
             format: format
         )
     }
@@ -1274,7 +1355,7 @@ public final class WorkoutModel {
             }
             return done.isEmpty ? nil : ExerciseEntry(
                 id: exercise.id, exerciseID: exercise.exercise.id, sets: done, notes: Self.trimmedOrNil(exercise.notes),
-                countsForProgression: rotationRPECap == nil
+                countsForProgression: rotationRPECap == nil && exercise.isReducedDay != true
                     && (countingUnfinished || !Self.isUnfinished(exercise)),
                 equipmentAdjustedTarget: exercise.recordedEquipmentTarget,
                 recordedStrengthTarget: exercise.recordedStrengthTarget
@@ -1383,6 +1464,7 @@ public final class WorkoutModel {
         sessionRoutine = pendingDraft.routine
         rotationRPECap = pendingDraft.rotationRPECap
         rotationCap = pendingDraft.rotationCap
+        workoutDose = pendingDraft.dose
         startsFromRotationHistory = pendingDraft.startsFromRotationHistory ?? false
         effortScale = pendingDraft.effortScale
         exercises = pendingDraft.exercises
@@ -1409,7 +1491,7 @@ public final class WorkoutModel {
             id: sessionID, startedAt: startedAt, name: sessionName, notes: sessionNotes, focus: sessionFocus,
             routine: sessionRoutine, effortScale: effortScale, exercises: exercises, rest: rest.draft,
             rotationRPECap: rotationRPECap, startsFromRotationHistory: startsFromRotationHistory ? true : nil,
-            rotationCap: rotationCap, autoAdjustPendingSets: autoAdjustPendingSets
+            rotationCap: rotationCap, autoAdjustPendingSets: autoAdjustPendingSets, dose: workoutDose
         )
     }
 

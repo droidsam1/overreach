@@ -250,7 +250,7 @@ public final class PlanImportModel {
     public func revisionPrompt(note: String) -> String? {
         guard let pending, let outcome, !pending.blocks.isEmpty || !pending.runs.isEmpty else { return nil }
         return PlanImporter.revisionPrompt(note: note, outcome: outcome, routineNames: routineNames,
-                                           extendsPlan: pending.extendsPlan)
+                                           exerciseNames: exerciseNames, extendsPlan: pending.extendsPlan)
     }
 
     // MARK: - Texts
@@ -403,8 +403,31 @@ public final class PlanImportModel {
             let weeks = block.weekAdjustments.map(\.week).sorted().map(String.init).joined(separator: ", ")
             parts.append(L10n.format("Adjusted weeks: {1}", weeks))
         }
+        for week in block.weekAdjustments {
+            for variant in week.routineVariants ?? [] {
+                parts.append(variantPreview(variant, week: week.week))
+            }
+        }
         parts += (block.strengthWindows ?? []).map { strengthWindow($0, starting: block.start) }
         return parts.joined(separator: " · ")
+    }
+
+    private func variantPreview(_ variant: TrainingBlock.RoutineVariant, week: Int) -> String {
+        let reason: String = switch variant.reason {
+        case .deload: L10n.text("Deload")
+        case .returnAfterDeload: L10n.text("Return after deload")
+        case .returnAfterBreak: L10n.text("Return after break")
+        }
+        let changes = variant.exercises.map { row in
+            var targets: [String] = []
+            if row.omitted == true { targets.append(L10n.text("Omitted")) }
+            if let count = row.workingSets { targets.append(L10n.format("{1} sets", count)) }
+            if let reps = row.reps { targets.append(L10n.format("{1} reps", reps)) }
+            if let rpe = row.targetRPE { targets.append(L10n.format("RPE {1}", format.number(rpe))) }
+            return (exerciseNames[row.exerciseID] ?? "") + ": " + targets.joined(separator: ", ")
+        }.joined(separator: "; ")
+        return L10n.format("Week {1} · {2} · {3}: {4}", week,
+                           routineNames[variant.routineID] ?? "", reason, changes)
     }
 
     private func strengthWindow(_ window: TrainingBlock.StrengthWindow, starting start: CalendarDay) -> String {

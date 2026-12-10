@@ -39,7 +39,7 @@ struct PlanSchemaTests {
     }
 
     @Test func thePublishedFilesAreTheSameSchemas() throws {
-        #expect(try published("v2-strength-windows/overreach.plan.v2.schema.json") == PlanMessage.jsonSchema)
+        #expect(try published("v2-routine-variants/overreach.plan.v2.schema.json") == PlanMessage.jsonSchema)
         #expect(try schema["$id"] as? String == PlanMessage.schemaURL)
         #expect(try published("overreach.plan.v1.schema.json") == PlanMessage.jsonSchemaV1)
     }
@@ -47,7 +47,8 @@ struct PlanSchemaTests {
     @Test func fieldsMatchWhatTheAppReads() throws {
         #expect(try properties(schema) == PlanMessage.fields["plan"])
         for kind in ["routine", "prescription", "block", "exerciseSettings", "scheme", "goal", "runningGoal", "run",
-                     "runPrescription", "hold", "runSession", "weekAdjustment", "strengthWindow"] {
+                     "runPrescription", "hold", "runSession", "weekAdjustment", "strengthWindow",
+                     "routineVariant", "exerciseOverride"] {
             #expect(try properties(definition(kind)) == PlanMessage.fields[kind], "\(kind)")
         }
         let object = try JSONSerialization.jsonObject(with: Data(PlanMessage.jsonSchemaV1.utf8))

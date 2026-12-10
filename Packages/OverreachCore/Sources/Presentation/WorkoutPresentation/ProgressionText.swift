@@ -59,6 +59,13 @@ extension ReasonContext {
         )
     }
 
+    func plannedWeek(week: Int, sets: Int, offset: Double) -> String {
+        let effort = offset == 0 ? L10n.text("the usual effort")
+            : offset < 0 ? L10n.format("{1} RPE easier", format.number(-offset, maxFractionDigits: 1))
+            : L10n.format("{1} RPE harder", format.number(offset, maxFractionDigits: 1))
+        return L10n.format("Week {1} of your plan: {2} working sets at {3}.", week, sets, effort)
+    }
+
     /// Without a load reduction the exercise is assisted: its assistance stays.
     func deloadWeek(sets: Int, reduction: Double, maximumRPE: Double) -> String {
         let effort = effortScale.text(rpe: maximumRPE, format: format)
@@ -81,6 +88,12 @@ extension ReasonContext {
 }
 
 extension ProgressionReason {
+    private var equipmentInstruction: String {
+        self == .equipmentAdjusted
+            ? L10n.text("This target was adjusted to fit the available equipment.")
+            : L10n.text("To keep progressing, add external load or switch to a harder variation.")
+    }
+
     /// What the reason asks for today, with the numbers of the target.
     func instruction(_ context: ReasonContext) -> String {
         let format = context.format
@@ -137,20 +150,19 @@ extension ProgressionReason {
                 format.weight((estimate * 10).rounded() / 10), context.reps,
                 context.effortScale.text(rpe: context.rpe, format: format)
             )
-        case .equipmentAdjusted:
-            return L10n.text("This target was adjusted to fit the available equipment.")
-        case .noLoadIncrementAvailable:
-            return L10n.text("To keep progressing, add external load or switch to a harder variation.")
+        case .equipmentAdjusted, .noLoadIncrementAvailable:
+            return equipmentInstruction
         case let .rotationEffortCap(maximumRPE):
             return L10n.format(
                 "After your run: no load increase and {1} at most.",
                 context.effortScale.text(rpe: maximumRPE, format: format)
             )
         case let .plannedWeek(week, sets, offset):
-            let effort = offset == 0 ? L10n.text("the usual effort")
-                : offset < 0 ? L10n.format("{1} RPE easier", format.number(-offset, maxFractionDigits: 1))
-                : L10n.format("{1} RPE harder", format.number(offset, maxFractionDigits: 1))
-            return L10n.format("Week {1} of your plan: {2} working sets at {3}.", week, sets, effort)
+            return context.plannedWeek(week: week, sets: sets, offset: offset)
+        case let .returnSession(daysOff):
+            return L10n.format(
+                "{1} days since your last session. This workout aims for one more rep in reserve.", daysOff
+            )
         case let .deloadWeek(sets, reduction, maximumRPE):
             return context.deloadWeek(sets: sets, reduction: reduction, maximumRPE: maximumRPE)
         }

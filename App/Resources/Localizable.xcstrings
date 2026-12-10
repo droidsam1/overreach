@@ -698,6 +698,23 @@
         }
       }
     },
+    "A starting option, not a validated return protocol. Adjust to how you feel. ({1})": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una opción inicial, no un protocolo de vuelta validado. Ajústala según cómo te sientas. ({1})"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unha opción inicial, non un protocolo de volta validado. Axústaa segundo como te sintas. ({1})"
+          }
+        }
+      }
+    },
     "A summary after every session": {
       "extractionState": "manual",
       "localizations": {
@@ -1000,6 +1017,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carga aguda {1}"
+          }
+        }
+      }
+    },
+    "Adapted workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenamiento adaptado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adestramento adaptado"
           }
         }
       }
@@ -12793,6 +12827,23 @@
         }
       }
     },
+    "Log during workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra durante el entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistra durante o adestramento"
+          }
+        }
+      }
+    },
     "Log effort as": {
       "extractionState": "manual",
       "localizations": {
@@ -16125,6 +16176,23 @@
         }
       }
     },
+    "Omitted": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitido"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitido"
+          }
+        }
+      }
+    },
     "On target or better in {1} of {2} exercises.": {
       "extractionState": "manual",
       "localizations": {
@@ -16631,6 +16699,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ou escríbea aquí"
+          }
+        }
+      }
+    },
+    "Original routine": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rutina original"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rutina orixinal"
           }
         }
       }
@@ -17838,6 +17923,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Previsualizar informe"
+          }
+        }
+      }
+    },
+    "Preview return workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsualizar entrenamiento de vuelta"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsualizar adestramento de volta"
           }
         }
       }
@@ -20133,6 +20235,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retomar adestramento"
+          }
+        }
+      }
+    },
+    "Return after break": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelta tras una pausa"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volta tras unha pausa"
+          }
+        }
+      }
+    },
+    "Return after deload": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelta tras una descarga"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volta tras unha descarga"
           }
         }
       }
@@ -23367,6 +23503,23 @@
         }
       }
     },
+    "Start adapted workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar entrenamiento adaptado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comezar adestramento adaptado"
+          }
+        }
+      }
+    },
     "Start deload week": {
       "extractionState": "manual",
       "localizations": {
@@ -23397,6 +23550,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comezar sesión baleira"
+          }
+        }
+      }
+    },
+    "Start original routine": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar rutina original"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comezar rutina orixinal"
           }
         }
       }
@@ -28807,6 +28977,23 @@
         }
       }
     },
+    "Week {1} · {2} · {3}: {4}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} · {2} · {3}: {4}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} · {2} · {3}: {4}"
+          }
+        }
+      }
+    },
     "Weekly strength goal complete.": {
       "extractionState": "manual",
       "localizations": {
@@ -30966,6 +31153,57 @@
         }
       }
     },
+    "Your plan adjusts your first workouts after a break.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan adapta los primeros entrenamientos tras una pausa."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu plan adapta os primeiros adestramentos tras unha pausa."
+          }
+        }
+      }
+    },
+    "Your plan adjusts your first workouts after a deload.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan adapta los primeros entrenamientos tras una descarga."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu plan adapta os primeiros adestramentos tras unha descarga."
+          }
+        }
+      }
+    },
+    "Your plan calls for a lighter workout this week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan propone un entrenamiento más ligero esta semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu plan propón un adestramento máis lixeiro esta semana."
+          }
+        }
+      }
+    },
     "Your plan changed. Review the latest schedule.": {
       "extractionState": "manual",
       "localizations": {
@@ -32037,6 +32275,23 @@
         }
       }
     },
+    "{1} days since your last session. This workout aims for one more rep in reserve.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Han pasado {1} días desde tu última sesión. Este entrenamiento busca dejar una repetición más en reserva."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasaron {1} días desde a túa última sesión. Este adestramento busca deixar unha repetición máis en reserva."
+          }
+        }
+      }
+    },
     "{1} h": {
       "extractionState": "manual",
       "localizations": {
@@ -32798,6 +33053,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} sesións · {2} min"
+          }
+        }
+      }
+    },
+    "{1} sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} series"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} series"
           }
         }
       }

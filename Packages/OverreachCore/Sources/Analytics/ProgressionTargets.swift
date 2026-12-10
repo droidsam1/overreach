@@ -38,6 +38,8 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     case rotationEffortCap(maximumRPE: Double)
     /// The plan gives this week of the block other sets or efforts (`TrainingBlock.WeekAdjustment`).
     case plannedWeek(week: Int, sets: Int, rpeOffset: Double)
+    /// An accepted first-session option after a strength break; its dose is a product heuristic.
+    case returnSession(daysOff: Int)
 
     public var evidence: EvidenceReference {
         switch self {
@@ -58,6 +60,8 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
         case .plannedWeek:
             // The plan chooses the weekly dose; the app applies it.
             ProgressionEvidence.volumeDoseResponse
+        case .returnSession:
+            ProgressionEvidence.returnSessionDose
         }
     }
 }

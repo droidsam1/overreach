@@ -65,7 +65,7 @@ let package = Package(
         ),
         .target(
             name: "WorkoutPresentation",
-            dependencies: ["Domain", "Analytics", "PresentationKit"],
+            dependencies: ["Domain", "Analytics", "TrainingServices", "PresentationKit"],
             path: "Sources/Presentation/WorkoutPresentation"
         ),
         .target(
