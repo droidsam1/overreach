@@ -219,6 +219,50 @@ struct PlanEvaluationTests {
         #expect(report.actualRunning == nil)
     }
 
+    @Test(arguments: [false, true])
+    func timeTrialMarksSurviveContextAndSetEvaluationFitness(_ includeRace: Bool) throws {
+        let trial = RunActivity(id: "trial", source: .garmin,
+                                startedAt: start.adding(days: -4, calendar: calendar).startDate(in: calendar),
+                                durationSeconds: 720, distanceMeters: 2_500)
+        var profile = AthleteProfile(goal: TrainingGoal(kind: .hybrid))
+        profile.timeTrialRuns = [RunMark(trial)]
+        var runs = [trial]
+        if includeRace {
+            runs.append(RunActivity(id: "race", source: .garmin,
+                                    startedAt: start.adding(days: -8, calendar: calendar).startDate(in: calendar),
+                                    durationSeconds: 1_200, distanceMeters: 5_000, kind: .race))
+        }
+        let input = ContextInput(exercises: [exercise], profile: profile, runs: runs)
+        let pack = ContextPackBuilder.build(input, period: start.adding(days: -28, calendar: calendar)...start,
+                                            now: start.startDate(in: calendar), calendar: calendar)
+        let decoded = try ContextMessage.decode(ContextMessage.json(pack))
+        let snapshot = try ContextPlanSnapshot.make(decoded, today: start, calendar: calendar)
+        let candidate = plan.replacingOccurrences(
+            of: #"{"kind": "hybrid"}"#,
+            with: #"{"kind": "hybrid", "running": {"distanceMeters": 5000, "targetSeconds": 1400}}"#
+        )
+        let report = PlanImporter.evaluate(candidate, snapshot: snapshot)
+        let fitness = try #require(report.runningFitness)
+        #expect(fitness.source == (includeRace ? "race" : "timeTrial"))
+        #expect(fitness.seconds == (includeRace ? 1_200 : 720))
+        #expect(fitness.distanceMeters == (includeRace ? 5_000 : 2_500))
+        #expect(fitness.day == start.adding(days: includeRace ? -8 : -4, calendar: calendar))
+        let direct = PlanEvaluationSnapshot(today: start, calendar: calendar, exercises: [exercise],
+                                            profile: profile, runs: runs)
+        #expect(PlanImporter.evaluate(candidate, snapshot: direct).runningFitness?.source == fitness.source)
+
+        // Older context messages omit the compatible run fields and still decode.
+        var legacy = pack
+        for index in legacy.runs.indices {
+            legacy.runs[index].kind = nil
+            legacy.runs[index].isTimeTrial = nil
+            legacy.runs[index].elapsedSeconds = nil
+            legacy.runs[index].elevationLossMeters = nil
+        }
+        let old = try ContextMessage.decode(ContextMessage.json(legacy))
+        #expect(old.runs.allSatisfy { $0.isTimeTrial == nil })
+    }
+
     private func recorded(_ id: String, daysAgo: Int, meters: Double, runWalk: RunWalkSplits? = nil) -> RunActivity {
         let date = start.adding(days: -daysAgo, calendar: calendar).startDate(in: calendar)
         return RunActivity(id: id, source: .garmin, startedAt: date, durationSeconds: 1_200,

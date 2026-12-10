@@ -117,7 +117,8 @@ public enum ContextPackBuilder {
             },
             dailyMetrics: input.dailyMetrics.sorted { $0.day < $1.day }.map(metrics),
             runs: input.runs.sorted { $0.startedAt < $1.startedAt }.map {
-                run(from: $0, pain: painReport(for: $0, in: input.profile), calendar: calendar)
+                run(from: $0.applying(input.profile?.timeTrialRuns ?? []),
+                    pain: painReport(for: $0, in: input.profile), calendar: calendar)
             },
             today: input.today,
             rotationAdjustments: scheduleChanges.isEmpty ? nil : scheduleChanges,
@@ -406,7 +407,11 @@ public enum ContextPackBuilder {
                 ContextPack.RunWalk(running: split.running.map(part), walking: split.walking.map(part),
                                     standing: split.standing.map(part))
             },
-            pain: pain
+            pain: pain,
+            kind: run.kind?.rawValue,
+            isTimeTrial: run.isTimeTrial,
+            elapsedSeconds: run.elapsedSeconds,
+            elevationLossMeters: run.elevationLossMeters
         )
     }
 

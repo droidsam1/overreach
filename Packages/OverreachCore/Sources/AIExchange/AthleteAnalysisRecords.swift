@@ -153,13 +153,17 @@ struct AthleteAnalysisRecords {
             id: runID(run, index: index), source: DataSourceKind(rawValue: run.source) ?? .manual, name: run.name,
             startedAt: run.startedAt, durationSeconds: run.durationSeconds, distanceMeters: run.distanceMeters,
             averageHeartRate: run.averageHeartRate, maxHeartRate: run.maxHeartRate,
-            elevationGainMeters: run.elevationGainMeters, trainingLoad: run.trainingLoad,
+            elevationGainMeters: run.elevationGainMeters, elevationLossMeters: run.elevationLossMeters,
+            trainingLoad: run.trainingLoad,
             aerobicTrainingEffect: run.aerobicTrainingEffect, anaerobicTrainingEffect: run.anaerobicTrainingEffect,
             lapCount: run.lapCount, movingDurationSeconds: run.movingDurationSeconds,
             runWalk: run.runWalk.map { split in
                 RunWalkSplits(running: split.running.map(part), walking: split.walking.map(part),
                               standing: split.standing.map(part))
-            }
+            },
+            elapsedSeconds: run.elapsedSeconds,
+            kind: run.kind.flatMap(RunActivity.Kind.init(rawValue:)),
+            isTimeTrial: run.isTimeTrial
         )
     }
 

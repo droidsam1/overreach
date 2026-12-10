@@ -44,6 +44,49 @@ struct TimeTrialTests {
         return (model, store)
     }
 
+    #if DEBUG
+    @Test func previewStatesKeepTheirDistinctSources() {
+        let training = RunningIntensityNotice.preview(.training)
+        #expect(training.basis.text.contains("at least this fast"))
+        #expect(training.targets.count == 4)
+        #expect(training.timeTrialOffer != nil)
+        #expect(RunningIntensityNotice.preview(.race).basis.text.hasPrefix("From your race on"))
+        #expect(RunningIntensityNotice.preview(.timeTrial).canUnmarkTimeTrial)
+        let missing = RunningIntensityNotice.preview(.noEstimate)
+        #expect(missing.targets.count == 3)
+        #expect(missing.timeTrialOffer != nil)
+    }
+    #endif
+
+    @Test func trainingPacesShowTheirBasisAndKeepTheTrialOffer() async throws {
+        let short = run(id: "short", daysAgo: 2, meters: 810, seconds: 180)
+        let long = run(id: "long", daysAgo: 5, meters: 2_880, seconds: 720)
+        let tracks = Dictionary(uniqueKeysWithValues: [short, long].map { run in
+            let samples = stride(from: 0, through: Int(run.durationSeconds), by: 5).map { seconds in
+                RunningTrack.Sample(date: run.startedAt.addingTimeInterval(Double(seconds)),
+                                    distanceMeters: Double(seconds) * run.distanceMeters / run.durationSeconds)
+            }
+            return (run.id, RunningTrack(samples: samples))
+        })
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: TrainingGoal(
+            kind: .hybrid, running: RunningGoal(distanceMeters: 5_000, targetSeconds: 1_500))))
+        let fixedNow = now
+        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
+                              clock: { fixedNow }, calendar: calendar, runSources: [RunsSource(runs: [short, long])],
+                              runningTrack: { tracks[$0.id] })
+        await model.load()
+        let notice = try #require(model.runningIntensity)
+        #expect(notice.basis.text == "Estimated from your best recent efforts; at least this fast.")
+        #expect(notice.basis.evidence == "limited evidence")
+        #expect(notice.targets.count == 4)
+        #expect(notice.notes.contains { $0.text.contains("A hard race") && !$0.evidence.isEmpty })
+        #expect(notice.notes.contains { $0.text.contains("recent efforts already support") })
+        #expect(!notice.notes.contains { $0.text.contains("your race") })
+        #expect(notice.timeTrialOffer != nil)
+        #expect(!notice.canUnmarkTimeTrial)
+    }
+
     @Test func suggestsTheTestWithoutARaceOrTimeTrialAndListsTheRunsToMark() async throws {
         let (model, _) = try await model(runs: [
             run(id: "trial", daysAgo: 3), run(id: "long", daysAgo: 2, meters: 10_000, seconds: 3_300),
