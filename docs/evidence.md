@@ -1605,6 +1605,17 @@ differ between runners, and heat, hills, fatigue and dehydration move it without
 controlled study, average heart rate rose over time during steady running in the heat
 ([running and cycling in heat](https://pubmed.ncbi.nlm.nih.gov/32102057/)). Plan compares similar linked easy runs
 using heuristic distance, elevation and temperature limits. The study does not validate those limits.
+The 84-day window, minimum four runs spanning 28 days, 25% distance tolerance, ascent/descent caps of 10 m/km,
+5 °C known-temperature tolerance, and 3% pace / 5 bpm similarity bands are product heuristics.
+
+Adversarial review 2026-12-10: the systematic review of
+[running-based submaximal protocols](https://pmc.ncbi.nlm.nih.gov/articles/PMC9940993/) and the
+[exercise-heart-rate meta-analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC10039193/) concern controlled tests,
+not averages from unmatched outdoor runs. Search-indexed summaries were available; full text was inaccessible.
+Together with the heat study above, they support keeping this result descriptive, with the conditions caveat,
+and separate from fitness estimates and prescriptions. They do not validate this grouping or its thresholds.
+Unknown weather, hydration, effort and wrist-sensor error remain uncontrolled. The card includes the common
+evidence disclaimer. Aerobic decoupling is optional in #535 and is not implemented here.
 - Watch VO₂max estimates (heart rate plus pace) carry real error: the Apple Watch read 6.1 mL/kg/min low on average
   (mean absolute error 13%, n = 30; [Apple Watch 2025](https://pubmed.ncbi.nlm.nih.gov/40373042/)); Garmin and Polar
   estimates showed large random error ([Polar V800 and Garmin 230](https://pubmed.ncbi.nlm.nih.gov/30640299/)) and

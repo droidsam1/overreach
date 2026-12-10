@@ -30,7 +30,8 @@ hybrid athlete. The device and external review steps below have their own accept
 
 - [#508](https://github.com/droidsam1/overreach/issues/508) tracks running intensities and plan evaluation.
   Race-based checks, training-derived estimates, the first-week comparison, pace drift and the easy-run
-  heart-rate trend are implemented. Follow-ups cover displaying and sharing training-derived paces. [Running fitness follow-ups](design/running-fitness-without-race.md)
+  heart-rate trend are implemented. Follow-ups cover displaying and sharing training-derived paces.
+  [Running fitness follow-ups](design/running-fitness-without-race.md)
 
 ## Needs a person or an iPhone
 

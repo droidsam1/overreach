@@ -65,7 +65,8 @@ Each slice is one PR, pure Swift first so it tests on Linux.
    recorded ascent and descent below 10 m/km each, including on loop routes. Known temperatures must be within 5 °C
    across the group. Plan uses the same past-run weather lookup as History when available. It compares median pace
    and average heart rate in the earlier and later halves (3% and 5 bpm count as similar) and always shows the caveat
-   about heat, hills and fatigue. These comparison limits are heuristics. The trend does not change paces.
+   about heat, hills and fatigue, plus the shared evidence disclaimer. These comparison limits are heuristics.
+   The trend does not change paces. Aerobic decoupling is optional in #535 and is not included in this slice.
 6. **Drift detection** ([#536](https://github.com/droidsam1/overreach/issues/536)). Plan suggests rechecking training
    paces when at least three of the four latest comparable linked threshold or interval runs were more than 5%
    slower than their explicit pace targets. Garmin workout steps supply work pace for structured sessions.
@@ -79,6 +80,11 @@ Each slice is one PR, pure Swift first so it tests on Linux.
 - A cross-check against the Hunter 82% easy ceiling and the existing VDOT-based table.
 - Anonymised `.fit` recordings from `run-walk-recordings` for realistic GPS noise.
 - Heart-rate trend: heat-free fixtures, too few runs gives nothing, a mix of hilly and flat runs is rejected.
+  Analytics tests also cover the date window, missing metrics, inclusive similarity boundaries and steady, declining and mixed directions.
+  Plan presentation contracts cover direction, evidence, caveat and disclaimer, weather filtering and caching,
+  unlinked runs, local time-trial marks, unlink/reload, cancellation/retry and a goal removed during weather loading.
+  Loading the trend preserves both the running-intensity notice and the stored profile.
+  iPhone Dynamic Type, VoiceOver and appearance checks remain in #537; Linux tests do not replace them.
 
 ## Decisions
 

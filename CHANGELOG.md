@@ -21,7 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   training paces. The validity of a 12-minute test for running is not verified.
 
 - Running goal progress shows how pace and average heart rate moved across comparable linked easy runs, with a
-  caveat about heat, hills and fatigue.
+  caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
 - The week strip on Today showed a planned run as a strength dumbbell. Today and Plan now draw days the same way: a planned run is a blue runner, a planned lift a violet dumbbell, and today is a ring until it is done.

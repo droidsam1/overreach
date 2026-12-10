@@ -2,6 +2,9 @@ import Domain
 import Foundation
 
 /// A descriptive comparison of linked easy runs, independent of pace prescriptions (ADR-0062).
+/// The 84-day window, four runs over 28 days, 25% distance tolerance, 10 m/km terrain cap,
+/// 5 °C temperature tolerance, and 3% / 5 bpm similarity bands are product heuristics,
+/// not validated thresholds for a change in fitness. Evidence: `running-heart-rate-pace`.
 public enum RunningEfficiencyTrend {
     public static let evidence = EvidenceReference(key: "running-heart-rate-pace", level: .limited)
 
@@ -51,15 +54,17 @@ public enum RunningEfficiencyTrend {
             let half = group.count / 2
             let early = group.suffix(half)
             let late = group.prefix(half)
-            let paceChange = median(late.map(\.pace)) / median(early.map(\.pace)) - 1
+            let paceRatio = median(late.map(\.pace)) / median(early.map(\.pace))
             let heartRateChange = median(late.map(\.heartRate)) - median(early.map(\.heartRate))
-            // Small differences count as similar. If pace and heart rate both rise or both fall, effort may differ.
-            switch (paceChange, heartRateChange) {
-            case (...(-0.03), ...5), (...0.03, ...(-5)): return .improving
-            case (0.03..., (-5)...), ((-0.03)..., 5...): return .declining
-            case ((-0.03)...0.03, (-5)...5): return .steady
-            default: return .mixed
-            }
+            // Inclusive similarity bands; compare ratios directly to avoid rounding from subtracting one.
+            let faster = paceRatio < 0.97
+            let slower = paceRatio > 1.03
+            let lower = heartRateChange < -5
+            let higher = heartRateChange > 5
+            if (faster && !higher) || (lower && !slower) { return .improving }
+            if (slower && !lower) || (higher && !faster) { return .declining }
+            if !faster && !slower && !lower && !higher { return .steady }
+            return .mixed
         }
         return nil
     }

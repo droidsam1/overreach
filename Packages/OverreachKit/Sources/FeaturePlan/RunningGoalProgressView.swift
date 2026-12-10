@@ -28,7 +28,15 @@ struct RunningGoalProgressView: View {
                     }
                     if let line = model.runningEfficiencyLine {
                         SectionHeader(Text("Easy-run heart rate and pace"))
-                        Card { ExplainedLines(lines: [line]).frame(maxWidth: .infinity, alignment: .leading) }
+                        Card {
+                            VStack(alignment: .leading, spacing: Spacing.small) {
+                                ExplainedLines(lines: [line])
+                                if let disclaimer = model.runningEfficiencyDisclaimer {
+                                    Text(disclaimer).font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                     SectionHeader(Text("Linked runs"))
                     if progress.rows.isEmpty {

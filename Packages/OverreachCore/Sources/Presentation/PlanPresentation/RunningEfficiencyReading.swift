@@ -21,6 +21,10 @@ extension PlanModel {
         return efficiencyReading.line
     }
 
+    public var runningEfficiencyDisclaimer: String? {
+        runningEfficiencyLine == nil ? nil : HealthAdviceText.disclaimer
+    }
+
     public func loadRunningEfficiency() async {
         let runs = runningEfficiencyRuns
         guard efficiencyReading?.runs != runs,
