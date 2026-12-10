@@ -148,9 +148,9 @@ struct WeekReplanTests {
             goal: goal(runs: [tempo], strength: [missedLegs, upperDay], priority: .strength)
         )))
         #expect(proposal.changes == [
-            .moveStrength(id: missedLegs.id, routineID: legs, from: day(-2), target: day(4)),
+            .moveStrength(id: missedLegs.id, routineID: legs, from: day(-2), target: day(0)),
         ])
-        #expect(proposal.strength.first { $0.id == missedLegs.id }?.day == day(4))
+        #expect(proposal.strength.first { $0.id == missedLegs.id }?.day == day(0))
         #expect(proposal.strength.first { $0.id == upperDay.id } == upperDay)
     }
 
@@ -204,10 +204,47 @@ struct WeekReplanTests {
 
     @Test func noFreeDayLeavesTheSessionMissedAndSaysWhy() {
         let intervals = run(-1, .intervals)
-        // Strength every other day leaves no day with a free day around it.
+        // Each gap follows moderate legs: the shared model labels it a caution.
         let strength = [1, 3, 5].map { PlannedStrength(day: day($0), routineID: legs) }
         let inputs = WeekReplanner.Inputs(goal: goal(runs: [intervals], strength: strength))
         #expect(propose(inputs) == nil)
+    }
+
+    @Test func unavailableDaysAndStrengthRestRemainExcluded() throws {
+        let missed = PlannedStrength(day: day(-2), routineID: legs)
+        let rest = PlannedStrength(day: day(1), routineID: nil)
+        let proposal = try #require(propose(.init(
+            goal: goal(runs: [], strength: [missed, rest]), unavailableDays: [day(0)]
+        )))
+        #expect(proposal.changes == [
+            .moveStrength(id: missed.id, routineID: legs, from: day(-2), target: day(2)),
+        ])
+    }
+
+    @Test func upperBodyRoutineCanShareAMovedRunsDay() throws {
+        let intervals = run(-1, .intervals)
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest])
+        let routine = Routine(name: "Upper", exerciseIDs: [exercise.id])
+        let lift = PlannedStrength(day: day(1), routineID: routine.id)
+        let proposal = try #require(propose(.init(
+            goal: goal(runs: [intervals], strength: [lift]), routines: [routine], exercises: [exercise]
+        )))
+        #expect(proposal.changes == [.moveRun(id: intervals.id, from: day(-1), target: day(1))])
+        #expect(proposal.evidence.contains(ConcurrentFatigue.evidence))
+    }
+
+    @Test func recordedHeavyLegsDelayAMovedRunEvenWhenRunningComesFirst() throws {
+        let intervals = run(-1, .intervals)
+        let squat = Exercise(name: "Squat", primaryMuscles: [.quadriceps])
+        let start = day(0).startDate(in: calendar)
+        let session = StrengthSession(
+            name: "Legs", startedAt: start, endedAt: start.addingTimeInterval(3_600),
+            entries: [ExerciseEntry(exerciseID: squat.id, sets: [WorkoutSet(weightKg: 100, reps: 6, rpe: 9)])]
+        )
+        let proposal = try #require(propose(.init(
+            goal: goal(runs: [intervals], priority: .running), sessions: [session], exercises: [squat]
+        )))
+        #expect(proposal.changes == [.moveRun(id: intervals.id, from: day(-1), target: day(2))])
     }
 
     @Test func lifeStressLetsMissedKeySessionsGo() {

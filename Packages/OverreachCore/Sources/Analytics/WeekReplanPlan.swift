@@ -143,9 +143,8 @@ struct WeekReplanPlan {
 
     // MARK: Targets
 
-    /// The first day from `earliest` where a key run keeps its spacing (`EasyRunAdvisor.canReschedule`: two to
-    /// seven days after its date, a free day around other quality runs, races and, unless running comes first,
-    /// dated strength), off unavailable days and clear of the days before a race.
+    /// The first available day two to seven days after the run, preserving run/run and race spacing and
+    /// requiring compatibility with planned and recorded strength through the shared residual-fatigue model.
     func moveTarget(for run: PlannedRun, earliest: CalendarDay) -> CalendarDay? {
         var candidate = goal
         // A supporting run on the target day gives way, so judge the day without it.
@@ -159,9 +158,13 @@ struct WeekReplanPlan {
             candidate.setRunningSchedule(goal.scheduledRuns.filter {
                 !($0.day == current && WeekReplanner.priority(of: $0, goal: goal) < .key && $0.completion == nil)
             })
-            let hasStrength = goal.scheduledStrength.contains { $0.day == current && $0.routineID != nil }
-            guard !(hasStrength && goal.effectivePriority != .running) else { continue }
-            if EasyRunAdvisor.canReschedule(run, to: current, goal: candidate, calendar: calendar) {
+            // Keep run/run and race spacing; strength compatibility comes from the shared model.
+            candidate.setStrengthSchedule([])
+            if EasyRunAdvisor.canReschedule(run, to: current, goal: candidate, calendar: calendar),
+               ConcurrentFatigue.compatibility(
+                   of: .init(day: current, kind: .run(hard: ConcurrentFatigue.isHard(run.purpose))),
+                   with: fatigueSessions(excluding: run.id, runs: candidate.scheduledRuns), calendar: calendar
+               ).verdict == .compatible {
                 return current
             }
         }
@@ -174,32 +177,59 @@ struct WeekReplanPlan {
         return !races.contains { race in race >= today && target >= day(-days, from: race) }
     }
 
-    // TODO(#547): place moved sessions with `ConcurrentFatigue` (ADR-0060) instead of these checks.
-    /// A free day from today to the end of the lookback window ahead: no other dated strength or strength rest
-    /// that day or next to it, no quality run or race that day or the next (`concurrent-lower-body-run`).
+    /// The first available, unoccupied strength day with fully compatible residual fatigue.
     func strengthTarget(for entry: PlannedStrength) -> CalendarDay? {
         let last = day(settings.missedLookbackDays, from: entry.day)
         var current = today
         while current <= last {
             defer { current = day(1, from: current) }
-            guard !inputs.unavailableDays.contains(current) else { continue }
-            let neighbours = day(-1, from: current)...day(1, from: current)
-            let strengthNearby = goal.scheduledStrength.contains {
-                $0.id != entry.id && $0.routineID != nil && neighbours.contains($0.day)
-            }
-            let hardRunNearby = goal.scheduledRuns.contains { run in
-                !run.isPostponed && run.completion == nil && (run.purpose == .race || WeekReplanner.isQuality(run))
-                    && (run.day == current || run.day == day(1, from: current))
-            }
-            let strengthRest = goal.scheduledStrength.contains { $0.day == current && $0.routineID == nil }
+            guard !inputs.unavailableDays.contains(current),
+                  !goal.scheduledStrength.contains(where: { $0.id != entry.id && $0.day == current }),
+                  !races.contains(current), !races.contains(day(1, from: current)) else { continue }
             let doneToday = current == today && inputs.sessions.contains {
                 CalendarDay($0.startedAt, calendar: calendar) == today
             }
-            if !strengthNearby, !hardRunNearby, !strengthRest, !doneToday, !races.contains(day(1, from: current)) {
+            guard !doneToday else { continue }
+            if ConcurrentFatigue.compatibility(
+                of: .init(day: current, kind: .strength(legs: plannedLegDemand(entry.routineID))),
+                with: fatigueSessions(excluding: entry.id, runs: goal.scheduledRuns), calendar: calendar
+            ).verdict == .compatible {
                 return current
             }
         }
         return nil
+    }
+
+    /// Planned loads are unknown (ADR-0060). Missing routine details conservatively count as moderate legs.
+    func plannedLegDemand(_ routineID: UUID?) -> ConcurrentFatigue.LegDemand {
+        guard let routine = inputs.routines.first(where: { $0.id == routineID }),
+              !routine.exerciseIDs.isEmpty else { return .moderate }
+        let lower = ConcurrentFatigue.lowerBodyExercises(inputs.exercises)
+        let known = Set(inputs.exercises.map(\.id))
+        return routine.exerciseIDs.contains { lower.contains($0) || !known.contains($0) } ? .moderate : .none
+    }
+
+    func fatigueSessions(excluding id: UUID, runs: [PlannedRun]) -> [ConcurrentFatigue.Session] {
+        let lower = ConcurrentFatigue.lowerBodyExercises(inputs.exercises)
+        let strength = inputs.sessions.map { ConcurrentFatigue.session($0, lowerBody: lower, calendar: calendar) }
+        let recorded = inputs.recordedRuns.map { run in
+            ConcurrentFatigue.session(run, carryover: RunCarryover.assessment(
+                run: run, recentRuns: inputs.recordedRuns, checkIn: nil, nextSessionStart: nil
+            ), calendar: calendar)
+        }
+        let plannedStrength = goal.scheduledStrength.filter { entry in
+            entry.id != id && entry.routineID != nil && entry.day >= today
+                && !inputs.sessions.contains { session in
+                    session.routineID == entry.routineID
+                        && CalendarDay(session.startedAt, calendar: calendar) == entry.day
+                }
+        }.map { ConcurrentFatigue.Session(day: $0.day, kind: .strength(legs: plannedLegDemand($0.routineID))) }
+        let plannedRuns = runs.filter { entry in
+            entry.id != id && entry.day >= today && !entry.isPostponed
+                && entry.completion == nil && entry.purpose != .rest
+                && !inputs.recordedRuns.contains { run in CalendarDay(run.startedAt, calendar: calendar) == entry.day }
+        }.map { ConcurrentFatigue.Session(day: $0.day, kind: .run(hard: ConcurrentFatigue.isHard($0.purpose))) }
+        return strength + recorded + plannedStrength + plannedRuns
     }
 
     // MARK: Changes
