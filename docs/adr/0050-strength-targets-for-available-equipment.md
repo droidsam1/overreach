@@ -88,25 +88,24 @@ data, and keep the recommendation and report consistent across both paths.
 
 ## Workout UX follow-ups
 
-From **Load unavailable**, ask what the athlete can do now. Show the current exercise, available weight,
-and **Apply to this workout** together. Keep **Change exercise** visible while the weight field is empty.
-Put the persistent **Edit load increment** setting after the session actions.
+Make **Apply to this workout** visible beside the available weight input. Keep **Change exercise** visible
+with empty input. Put **Edit load increment** after the session actions.
 
-- **Adjust the weight.** Default to **Same equipment**. Offer **Different setup for the same exercise**
-  for a machine or setup whose results are hard to compare. When selected, explain immediately that the
-  sets count toward today's workout and are excluded from future load progression comparisons. Show the
-  pending-set preview once the weight is valid, including the existing demand caveat where applicable.
-  Applying the adjustment uses the current workout's target and comparison rules. [#557](https://github.com/droidsam1/overreach/issues/557)
-- **Change the exercise.** Open the exercise picker with similar movements first and the full catalogue
-  searchable. Return to the load sheet with its input intact on cancel. Replace an untouched exercise in
-  place. After any logged sets, keep the original entry and its logged sets, retire its pending work,
-  and insert the substitute next. Start the substitute with the remaining working-set count and its own
-  loading guidance. Record each set under the exercise performed. [#556](https://github.com/droidsam1/overreach/issues/556)
+- **Same exercise, comparable weight.** Keep the normal path to one input and confirmation. If the usual
+  stack skips 47.5 kg, enter 45 kg and see the rep preview. Keep the existing demand caveat where relevant.
+  The same movement with comparable dumbbells at another gym follows this path. [#557](https://github.com/droidsam1/overreach/issues/557)
+- **Same exercise, different resistance.** Remove the generic toggle. Offer a secondary **Weight isn't
+  comparable** action for machine and cable exercises. Example: two cable rows show 45 kg but pulley
+  ratios differ. Opening the action immediately explains “We'll log these sets and leave them out of your
+  weight progression.” Use the new stack's indicated weight and calibrate by reps and effort. Skip the
+  old machine's load-based rep prediction. Keep the weight editable and preserve entered values as
+  unconfirmed on mode change. Offer **Undo** before applying and show the result on return to the logger.
+  Apply the existing comparison flag to the confirmed adjustment. Keep this release focused on machine
+  and cable setups, where the difference is easiest to explain and encounter.
+- **Different exercise.** Choose **Change exercise**. When the bench is occupied, the picker explains
+  whether a cable row keeps the original goal and previews its own target. Follow the
+  [substitution design](../design/exercise-substitution.md). [#556](https://github.com/droidsam1/overreach/issues/556)
 
-Example: if the prescribed dumbbells are unavailable, enter a selectable weight. If the same movement
-uses a setup that changes how the weight feels, select the different setup. If the bench is occupied
-and a cable row is the practical alternative, choose **Change exercise** and select the cable row.
-
-Verify both paths on the active workout, through draft resume, and in the completed session. Check
-localized decimal input and weight units, all three app languages, large text and VoiceOver. Use the
-[iPhone UX guide](../design/iphone-ux.md#repeatable-beforeafter-check) for the device pass.
+Verify blank, invalid and valid input, the preview and confirmation, Undo, draft resume and history.
+Check localized decimal input, both weight units, all three app languages, large text and VoiceOver.
+Use the [iPhone UX guide](../design/iphone-ux.md#repeatable-beforeafter-check) for the device pass.
