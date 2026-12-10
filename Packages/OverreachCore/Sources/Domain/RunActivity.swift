@@ -34,6 +34,8 @@ public struct RunActivity: Identifiable, Hashable, Codable, Sendable {
     public var movingDurationSeconds: Double?
     /// Running, walking and standing parts as the watch detected them.
     public var runWalk: RunWalkSplits?
+    /// Average pace of recorded workout work steps, in seconds per kilometre.
+    public var workPaceSecondsPerKm: Double?
     /// Each lap's values, oldest first. nil: not fetched yet. Empty: the source has none for this run.
     public var laps: [RunLap]?
     /// Wall-clock time from start to finish, including pauses.
@@ -60,6 +62,7 @@ public struct RunActivity: Identifiable, Hashable, Codable, Sendable {
         lapCount: Int? = nil,
         movingDurationSeconds: Double? = nil,
         runWalk: RunWalkSplits? = nil,
+        workPaceSecondsPerKm: Double? = nil,
         laps: [RunLap]? = nil,
         elapsedSeconds: Double? = nil,
         kind: Kind? = nil,
@@ -82,6 +85,7 @@ public struct RunActivity: Identifiable, Hashable, Codable, Sendable {
         self.lapCount = lapCount
         self.movingDurationSeconds = movingDurationSeconds
         self.runWalk = runWalk
+        self.workPaceSecondsPerKm = workPaceSecondsPerKm
         self.laps = laps
         self.elapsedSeconds = elapsedSeconds
         self.kind = kind

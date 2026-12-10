@@ -39,6 +39,40 @@ struct RunningIntensityAssessmentTests {
         #expect(assessment.targets.map(\.zone) == [.easy, .threshold, .interval, .goal])
     }
 
+    private func paceAssessment(
+        _ paces: [Double], linked: Bool = true, purpose: PlannedRun.Purpose = .threshold, hasWorkPace: Bool = false
+    ) -> RunningIntensityAssessment {
+        let runs = paces.enumerated().map { index, pace in
+            var activity = run(daysAgo: index + 1, seconds: (hasWorkPace ? 400 : pace) * 5)
+            activity.workPaceSecondsPerKm = hasWorkPace ? pace : nil
+            return activity
+        }
+        var goal = goal(targetSeconds: 1_440, easy: [])
+        goal.setRunningSchedule(runs.reversed().map {
+            PlannedRun(day: CalendarDay($0.startedAt, calendar: calendar), purpose: purpose,
+                       completion: linked ? PlannedRunCompletion($0) : nil,
+                       prescription: .init(intensityBasis: .pace, intensityTarget: 300))
+        })
+        return RunningIntensityAssessment.assess(goal: goal, runs: runs, today: today, calendar: calendar)
+    }
+
+    @Test func threeSlowRunsOutOfFourTriggerTheSuggestion() {
+        #expect(paceAssessment([320, 316, 330, 300]).hardRunsTooSlow)
+        #expect(!paceAssessment([300, 316, 320, 315, 330]).hardRunsTooSlow)
+        #expect(!paceAssessment([320, 316, 330]).hardRunsTooSlow)
+    }
+
+    @Test func oneSlowRunOrNoLinksDoesNotTriggerTheSuggestion() {
+        #expect(!paceAssessment([320, 300, 300, 300]).hardRunsTooSlow)
+        #expect(!paceAssessment([320, 320, 320, 320], linked: false).hardRunsTooSlow)
+    }
+
+    @Test func intervalPaceExcludesRecovery() {
+        #expect(paceAssessment([320, 316, 330, 300], purpose: .intervals, hasWorkPace: true).hardRunsTooSlow)
+        #expect(!paceAssessment([300, 300, 300, 300], purpose: .intervals, hasWorkPace: true).hardRunsTooSlow)
+        #expect(!paceAssessment([400, 400, 400, 400], purpose: .intervals).hardRunsTooSlow)
+    }
+
     @Test func aGoalWithoutATimeGetsNoPaces() {
         let assessment = RunningIntensityAssessment.assess(
             goal: goal(targetSeconds: nil, easy: []), runs: [run(daysAgo: 20, seconds: 1_500, kind: .race)],

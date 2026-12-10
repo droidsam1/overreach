@@ -142,6 +142,7 @@ public enum GarminDecoding {
                 lapCount: positive(item["lapCount"]).map { Int($0) },
                 movingDurationSeconds: positive(item["movingDuration"]),
                 runWalk: runWalk(item["splitSummaries"]),
+                workPaceSecondsPerKm: workPace(item["splitSummaries"]),
                 elapsedSeconds: positive(item["elapsedDuration"]),
                 eventTypeKey: eventType?["typeKey"] as? String
             )
@@ -173,7 +174,7 @@ public enum GarminDecoding {
     }
 
     /// Garmin's run/walk detection in the activity summary: `RWD_RUN`, `RWD_WALK` and `RWD_STAND` split summaries.
-    /// Interval splits (`INTERVAL_*`) describe workout steps and are ignored.
+    /// Workout steps (`INTERVAL_*`) are separate from run/walk detection.
     public static func runWalk(_ value: Any?) -> RunWalkSplits? {
         guard let summaries = value as? [[String: Any]] else { return nil }
         func part(_ type: String) -> RunWalkSplits.Part? {
@@ -189,6 +190,17 @@ public enum GarminDecoding {
         }
         let splits = RunWalkSplits(running: part("RWD_RUN"), walking: part("RWD_WALK"), standing: part("RWD_STAND"))
         return splits.running == nil && splits.walking == nil ? nil : splits
+    }
+
+    // Garmin can label the entire recording INTERVAL_ACTIVE when no workout steps are available.
+    private static func workPace(_ value: Any?) -> Double? {
+        let otherSteps = ["INTERVAL_WARMUP", "INTERVAL_RECOVERY", "INTERVAL_COOLDOWN"]
+        guard let summaries = value as? [[String: Any]],
+              summaries.contains(where: { otherSteps.contains($0["splitType"] as? String ?? "") }),
+              let active = summaries.first(where: { $0["splitType"] as? String == "INTERVAL_ACTIVE" }),
+              let meters = positive(active["distance"]), let seconds = positive(active["duration"])
+        else { return nil }
+        return seconds / (meters / 1_000)
     }
 
     // MARK: Helpers
