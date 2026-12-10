@@ -50,10 +50,15 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 
 ## AI Exchange (ADR-0017)
 
-- Preserve the meaning of previously documented messages when evolving the contract. Test older messages through
-  the importer when changing accepted fields or their interpretation.
-- Keep the schema, examples and instructions sent to the AI aligned with what the installed app accepts.
-  Link to a stable, compatible revision when pointing to an external schema.
+- Treat the messages and the template that describes them as a public API. Define the wire format with dedicated
+  Swift types and a published, machine-readable schema. Document field types, constraints, units, defaults and
+  operation semantics in the contract, with valid examples.
+- Keep the published schema, the template sent to the AI and what the app accepts in sync. Test their agreement
+  and link to a stable, compatible revision when pointing to an external schema.
+- Identify each message with `format` and `version`. Keep compatible additions optional and preserve existing
+  behavior. Bump the version for breaking changes and test previously documented imports through the importer.
+- Make imports idempotent. Use stable IDs for imported items and test that replaying the same message leaves the
+  resulting training data unchanged after the first successful import.
 
 ## Localization (ADR-0015)
 
