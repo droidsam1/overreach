@@ -92,6 +92,7 @@ public final class PlanModel {
     public private(set) var isApplyingLiftChange = false
     /// Completed and in-progress strength sessions of the last eight days, for this week's progress.
     private(set) var weekSessions: [StrengthSession] = []
+    private var blockStrengthCandidate: PendingBlockStrength?
     private var pendingRotationName: String?
     private var strengthRecordedDays: Set<CalendarDay> = []
     public private(set) var muscleBalanceRows: [MuscleBalanceRow] = []
@@ -322,6 +323,7 @@ public final class PlanModel {
         } catch {
             guard activeLoad == load else { return }
             isAnalysing = false
+            blockStrengthCandidate = nil
             weekReplanDetails = nil
             muscleBalanceRows = []
             errorMessage = L10n.text("Could not load your plan.")
@@ -539,6 +541,11 @@ public final class PlanModel {
         weekSessions = sessions.filter { $0.startedAt >= weekStart.startDate(in: calendar) }
         let today = CalendarDay(now, calendar: calendar)
         let completedSessions = sessions.filter { $0.isCompleted(through: now) }
+        blockStrengthCandidate = PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
+            .flatMap {
+                PlanSchedule.pendingStrength(in: $0, routines: routines, sessions: completedSessions,
+                                             now: now, calendar: calendar)
+            }
         let strengthDates = completedSessions.map(\.startedAt) + recordings.filter { activity in
             activity.durationSeconds.isFinite && activity.durationSeconds >= 0
                 && activity.startedAt.addingTimeInterval(activity.durationSeconds) <= now
@@ -889,6 +896,13 @@ extension PlanModel {
 
     public var upcomingCalendarRows: [HybridCalendarRow] {
         calendarRows(runs: showsRunningCalendar ? upcomingRunningEntries : [], isPast: false)
+    }
+
+    public var pendingBlockStrength: PendingBlockStrengthRow? {
+        let today = CalendarDay(clock(), calendar: calendar)
+        guard let candidate = blockStrengthCandidate, candidate.week.contains(today),
+              !candidate.isScheduled(in: profile.goal?.scheduledStrength ?? [], from: today) else { return nil }
+        return PendingBlockStrengthRow(candidate, calendar: calendar)
     }
 
     public var pastCalendarRows: [HybridCalendarRow] {

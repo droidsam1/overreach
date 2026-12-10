@@ -14136,6 +14136,23 @@
         }
       }
     },
+    "Next dated session": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima sesión con fecha"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima sesión con data"
+          }
+        }
+      }
+    },
     "Next in your plan: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -18535,6 +18552,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lecturas fóra do rango plausible."
+          }
+        }
+      }
+    },
+    "Ready to train.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes entrenar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podes adestrar."
           }
         }
       }
@@ -23724,6 +23758,23 @@
         }
       }
     },
+    "Strength pending this week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza pendiente esta semana"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza pendente esta semana"
+          }
+        }
+      }
+    },
     "Strength plan": {
       "extractionState": "manual",
       "localizations": {
@@ -27039,19 +27090,19 @@
         }
       }
     },
-    "Upcoming training days": {
+    "Upcoming training": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Próximos días de entrenamiento"
+            "value": "Próximos entrenamientos"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Próximos días de adestramento"
+            "value": "Próximos adestramentos"
           }
         }
       }
@@ -31863,6 +31914,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} só se adestra para {2}. O teu obxectivo precisa forza e volume muscular."
+          }
+        }
+      }
+    },
+    "{1} is pending for the block week {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} está pendiente para la semana del bloque ({2})."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} está pendente para a semana do bloque ({2})."
           }
         }
       }

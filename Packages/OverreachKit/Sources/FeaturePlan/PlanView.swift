@@ -40,6 +40,9 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     if let message = model.errorMessage {
                         InlineNotice(Text(message), tone: .critical) { Task { await reload() } }
                     }
+                    if let pending = model.pendingBlockStrength {
+                        Card { PendingBlockStrengthLabel(row: pending) }
+                    }
                     nextSessionCard
                     weekCard
                     weekReplanLink
@@ -104,7 +107,8 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     strengthEditor = model.editStrengthEntry(strength.entry)
                 }
             }
-        } else if model.next != nil || model.showsHybridCalendar || model.isAnalysing {
+        } else if model.next != nil || (model.pendingBlockStrength == nil
+                    && (model.showsHybridCalendar || model.isAnalysing)) {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.medium) {
                     SectionHeader(Text("Next"))
@@ -121,7 +125,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                         Text("No dated sessions. Today follows your usual rotation until you schedule one.")
                             .foregroundStyle(.secondary)
                     }
-                    if let rotation = model.pendingRotationSummary {
+                    if model.pendingBlockStrength == nil, let rotation = model.pendingRotationSummary {
                         Label(rotation, systemImage: "repeat").foregroundStyle(.secondary)
                     }
                     if model.showsHybridCalendar {
@@ -142,7 +146,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
         activity: ActivityKind, title: String, date: String, edit: @escaping () -> Void
     ) -> some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
-            SectionHeader(Text("Next"))
+            SectionHeader(Text("Next dated session"))
             SessionDetailHeader(activity: activity, title: title, subtitle: date)
             Button(action: edit) {
                 Text("Edit session").frame(maxWidth: .infinity, minHeight: 44)

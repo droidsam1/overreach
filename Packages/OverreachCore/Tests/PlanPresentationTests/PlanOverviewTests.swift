@@ -7,7 +7,7 @@ import Testing
 @MainActor
 @Suite("Plan overview")
 struct PlanOverviewTests {
-    private let now = Date(timeIntervalSince1970: 1_790_000_000)
+    private let now = Date(timeIntervalSince1970: 1_790_259_200)  // Thursday, 24 September 2026.
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
@@ -58,6 +58,53 @@ struct PlanOverviewTests {
         #expect(model.goalSummary == model.goalOptions.first { $0.value == .strength }?.name)
         await model.setHasTargetDate(true)
         #expect(model.goalSummary.contains(" · "))
+    }
+
+    @Test func pendingBlockStrengthStaysOffTheCalendarUntilBooked() async throws {
+        let today = CalendarDay(now, calendar: calendar)
+        let start = today.adding(days: -3, calendar: calendar)
+        let first = Routine(name: "Routine A")
+        let second = Routine(name: "Routine B")
+        let block = TrainingBlock(focus: .strength, start: start, plannedWeeks: 4, isDeclared: true,
+                                  routineIDs: [first.id, second.id], sessionsPerWeek: 2)
+        let run = PlannedRun(day: today.adding(days: 3, calendar: calendar), purpose: .easy, isOptional: true)
+        let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: run)
+        let (model, store) = try await model(goal: goal)
+        try await store.save(first)
+        try await store.save(second)
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
+        let yesterday = today.adding(days: -1, calendar: calendar).startDate(in: calendar)
+        try await store.save(StrengthSession(name: first.name, startedAt: yesterday,
+                                             endedAt: yesterday.addingTimeInterval(3_600), routineID: first.id))
+        await model.load()
+
+        #expect(model.pendingBlockStrength?.title == "Routine B")
+        #expect(model.pendingBlockStrength?.week == start...run.day)
+        #expect(model.upcomingCalendarRows.map(\.id) == [.run(run.id)])
+        #expect(!model.weekDays.contains { $0.state == .plannedStrength })
+        guard case let .run(row) = try #require(model.nextSessionRows.first) else {
+            Issue.record("Expected the optional run in the dated schedule")
+            return
+        }
+        #expect(row.title.contains("Optional"))
+        #expect(row.entry.day == run.day)
+
+        var booking = model.editStrengthEntry()
+        booking.routineID = second.id
+        let bookedDay = today.adding(days: 1, calendar: calendar)
+        booking.date = bookedDay.startDate(in: calendar)
+        #expect(await model.saveStrengthEntry(booking))
+        #expect(model.pendingBlockStrength == nil)
+        #expect(model.upcomingCalendarRows.map(\.id) == [.strength(booking.id), .run(run.id)])
+        #expect(model.weekDays.filter { $0.state == .plannedStrength }.map(\.id) == [bookedDay])
+
+        #expect(await model.removeStrengthEntry(booking.id))
+        #expect(model.pendingBlockStrength?.title == second.name)
+        try await store.save(StrengthSession(name: second.name, startedAt: yesterday.addingTimeInterval(7_200),
+                                             endedAt: yesterday.addingTimeInterval(10_800), routineID: second.id))
+        await model.load()
+        #expect(model.pendingBlockStrength == nil)
+        #expect(model.upcomingCalendarRows.map(\.id) == [.run(run.id)])
     }
 
     @Test func importedBlockShowsProgressBeforeTheFirstWorkout() async throws {

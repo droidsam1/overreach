@@ -321,6 +321,13 @@ on `startDate` (`YYYY-MM-DD`), or on the day of the import.
 - **Up next.** Train shows the running block's next session, with its week ("Strength · week 2 of 6"). Routines
   rotate: the next one follows the routine of the last session started from the block, so a missed day moves the
   plan back rather than skipping a session. Sessions not started from one of its routines do not move it.
+- **Pending strength.** Each block week is seven days counted from the block's start. While the strength target
+  is open, Today can offer the next undated routine and Plan shows it with the block week's date range. In the
+  hybrid calendar it stays in the upcoming list until a matching strength day is confirmed for that week.
+  The reply template expresses a rotation and a weekly count. Confirm individual strength days in the app.
+  Per-routine windows such as Thursday through Saturday and preferred strength weekdays are outside the v2
+  contract. [#559](https://github.com/droidsam1/overreach/issues/559) tracks work across the schema, reply
+  template, import preview and scheduling.
 - **Follow-up.** Train shows this week's planned and completed sessions, and proposes changes (ADR-0019,
   `docs/evidence.md`): rest while ill, ease back in after a break of 14 days or more, and after two weeks below
   two thirds of the planned sessions, fewer sessions a week and a longer block. The user accepts or ignores each.
