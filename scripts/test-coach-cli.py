@@ -32,6 +32,8 @@ def main():
     capabilities = run("capabilities")
     for version in capabilities["planVersions"]:
         published = root / "docs" / "schemas" / f"overreach.plan.v{version}.schema.json"
+        if version == 2:
+            published = published.parent / "v2-strength-windows" / published.name
         assert run("schema", "--plan-version", version) == json.loads(published.read_text(encoding="utf-8"))
 
     with tempfile.TemporaryDirectory() as directory:

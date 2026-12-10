@@ -4,11 +4,11 @@ import Foundation
 
 extension PlanMessage {
     /// JSON Schema (draft 2020-12) of `overreach.plan` v2, the current version. The same text is published in
-    /// `docs/schemas/overreach.plan.v2.schema.json`; a test keeps both identical and in line with the validation.
+    /// the revision named by `schemaURL`. Tests check parity with the published file and the importer.
     public static let jsonSchema = """
         {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
-          "$id": "https://github.com/droidsam1/overreach/blob/main/docs/schemas/overreach.plan.v2.schema.json",
+          "$id": "\(schemaURL)",
           "title": "overreach.plan v2",
           "description": "Routines, settings, blocks, a hybrid goal and runs. Exercise names come from the catalog.",
           "type": "object",
@@ -246,6 +246,13 @@ extension PlanMessage {
                   "description": "Weeks of the block with other sets, efforts or run doses.",
                   "items": {
                     "$ref": "#/$defs/weekAdjustment"
+                  }
+                },
+                "strengthWindows": {
+                  "type": "array",
+                  "description": "Eligible strength ranges by routine occurrence. These do not book calendar days.",
+                  "items": {
+                    "$ref": "#/$defs/strengthWindow"
                   }
                 }
               }
@@ -730,6 +737,46 @@ extension PlanMessage {
                   "minimum": 0.25,
                   "maximum": 2,
                   "description": "Duration and distance of the block's runSessions times this."
+                }
+              }
+            },
+            "strengthWindow": {
+              "type": "object",
+              "required": [
+                "routine",
+                "occurrence",
+                "startDay",
+                "endDay"
+              ],
+              "properties": {
+                "routine": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Routine id or name in the block rotation."
+                },
+                "occurrence": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 14,
+                  "description": "Occurrence of this routine within the block week, starting at 1."
+                },
+                "week": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 52,
+                  "description": "One block week, starting at 1. Omit to repeat. A specific week overrides the repeat."
+                },
+                "startDay": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 6,
+                  "description": "First eligible day, offset from week start."
+                },
+                "endDay": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 6,
+                  "description": "Last eligible day, at least startDay."
                 }
               }
             }

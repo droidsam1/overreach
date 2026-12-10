@@ -146,6 +146,7 @@ public struct ContextPack: Codable, Hashable, Sendable {
         /// The block's weekly runs in the `overreach.plan` v2 shape. A plan that sends the block again must repeat
         /// the ones it keeps: a block sent replaces the stored one.
         public var runSessions: [RunSession]?
+        public var strengthWindows: [PlanMessage.StrengthWindow]?
     }
 
     /// A run every week of a block, as `overreach.plan` v2 `blocks[].runSessions` gives it.

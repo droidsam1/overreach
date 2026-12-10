@@ -94,7 +94,7 @@ struct PendingBlockStrengthLabel: View {
 
     var body: some View {
         CalendarRowLabel(
-            title: row.title, date: row.dateRange, status: L10n.text("Strength pending this week"),
+            title: row.title, date: row.dateRange, status: row.status,
             symbol: Symbols.strength, activity: .strength, isRest: false
         )
     }

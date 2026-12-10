@@ -191,13 +191,19 @@ public enum ContextPackBuilder {
     static func block(_ block: TrainingBlock, routineNames: [UUID: String]) -> ContextPack.Block {
         let names = block.routineIDs.compactMap { routineNames[$0] }
         let extras = block.optionalRoutineIDs.compactMap { routineNames[$0] }
+        let windows = (block.strengthWindows ?? []).compactMap { window -> PlanMessage.StrengthWindow? in
+            guard routineNames[window.routineID] != nil else { return nil }
+            return .init(routine: window.routineID.uuidString, occurrence: window.occurrence, week: window.week,
+                         startDay: window.startDay, endDay: window.endDay)
+        }
         return .init(focus: block.focus.rawValue, start: block.start.description,
                      plannedWeeks: block.plannedWeeks, name: block.name, routines: names.isEmpty ? nil : names,
                      sessionsPerWeek: block.sessionsPerWeek, id: block.planKey,
                      minSessionsPerWeek: block.minSessionsPerWeek, maxSessionsPerWeek: block.maxSessionsPerWeek,
                      optionalRoutines: extras.isEmpty ? nil : extras,
                      weekAdjustments: block.weekAdjustments.isEmpty ? nil : block.weekAdjustments,
-                     runSessions: block.runSessions.isEmpty ? nil : block.runSessions.map(runSession))
+                     runSessions: block.runSessions.isEmpty ? nil : block.runSessions.map(runSession),
+                     strengthWindows: windows.isEmpty ? nil : windows)
     }
 
     private static func runSession(_ session: TrainingBlock.RunSession) -> ContextPack.RunSession {

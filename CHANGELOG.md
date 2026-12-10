@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- AI plans can give a strength session an eligible date range within a block week. Preview shows the range before
+  import, Plan shows it for pending strength, and an exact date can be confirmed in the calendar (#559).
 - Running goal progress shows training paces from a recent race (or effort guidance without one), how realistic a time
   goal is, and planned runs worth reviewing: intensity mix, long-run share, weekly increase and taper. The AI plan
   evaluation reports the same checks.
