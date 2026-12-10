@@ -13,8 +13,12 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 
 - `XModel` and its screen state live in `XPresentation` (OverreachCore); `XView` in `FeatureX` renders state and
   calls intents.
-- Views keep layout, styling, accessibility, static copy and purely visual `@State` (sheet open, focus). Rule-based
-  conditions, computations over data and texts derived from rules belong in the model.
+- Views keep layout, styling, accessibility, static copy and purely visual `@State` (sheet open, focus).
+  Presentation models turn application results into screen state and handle user intents.
+- When features answer the same training question, give the rule one implementation. Put pure training rules in
+  `Analytics` and shared assessments that read sources in `TrainingServices`. Presentation models decide what
+  each screen shows from those results. Test the rule where it lives and cover affected screen behavior in
+  Presentation tests.
 - One model per screen or flow; sub-screens get a model from the parent.
 - Presentation tests are the feature's contract: a redesign is safe when they pass.
 - Interface changes follow the [iPhone UX guide](docs/design/iphone-ux.md): action hierarchy, progressive
@@ -44,10 +48,19 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 - A new field in a persisted type is optional or decoded with a default.
 - A change to existing stored data bumps the backup format and adds a migration step in `BackupCodec.migrate`.
 
+## AI Exchange (ADR-0017)
+
+- Preserve the meaning of previously documented messages when evolving the contract. Test older messages through
+  the importer when changing accepted fields or their interpretation.
+- Keep the schema, examples and instructions sent to the AI aligned with what the installed app accepts.
+  Link to a stable, compatible revision when pointing to an external schema.
+
 ## Localization (ADR-0015)
 
 - User-facing strings go through `App/Resources/Localizable.xcstrings` with English keys and es and gl
   translations. Models use `L10n.text` or `L10n.format("Step {1} of {2}", …)`.
+- Review ambiguous labels in their screen context. Use distinct keys when identical English labels have
+  different meanings.
 - Code, comments and docs are in English. Spanish and Galician appear only in translations and quoted examples.
 
 ## Tests

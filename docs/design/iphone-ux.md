@@ -144,6 +144,8 @@ and one-handed use where relevant. [Record results in #21](https://github.com/dr
 ## UI pull request checklist
 
 - [ ] State the frequent user goal, the primary action and the information visible by default.
+- [ ] When an option changes what will happen on confirmation, show its effect where it is selected,
+  even while confirmation is unavailable.
 - [ ] For Today, list the visible blocks in the changed states; keep within ADR-0041's budget.
 - [ ] For content moved between screens, verify its new route from the original flow.
 - [ ] Name the route to supporting details and describe the relevant empty, error or recovery state.
