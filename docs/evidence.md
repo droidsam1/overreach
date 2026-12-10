@@ -1528,7 +1528,7 @@ two weeks before. The line sits between surveyed practice (22% for high mileage)
 Refs: [Wang et al. 2023](https://doi.org/10.1371/journal.pone.0282838);
 [Mujika and Padilla 2003](https://pubmed.ncbi.nlm.nih.gov/12840640/). Reviewed 2026-12-09.
 
-### `running-critical-speed` — limited (planned, no rule yet)
+### `running-critical-speed` — limited
 
 Critical speed (CS) is the boundary between speeds the body can hold in a steady state and speeds it cannot. It is
 fitted from two or three maximal efforts of about 2–15 minutes (distance against time). See the plan in
@@ -1553,7 +1553,7 @@ fitted from two or three maximal efforts of about 2–15 minutes (distance again
 Refs: [Karsten et al. 2015](https://research.aber.ac.uk/en/publications/validity-and-reliability-of-critical-power-field-testing/) ·
 [Smyth and Muniz-Pumares 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7664951) ·
 [Ruiz-Alías et al. 2024](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11534629/) ·
-[Hunter et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11933073/) ·
+[Hunter et al. 2024](https://pubmed.ncbi.nlm.nih.gov/39048094/) ·
 [Run-Motion](https://en.run-motion.com/critical-speed-running-science-debunks/). Reviewed 2026-12-09.
 
 ### `running-training-best-efforts` — heuristic

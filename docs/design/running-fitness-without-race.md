@@ -43,13 +43,14 @@ Each slice is one PR, pure Swift first so it tests on Linux.
    pace (existing limits). Needs the run-sample access `RunSegmentation` already has; check its data shape first.
    *Done (#531):* reads `RunningTrack` samples by activity id, as `RunningPerformance` does; a pause is a sample gap
    over 10 s, a stop of 5 s or more or a stopped timer, and a jump over 10 m/s is GPS noise. Runs without a track
-   (Apple Health) fall back to whole laps, for distances only. Nothing reads the curve yet: slice 2 does.
-2. **Critical speed** (`Analytics`, new `CriticalSpeed`). Linear fit of distance on time for at least two efforts of
-   3–30 min whose durations differ by a factor of 2 or more, best-effort curve points only. Reject a fit with a
-   negative or implausible intercept. Output: CS with a range of ±3% on the slow side only ("at least"). Easy ceiling
-   at 82% of CS speed (T1; Hunter 2024), compared against our 1.2–1.35 × threshold easy range in a test. Threshold
-   pace derived as CS-pace plus a documented offset: decide in the ADR, since CS is a 30–40 minute pace, not the
-   one-hour pace our threshold uses.
+   (Apple Health) fall back to whole laps, for distances only.
+2. **Critical speed** (implemented in [#561](https://github.com/droidsam1/overreach/pull/561)). Fits distance on time
+   across best efforts of 3–30 minutes, with a longest duration at least twice the shortest. At each duration it
+   keeps the farthest effort. It rejects paces outside 2:30–12:00 /km and intercepts outside 0–400 m. The intercept
+   cap is a plausibility heuristic. The pacing range goes from the fitted speed to 95% of that speed. This
+   slow-side allowance is a pacing heuristic for noise in the fitted speed.
+   The 30-minute performance heuristic in ADR-0062 feeds the existing Riegel pace calculation. Tests compare its
+   one-hour pace and easy range with CS and the 82% easy speed in Hunter et al.
 3. **Assessment** (`TrainingServices`). `RunningIntensityAssessment` returns the training-based estimate when there is
    no race-equivalent estimate, with `source: .training`. Realism check capped at "within current" (rule 3).
 4. **Presentation and strings** (`RunningIntensityNotice`). Basis line "Estimated from your best recent efforts; at
@@ -66,7 +67,7 @@ Each slice is one PR, pure Swift first so it tests on Linux.
 
 ## Tests
 
-- Synthetic efforts from a known CS and D′ recover CS within 2%; noise at 5% recovers within the stated range.
+- Synthetic efforts from a known CS and D′ recover CS within 2%; a 5% positive distance bias stays within the slow-side range.
 - Efforts shorter than 3 minutes, longer than 30 minutes, or with similar durations give no estimate.
 - A cross-check against the Hunter 82% easy ceiling and the existing VDOT-based table.
 - Anonymised `.fit` recordings from `run-walk-recordings` for realistic GPS noise.

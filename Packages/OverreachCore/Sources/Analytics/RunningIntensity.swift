@@ -54,8 +54,9 @@ public enum RunningIntensity {
 
         /// Equivalent time for another distance. Nil outside the distances the formula was checked on.
         public func predictedSeconds(for meters: Double, settings: Settings = .init()) -> Double? {
-            guard settings.distances.contains(meters) else { return nil }
-            return seconds * pow(meters / distanceMeters, settings.riegelExponent)
+            RunningIntensity.predictedSeconds(
+                for: meters, from: distanceMeters, seconds: seconds, settings: settings
+            )
         }
     }
 
@@ -114,8 +115,14 @@ public enum RunningIntensity {
     public static func targets(
         for estimate: Estimate, goal: RunningGoal?, settings: Settings = .init()
     ) -> [Target] {
+        targets(distanceMeters: estimate.distanceMeters, seconds: estimate.seconds, goal: goal, settings: settings)
+    }
+
+    static func targets(
+        distanceMeters: Double, seconds: Double, goal: RunningGoal?, settings: Settings
+    ) -> [Target] {
         // Distance covered in an hour by the same equivalence.
-        let hourMeters = estimate.distanceMeters * pow(3_600 / estimate.seconds, 1 / settings.riegelExponent)
+        let hourMeters = distanceMeters * pow(3_600 / seconds, 1 / settings.riegelExponent)
         let hourPace = 3_600 / hourMeters * 1_000
         let around = { (pace: Double) in
             (pace * (1 - settings.rangeFraction))...(pace * (1 + settings.rangeFraction))
@@ -126,14 +133,21 @@ public enum RunningIntensity {
             Target(zone: .threshold, paceSecondsPerKm: around(hourPace)),
         ]
         // Interval pace is the pace of a 3 to 5 minute effort: 3 km to 5 km race pace.
-        if let threeK = estimate.predictedSeconds(for: 3_000, settings: settings),
-           let fiveK = estimate.predictedSeconds(for: 5_000, settings: settings) {
+        if let threeK = predictedSeconds(for: 3_000, from: distanceMeters, seconds: seconds, settings: settings),
+           let fiveK = predictedSeconds(for: 5_000, from: distanceMeters, seconds: seconds, settings: settings) {
             targets.append(Target(zone: .interval, paceSecondsPerKm: (threeK / 3)...(fiveK / 5)))
         }
         if let pace = goal?.targetPaceSecondsPerKm {
             targets.append(Target(zone: .goal, paceSecondsPerKm: pace...pace))
         }
         return targets
+    }
+
+    private static func predictedSeconds(
+        for meters: Double, from distanceMeters: Double, seconds: Double, settings: Settings
+    ) -> Double? {
+        guard settings.distances.contains(meters) else { return nil }
+        return seconds * pow(meters / distanceMeters, settings.riegelExponent)
     }
 
     /// Goal time against the equivalent time today. The bands are product heuristics, never a prediction.
