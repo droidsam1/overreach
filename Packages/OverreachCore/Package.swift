@@ -80,7 +80,7 @@ let package = Package(
         ),
         .target(
             name: "SettingsPresentation",
-            dependencies: ["Domain", "Analytics", "PresentationKit"],
+            dependencies: ["Domain", "Analytics", "TrainingServices", "PresentationKit"],
             path: "Sources/Presentation/SettingsPresentation"
         ),
         .target(

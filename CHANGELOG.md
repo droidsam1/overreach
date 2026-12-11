@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Settings offers an optional, read-only Apple Health body-mass trend for recovery context. It compares two
+  14-day medians and can be paused for eight weeks during an intentional weight change. Readings stay local
+  and are excluded from backups, reports and AI context (#526).
 - AI plans can give a strength session an eligible date range within a block week. Preview shows the range before
   import, Plan shows it for pending strength, and an exact date can be confirmed in the calendar (#559).
 - AI plans can adapt a named routine for a deload or return week, with working-set, rep and effort targets and

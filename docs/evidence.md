@@ -1221,13 +1221,19 @@ Reviewed 2026-12-09.
 
 ### `body-mass-trend` — heuristic
 Daily body mass moves with hydration, glycogen and gut content (NATA ties a session loss above 5 % to impaired
-performance). No validated threshold for a trend that should prompt a fuelling question was found. One man's day-to-day variation was 0.53 % (SD), 0.69 % over 7 days, and mass is higher early in the week
-(PMID 24504358). → Read body mass from Apple Health only on opt-in; use a median of about 14 days (whole weeks) with at
+performance). No validated threshold for a trend that should prompt a fuelling question was found. In one man,
+relative mass differences had an SD of 0.53 % at one day and 0.69 % at seven days (Schneditz et al. 2023).
+A separate study observed higher mass early in the week (Orsama et al. 2014). → Read body mass from Apple Health
+only on opt-in; use a median of about 14 days (whole weeks) with at
 least 4 readings in 28 days, otherwise show nothing; count a decline only when two consecutive medians differ by 2 % or
-more (about three times the weekly noise; heuristic, no source gives a threshold); hide the signal when the user marks
-an intentional change. Refs:
+more; hide the signal when the user marks an intentional change. The 2 % threshold is roughly three times the
+single-person seven-day SD, not a validated comparison of fortnight medians. Sparse or clustered readings may
+retain weekday and hydration effects; a decline alone gives no fuelling advice or training-load change. Refs:
+[Schneditz et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10653631/) ·
+[Orsama et al. 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC5644907/) ·
 [NATA 2017](https://pubmed.ncbi.nlm.nih.gov/28985128/) · [ACSM 2007](https://pubmed.ncbi.nlm.nih.gov/17277604/).
-Reviewed 2026-12-09.
+Reviewed 2026-12-11. Adversarial review for #526 corrected the source attribution and retained heuristic status;
+the observational findings do not establish a diagnostic cutoff or validate sparse sampling.
 
 ### `dietary-intake-self-report` — limited (not read)
 Self-reported athlete intake is about 10–50 % below doubly-labelled-water expenditure, mostly from under-recording
