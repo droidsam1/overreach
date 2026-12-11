@@ -5,7 +5,7 @@ public enum FocusEvidence {
     /// Heavy loads (> 60 % 1RM) give larger 1RM gains; hypertrophy is similar across a wide loading range
     /// when sets go close to failure (Schoenfeld et al. 2017; Lopez et al. 2021; Schoenfeld et al. 2021).
     public static let loadingByGoal = EvidenceReference(key: "loading-by-goal", level: .strong)
-    /// Rests > 60 s give a small hypertrophy benefit, no appreciable difference beyond ~90 s (Singer et al. 2024).
+    /// Rests > 60 s may give a small hypertrophy benefit; no universal optimum is established (Singer et al. 2024).
     public static let restHypertrophy = EvidenceReference(key: "rest-hypertrophy", level: .moderate)
     /// Longer rests (≈ 3 min) favour strength and volume on heavy sets (Schoenfeld et al. 2016).
     public static let restStrength = EvidenceReference(key: "rest-strength", level: .moderate)
@@ -28,7 +28,7 @@ public struct FocusPrescription: Hashable, Sendable {
     public var defaultScheme: ProgressionScheme
     public var evidence: [EvidenceReference]
 
-    /// The rest timer starts from the shortest suggested rest; the user can extend it.
+    /// Focus-only fallback. Exercise consumers use `RestPrescription.resolve`.
     public var defaultRestSeconds: Int { restSeconds.lowerBound }
 
     /// What supports `restSeconds`.

@@ -6554,6 +6554,23 @@
         }
       }
     },
+    "Default rest {1} · {2} ({3}). Adjust to maintain performance.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso predeterminado {1} · {2} ({3}). Ajústalo para mantener el rendimiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso predeterminado {1} · {2} ({3}). Axústao para manter o rendemento."
+          }
+        }
+      }
+    },
     "Default:": {
       "extractionState": "manual",
       "localizations": {
@@ -25509,23 +25526,6 @@
         }
       }
     },
-    "Suggested {1}–{2} · {3} ({4})": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sugerido {1}–{2} · {3} ({4})"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suxerido {1}–{2} · {3} ({4})"
-          }
-        }
-      }
-    },
     "Suggestion based on published evidence and coaching heuristics. Not a diagnosis or medical advice.": {
       "extractionState": "manual",
       "localizations": {
@@ -32730,6 +32730,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "heurística de adestramento"
+          }
+        }
+      }
+    },
+    "default rest {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "descanso predeterminado {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "descanso predeterminado {1}"
           }
         }
       }

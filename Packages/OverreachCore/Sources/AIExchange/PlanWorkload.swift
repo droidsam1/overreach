@@ -84,7 +84,9 @@ enum PlanWorkload {
             let scheme = ProgressionTargets.settings(
                 for: exercise, stored: stored, focus: focus, prescription: prescription?.scheme
             ).scheme
-            let rest = prescription?.restSeconds ?? FocusPrescription.for(focus ?? .hypertrophy).defaultRestSeconds
+            let rest = RestPrescription.resolve(
+                focus: focus, profile: exercise.effectiveProgressionProfile, explicitRest: prescription?.restSeconds
+            ).seconds
             if let hold = routine.hold(for: id) {
                 let count = override?.workingSets ?? hold.sets
                 result.seconds += Double(hold.seconds * count + rest * max(0, count - 1))

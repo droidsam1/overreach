@@ -57,7 +57,7 @@ struct TargetSummaryTests {
         await model.add(exerciseID: bench.id)
 
         let summary = try #require(model.exercises.first).summary(format: format)
-        #expect(summary.focusLine.hasPrefix("Rest "))
+        #expect(summary.focusLine.hasPrefix("Default rest "))
         #expect(summary.status == nil)
     }
 

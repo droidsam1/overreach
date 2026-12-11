@@ -2,7 +2,7 @@ import Domain
 import Fixtures
 import Foundation
 import Testing
-import WorkoutPresentation
+@testable import WorkoutPresentation
 
 actor RecordingAlerts: RestAlertScheduler {
     enum Event: Equatable {
@@ -54,7 +54,8 @@ struct RestTimerTests {
         #expect(start.progress == 0)
         #expect(start.title == "Rest" && start.dismissTitle == "Skip")
         #expect(start.exerciseName == "Bench Press")
-        #expect(start.suggestion == "Suggested 3:00–5:00 · moderate evidence (rest-strength)")
+        #expect(start.suggestion ==
+            "Default rest 3:00 · coaching heuristic (exercise-rest-defaults). Adjust to maintain performance.")
 
         await model.rest.alertsSettled()
         #expect(await alerts.events == [
@@ -67,7 +68,38 @@ struct RestTimerTests {
         completeFirstSet(model)
         let state = try #require(model.rest.state(at: now))
         #expect(state.remaining == "1:30")
-        #expect(state.suggestion.hasSuffix("(rest-hypertrophy)"))
+        #expect(state.suggestion.contains("(exercise-rest-defaults)"))
+    }
+
+    @Test func timerPreviewAndRestoreRespectExerciseDemandAndOverrides() async throws {
+        for profile in [nil, .compound, .isolation, .unilateral] as [ExerciseProgressionProfile?] {
+            let exercise = Exercise(name: "Custom", primaryMuscles: [.chest], equipment: .machine,
+                                    progressionProfile: profile)
+            for explicit in [nil, 45] as [Int?] {
+                let store = TestStore(exercises: [exercise])
+                let fixedNow = now
+                let model = WorkoutModel(workouts: store, exercises: store, progression: store, clock: { fixedNow })
+                let prescription = RoutinePrescription(
+                    exerciseID: exercise.id,
+                    scheme: .doubleProgression(sets: 3, minReps: 8, maxReps: 12, targetRPE: 8), restSeconds: explicit
+                )
+                await model.start(Routine(name: "Test", focus: .hypertrophy, exerciseIDs: [exercise.id],
+                                          prescriptions: [prescription]))
+                let draft = try #require(model.exercises.first)
+                let seconds = explicit ?? (profile == .compound || profile == .unilateral ? 120 : 90)
+                #expect(draft.restPrescription.seconds == seconds)
+                #expect(draft.summary.focusLine.contains(explicit == nil ? "default rest" : "rest"))
+                model.setDone(true, set: draft.workingSets[0].id, in: draft.id)
+                #expect(model.rest.draft?.durationSeconds == seconds)
+                model.rest.addTime()
+                let saved = try #require(model.rest.draft)
+                model.rest.skip()
+                model.rest.restore(saved, for: draft)
+                #expect(model.rest.draft?.endsAt == saved.endsAt)
+                #expect(model.rest.draft?.setID == saved.setID)
+                #expect(model.rest.draft?.durationSeconds == seconds + 15)
+            }
+        }
     }
 
     @Test func countsDownFromTheEndTime() async throws {
