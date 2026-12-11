@@ -58,6 +58,7 @@ struct FuellingPresentationTests {
         #expect(today.optionCards.isEmpty && today.movementNotes.isEmpty)
         #expect(today.visibleBlocks == [.hero, .linkRow])
         #expect(today.links == [.why])
+        #expect(today.pendingRotationSummary == nil && today.runOffer == nil && !today.showsOtherOptions)
         #expect(today.signals.isEmpty && today.readinessLevel == .red)
         assistant.setRequest(.nextBlock)
         #expect(assistant.previewMessage?.contains("only a clinician referral") == true)

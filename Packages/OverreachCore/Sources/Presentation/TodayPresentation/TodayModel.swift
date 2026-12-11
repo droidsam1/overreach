@@ -55,7 +55,8 @@ public final class TodayModel {
     public private(set) var recentTrainingDays: [RecentTrainingDay] = []
     public private(set) var scheduledStrengthToday: ScheduledTrainingRow?
     private var pendingBlockStrength: PendingBlockStrength?
-    public private(set) var pendingRotationSummary: String?
+    private var rotationSummary: String?
+    public var pendingRotationSummary: String? { showsTrainingGuidance ? rotationSummary : nil }
     public private(set) var scheduledRunsToday: [ScheduledTrainingRow] = []
     public private(set) var strengthOption: StrengthOption?
     private var optionalExtraCandidates: [OptionalRoutineExtra] = []
@@ -141,7 +142,8 @@ public final class TodayModel {
     /// A soft "good day for an easy run" on a rest day with a good window. `nil` when anything holds a run back
     /// (red light, symptoms, a run or session already done, legs just worked) or the athlete said "Not today".
     public var runOffer: RunOffer? {
-        guard let today = loadedDay, dismissedRunOfferDay != today, runningOption?.offersEasyRun == true,
+        guard showsTrainingGuidance, let today = loadedDay, dismissedRunOfferDay != today,
+              runningOption?.offersEasyRun == true,
               scheduledRunsToday.isEmpty, scheduledStrengthToday == nil, doneToday == nil else { return nil }
         return RunOffer.make(.init(
             windows: runWindows, today: today, routine: movementRoutine, companionSlots: runCompanionSlots,
@@ -605,7 +607,8 @@ public final class TodayModel {
 
     /// Alternatives to the hero: an optional run or an easy strength session.
     public var showsOtherOptions: Bool {
-        runningOption?.isOptional == true || canRequestStrengthOption || showsScheduledStrengthExample
+        showsTrainingGuidance
+            && (runningOption?.isOptional == true || canRequestStrengthOption || showsScheduledStrengthExample)
     }
 
     /// Hides the prompt until the next load.
@@ -1050,7 +1053,7 @@ public final class TodayModel {
         newSectionHints = []
         scheduledStrengthToday = nil
         pendingBlockStrength = nil
-        pendingRotationSummary = nil
+        rotationSummary = nil
         scheduledRunsToday = []
         weekProgress = nil
         weekReplanReason = nil
@@ -1210,7 +1213,7 @@ public final class TodayModel {
         let resolved = usesRotation
             ? rotationStrength(rotation, today: today, record: record, adjustments: adjustments)
             : RotationStrength()
-        pendingRotationSummary = usesRotation ? pendingRotation(after: resolved) : nil
+        rotationSummary = usesRotation ? pendingRotation(after: resolved) : nil
         let strength = resolved.routine ?? nextSlot.flatMap { slot in
             record.routines.first { $0.id.uuidString == slot.id }
         }
