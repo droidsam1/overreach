@@ -199,7 +199,8 @@ Refs: Plotkin et al. 2022, PeerJ 10:e14142 (RCT). Reviewed 2026-11-16.
 
 ### `proximity-to-failure` — strong
 Hypertrophy tends to improve as sets end closer to failure; strength gains are similar across a wide range of RIR.
-→ Default target RPE 8 (≈ 2 RIR) for hypertrophy work; strength work does not need to approach failure.
+→ General progression defaults to RPE 8 (≈ 2 RIR); the declared hypertrophy focus uses RPE 8.5.
+Both are coaching defaults; strength work does not need to approach failure.
 Training to failure gave only a trivial hypertrophy advantage over stopping short (Refalo et al. 2023, 15 studies),
 and 1–2 RIR matched failure for quadriceps growth in trained lifters over 8 weeks (Refalo et al. 2024).
 Robinson's meta-regression is exploratory and uses estimated RIR; it does not validate an exact optimum.
@@ -553,6 +554,66 @@ Warm-up reps never exceed the working reps. Loads are rounded to the exercise's 
 20 kg bar for barbell lifts. Warm-ups are added automatically for main lifts and for the first exercise that
 works a muscle in the session; the other exercises get them on demand.
 
+## Further strength opportunities (2026-12-11)
+
+Follow-up investigation requested after the eight-entry pass. These entries support proposed work, not new
+implemented rules. The [implementation map](design/training-focus.md#evidence-follow-ups-2026-12-11) links each
+finding to current code and issues. Levels apply to the stated research outcome, never to an entire feature.
+
+### `priority-exercise-order` — moderate (proposed)
+Nunes' 11-study meta-analysis found greater exercise-specific strength gains for exercises performed first,
+without an overall strength advantage across all tests or a hypertrophy advantage. Prioritize a declared strength
+lift, rather than always putting compounds first. A specific alert position and handling competing priorities are
+product heuristics. ACSM agrees with early placement for strength; Pritchard's practitioner guidance also does.
+→ Optional routine-order review ([#578](https://github.com/droidsam1/overreach/issues/578)), not automatic reordering.
+Refs: [Nunes et al. 2021](https://doi.org/10.1080/17461391.2020.1733672) (abstract checked),
+[ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/),
+[Pritchard, SBS](https://www.strongerbyscience.com/adaptable-training-program/).
+Reviewed 2026-12-11: enough for a narrow strength suggestion; no hypertrophy or injury claim.
+
+### `strength-maintenance-intent` — moderate (principle; proposed design)
+Reduced training can retain adaptations with less work than building them required. Spiering's narrative review
+emphasizes maintained relative loading, with different size-retention results by age and insufficient athlete data.
+Mpampoulis studied 27 young women after 12 weeks of concurrent leg-press/cycling training. Weekly training retained
+outcomes better than fortnightly training over the next 12 weeks. This does not establish a universal hybrid dose.
+Strength and muscle size are distinct outcomes; retaining a fraction of total post-training muscle size is not
+retaining that same fraction of the gain. Pritchard/Pak support reduced training when time is limited as practice.
+→ Design explicit user-chosen maintenance intent ([#581](https://github.com/droidsam1/overreach/issues/581));
+any dose remains editable and heuristic, with symptom/recovery advice taking precedence.
+Refs: [Spiering et al. 2021](https://pubmed.ncbi.nlm.nih.gov/33629972/) (abstract checked),
+[Mpampoulis et al. 2024](https://www.mdpi.com/2075-4663/12/7/198) (methods, results and limitations checked),
+[Pritchard/Pak, SBS](https://www.strongerbyscience.com/training-for-time-poor/).
+Reviewed 2026-12-11: enough to design optional intent, not a guaranteed one-set/one-day prescription.
+
+### `paired-set-efficiency` — moderate (time efficiency; proposed design)
+Zhang's meta-analysis supports shorter sessions with paired sets and higher perceived effort. Chronic estimates
+have wide intervals; only two studies inform hypertrophy. A non-significant difference does not prove equivalence.
+Pair type, rest and equipment access matter. The 2026 paired-set review concerns acute outcomes only. Cowley's
+broader review gives no general adaptation advantage to advanced methods. A naturalbodybuilding forum thread
+raises equipment-access constraints, not evidence about gains. No fixed recovery-day penalty follows from lactate.
+→ Design optional user-selected pairs ([#582](https://github.com/droidsam1/overreach/issues/582)); settle rest,
+logging and compatibility before any automatic pairing. Pair selection and estimated savings remain heuristics.
+Refs: [Zhang et al. 2025](https://doi.org/10.1007/s40279-025-02176-8) (results and limitations checked),
+[paired-set review 2026](https://pubmed.ncbi.nlm.nih.gov/42783664/) (search abstract only),
+[Cowley et al. 2026](https://doi.org/10.1007/s40279-026-02428-1) (abstract/results checked),
+[r/naturalbodybuilding](https://www.reddit.com/r/naturalbodybuilding/comments/1kdjgzz/) (post and early replies read;
+anecdote). Reviewed 2026-12-11: optional efficiency, no guaranteed equivalent growth or universal time discount.
+
+### `strength-method-prescription-limits` — moderate (limits; no new rule)
+Varovic's 12-study synthesis found mostly trivial regional hypertrophy differences between longer and shorter mean
+muscle lengths, with limited separation between conditions. A separate longer-muscle-length review suggests
+benefits for fascicle length/size. These outcomes and comparisons differ; neither establishes that all exercises
+should use lengthened partials. Cowley finds no consistent general superiority for advanced methods in untrained
+to moderately trained adults. Lyristakis' dose model mainly concerns untrained adults and relative strength;
+its aggregate arbitrary-unit plateaus cannot become personal session caps. These checks do not prove techniques
+are useless; they rule out a supported universal recommendation from the sources examined.
+→ No automatic partial-ROM preference, advanced-method ranking or exact optimal-dose calculator proposed.
+Refs: [Varovic et al. 2025](https://pubmed.ncbi.nlm.nih.gov/40570881/) (abstract checked),
+[longer-muscle-length review](https://pubmed.ncbi.nlm.nih.gov/41646176/) (search abstract checked),
+[Cowley et al. 2026](https://doi.org/10.1007/s40279-026-02428-1),
+[Lyristakis et al. 2026](https://doi.org/10.1007/s40279-026-02432-5) (results and limitations checked).
+Reviewed 2026-12-11: conflicting outcomes and population mismatch prevent stronger automated claims.
+
 ## Training focus and blocks
 
 ### `loading-by-goal` — strong
@@ -705,16 +766,19 @@ Reviewed 2026-11-27. See [ADR-0047](adr/0047-muscle-balance-alerts.md) for rollo
 
 ## Training plans
 
-### `frequency-volume-equated` — strong
-With weekly volume equated, how many days a week a muscle is trained makes no difference to hypertrophy and a small
-one to strength; most of the apparent benefit of higher frequency comes from the extra volume. The follow-up text
-says so ("about the same muscle and nearly the same strength").
-→ When planned sessions keep being missed, the follow-up proposes fewer sessions a week (the user keeps their
-weekly sets in fewer, fuller sessions) instead of a plan they cannot keep.
-Refs: Schoenfeld, Grgic & Krieger 2019, J Sports Sci 37:1286 (meta-analysis, 25 studies); Grgic et al. 2018,
-Sports Med 48:1207 (meta-analysis, strength); Saric et al. 2019, J Strength Cond Res 33:S122 (RCT, trained men,
-3 vs 6 sessions); Pelland et al. 2026, Sports Med 56(2):481 (meta-regressions: with volume equated, frequency
-still has a small effect on strength, none on hypertrophy). Reviewed 2026-11-20.
+### `frequency-volume-equated` — strong (hypertrophy principle, conditional on volume)
+With weekly volume equated, frequency has little independent effect on hypertrophy; strength may benefit from
+more frequent practice. Pelland's volume-adjusted analysis agrees in direction, with diminishing returns for strength.
+This does not predict equal outcomes when fewer sessions also remove working sets.
+→ The current missed-session follow-up offers fewer weekly sessions, but applying it changes session count only.
+It does not redistribute sets. Its volume-equated rationale needs a before/after dose check and explicit reduced-dose
+wording ([#579](https://github.com/droidsam1/overreach/issues/579)); this review changes no implementation.
+Refs: Schoenfeld, Grgic & Krieger 2019, J Sports Sci 37:1286; Grgic et al. 2018, Sports Med 48:1207;
+Saric et al. 2019, J Strength Cond Res 33:S122;
+[Pelland et al. 2026](https://doi.org/10.1007/s40279-025-02344-w)
+([full-text copy](https://www.fisiologiadelejercicio.com/wp-content/uploads/2025/12/The-Resistance-Training-Dose-Response.pdf),
+results and limitations checked).
+Reviewed 2026-12-11: distinguished volume-adjusted evidence from the current action's actual behavior.
 
 ### `retraining-after-break` — moderate
 A break of up to ~10 weeks lowers strength and size, but they come back quickly with retraining, and after a

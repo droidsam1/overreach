@@ -25,7 +25,22 @@ hybrid athlete. The device and external review steps below have their own accept
 9. [#556](https://github.com/droidsam1/overreach/issues/556) — Change exercise from Load unavailable.
 10. [#557](https://github.com/droidsam1/overreach/issues/557) — Clarify available load and equipment comparability.
 
+11. [#579](https://github.com/droidsam1/overreach/issues/579) — Show actual weekly strength dose when reducing sessions.
+12. [#577](https://github.com/droidsam1/overreach/issues/577) — Choose exercise-sensitive rest defaults and align estimates.
+13. [#578](https://github.com/droidsam1/overreach/issues/578) — Offer a strength-priority exercise-order review.
+14. [#580](https://github.com/droidsam1/overreach/issues/580) — Offer continued progression alongside calendar block switches.
+
+## Design next
+
+These tasks produce a design and implementation contracts, not an automatic training prescription.
+
+- [#581](https://github.com/droidsam1/overreach/issues/581) — Explicit strength-maintenance intent.
+- [#582](https://github.com/droidsam1/overreach/issues/582) — Optional paired sets and their rest/logging semantics.
+
 ## Tracking
+
+- [#576](https://github.com/droidsam1/overreach/issues/576) tracks the strength-evidence follow-ups and their rationale in
+  [training focus](design/training-focus.md#evidence-follow-ups-2026-12-11).
 
 - [#508](https://github.com/droidsam1/overreach/issues/508) tracks running intensities and plan evaluation.
   Race-based checks, training-derived estimates, the first-week comparison, pace drift and the easy-run
