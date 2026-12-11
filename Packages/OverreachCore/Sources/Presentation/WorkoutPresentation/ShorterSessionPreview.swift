@@ -47,7 +47,7 @@ extension WorkoutModel {
                         isFixed: set.hasManualTarget == true || set.rpe != nil || set.effortAdjustedTarget != nil,
                         isWarmUp: set.isWarmUp, isCompleted: set.isDone
                     )
-                }, restSeconds: exercise.prescribedRestSeconds ?? exercise.restSeconds.lowerBound,
+                }, restSeconds: exercise.restPrescription.seconds,
                 unilateral: exercise.exercise.effectiveProgressionProfile == .unilateral
             )
         }

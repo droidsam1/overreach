@@ -676,14 +676,33 @@ Reviewed 2026-12-11: confirmed goal specificity, clarified load boundary; see th
 ### `rest-hypertrophy` — moderate
 Singer's synthesis suggests a small hypertrophy benefit of rests > 60 s, with overlapping uncertainty and no
 appreciable average difference detected beyond ~90 s. This does not establish a universal 90-second ceiling.
-→ Hypertrophy rest 90–180 s remains a practical default, not a proven optimum.
+→ Hypertrophy starts at 120 s for known multi-joint profiles and 90 s for isolation; these are practical defaults.
 IUSCA recommends ≥ 2 min for multi-joint work and permits 60–90 s for single-joint and some machine exercises;
 failure sets may need longer. These recommendations challenge treating every exercise alike. ACSM 2026 finds
-insufficient hypertrophy evidence on rest. Preserve the default and allow longer rest to maintain performance.
+insufficient hypertrophy evidence on rest. Allow longer rest to maintain performance.
 Refs: [Singer et al. 2024](https://doi.org/10.3389/fspor.2024.1429789) (Bayesian meta-analysis, 9 studies);
 [IUSCA 2021](https://journal.iusca.org/index.php/Journal/article/download/81/140/5323);
 [ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/).
 Reviewed 2026-12-11: qualified ceiling and exercise dependence; see the [source pass](#strength-source-pass-2026-12-11).
+
+### `exercise-rest-defaults` — heuristic
+The shared rest resolver uses 120 s for hypertrophy profiles `primary`, `deadlift`, `compound`, `unilateral`,
+`bodyweightStrength` and `assistedBodyweight`; the catalog's unilateral entries are lunges, split squats and hinges.
+Only `isolation` is classified as isolation (90 s). `bodyweightAccessory`, `highRepAccessory`, `dynamicCore`,
+`isometric`, `power`, `conditioning` and missing/custom unknown profiles fall back to 90 s without claiming a joint
+classification. Neither equipment, muscle count nor body region classifies demand. Strength/mixed/endurance retain
+180/120/30 s across profiles; absent focus follows hypertrophy. Every explicit routine rest wins, even when shorter.
+The timer, logger preview and plan duration use this resolver. Restoring a timer keeps its saved end time and duration;
+stored routines and drafts are not rewritten. Athletes can extend or skip rest. Near-failure work or reported poor
+readiness may warrant longer rest; the timer does not infer fatigue from short rest or calculate a recovery deadline.
+IUSCA's >=2 min multi-joint and 60–90 s single-joint guidance supports the distinction, not the exact profile map.
+Singer's overlapping estimates and ACSM's uncertainty refute treating the chosen seconds as optimal adaptation targets.
+Refs: [IUSCA 2021](https://journal.iusca.org/index.php/Journal/article/download/81/140/5323);
+[Singer 2024](https://doi.org/10.3389/fspor.2024.1429789);
+[ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/).
+Reviewed 2026-12-11 (adversarial): rechecked the position stands and meta-analysis; retained explicit overrides,
+ambiguous-profile fallback and heuristic UI wording. Residual uncertainty: progression profiles do not encode joints,
+and no exact rest optimum or physiological deadline is established. Coaching defaults remain adjustable.
 
 ### `rest-strength` — moderate
 Longer rests (3 min vs 1 min) improved strength and hypertrophy in Schoenfeld's trained-men trial.

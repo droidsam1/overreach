@@ -16,7 +16,7 @@ public struct RestTimerState: Hashable, Sendable {
     public let title: String
     /// "Skip" while counting down, "Dismiss" at the end.
     public let dismissTitle: String
-    /// "Suggested 3:00–5:00 · moderate evidence (rest-strength)"
+    /// The adjustable default or the routine's explicit rest.
     public let suggestion: String
 }
 
@@ -85,10 +85,9 @@ public final class RestTimerModel {
 
     // MARK: Driven by the session
 
-    /// Starts the suggested rest for the exercise's focus, replacing any rest in progress.
+    /// Starts the default rest for the exercise, replacing any rest in progress.
     func start(after setID: DraftSet.ID, of exercise: DraftExercise) {
-        let duration = exercise.prescribedRestSeconds
-            ?? FocusPrescription.for(exercise.focus ?? .hypertrophy).defaultRestSeconds
+        let duration = exercise.restPrescription.seconds
         let draft = RestTimerDraft(
             setID: setID, exerciseID: exercise.id, endsAt: clock().addingTimeInterval(TimeInterval(duration)),
             durationSeconds: duration
@@ -97,16 +96,13 @@ public final class RestTimerModel {
     }
 
     func restore(_ draft: RestTimerDraft, for exercise: DraftExercise) {
-        let prescription = FocusPrescription.for(exercise.focus ?? .hypertrophy)
-        let range = prescription.restSeconds
-        let evidence = prescription.restEvidence
+        let prescription = exercise.restPrescription
         let suggestion = if let seconds = exercise.prescribedRestSeconds {
             L10n.format("Routine rest {1}", format.minutesAndSeconds(seconds))
         } else {
-            L10n.format(
-                "Suggested {1}–{2} · {3} ({4})", format.minutesAndSeconds(range.lowerBound),
-                format.minutesAndSeconds(range.upperBound), evidence.level.displayName, evidence.key
-            )
+            L10n.format("Default rest {1} · {2} ({3}). Adjust to maintain performance.",
+                        format.minutesAndSeconds(prescription.seconds), prescription.evidence.level.displayName,
+                        prescription.evidence.key)
         }
         running = Running(draft: draft, exerciseName: exercise.name, suggestion: suggestion)
         if draft.endsAt > clock() {

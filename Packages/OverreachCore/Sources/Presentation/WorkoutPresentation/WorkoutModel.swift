@@ -282,6 +282,11 @@ public struct TargetSummary: Hashable, Sendable {
 extension DraftExercise {
     public var name: String { exercise.displayName }
 
+    var restPrescription: RestPrescription {
+        RestPrescription.resolve(focus: focus, profile: exercise.effectiveProgressionProfile,
+                                 explicitRest: prescribedRestSeconds)
+    }
+
     /// Focus declared for this exercise (remembered in its progression settings); `nil` = follow the session.
     public var declaredFocus: TrainingFocus? { appliedSettings?.focus }
 
@@ -301,8 +306,7 @@ extension DraftExercise {
         let rest = if let prescribedRestSeconds {
             L10n.format("rest {1}", format.minutesAndSeconds(prescribedRestSeconds))
         } else {
-            L10n.format("rest {1}–{2}", format.minutesAndSeconds(restSeconds.lowerBound),
-                        format.minutesAndSeconds(restSeconds.upperBound))
+            L10n.format("default rest {1}", format.minutesAndSeconds(restPrescription.seconds))
         }
         var focusLine: String
         if let focus {

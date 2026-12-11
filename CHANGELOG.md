@@ -23,6 +23,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - AI plans can adapt a named routine for a deload or return week, with working-set, rep and effort targets and
   omitted exercises. Today and Train resolve the same targets, including timed and power exercises. Train previews
   the changes before starting and preserves the chosen session on resume (#567).
+- Train starts hypertrophy rest at 2 minutes for known multi-joint exercises and 90 seconds for isolation, with
+  an explicit fallback for unknown profiles. Logger previews and AI plan estimates share these adjustable heuristic
+  defaults; routine rest and restored timers keep their values (#577).
 - Routine editing offers an optional strength-priority order review with before/after order, explicit protection
   for intentional earlier work, and confirmation before changing the draft (#578).
 - Train can preview a shorter workout using explicitly protected exercises and a remaining-time budget. It keeps
