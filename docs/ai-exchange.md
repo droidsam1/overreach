@@ -520,3 +520,11 @@ Planned return weeks can follow a deload or a known vacation without reaching th
 No automatic ramp is inferred. A detected strength break offers an optional one-RPE-lower starting session,
 labelled as a heuristic; illness remains symptom-led. These controls do not establish a validated return dose.
 See [ADR-0064](adr/0064-temporary-strength-routine-variants.md). V1 and earlier v2 plans remain readable.
+
+## App-only paired sets
+
+Plan versions 1 and 2 prescribe serial exercises. Pairing is edited in Train and is not part of this wire
+contract or the context pack's logger metadata. A plan with `pairs`, `groups`, `supersets` or pair IDs is rejected
+rather than imported with serial rest. Replacing an existing paired routine is blocked: explicitly unpair it in
+Train first, or import a separately named routine. Existing serial plans remain readable. Changing this requires
+a new plan version with pair wire types, schema and template; see ADR-0065. Backup v5 preserves all pair settings.

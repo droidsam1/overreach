@@ -650,20 +650,44 @@ age-only dose formula or fixed time-to-loss threshold is supported. Refs: [Spier
 [Stronger By Science forum discussion](https://www.reddit.com/r/StrongerByScience/comments/1ds5ovc/minimum_effective_dose_training_for_maintenance/).
 The forum thread is anecdotal and commenters disagree; no r/weightroom thread was read. Reviewed 2026-12-11.
 
-### `paired-set-efficiency` — moderate (time efficiency; proposed implementation)
+### `paired-set-efficiency` — moderate (optional time efficiency)
 Zhang's meta-analysis supports shorter sessions with paired sets and higher perceived effort. Chronic estimates
 have wide intervals; only two studies inform hypertrophy. A non-significant difference does not prove equivalence.
 Pair type, rest and equipment access matter. The 2026 paired-set review concerns acute outcomes only. Cowley's
 broader review gives no general adaptation advantage to advanced methods. A naturalbodybuilding forum thread
 raises equipment-access constraints, not evidence about gains. No fixed recovery-day penalty follows from lactate.
-→ Implement optional user-selected pairs ([#582](https://github.com/droidsam1/overreach/issues/582)); settle rest,
-logging and compatibility as part of implementation. Start with user-confirmed antagonist/non-competing accessory
-pairs and practical equipment access; preserve normal same-exercise recovery. Selection/savings remain heuristics.
+→ Optional user-selected pairs ([#582](https://github.com/droidsam1/overreach/issues/582)); see
+[ADR-0065](adr/0065-explicit-accessory-pairs.md). Confirm non-competing accessory intent and equipment access.
+Keep heavy/power/priority lifts separate and preserve editable same-exercise recovery. Higher session effort is
+not a missed muscular RIR signal. No automatic pairing, pre-fatigue recommendation or extra recovery days.
 Refs: [Zhang et al. 2025](https://doi.org/10.1007/s40279-025-02176-8) (results and limitations checked),
 [paired-set review 2026](https://pubmed.ncbi.nlm.nih.gov/42783664/) (search abstract only),
 [Cowley et al. 2026](https://doi.org/10.1007/s40279-026-02428-1) (abstract/results checked),
 [r/naturalbodybuilding](https://www.reddit.com/r/naturalbodybuilding/comments/1kdjgzz/) (post and early replies read;
 anecdote). Reviewed 2026-12-11: optional efficiency, no guaranteed equivalent growth or universal time discount.
+
+### `paired-set-policy` — heuristic
+Eligibility uses known accessory profiles and disjoint primary/secondary muscle mappings, excluding broad,
+unknown or internally inconsistent mappings and declared strength priorities. The athlete confirms accessory
+intent and equipment access. These exclusions are conservative product scope, not a validated suitability test.
+Transition starts at 30 seconds; round rest starts at the longer normal rest. Each exercise's normal rest
+(including routine overrides) initializes its separately editable recovery reference. The timer takes the larger
+of transition/round rest and the next exercise's remaining recovery. Unequal tails use solo recovery.
+Duration simulates this same schedule using 20–45 seconds per set. Possible savings include zero and compare
+serial and paired schedules at matching set durations; no percentage discount. Setup, queues and warm-ups are
+excluded. These exact defaults and bounds are not empirically calibrated predictions.
+Refs: [Iversen et al. 2021](https://doi.org/10.1007/s40279-021-01490-1) (superset/rest sections),
+[NSCA time-efficient training](https://www.nsca.com/education/articles/ptq/time-efficient-training)
+(practitioner example distinguishes pair and round rest; does not validate our defaults),
+[ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/) (set structure lacks consistent adaptation benefit),
+and the Zhang/Cowley/forum sources above.
+Reviewed 2026-12-11, adversarial check (ADR-0052): rejected equal-growth and guaranteed-savings interpretations;
+kept eligibility, 30-second transition, normal-rest round default and set-duration bounds labelled heuristics.
+Zhang's acute RPE/lactate differences do not validate muscular RIR conversion or a recovery-day penalty. ACSM and
+Cowley do not support general adaptation superiority. Iversen and NSCA support practical optional use, not exact
+thresholds. Crowded-gym reports support an explicit unpair fallback only. The 2026 acute review was available as
+search abstract; it supplies no chronic claim. Residual uncertainty: individual tolerance, real equipment delays,
+long-term outcomes and estimate calibration. Advice shows the shared disclaimer; no diagnosis.
 
 ### `time-limited-strength-session` — heuristic
 When time is limited, preserve athlete-confirmed priorities and offer fewer later accessory sets rather than an
