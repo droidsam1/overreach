@@ -647,6 +647,23 @@
         }
       }
     },
+    "A rotation routine is missing, empty or not a strength routine.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta una rutina de la rotación, está vacía o no es de fuerza."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta unha rutina da rotación, está baleira ou non é de forza."
+          }
+        }
+      }
+    },
     "A routine has no name.": {
       "extractionState": "manual",
       "localizations": {
@@ -2632,6 +2649,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Media de {1} días con pasos"
+          }
+        }
+      }
+    },
+    "Averages follow the base rotation over the block, or a full rotation without an end date. Defaults fill unspecified sets. Unilateral sets count once per side, not twice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las medias siguen la rotación base durante el bloque, o una rotación completa si no hay fecha final. Las series sin especificar usan valores predeterminados. Las series unilaterales cuentan una vez por lado, no dos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As medias seguen a rotación base durante o bloque, ou unha rotación completa se non hai data final. As series sen especificar usan valores predeterminados. As series unilaterais contan unha vez por lado, non dúas."
           }
         }
       }
@@ -19083,6 +19117,23 @@
         }
       }
     },
+    "Progression settings are unavailable for unspecified prescriptions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ajustes de progresión no están disponibles para las prescripciones sin especificar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os axustes de progresión non están dispoñibles para as prescricións sen especificar."
+          }
+        }
+      }
+    },
     "Protect your sleep: stress and short nights add up.": {
       "extractionState": "manual",
       "localizations": {
@@ -24115,6 +24166,23 @@
         }
       }
     },
+    "Some exercises are missing from the catalog.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan algunos ejercicios en el catálogo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan algúns exercicios no catálogo."
+          }
+        }
+      }
+    },
     "Some exercises are unfinished": {
       "extractionState": "manual",
       "localizations": {
@@ -24196,6 +24264,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deixaches de progresar nalgúns exercicios e a túa carga de adestramento subiu moito esta semana."
+          }
+        }
+      }
+    },
+    "Some muscle mappings are missing; muscle totals below are partial.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan algunas asignaciones musculares; los totales por músculo siguientes son parciales."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan algunhas asignacións musculares; os totais por músculo seguintes son parciais."
           }
         }
       }
@@ -25917,6 +26002,23 @@
         }
       }
     },
+    "Target rotation average: {1} → {2} working sets/week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media de la rotación objetivo: {1} → {2} series efectivas/semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media da rotación obxectivo: {1} → {2} series efectivas/semana."
+          }
+        }
+      }
+    },
     "Target seconds": {
       "extractionState": "manual",
       "localizations": {
@@ -26066,6 +26168,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreira a ritmo sostido"
+          }
+        }
+      }
+    },
+    "Temporary weekly prescriptions or timed holds prevent a base-dose comparison.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las prescripciones semanales temporales o las posiciones cronometradas impiden comparar la dosis base."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As prescricións semanais temporais ou as posicións cronometradas impiden comparar a dose base."
           }
         }
       }
@@ -26270,6 +26389,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O exercicio cambiou. Pecha esta pantalla e revisa as túas series."
+          }
+        }
+      }
+    },
+    "The existing per-session muscle-volume check is still high (coaching heuristic). No extra sets are added.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La comprobación actual del volumen muscular por sesión sigue siendo alta (heurística de entrenamiento). No se añaden series."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A comprobación actual do volume muscular por sesión segue sendo alta (heurística de adestramento). Non se engaden series."
           }
         }
       }
@@ -26665,6 +26801,23 @@
         }
       }
     },
+    "The total set count is unchanged in this projection; individual muscles may still lose work.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El total de series no cambia en esta proyección; algunos músculos pueden perder trabajo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O total de series non cambia nesta proxección; algúns músculos poden perder traballo."
+          }
+        }
+      }
+    },
     "The whole session stays within {1} of your longest run in the last {2} days, walking included.": {
       "extractionState": "manual",
       "localizations": {
@@ -26712,6 +26865,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non hai un prazo fixo: como te atopas decide cando volver adestrar."
+          }
+        }
+      }
+    },
+    "These averages use the target cadence. Optional routines and session limits stay unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas medias usan la frecuencia objetivo. Las rutinas opcionales y los límites de sesiones no cambian."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas medias usan a frecuencia obxectivo. As rutinas opcionais e os límites de sesións non cambian."
           }
         }
       }
@@ -27001,6 +27171,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta gravación non mostra se camiñaches, así que se usa a túa resposta."
+          }
+        }
+      }
+    },
+    "This removes {1} working sets/week on average. Equal gains are not guaranteed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto elimina una media de {1} series efectivas/semana. No se garantizan las mismas ganancias."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto elimina unha media de {1} series efectivas/semana. Non se garanten as mesmas ganancias."
           }
         }
       }
@@ -30184,6 +30371,23 @@
         }
       }
     },
+    "Weekly dose is unknown; equal-volume outcomes cannot be inferred.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se desconoce la dosis semanal; no se pueden inferir resultados con el mismo volumen."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descoñécese a dose semanal; non se poden inferir resultados co mesmo volume."
+          }
+        }
+      }
+    },
     "Weekly strength goal complete.": {
       "extractionState": "manual",
       "localizations": {
@@ -30847,6 +31051,23 @@
         }
       }
     },
+    "With weekly volume equated, frequency has little independent effect on muscle growth; strength may benefit from more frequent practice (strong evidence). This does not predict equal outcomes after losing sets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con el mismo volumen semanal, la frecuencia tiene poco efecto independiente sobre el crecimiento muscular; la fuerza puede beneficiarse de practicar más a menudo (evidencia sólida). Esto no predice resultados iguales al perder series."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co mesmo volume semanal, a frecuencia ten pouco efecto independente sobre o crecemento muscular; a forza pode beneficiarse de practicar máis a miúdo (evidencia sólida). Isto non predí resultados iguais ao perder series."
+          }
+        }
+      }
+    },
     "With your dog?": {
       "extractionState": "manual",
       "localizations": {
@@ -31187,19 +31408,19 @@
         }
       }
     },
-    "You did about {1} a week lately. With the same weekly sets, fewer sessions build about the same muscle and nearly the same strength.": {
+    "You did about {1} a week lately. This simpler option keeps each routine unchanged and lowers the weekly target; it does not move missed sets into other sessions.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Últimamente hiciste unas {1} por semana. Con las mismas series semanales, menos sesiones dan casi el mismo músculo y casi la misma fuerza."
+            "value": "Últimamente hiciste unas {1} por semana. Esta opción más sencilla mantiene cada rutina y reduce el objetivo semanal; no traslada las series perdidas a otras sesiones."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ultimamente fixeches unhas {1} por semana. Coas mesmas series semanais, menos sesións dan case o mesmo músculo e case a mesma forza."
+            "value": "Ultimamente fixeches unhas {1} por semana. Esta opción máis sinxela mantén cada rutina e reduce o obxectivo semanal; non traslada as series perdidas a outras sesións."
           }
         }
       }
@@ -35076,6 +35297,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}: {2} series/semana, por debaixo do rango útil."
+          }
+        }
+      }
+    },
+    "{1}: {2} → {3} sets/week (direct + half indirect).": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}: {2} → {3} series/semana (directas + la mitad de las indirectas)."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}: {2} → {3} series/semana (directas + a metade das indirectas)."
           }
         }
       }

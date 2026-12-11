@@ -244,7 +244,13 @@ public final class RoutinesModel {
         let planToday = dueRoutine.flatMap { routine in
             assessment.map { PlanToday(session: routine.name, readiness: $0) }
         }
-        planChecks = review.map { PlanFollowUpText.rows($0, today: planToday, format: format) } ?? []
+        planChecks = review.map {
+            PlanFollowUpText.rows(
+                $0, today: planToday, format: format, routines: routines,
+                exercises: Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+                exerciseSettings: snapshot?.settingsFailed == false ? snapshot?.record.settings : nil
+            )
+        } ?? []
         let record = snapshot?.record ?? TrainingRecord(
             sessions: sessions, exercises: catalog, settings: [:], routines: routines,
                                     runs: [], checkIns: recentCheckIns)

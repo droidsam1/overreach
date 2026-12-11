@@ -788,15 +788,20 @@ Reviewed 2026-11-27. See [ADR-0047](adr/0047-muscle-balance-alerts.md) for rollo
 With weekly volume equated, frequency has little independent effect on hypertrophy; strength may benefit from
 more frequent practice. Pelland's volume-adjusted analysis agrees in direction, with diminishing returns for strength.
 This does not predict equal outcomes when fewer sessions also remove working sets.
-→ The current missed-session follow-up offers fewer weekly sessions, but applying it changes session count only.
-It does not redistribute sets. Its volume-equated rationale needs a before/after dose check and explicit reduced-dose
-wording ([#579](https://github.com/droidsam1/overreach/issues/579)); this review changes no implementation.
+→ The missed-session follow-up offers a simpler reduced-dose option, with before/after target-rotation working
+sets and fractional muscle sets. It changes cadence only and never redistributes sets. The adherence proposal is
+labelled heuristic; this frequency evidence explains the trade-off, not equal gains after losing sets. Optional
+sessions are excluded from target averages. Missing inputs or unsupported temporary prescriptions suppress numbers.
 Refs: Schoenfeld, Grgic & Krieger 2019, J Sports Sci 37:1286; Grgic et al. 2018, Sports Med 48:1207;
 Saric et al. 2019, J Strength Cond Res 33:S122;
 [Pelland et al. 2026](https://doi.org/10.1007/s40279-025-02344-w)
 ([full-text copy](https://www.fisiologiadelejercicio.com/wp-content/uploads/2025/12/The-Resistance-Training-Dose-Response.pdf),
 results and limitations checked).
-Reviewed 2026-12-11: distinguished volume-adjusted evidence from the current action's actual behavior.
+Reviewed 2026-12-11 (#579): adversarial check against Pelland's full-text results and limitations and
+[Pritchard's practical prioritization guidance](https://www.strongerbyscience.com/adaptable-training-program/).
+Rejected equal-strength and equal-hypertrophy promises after removing sets; even equal total sets do not ensure
+equal per-muscle work. No redistribution or new dose threshold is offered. Group averages cannot predict an
+individual's response; a base-rotation projection is not a forecast of completed work or gains.
 
 ### `retraining-after-break` — moderate
 A break of up to ~10 weeks lowers strength and size, but they come back quickly with retraining, and after a

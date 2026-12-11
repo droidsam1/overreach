@@ -43,6 +43,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Train previews the actual weekly target and muscle work before reducing strength sessions, labels lost sets
+  explicitly and reports unknown inputs instead of promising equal gains. Routines stay unchanged (#579).
 - Train shows available-load confirmation from the start and separates non-comparable machine weights from
   normal load adjustments, preserving reps and effort and excluding those weights from progression (#557).
 - Week re-planning uses the shared residual-fatigue model for moved runs and strength, accounting for routine

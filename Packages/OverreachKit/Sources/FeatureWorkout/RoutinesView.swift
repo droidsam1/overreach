@@ -334,6 +334,9 @@ private struct PlanCheckView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             ReadingLinks(items: check.readings.map(ReadingLinkItem.init))
+            ForEach(check.dosePreview, id: \.self) { line in
+                Text(line).font(.footnote).foregroundStyle(.secondary)
+            }
             if let action = check.actionTitle {
                 Button(action, action: onAccept)
                     .buttonStyle(PrimaryButtonStyle())

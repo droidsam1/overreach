@@ -7,6 +7,8 @@ extension MuscleBalance {
         private static let catalog = Dictionary(uniqueKeysWithValues: ExerciseCatalog.builtIn.map { ($0.id, $0) })
 
         public var directSets: [MuscleGroup: Double] = [:]
+        /// Prescribed working sets, counted once per exercise (a unilateral set is one set per side).
+        public var workingSets: Double = 0
         public var fractionalSets: [MuscleGroup: Double] = [:]
         public var patternSets: [MovementPattern: Double] = [:]
         public var pushSets: Double = 0
@@ -18,6 +20,7 @@ extension MuscleBalance {
 
         mutating func record(_ sets: Int, of exercise: Exercise?) {
             guard sets > 0 else { return }
+            workingSets += Double(sets)
             guard let exercise, !exercise.needsMuscleMapping else {
                 hasUnmappedSets = true
                 return
@@ -59,6 +62,7 @@ extension MuscleBalance {
         }
 
         mutating func add(_ volume: SessionVolume, weight: Double) {
+            workingSets += volume.workingSets * weight
             for (muscle, count) in volume.directSets {
                 directSets[muscle, default: 0] += count * weight
             }
