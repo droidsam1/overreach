@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Analytics detects an optional fuelling-pattern cue from at least three sustained recovery signals, with explicit
+  reasons and heuristic evidence. Separate menstrual referral flags respect tracking coverage and recorded exclusions;
+  neither rule changes training loads. Screen integration follows separately (#527).
 - Settings offers an optional, read-only Apple Health body-mass trend for recovery context. It compares two
   14-day medians and can be paused for eight weeks during an intentional weight change. Readings stay local
   and are excluded from backups, reports and AI context (#526).

@@ -1208,7 +1208,7 @@ number in the app; the cue tells the user a clinician or dietitian can assess it
 ### `fuelling-pattern-cue` — heuristic
 Under-recovery from low energy availability looks like overtraining (fatigue, flat performance, HRV or resting HR off
 baseline). LEA looks common in male endurance athletes in small, competitive samples (about 47 % high risk in 108 men
-with female cut-points); no prevalence for recreational hybrid athletes was found. → Planned cue, opt-in only: three or
+with female cut-points); no prevalence for recreational hybrid athletes was found. → Opt-in Analytics cue: three or
 more of body-mass trend decline, low energy answers, flat or falling performance, persistent HRV deviation (resting HR
 alone never counts: it did not differ between low and adequate energy days in one 2026 abstract) and, with natural-cycle tracking, missing or irregular cycle over about 4 weeks. Wording is "consider
 fuelling / talk to a doctor or sports dietitian", noting overtraining looks the same and a normal weight does not
@@ -1217,7 +1217,17 @@ weight-loss nudge. The combination and window are a heuristic following IOC list
 [Mountjoy et al. 2023](https://pubmed.ncbi.nlm.nih.gov/37752011/) ·
 [male endurance LEA survey](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6843850/) ·
 [male LEA systematic review](https://pure.ul.ie/en/publications/low-energy-availability-in-male-athletes-a-systematic-review-of-i/).
-Reviewed 2026-12-09.
+Reviewed 2026-12-11 for #527 against the IOC 2023 consensus and CAT2 rationale
+([CAT2](https://bjsm.bmj.com/content/57/17/1109)). Adversarial review: these sources do not validate the combination,
+HRV specificity or any persistence cutoff. The rule therefore remains heuristic. Low energy means answers 1–2/5
+on at least half the observed days in each consecutive 14-day window (at least two answers per window).
+Persistent HRV means a precomputed baseline deviation on at least half the observed days in each window (at least
+seven comparisons per window). Conflicting duplicates count against a signal; stale and future days do not count.
+Performance accepts a current comparable PerformanceTrend assessment; insufficient evidence never counts. Intentional
+weight change removes only the mass reason, while an available mass trend remains mandatory. Known menstrual referral
+flags suppress the cue. No sources establish sensitivity or specificity for recreational hybrid athletes.
+Synthetic scenarios cover the rule and boundaries; no consenting real history with body mass was available. The owner
+accepted proceeding without that replay on 2026-12-11. Real-history alert frequency remains unvalidated before release.
 
 ### `body-mass-trend` — heuristic
 Daily body mass moves with hydration, glycogen and gut content (NATA ties a session loss above 5 % to impaired
@@ -1256,7 +1266,16 @@ nothing is scored; help text names persistent loss of morning erections or low l
 [AAP Triad handout](https://www.aap.org/globalassets/publications/coya/female-athlete-triad_final_secured.1.0.pdf) ·
 [AFP 2018](https://www.aafp.org/pubs/afp/issues/2018/0415/p499.html) ·
 [StatPearls](https://www.ncbi.nlm.nih.gov/books/NBK430787/) ·
-[Amenorrhea in the Female Athlete, PMID 27031318](https://pubmed.ncbi.nlm.nih.gov/27031318/). Reviewed 2026-12-09.
+[Amenorrhea in the Female Athlete, PMID 27031318](https://pubmed.ncbi.nlm.nih.gov/27031318/) ·
+[ASRM committee opinion 2024](https://www.asrm.org/practice-guidance/practice-committee-documents/current-evaluation-of-amenorrhea/) ·
+[Triad Coalition 2025, Part 2](https://doi.org/10.1007/s40279-025-02332-0).
+Reviewed 2026-12-11 for #527. Adversarial review: ASRM supports investigation at three/six months, but says more than
+three months for previously regular cycles; this rule includes the calendar-month anniversary as the accepted ADR
+specifies. The 2025 Triad update uses fewer than six periods per year and different cycle-length risk bands, so fewer
+than five is a conservative ADR-specific referral trigger, not a universal clinical threshold. Repetition means the
+two most recent completed cycles both exceed 35 days (heuristic). Confirmed continuous tracking is required: sparse
+imports alone cannot establish absent periods; a full year is required for the annual count. All exclusions disable
+these flags. No diagnosis or causal link to fuelling is inferred.
 
 ### `nutrition-tracking-harms` — limited (guardrail)
 Calorie-tracker use associates with eating concern and restraint (cross-sectional; Simpson and Mazzeo 2017); athlete data
