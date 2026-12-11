@@ -10,8 +10,12 @@ public struct DraftSet: Identifiable, Hashable, Codable, Sendable {
     public var weightKg: Double?
     public var reps: Int?
     public var rpe: Double?
-    public var durationSeconds: Double?
-    public var distanceMeters: Double?
+    public var durationSeconds: Double? {
+        didSet { if durationSeconds != oldValue && !isDone { hasManualTarget = true } }
+    }
+    public var distanceMeters: Double? {
+        didSet { if distanceMeters != oldValue && !isDone { hasManualTarget = true } }
+    }
     public var isDone: Bool
     /// A suggested warm-up set: saved as a warm-up, so it never counts for progress or volume.
     public let isWarmUp: Bool
@@ -455,6 +459,10 @@ public final class WorkoutModel {
     private var rotationCap: RotationAdjustment.Outcome?
     private var startsFromRotationHistory = false
     private var workoutDose: WorkoutDose?
+    var setsBeforeShortening: ShorterSessionUndo? {
+        didSet { saveDraft() }
+    }
+    public var canUndoShortening: Bool { setsBeforeShortening != nil }
     public private(set) var routinePreview: RoutinePreview?
     public var routineAdaptationNotice: String? { workoutDose?.reason }
     /// Exercises of the session in progress. Views bind to it directly (`$model.exercises`).
@@ -649,6 +657,7 @@ public final class WorkoutModel {
         rotationCap = nil
         startsFromRotationHistory = false
         workoutDose = nil
+        setsBeforeShortening = nil
         exercises = []
         failure = nil
         draftNotice = nil
@@ -804,7 +813,7 @@ public final class WorkoutModel {
 
     /// Recomputes targets for exercises with no completed set (e.g. after changing the session focus).
     public func refreshTargets() async {
-        guard let sessionID, !isSavingSession, !isPreparingSession else { return }
+        guard let sessionID, !isSavingSession, !isPreparingSession, !canUndoShortening else { return }
         let pending = exercises.filter { $0.unavailableSetIndices == nil && !$0.sets.contains(where: \.isDone) }
         for current in pending {
             var refreshed = await prepare(current.exercise, id: current.id)
@@ -1077,6 +1086,7 @@ public final class WorkoutModel {
     /// Brings the session up to date after progression settings changed elsewhere. Only affected exercises are
     /// touched, so typed values survive; exercises with completed sets keep their sets and update the target.
     public func applySettingsChanges() async {
+        guard !canUndoShortening else { return }
         await loadProfilePreferences()
         guard let sessionID, !isSavingSession, !isPreparingSession else { return }
         for current in exercises {
@@ -1566,6 +1576,7 @@ public final class WorkoutModel {
         rotationRPECap = pendingDraft.rotationRPECap
         rotationCap = pendingDraft.rotationCap
         workoutDose = pendingDraft.dose
+        setsBeforeShortening = pendingDraft.setsBeforeShortening
         startsFromRotationHistory = pendingDraft.startsFromRotationHistory ?? false
         effortScale = pendingDraft.effortScale
         exercises = pendingDraft.exercises
@@ -1592,7 +1603,8 @@ public final class WorkoutModel {
             id: sessionID, startedAt: startedAt, name: sessionName, notes: sessionNotes, focus: sessionFocus,
             routine: sessionRoutine, effortScale: effortScale, exercises: exercises, rest: rest.draft,
             rotationRPECap: rotationRPECap, startsFromRotationHistory: startsFromRotationHistory ? true : nil,
-            rotationCap: rotationCap, autoAdjustPendingSets: autoAdjustPendingSets, dose: workoutDose
+            rotationCap: rotationCap, autoAdjustPendingSets: autoAdjustPendingSets, dose: workoutDose,
+            setsBeforeShortening: setsBeforeShortening
         )
     }
 
