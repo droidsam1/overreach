@@ -141,3 +141,74 @@ after the first run was a squat session without a recorded adjustment. The next 
 after the second run was still pending when the backup was taken. No adjusted session is
 available for an RPE or load comparison, and these counts cannot estimate action frequency
 when the rotation is eligible.
+
+
+## Third pass: recovery and overreaching (2026-12-11)
+
+At the user's request a separate subagent investigated scientific evidence, useful coaching heuristics,
+expert committees, professional/elite practice and specialist-forum edge cases for running and strength recovery.
+It compared fresh `origin/main` b89f6fb with open and completed work. The coordinator checked the actionable
+proposals and core references before filing issues. This was a targeted source review, not a new systematic review
+or independent extraction of every primary trial. All sources below were checked 2026-12-11.
+
+### Gaps worth implementing
+
+| Issue | What already ships | Additional useful behavior |
+| --- | --- | --- |
+| [#584 Post-marathon return](https://github.com/droidsam1/overreach/issues/584) | Generic short-term run carryover, pre-race taper review and future-race protection. | Confirm completed road marathon, offer an optional easy return and review an early hard slot. |
+| [#585 Shorter sleep week](https://github.com/droidsam1/overreach/issues/585) | Acute short-sleep rule, seven-night median/general tip, timing and regularity. | Compare personal recent/reference duration and offer a practical opportunity action when scheduling limits sleep. |
+| [#586 Deload follow-through](https://github.com/droidsam1/overreach/issues/586) | Fatigue-aware deload proposals, accepted dates and temporary routine targets. | Show actual logged dose and optional athlete feedback, then offer a comfortable return/review if useful. |
+| [#587 Comparable easy-run effort](https://github.com/droidsam1/overreach/issues/587) | Measured run RPE, pace-execution review and HR/pace trends. | Optional RPE comparison at confirmed repeat demand; inspect conditions instead of diagnosing fatigue. |
+
+See the [new evidence entries](evidence.md#recovery-follow-ups-third-pass-2026-12-11) for source links,
+proposed windows/thresholds and their uncertainty. All four issues deliver working behavior, with any necessary
+ADR/data work within the task. The first three are the stronger practical priorities. #587 needs explicit
+comparability and should start opt-in; its higher-RPE alert can remain suppressed when recordings do not support it.
+
+The proposals reuse existing Today/Plan actions and source composition. #506 owns the broader week planner,
+#493 rotation-aware placement, #349 circadian threshold validation, #526–528 fuelling and #529 heat. These tickets
+are related scopes, not missing prerequisite implementations for the four new issues. Strength effort creep and
+multi-day readiness proposals already exist and do not need duplicate rules.
+
+### What was checked and what could refute it
+
+- **Marathon return:** Martinez-Navarro's road-marathon RCT abstract and Zhou's 2026 half-marathon MRI methods,
+  results and limitations (subagent) differ in event, start time, intensity and endpoints. Neither validates hard
+  hybrid training clearance. Higdon's novice template and Pfitzinger's easy-return advice corroborate gradual
+  practice but differ in timing. A [specialist forum thread](https://www.reddit.com/r/Marathon_Training/comments/1rrxc8t/is_hal_higdons_marathon_recovery_plan_necessary/)
+  was read for individual variation only (anecdote). A seven-day review window does not mean recovery on day eight.
+- **Sleep:** Walsh's consensus toolbox, Cunha's systematic-review methods/results/limitations, Roberts' small
+  endurance-athlete trial abstract/review table and [AIS sleep guidance](https://www.ausport.gov.au/ais/rest-hub/sleep)
+  support a practical opportunity option. No source validates a one-hour personal-drop detector. Source error,
+  constrained schedules and trouble sleeping despite enough opportunity can defeat the action.
+- **Deload follow-through:** Rogerson's athlete survey and Bell's coach Delphi support judging how the week felt.
+  Coleman and the 2026 reduced-volume novice RCT do not establish a universally beneficial deload schedule.
+  Regression to mean, life stress, running and incomplete logs prevent an efficacy verdict from one response.
+- **Comparable effort:** Roete's full-text designs/tables/discussion, Saw's monitoring-review sections, Duignan's
+  review excerpts and [AIS wellness practice](https://support.sportsintel.ausport.gov.au/hc/en-us/articles/9612727024015-AMS-WELLNESS)
+  support listening to athlete reports, with weak transfer from controlled overload tests to free easy running.
+  An [AdvancedRunning thread](https://www.reddit.com/r/AdvancedRunning/comments/1lxx7f8) was checked for mismatched
+  workout/condition comparisons (anecdote). A noisy alert should become a descriptive comparison or be suppressed.
+
+### Recovery and overreaching limits
+
+The [ECSS/ACSM consensus](https://pubmed.ncbi.nlm.nih.gov/23247672/) (abstract/diagnostic passage checked by
+subagent) and the [strength overtraining review](https://pubmed.ncbi.nlm.nih.gov/31820373/) (abstract) do not validate
+an app diagnosis or a wearable-only overreaching verdict. Persistent underperformance is nonspecific. A higher or
+lower HRV, normal body mass or a hard-feeling run does not settle the cause. The
+[overreaching/energy-availability synthesis](https://pubmed.ncbi.nlm.nih.gov/35819582/) (abstract) also supports
+keeping fuelling context separate rather than treating stable mass as reassurance.
+
+No new per-muscle recovery clocks or generic eccentric-dose caps are proposed. Existing `ConcurrentFatigue` and
+`RunCarryover` already use timing, unusual demand, hills and symptoms. The
+[NSCA/CSCCa return guidance](https://www.nsca.com/about-us/position-statements/safe-return-to-training/) was checked
+for professional practice; its collegiate transition context does not establish a general hybrid return formula.
+
+Recovery modalities were checked rather than promoted into a shopping list. An
+[overlap-aware cold-water umbrella](https://pmc.ncbi.nlm.nih.gov/articles/PMC13694667/),
+[adaptation umbrella](https://doi.org/10.1186/s40798-026-01116-8) and
+[elite-endurance recovery network review](https://pmc.ncbi.nlm.nih.gov/articles/PMC13531764/) were inspected in
+abstract/methods/results or conclusion excerpts by the subagent. Comfort and short-term markers are different from
+long-term adaptation. [ASC/AIS practice guidance](https://www.ausport.gov.au/clearinghouse/evidence/sports-performance-recovery/)
+puts sleep/rest and adequate food first. This pass supports optional comfort choices, without automatic cold-water,
+compression, stretching or massage prescriptions or a claim that those methods never help.

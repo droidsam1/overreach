@@ -191,6 +191,10 @@ Finish line: strength and running agree on the week an athlete under stress is o
 
 ### 10. Validate the steadier week
 
+Logged-dose and optional end-of-week athlete feedback are tracked by
+[#586](https://github.com/droidsam1/overreach/issues/586); see the
+[2026-12-11 recovery review](../evidence-readiness-and-hybrid.md#third-pass-recovery-and-overreaching-2026-12-11).
+
 - [ ] Real-device check of the card, the question flow and the logger targets under the steadier week; record it in
   [#21](https://github.com/droidsam1/overreach/issues/21).
 - [ ] Adversarial evidence review of the stress question and the "what may help" lines
