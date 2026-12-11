@@ -31,6 +31,7 @@ struct ExerciseSubstitutionView: View {
         Form {
             Section {
                 Text(original.exercise.displayName).font(.headline)
+                Text(verbatim: original.exercise.substitutionSummary).font(.subheadline)
                 Text(verbatim: model.targetSummary(for: original).targetLine)
                 Picker("Confirm today's purpose", selection: $focus) {
                     Text("Unconfirmed purpose").tag(TrainingFocus?.none)
@@ -96,7 +97,7 @@ struct ExerciseSubstitutionView: View {
         let edited = preview.edited(load: load, unit: model.weightUnit, reps: reps, rpe: rpe)
         return Section {
             Text(preview.replacement.exercise.displayName).font(.headline)
-            Text(verbatim: preview.explanation)
+            Text(verbatim: edited.explanation)
             Text(verbatim: preview.basis)
             Text(verbatim: model.targetSummary(for: edited.replacement).targetLine)
             if !preview.replacement.usesDuration {
@@ -128,6 +129,7 @@ struct ExerciseSubstitutionView: View {
                     failed = true
                 }
             }
+            .buttonStyle(.borderedProminent)
             .disabled(!preview.canApply(load: load, difficulty: difficulty))
             Button("Choose another exercise") { self.preview = nil }
         }

@@ -26,4 +26,20 @@ public enum ExerciseSubstitution {
             evidence: EvidenceReference(key: "exercise-substitution", level: reviewed ? .moderate : .heuristic)
         )
     }
+
+    /// Original loads are deliberately ignored. First-set effort and the sparse-history threshold are heuristics.
+    public static func startingTarget(
+        original: [PlannedSet], own: [PlannedSet], count: Int, comparableHistory: Bool, bodyweight: Bool
+    ) -> ExerciseTarget {
+        let sets = (0..<max(0, count)).map { index in
+            let baseline = own.isEmpty ? nil : own[min(index, own.count - 1)]
+            let intended = original.isEmpty ? nil : original[min(index, original.count - 1)]
+            return PlannedSet(
+                weightKg: bodyweight ? nil : (comparableHistory ? baseline?.weightKg : nil),
+                reps: intended?.reps ?? baseline?.reps ?? 8,
+                targetRPE: min(intended?.targetRPE ?? baseline?.targetRPE ?? 7, comparableHistory ? 9 : 7)
+            )
+        }
+        return ExerciseTarget(sets: sets, reasons: comparableHistory ? [.equipmentAdjusted] : [.noHistory])
+    }
 }

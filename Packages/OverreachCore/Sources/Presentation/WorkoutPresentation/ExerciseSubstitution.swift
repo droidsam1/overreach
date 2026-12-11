@@ -72,8 +72,7 @@ extension WorkoutModel {
 
 extension SubstitutionChoice {
     public var details: String {
-        let muscles = MuscleGroup.allCases.filter(exercise.primaryMuscles.contains).map(\.displayName)
-        return (muscles + [exercise.equipment.displayName]).joined(separator: " · ")
+        exercise.substitutionSummary
     }
 }
 
@@ -125,16 +124,10 @@ extension DraftExercise {
         let source = original.target.sets.enumerated().compactMap { index, target in
             carriesIntent && !original.isCompletedWorkingSet(at: index) ? target : nil
         }
-        let targets = (0..<count).map { index in
-            let own = self.target.sets
-            let baseline = own.isEmpty ? nil : own[min(index, own.count - 1)]
-            let intended = source.isEmpty ? nil : source[min(index, source.count - 1)]
-            return PlannedSet(
-                weightKg: exercise.equipment == .bodyweight ? nil : (comparable ? baseline?.weightKg : nil),
-                reps: intended?.reps ?? baseline?.reps ?? 8,
-                targetRPE: min(intended?.targetRPE ?? baseline?.targetRPE ?? 7, comparable ? 9 : 7)
-            )
-        }
+        let targets = ExerciseSubstitution.startingTarget(
+            original: source, own: target.sets, count: count,
+            comparableHistory: comparable, bodyweight: exercise.equipment == .bodyweight
+        ).sets
         let timedTemplate = self.usesDuration ? self.sets.first : nil
         self.target = ExerciseTarget(sets: targets, reasons: comparable ? [.equipmentAdjusted] : [.noHistory])
         self.sets = targets.enumerated().map { index, target in
@@ -153,5 +146,12 @@ extension DraftExercise {
         self.warmUpPlan = []
         self.isPrescribedByRoutine = false
         self.unavailableSetIndices = []
+    }
+}
+
+extension Exercise {
+    public var substitutionSummary: String {
+        let muscles = MuscleGroup.allCases.filter(primaryMuscles.contains).map(\.displayName)
+        return (muscles + [equipment.displayName]).joined(separator: " · ")
     }
 }

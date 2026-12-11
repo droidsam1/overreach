@@ -905,6 +905,9 @@ public final class WorkoutModel {
             original: original, count: count, comparable: comparable,
             carriesIntent: focus == .hypertrophy && permitsSubstitutionDose(original)
         )
+        replacement.focus = focus
+        replacement.isFocusInferred = false
+        replacement.restSeconds = FocusPrescription.for(focus ?? .hypertrophy).restSeconds
         let choice = substitutionChoices(for: original, query: "", focus: focus, feasible: feasible)
             .first { $0.id == substitute.id }
         return SubstitutionPreview(
