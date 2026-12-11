@@ -67,6 +67,35 @@ public enum PairedSets {
         }
     }
 
+    public struct TimedSet: Sendable {
+        public let duration: Double?
+        public let isPending: Bool
+
+        public init(duration: Double? = nil, isPending: Bool = true) {
+            self.duration = duration
+            self.isPending = isPending
+        }
+    }
+
+    /// Retains original round positions when estimating only the remaining rows of a live workout.
+    public static func remainingSeconds(_ pair: ExercisePair, first: [TimedSet], second: [TimedSet]) -> Double {
+        let steps = order(pair, firstCount: first.count, secondCount: second.count).filter { step in
+            (step.exerciseID == pair.first ? first : second)[step.setIndex].isPending
+        }
+        var end = 0.0
+        var last: [UUID: Double] = [:]
+        for (index, step) in steps.enumerated() {
+            if index > 0 {
+                end += Double(pause(pair, previous: steps[index - 1].exerciseID, next: step.exerciseID,
+                                    elapsedSinceNext: last[step.exerciseID].map { end - $0 }))
+            }
+            let duration = (step.exerciseID == pair.first ? first : second)[step.setIndex].duration
+            end += duration.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } ?? 30
+            last[step.exerciseID] = end
+        }
+        return end
+    }
+
     public static func duration(
         _ pair: ExercisePair, firstCount: Int, secondCount: Int, setSeconds: ClosedRange<Int> = 20...45
     ) -> Duration {

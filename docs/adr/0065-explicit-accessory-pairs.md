@@ -34,7 +34,8 @@ exercise's remaining recovery since its last completed set. Actual elapsed time,
 counts toward recovery. Solo tails use their own reference. Timer +/- and Skip are explicit athlete overrides,
 not edits to the saved pair prescription. No halving rest. The preview and plan estimator simulate this same
 schedule with 20–45 seconds per set, show a duration range and a possible saving range including no saving;
-equipment delays, warm-ups and setup are excluded and can erase savings.
+equipment delays, warm-ups and setup are excluded and can erase savings. Shorter-session budgets use the same
+paired schedule at their shared 30-second allowance, retain pending round order and reject stale pair edits.
 
 Only explicitly entered, local set RPE/RIR feeds existing set autoregulation. Session breathlessness, lactate,
 pairing and overall effort do not establish missed muscular RIR, change targets or add recovery days. Explain

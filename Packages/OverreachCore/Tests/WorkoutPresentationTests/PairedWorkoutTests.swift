@@ -209,4 +209,29 @@ struct PairedWorkoutTests {
         #expect(!workout.rest.isActive)
         #expect(workout.exercises[0].workingSets[0].isDone)
     }
+
+    @Test func shorteningUsesPairTimingRejectsStalePairEditsAndRestoresRounds() async throws {
+        let store = TestStore(exercises: [firstExercise, secondExercise])
+        let draft = PairDraftStore(), clock = PairClock()
+        let workout = model(store, draft, clock)
+        await workout.start(routine)
+        workout.pair(try #require(workout.pairChoices.first), confirmed: true)
+        var pair = try #require(workout.pairs.first)
+        let preview = workout.shorterSessionPreview(
+            minutes: 9, protected: [workout.exercises[0].id], allowOmission: false)
+        #expect(preview.canApply)
+        #expect(preview.time == "Estimated remaining minutes: 10 to 9")
+        pair.transitionSeconds = 45
+        workout.updatePair(pair)
+        #expect(!workout.applyShorterSession(preview))
+        let current = workout.shorterSessionPreview(
+            minutes: 9, protected: [workout.exercises[0].id], allowOmission: false)
+        #expect(workout.applyShorterSession(current))
+        #expect(workout.pairs == [pair])
+        #expect(workout.exercises[1].workingSets.count == 1)
+        workout.undoShorterSession()
+        #expect(workout.exercises[1].workingSets.count == 2)
+        #expect(workout.pairs == [pair])
+        #expect(workout.nextPairedSet(pair.id)?.title == "Round 1: Curl")
+    }
 }

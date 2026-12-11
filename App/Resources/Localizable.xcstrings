@@ -19151,6 +19151,23 @@
         }
       }
     },
+    "Pair timing is included in the session total.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El tiempo del par está incluido en el total de la sesión."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tempo do par está incluído no total da sesión."
+          }
+        }
+      }
+    },
     "Pair {1}": {
       "extractionState": "manual",
       "localizations": {

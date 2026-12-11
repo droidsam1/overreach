@@ -66,4 +66,21 @@ struct PairedSetsTests {
         #expect(
             PairedSets.pause(pair, previous: secondExercise.id, next: firstExercise.id, elapsedSinceNext: 240) == 30)
     }
+
+    @Test func shorterSessionUsesPairRecoveryAndRetainsPendingRoundOrder() {
+        let pair = ExercisePair(first: firstExercise.id, second: secondExercise.id, roundSeconds: 180,
+                                firstRecoverySeconds: 180, secondRecoverySeconds: 120)
+        let first = ShorterSession.ExerciseWork(id: pair.first,
+                                               rows: (0..<3).map { _ in .init(id: UUID()) }, restSeconds: 180)
+        let second = ShorterSession.ExerciseWork(id: pair.second,
+                                                rows: (0..<2).map { _ in .init(id: UUID()) }, restSeconds: 120)
+        let proposal = ShorterSession.propose([first, second], protected: [pair.first], budgetSeconds: 540,
+                                             pairs: [pair])
+        #expect(proposal.beforeSeconds == 570)
+        #expect(proposal.afterSeconds == 510)
+        #expect(proposal.status == .withinEstimate)
+        #expect(proposal.pairs == [pair])
+        #expect(PairedSets.remainingSeconds(pair,
+            first: [.init(isPending: false), .init(), .init()], second: [.init(), .init()]) == 510)
+    }
 }
