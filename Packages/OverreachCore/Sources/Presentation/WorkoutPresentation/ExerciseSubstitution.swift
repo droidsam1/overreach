@@ -1,0 +1,157 @@
+import Analytics
+import Domain
+import Foundation
+import PresentationKit
+
+public struct SubstitutionChoice: Identifiable {
+    public let exercise: Exercise
+    public let tier: SubstitutionTier
+    public let explanation: String
+    public var id: UUID { exercise.id }
+}
+
+public enum SubstitutionTier: Int, CaseIterable {
+    case keepsGoal, variation, other
+
+    public var title: String {
+        switch self {
+        case .keepsGoal: L10n.text("Keeps today's goal")
+        case .variation: L10n.text("Variations")
+        case .other: L10n.text("All other exercises")
+        }
+    }
+}
+
+public struct SubstitutionPreview {
+    public let original: DraftExercise
+    public let replacement: DraftExercise
+    public let basis: String
+    public let explanation: String
+}
+
+extension WorkoutModel {
+    public func substitutionChoices(
+        for original: DraftExercise, query: String, focus: TrainingFocus?, feasible: Bool
+    ) -> [SubstitutionChoice] {
+        Exercise.byDisplayName(SearchText.filter(catalog, by: query))
+            .filter { $0.id != original.exercise.id }
+            .map { candidate in
+                let result = ExerciseSubstitution.assess(
+                    original: original.exercise, substitute: candidate,
+                    confirmedFocus: priorityStrengthLifts.contains(original.exercise.id) ? .strength : focus,
+                    feasibleDose: feasible && permitsSubstitutionDose(original)
+                )
+                let explanation: String
+                if result.tier == .keepsGoal {
+                    explanation = L10n.text(
+                        "Trains chest and triceps. Chest growth goal retained with suitable difficulty."
+                    )
+                } else if result.isReviewedPair && (focus == .strength || focus == .mixed
+                    || priorityStrengthLifts.contains(original.exercise.id)) {
+                    explanation = L10n.text("Trains chest and triceps. Changes the barbell strength goal.")
+                } else if result.tier == .other {
+                    explanation = L10n.text("Goal preservation is unconfirmed.")
+                } else if result.changesEmphasis {
+                    explanation = L10n.text("Changes primary muscle emphasis. Goal preservation is unconfirmed.")
+                } else {
+                    explanation = L10n.text("Muscle overlap does not preserve exercise-specific strength or technique.")
+                }
+                return SubstitutionChoice(
+                    exercise: candidate, tier: SubstitutionTier(rawValue: result.tier.rawValue) ?? .other,
+                    explanation: explanation + " (" + result.evidence.level.displayName + ")"
+                )
+            }
+    }
+
+    func permitsSubstitutionDose(_ original: DraftExercise) -> Bool {
+        original.performanceProfile == nil && !original.target.sets.isEmpty && original.target.sets.allSatisfy {
+            (5...30).contains($0.reps)
+        }
+    }
+}
+
+extension SubstitutionChoice {
+    public var details: String {
+        let muscles = MuscleGroup.allCases.filter(exercise.primaryMuscles.contains).map(\.displayName)
+        return (muscles + [exercise.equipment.displayName]).joined(separator: " · ")
+    }
+}
+
+extension Array where Element == SubstitutionChoice {
+    public func inTier(_ tier: SubstitutionTier) -> [SubstitutionChoice] { filter { $0.tier == tier } }
+}
+
+extension SubstitutionPreview {
+    public func startingLoad(unit: WeightUnit) -> String {
+        guard let weight = unit.value(fromKilograms: replacement.workingSets.first?.weightKg) else { return "" }
+        return String(format: "%g", weight)
+    }
+
+    public func canApply(load: String, difficulty: String) -> Bool {
+        if replacement.exercise.equipment == .bodyweight {
+            return !difficulty.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        guard let value = Double(load.replacingOccurrences(of: ",", with: ".")) else { return false }
+        return value.isFinite && value >= 0
+    }
+}
+
+extension SubstitutionPreview {
+    public func edited(load: String, unit: WeightUnit, reps: Int, rpe: Double) -> SubstitutionPreview {
+        var edited = replacement
+        let timed = replacement.usesDuration
+        let weight = edited.exercise.equipment == .bodyweight ? nil
+            : unit.kilograms(from: Double(load.replacingOccurrences(of: ",", with: ".")))
+        for index in edited.target.sets.indices {
+            edited.target.sets[index].weightKg = weight
+            edited.target.sets[index].reps = max(1, min(30, reps))
+            edited.target.sets[index].targetRPE = max(5, min(9, rpe))
+        }
+        for index in edited.sets.indices {
+            edited.sets[index].weightKg = weight
+            if !timed { edited.sets[index].reps = max(1, min(30, reps)) }
+        }
+        let explanation = reps < 5 || rpe < 7
+            ? L10n.text("Goal preservation is unconfirmed.") : explanation
+        return SubstitutionPreview(original: original, replacement: edited, basis: basis, explanation: explanation)
+    }
+
+    public var startingReps: Int { replacement.workingSets.first?.reps ?? 8 }
+    public var startingRPE: Double { replacement.target.sets.first?.targetRPE ?? 7 }
+}
+
+extension DraftExercise {
+    mutating func prepareSubstitution(original: DraftExercise, count: Int, comparable: Bool, carriesIntent: Bool) {
+        let source = original.target.sets.enumerated().compactMap { index, target in
+            carriesIntent && !original.isCompletedWorkingSet(at: index) ? target : nil
+        }
+        let targets = (0..<count).map { index in
+            let own = self.target.sets
+            let baseline = own.isEmpty ? nil : own[min(index, own.count - 1)]
+            let intended = source.isEmpty ? nil : source[min(index, source.count - 1)]
+            return PlannedSet(
+                weightKg: exercise.equipment == .bodyweight ? nil : (comparable ? baseline?.weightKg : nil),
+                reps: intended?.reps ?? baseline?.reps ?? 8,
+                targetRPE: min(intended?.targetRPE ?? baseline?.targetRPE ?? 7, comparable ? 9 : 7)
+            )
+        }
+        let timedTemplate = self.usesDuration ? self.sets.first : nil
+        self.target = ExerciseTarget(sets: targets, reasons: comparable ? [.equipmentAdjusted] : [.noHistory])
+        self.sets = targets.enumerated().map { index, target in
+            var set = DraftSet(weightKg: target.weightKg, reps: target.reps)
+            set.prescriptionIndex = index
+            return set
+        }
+        if let template = timedTemplate {
+            self.target = ExerciseTarget(sets: [], reasons: [.noHistory])
+            self.sets = (0..<count).map { _ in
+                DraftSet(weightKg: template.weightKg, reps: nil, durationSeconds: template.durationSeconds,
+                         distanceMeters: template.distanceMeters)
+            }
+        }
+        self.firstProgressionChoices = nil
+        self.warmUpPlan = []
+        self.isPrescribedByRoutine = false
+        self.unavailableSetIndices = []
+    }
+}

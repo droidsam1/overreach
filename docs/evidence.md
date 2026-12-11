@@ -1774,6 +1774,27 @@ distance after a manageable conditioning interval is a small editable starting a
 [Oranchuk et al. 2019](https://pubmed.ncbi.nlm.nih.gov/30580468/) ·
 [ACSM 2026](https://doi.org/10.1249/MSS.0000000000003897)
 
+### `exercise-substitution` — moderate
+
+Reviewed 2026-12-11 against the [substitution design](design/exercise-substitution.md).
+The reviewed directional match is barbell bench press to floor push-ups for a confirmed chest hypertrophy
+purpose, conditional on suitable difficulty and a feasible rep/effort dose. It never preserves barbell-specific
+strength. ACSM's 2026 overview supports specificity; Kikuchi and Nakazato's small eight-week trial supports
+chest/triceps growth with appropriately adjusted push-ups. This is conditional programming guidance, not a
+claim of identical regional growth. Catalogue tags and row patterns surface variations only (heuristic).
+
+Adversarial review: the push-up trial cannot justify converting bench kilograms or body mass to resistance,
+generalizing to trained lifters or every setup, or inferring equivalence from EMG. Different row emphasis,
+unknown custom data and unknown purpose receive no equivalence claim. First-set calibration at RPE 7 and
+the two-exposure history threshold are conservative product heuristics; effort estimates can be inaccurate.
+Equipment and difficulty require athlete confirmation. No original load or e1RM enters a substitute target.
+
+Refs: [ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/);
+[Kikuchi and Nakazato 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5812864/);
+[Haugen et al. 2023](https://doi.org/10.1186/s13102-023-00713-4);
+[Kassiano et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35438660/);
+[Halperin et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/).
+
 ## Running intensities and plan checks
 
 Searched 2026-12-09, from search summaries and abstracts. See ADR-0061.

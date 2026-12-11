@@ -422,6 +422,7 @@ extension DraftExercise {
 @Observable
 public final class WorkoutModel {
     public private(set) var catalog: [Exercise] = []
+    public private(set) var priorityStrengthLifts: Set<UUID> = []
     /// Start time of the session in progress; `nil` when no session is open.
     public private(set) var startedAt: Date?
     public var sessionName = "Workout" {
@@ -596,6 +597,7 @@ public final class WorkoutModel {
 
     private func loadProfilePreferences() async {
         guard let profile = try? await profiles?.profile() else { return }
+        priorityStrengthLifts = profile.goal?.kind == .strength ? Set(profile.goal?.priorityLifts ?? []) : []
         applyEffortScale(profile.effortScale)
         weightUnit = profile.weightUnit
         let today = CalendarDay(clock())
@@ -881,6 +883,80 @@ public final class WorkoutModel {
             return
         }
         await applySettingsChanges()
+    }
+
+    /// Preview only: no mutation until the athlete confirms the changed prescription.
+    public func substitutionPreview(
+        for id: DraftExercise.ID, substitute: Exercise, focus: TrainingFocus?, feasible: Bool
+    ) async -> SubstitutionPreview? {
+        guard let original = exercises.first(where: { $0.id == id }),
+              substitute.id != original.exercise.id else { return nil }
+        let pending = original.workingSets.filter { !$0.isDone }
+        guard !pending.isEmpty else { return nil }
+        let count = pending.count
+        let focus = priorityStrengthLifts.contains(original.exercise.id) ? TrainingFocus.strength : focus
+        let now = clock()
+        let sessions = await recentSessions(now: now)
+        let context = Preparation(routine: nil, focus: focus, dose: sessionDose, cap: rotationRPECap, primed: true)
+        var replacement = await prepare(substitute, id: UUID(), context: context, sessions: sessions, now: now)
+        let comparable = substitute.equipment != .bodyweight
+            && ExerciseExposure.history(of: substitute.id, in: sessions).count >= 2
+        replacement.prepareSubstitution(
+            original: original, count: count, comparable: comparable,
+            carriesIntent: focus == .hypertrophy && permitsSubstitutionDose(original)
+        )
+        let choice = substitutionChoices(for: original, query: "", focus: focus, feasible: feasible)
+            .first { $0.id == substitute.id }
+        return SubstitutionPreview(
+            original: original, replacement: replacement,
+            basis: comparable
+                ? L10n.text("Based on this exercise's own history. Confirm the equipment and starting load.")
+                : L10n.text(
+                    "First-set calibration: choose a conservative load or difficulty, then adjust reps and effort."
+                ),
+            explanation: choice?.explanation ?? L10n.text("Goal preservation is unconfirmed.")
+        )
+    }
+
+    @discardableResult
+    public func applySubstitution(_ preview: SubstitutionPreview, load: String, difficulty: String) -> Bool {
+        guard !isSavingSession, let index = exercises.firstIndex(where: { $0.id == preview.original.id }),
+              exercises[index] == preview.original else { return false }
+        var replacement = preview.replacement
+        let bodyweight = replacement.exercise.equipment == .bodyweight
+        let weight = bodyweight ? nil : parsedLoad(load)
+        guard preview.canApply(load: load, difficulty: difficulty), bodyweight || weight != nil else {
+            return false
+        }
+        for position in replacement.sets.indices { replacement.sets[position].weightKg = weight }
+        for position in replacement.target.sets.indices { replacement.target.sets[position].weightKg = weight }
+        if bodyweight { replacement.notes = difficulty }
+        var original = exercises[index]
+        if original.sets.contains(where: \.isDone) {
+            let kept = original.workingSets.enumerated().filter { $0.element.isDone }
+            let unavailable = Set(original.unavailableSetIndices ?? [])
+            let retiredUnavailable = kept.enumerated().compactMap { newIndex, entry in
+                unavailable.contains(entry.element.prescriptionIndex ?? entry.offset) ? newIndex : nil
+            }
+            original.target = ExerciseTarget(sets: kept.compactMap { offset, set in
+                let targetIndex = set.prescriptionIndex ?? offset
+                return original.effectiveTarget.sets.indices.contains(targetIndex)
+                    ? original.effectiveTarget.sets[targetIndex] : nil
+            }, reasons: original.target.reasons)
+            original.sets = original.sets.filter(\.isDone)
+            var position = 0
+            for offset in original.sets.indices where !original.sets[offset].isWarmUp {
+                original.sets[offset].prescriptionIndex = position
+                position += 1
+            }
+            original.unavailableSetIndices = retiredUnavailable
+            original.firstProgressionChoices = nil
+            exercises[index] = original
+            exercises.insert(replacement, at: index + 1)
+        } else {
+            exercises[index] = replacement
+        }
+        return true
     }
 
     public func equipmentLoadText(for id: DraftExercise.ID) -> String {

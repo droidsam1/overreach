@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - AI plans can adapt a named routine for a deload or return week, with working-set, rep and effort targets and
   omitted exercises. Today and Train resolve the same targets, including timed and power exercises. Train previews
   the changes before starting and preserves the chosen session on resume (#567).
+- Train offers Change exercise from Load unavailable, with goal-aware groups, a preview based on the substitute's
+  own history and editable calibration. Logged sets remain on the original; changes affect this workout only (#556).
 - Today's run details and hourly forecast, and recorded-run weather, show heat context from temperature and
   humidity, labelled as a coaching heuristic with effort advice. Training loads remain unchanged (#529).
 - Running goal progress shows training paces from a recent race (or effort guidance without one), how realistic a time

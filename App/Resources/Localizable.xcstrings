@@ -1769,6 +1769,23 @@
         }
       }
     },
+    "All other exercises": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los demás ejercicios"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os demais exercicios"
+          }
+        }
+      }
+    },
     "All sources": {
       "extractionState": "manual",
       "localizations": {
@@ -2814,6 +2831,23 @@
         }
       }
     },
+    "Based on this exercise's own history. Confirm the equipment and starting load.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basado en el historial de este ejercicio. Confirma el equipo y la carga inicial."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baseado no historial deste exercicio. Confirma o equipo e a carga inicial."
+          }
+        }
+      }
+    },
     "Based on {1} Garmin runs in the last {2} days.": {
       "extractionState": "manual",
       "localizations": {
@@ -3290,6 +3324,23 @@
         }
       }
     },
+    "Change exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar ejercicio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar exercicio"
+          }
+        }
+      }
+    },
     "Change folder…": {
       "extractionState": "manual",
       "localizations": {
@@ -3422,6 +3473,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambiado. Dálle tres sesións antes de valoralo."
+          }
+        }
+      }
+    },
+    "Changes primary muscle emphasis. Goal preservation is unconfirmed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia el énfasis muscular principal. No se ha confirmado que mantenga el objetivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia a énfase muscular principal. Non se confirmou que manteña o obxectivo."
           }
         }
       }
@@ -3694,6 +3762,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escolle un cartafol de iCloud Drive e a app fará copias soa tras cada sesión."
+          }
+        }
+      }
+    },
+    "Choose another exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir otro ejercicio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escoller outro exercicio"
+          }
+        }
+      }
+    },
+    "Choose assistance or difficulty before adding weight. Keep the setup consistent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige la asistencia o dificultad antes de añadir peso. Mantén la misma configuración."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle a asistencia ou dificultade antes de engadir peso. Mantén a mesma configuración."
           }
         }
       }
@@ -4344,6 +4446,23 @@
         }
       }
     },
+    "Confirm exercise change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar cambio de ejercicio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar cambio de exercicio"
+          }
+        }
+      }
+    },
     "Confirm heart-rate sensors": {
       "extractionState": "manual",
       "localizations": {
@@ -4374,6 +4493,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirmar informe"
+          }
+        }
+      }
+    },
+    "Confirm today's purpose": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar el objetivo de hoy"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar o obxectivo de hoxe"
           }
         }
       }
@@ -4935,6 +5071,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Correccións que a IA entende"
+          }
+        }
+      }
+    },
+    "Could not apply the change. Return and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo aplicar el cambio. Vuelve e inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido aplicar o cambio. Volve e inténtao de novo."
           }
         }
       }
@@ -6639,6 +6792,23 @@
         }
       }
     },
+    "Difficulty or assistance": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dificultad o asistencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dificultade ou asistencia"
+          }
+        }
+      }
+    },
     "Discard": {
       "extractionState": "manual",
       "localizations": {
@@ -7315,6 +7485,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Duración en segundos"
+          }
+        }
+      }
+    },
+    "Duration: {1} seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración: {1} segundos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración: {1} segundos"
           }
         }
       }
@@ -8560,6 +8747,23 @@
         }
       }
     },
+    "First-set calibration: choose a conservative load or difficulty, then adjust reps and effort.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibra la primera serie: elige una carga o dificultad conservadora y ajusta las repeticiones y el esfuerzo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibra a primeira serie: escolle unha carga ou dificultade conservadora e axusta as repeticións e o esforzo."
+          }
+        }
+      }
+    },
     "Fixed reps at a target RPE. The load comes from your estimated 1RM.": {
       "extractionState": "manual",
       "localizations": {
@@ -9304,6 +9508,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ritmo obxectivo: {1} /km"
+          }
+        }
+      }
+    },
+    "Goal preservation is unconfirmed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha confirmado que mantenga el objetivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se confirmou que manteña o obxectivo."
           }
         }
       }
@@ -11909,6 +12130,23 @@
         }
       }
     },
+    "Keeps today's goal": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantiene el objetivo de hoy"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén o obxectivo de hoxe"
+          }
+        }
+      }
+    },
     "Kept plan": {
       "extractionState": "manual",
       "localizations": {
@@ -14149,6 +14387,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Equilibrio muscular"
+          }
+        }
+      }
+    },
+    "Muscle overlap does not preserve exercise-specific strength or technique.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabajar los mismos músculos no mantiene la fuerza o técnica específica del ejercicio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traballar os mesmos músculos non mantén a forza ou técnica específica do exercicio."
           }
         }
       }
@@ -19984,6 +20239,23 @@
         }
       }
     },
+    "Reps: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeticiones: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeticións: {1}"
+          }
+        }
+      }
+    },
     "Required. 1,000 calls a day are free.": {
       "extractionState": "manual",
       "localizations": {
@@ -20779,6 +21051,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisar coincidencias de forza"
+          }
+        }
+      }
+    },
+    "Review the changed target. Only this workout changes; logged sets stay on the original exercise.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa el nuevo objetivo. Solo cambia este entrenamiento; las series registradas siguen en el ejercicio original."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa o novo obxectivo. Só cambia este adestramento; as series rexistradas seguen no exercicio orixinal."
           }
         }
       }
@@ -24829,6 +25118,23 @@
         }
       }
     },
+    "Suitable equipment and difficulty available": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipo y dificultad adecuados disponibles"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipo e dificultade axeitados dispoñibles"
+          }
+        }
+      }
+    },
     "Supporting recovery signs": {
       "extractionState": "manual",
       "localizations": {
@@ -25114,6 +25420,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "RPE obxectivo"
+          }
+        }
+      }
+    },
+    "Target RPE: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RPE objetivo: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RPE obxectivo: {1}"
           }
         }
       }
@@ -27243,6 +27566,40 @@
         }
       }
     },
+    "Trains chest and triceps. Changes the barbell strength goal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabaja pecho y tríceps. Cambia el objetivo de fuerza en press de banca con barra."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traballa peito e tríceps. Cambia o obxectivo de forza en press de banca con barra."
+          }
+        }
+      }
+    },
+    "Trains chest and triceps. Chest growth goal retained with suitable difficulty.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabaja pecho y tríceps. Mantiene el objetivo de hipertrofia del pecho con una dificultad adecuada."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traballa peito e tríceps. Mantén o obxectivo de hipertrofia do peito cunha dificultade axeitada."
+          }
+        }
+      }
+    },
     "Travel": {
       "extractionState": "manual",
       "localizations": {
@@ -27443,6 +27800,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sen cambios"
+          }
+        }
+      }
+    },
+    "Unconfirmed purpose": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo sin confirmar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obxectivo sen confirmar"
           }
         }
       }
@@ -28412,6 +28786,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Valor"
+          }
+        }
+      }
+    },
+    "Variations": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variantes"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variantes"
           }
         }
       }
