@@ -18,11 +18,16 @@ public struct DeloadRecord: Hashable, Codable, Sendable {
     /// The athlete accepted the steadier week offered when they reported unusual stress (ADR-0038). Absent in
     /// records written before it and for ordinary deloads.
     public var forLifeStress: Bool?
+    /// Opt-in captured at acceptance, never inferred for older/imported records (ADR-0066).
+    public var followUp: DeloadFollowUp?
 
-    public init(start: CalendarDay, days: Int, forLifeStress: Bool? = nil) {
+    public init(
+        start: CalendarDay, days: Int, forLifeStress: Bool? = nil, followUp: DeloadFollowUp? = nil
+    ) {
         self.start = start
         self.days = days
         self.forLifeStress = forLifeStress
+        self.followUp = followUp
     }
 
     /// Whether `day` falls inside the deload.

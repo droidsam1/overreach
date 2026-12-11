@@ -28,6 +28,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Train starts hypertrophy rest at 2 minutes for known multi-joint exercises and 90 seconds for isolation, with
   an explicit fallback for unknown profiles. Logger previews and AI plan estimates share these adjustable heuristic
   defaults; routine rest and restored timers keep their values (#577).
+- Today offers one optional follow-up after newly accepted deload/steadier weeks: proposed dose, logged sets,
+  effort coverage and separate runs, with neutral feedback and a recovery review when still unusually tired (#586).
 - Routine editing offers an optional strength-priority order review with before/after order, explicit protection
   for intentional earlier work, and confirmation before changing the draft (#578).
 - Train can preview a shorter workout using explicitly protected exercises and a remaining-time budget. It keeps

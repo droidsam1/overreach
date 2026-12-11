@@ -45,9 +45,30 @@ struct BackupCodecTests {
             priority: .running, exerciseIDs: [exerciseID], muscleGroups: [.quadriceps],
             doses: [.init(routineID: routine.id, exerciseID: exerciseID, originalSets: 3, sets: 2)]
         )
+        var followUp = DeloadFollowUp(acceptedOn: start)
+        followUp.record(.aboutTheSame, on: start.adding(days: 8))
+        document.profile.deloads = [.init(start: start, days: 7, followUp: followUp)]
         #expect(try BackupCodec.decode(BackupCodec.encode(document)) == document)
         let original = try BackupCodec.decode(Data(BackupFormatV1Tests.fixture.utf8))
         #expect(original.profile.strengthMaintenance == nil)
+    }
+
+    @Test func deloadFollowUpRoundTripsWithoutPromptingForOldRecords() throws {
+        var document = sampleDocument()
+        let day = CalendarDay(year: 2026, month: 12, day: 1)
+        var followUp = DeloadFollowUp(acceptedOn: day)
+        followUp.record(.stillUnusuallyTired, on: day.adding(days: 8))
+        followUp.record(.fresher, on: day.adding(days: 9))
+        #expect(followUp.answer == .stillUnusuallyTired)
+        document.profile.deloads = [.init(start: day, days: 7, forLifeStress: true, followUp: followUp)]
+        #expect(try BackupCodec.decode(BackupCodec.encode(document)) == document)
+        let oldRecord = Data(#"{"start":{"year":2026,"month":12,"day":1},"days":7}"#.utf8)
+        #expect(try JSONDecoder().decode(DeloadRecord.self, from: oldRecord).followUp == nil)
+        document.formatVersion = 5
+        document.profile.deloads[0].followUp = nil
+        let migrated = try BackupCodec.decode(BackupCodec.encode(document))
+        #expect(migrated.formatVersion == BackupDocument.currentFormatVersion)
+        #expect(migrated.profile.deloads[0].followUp == nil)
     }
 
     @Test func oldBackupsWithMissingSectionsStillLoad() throws {
@@ -91,7 +112,7 @@ struct BackupCodecTests {
         #expect(try BackupCodec.decode(BackupCodec.encode(document)) == document)
     }
 
-    @Test(arguments: 1...4)
+    @Test(arguments: 1..<BackupDocument.currentFormatVersion)
     func olderProfilesDefaultToBodyMassTrendOff(version: Int) throws {
         let old = Data(#"{"formatVersion": \#(version), "createdAt": 0, "profile": {"bodyMassKg": 75}}"#.utf8)
         let decoded = try BackupCodec.decode(old)

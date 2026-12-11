@@ -340,6 +340,28 @@ The app calculates loads using its existing reps/RIR model and retains assistanc
 week after lighter lifting is distinct from a return after no lifting; neither implies a mandatory second week.
 [Bell 2023](https://doi.org/10.1186/s40798-023-00633-0). Reviewed 2026-12-10.
 
+### `deload-follow-through` — heuristic
+Optional feedback after an accepted reduced-stress week describes how the athlete feels, not whether the
+intervention worked. [Bell 2023](https://doi.org/10.1186/s40798-023-00633-0), a coach Delphi, supports individual
+decisions using athlete feedback and performance. [Rogerson 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10948666/),
+a convenience survey of 246 competitive strength/physique athletes, reports fatigue, soreness and performance
+as criteria used in practice. Neither establishes efficacy, validates a score or generalizes directly to hybrids.
+
+Refutation: [Coleman 2024](https://pubmed.ncbi.nlm.nih.gov/38274324/) tested complete cessation in trained adults,
+not fatigue-triggered reduced training; no hypertrophy, power or endurance advantage, with lower-body strength
+favoring continuous training. [Pancar 2026](https://pubmed.ncbi.nlm.nih.gov/41730991/) tested reduced sets/frequency
+within 19 novice men over eight weeks; nonsignificant differences in hypertrophy/strength-endurance do not prove
+equivalence, optimal dose or benefit in trained hybrids. Regression to the mean, incomplete logs, running and
+life stress defeat causal attribution.
+
+The 14-day expiry, familiar-next-session gate and four optional answers are configurable product heuristics.
+Only new in-app acceptances qualify. Count logged working sets, exclude warm-ups/duplicates, show valid RPE
+coverage and separate runs. Use raw counts/unknown when exercise or source comparability is absent. Proposed
+reduction is distinct from logged work; no weekly target is invented. Still tired offers existing recovery review,
+never a forced extra deload or diagnosis. Reviewed 2026-12-12: independent adversarial review checked the four
+sources above (ADR-0052); no efficacy claim retained. Residual uncertainty: no trial validates this follow-up
+schedule or benefit in hybrid athletes. The existing recovery disclaimer accompanies the detail.
+
 ### `deload-cost` — moderate
 A 1-week training break mid-programme slightly reduced lower-body strength gains and did not change
 hypertrophy. → Deloads are proposed from fatigue signals, not on a timer alone, and reduce training instead
