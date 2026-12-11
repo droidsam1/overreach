@@ -59,7 +59,7 @@ struct ShorterSessionSheet: View {
                 }
             }
             .navigationTitle("Shorten this session")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineTitle(true)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Keep session", role: .cancel) { dismiss() }
