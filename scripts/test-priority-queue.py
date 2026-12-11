@@ -27,6 +27,39 @@ def queue(*rows):
 
 
 class PriorityQueueTests(unittest.TestCase):
+    def test_merged_implementation_skips_stale_open_issue(self):
+        merged = {"number": 594, "body": "Task: #556", "created_at": "2026-12-10T00:00:00Z",
+                  "merged_at": "2026-12-11T00:00:00Z"}
+        priorities = ready_issues(queue(row(1, 556), row(2, 579)))
+        def response(path, paginate=False):
+            if path.endswith("/issues/579"):
+                return {"state": "open"}
+            if path.endswith("/blocked_by?per_page=100"):
+                return []
+            self.fail(f"Unexpected request: {path}")
+        with patch.object(selector, "task_pulls", return_value=[merged]), patch.object(
+            selector.claims, "gh", side_effect=response
+        ):
+            task, skipped = selector.next_task("droidsam1", "overreach", priorities, set())
+        self.assertEqual(task.number, "579")
+        self.assertEqual(skipped, ["SKIP #556 - implemented by merged PR #594"])
+
+    def test_task_pulls_paginates_and_ignores_closed_unmerged_prs(self):
+        merged = {"number": 594, "merged_at": "2026-12-11T00:00:00Z"}
+        abandoned = {"number": 614, "merged_at": None}
+        with patch.object(selector, "open_pulls", return_value=[{"number": 615}]), patch.object(
+            selector.claims, "gh", return_value=[merged, abandoned]
+        ) as request:
+            self.assertEqual(selector.task_pulls("owner", "repo"), [{"number": 615}, merged])
+        request.assert_called_once_with("repos/owner/repo/pulls?state=closed&per_page=100", paginate=True)
+
+    def test_merge_during_claim_withdraws_duplicate_even_if_pr_was_newer(self):
+        mine = {"number": 10, "created_at": "2026-12-10T00:00:00Z"}
+        merged = {"number": 11, "body": "Task: #556", "created_at": "2026-12-11T00:00:00Z",
+                  "merged_at": "2026-12-11T01:00:00Z"}
+        with patch.object(selector, "task_pulls", return_value=[merged]):
+            self.assertEqual(selector.first_claim("owner", "repo", mine, "#556"), merged)
+
     def test_ready_rows_keep_their_order_and_ignore_delivery_history(self):
         markdown = queue(row(1, 8), row(2, 2), "", "## Shipped", row(1, 9))
         self.assertEqual([task.number for task in ready_issues(markdown)], ["8", "2"])
@@ -59,7 +92,7 @@ class PriorityQueueTests(unittest.TestCase):
             (f"{ISSUES}/6", False): {"state": "open"},
             (f"{ISSUES}/6/dependencies/blocked_by?per_page=100", True): [{"number": 8, "state": "closed"}],
         }
-        with patch.object(selector, "open_pulls", return_value=pulls), patch.object(
+        with patch.object(selector, "task_pulls", return_value=pulls), patch.object(
             selector.claims, "gh", side_effect=lambda path, paginate=False: responses[path, paginate]
         ):
             task, skipped = selector.next_task("droidsam1", "overreach", priorities, {"#5"})
