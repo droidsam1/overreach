@@ -38,6 +38,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Train shows available-load confirmation from the start and separates non-comparable machine weights from
+  normal load adjustments, preserving reps and effort and excluding those weights from progression (#557).
 - Week re-planning uses the shared residual-fatigue model for moved runs and strength, accounting for routine
   muscle groups and recorded workouts while preserving race and unavailable-day protections (#547).
 - The week strip on Today showed a planned run as a strength dumbbell. Today and Plan now draw days the same way: a planned run is a blue runner, a planned lift a violet dumbbell, and today is a ring until it is done.

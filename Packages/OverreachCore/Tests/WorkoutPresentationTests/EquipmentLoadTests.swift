@@ -75,6 +75,66 @@ struct EquipmentLoadTests {
         #expect(saved.entries.first?.equipmentAdjustedTarget?.sets.map(\.reps) == [10, 10, 10])
     }
 
+    @Test func nonComparableLoadKeepsRepsAndCompletedSetsAndSurvivesResume() async throws {
+        let store = store()
+        let draft = EquipmentDraftStore()
+        let model = model(store, draft: draft)
+        await model.start(Routine(name: "Pull", exerciseIDs: [row.id]))
+        let original = try #require(model.exercises.first)
+        let first = try #require(original.workingSets.first)
+        model.setDone(true, set: first.id, in: original.id)
+        let before = try #require(model.exercises.first)
+        #expect(model.equipmentPreview(for: original.id, load: "20", differentEquipment: true) != nil)
+        #expect(model.exercises.first == before) // opening, undoing or cancelling is unconfirmed
+        model.useAvailableLoad("20", for: original.id, differentEquipment: true)
+        let adjusted = try #require(model.exercises.first)
+        #expect(adjusted.usesNonComparableWeight)
+        #expect(adjusted.workingSets.map(\.reps) == original.workingSets.map(\.reps))
+        #expect(adjusted.workingSets[0] == before.workingSets[0])
+        #expect(adjusted.target.sets.map(\.weightKg) == [47.5, 20, 20])
+        let resumed = self.model(store, draft: draft)
+        await resumed.load()
+        await resumed.resumeSavedWorkout()
+        #expect(resumed.exercises.first?.usesNonComparableWeight == true)
+        let pending = try #require(resumed.exercises.first)
+        for set in pending.workingSets { resumed.setDone(true, set: set.id, in: pending.id) }
+        #expect(await resumed.finish())
+        let saved = try #require(await store.sessions(from: now, to: now).first)
+        #expect(saved.entries.first?.equipmentAdjustedTarget?.differentEquipment == true)
+    }
+
+    @Test func loadValidationPreservesZeroAndRejectsInvalidInput() async throws {
+        let model = model(store())
+        await model.start(Routine(name: "Pull", exerciseIDs: [row.id]))
+        let exercise = try #require(model.exercises.first)
+        for input in ["", "invalid", "-1"] {
+            #expect(model.equipmentPreview(for: exercise.id, load: input) == nil)
+            model.useAvailableLoad(input, for: exercise.id, differentEquipment: false)
+            #expect(model.exercises.first == exercise)
+        }
+        #expect(model.equipmentPreview(for: exercise.id, load: "0") != nil)
+        model.useAvailableLoad("0", for: exercise.id, differentEquipment: false)
+        #expect(model.exercises.first?.workingSets.map(\.weightKg) == [0, 0, 0])
+    }
+
+    @Test func availableLoadUsesPoundsAndNonComparableModeIsMachineOnly() async throws {
+        let store = store()
+        try await store.save(AthleteProfile(weightUnit: .pounds))
+        let model = model(store)
+        await model.start(Routine(name: "Pull", exerciseIDs: [row.id]))
+        let exercise = try #require(model.exercises.first)
+        model.useAvailableLoad("45.5", for: exercise.id, differentEquipment: true)
+        let weight = try #require(model.exercises.first?.target.sets.first?.weightKg)
+        #expect(abs(weight - 45.5 * WeightUnit.pounds.kilogramsPerUnit) < 0.001)
+        let barbell = Exercise(name: "Row", primaryMuscles: [.back], equipment: .barbell)
+        let otherStore = TestStore(exercises: [barbell])
+        let otherModel = self.model(otherStore)
+        await otherModel.start(Routine(name: "Pull", exerciseIDs: [barbell.id]))
+        let other = try #require(otherModel.exercises.first)
+        #expect(!other.canUseNonComparableWeight)
+        #expect(otherModel.equipmentPreview(for: other.id, load: "20", differentEquipment: true) == nil)
+    }
+
     @Test func editingTheIncrementKeepsCompletedAndManuallyEditedFields() async throws {
         let store = store()
         let model = model(store)

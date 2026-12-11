@@ -91,9 +91,15 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
     var differentEquipment: Bool?
     var isReducedDay: Bool?
 
+    public var usesNonComparableWeight: Bool { differentEquipment == true }
+
+    public var canUseNonComparableWeight: Bool {
+        exercise.equipment == .machine || exercise.equipment == .cable
+    }
+
     public var canAdjustLoad: Bool {
         target.sets.enumerated().contains { index, set in
-            (set.weightKg ?? 0) > 0 && !isCompletedWorkingSet(at: index)
+            set.weightKg != nil && !isCompletedWorkingSet(at: index)
         }
     }
 
@@ -897,16 +903,30 @@ public final class WorkoutModel {
         return load
     }
 
-    private func equipmentAlternative(for id: DraftExercise.ID, load: String) -> EquipmentLoadAlternative? {
+    private func equipmentAlternative(
+        for id: DraftExercise.ID, load: String, differentEquipment: Bool = false
+    ) -> EquipmentLoadAlternative? {
         guard let exercise = exercises.first(where: { $0.id == id }), exercise.canAdjustLoad,
               let weight = parsedLoad(load) else { return nil }
         let pending = exercise.target.sets.enumerated().filter { !exercise.isCompletedWorkingSet(at: $0.offset) }
-        if rotationRPECap != nil, pending.contains(where: { weight > ($0.element.weightKg ?? 0) }) { return nil }
+        if !differentEquipment, rotationRPECap != nil,
+           pending.contains(where: { weight > ($0.element.weightKg ?? 0) }) { return nil }
+        if differentEquipment || weight == 0 {
+            guard !differentEquipment || exercise.canUseNonComparableWeight else { return nil }
+            return EquipmentLoadAlternative(
+                sets: pending.map {
+                    PlannedSet(weightKg: weight, reps: $0.element.reps, targetRPE: $0.element.targetRPE)
+                },
+                changesDemand: !differentEquipment
+            )
+        }
         return EquipmentLoadAlternative(sets: pending.map(\.element), scheme: exercise.scheme, availableKg: weight)
     }
 
-    public func equipmentPreview(for id: DraftExercise.ID, load: String) -> EquipmentTargetPreview? {
-        guard let alternative = equipmentAlternative(for: id, load: load),
+    public func equipmentPreview(
+        for id: DraftExercise.ID, load: String, differentEquipment: Bool = false
+    ) -> EquipmentTargetPreview? {
+        guard let alternative = equipmentAlternative(for: id, load: load, differentEquipment: differentEquipment),
               let first = alternative.sets.first, let weight = first.weightKg else { return nil }
         let reps = alternative.sets.map { String($0.reps) }.joined(separator: "/")
         return EquipmentTargetPreview(
@@ -920,7 +940,9 @@ public final class WorkoutModel {
 
     public func useAvailableLoad(_ load: String, for id: DraftExercise.ID, differentEquipment: Bool) {
         guard !isSavingSession, let index = exercises.firstIndex(where: { $0.id == id }),
-              let alternative = equipmentAlternative(for: id, load: load) else { return }
+              let alternative = equipmentAlternative(
+                  for: id, load: load, differentEquipment: differentEquipment
+              ) else { return }
         var exercise = exercises[index]
         var pending = alternative.sets.makeIterator()
         let planned = exercise.target.sets.enumerated().map { index, set in
