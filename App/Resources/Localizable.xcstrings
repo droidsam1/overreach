@@ -8016,6 +8016,23 @@
         }
       }
     },
+    "Effort-capped session: not used for regular progression.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión con esfuerzo limitado: no se usa para la progresión habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión con esforzo limitado: non se usa para a progresión habitual."
+          }
+        }
+      }
+    },
     "Elbow, wrist or hand": {
       "extractionState": "manual",
       "localizations": {
@@ -20082,6 +20099,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vermello"
+          }
+        }
+      }
+    },
+    "Reduced session: not used for regular progression.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión reducida: no se usa para la progresión habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión reducida: non se usa para a progresión habitual."
           }
         }
       }

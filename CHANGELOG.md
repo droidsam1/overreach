@@ -43,6 +43,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Completed reduced and effort-capped strength sessions are reviewed against their saved adapted targets instead
+  of being labelled unfinished. Reports explain the progression exclusion separately and retain real shortfalls
+  and effort warnings, including when reopening existing workouts from History (#612).
 - Train shows available-load confirmation from the start and separates non-comparable machine weights from
   normal load adjustments, preserving reps and effort and excluding those weights from progression (#557).
 - Week re-planning uses the shared residual-fatigue model for moved runs and strength, accounting for routine

@@ -42,6 +42,53 @@ struct SessionReviewTests {
             .exercises.first?.outcome == .noTarget)
     }
 
+    @Test(arguments: [false, true])
+    func reducedAndCappedSessionsUseRecordedTargets(capped: Bool) throws {
+        let history = [session(daysAgo: 3, weight: 60, reps: [10, 10, 10])]
+        var today = session(daysAgo: 0, weight: 50, reps: [8, 8])
+        var recorded = RecordedExerciseTarget(
+            sets: Array(repeating: .init(weightKg: 50, reps: 8, targetRPE: 6), count: 2),
+            unavailableSetIndices: []
+        )
+        recorded.isReducedDay = !capped
+        recorded.performedSetIDs = Dictionary(uniqueKeysWithValues: today.entries[0].sets.enumerated().map {
+            ($0.offset, $0.element.id)
+        })
+        today.entries[0].recordedStrengthTarget = recorded
+        today.entries[0].countsForProgression = false
+        if capped { today.rotationCap = .init(action: .capped, maximumRPE: 6) }
+        let result = review(today, target: target(60, [10, 10, 10]), history: history)
+        #expect(result.exercises.first?.outcome == .met)
+        #expect(result.exercisesOnTarget == 1 && result.exercisesWithTarget == 1)
+        #expect(ExerciseExposure.history(of: bench.id, in: history + [today])
+            == ExerciseExposure.history(of: bench.id, in: history))
+        #expect(result.exercises.first?.statusBefore == result.exercises.first?.statusAfter)
+
+        today.entries[0].sets[1].reps = 7
+        #expect(review(today, target: nil, history: history).exercises.first?.outcome == .below(repsShort: 1))
+        today.entries[0].sets[1].reps = 8
+        today.entries[0].sets[1].weightKg = 45
+        #expect(review(today, target: nil, history: history).exercises.first?.outcome == .below(repsShort: 0))
+        today.entries[0].sets.removeLast()
+        #expect(review(today, target: nil, history: history).exercises.first?.outcome == .unfinished)
+    }
+
+    @Test func legacyReducedTargetsWithoutSetLinksStillUseTheRecordedDose() {
+        var today = session(daysAgo: 0, weight: 50, reps: [8, 8])
+        var recorded = RecordedExerciseTarget(
+            sets: Array(repeating: .init(weightKg: 50, reps: 8, targetRPE: 6), count: 2),
+            unavailableSetIndices: []
+        )
+        recorded.isReducedDay = true
+        today.entries[0].recordedStrengthTarget = recorded
+        today.entries[0].countsForProgression = false
+        #expect(review(today, target: target(60, [10, 10, 10]), history: []).exercises.first?.outcome == .met)
+        today.entries[0].recordedStrengthTarget = nil
+        today.rotationCap = .init(action: .capped, maximumRPE: 6)
+        // A cap alone cannot reconstruct the original adapted prescription.
+        #expect(review(today, target: target(60, [10, 10, 10]), history: []).exercises.first?.outcome == .noTarget)
+    }
+
     @Test func totalsAdherenceAndComparison() {
         let previous = session(daysAgo: 7, weight: 60, reps: [10, 10, 10])
         let today = session(daysAgo: 0, weight: 62.5, reps: [10, 10, 10])
