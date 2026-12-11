@@ -8,18 +8,28 @@ import PresentationKit
 extension BlockReason {
     var text: String {
         switch self {
-        case .periodizationHelpsStrength:
-            L10n.text("Varying volume and intensity over time improves 1RM strength more than training the same way.")
+        case .periodizationOptionalForStrength:
+            L10n.text("Variation may help 1RM strength, but a fixed block calendar is not required for progress.")
+        case .continueIfEffective:
+            L10n.text("Continue if progressing and recovering well. Elapsed weeks alone do not require a change.")
+        case .declaredPlan:
+            L10n.text("Your declared block sets the timing. Changing focus remains your choice.")
         case .periodizationOptionalForHypertrophy:
             L10n.text("For muscle growth the periodisation model matters little; volume and effort matter more.")
         case let .blockLengthReached(weeks):
-            L10n.format("This block has run for {1} weeks.", weeks)
+            L10n.format("This block has run for {1} weeks. The suggested review point is a coaching heuristic.", weeks)
         case let .stallsInBlock(lifts):
-            L10n.format("{1} lifts have stalled in this block.", lifts)
+            L10n.format(
+                "{1} stalled lifts: review progression. Stalls alone do not require a new focus or establish fatigue.",
+                lifts
+            )
         case let .peakForTargetDate(weeksLeft):
-            L10n.format("{1} weeks to your target date: time to peak (heavy, less volume, taper the last week).", weeksLeft)
+            L10n.format(
+                "{1} weeks to your target: consider specific strength practice and a taper. Timing is heuristic.",
+                weeksLeft
+            )
         case .balanceStrengthAndSize:
-            L10n.text("Alternating size and strength blocks covers both goals.")
+            L10n.text("Alternating size and strength blocks is optional; timing is a coaching heuristic.")
         }
     }
 }
@@ -29,7 +39,7 @@ extension BalanceFinding {
         switch self {
         case let .focusStreak(focus, sessions):
             return L10n.format(
-                "{1} {2} sessions in a row. Intentional? Declare a block, or vary the focus.",
+                "{1} {2} sessions in a row. Heuristic: review your goal, continue if effective, or declare a block.",
                 sessions, focus.displayName.lowercased()
             )
         case let .exerciseFocusMismatch(exerciseID, declared, observed):
@@ -49,7 +59,7 @@ extension BalanceFinding {
             )
         case let .muscleSingleFocus(muscle, focus):
             return L10n.format(
-                "{1} is only trained for {2}. Your goal needs both strength and size.",
+                "{1} is only trained for {2}. Review your goal; variety is optional while progressing.",
                 muscle.displayName, focus.displayName.lowercased()
             )
         case let .lowVolume(muscle, weeklySets):

@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Plan offers continuing the current focus alongside optional calendar variation, respects declared block timing,
+  and distinguishes planned low-stress weeks from competition tapers and fatigue-driven deload advice (#580).
 - Analytics detects an optional fuelling-pattern cue from at least three sustained recovery signals, with explicit
   reasons and heuristic evidence. Separate menstrual referral flags respect tracking coverage and recorded exclusions;
   neither rule changes training loads (#527).
@@ -24,6 +26,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Train starts hypertrophy rest at 2 minutes for known multi-joint exercises and 90 seconds for isolation, with
   an explicit fallback for unknown profiles. Logger previews and AI plan estimates share these adjustable heuristic
   defaults; routine rest and restored timers keep their values (#577).
+- Routine editing offers an optional strength-priority order review with before/after order, explicit protection
+  for intentional earlier work, and confirmation before changing the draft (#578).
+- Train can preview a shorter workout using explicitly protected exercises and a remaining-time budget. It keeps
+  completed work, warm-ups and manual targets, offers confirm/undo across draft recovery, and preserves recovery
+  caps without changing the saved routine (#583).
 - Train offers Change exercise from Load unavailable, with goal-aware groups, a preview based on the substitute's
   own history and editable calibration. Logged sets remain on the original; changes affect this workout only (#556).
 - Today's run details and hourly forecast, and recorded-run weather, show heat context from temperature and

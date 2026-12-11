@@ -49,7 +49,7 @@ struct DeloadDetectionTests {
         #expect(!period.needsConfirmation)
         #expect(analysis.weeksSinceDeload == 0)
         #expect(analysis.plan.first?.isDeload == false)
-        #expect(BlockAdvisor.plan(goal: nil, current: analysis.currentBlock, today: day(78)).first?.isDeload == true)
+        #expect(BlockAdvisor.plan(goal: nil, current: analysis.currentBlock, today: day(78)).first?.isDeload == false)
     }
 
     @Test func waitsForSevenCompleteDays() {

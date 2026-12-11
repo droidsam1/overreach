@@ -89,7 +89,9 @@ enum PlanWorkload {
             ).seconds
             if let hold = routine.hold(for: id) {
                 let count = override?.workingSets ?? hold.sets
-                result.seconds += Double(hold.seconds * count + rest * max(0, count - 1))
+                result.seconds += SessionDurationEstimate.seconds(
+                    setDurations: Array(repeating: Double(hold.seconds), count: max(0, count)), restSeconds: rest
+                )
                 continue
             }
             let target = ExerciseTarget(
@@ -100,7 +102,10 @@ enum PlanWorkload {
             let adjusted = variant != nil ? AdaptedRoutineTargets.applied(override, to: target)
                 : adjustment.map { PlanWeekAdjustment.applied($0, week: $0.week, to: target) } ?? target
             let sets = Double(adjusted.sets.count)
-            result.seconds += 30 * sets + Double(rest) * max(0, sets - 1)
+            result.seconds += SessionDurationEstimate.seconds(
+                setDurations: Array(repeating: nil, count: adjusted.sets.count), restSeconds: rest,
+                unilateral: exercise.effectiveProgressionProfile == .unilateral
+            )
             result.workingSets += sets
             result.totalRPE += adjusted.sets.reduce(0) { $0 + $1.targetRPE }
             guard let rpe = adjusted.sets.first?.targetRPE, rpe >= StrengthMetrics.minimumEffectiveSetRPE else {

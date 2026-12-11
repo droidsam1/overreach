@@ -17,7 +17,6 @@ hybrid athlete. The device and external review steps below have their own accept
 
 2. [#579](https://github.com/droidsam1/overreach/issues/579) — Show actual weekly strength dose when reducing sessions.
 3. [#577](https://github.com/droidsam1/overreach/issues/577) — Choose exercise-sensitive rest defaults and align estimates.
-4. [#578](https://github.com/droidsam1/overreach/issues/578) — Offer a strength-priority exercise-order review.
 5. [#580](https://github.com/droidsam1/overreach/issues/580) — Offer continued progression alongside calendar block switches.
 
 6. [#583](https://github.com/droidsam1/overreach/issues/583) — Offer a shorter session preserving selected priorities.

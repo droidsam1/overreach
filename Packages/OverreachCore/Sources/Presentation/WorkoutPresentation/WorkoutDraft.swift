@@ -20,6 +20,7 @@ struct WorkoutDraft: Codable {
     var rotationCap: RotationAdjustment.Outcome?
     var autoAdjustPendingSets: Bool?
     var dose: WorkoutDose?
+    var setsBeforeShortening: ShorterSessionUndo?
 }
 
 struct RestTimerDraft: Codable {
