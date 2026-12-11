@@ -23,6 +23,7 @@ public struct ExplainedLine: Hashable, Sendable {
 public struct NextBlockState: Hashable, Sendable {
     /// "Strength block in 2 weeks, for 4–6 weeks."
     public let headline: String
+    public let continuation: String?
     public let reasons: [ExplainedLine]
 }
 
@@ -227,9 +228,12 @@ public final class PlanModel {
             : L10n.format("in {1} weeks", suggestion.switchInWeeks)
         return NextBlockState(
             headline: L10n.format(
-                "{1} block {2}, for {3}–{4} weeks.", suggestion.next.displayName, when,
+                "Optional {1} block {2}, for {3}–{4} weeks.", suggestion.next.displayName, when,
                 suggestion.nextLengthWeeks.lowerBound, suggestion.nextLengthWeeks.upperBound
             ),
+            continuation: suggestion.continuation.map {
+                L10n.format("Continue {1} if it is working for you.", $0.displayName.lowercased())
+            },
             reasons: suggestion.reasons.map { ExplainedLine(text: $0.text, evidence: $0.evidence) }
         )
     }
@@ -294,7 +298,8 @@ public final class PlanModel {
         plan.enumerated().map { index, block in
             PlanRow(
                 id: index,
-                title: block.focus?.displayName ?? L10n.text("Deload"),
+                title: block.focus?.displayName ?? (block.isTaper
+                    ? L10n.text("Competition taper") : L10n.text("Optional low-stress week")),
                 isDeload: block.isDeload,
                 start: block.start.startDate(in: calendar),
                 weeks: block.weeks

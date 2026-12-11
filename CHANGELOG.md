@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Plan offers continuing the current focus alongside optional calendar variation, respects declared block timing,
+  and distinguishes planned low-stress weeks from competition tapers and fatigue-driven deload advice (#580).
 - Analytics detects an optional fuelling-pattern cue from at least three sustained recovery signals, with explicit
   reasons and heuristic evidence. Separate menstrual referral flags respect tracking coverage and recorded exclusions;
   neither rule changes training loads (#527).

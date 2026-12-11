@@ -528,23 +528,6 @@
         }
       }
     },
-    "A draft from your goal. Block lengths are coaching heuristics; adjust as you go.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un borrador según tu objetivo. La duración de los bloques es una heurística de entrenamiento; ajústala sobre la marcha."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un borrador segundo o teu obxectivo. A duración dos bloques é unha heurística de adestramento; axústaa sobre a marcha."
-          }
-        }
-      }
-    },
     "A free OpenWeather key needs no card. The forecast has 3-hour steps and there is no weather for past runs. The key stays here and only goes to OpenWeather.": {
       "extractionState": "manual",
       "localizations": {
@@ -1871,19 +1854,19 @@
         }
       }
     },
-    "Alternating size and strength blocks covers both goals.": {
+    "Alternating size and strength blocks is optional; timing is a coaching heuristic.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alternar bloques de volumen muscular y de fuerza cubre ambos objetivos."
+            "value": "Alternar bloques de tamaño y fuerza es una opción para cubrir ambos objetivos; su duración es heurística."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alternar bloques de volume muscular e de forza cobre ambos os obxectivos."
+            "value": "Alternar bloques de tamaño e forza é unha opción para cubrir ambos obxectivos; a súa duración é heurística."
           }
         }
       }
@@ -4361,6 +4344,23 @@
         }
       }
     },
+    "Competition taper": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puesta a punto para competir"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posta a punto para competir"
+          }
+        }
+      }
+    },
     "Complete since": {
       "extractionState": "manual",
       "localizations": {
@@ -4952,6 +4952,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuar"
+          }
+        }
+      }
+    },
+    "Continue if progressing and recovering well. Elapsed weeks alone do not require a change.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continúa con tu enfoque actual si progresas y te recuperas bien. Las semanas transcurridas por sí solas no exigen un cambio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continúa co teu enfoque actual se progresas e te recuperas ben. As semanas transcorridas por si soas non esixen un cambio."
+          }
+        }
+      }
+    },
+    "Continue {1} if it is working for you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continúa con {1} si te está funcionando."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continúa con {1} se che está funcionando."
           }
         }
       }
@@ -17502,6 +17536,57 @@
         }
       }
     },
+    "Optional low-stress week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana opcional de baja carga"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana opcional de baixa carga"
+          }
+        }
+      }
+    },
+    "Optional template. Timing and low-stress weeks are heuristics, not detected fatigue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plantilla opcional, no tu plan guardado. Las duraciones y semanas de baja carga son heurísticas, no fatiga detectada. La puesta a punto prepara para una fecha objetivo. Ajusta sobre la marcha."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo opcional, non o teu plan gardado. As duracións e semanas de baixa carga son heurísticas, non fatiga detectada. A posta a punto prepara para unha data obxectivo. Axusta sobre a marcha."
+          }
+        }
+      }
+    },
+    "Optional {1} block {2}, for {3}–{4} weeks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloque opcional de {1} {2}, durante {3}–{4} semanas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloque opcional de {1} {2}, durante {3}–{4} semanas."
+          }
+        }
+      }
+    },
     "Optional. It is only used as training context.": {
       "extractionState": "manual",
       "localizations": {
@@ -27056,19 +27141,19 @@
         }
       }
     },
-    "This block has run for {1} weeks.": {
+    "This block has run for {1} weeks. The suggested review point is a coaching heuristic.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este bloque lleva {1} semanas."
+            "value": "Este bloque lleva {1} semanas. El momento de revisión sugerido es una heurística de entrenamiento."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este bloque leva {1} semanas."
+            "value": "Este bloque leva {1} semanas. O momento de revisión suxerido é unha heurística de adestramento."
           }
         }
       }
@@ -29453,6 +29538,23 @@
         }
       }
     },
+    "Variation may help 1RM strength, but a fixed block calendar is not required for progress.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La variación puede ayudar a la fuerza de 1RM, pero progresar no exige un calendario fijo de bloques."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A variación pode axudar á forza de 1RM, pero progresar non esixe un calendario fixo de bloques."
+          }
+        }
+      }
+    },
     "Variations": {
       "extractionState": "manual",
       "localizations": {
@@ -29466,23 +29568,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Variantes"
-          }
-        }
-      }
-    },
-    "Varying volume and intensity over time improves 1RM strength more than training the same way.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variar el volumen y la intensidad con el tiempo mejora la fuerza máxima (1RM) más que entrenar siempre igual."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variar o volume e a intensidade co tempo mellora a forza máxima (1RM) máis que adestrar sempre igual."
           }
         }
       }
@@ -32156,6 +32241,23 @@
         }
       }
     },
+    "Your declared block sets the timing. Changing focus remains your choice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu bloque declarado marca los plazos. Tú decides si cambias de enfoque."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu bloque declarado marca os prazos. Ti decides se cambias de enfoque."
+          }
+        }
+      }
+    },
     "Your devices": {
       "extractionState": "manual",
       "localizations": {
@@ -33584,23 +33686,6 @@
         }
       }
     },
-    "{1} block {2}, for {3}–{4} weeks.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bloque de {1} {2}, durante {3}–{4} semanas."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bloque de {1} {2}, durante {3}–{4} semanas."
-          }
-        }
-      }
-    },
     "{1} block · week {2} of {3}": {
       "extractionState": "manual",
       "localizations": {
@@ -33822,19 +33907,19 @@
         }
       }
     },
-    "{1} is only trained for {2}. Your goal needs both strength and size.": {
+    "{1} is only trained for {2}. Review your goal; variety is optional while progressing.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} solo se entrena para {2}. Tu objetivo necesita fuerza y volumen muscular."
+            "value": "{1} solo se entrena para {2}. Valora si encaja con tu objetivo; la variedad es opcional mientras sigas progresando."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} só se adestra para {2}. O teu obxectivo precisa forza e volume muscular."
+            "value": "{1} só se adestra para {2}. Valora se encaixa co teu obxectivo; a variedade é opcional mentres sigas progresando."
           }
         }
       }
@@ -33954,23 +34039,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} km de carreira no período analizado"
-          }
-        }
-      }
-    },
-    "{1} lifts have stalled in this block.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ejercicios estancados en este bloque: {1}."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exercicios estancados neste bloque: {1}."
           }
         }
       }
@@ -34553,6 +34621,23 @@
         }
       }
     },
+    "{1} stalled lifts: review progression. Stalls alone do not require a new focus or establish fatigue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} ejercicios se han estancado. Revisa su progresión; el estancamiento por sí solo no demuestra fatiga ni exige otro enfoque."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} exercicios estancáronse. Revisa a súa progresión; o estancamento por si só non demostra fatiga nin esixe outro enfoque."
+          }
+        }
+      }
+    },
     "{1} standing": {
       "extractionState": "manual",
       "localizations": {
@@ -34723,19 +34808,19 @@
         }
       }
     },
-    "{1} weeks to your target date: time to peak (heavy, less volume, taper the last week).": {
+    "{1} weeks to your target: consider specific strength practice and a taper. Timing is heuristic.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltan {1} semanas para tu fecha objetivo: toca llegar en plena forma (cargas altas, menos volumen y descarga la última semana)."
+            "value": "Quedan {1} semanas para tu fecha objetivo: considera trabajo específico de fuerza y una puesta a punto. Los plazos son heurísticos."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltan {1} semanas para a túa data obxectivo: toca chegar en plena forma (cargas altas, menos volume e descarga a última semana)."
+            "value": "Quedan {1} semanas para a túa data obxectivo: considera traballo específico de forza e unha posta a punto. Os prazos son heurísticos."
           }
         }
       }
@@ -34791,19 +34876,19 @@
         }
       }
     },
-    "{1} {2} sessions in a row. Intentional? Declare a block, or vary the focus.": {
+    "{1} {2} sessions in a row. Heuristic: review your goal, continue if effective, or declare a block.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} sesiones seguidas de {2}. ¿Es intencionado? Declara un bloque o varía el enfoque."
+            "value": "{1} sesiones seguidas de {2}. Esta heurística invita a revisar el objetivo, no exige cambiar. Continúa si funciona o declara el bloque que buscas."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} sesións seguidas de {2}. É intencionado? Declara un bloque ou varía o enfoque."
+            "value": "{1} sesións seguidas de {2}. Esta heurística invita a revisar o obxectivo, non esixe cambiar. Continúa se funciona ou declara o bloque que buscas."
           }
         }
       }

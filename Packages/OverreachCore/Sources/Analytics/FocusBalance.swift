@@ -18,9 +18,9 @@ public enum BalanceFinding: Hashable, Sendable {
 
     public var evidence: EvidenceReference {
         switch self {
-        case .noHeavyWorkOnPriorityLift, .exerciseFocusMismatch, .sessionFocusMismatch, .muscleSingleFocus:
+        case .noHeavyWorkOnPriorityLift, .exerciseFocusMismatch, .sessionFocusMismatch:
             FocusEvidence.loadingByGoal
-        case .focusStreak: FocusEvidence.periodization
+        case .focusStreak, .muscleSingleFocus: FocusEvidence.focusHeuristics
         case .lowVolume: ProgressionEvidence.volumeDoseResponse
         }
     }

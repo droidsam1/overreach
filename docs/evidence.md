@@ -704,7 +704,16 @@ Reviewed 2026-12-11: qualified superiority and removed stale newer-synthesis cla
 
 ### `focus-heuristics` — heuristic
 Set classification cut-offs (≤ 6 reps at ≥ 78 % e1RM = strength; ≥ 15 reps = endurance; 60 % majority), streak
-lengths, block lengths (4–8 weeks), templates and deload placement. All configurable. Reviewed 2026-11-16.
+lengths, block review points (including 4/6/10 weeks), templates and planned low-stress placement. These are
+product defaults, not validated deadlines or fatigue detectors. Continuation remains a valid choice while progress
+and recovery are satisfactory; absent observations cannot establish either. Declared/AI blocks retain chosen
+intent and timing; competition tapers serve a target date. Reactive deloads require ADR-0036 signals.
+Reviewed 2026-12-11 (#580): adversarial check against ACSM 2026 (periodization section), Moesgaard 2022
+(abstract), Coleman 2024 (results/limitations) and Bell's Delphi consensus. None validates our exact calendar
+or requires cessation for a progressing athlete. Coleman tested cessation, not all reduced-stress approaches.
+[NSCA coaching discussion with Bell](https://www.nsca.com/education/podcasts/nsca-coaching-podcast/nsca-s-coaching-podcast-season-9/season-9-episode-18/)
+and the existing RP practice support optional planning, not mandatory switches. Residual uncertainty: which
+variation or recovery schedule works best for an individual. No optimal replacement calendar is asserted.
 
 ## Muscle balance
 
