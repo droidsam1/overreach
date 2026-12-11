@@ -32,6 +32,35 @@ Rules for using the last three steps:
 - The same pass applies to running and to strength and hypertrophy rules. Put sources checked and what changed in the
   PR description and in the entry's `Reviewed` line.
 
+## Strength source pass (2026-12-11)
+
+Read 2026-12-11 for #538. The eight entries below retain their levels and all implemented thresholds.
+The sources qualify the rationale; practitioner methods and forum reports do not raise a level.
+
+1. **Syntheses and trials.** Checked Pelland's 2026 volume abstract, Robinson's 2024 proximity-to-failure
+   abstract, Singer's 2024 rest synthesis, Moesgaard's 2022 periodization abstract/search summary and Coleman's
+   2024 deload trial. Full text was available for Singer and Coleman; do not treat the other checks as full-paper
+   appraisal. Existing older references were retained, not all independently re-read. No validated stall detector
+   or optimal deload interval was found in the sources checked.
+2. **Committees.** Read relevant results and discussion in the ACSM 2026 position stand and IUSCA 2021
+   recommendations (including Schoenfeld and Helms). NSCA's 2015 strength-rest table was available only as a
+   search excerpt; the PDF could not be opened. Targeted ISSN position-stand searches returned no directly relevant
+   prescription stand; no ISSN endorsement of these thresholds is claimed.
+3. **Practitioners.** Read [Greg Nuckols on plateaus](https://www.strongerbyscience.com/plateaus-training-intensity/)
+   and [RP's volume landmarks](https://rpstrength.com/blogs/articles/training-volume-landmarks-muscle-growth).
+   RP sells training products; its landmark scores and progression algorithm have no independent validation
+   identified in this pass. Nuckols' discussion is interpretation of research, not a trial of our stall rules.
+   No separate Tuchscherer, Krieger or elite-coach interview was read; this is a bounded source check.
+4. **Forums.** Read the post and program modifications in this
+   [r/weightroom SBS program review](https://www.reddit.com/r/weightroom/comments/1ccu48o/).
+   Reduced lower-body sets, scheduled deloads and testing maxima during deloads expose differences in what
+   athletes call a deload. These are uncontrolled anecdotes; reported gains or injuries establish no causation.
+5. **Professional heuristics.** Compared IUSCA's exercise-dependent rest and volume guidance, NSCA's strength
+   rest range, RP's response-based landmarks and Bell's expert-coach Delphi with the defaults in the entries.
+   Exact RIR, fractional-set ranges, stall windows, reset sizes and deload timing remain uncertain.
+
+The entry-specific changes and disagreements are recorded in each `Reviewed` line and its preceding rationale.
+
 ## Menstrual cycle
 
 ### `cycle-phase-performance` — limited (no phase-based rules)
@@ -169,12 +198,18 @@ strength in trained lifters over 8 weeks (strength slightly favoured load, of qu
 Refs: Plotkin et al. 2022, PeerJ 10:e14142 (RCT). Reviewed 2026-11-16.
 
 ### `proximity-to-failure` — strong
-Hypertrophy improves as sets end closer to failure; strength gains are similar across a wide range of RIR.
+Hypertrophy tends to improve as sets end closer to failure; strength gains are similar across a wide range of RIR.
 → Default target RPE 8 (≈ 2 RIR) for hypertrophy work; strength work does not need to approach failure.
 Training to failure gave only a trivial hypertrophy advantage over stopping short (Refalo et al. 2023, 15 studies),
 and 1–2 RIR matched failure for quadriceps growth in trained lifters over 8 weeks (Refalo et al. 2024).
-Refs: Robinson et al. 2024, Sports Med 54(9) (dose-response meta-regression, 55 studies); Refalo et al. 2023, Sports
-Med 53(3) (meta-analysis); Refalo et al. 2024, J Sports Sci (RCT). Reviewed 2026-11-20.
+Robinson's meta-regression is exploratory and uses estimated RIR; it does not validate an exact optimum.
+ACSM 2026 finds failure unnecessary and exact RIR targets uncertain. RPE 8 remains a coaching default, not a
+strong-evidence cutoff. IUSCA's Schoenfeld/Helms panel also cautions against indiscriminate failure training.
+Refs: [Robinson et al. 2024](https://pubmed.ncbi.nlm.nih.gov/38970765/);
+Refalo et al. 2023, Sports Med 53(3) (meta-analysis); Refalo et al. 2024, J Sports Sci (RCT);
+[ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/);
+[IUSCA 2021](https://journal.iusca.org/index.php/Journal/article/download/81/140/5323).
+Reviewed 2026-12-11: confirmed direction, qualified exact target; see the [source pass](#strength-source-pass-2026-12-11).
 
 ### `rir-based-rpe` — moderate
 RPE scale anchored to reps in reserve (RPE = 10 − RIR). Loads for reps × RPE are derived from the estimated
@@ -262,13 +297,21 @@ Refs: Halperin et al. 2022, Sports Med (meta-analysis). Cut-offs are heuristic. 
 
 ### `volume-dose-response` — strong
 Weekly set volume has a positive dose-response with diminishing returns for hypertrophy and strength. Counting
-indirect sets as 0.5 (fractional) fit the weekly data best.
+indirect sets as 0.5 (fractional) fit the weekly data best; this is a population model, not an exercise-specific
+measurement of stimulus or a personal optimum.
 → Effective sets per muscle use 1 / 0.5 weighting. Stall suggestions compare against a configurable 10–20
 weekly fractional sets range (heuristic). For the separate per-session estimate, see
 `muscle-balance-session-volume`. An AI plan's week adjustments (ADR-0054) change a week's sets by the plan's own
 multiplier; the app applies that dose and adds no threshold of its own.
-Refs: [Pelland et al. 2026](https://pubmed.ncbi.nlm.nih.gov/41343037/) (67 studies),
-[Schoenfeld et al. 2017](https://pubmed.ncbi.nlm.nih.gov/27433992/). Reviewed 2026-11-27.
+IUSCA's approximately 10 weekly sets is a general hypertrophy starting prescription, with lower-volume responders;
+its counting is not interchangeable with fractional sets. RP's individualized volume landmarks support adjusting
+for response, but do not validate the app's range or require weekly set increases.
+Refs: [Pelland et al. 2026](https://doi.org/10.1007/s40279-025-02344-w) (67 studies; abstract checked),
+[Schoenfeld et al. 2017](https://pubmed.ncbi.nlm.nih.gov/27433992/),
+[IUSCA 2021](https://journal.iusca.org/index.php/Journal/article/download/81/140/5323),
+[RP volume landmarks](https://rpstrength.com/blogs/articles/training-volume-landmarks-muscle-growth).
+Reviewed 2026-12-11: confirmed dose-response, qualified counting and range; see the
+[source pass](#strength-source-pass-2026-12-11).
 
 ### `plan-duration-estimate` — heuristic
 The import preview budgets 30 seconds per working set plus the prescribed rest between sets of each exercise,
@@ -381,7 +424,14 @@ Current stall assessments require a progression-eligible exposure in the last 28
 also use active routine or rotation membership when it is known. Stalls and elapsed time alone do not imply
 accumulated fatigue. These are Overreach heuristics ([ADR-0036](adr/0036-deload-needs-fatigue.md)). The [2026 ACSM position stand](https://pubmed.ncbi.nlm.nih.gov/41843416/)
 reviews prescription variables for strength and hypertrophy. The thresholds above are product choices.
-Reviewed 2026-11-21.
+Nuckols supports considering different loads when progress stalls, but supplies no validation of these exposure,
+miss, reset or swap thresholds. RP also distinguishes poor sleep/stress from a persistent performance drop.
+A [weightroom program review](https://www.reddit.com/r/weightroom/comments/1ccu48o/) reports reducing squat and
+deadlift sets to manage fatigue: anecdote that challenges automatically adding volume after a stall, not evidence
+for a threshold. Refs: [Nuckols 2023](https://www.strongerbyscience.com/plateaus-training-intensity/);
+[RP volume landmarks](https://rpstrength.com/blogs/articles/training-volume-landmarks-muscle-growth).
+Reviewed 2026-12-11: confirmed heuristic status, recorded alternative explanations; see the
+[source pass](#strength-source-pass-2026-12-11).
 
 ### `rpe-creep` — heuristic
 Same load and reps over 3 exposures with RPE up ≥ 1 point → accumulated fatigue signal (weight 1).
@@ -442,10 +492,18 @@ could not be read. Missing effort never counts as zero, which would make the wee
 median imputation are product defaults, not research findings. Reviewed 2026-12-08.
 
 ### `deload-practice` — limited
-Competitive strength and physique athletes deload for about 6 days every 5–6 weeks, mainly to manage fatigue,
-reducing volume and load and raising RIR while keeping frequency and exercises (cross-sectional survey, n = 246).
+Competitive strength and physique athletes report deloads of about 6 days every 5–6 weeks, mainly to manage
+fatigue, reducing volume and load and raising RIR while keeping frequency and exercises (survey, n = 246).
 → The planned interval (default 6 weeks) adds one point to a deload proposal; it never triggers one alone.
-Refs: Rogerson et al. 2024, Sports Med Open 10:22. Reviewed 2026-11-20.
+Bell's expert-coach Delphi supports individualizing reduced training stress with athlete feedback and performance.
+It does not prove a recovery benefit or optimal interval. Coleman's 9-week trial found no hypertrophy advantage
+from a scheduled week without resistance training, with lower-body strength favoring continuous training.
+Complete cessation is not the same intervention as reduced-volume training; neither validates the six-week default.
+Refs: Rogerson et al. 2024, Sports Med Open 10:22;
+[Bell et al. 2023](https://doi.org/10.1186/s40798-023-00633-0) (expert consensus);
+[Coleman et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/) (RCT, 39 completers).
+Reviewed 2026-12-11: retained limited for reported practice, added counterevidence; see the
+[source pass](#strength-source-pass-2026-12-11).
 
 ### `performance-trend-pilot` — heuristic
 
@@ -498,28 +556,59 @@ works a muscle in the session; the other exercises get them on demand.
 ## Training focus and blocks
 
 ### `loading-by-goal` — strong
-1RM gains are larger with heavy loads (> 60 % 1RM); hypertrophy is similar across a wide loading range when sets
-go to or near failure. → Strength focus uses heavy loads; hypertrophy focus is flexible on load.
-Refs: Schoenfeld et al. 2017, J Strength Cond Res 31:3508 (meta-analysis, 21 studies); Lopez et al. 2021, Med
-Sci Sports Exerc (network meta-analysis); Schoenfeld et al. 2021, Sports 9:32 (review). Reviewed 2026-11-16.
+Heavier loads generally improve tested 1RM more; hypertrophy is similar across a wide loading range when sets
+go to or near failure. The > 60% comparison in older reviews is not a universal boundary for strength gains.
+→ Strength focus uses heavy loads; hypertrophy focus is flexible on load.
+ACSM 2026 favors ≥ 80% 1RM for maximizing strength. IUSCA recommends a range of loads for hypertrophy,
+with moderate loads often more practical. Nuckols' plateau discussion supports trying a different rep range,
+while warning that group averages do not establish an individual's response. No app loading threshold changes.
+Refs: Schoenfeld et al. 2017, J Strength Cond Res 31:3508 (21 studies); Lopez et al. 2021, Med Sci Sports Exerc;
+Schoenfeld et al. 2021, Sports 9:32;
+[ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/);
+[IUSCA 2021](https://journal.iusca.org/index.php/Journal/article/download/81/140/5323);
+[Nuckols 2023](https://www.strongerbyscience.com/plateaus-training-intensity/).
+Reviewed 2026-12-11: confirmed goal specificity, clarified load boundary; see the
+[source pass](#strength-source-pass-2026-12-11).
 
 ### `rest-hypertrophy` — moderate
-Small hypertrophy benefit of rests > 60 s; no appreciable difference beyond ~90 s. → Hypertrophy rest 90–180 s.
-Refs: Singer et al. 2024, Front Sports Act Living 6:1429789 (Bayesian meta-analysis, 9 studies). Reviewed
-2026-11-16.
+Singer's synthesis suggests a small hypertrophy benefit of rests > 60 s, with overlapping uncertainty and no
+appreciable average difference detected beyond ~90 s. This does not establish a universal 90-second ceiling.
+→ Hypertrophy rest 90–180 s remains a practical default, not a proven optimum.
+IUSCA recommends ≥ 2 min for multi-joint work and permits 60–90 s for single-joint and some machine exercises;
+failure sets may need longer. These recommendations challenge treating every exercise alike. ACSM 2026 finds
+insufficient hypertrophy evidence on rest. Preserve the default and allow longer rest to maintain performance.
+Refs: [Singer et al. 2024](https://doi.org/10.3389/fspor.2024.1429789) (Bayesian meta-analysis, 9 studies);
+[IUSCA 2021](https://journal.iusca.org/index.php/Journal/article/download/81/140/5323);
+[ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/).
+Reviewed 2026-12-11: qualified ceiling and exercise dependence; see the [source pass](#strength-source-pass-2026-12-11).
 
 ### `rest-strength` — moderate
-Longer rests (3 min vs 1 min) improved strength and hypertrophy in trained men. → Strength rest 3–5 min.
-Refs: Schoenfeld et al. 2016, J Strength Cond Res (RCT). Reviewed 2026-11-16.
+Longer rests (3 min vs 1 min) improved strength and hypertrophy in Schoenfeld's trained-men trial.
+→ Strength rest 3–5 min remains a practical default, not a proven optimum for all lifters.
+NSCA's coaching-education guide gives 2–5 min for strength. ACSM 2026 finds no overall strength difference
+between short and long rests in its broader synthesis. A specific trial and pooled results need not agree;
+training status, task and maintaining set performance matter. Neither source validates an exact 3-minute minimum.
+Refs: Schoenfeld et al. 2016, J Strength Cond Res (RCT);
+[NSCA Foundations of Fitness Programming](https://www.nsca.com/contentassets/8323553f698a466a98220b21d9eb9a65/foundationsoffitnessprogramming_201508.pdf)
+(2015, strength table; search excerpt only);
+[ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/).
+Reviewed 2026-12-11: retained default, recorded committee disagreement; see the
+[source pass](#strength-source-pass-2026-12-11).
 
 ### `periodization` — moderate
-With volume equated, periodised training improves 1RM more than non-periodised, not hypertrophy; undulating
-beats linear for 1RM in trained lifters. Linear vs daily undulating give similar hypertrophy.
-→ Block suggestions for strength goals; for hypertrophy goals periodisation is optional.
-Level: one meta-analysis of short, heterogeneous studies with an effect only on 1RM, so moderate (was strong until
-the 2026-11-20 review); no newer synthesis found.
-Refs: Moesgaard et al. 2022, Sports Med 52:1647 (meta-analysis, 35 studies); Grgic et al. 2017, PeerJ 5:e3695.
-Reviewed 2026-11-20.
+Moesgaard's volume-equated meta-analysis favors periodized over nonperiodized training for 1RM, and undulating
+over linear in trained lifters; it finds no hypertrophy advantage. Linear vs daily undulating give similar growth.
+ACSM 2026 considers strength evidence insufficient overall and finds no consistent benefit of periodization
+when progressive overload is provided. Thus a particular block structure is not established as superior.
+→ Block suggestions for strength goals remain an optional programming approach; hypertrophy periodization is optional.
+RP's accumulation/deload model is coaching practice, not proof that volume must rise every week or blocks must
+end at a fixed interval. Retain moderate for the narrower synthesis; do not extend it to exact block prescriptions.
+Refs: [Moesgaard et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35044672/) (35 studies; abstract/search summary checked);
+Grgic et al. 2017, PeerJ 5:e3695;
+[ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/);
+[RP volume landmarks](https://rpstrength.com/blogs/articles/training-volume-landmarks-muscle-growth).
+Reviewed 2026-12-11: qualified superiority and removed stale newer-synthesis claim; see the
+[source pass](#strength-source-pass-2026-12-11).
 
 ### `focus-heuristics` — heuristic
 Set classification cut-offs (≤ 6 reps at ≥ 78 % e1RM = strength; ≥ 15 reps = endurance; 60 % majority), streak
