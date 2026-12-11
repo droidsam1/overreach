@@ -69,7 +69,10 @@ struct PlanFollowUpTests {
             "Plan 1 sessions a week instead of 3.",
             "Add 2 weeks to “Strength” to make up for missed sessions.",
         ])
-        #expect(model.planChecks[0].reason.hasSuffix("(strong evidence)"))
+        #expect(model.planChecks[0].reason.hasSuffix("(coaching heuristic)"))
+        #expect(model.planChecks[0].dosePreview.contains(
+            "Weekly dose is unknown; equal-volume outcomes cannot be inferred."
+        ))
         #expect(model.planChecks[1].reason.hasSuffix("(coaching heuristic)"))
         #expect(!model.planChecks[0].readings.isEmpty)  // frequency: volume and frequency readings
         #expect(model.planChecks[1].readings.isEmpty)   // a heuristic with nothing curated
@@ -98,6 +101,46 @@ struct PlanFollowUpTests {
         let (whileIll, _) = try await model(sessionDays: [1, 8, 15], today: 22, checkIns: [ill])
         #expect(whileIll.planChecks.first?.reason.hasSuffix("(limited evidence)") == true)
         #expect(whileIll.planChecks.count == 1)
+    }
+
+    @Test(arguments: [TrainingFocus.strength, .hypertrophy])
+    func previewsActualDoseBeforeAcceptingAndLeavesDeclinedPlanIntact(focus: TrainingFocus) async throws {
+        let routines = (1...3).map { index in
+            Routine(name: "Day \(index)", exerciseIDs: [squat.id], prescriptions: [
+                .init(exerciseID: squat.id, scheme: .linearLoad(sets: 3, reps: 8, targetRPE: 8)),
+            ])
+        }
+        var plan = block
+        plan.focus = focus
+        plan.routineIDs = routines.map(\.id)
+        let sessions = [1, 8, 15].map {
+            StrengthSession(name: "Squat", startedAt: date($0), routineID: routines[0].id)
+        }
+        let store = TestStore(exercises: [squat], sessions: sessions, routines: routines)
+        var profile = AthleteProfile()
+        profile.declaredBlocks = [plan]
+        try await store.save(profile)
+        let now = date(22)
+        let model = RoutinesModel(
+            routines: store, exercises: store, profiles: store, workouts: store,
+            calendar: calendar, clock: { now }
+        )
+        await model.load()
+        let check = try #require(model.planChecks.first)
+        #expect(check.dosePreview.contains("Target rotation average: 9 → 3 working sets/week."))
+        #expect(check.dosePreview.contains(
+            "This removes 6 working sets/week on average. Equal gains are not guaranteed."
+        ))
+        #expect(check.dosePreview.contains { $0.contains("strength may benefit from more frequent practice") })
+        #expect(!check.reason.contains("nearly the same strength"))
+        // Reading or declining the proposal never changes the plan, routines or logged work.
+        await model.load()
+        #expect(try await store.profile().declaredBlocks == [plan])
+        #expect(try await store.allRoutines() == routines)
+        await model.accept(check)
+        #expect(try await store.profile().declaredBlocks.first?.sessionsPerWeek == 1)
+        #expect(try await store.allRoutines() == routines)
+        #expect(try await store.sessions(from: date(0), to: now) == sessions)
     }
 
     // MARK: Daily recovery

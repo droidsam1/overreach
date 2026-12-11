@@ -14,6 +14,7 @@ public struct PlanCheckRow: Identifiable, Hashable, Sendable {
     public let actionTitle: String?
     /// "Learn more" for the reason (ADR-0030); often empty.
     public let readings: [Reading]
+    public let dosePreview: [String]
     let adjustment: PlanAdjustment
     let block: TrainingBlock
 }
@@ -44,14 +45,32 @@ enum PlanFollowUpText {
 
     /// - Parameters:
     ///   - today: today's planned session and the assessment behind a recovery proposal.
-    static func rows(_ review: PlanReview, today: PlanToday? = nil, format: Format = Format()) -> [PlanCheckRow] {
+    static func rows(
+        _ review: PlanReview, today: PlanToday? = nil, format: Format = Format(),
+        routines: [Routine] = [], exercises: [UUID: Exercise] = [:],
+        exerciseSettings: [UUID: ProgressionSettings]? = nil
+    ) -> [PlanCheckRow] {
         let blockName = review.block.name ?? review.block.focus.displayName
         return review.adjustments.enumerated().map { index, adjustment in
             let texts = texts(adjustment, blockName: blockName, today: today, format: format)
+            let dose: [String]
+            let readingEvidence: EvidenceReference
+            if case let .fewerSessions(_, perWeek) = adjustment {
+                readingEvidence = PlanEvidence.frequency
+                dose = PlanDoseText.preview(PlanDosePreview.fewerSessions(
+                    to: perWeek, block: review.block, routines: routines, exercises: exercises,
+                    exerciseSettings: exerciseSettings
+                ), format: format)
+            } else {
+                dose = []
+                readingEvidence = adjustment.evidence
+            }
             return PlanCheckRow(
                 id: index, text: texts.text,
                 reason: "\(texts.reason) (\(adjustment.evidence.level.displayName))",
-                actionTitle: texts.action, readings: FurtherReading.readings(for: adjustment.evidence),
+                actionTitle: texts.action,
+                readings: FurtherReading.readings(for: readingEvidence),
+                dosePreview: dose,
                 adjustment: adjustment, block: review.block
             )
         }
@@ -90,8 +109,8 @@ enum PlanFollowUpText {
         case let .fewerSessions(from, perWeek):
             Texts(L10n.format("Plan {1} sessions a week instead of {2}.", perWeek, from),
              L10n.format(
-                "You did about {1} a week lately. With the same weekly sets, fewer sessions build about the same "
-                    + "muscle and nearly the same strength.", perWeek
+                "You did about {1} a week lately. This simpler option keeps each routine unchanged and lowers "
+                    + "the weekly target; it does not move missed sets into other sessions.", perWeek
              ),
              L10n.format("Plan {1} a week", perWeek))
         case let .extendBlock(weeks):

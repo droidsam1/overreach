@@ -50,6 +50,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Train previews the actual weekly target and muscle work before reducing strength sessions, labels lost sets
+  explicitly and reports unknown inputs instead of promising equal gains. Routines stay unchanged (#579).
 - Completed reduced and effort-capped strength sessions are reviewed against their saved adapted targets instead
   of being labelled unfinished. Reports explain the progression exclusion separately and retain real shortfalls
   and effort warnings, including when reopening existing workouts from History (#612).

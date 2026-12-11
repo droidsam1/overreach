@@ -3,7 +3,8 @@ import Foundation
 
 /// Evidence behind the plan follow-up (issue #34, `docs/evidence.md`).
 public enum PlanEvidence {
-    /// With weekly volume equated, training frequency makes no difference to hypertrophy and a small one to strength
+    /// With weekly volume equated, frequency has little independent effect on hypertrophy; strength may benefit
+    /// from more frequent practice. This does not predict equal outcomes after removing sets
     /// (Schoenfeld et al. 2019, Grgic et al. 2018, Pelland et al. 2026, meta-analyses).
     public static let frequency = EvidenceReference(key: "frequency-volume-equated", level: .strong)
     /// Strength and size lost during a break of up to ~10 weeks come back quickly with retraining, and end up
@@ -68,7 +69,7 @@ public enum PlanAdjustment: Hashable, Sendable {
     case restWhileIll
     /// No strength session for `daysOff` days: keep the plan and ease back in.
     case easeBackIn(daysOff: Int)
-    /// Sessions keep being missed: plan fewer, fuller sessions a week.
+    /// Sessions keep being missed: lower the weekly target without redistributing any sets.
     case fewerSessions(from: Int, perWeek: Int)
     /// Missed sessions add up to whole weeks: lengthen the block by that much.
     case extendBlock(weeks: Int)
@@ -78,7 +79,7 @@ public enum PlanAdjustment: Hashable, Sendable {
         case let .adaptToday(action): action.evidence
         case .restWhileIll: PlanEvidence.illness
         case .easeBackIn: PlanEvidence.retraining
-        case .fewerSessions: PlanEvidence.frequency
+        case .fewerSessions: PlanEvidence.heuristics
         case .extendBlock: PlanEvidence.heuristics
         }
     }
@@ -237,7 +238,7 @@ public enum PlanReviewer {
         guard perWeek > 0 else { return result }
         let realistic = Int((Double(done) / Double(lookbackWeeks)).rounded(.up))
         if realistic >= 1, realistic < perWeek {
-            result.append(.fewerSessions(from: perWeek, perWeek: realistic))
+            result.append(.fewerSessions(from: block.plannedSessionsPerWeek, perWeek: realistic))
         }
         let missed = finished.reduce(0) { $0 + max(0, $1.planned - $1.done) }
         let missedWeeks = min(maxExtensionWeeks, missed / perWeek) - block.extendedWeeks

@@ -114,7 +114,7 @@ struct PlanReviewTests {
         let sessions = [session(on: 1), session(on: 8), session(on: 15)]
         let review = try #require(reviewed(sessions, today: 22))
         #expect(review.adjustments == [.fewerSessions(from: 3, perWeek: 1), .extendBlock(weeks: 2)])
-        #expect(review.adjustments.map(\.evidence.key) == ["frequency-volume-equated", "plan-adherence"])
+        #expect(review.adjustments.map(\.evidence.key) == ["plan-adherence", "plan-adherence"])
     }
 
     @Test func oneWeekIsNotEnoughToJudge() throws {
