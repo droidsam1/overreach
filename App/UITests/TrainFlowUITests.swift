@@ -86,4 +86,26 @@ final class TrainFlowUITests: XCTestCase {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "Target: " + text)).firstMatch
     }
+
+    func testCancellingExerciseChangeKeepsAvailableLoadInput() {
+        launchTrain(extraArguments: ["-ui-testing-equipment"])
+        let routine = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cable row session")).firstMatch
+        XCTAssertTrue(routine.waitForExistence(timeout: 5))
+        routine.tap()
+        let adjust = app.buttons["workout.adjust.load"]
+        XCTAssertTrue(adjust.waitForExistence(timeout: 5))
+        for _ in 0..<4 where !adjust.isHittable { app.swipeUp() }
+        adjust.tap()
+        let load = app.textFields["Available load"]
+        XCTAssertTrue(load.waitForExistence(timeout: 5))
+        load.tap()
+        load.typeText("42")
+        let change = app.buttons["workout.change.exercise"]
+        for _ in 0..<4 where !change.isHittable { app.swipeUp() }
+        change.tap()
+        XCTAssertTrue(app.navigationBars["Change exercise"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons["Load unavailable"].tap()
+        XCTAssertTrue(load.waitForExistence(timeout: 5))
+        XCTAssertEqual(load.value as? String, "42")
+    }
 }

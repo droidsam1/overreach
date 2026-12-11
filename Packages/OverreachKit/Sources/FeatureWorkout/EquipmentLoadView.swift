@@ -21,6 +21,12 @@ struct EquipmentLoadView: View {
             } else {
                 availableLoadSection
                 Section {
+                    NavigationLink {
+                        ExerciseSubstitutionView(model: model, original: exercise, applied: { dismiss() })
+                    } label: {
+                        Label("Change exercise", systemImage: "arrow.triangle.swap")
+                    }
+                    .accessibilityIdentifier("workout.change.exercise")
                     Button("Edit load increment", systemImage: "slider.horizontal.3") {
                         increment = model.equipmentLoadText(for: exercise.id)
                         isEditingIncrement = true
