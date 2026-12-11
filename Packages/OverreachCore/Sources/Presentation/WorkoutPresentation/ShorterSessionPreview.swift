@@ -107,7 +107,6 @@ extension WorkoutModel {
                 exercise.sets[index].prescriptionIndex = remaining.firstIndex { $0.id == exercise.sets[index].id }
             }
             exercise.isReducedDay = true
-            exercise.firstProgressionChoices = nil
             return exercise
         }
         return true

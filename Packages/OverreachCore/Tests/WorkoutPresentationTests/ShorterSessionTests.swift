@@ -111,6 +111,25 @@ struct ShorterSessionTests {
         #expect(model.exercises[1].sets.first { $0.id == timed }?.durationSeconds == 60)
     }
 
+    @Test func undoRestoresTheFirstSessionProgressionOffer() async throws {
+        let history = StrengthSession(name: "Upper", startedAt: now.addingTimeInterval(-86_400), entries: [
+            ExerciseEntry(exerciseID: bench.id, sets: (0..<4).map { _ in WorkoutSet(weightKg: 100, reps: 8, rpe: 8) })
+        ])
+        let store = TestStore(exercises: [bench], sessions: [history])
+        let date = now
+        let model = WorkoutModel(workouts: store, exercises: store, progression: store, clock: { date })
+        model.start()
+        await model.add(bench)
+        let original = model.exercises
+        let offer = try #require(original[0].progressionOffer)
+        let preview = model.shorterSessionPreview(minutes: 8, protected: [original[0].id], allowOmission: false)
+        #expect(model.applyShorterSession(preview))
+        #expect(model.exercises[0].progressionOffer == nil)
+        model.undoShorterSession()
+        #expect(model.exercises[0].progressionOffer == offer)
+        #expect(model.exercises == original)
+    }
+
     @Test func stalePreviewCannotOverwriteEditedRows() async {
         let model = await fixture().model
         let preview = model.shorterSessionPreview(minutes: 20, protected: [model.exercises[0].id], allowOmission: true)
