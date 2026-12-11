@@ -9,7 +9,7 @@ import Foundation
 /// VO2max and runs; Garmin Connect writes steps, resting heart rate, sleep and activities, but no HRV (that comes
 /// from `GarminSource`); an iPhone alone gives steps. HealthKit does not say whether reading was allowed: denied
 /// types simply return nothing.
-public struct HealthKitMetricsSource: MetricsSource, ActivitySource, CycleSource {
+public struct HealthKitMetricsSource: MetricsSource, ActivitySource, CycleSource, BodyMassSource {
     public let kind: DataSourceKind = .appleHealth
     private let store = HKHealthStore()
     private let calendar: Calendar
@@ -40,6 +40,25 @@ public struct HealthKitMetricsSource: MetricsSource, ActivitySource, CycleSource
     public func requestAccess() async throws {
         guard HKHealthStore.isHealthDataAvailable() else { return }
         try await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: Self.readTypes)
+    }
+
+    /// Separate permission: ordinary recovery access never requests body mass, dietary energy or water.
+    public func requestBodyMassAccess() async throws {
+        guard HKHealthStore.isHealthDataAvailable() else { return }
+        try await store.requestAuthorization(toShare: [], read: [HKQuantityType(.bodyMass)])
+    }
+
+    /// Called only through the opted-in body-mass context; samples are not cached or copied to the profile.
+    public func bodyMassReadings(in range: ClosedRange<CalendarDay>) async throws -> [BodyMassReading] {
+        guard HKHealthStore.isHealthDataAvailable() else { return [] }
+        let start = range.lowerBound.startDate(in: calendar)
+        let end = range.upperBound.adding(days: 1, calendar: calendar).startDate(in: calendar)
+        return try await values(.bodyMass, unit: .gramUnit(with: .kilo), from: start, to: end)
+            .compactMap { sample in
+                let day = CalendarDay(sample.date, calendar: calendar)
+                guard range.contains(day), sample.value.isFinite, sample.value > 0 else { return nil }
+                return BodyMassReading(day: day, kilograms: sample.value)
+            }
     }
 
     public func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {

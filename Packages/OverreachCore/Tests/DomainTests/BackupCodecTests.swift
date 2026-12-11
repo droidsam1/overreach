@@ -69,6 +69,23 @@ struct BackupCodecTests {
         #expect(try BackupCodec.decode(old).profile.weightUnit == .kilograms)
     }
 
+    @Test func bodyMassPreferencesRoundTrip() throws {
+        var document = sampleDocument()
+        document.profile.bodyMassTrendEnabled = true
+        document.profile.intentionalWeightChangeUntil = CalendarDay(year: 2027, month: 1, day: 11)
+        #expect(try BackupCodec.decode(BackupCodec.encode(document)) == document)
+    }
+
+    @Test(arguments: 1...4)
+    func olderProfilesDefaultToBodyMassTrendOff(version: Int) throws {
+        let old = Data(#"{"formatVersion": \#(version), "createdAt": 0, "profile": {"bodyMassKg": 75}}"#.utf8)
+        let decoded = try BackupCodec.decode(old)
+        #expect(decoded.formatVersion == BackupDocument.currentFormatVersion)
+        #expect(decoded.profile.bodyMassTrendEnabled == nil)
+        #expect(decoded.profile.intentionalWeightChangeUntil == nil)
+        #expect(decoded.profile.bodyMassKg == 75)
+    }
+
     @Test func rejectsNewerFormatsAndOtherFiles() {
         #expect(throws: BackupError.newerFormat(99)) {
             try BackupCodec.decode(Data(#"{"formatVersion": 99, "createdAt": 0}"#.utf8))

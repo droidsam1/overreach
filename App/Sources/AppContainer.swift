@@ -46,6 +46,7 @@ final class AppContainer {
     let activitySources: [any ActivitySource]
     /// Apple Health: menstrual flow for phase-aware baselines (ADR-0009).
     let cycleSource: (any CycleSource)?
+    let bodyMassSource: (any BodyMassSource)?
     /// The person's Garmin account (ADR-0022). Also in `metricsSources`.
     let garmin: (any GarminAccount)?
     let weather: (any Domain.WeatherSource)?
@@ -76,6 +77,7 @@ final class AppContainer {
         metricsSources: [any MetricsSource],
         activitySources: [any ActivitySource] = [],
         cycleSource: (any CycleSource)? = nil,
+        bodyMassSource: (any BodyMassSource)? = nil,
         garmin: (any GarminAccount)? = nil,
         weather: (any Domain.WeatherSource)? = nil,
         weatherCredentials: (any WeatherCredentials)? = nil,
@@ -102,6 +104,7 @@ final class AppContainer {
         self.metricsSources = metricsSources
         self.activitySources = activitySources
         self.cycleSource = cycleSource
+        self.bodyMassSource = bodyMassSource
         self.garmin = garmin
         self.weather = weather
         self.weatherCredentials = weatherCredentials
@@ -128,7 +131,7 @@ final class AppContainer {
                 workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
                 routines: store, workoutDraftStore: FileWorkoutDraftStore(),
                 metricsSources: sources, activitySources: [garmin, healthKit],
-                cycleSource: healthKit, garmin: garmin, weather: weather.source,
+                cycleSource: healthKit, bodyMassSource: healthKit, garmin: garmin, weather: weather.source,
                 weatherCredentials: weather.credentials, weatherSelection: weather.selection,
                 recordedStrength: recordedStrength, historyRecordedStrength: historyRecordedStrength
             )
@@ -138,7 +141,7 @@ final class AppContainer {
                 workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
                 routines: store,
                 metricsSources: sources, activitySources: [garmin, healthKit],
-                cycleSource: healthKit, garmin: garmin, weather: weather.source,
+                cycleSource: healthKit, bodyMassSource: healthKit, garmin: garmin, weather: weather.source,
                 weatherCredentials: weather.credentials, weatherSelection: weather.selection,
                 recordedStrength: recordedStrength, historyRecordedStrength: historyRecordedStrength
             )
@@ -405,6 +408,10 @@ final class AppContainer {
 
     func makeTrainingSettingsModel() -> TrainingSettingsModel {
         TrainingSettingsModel(profiles: profiles)
+    }
+
+    func makeBodyMassSettingsModel() -> BodyMassSettingsModel? {
+        bodyMassSource.map { BodyMassSettingsModel(profiles: profiles, source: $0) }
     }
 
     func makeWeatherSettingsModel() -> WeatherSettingsModel? {

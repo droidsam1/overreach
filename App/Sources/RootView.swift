@@ -291,6 +291,13 @@ struct RootView: View {
                 Label("Exercises", systemImage: "figure.strengthtraining.traditional")
             }
             .badge(exercisesModel.needsMappingCount)
+            if let bodyMassModel = container.makeBodyMassSettingsModel() {
+                NavigationLink {
+                    BodyMassSettingsView(model: bodyMassModel)
+                } label: {
+                    Label("Body-mass context", systemImage: "scalemass")
+                }
+            }
             if let weatherModel = container.makeWeatherSettingsModel() {
                 NavigationLink {
                     WeatherSettingsView(model: weatherModel)

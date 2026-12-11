@@ -698,6 +698,23 @@
         }
       }
     },
+    "A smoothed body-mass trend is available for recovery context.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una tendencia suavizada de masa corporal disponible como contexto de recuperación."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai unha tendencia suavizada de masa corporal dispoñible como contexto de recuperación."
+          }
+        }
+      }
+    },
     "A starting option, not a validated return protocol. Adjust to how you feel. ({1})": {
       "extractionState": "manual",
       "localizations": {
@@ -728,6 +745,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un resumo tras cada sesión"
+          }
+        }
+      }
+    },
+    "A trend needs at least four readings across the last two fortnights in Apple Health.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tendencia necesita al menos cuatro mediciones repartidas entre las dos últimas quincenas en Apple Salud."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tendencia precisa polo menos catro medicións repartidas entre as dúas últimas quincenas en Apple Saúde."
           }
         }
       }
@@ -2967,6 +3001,40 @@
         }
       }
     },
+    "Body-mass context": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto de masa corporal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto de masa corporal"
+          }
+        }
+      }
+    },
+    "Body-mass context is paused for your intentional weight change.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El contexto de masa corporal está pausado por tu cambio de peso intencionado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O contexto de masa corporal está pausado polo teu cambio de peso intencionado."
+          }
+        }
+      }
+    },
     "Bodyweight": {
       "extractionState": "manual",
       "localizations": {
@@ -4123,6 +4191,23 @@
         }
       }
     },
+    "Compares two 14-day medians. A decline of at least two percent is a heuristic, not a diagnosis.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara dos medianas de 14 días. Un descenso de al menos el dos por ciento es una regla heurística, no un diagnóstico."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara dúas medianas de 14 días. Un descenso de polo menos o dous por cento é unha regra heurística, non un diagnóstico."
+          }
+        }
+      }
+    },
     "Completed": {
       "extractionState": "manual",
       "localizations": {
@@ -4956,6 +5041,23 @@
         }
       }
     },
+    "Could not load body-mass settings. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar la configuración de masa corporal. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido cargar a configuración de masa corporal. Téntao de novo."
+          }
+        }
+      }
+    },
     "Could not load exercises.": {
       "extractionState": "manual",
       "localizations": {
@@ -5666,6 +5768,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puido gardar o teu perfil. Téntao de novo."
+          }
+        }
+      }
+    },
+    "Could not update body-mass settings. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo actualizar la configuración de masa corporal. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido actualizar a configuración de masa corporal. Téntao de novo."
           }
         }
       }
@@ -10290,6 +10409,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xa teño unha chave"
+          }
+        }
+      }
+    },
+    "I am changing weight on purpose": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estoy cambiando de peso a propósito"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estou cambiando de peso a propósito"
           }
         }
       }
@@ -17366,6 +17502,23 @@
         }
       }
     },
+    "Pauses the body-mass signal for eight weeks. You can turn it back on sooner.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa la señal de masa corporal durante ocho semanas. Puedes reactivarla antes."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa o sinal de masa corporal durante oito semanas. Podes reactivalo antes."
+          }
+        }
+      }
+    },
     "Perceived effort": {
       "extractionState": "manual",
       "localizations": {
@@ -18841,6 +18994,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lecturas fóra do rango plausible."
+          }
+        }
+      }
+    },
+    "Readings stay on this device and are excluded from backups, reports and AI context.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las mediciones permanecen en este dispositivo y se excluyen de las copias de seguridad, los informes y el contexto de la IA."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As medicións quedan neste dispositivo e exclúense das copias de seguridade, os informes e o contexto da IA."
+          }
+        }
+      }
+    },
+    "Reads body mass from Apple Health only when enabled. No food, calorie or water data is read.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lee la masa corporal de Apple Salud solo cuando se activa. No lee datos de alimentos, calorías ni agua."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le a masa corporal de Apple Saúde só cando se activa. Non le datos de alimentos, calorías nin auga."
           }
         }
       }
@@ -27630,6 +27817,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se che custa manter un esforzo suave, baixa a carga ou escolle unha variante máis doada."
+          }
+        }
+      }
+    },
+    "Use body-mass trend": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar la tendencia de masa corporal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar a tendencia de masa corporal"
           }
         }
       }
