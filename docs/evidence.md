@@ -560,7 +560,7 @@ Follow-up investigation requested after the eight-entry pass. These entries supp
 implemented rules. The [implementation map](design/training-focus.md#evidence-follow-ups-2026-12-11) links each
 finding to current code and issues. Levels apply to the stated research outcome, never to an entire feature.
 
-### `priority-exercise-order` — moderate (proposed)
+### `priority-exercise-order` — moderate
 Nunes' 11-study meta-analysis found greater exercise-specific strength gains for exercises performed first,
 without an overall strength advantage across all tests or a hypertrophy advantage. Prioritize a declared strength
 lift, rather than always putting compounds first. A specific alert position and handling competing priorities are
@@ -569,7 +569,20 @@ product heuristics. ACSM agrees with early placement for strength; Pritchard's p
 Refs: [Nunes et al. 2021](https://doi.org/10.1080/17461391.2020.1733672) (abstract checked),
 [ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/),
 [Pritchard, SBS](https://www.strongerbyscience.com/adaptable-training-program/).
-Reviewed 2026-12-11: enough for a narrow strength suggestion; no hypertrophy or injury claim.
+Reviewed 2026-12-11 (adversarial): rechecked Nunes, ACSM 2026 and Pritchard. The pooled overall
+strength comparison and hypertrophy result do not establish an order benefit. Keep only the exercise-specific
+strength suggestion, including single-joint priorities; do not infer injury prevention. Practitioner compound-first
+advice does not override the declared lift. Residual uncertainty: small underlying trials and competing priorities.
+
+### `priority-order-trigger` — heuristic
+A strength-goal routine is eligible when any present priority follows non-priority work. Stable partition moves
+all present priorities ahead while preserving relative order within both groups. This trigger is a product heuristic,
+not a trial-derived cutoff. No conclusion for missing priorities, unknown order, non-strength goals or skill/mobility
+routines. The editor requires explicit permission to move earlier work; power, skill, warm-ups and deliberate
+ordering are protected by default. Manual moves reset that permission. Preview and confirmation affect only the
+draft, with Save required and a stale-routine check. No persisted fields are added.
+Refs: the research and practitioner guidance in `priority-exercise-order` above.
+Reviewed 2026-12-11: exact partition and trigger have no direct efficacy evidence; label them heuristic in the UI.
 
 ### `strength-maintenance-intent` — moderate (principle; proposed implementation)
 Reduced training can retain adaptations with less work than building them required. Spiering's narrative review
