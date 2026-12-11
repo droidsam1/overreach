@@ -53,6 +53,10 @@ public final class RestTimerModel {
 
     var draft: RestTimerDraft? { running?.draft }
 
+    var remainingSeconds: Double {
+        running.map { max(0, $0.draft.endsAt.timeIntervalSince(clock())) } ?? 0
+    }
+
     public func state(at date: Date) -> RestTimerState? {
         guard let running else { return nil }
         let seconds = max(0, Int(running.draft.endsAt.timeIntervalSince(date).rounded(.up)))

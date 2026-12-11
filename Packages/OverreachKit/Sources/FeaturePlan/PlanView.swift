@@ -117,6 +117,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                         if !next.reasons.isEmpty {
                             DisclosureGroup("Why this recommendation?") {
                                 ExplainedLines(lines: next.reasons)
+                    Text(HealthAdviceText.disclaimer).font(.footnote).foregroundStyle(.secondary)
                             }
                         }
                     } else if model.isAnalysing {
@@ -412,8 +413,12 @@ public struct PlanView<Assistant: View, Progress: View>: View {
         Form {
             if let next = model.next {
                 Section("Next") {
-                    Text(next.headline).font(.headline)
+                    if let continuation = next.continuation {
+                        Text(continuation).font(.headline)
+                    }
+                    Text(next.headline)
                     ExplainedLines(lines: next.reasons)
+                    Text(HealthAdviceText.disclaimer).font(.footnote).foregroundStyle(.secondary)
                 }
             }
             planSection
@@ -459,7 +464,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
         } header: {
             Text("Coming months")
         } footer: {
-            Text("A draft from your goal. Block lengths are coaching heuristics; adjust as you go.")
+            Text("Optional template. Timing and low-stress weeks are heuristics, not detected fatigue.")
         }
     }
 }

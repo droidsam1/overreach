@@ -1,18 +1,22 @@
 import Domain
 import Foundation
 
-/// A block in the forward plan. `focus == nil` is a deload week.
+/// An optional draft block. A nil focus is planned low stress, never detected fatigue.
 public struct PlannedBlock: Hashable, Sendable {
     public var focus: TrainingFocus?
     public var start: CalendarDay
     public var weeks: Int
 
+    public var isTaper: Bool = false
+
     public var isDeload: Bool { focus == nil }
 }
 
 public enum BlockReason: Hashable, Sendable {
-    /// Periodising volume/intensity improves 1RM more than not periodising (strength goals).
-    case periodizationHelpsStrength
+    /// Some volume-equated trials favor variation for 1RM; no required block calendar follows.
+    case periodizationOptionalForStrength
+    case continueIfEffective
+    case declaredPlan
     /// For muscle growth, periodisation model matters little; volume and effort do. Change for variety or stalls.
     case periodizationOptionalForHypertrophy
     case blockLengthReached(weeks: Int)
@@ -22,9 +26,11 @@ public enum BlockReason: Hashable, Sendable {
 
     public var evidence: EvidenceReference {
         switch self {
-        case .periodizationHelpsStrength, .periodizationOptionalForHypertrophy, .peakForTargetDate:
+        case .periodizationOptionalForStrength, .periodizationOptionalForHypertrophy:
             FocusEvidence.periodization
-        case .blockLengthReached, .balanceStrengthAndSize: FocusEvidence.focusHeuristics
+        case .blockLengthReached, .balanceStrengthAndSize, .declaredPlan, .peakForTargetDate:
+            FocusEvidence.focusHeuristics
+        case .continueIfEffective: FocusEvidence.periodization
         case .stallsInBlock: ProgressionEvidence.stallHeuristics
         }
     }
@@ -38,14 +44,19 @@ public struct BlockSuggestion: Hashable, Sendable {
     public var switchInWeeks: Int
     public var nextLengthWeeks: ClosedRange<Int>
     public var reasons: [BlockReason]
+
+    /// A valid alternative, conditional on progression and recovery rather than inferred from missing data.
+    public var continuation: TrainingFocus? { current }
+    public var isTargetPreparation: Bool {
+        reasons.contains { if case .peakForTargetDate = $0 { true } else { false } }
+    }
 }
 
 /// Long-term view: infers past blocks from history, suggests when and to what to switch, and drafts a plan
 /// for the coming months (up to a year or the goal's target date).
 ///
-/// Evidence: periodised training improves 1RM more than non-periodised, not hypertrophy; undulating ≥ linear for
-/// strength in trained lifters (Moesgaard 2022); LP vs DUP similar for hypertrophy (Grgic 2017). Block lengths
-/// (4–8 weeks) and the templates are heuristics.
+/// Evidence: variation may help 1RM in volume-equated trials, but progressive overload can also work
+/// without periodization (Moesgaard 2022; ACSM 2026). Durations and templates are optional heuristics.
 public enum BlockAdvisor {
     // MARK: Inferred history
 
@@ -96,11 +107,24 @@ public enum BlockAdvisor {
                 return BlockSuggestion(
                     current: focus, weeksInCurrent: weeksIn, next: .strength, switchInWeeks: 0,
                     nextLengthWeeks: max(1, left - 1)...max(1, left - 1),
-                    reasons: [.peakForTargetDate(weeksLeft: left), .periodizationHelpsStrength]
+                    reasons: [.peakForTargetDate(weeksLeft: left), .periodizationOptionalForStrength]
                 )
             }
         }
 
+        var optional = optionalSuggestion(kind: kind, focus: focus, weeksIn: weeksIn, stalledLifts: stalledLifts)
+        if let current, current.isDeclared {
+            optional.switchInWeeks = current.plannedWeeks.map { max(0, $0 - weeksIn) } ?? 0
+            optional.reasons.removeAll { if case .blockLengthReached = $0 { true } else { false } }
+            optional.reasons.append(.declaredPlan)
+        }
+        if focus != nil { optional.reasons.insert(.continueIfEffective, at: 0) }
+        return optional
+    }
+
+    private static func optionalSuggestion(
+        kind: TrainingGoal.Kind, focus: TrainingFocus?, weeksIn: Int, stalledLifts: Int
+    ) -> BlockSuggestion {
         let stalls: [BlockReason] = stalledLifts >= 2 ? [.stallsInBlock(lifts: stalledLifts)] : []
         switch kind {
         case .strength:
@@ -109,14 +133,14 @@ public enum BlockAdvisor {
                 return BlockSuggestion(
                     current: focus, weeksInCurrent: weeksIn, next: .hypertrophy,
                     switchInWeeks: due ? 0 : 5 - weeksIn, nextLengthWeeks: 4...8,
-                    reasons: reasons(.periodizationHelpsStrength, due: due, weeksIn: weeksIn, stalls: stalls)
+                    reasons: reasons(.periodizationOptionalForStrength, due: due, weeksIn: weeksIn, stalls: stalls)
                 )
             }
             let due = weeksIn >= 6 || !stalls.isEmpty
             return BlockSuggestion(
                 current: focus, weeksInCurrent: weeksIn, next: .strength,
                 switchInWeeks: due ? 0 : 6 - weeksIn, nextLengthWeeks: 3...6,
-                reasons: reasons(.periodizationHelpsStrength, due: due, weeksIn: weeksIn, stalls: stalls)
+                reasons: reasons(.periodizationOptionalForStrength, due: due, weeksIn: weeksIn, stalls: stalls)
             )
         case .hypertrophy:
             if focus == .hypertrophy || focus == nil {
@@ -146,14 +170,14 @@ public enum BlockAdvisor {
 
     // MARK: Forward plan
 
-    /// Drafts blocks from `today` for `horizonWeeks` (default a year), separated by deload weeks. With a strength
-    /// goal and a target date inside the horizon, the plan ends with a strength block and a taper week before it.
+    /// Optional calendar template, not a fatigue assessment or a saved plan. Nil-focus weeks are planned
+    /// low stress; the final week before a strength target is a competition taper. ADR-0036 governs reactive advice.
     public static func plan(
         goal: TrainingGoal?,
         current: TrainingBlock?,
         today: CalendarDay,
         horizonWeeks: Int = 52,
-        recentlyDeloaded: Bool = false,
+        recentlyDeloaded _: Bool = false,
         calendar: Calendar = .current
     ) -> [PlannedBlock] {
         let kind = goal?.kind ?? .general
@@ -161,21 +185,17 @@ public enum BlockAdvisor {
         var blocks: [PlannedBlock] = []
         var cursor = today
 
-        func append(_ focus: TrainingFocus?, _ weeks: Int) {
+        func append(_ focus: TrainingFocus?, _ weeks: Int, isTaper: Bool = false) {
             guard weeks > 0 else { return }
-            if let last = blocks.last, last.focus == focus {
+            if let last = blocks.last, last.focus == focus, last.isTaper == isTaper {
                 blocks[blocks.count - 1].weeks += weeks  // merge consecutive blocks of the same kind
             } else {
-                blocks.append(PlannedBlock(focus: focus, start: cursor, weeks: weeks))
+                blocks.append(PlannedBlock(focus: focus, start: cursor, weeks: weeks, isTaper: isTaper))
             }
             cursor = cursor.adding(days: weeks * 7, calendar: calendar)
         }
 
         let first = suggestion(goal: goal, current: current, today: today, calendar: calendar)
-        if let focus = current?.focus, first.switchInWeeks > 0 {
-            append(focus, first.switchInWeeks)
-        }
-        if first.switchInWeeks == 0, current != nil, !recentlyDeloaded { append(nil, 1) }
 
         var horizon = horizonWeeks
         var peak: (target: CalendarDay, strengthWeeks: Int)?
@@ -183,9 +203,19 @@ public enum BlockAdvisor {
             let left = weeks(from: today, to: target, calendar: calendar)
             if left > 0, left <= horizonWeeks {
                 horizon = left
-                peak = (target, min(4, max(1, left - 1)))
+                peak = (target, min(4, max(0, left - 1)))
             }
         }
+
+        let reserve = peak.map { $0.strengthWeeks + 1 } ?? 0
+        if let focus = current?.focus {
+            let remaining = max(0, horizon - reserve)
+            // A declared duration takes precedence over an inferred template, within the available horizon.
+            let continuation = current?.isDeclared == true && current?.plannedWeeks == nil
+                ? remaining : first.switchInWeeks
+            append(focus, min(remaining, max(0, continuation)))
+        }
+        // Calendar age never inserts an immediate fatigue deload. Recent recovery needs no extra transition.
 
         let rotation = rotated(template, startingAt: first.next)
         var index = 0
@@ -205,7 +235,7 @@ public enum BlockAdvisor {
         }
         if let peak {
             append(.strength, peak.strengthWeeks)
-            append(nil, 1)  // taper into the target date
+            append(nil, 1, isTaper: true)  // taper into the target date
         }
         return blocks
     }
@@ -214,7 +244,7 @@ public enum BlockAdvisor {
 
     private static func reasons(_ base: BlockReason, due: Bool, weeksIn: Int, stalls: [BlockReason]) -> [BlockReason] {
         var result = [base]
-        if due { result.append(.blockLengthReached(weeks: weeksIn)) }
+        if due, stalls.isEmpty { result.append(.blockLengthReached(weeks: weeksIn)) }
         return result + stalls
     }
 

@@ -18,6 +18,7 @@ public struct WorkoutView: View {
     @State private var discardCount = 0
     @State private var isShowingGuide = false
     @State private var isReorderingExercises = false
+    @State private var isShorteningSession = false
 
     public init(model: WorkoutModel, routines: RoutinesModel) {
         _model = State(initialValue: model)
@@ -98,6 +99,9 @@ public struct WorkoutView: View {
             .sheet(item: $routineEditor) { editor in
                 RoutineEditorView(model: editor)
             }
+            .sheet(isPresented: $isShorteningSession) {
+                ShorterSessionSheet(model: model)
+            }
             .sheet(isPresented: $isShowingGuide) {
                 SetLoggingGuide(showsRepsInReserve: Binding(
                     get: { model.showsRepsInReserve },
@@ -150,6 +154,14 @@ public struct WorkoutView: View {
             ToolbarItem(placement: .cancellationAction) {
                 Menu {
                     Button("How to log sets", systemImage: "questionmark.circle") { isShowingGuide = true }
+                    if model.canUndoShortening {
+                        Button("Undo shorter session", systemImage: "arrow.uturn.backward") {
+                            model.undoShorterSession()
+                        }
+                    } else {
+                        Button("Shorten this session", systemImage: "clock") { isShorteningSession = true }
+                            .disabled(model.exercises.isEmpty)
+                    }
                     Button("Reorder exercises", systemImage: "arrow.up.arrow.down") { isReorderingExercises = true }
                         .disabled(model.exercises.count < 2)
                     Picker(selection: Binding(
@@ -315,6 +327,12 @@ private struct SessionList: View {
                     Text(verbatim: message), tone: .critical,
                     retry: model.canRetryFinish ? { Task { await model.requestFinish() } } : nil
                 )
+            }
+            if model.canUndoShortening {
+                VStack(alignment: .leading) {
+                    Text("Shorter session applied to this workout only.")
+                    Button("Undo shorter session") { model.undoShorterSession() }
+                }
             }
             if let deload = model.deloadNotice {
                 Label(deload, systemImage: "arrow.down.right.circle.fill")

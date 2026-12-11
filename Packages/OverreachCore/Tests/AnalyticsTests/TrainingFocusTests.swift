@@ -91,6 +91,10 @@ struct FocusBalanceTests {
         #expect(findings.contains(.muscleSingleFocus(muscle: .quadriceps, focus: .hypertrophy)))
     }
 
+    @Test func streakThresholdIsAHeuristic() {
+        #expect(BalanceFinding.focusStreak(focus: .strength, sessions: 6).evidence == FocusEvidence.focusHeuristics)
+    }
+
     @Test func aDeclaredBlockMakesTheStreakIntentional() {
         let block = TrainingBlock(focus: .hypertrophy, start: CalendarDay(day(0)), plannedWeeks: 6, isDeclared: true)
         let profile = AthleteProfile(goal: TrainingGoal(kind: .strength), declaredBlocks: [block])
@@ -166,7 +170,7 @@ struct BlockAdvisorTests {
         #expect(advice.next == .strength)
         #expect(advice.switchInWeeks == 0)
         #expect(advice.reasons.contains(.blockLengthReached(weeks: 7)))
-        #expect(advice.reasons.contains(.periodizationHelpsStrength))
+        #expect(advice.reasons.contains(.periodizationOptionalForStrength))
     }
 
     @Test func peaksBeforeATargetDate() {
@@ -174,6 +178,7 @@ struct BlockAdvisorTests {
         let current = TrainingBlock(focus: .hypertrophy, start: today.adding(days: -14, calendar: utc), isDeclared: true)
         let advice = BlockAdvisor.suggestion(goal: goal, current: current, today: today, calendar: utc)
         #expect(advice.next == .strength)
+        #expect(advice.isTargetPreparation)
         #expect(advice.reasons.first == .peakForTargetDate(weeksLeft: 3))
     }
 
@@ -183,7 +188,57 @@ struct BlockAdvisorTests {
             goal: TrainingGoal(kind: .hypertrophy), current: current, today: today, calendar: utc
         )
         #expect(advice.next == .hypertrophy)
+        #expect(advice.switchInWeeks == 0)
+        #expect(advice.reasons.contains(.declaredPlan))
+    }
+
+    @Test(arguments: [TrainingFocus.strength, .hypertrophy])
+    func calendarReviewAlwaysOffersContinuation(focus: TrainingFocus) {
+        let age = focus == .strength ? 6 : 10
+        let goal = TrainingGoal(kind: focus == .strength ? .strength : .hypertrophy)
+        let current = TrainingBlock(focus: focus, start: today.adding(days: -age * 7, calendar: utc), isDeclared: false)
+        let advice = BlockAdvisor.suggestion(goal: goal, current: current, today: today, calendar: utc)
+        #expect(advice.continuation == focus)
+        #expect(advice.reasons.contains(.continueIfEffective))
+        #expect(!advice.isTargetPreparation)
+        #expect(BlockAdvisor.plan(goal: goal, current: current, today: today).first?.isDeload == false)
+    }
+
+    @Test func stallsWithoutFatigueDoNotRequireSwitchOrDeload() {
+        let current = TrainingBlock(focus: .strength, start: today.adding(days: -7, calendar: utc), isDeclared: false)
+        let advice = BlockAdvisor.suggestion(goal: nil, current: current, today: today, stalledLifts: 3, calendar: utc)
+        #expect(advice.continuation == .strength)
+        #expect(advice.reasons.contains(.stallsInBlock(lifts: 3)))
+        #expect(!advice.reasons.contains(.blockLengthReached(weeks: 1)))
+        #expect(BlockAdvisor.plan(goal: nil, current: current, today: today).first?.isDeload == false)
+    }
+
+    @Test func declaredTimingOverridesCalendarAndStalls() {
+        let current = TrainingBlock(
+            focus: .strength, start: today.adding(days: -42, calendar: utc), plannedWeeks: 12, isDeclared: true
+        )
+        let advice = BlockAdvisor.suggestion(goal: nil, current: current, today: today, stalledLifts: 3, calendar: utc)
         #expect(advice.switchInWeeks == 6)
+        #expect(advice.reasons.contains(.declaredPlan))
+        let plan = BlockAdvisor.plan(goal: nil, current: current, today: today, horizonWeeks: 4, calendar: utc)
+        #expect(plan.count == 1)
+        #expect(plan.first?.focus == .strength)
+        #expect(plan.first?.weeks == 4)
+    }
+
+    @Test func plannedLowStressIsNotAFatigueAssessment() {
+        let ordinary = BlockAdvisor.plan(goal: nil, current: nil, today: today, calendar: utc)
+        let recovered = BlockAdvisor.plan(goal: nil, current: nil, today: today, recentlyDeloaded: true, calendar: utc)
+        #expect(ordinary == recovered)
+        #expect(ordinary.contains { $0.isDeload && !$0.isTaper })
+        #expect(BlockAdvisor.suggestion(goal: nil, current: nil, today: today).continuation == nil)
+    }
+
+    @Test func imminentCompetitionTaperFitsHorizon() {
+        let goal = TrainingGoal(kind: .strength, targetDate: today.adding(days: 7, calendar: utc))
+        let plan = BlockAdvisor.plan(goal: goal, current: nil, today: today, calendar: utc)
+        #expect(plan.reduce(0) { $0 + $1.weeks } == 1)
+        #expect(plan.last?.isTaper == true)
     }
 
     @Test func yearPlanFillsTheHorizonWithDeloadsBetweenBlocks() {
@@ -198,6 +253,7 @@ struct BlockAdvisorTests {
         let plan = BlockAdvisor.plan(goal: goal, current: nil, today: today, calendar: utc)
         #expect(plan.reduce(0) { $0 + $1.weeks } == 20)
         #expect(plan.last?.isDeload == true)
+        #expect(plan.last?.isTaper == true)
         #expect(plan.dropLast().last?.focus == .strength)
     }
 }

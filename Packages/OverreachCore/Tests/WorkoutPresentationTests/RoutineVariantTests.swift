@@ -103,6 +103,10 @@ struct RoutineVariantTests {
         #expect(saved.routineID == routine.id)
         #expect(saved.entries.first?.sets.count == 2)
         #expect(saved.entries.first?.countsForProgression == false)
+        #expect(resumed.summary?.rows.first?.outcome == .noTarget)
+        #expect(resumed.summary?.rows.first?.details.contains(
+            "Reduced session: not used for regular progression."
+        ) == true)
         #expect(ExerciseExposure.history(of: squat.id, in: [saved]).isEmpty)
         #expect(await store.allRoutines().isEmpty)
         let next = model(store, on: day.adding(days: 10))

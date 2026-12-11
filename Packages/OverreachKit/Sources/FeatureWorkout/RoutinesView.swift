@@ -230,6 +230,30 @@ struct RoutineEditorView: View {
                 } footer: {
                     Text("Weights and reps are suggested from your history when you start.")
                 }
+                Section {
+                    DisclosureGroup("Review strength-priority order") {
+                        Text("Keep power, skill, warm-ups and intentional order. Review only if earlier work can move.")
+                            .font(.footnote)
+                        Toggle("Earlier work can move", isOn: $model.earlierWorkCanMove)
+                        Button("Review exercise order") { Task { await model.reviewOrder() } }
+                            .disabled(!model.earlierWorkCanMove)
+                        if let reason = model.orderReason {
+                            Text(reason)
+                            Text("Priority placement is a heuristic. Multiple priorities keep their relative order.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                            DisclosureGroup("Current order") {
+                                ForEach(model.exerciseRows) { Text($0.name) }
+                            }
+                            Text("Proposed order").font(.headline)
+                            ForEach(model.proposedOrderRows) { Text($0.name) }
+                            Text("Only order changes. Prescriptions and warm-up settings stay with each exercise.")
+                                .font(.footnote)
+                            Button("Apply order to draft") { model.applyOrder() }
+                            Button("Keep current order") { model.declineOrder() }
+                        }
+                        if let message = model.orderMessage { Text(message) }
+                    }
+                }
             }
             #if os(iOS)
             .environment(\.editMode, .constant(.active))

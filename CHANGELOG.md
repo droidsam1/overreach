@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Plan offers continuing the current focus alongside optional calendar variation, respects declared block timing,
+  and distinguishes planned low-stress weeks from competition tapers and fatigue-driven deload advice (#580).
 - Analytics detects an optional fuelling-pattern cue from at least three sustained recovery signals, with explicit
   reasons and heuristic evidence. Separate menstrual referral flags respect tracking coverage and recorded exclusions;
   neither rule changes training loads (#527).
@@ -21,6 +23,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - AI plans can adapt a named routine for a deload or return week, with working-set, rep and effort targets and
   omitted exercises. Today and Train resolve the same targets, including timed and power exercises. Train previews
   the changes before starting and preserves the chosen session on resume (#567).
+- Routine editing offers an optional strength-priority order review with before/after order, explicit protection
+  for intentional earlier work, and confirmation before changing the draft (#578).
+- Train can preview a shorter workout using explicitly protected exercises and a remaining-time budget. It keeps
+  completed work, warm-ups and manual targets, offers confirm/undo across draft recovery, and preserves recovery
+  caps without changing the saved routine (#583).
 - Train offers Change exercise from Load unavailable, with goal-aware groups, a preview based on the substitute's
   own history and editable calibration. Logged sets remain on the original; changes affect this workout only (#556).
 - Today's run details and hourly forecast, and recorded-run weather, show heat context from temperature and
@@ -45,6 +52,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 - Train previews the actual weekly target and muscle work before reducing strength sessions, labels lost sets
   explicitly and reports unknown inputs instead of promising equal gains. Routines stay unchanged (#579).
+- Completed reduced and effort-capped strength sessions are reviewed against their saved adapted targets instead
+  of being labelled unfinished. Reports explain the progression exclusion separately and retain real shortfalls
+  and effort warnings, including when reopening existing workouts from History (#612).
 - Train shows available-load confirmation from the start and separates non-comparable machine weights from
   normal load adjustments, preserving reps and effort and excluding those weights from progression (#557).
 - Week re-planning uses the shared residual-fatigue model for moved runs and strength, accounting for routine
