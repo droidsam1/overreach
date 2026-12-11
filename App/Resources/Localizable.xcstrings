@@ -3868,6 +3868,23 @@
         }
       }
     },
+    "Choose a future bedtime and set the next wake-up less than a day later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una hora futura para acostarte y fija la siguiente hora de levantarte menos de un día después."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle unha hora futura para deitarte e fixa a seguinte hora de erguerte menos dun día despois."
+          }
+        }
+      }
+    },
     "Choose a positive time budget.": {
       "extractionState": "manual",
       "localizations": {
@@ -4068,6 +4085,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escolle os músculos aos que queres dar prioridade neste bloque."
+          }
+        }
+      }
+    },
+    "Choose one earlier bedtime": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige acostarte antes una noche"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle deitarte antes unha noite"
           }
         }
       }
@@ -7948,6 +7982,23 @@
         }
       }
     },
+    "Earlier bedtime": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de acostarte adelantada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de deitarte adiantada"
+          }
+        }
+      }
+    },
     "Earlier blocks and routines outside your plan": {
       "extractionState": "manual",
       "localizations": {
@@ -9019,6 +9070,23 @@
         }
       }
     },
+    "Extra sleep opportunity": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo adicional disponible para dormir"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo adicional dispoñible para durmir"
+          }
+        }
+      }
+    },
     "F": {
       "extractionState": "manual",
       "localizations": {
@@ -9304,6 +9372,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repeticións fixas a un RPE obxectivo. A carga sae do teu 1RM estimado."
+          }
+        }
+      }
+    },
+    "Fixed wake-up": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora fija de levantarte"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora fixa de erguerte"
           }
         }
       }
@@ -10515,6 +10600,23 @@
         }
       }
     },
+    "Has your schedule left you less time for sleep?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tu horario te ha dejado menos tiempo para dormir?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu horario deixouche menos tempo para durmir?"
+          }
+        }
+      }
+    },
     "Have you felt more stressed than usual lately?": {
       "extractionState": "manual",
       "localizations": {
@@ -11344,6 +11446,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non podo apoiar peso nesa zona"
+          }
+        }
+      }
+    },
+    "I have enough time for sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tengo tiempo suficiente para dormir"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teño tempo abondo para durmir"
           }
         }
       }
@@ -14595,6 +14714,23 @@
         }
       }
     },
+    "Median recorded sleep was {1} in the last week and {2} in the preceding four weeks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mediana del sueño registrado fue de {1} en la última semana y de {2} en las cuatro semanas anteriores."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mediana do sono rexistrado foi de {1} na última semana e de {2} nas catro semanas anteriores."
+          }
+        }
+      }
+    },
     "Meets your goal": {
       "extractionState": "manual",
       "localizations": {
@@ -15271,6 +15407,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os meus rexistros de menstruación están completos"
+          }
+        }
+      }
+    },
+    "My schedule limits my sleep time": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi horario limita el tiempo que tengo para dormir"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O meu horario limita o tempo que teño para durmir"
           }
         }
       }
@@ -16410,6 +16563,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se atopou ningún plan. Copia o formato de resposta no chat e volve pedilo."
+          }
+        }
+      }
+    },
+    "No practical change this week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay un cambio viable esta semana"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai un cambio viable esta semana"
           }
         }
       }
@@ -19066,6 +19236,23 @@
         }
       }
     },
+    "Planned bedtime": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora prevista de acostarte"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora prevista de deitarte"
+          }
+        }
+      }
+    },
     "Planned distance in km (0 if unknown)": {
       "extractionState": "manual",
       "localizations": {
@@ -20698,6 +20885,23 @@
         }
       }
     },
+    "Recorded sleep was {1} h in the recent 7 nights versus {2} h in the preceding 28 nights. Coverage: {3}/7 and {4}/28 completed Garmin nights. This heuristic is a reason to review your schedule, not your sleep requirement. Review sleep in Recovery if scheduling limits your opportunity.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El sueño registrado fue de {1} h en las últimas 7 noches frente a {2} h en las 28 anteriores. Cobertura: {3}/7 y {4}/28 noches completas de Garmin. Esta regla orientativa invita a revisar tu horario; no indica cuánto necesitas dormir. Revisa el sueño en Recuperación si tu horario limita el tiempo disponible."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O sono rexistrado foi de {1} h nas últimas 7 noites fronte a {2} h nas 28 anteriores. Cobertura: {3}/7 e {4}/28 noites completas de Garmin. Esta regra orientativa invita a revisar o teu horario; non indica canto precisas durmir. Revisa o sono en Recuperación se o teu horario limita o tempo dispoñible."
+          }
+        }
+      }
+    },
     "Records and next targets": {
       "extractionState": "manual",
       "localizations": {
@@ -22109,6 +22313,23 @@
         }
       }
     },
+    "Review closed for this week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión cerrada para esta semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión pechada para esta semana."
+          }
+        }
+      }
+    },
     "Review dose": {
       "extractionState": "manual",
       "localizations": {
@@ -22275,6 +22496,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisar o adestramento gardado"
+          }
+        }
+      }
+    },
+    "Review sleep opportunity": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar el tiempo disponible para dormir"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar o tempo dispoñible para durmir"
           }
         }
       }
@@ -23380,6 +23618,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gardar como rutina"
+          }
+        }
+      }
+    },
+    "Save sleep window": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar horario de sueño"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardar horario de sono"
+          }
+        }
+      }
+    },
+    "Save the sleep window here and keep your wake-up and training schedule.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda aquí el horario de sueño manteniendo tu hora de levantarte y el plan de entrenamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garda aquí o horario de sono mantendo a túa hora de erguerte e o plan de adestramento."
           }
         }
       }
@@ -24995,6 +25267,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sono esta semana"
+          }
+        }
+      }
+    },
+    "Sleep window removed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horario de sueño eliminado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horario de sono eliminado."
+          }
+        }
+      }
+    },
+    "Sleep window saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horario de sueño guardado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horario de sono gardado"
           }
         }
       }
@@ -28348,6 +28654,40 @@
         }
       }
     },
+    "This window fits my planned training": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este horario encaja con mi entrenamiento previsto"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este horario encaixa co meu adestramento previsto"
+          }
+        }
+      }
+    },
+    "This window fits my schedule": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este horario encaja con mis obligaciones"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este horario encaixa coas miñas obrigas"
+          }
+        }
+      }
+    },
     "This workout": {
       "extractionState": "manual",
       "localizations": {
@@ -29585,6 +29925,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desfacer sesión máis curta"
+          }
+        }
+      }
+    },
+    "Undo sleep window": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer horario de sueño"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfacer horario de sono"
           }
         }
       }
@@ -32615,6 +32972,23 @@
         }
       }
     },
+    "You can leave this week as it is.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes dejar esta semana como está."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podes deixar esta semana como está."
+          }
+        }
+      }
+    },
     "You did about {1} a week lately. This simpler option keeps each routine unchanged and lowers the weekly target; it does not move missed sets into other sessions.": {
       "extractionState": "manual",
       "localizations": {
@@ -33954,6 +34328,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os teus paseos recentes están en Saúde. O consello pode preguntar cales foron co teu can."
+          }
+        }
+      }
+    },
+    "Your recorded usual sleep can differ from how much sleep you need.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El sueño habitual registrado puede diferir del que necesitas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O sono habitual rexistrado pode diferir do que precisas."
           }
         }
       }
@@ -36589,6 +36980,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}–{2} /km"
+          }
+        }
+      }
+    },
+    "{1}–{2}: {3} of {4} nights": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}–{2}: {3} de {4} noches"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}–{2}: {3} de {4} noites"
           }
         }
       }

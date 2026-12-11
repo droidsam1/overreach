@@ -137,6 +137,7 @@ struct TodayWhyView<Extra: View>: View {
                 )
             }
             Text(verbatim: card.sentence).font(.subheadline)
+            if signal.kind == .sleep { sleepContext }
             if !card.evidence.isEmpty { evidence(card) }
         }
         .whyCard(tone: tone)
@@ -184,6 +185,14 @@ struct TodayWhyView<Extra: View>: View {
                     .accessibilityElement(children: .combine)
                 }
             }
+            if why.normal.contains(where: { $0.kind == .sleep }) { sleepContext }
+        }
+    }
+
+    @ViewBuilder private var sleepContext: some View {
+        if let text = model.sleepDurationExplanation {
+            Text(verbatim: text).font(.footnote).foregroundStyle(.secondary)
+            Text(HealthAdviceText.disclaimer).font(.caption).foregroundStyle(.secondary)
         }
     }
 

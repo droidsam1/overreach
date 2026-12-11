@@ -39,6 +39,23 @@ public final class TodayModel {
     public private(set) var fuellingGuidance: FuellingGuidance?
     /// What to do with today's localized pain or soreness area, when the check-in reports one (ADR-0051).
     public private(set) var painGuidance: PainGuidanceCard?
+    private var sleepDurationChange: SleepDurationChange.Finding?
+
+    /// Supporting sleep context only: this observation never changes the readiness light or hero.
+    public var sleepDurationExplanation: String? {
+        guard showsTrainingGuidance, symptomAdvice == nil, visiblePainGuidance == nil,
+              !week.contains(where: { ($0.sleepSeconds ?? .infinity) < 6 * 3_600 }),
+              let change = sleepDurationChange else { return nil }
+        return L10n.format(
+            "Recorded sleep was {1} h in the recent 7 nights versus {2} h in the preceding 28 nights. "
+                + "Coverage: {3}/7 and {4}/28 completed Garmin nights. "
+                + "This heuristic is a reason to review your schedule, not your sleep requirement. "
+                + "Review sleep in Recovery if scheduling limits your opportunity.",
+            format.number(change.recentWindow.medianSeconds / 3_600, maxFractionDigits: 1),
+            format.number(change.baselineWindow.medianSeconds / 3_600, maxFractionDigits: 1),
+            String(change.recentWindow.nightsWithData), String(change.baselineWindow.nightsWithData)
+        )
+    }
     /// Keep a separate reassurance about soreness out of an active symptom precaution.
     public var visiblePainGuidance: PainGuidanceCard? {
         guard showsTrainingGuidance || painGuidance?.needsEmergencyCare == true else { return nil }
@@ -1169,6 +1186,7 @@ public final class TodayModel {
         in range: ClosedRange<CalendarDay>, now: Date, profile: AthleteProfile?,
         snapshot: TrainingRecordLoader.Snapshot, runningBreak: DetectedDeload?
     ) {
+        sleepDurationChange = snapshot.sleepDurationChange(now: now, calendar: calendar)
         let record = snapshot.record
         trainingReadFailed = record.runReadFailed || snapshot.sessionsFailed
         let choices = activityMatchChoices()

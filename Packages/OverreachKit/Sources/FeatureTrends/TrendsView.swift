@@ -166,7 +166,10 @@ private struct RecoveryDetail: View {
                         ReadingCard(reading: reading)
                     }
                 }
-                if let sleep = model.weeklySleep { WeeklySleepCardView(card: sleep) }
+                if model.weeklySleep != nil || model.sleepOpportunity.reading != nil
+                    || model.sleepOpportunity.step == .saved {
+                    WeeklySleepCardView(card: model.weeklySleep, opportunity: model.sleepOpportunity)
+                }
                 if let timing = model.sleepTiming { SleepTimingCardView(card: timing) }
                 if let response = model.personalRunHRV { PersonalRunHRVCardView(card: response) }
                 if model.showsRecoveryTrends { TrendSection(model: model, charts: model.recoveryCharts) }
@@ -208,19 +211,23 @@ private struct ReadingCard: View {
 }
 
 private struct WeeklySleepCardView: View {
-    let card: WeeklySleepCard
+    let card: WeeklySleepCard?
+    let opportunity: SleepOpportunityModel
 
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.small) {
                 Text("Sleep this week").font(.headline).accessibilityAddTraits(.isHeader)
-                ForEach(card.rows) { row in
+                ForEach(card?.rows ?? []) { row in
                     LabeledContent(row.label, value: row.value).font(.subheadline)
                 }
-                if let tip = card.tip {
+                if opportunity.reading == nil, let tip = card?.tip {
                     Text(tip).font(.subheadline)
                 }
-                Text(card.footnote).font(.footnote).foregroundStyle(.secondary)
+                if let footnote = card?.footnote {
+                    Text(footnote).font(.footnote).foregroundStyle(.secondary)
+                }
+                SleepOpportunityView(model: opportunity)
             }
         }
     }

@@ -1596,7 +1596,7 @@ Refs: [Martinez-Navarro et al. 2021](https://pubmed.ncbi.nlm.nih.gov/33251988/) 
 [Pfitzinger](https://www.runnersworld.com/advanced/a20825180/marathon-recovery-part-ii/).
 Reviewed 2026-12-11: optional return support, no hard-work clearance or mandatory rest clock.
 
-### `sleep-opportunity-after-shorter-week` — limited (intervention evidence; proposed)
+### `sleep-opportunity-after-shorter-week` — heuristic (limited intervention evidence)
 Walsh's athlete consensus supports individual sleep opportunity and schedule review, with caution when someone
 already has enough opportunity but has trouble sleeping. Cunha's 25-study review found extension/naps promising,
 but no included study was low risk of bias. Neither establishes a personal-duration threshold or a performance
@@ -1604,13 +1604,51 @@ promise. Usual recorded sleep is observational, not the athlete's physiological 
 → [#585](https://github.com/droidsam1/overreach/issues/585): compare recent seven-night median (at least four
 valid nights) with the preceding 28 nights (at least 14), with compatible source/definitions. A decrease of at least
 60 min prompts a practical optional opportunity review, not a new readiness score. For reported schedule-limited
-sleep, offer an editable 30–60 min opportunity or a confirmed early-slot move. Windows/action are heuristics.
+sleep, offer an editable 30–60 min earlier opportunity before a fixed wake-up. Windows/action are heuristics.
 No imputation, sleep-debt estimate, insomnia time-in-bed prescription or automatic nap. Coalesce existing cues.
 Refs: [Walsh et al. 2021](https://bjsm.bmj.com/content/55/7/356) (toolbox/recommendations checked),
 [Cunha et al. 2023](https://doi.org/10.1186/s40798-023-00599-z) (results/limitations checked),
 [Roberts et al. 2019](https://pubmed.ncbi.nlm.nih.gov/31246714/) (nine trained male endurance athletes; abstract),
 [AIS sleep](https://www.ausport.gov.au/ais/rest-hub/sleep).
-Reviewed 2026-12-11: useful conditional action, with device error, schedule constraints and sleep difficulty caveats.
+Adversarial review (2026-12-11): the recent 7-night / preceding 28-night windows, minimum coverage of 4 and 14,
+and 60-minute difference are not validated thresholds in any source checked. They describe a product-selected
+within-person change only; even with adequate coverage, it can reflect a chronically short baseline, life changes,
+missed or unrecorded naps, or device/algorithm changes. It cannot diagnose inadequate sleep, quantify sleep debt,
+establish why sleep changed, or show that the athlete needs more sleep. Show the dates and counts, suppress sparse,
+stale, open or incompatible records, and keep the result out of readiness and performance scoring. For the proposed
+implementation, compare only closed Garmin intervals using the same `sleepTimeSeconds` field. Apple Health records
+are eligible only if contributing device and protocol provenance can be established for both windows; the current
+merged records do not supply that provenance, so suppress that comparison. Consumer
+wearables can estimate broad sleep timing/duration, but device performance is algorithm-specific; validation does
+not establish cross-device equivalence ([wearable validation](https://pubmed.ncbi.nlm.nih.gov/36016077/)).
+
+The action is also conditional, not an intervention proven by this trigger. Walsh recommends targeting people or
+situations at risk, considers schedule and training timing, and warns that encouraging more time in bed can be
+counterproductive for insomnia. Cunha included 25 small athlete intervention studies (participants 9–31; mixed
+designs), found some positive extension results alongside mixed nap/other results, and judged none low risk of bias.
+Its 9–10-hour time-in-bed protocols and Roberts' three-night extension in nine male endurance cyclists/triathletes
+do not establish that adding 30–60 minutes of opportunity after an observed weekly drop improves sleep, recovery or
+performance in hybrid athletes. Craven's acute-loss meta-analysis concerns experimentally restricted/deprived
+sleep and next-day performance; it does not validate this weekly trigger or its proposed action. Require the
+athlete's confirmation that scheduling limits opportunity; offer an editable earlier opportunity before their
+fixed wake time or a confirmed early-training-slot move. If they have enough opportunity but difficulty sleeping,
+offer no extra time in bed, nap or training prescription. The 30–60-minute amount and timing remain an optional
+editable heuristic; no performance promise. AIS REST Hub offers general sleep-prioritization resources, not
+validation of this threshold. Practitioner/committee check: Walsh consensus and AIS REST Hub read; no independent
+elite-coach protocol or specialist-forum thread was found/read that validates these thresholds. Those would remain
+heuristics even if found.
+
+Refs: [Walsh et al. 2021 consensus](https://bjsm.bmj.com/content/55/7/356) (recommendations and toolbox checked),
+[Cunha et al. 2023 systematic review](https://doi.org/10.1186/s40798-023-00599-z) (results, risk of bias and limitations
+checked), [Roberts et al. 2019 RCT](https://pubmed.ncbi.nlm.nih.gov/31246714/) (abstract; n=9, male cyclists/triathletes),
+[Craven et al. 2022 meta-analysis](https://doi.org/10.1007/s40279-022-01706-y) (abstract/results and limits checked),
+[AIS REST Hub sleep](https://www.ausport.gov.au/ais/rest-hub/sleep),
+[wearable sleep validation](https://pubmed.ncbi.nlm.nih.gov/36016077/) (abstract).
+Reviewed 2026-12-11: kept limited for intervention evidence; explicitly refuted any evidence-backed interpretation of
+the trigger or action amount. Exact windows, coverage, 60 min and 30–60 min remain product heuristics. Residuals:
+sensor error, device/protocol provenance, incomplete nap logging, baseline adequacy, night-shift schedules, fixed
+care/work duties and sleep disorders can make an offer misleading or infeasible; user confirmation, skip/decline and
+no-insomnia/no-performance wording are required. No practitioner or forum source supports a numeric cutoff.
 
 ### `deload-follow-through` — limited (practice; proposed)
 Rogerson's survey of 246 strength/physique athletes describes fatigue, motivation and performance as common

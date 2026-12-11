@@ -24,6 +24,7 @@ public final class RecoveryProgressModel {
     public private(set) var personalRunHRV: PersonalRunHRVCard?
     /// The last 7 nights of sleep duration; `nil` without a valid night.
     public private(set) var weeklySleep: WeeklySleepCard?
+    public let sleepOpportunity: SleepOpportunityModel
     public private(set) var loadRows: [RecentLoadRow] = []
     public private(set) var weeklyLoad: WeeklyLoadReading?
     /// Why the weekly load comparison is missing, when missing data is the reason.
@@ -194,7 +195,7 @@ public final class RecoveryProgressModel {
         runningTrack: @escaping @Sendable (RunActivity) async -> RunningTrack? = { _ in nil },
         pulseSensors: [String: String] = [:],
         savePulseSensors: @escaping @MainActor ([String: String]) -> Void = { _ in },
-        balanceDismissals: MuscleBalanceDismissals = .init()
+        balanceDismissals: MuscleBalanceDismissals = .init(), sleepOpportunity: SleepOpportunityModel = .init()
     ) {
         recordLoader = TrainingRecordLoader(
             sources: sources, activity: activity, checkIns: checkIns, workouts: workouts, exercises: exercises,
@@ -212,6 +213,7 @@ public final class RecoveryProgressModel {
         self.pulseSensors = pulseSensors
         self.savePulseSensors = savePulseSensors
         self.balanceDismissals = balanceDismissals
+        self.sleepOpportunity = sleepOpportunity
     }
 
     // MARK: Screen state
@@ -233,6 +235,7 @@ public final class RecoveryProgressModel {
     /// The Recovery row needs at least one reading (ADR-0041, rule 6), or enough nights or sessions for timing.
     public var showsRecovery: Bool {
         showsRecoveryTrends || sleepTiming != nil || weeklySleep != nil || personalRunHRV != nil
+            || sleepOpportunity.step == .saved
             || SectionAvailability.recovery(readings: readings.filter(\.isAvailable).count)
     }
     /// Recent load needs something logged to compare: a session, a run or everyday movement.
@@ -348,8 +351,9 @@ public final class RecoveryProgressModel {
         personalRunHRV = snapshot.personalRunHRVResponse(
             profile: profile, runResolution: runResolution, today: today, calendar: calendar
         ).map { PersonalRunHRVCard($0, format: format) }
-        weeklySleep = WeeklySleep(history: record.metrics, today: today, calendar: calendar)
-            .map(WeeklySleepCard.init)
+        let sleepWeek = WeeklySleep(history: record.metrics, today: today, calendar: calendar)
+        weeklySleep = sleepWeek.map(WeeklySleepCard.init)
+        updateSleepOpportunity(snapshot: snapshot, readiness: readiness, week: sleepWeek, profile: profile, now: now)
         loadRows = RecentLoad(calendar: calendar, format: format).rows(record: record, today: today)
         showWeeklyLoad(profile.map { record.weeklyLoadComparison(profile: $0, today: today, calendar: calendar) })
         var hrvSeries: HRVSeriesID?
@@ -377,6 +381,24 @@ public final class RecoveryProgressModel {
         isGarminConnected = connected
         wearsGarmin = profile?.wearables.contains(.garmin) ?? false
         hasLoaded = true
+    }
+
+    private func updateSleepOpportunity(
+        snapshot: TrainingRecordLoader.Snapshot, readiness: Readiness, week: WeeklySleep?,
+        profile: AthleteProfile?, now: Date
+    ) {
+        let scheduledRuns = profile?.goal?.scheduledRuns.filter { $0.purpose != .rest && !$0.isPostponed } ?? []
+        let scheduledStrength = profile?.goal?.scheduledStrength.filter { $0.routineID != nil } ?? []
+        let trainingDays = Set(scheduledRuns.map(\.day) + scheduledStrength.map(\.day))
+        let pain = snapshot.localizedPainGuidance(calendar: calendar)
+        let needsPainGuidance = pain.map { $0.level != .expectedSoreness } ?? false
+        let needsPrecaution = readiness.reasons.contains(where: \.advisesSkippingTraining)
+            || snapshot.checkIn?.legResponse == .limited || needsPainGuidance
+        sleepOpportunity.update(
+            finding: snapshot.sleepDurationChange(now: now, calendar: calendar),
+            canOffer: !needsPrecaution && (week?.shortNights ?? 0) == 0,
+            scheduledDays: trainingDays, now: now, display: (calendar, format.locale)
+        )
     }
 
     private nonisolated static func loadTracks(
