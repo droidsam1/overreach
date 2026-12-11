@@ -41,6 +41,20 @@ struct ShorterSessionTests {
         return Fixture(model: model, store: store, draft: draft, routine: routine)
     }
 
+    @Test func shorterPreviewUsesTheSameExerciseRestAsTheTimer() async {
+        let compound = Exercise(name: "Compound", primaryMuscles: [.chest], progressionProfile: .compound)
+        let store = TestStore(exercises: [compound])
+        let date = now
+        let model = WorkoutModel(workouts: store, exercises: store, progression: store, clock: { date })
+        let routine = Routine(name: "Upper", exerciseIDs: [compound.id], prescriptions: [
+            .init(exerciseID: compound.id, scheme: .linearLoad(sets: 3, reps: 8, targetRPE: 8)),
+        ])
+        await model.start(routine)
+        let preview = model.shorterSessionPreview(minutes: 5, protected: [model.exercises[0].id], allowOmission: false)
+        #expect(preview.rows[0].time == "Estimated minutes: 6 to 3")
+        #expect(preview.canApply)
+    }
+
     @Test func declineAndMissingPrioritiesDoNotChangeTheSession() async {
         let setup = await fixture()
         let model = setup.model

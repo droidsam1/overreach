@@ -17,7 +17,8 @@ struct RestWorkloadTests {
                 ])
                 let result = PlanWorkload.workload(routine, catalog: [exercise.id: exercise], settings: [:])
                 let rest = RestPrescription.resolve(focus: .hypertrophy, profile: profile, explicitRest: explicit)
-                #expect(result.seconds == 90 + Double(rest.seconds * 2))
+                let workSeconds = profile == .unilateral ? 180.0 : 90.0
+                #expect(result.seconds == workSeconds + Double(rest.seconds * 2))
             }
         }
     }
