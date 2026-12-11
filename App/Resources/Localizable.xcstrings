@@ -2330,6 +2330,23 @@
         }
       }
     },
+    "Apply to this workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar a este entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar a este adestramento"
+          }
+        }
+      }
+    },
     "Apply week changes": {
       "extractionState": "manual",
       "localizations": {
@@ -6673,23 +6690,6 @@
         }
       }
     },
-    "Different equipment": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otro equipo"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outro equipo"
-          }
-        }
-      }
-    },
     "Discard": {
       "extractionState": "manual",
       "localizations": {
@@ -7995,6 +7995,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Introduce unha carga que permita o equipo na túa unidade de peso actual."
+          }
+        }
+      }
+    },
+    "Enter a valid available load, zero or greater.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce una carga disponible válida, de cero o más."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce unha carga dispoñible válida, de cero ou máis."
           }
         }
       }
@@ -24234,6 +24251,23 @@
         }
       }
     },
+    "Start conservatively at the intended effort. Adjust the weight and reps after your first set.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza con prudencia al esfuerzo previsto. Ajusta el peso y las repeticiones después de la primera serie."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comeza con prudencia ao esforzo previsto. Axusta o peso e as repeticións despois da primeira serie."
+          }
+        }
+      }
+    },
     "Start deload week": {
       "extractionState": "manual",
       "localizations": {
@@ -28365,23 +28399,6 @@
         }
       }
     },
-    "Use for this workout": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar en esta sesión"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar nesta sesión"
-          }
-        }
-      }
-    },
     "Use health data to inform your training recommendation.": {
       "extractionState": "manual",
       "localizations": {
@@ -29385,6 +29402,23 @@
         }
       }
     },
+    "We'll log these sets and leave them out of your weight progression.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registraremos estas series y las excluiremos de tu progresión de peso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistraremos estas series e excluirémolas da túa progresión de peso."
+          }
+        }
+      }
+    },
     "Weather": {
       "extractionState": "manual",
       "localizations": {
@@ -29840,6 +29874,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peso en libras"
+          }
+        }
+      }
+    },
+    "Weight isn't comparable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El peso no es comparable"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O peso non é comparable"
           }
         }
       }

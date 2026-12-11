@@ -6,6 +6,11 @@ public struct EquipmentLoadAlternative: Hashable, Sendable {
     public let sets: [PlannedSet]
     public let changesDemand: Bool
 
+    public init(sets: [PlannedSet], changesDemand: Bool) {
+        self.sets = sets
+        self.changesDemand = changesDemand
+    }
+
     public init?(sets: [PlannedSet], scheme: ProgressionScheme, availableKg: Double) {
         guard availableKg.isFinite, availableKg > 0, !sets.isEmpty else { return nil }
         var changesDemand = false
