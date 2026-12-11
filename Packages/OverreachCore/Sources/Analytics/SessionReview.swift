@@ -27,6 +27,11 @@ public enum SessionRecord: Hashable, Sendable {
 public struct ExerciseReview: Hashable, Sendable {
     public let exercise: Exercise
     public let outcome: TargetOutcome
+    public enum ProgressionExclusion: Hashable, Sendable {
+        case reducedDay, effortCap
+    }
+    /// Planned lighter work can meet its session target without advancing regular progression.
+    public let progressionExclusion: ProgressionExclusion?
     /// Working sets done, and the target the session started with.
     public let done: ExerciseExposure
     public let target: ExerciseTarget?
@@ -206,7 +211,19 @@ public enum SessionReviewer {
         _ entry: ExerciseEntry, of exercise: Exercise, in session: StrengthSession, target: ExerciseTarget?,
         earlier: [StrengthSession], settings: ProgressionSettings, startFromBaseline: Bool, weightUnit: WeightUnit
     ) -> ExerciseReview {
-        let target = entry.targetForReview.map(ExerciseTarget.init(recorded:)) ?? target
+        let exclusion: ExerciseReview.ProgressionExclusion?
+        if entry.countsForProgression {
+            exclusion = nil
+        } else if entry.recordedStrengthTarget?.isReducedDay == true {
+            exclusion = .reducedDay
+        } else if session.rotationCap?.action == .capped {
+            exclusion = .effortCap
+        } else {
+            exclusion = nil
+        }
+        // Never reconstruct a lighter session's target from the regular progression prescription.
+        let recorded = entry.targetForReview.map(ExerciseTarget.init(recorded:))
+        let target = exclusion == nil ? recorded ?? target : recorded
         let working = entry.sets.filter(\.isWorking)
         let done = ExerciseExposure(date: session.startedAt, sets: working)
         let before = ExerciseExposure.history(of: exercise.id, in: earlier)
@@ -215,7 +232,8 @@ public enum SessionReviewer {
         let rpes = working.compactMap(\.rpe)
         return ExerciseReview(
             exercise: exercise,
-            outcome: outcome(of: entry, done: done, target: target),
+            outcome: outcome(of: entry, done: done, target: target, plannedExclusion: exclusion != nil),
+            progressionExclusion: exclusion,
             done: done,
             target: target,
             averageRPE: rpes.isEmpty ? nil : rpes.reduce(0, +) / Double(rpes.count),
@@ -229,8 +247,21 @@ public enum SessionReviewer {
         )
     }
 
-    static func outcome(of entry: ExerciseEntry, done: ExerciseExposure, target: ExerciseTarget?) -> TargetOutcome {
-        guard entry.countsForProgression else { return .unfinished }
+    static func outcome(
+        of entry: ExerciseEntry, done: ExerciseExposure, target: ExerciseTarget?, plannedExclusion: Bool
+    ) -> TargetOutcome {
+        if !entry.countsForProgression {
+            guard plannedExclusion else { return .unfinished }
+            guard let target else { return .noTarget }
+            if let performedIDs = entry.recordedStrengthTarget?.performedSetIDs {
+                let completed = Set(done.sets.map(\.id))
+                guard target.sets.indices.allSatisfy({ index in
+                    performedIDs[index].map { completed.contains($0) } == true
+                }) else { return .unfinished }
+            } else if done.sets.count < target.sets.count {
+                return .unfinished
+            }
+        }
         if let target, let performedIDs = entry.recordedStrengthTarget?.performedSetIDs {
             return outcome(target: target, performedIDs: performedIDs, sets: done.sets)
         }

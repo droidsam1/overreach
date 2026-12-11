@@ -41,6 +41,40 @@ struct HistoryReportTests {
         #expect(model.report == nil)
     }
 
+    @Test(arguments: [false, true])
+    func savedAdaptedSessionSeparatesAdherenceEffortAndProgression(capped: Bool) async throws {
+        var saved = session(daysAgo: 3, reps: [8, 8])
+        var target = RecordedExerciseTarget(
+            sets: Array(repeating: .init(weightKg: 60, reps: 8, targetRPE: 6), count: 2),
+            unavailableSetIndices: []
+        )
+        target.isReducedDay = !capped
+        target.performedSetIDs = Dictionary(uniqueKeysWithValues: saved.entries[0].sets.enumerated().map {
+            ($0.offset, $0.element.id)
+        })
+        saved.entries[0].recordedStrengthTarget = target
+        saved.entries[0].countsForProgression = false
+        if capped { saved.rotationCap = .init(action: .capped, maximumRPE: 6) }
+        // Exercise the same Codable data used by backups, without changing its format.
+        let restored = try JSONDecoder().decode(StrengthSession.self, from: JSONEncoder().encode(saved))
+        let store = TestStore(exercises: [bench], sessions: [restored])
+        let model = HistoryModel(workouts: store, exercises: store, routines: store)
+        await model.load()
+        await model.showReport(for: saved.id)
+        let report = try #require(model.report)
+        let row = try #require(report.rows.first)
+        #expect(row.outcome == .onTarget)
+        #expect(report.adherence == "On target or better in 1 of 1 exercises.")
+        let explanation = capped
+            ? "Effort-capped session: not used for regular progression."
+            : "Reduced session: not used for regular progression."
+        #expect(row.details.contains(explanation))
+        #expect(row.details.contains("Harder than planned: RPE 8 vs RPE 6."))
+        #expect(!row.details.contains { $0.hasPrefix("Next time:") })
+        #expect(report.shareText.contains(explanation))
+        #expect(!report.shareText.contains("Unfinished"))
+    }
+
     @Test func theFirstSessionHasNoTarget() async throws {
         let only = session(daysAgo: 3, reps: [9, 9, 9])
         let store = TestStore(exercises: [bench], sessions: [only])
