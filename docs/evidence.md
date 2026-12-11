@@ -571,33 +571,51 @@ Refs: [Nunes et al. 2021](https://doi.org/10.1080/17461391.2020.1733672) (abstra
 [Pritchard, SBS](https://www.strongerbyscience.com/adaptable-training-program/).
 Reviewed 2026-12-11: enough for a narrow strength suggestion; no hypertrophy or injury claim.
 
-### `strength-maintenance-intent` — moderate (principle; proposed design)
+### `strength-maintenance-intent` — moderate (principle; proposed implementation)
 Reduced training can retain adaptations with less work than building them required. Spiering's narrative review
 emphasizes maintained relative loading, with different size-retention results by age and insufficient athlete data.
 Mpampoulis studied 27 young women after 12 weeks of concurrent leg-press/cycling training. Weekly training retained
 outcomes better than fortnightly training over the next 12 weeks. This does not establish a universal hybrid dose.
 Strength and muscle size are distinct outcomes; retaining a fraction of total post-training muscle size is not
 retaining that same fraction of the gain. Pritchard/Pak support reduced training when time is limited as practice.
-→ Design explicit user-chosen maintenance intent ([#581](https://github.com/droidsam1/overreach/issues/581));
-any dose remains editable and heuristic, with symptom/recovery advice taking precedence.
+→ Implement explicit user-chosen maintenance intent ([#581](https://github.com/droidsam1/overreach/issues/581));
+an editable preview can start near half the current working sets, rounded up with at least one per retained
+exercise. This is a product heuristic, not the same intervention as reducing volume-load in a trial. Never raise
+load/effort to compensate; symptom/recovery advice takes precedence.
 Refs: [Spiering et al. 2021](https://pubmed.ncbi.nlm.nih.gov/33629972/) (abstract checked),
 [Mpampoulis et al. 2024](https://www.mdpi.com/2075-4663/12/7/198) (methods, results and limitations checked),
 [Pritchard/Pak, SBS](https://www.strongerbyscience.com/training-for-time-poor/).
-Reviewed 2026-12-11: enough to design optional intent, not a guaranteed one-set/one-day prescription.
+Additional check: [Tavares et al. 2017](https://pubmed.ncbi.nlm.nih.gov/28316261/) (abstract) supports retention
+with reduced volume-load in untrained men; [Iversen et al. 2021](https://doi.org/10.1007/s40279-021-01490-1)
+(maintenance section checked) agrees with reduced-dose practice and its population limits.
+Reviewed 2026-12-11: enough for optional implementation with labelled defaults, not guaranteed retention.
 
-### `paired-set-efficiency` — moderate (time efficiency; proposed design)
+### `paired-set-efficiency` — moderate (time efficiency; proposed implementation)
 Zhang's meta-analysis supports shorter sessions with paired sets and higher perceived effort. Chronic estimates
 have wide intervals; only two studies inform hypertrophy. A non-significant difference does not prove equivalence.
 Pair type, rest and equipment access matter. The 2026 paired-set review concerns acute outcomes only. Cowley's
 broader review gives no general adaptation advantage to advanced methods. A naturalbodybuilding forum thread
 raises equipment-access constraints, not evidence about gains. No fixed recovery-day penalty follows from lactate.
-→ Design optional user-selected pairs ([#582](https://github.com/droidsam1/overreach/issues/582)); settle rest,
-logging and compatibility before any automatic pairing. Pair selection and estimated savings remain heuristics.
+→ Implement optional user-selected pairs ([#582](https://github.com/droidsam1/overreach/issues/582)); settle rest,
+logging and compatibility as part of implementation. Start with user-confirmed antagonist/non-competing accessory
+pairs and practical equipment access; preserve normal same-exercise recovery. Selection/savings remain heuristics.
 Refs: [Zhang et al. 2025](https://doi.org/10.1007/s40279-025-02176-8) (results and limitations checked),
 [paired-set review 2026](https://pubmed.ncbi.nlm.nih.gov/42783664/) (search abstract only),
 [Cowley et al. 2026](https://doi.org/10.1007/s40279-026-02428-1) (abstract/results checked),
 [r/naturalbodybuilding](https://www.reddit.com/r/naturalbodybuilding/comments/1kdjgzz/) (post and early replies read;
 anecdote). Reviewed 2026-12-11: optional efficiency, no guaranteed equivalent growth or universal time discount.
+
+### `time-limited-strength-session` — heuristic (proposed)
+When time is limited, preserve athlete-confirmed priorities and offer fewer later accessory sets rather than an
+all-or-nothing session. Pritchard recommends flexible set ranges; Iversen reviews low-volume/time-efficient training.
+These support offering a practical option, not an algorithm's exact trimming order or equivalent growth.
+→ [#583](https://github.com/droidsam1/overreach/issues/583): protect warm-ups/completed work and initially the first
+min(2, planned remaining) working sets of protected exercises; trim remaining non-priority work with a preview.
+The two-set floor, ordering and time estimate are configurable heuristics. Keep loads/effort and normal rest;
+existing recovery caps still apply. Say when protected work exceeds the time budget. User may decline or edit.
+Refs: [Pritchard](https://www.strongerbyscience.com/adaptable-training-program/) (flexible-set section read),
+[Iversen et al. 2021](https://doi.org/10.1007/s40279-021-01490-1) (relevant sections checked).
+Reviewed 2026-12-11: useful coaching default, no guaranteed finish time or minimal-effective-dose claim.
 
 ### `strength-method-prescription-limits` — moderate (limits; no new rule)
 Varovic's 12-study synthesis found mostly trivial regional hypertrophy differences between longer and shorter mean
@@ -1441,6 +1459,77 @@ coarse 131/151/>180 tiers, not every row in the coaching table. Invalid humidity
 missing temperature shows nothing. Forecast notes describe the forecast interval; recorded-run notes describe
 conditions near the start, not a reconstruction of the whole run. Heat remains a user-selected possible explanation
 for HRV/resting-HR deviations, never an inferred cause or a reason to discard a reading automatically.
+## Recovery follow-ups (third pass, 2026-12-11)
+
+A dedicated subagent checked current recovery code, research, committee guidance and practitioner practice;
+the coordinator checked the proposed actions and core sources. These entries support implementation issues,
+not new shipped rules. See the [gap map and review limits](evidence-readiness-and-hybrid.md#third-pass-recovery-and-overreaching-2026-12-11).
+Useful coaching heuristics are eligible when their benefit, limits, missing-data behavior and overrides are explicit.
+
+### `post-marathon-easy-return` — limited (recovery outcomes; proposed)
+A 64-finisher road-marathon trial found no detected muscle-damage blood-marker disadvantage from moderate
+running/elliptical at 48, 96 and 144 h versus rest, and a jump-performance advantage at one time point.
+A 24-runner half-marathon MRI study found slower imaging recovery with moderate/high running beginning at 24 h.
+Different events, timing, doses and endpoints prevent a universal active-recovery prescription or safety claim.
+Higdon and Pfitzinger support gradual easy returns, with different schedules (coaching practice).
+→ [#584](https://github.com/droidsam1/overreach/issues/584): after a confirmed completed road marathon, offer
+rest/comfortable walking early and an optional familiar shorter easy return later, with normal movement and settling
+soreness. Review hard run/heavy-leg conflicts for seven days; seven is not a recovery deadline. An editable first
+example of min(20 min, half usual recent easy duration), only when known, is a heuristic. Symptoms take precedence.
+Refs: [Martinez-Navarro et al. 2021](https://pubmed.ncbi.nlm.nih.gov/33251988/) (abstract checked),
+[Zhou et al. 2026](https://doi.org/10.1186/s13102-026-01640-w) (methods/results sections checked by subagent),
+[Higdon](https://www.halhigdon.com/training-programs/post-marathon-recovery/novice-post-marathon/),
+[Pfitzinger](https://www.runnersworld.com/advanced/a20825180/marathon-recovery-part-ii/).
+Reviewed 2026-12-11: optional return support, no hard-work clearance or mandatory rest clock.
+
+### `sleep-opportunity-after-shorter-week` — limited (intervention evidence; proposed)
+Walsh's athlete consensus supports individual sleep opportunity and schedule review, with caution when someone
+already has enough opportunity but has trouble sleeping. Cunha's 25-study review found extension/naps promising,
+but no included study was low risk of bias. Neither establishes a personal-duration threshold or a performance
+promise. Usual recorded sleep is observational, not the athlete's physiological sleep requirement.
+→ [#585](https://github.com/droidsam1/overreach/issues/585): compare recent seven-night median (at least four
+valid nights) with the preceding 28 nights (at least 14), with compatible source/definitions. A decrease of at least
+60 min prompts a practical optional opportunity review, not a new readiness score. For reported schedule-limited
+sleep, offer an editable 30–60 min opportunity or a confirmed early-slot move. Windows/action are heuristics.
+No imputation, sleep-debt estimate, insomnia time-in-bed prescription or automatic nap. Coalesce existing cues.
+Refs: [Walsh et al. 2021](https://bjsm.bmj.com/content/55/7/356) (toolbox/recommendations checked),
+[Cunha et al. 2023](https://doi.org/10.1186/s40798-023-00599-z) (results/limitations checked),
+[Roberts et al. 2019](https://pubmed.ncbi.nlm.nih.gov/31246714/) (nine trained male endurance athletes; abstract),
+[AIS sleep](https://www.ausport.gov.au/ais/rest-hub/sleep).
+Reviewed 2026-12-11: useful conditional action, with device error, schedule constraints and sleep difficulty caveats.
+
+### `deload-follow-through` — limited (practice; proposed)
+Rogerson's survey of 246 strength/physique athletes describes fatigue, motivation and performance as common
+criteria for judging a deload. Bell's coach Delphi supports individualized reduced stress. Neither validates a
+success score. Coleman tested complete cessation; a 2026 within-person novice trial tested fewer sets/sessions
+and found no significant hypertrophy/10RM strength-endurance difference. These designs do not establish
+optimality, equivalence or the efficacy of a fatigue-triggered deload in a trained hybrid athlete.
+→ [#586](https://github.com/droidsam1/overreach/issues/586): compare accepted recent deload intent with logged
+work/coverage and offer one optional fresher/same/still-tired/skip response at return. Still tired can offer review
+or an editable comfortable familiar session, without a forced second week. Timing/choices are heuristics.
+Separate running load, unknown effort and incomplete logs. Athlete feedback is not a causal verdict.
+Refs: [Rogerson et al. 2024](https://doi.org/10.1186/s40798-024-00691-y) (results/limitations checked),
+[Bell et al. 2023](https://doi.org/10.1186/s40798-023-00633-0),
+[Coleman et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/),
+[2026 reduced-volume trial](https://www.nature.com/articles/s41598-026-40612-5)
+(methods/results sections checked by subagent; 19 untrained men).
+Reviewed 2026-12-11: follow-through closes a practical gap; no inference that accepting means completing/recovering.
+
+### `comparable-running-effort` — heuristic (proposed)
+Self-report can track training response, but overload-study findings do not establish a field easy-run fatigue
+detector. Roete's review included small, heterogeneous studies; RPE rose in one running test at 85% peak speed,
+not reliably at 70%, and increased RPE partly selected studies. Conditions, intent and protocol can explain changes.
+→ [#587](https://github.com/droidsam1/overreach/issues/587): opt-in comparison of measured RPE from athlete-confirmed
+repeat easy protocols. Start with four prior matched efforts over six weeks and two recent matched efforts within
+14 days, each at least two RPE points above prior median. Keep reference/recent groups separate. All numbers are
+configurable heuristics. Require compatible demand/conditions; otherwise show raw ratings without an alert.
+Offer inspection/conversational effort, no automatic pace/load edit. Never substitute HR-estimated RPE or diagnose.
+Refs: [Roete et al. 2021](https://pure.rug.nl/ws/files/179018414/A_Systematic_Review_on_Markers_of_Functional_Overreaching_in_Endurance_Athletes.pdf)
+(designs/tables/discussion checked by subagent),
+[Saw et al. 2016](https://bjsm.bmj.com/content/50/5/281),
+[Duignan et al. 2020](https://doi.org/10.4085/1062-6050-0528.19),
+[AIS wellness practice](https://support.sportsintel.ausport.gov.au/hc/en-us/articles/9612727024015-AMS-WELLNESS).
+Reviewed 2026-12-11: lower-priority optional comparison; suppress a noisy alert rather than imply maladaptation.
 
 ## Wearable data
 

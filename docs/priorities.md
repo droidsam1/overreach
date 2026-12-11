@@ -16,31 +16,32 @@ hybrid athlete. The device and external review steps below have their own accept
 1. [#548](https://github.com/droidsam1/overreach/issues/548) — AI plan evaluation: include running fitness marks, not only races.
 2. [#515](https://github.com/droidsam1/overreach/issues/515) — Ask for a session RPE after runs and use it in the weekly load.
 3. [#547](https://github.com/droidsam1/overreach/issues/547) — Week re-plan: place moved sessions with the residual-fatigue model.
-4. [#538](https://github.com/droidsam1/overreach/issues/538) — Re-check strength and hypertrophy evidence against experts, elite coaches and practitioners.
-5. [#526](https://github.com/droidsam1/overreach/issues/526) — Read body-mass trend from Apple Health, opt-in (fuelling context, ADR-0059).
-6. [#527](https://github.com/droidsam1/overreach/issues/527) — Detect the fuelling pattern and menstrual red flags in Analytics.
-7. [#528](https://github.com/droidsam1/overreach/issues/528) — Show the fuelling cue and red flags in Today and the Assistant.
-8. [#529](https://github.com/droidsam1/overreach/issues/529) — Heat note on runs from temperature and dew point.
+4. [#526](https://github.com/droidsam1/overreach/issues/526) — Read body-mass trend from Apple Health, opt-in (fuelling context, ADR-0059).
+5. [#527](https://github.com/droidsam1/overreach/issues/527) — Detect the fuelling pattern and menstrual red flags in Analytics.
+6. [#528](https://github.com/droidsam1/overreach/issues/528) — Show the fuelling cue and red flags in Today and the Assistant.
+7. [#529](https://github.com/droidsam1/overreach/issues/529) — Heat note on runs from temperature and dew point.
 
-9. [#556](https://github.com/droidsam1/overreach/issues/556) — Change exercise from Load unavailable.
-10. [#557](https://github.com/droidsam1/overreach/issues/557) — Clarify available load and equipment comparability.
+8. [#556](https://github.com/droidsam1/overreach/issues/556) — Change exercise from Load unavailable.
+9. [#557](https://github.com/droidsam1/overreach/issues/557) — Clarify available load and equipment comparability.
 
-11. [#579](https://github.com/droidsam1/overreach/issues/579) — Show actual weekly strength dose when reducing sessions.
-12. [#577](https://github.com/droidsam1/overreach/issues/577) — Choose exercise-sensitive rest defaults and align estimates.
-13. [#578](https://github.com/droidsam1/overreach/issues/578) — Offer a strength-priority exercise-order review.
-14. [#580](https://github.com/droidsam1/overreach/issues/580) — Offer continued progression alongside calendar block switches.
+10. [#579](https://github.com/droidsam1/overreach/issues/579) — Show actual weekly strength dose when reducing sessions.
+11. [#577](https://github.com/droidsam1/overreach/issues/577) — Choose exercise-sensitive rest defaults and align estimates.
+12. [#578](https://github.com/droidsam1/overreach/issues/578) — Offer a strength-priority exercise-order review.
+13. [#580](https://github.com/droidsam1/overreach/issues/580) — Offer continued progression alongside calendar block switches.
 
-## Design next
+14. [#583](https://github.com/droidsam1/overreach/issues/583) — Offer a shorter session preserving selected priorities.
+15. [#581](https://github.com/droidsam1/overreach/issues/581) — Implement explicit strength-maintenance intent and dose previews.
+16. [#582](https://github.com/droidsam1/overreach/issues/582) — Implement optional paired sets, rest and time estimates.
 
-These tasks produce a design and implementation contracts, not an automatic training prescription.
-
-- [#581](https://github.com/droidsam1/overreach/issues/581) — Explicit strength-maintenance intent.
-- [#582](https://github.com/droidsam1/overreach/issues/582) — Optional paired sets and their rest/logging semantics.
+17. [#585](https://github.com/droidsam1/overreach/issues/585) — Offer a sleep-opportunity action after a shorter-than-usual week.
+18. [#586](https://github.com/droidsam1/overreach/issues/586) — Follow up an accepted deload with logged dose and feedback.
+19. [#584](https://github.com/droidsam1/overreach/issues/584) — Offer an optional easy return after a confirmed marathon.
+20. [#587](https://github.com/droidsam1/overreach/issues/587) — Compare effort across confirmed repeat easy runs, opt-in.
 
 ## Tracking
 
-- [#576](https://github.com/droidsam1/overreach/issues/576) tracks the strength-evidence follow-ups and their rationale in
-  [training focus](design/training-focus.md#evidence-follow-ups-2026-12-11).
+- [#576](https://github.com/droidsam1/overreach/issues/576) tracks the strength and recovery evidence follow-ups: [strength](design/training-focus.md#evidence-follow-ups-2026-12-11)
+  and [recovery](evidence-readiness-and-hybrid.md#third-pass-recovery-and-overreaching-2026-12-11).
 
 - [#508](https://github.com/droidsam1/overreach/issues/508) tracks running intensities and plan evaluation.
   Race-based checks, training-derived estimates, the first-week comparison, pace drift and the easy-run

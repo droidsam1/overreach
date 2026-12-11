@@ -51,7 +51,8 @@ This is a plan for later changes; current defaults, stored plans and code are un
 ### What is actionable
 
 Strong support for a broad training principle does not validate the trigger, exact number or full feature.
-Four corrections can be implemented with explicit heuristics; two additions need a design before implementation.
+Useful, supported coaching heuristics are eligible for implementation even when no trial validates the exact cutoff.
+The tasks below include any needed design/ADR and working behavior; design is not a separate sign-off gate.
 
 | Work | Current gap on fresh `origin/main` | Decision |
 | --- | --- | --- |
@@ -59,12 +60,34 @@ Four corrections can be implemented with explicit heuristics; two additions need
 | [#578 Priority-lift order](https://github.com/droidsam1/overreach/issues/578) | Priority lifts and routine order exist; `FocusBalance` checks heavy exposure, not order. | Optional strength-specific review, with no growth claim or blanket compound-first rule. |
 | [#579 Fewer sessions and actual dose](https://github.com/droidsam1/overreach/issues/579) | `PlanReviewer.applying(.fewerSessions)` changes session count without redistributing work. | Preview actual dose; distinguish reduced work from volume-equated redistribution. |
 | [#580 Continue a productive block](https://github.com/droidsam1/overreach/issues/580) | `BlockAdvisor` proposes switches and template deloads from elapsed weeks. | Offer continuation; distinguish an optional calendar template from detected fatigue. |
-| [#581 Maintenance intent](https://github.com/droidsam1/overreach/issues/581) | Low-volume assessment lacks explicit maintenance intent; specialization is a different concept. | Design a user-chosen intent; do not promise a universal minimum dose. |
-| [#582 Paired sets](https://github.com/droidsam1/overreach/issues/582) | Routine/draft lists and duration estimates have no first-class pair semantics. | Design optional pairs, rest and compatibility first; no automatic pairing yet. |
+| [#581 Maintenance intent](https://github.com/droidsam1/overreach/issues/581) | Low-volume assessment lacks explicit maintenance intent; specialization is a different concept. | Implement explicit intent and editable reduced-dose previews; no universal minimum-dose promise. |
+| [#582 Paired sets](https://github.com/droidsam1/overreach/issues/582) | Routine/draft lists and duration estimates have no first-class pair semantics. | Implement user-selected pairs, explicit rest and estimates, with optional conservative suggestions. |
+| [#583 Short-on-time preview](https://github.com/droidsam1/overreach/issues/583) | Import time budgets and explicit variants exist, but no current-session time-budget proposal. | Protect user-confirmed work and trim later accessories with a reversible preview. |
 
-These tasks have no prerequisite implementation among themselves. #581 and #582 deliver designs, then open
-implementation tasks with GitHub dependencies. Coordinate #579 with #506 (remaining-week re-planning) and #384
-(projected muscle balance); neither umbrella is duplicated here. This research creates no new clinical sign-off gate.
+These tasks have no prerequisite implementation among themselves. #581 and #582 include an ADR for stored
+semantics before implementation, within the same task. Coordinate #579 with #506 (remaining-week re-planning)
+and #384 (projected muscle balance); neither umbrella is duplicated here.
+
+### Heuristics double-check and starting choices
+
+Rechecked 2026-12-11 after the user requested useful, defensible heuristics as implementation work. The benefit
+must be explicit, the exact choice documented and editable, and known exceptions tested. Lack of a trial for an
+exact number does not by itself block implementation. These are candidate defaults for the issues, not changes
+already shipped by this review.
+
+| Heuristic | Why it is useful and supported | Limits and override |
+| --- | --- | --- |
+| Hypertrophy rest: 120 s for known multi-joint work, 90 s for known isolation | IUSCA's exercise-dependent guidance supports a practical default (#577). | No optimal-rest claim; explicit routine rest wins; unknown profiles stay explicit. |
+| Maintenance preview: roughly half the current sets, rounded up with at least one per retained exercise | Reduced-dose trials and time-poor coaching practice support keeping useful work when normal training does not fit (#581). | Halving sets differs from a trial's volume-load reduction; show weekly dose, keep editable and never compensate by raising effort. |
+| Pair antagonist/non-competing accessories where equipment access is practical | Zhang's subgroup findings and time-efficient programming support an optional efficiency choice (#582). | Pair suitability is heuristic; preserve same-exercise recovery and heavy/power priorities, allow immediate unpairing. |
+| Protect the first two planned sets of selected priority exercises, trim later accessories | Pritchard's flexible-set programming supports a useful shorter-session option (#583). | Two is a configurable planning floor, not a sufficient-dose claim. Keep completed work/warm-ups; disclose when the budget cannot fit. |
+| Continue a productive block instead of requiring a calendar switch | No source validates our exact block lengths (#580). | Planned variation/tapers and fatigue-triggered deloads remain distinct choices. |
+
+Additional double-check: [Tavares 2017](https://pubmed.ncbi.nlm.nih.gov/28316261/) (abstract) found retention after
+reduced volume-load in untrained men; [Iversen 2021](https://doi.org/10.1007/s40279-021-01490-1) (relevant volume,
+maintenance and time-efficiency sections) supports practical reduced-dose options with population limits.
+These complement the later syntheses above; they do not prove personal maintenance or a universally sufficient
+set count. No new dose requires clinical sign-off; symptom/recovery restrictions still take precedence.
 
 ### Research scope and access
 
