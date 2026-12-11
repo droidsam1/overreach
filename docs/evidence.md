@@ -618,17 +618,28 @@ Refs: [Zhang et al. 2025](https://doi.org/10.1007/s40279-025-02176-8) (results a
 [r/naturalbodybuilding](https://www.reddit.com/r/naturalbodybuilding/comments/1kdjgzz/) (post and early replies read;
 anecdote). Reviewed 2026-12-11: optional efficiency, no guaranteed equivalent growth or universal time discount.
 
-### `time-limited-strength-session` — heuristic (proposed)
+### `time-limited-strength-session` — heuristic
 When time is limited, preserve athlete-confirmed priorities and offer fewer later accessory sets rather than an
 all-or-nothing session. Pritchard recommends flexible set ranges; Iversen reviews low-volume/time-efficient training.
 These support offering a practical option, not an algorithm's exact trimming order or equivalent growth.
-→ [#583](https://github.com/droidsam1/overreach/issues/583): protect warm-ups/completed work and initially the first
+→ Current-session preview ([#583](https://github.com/droidsam1/overreach/issues/583)): protect warm-ups/completed work and initially the first
 min(2, planned remaining) working sets of protected exercises; trim remaining non-priority work with a preview.
 The two-set floor, ordering and time estimate are configurable heuristics. Keep loads/effort and normal rest;
 existing recovery caps still apply. Say when protected work exceeds the time budget. User may decline or edit.
 Refs: [Pritchard](https://www.strongerbyscience.com/adaptable-training-program/) (flexible-set section read),
 [Iversen et al. 2021](https://doi.org/10.1007/s40279-021-01490-1) (relevant sections checked).
 Reviewed 2026-12-11: useful coaching default, no guaranteed finish time or minimal-effective-dose claim.
+Implementation review: the latest non-priority sets are removed first, then excess priority sets above the floor.
+Non-priority work retains one pending set unless omission is explicitly enabled. Manually edited rows, completed
+sets and warm-ups are fixed. Completed work is excluded from remaining-time estimates. Explicit rests are retained;
+rep-based/unknown duration uses the shared 30-second allowance, with both sides counted for unilateral work.
+Adversarial evidence review: Iversen is a narrative review, not validation of a personal countdown. The
+[2026 ACSM position stand](https://pubmed.ncbi.nlm.nih.gov/41843416/) supports priority work early and multiple sets,
+and [Pelland 2026](https://pubmed.ncbi.nlm.nih.gov/41343037/) reports diminishing returns, especially for strength;
+neither validates this floor, trimming order or equivalent gains with fewer sets. Pritchard is coaching guidance,
+not trial evidence. Keep the rule heuristic, show timing uncertainty and the advice disclaimer, require explicit
+priorities/confirmation, and reject a budget that retained work exceeds. No compensating effort, rest reduction,
+fatigue inference or automatic weekly change. A lower intended dose is excluded from progression comparisons.
 
 ### `strength-method-prescription-limits` — moderate (limits; no new rule)
 Varovic's 12-study synthesis found mostly trivial regional hypertrophy differences between longer and shorter mean
