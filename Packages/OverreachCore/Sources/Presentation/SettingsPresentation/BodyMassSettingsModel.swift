@@ -8,6 +8,12 @@ import TrainingServices
 @Observable
 public final class BodyMassSettingsModel {
     public private(set) var isEnabled = false
+    public private(set) var fuellingContext = FuellingContextSettings()
+    public private(set) var tracksNaturalCycle = false
+    public var cycleCoverageDate: Date {
+        (fuellingContext.cycleRecordsCompleteFrom ?? today()).startDate(in: calendar)
+    }
+    public var fuellingHelp: String { FuellingGuidance.help }
     public private(set) var isIntentionalChange = false
     public private(set) var isLoaded = false
     public private(set) var isWorking = false
@@ -79,9 +85,49 @@ public final class BodyMassSettingsModel {
         }
     }
 
+    public func setCuesDisabled(_ value: Bool) async {
+        await updateContext { $0.cuesDisabled = value }
+    }
+
+    public func setNeedsClinician(_ value: Bool) async {
+        await updateContext { $0.needsClinician = value }
+    }
+
+    public func setCycleCoverage(_ date: Date?) async {
+        let day = date.map { min(CalendarDay($0, calendar: calendar), today()) }
+        await updateContext { $0.cycleRecordsCompleteFrom = day }
+    }
+
+    public func setPreviouslyIrregular(_ value: Bool) async {
+        await updateContext { $0.previouslyIrregular = value }
+    }
+
+    public func setPregnancyOrBreastfeeding(_ value: Bool) async {
+        await updateContext { $0.pregnancyOrBreastfeeding = value }
+    }
+
+    private func updateContext(_ update: (inout FuellingContextSettings) -> Void) async {
+        guard canEdit else { return }
+        isWorking = true
+        defer { isWorking = false }
+        errorMessage = nil
+        do {
+            var profile = try await profiles.profile()
+            var context = profile.fuellingContext ?? .init()
+            update(&context)
+            profile.fuellingContext = context
+            try await profiles.save(profile)
+            try await refresh()
+        } catch {
+            errorMessage = L10n.text("Could not update body-mass settings. Try again.")
+        }
+    }
+
     private func refresh() async throws {
         let profile = try await profiles.profile()
         let day = today()
+        fuellingContext = profile.fuellingContext ?? .init()
+        tracksNaturalCycle = profile.usesCyclePhase
         isEnabled = profile.bodyMassTrendEnabled == true
         isIntentionalChange = profile.intentionalWeightChangeUntil.map { day <= $0 } ?? false
         isLoaded = true

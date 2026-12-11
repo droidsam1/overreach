@@ -4,11 +4,11 @@ import Foundation
 
 /// The readiness light for a day, with the inputs every screen and the AI context use (ADR-0035).
 public enum ReadinessAssessment {
-    /// Days of merged metrics needed before `today`: the readiness baselines (months for phase baselines) plus the
-    /// 7 days the deload's recovery signals judge, each against its own full baseline.
+    /// Days of merged metrics needed before `today`: readiness baselines (months for phase baselines) plus
+    /// the fuelling cue's 28 comparison days, each against its own full baseline. Also covers deload recovery.
     public static func historyDays(tracksCycle: Bool, settings: ReadinessRules.Settings = .init()) -> Int {
         let baseline = tracksCycle ? settings.maximumPhaseBaselineDays : settings.baselineDays
-        return max(6, baseline) + RecoveryTrend.windowDays
+        return max(6, baseline) + 28
     }
 
     public static func historyRange(

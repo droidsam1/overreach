@@ -5,7 +5,7 @@ import Foundation
 /// Reads the inputs shared by Today and the context export. The export can extend the windows for its own rows.
 public struct TrainingRecordLoader: Sendable {
     public static let historyDays = DeloadDetection.historyDays
-    public static let cycleDays = 365
+    public static let cycleDays = 366
 
     private let sources: SourceReader
     private let activity: [any ActivitySource]
@@ -114,7 +114,7 @@ public struct TrainingRecordLoader: Sendable {
         let metricsStart = min(metricsRange.lowerBound, exportFrom ?? today)
         async let allMetrics = sources.dailyMetricsBySource(in: metricsStart...today)
         let painStart = today.adding(days: 1 - LocalizedPainGuidance.Settings().windowDays, calendar: calendar)
-        let checkInStart = min(stressStart, painStart, exportFrom ?? today)
+        let checkInStart = min(stressStart, painStart, today.adding(days: -27, calendar: calendar), exportFrom ?? today)
         async let checkIns = readCheckIns(in: checkInStart...today)
         async let cycleContext = readCycle(profile: profile, today: today, calendar: calendar)
         async let walks = readMovement(today: today, exportFrom: exportFrom, calendar: calendar)
@@ -227,7 +227,7 @@ public struct TrainingRecordLoader: Sendable {
     private func readCycle(profile: AthleteProfile?, today: CalendarDay, calendar: Calendar) async -> CycleContext? {
         guard let profile, profile.usesCyclePhase, let cycle else { return nil }
         let range = today.adding(days: -Self.cycleDays, calendar: calendar)...today
-        let events = (try? await cycle.menstrualEvents(in: range)) ?? []
+        guard let events = try? await cycle.menstrualEvents(in: range) else { return nil }
         return CycleContext(mode: profile.cycleTracking, events: events)
     }
 

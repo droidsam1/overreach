@@ -82,6 +82,8 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
     public var sex: BiologicalSex?
     public var birthYear: Int?
     public var bodyMassKg: Double?
+    /// Optional context and preferences added for ADR-0059; absent in older profiles.
+    public var fuellingContext: FuellingContextSettings?
     /// Opt-in to reading the body-mass trend from Apple Health. Absent in older profiles and off by default.
     public var bodyMassTrendEnabled: Bool?
     /// Suppress the body-mass trend while deliberately changing weight, through this day inclusive (ADR-0059).
@@ -197,7 +199,7 @@ extension AthleteProfile {
         case declaredBlocks, effortScale, wearables, deloads, deloadPostponedUntil, deloadDecisions, restDays
         case countsBreaksAutomatically, rotationAdjustments, weightUnit
         case declinedWeekReplanKeys, weekReplanUndo, timeTrialRuns, effortReports
-        case bodyMassTrendEnabled, intentionalWeightChangeUntil
+        case bodyMassTrendEnabled, intentionalWeightChangeUntil, fuellingContext
     }
 
     /// Tolerant decoding: fields added in later versions fall back to their defaults, so older stores and
@@ -235,6 +237,7 @@ extension AthleteProfile {
         weekReplanUndo = try container.decodeIfPresent(WeekReplanUndo.self, forKey: .weekReplanUndo)
         timeTrialRuns = try container.decodeIfPresent([RunMark].self, forKey: .timeTrialRuns)
         effortReports = try container.decodeIfPresent([RunEffortReport].self, forKey: .effortReports)
+        fuellingContext = try container.decodeIfPresent(FuellingContextSettings.self, forKey: .fuellingContext)
         bodyMassTrendEnabled = try container.decodeIfPresent(Bool.self, forKey: .bodyMassTrendEnabled)
         intentionalWeightChangeUntil = try container.decodeIfPresent(
             CalendarDay.self, forKey: .intentionalWeightChangeUntil

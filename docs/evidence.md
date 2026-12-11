@@ -1399,6 +1399,10 @@ weight change removes only the mass reason, while an available mass trend remain
 flags suppress the cue. No sources establish sensitivity or specificity for recreational hybrid athletes.
 Synthetic scenarios cover the rule and boundaries; no consenting real history with body mass was available. The owner
 accepted proceeding without that replay on 2026-12-11. Real-history alert frequency remains unvalidated before release.
+Reviewed 2026-12-11 for #528 wording against the IOC consensus passages on overlapping symptoms and clinician-led
+assessment (pp. 3, 12–13). The cue retains alternative explanations, referral and the disclaimer. This check does
+not validate the app's signal combination or thresholds; they remain heuristic, with real-history replay in #592.
+
 
 ### `body-mass-trend` — heuristic
 Daily body mass moves with hydration, glycogen and gut content (NATA ties a session loss above 5 % to impaired
@@ -1447,6 +1451,13 @@ than five is a conservative ADR-specific referral trigger, not a universal clini
 two most recent completed cycles both exceed 35 days (heuristic). Confirmed continuous tracking is required: sparse
 imports alone cannot establish absent periods; a full year is required for the annual count. All exclusions disable
 these flags. No diagnosis or causal link to fuelling is inferred.
+Reviewed 2026-12-11 for #528 display against selected passages of the
+[IOC consensus](https://stillmed.olympics.com/media/Documents/Athletes/Medical-Scientific/Consensus-Statements/REDs/BJSM-IOC-consensus-statement-on-Relative-Energy-Deficiency-in-Sport-REDs.pdf)
+(pp. 4, 12–13) and the ASRM 2024 definition above. IOC lists male libido/morning-erection changes as potential
+indicators and requires consideration of other causes, supporting help and referral rather than a male score.
+Adversarial checks preserved the three/six-month caveat above, explicit coverage and exclusions, source-failure
+suppression and emergency precedence. Referral displays hide training suggestions; thresholds are unchanged.
+
 
 ### `nutrition-tracking-harms` — limited (guardrail)
 Calorie-tracker use associates with eating concern and restraint (cross-sectional; Simpson and Mazzeo 2017); athlete data
