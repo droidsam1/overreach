@@ -35,10 +35,13 @@ public final class TodayModel {
     public private(set) var accessError: String?
     /// Today's check-in, once filled in.
     public private(set) var checkIn: CheckIn?
+    /// Optional fuelling context or a clinician referral; never a nutrition target (ADR-0059).
+    public private(set) var fuellingGuidance: FuellingGuidance?
     /// What to do with today's localized pain or soreness area, when the check-in reports one (ADR-0051).
     public private(set) var painGuidance: PainGuidanceCard?
     /// Keep a separate reassurance about soreness out of an active symptom precaution.
     public var visiblePainGuidance: PainGuidanceCard? {
+        guard showsTrainingGuidance || painGuidance?.needsEmergencyCare == true else { return nil }
         guard let painGuidance else { return nil }
         return painGuidance.emphasis != .calm || symptomAdvice == nil ? painGuidance : nil
     }
@@ -120,8 +123,11 @@ public final class TodayModel {
     private var loggedRunCount = 0
     /// The person said they use a Garmin (first-run setup).
     private var wearsGarmin = false
+    public var showsTrainingGuidance: Bool { fuellingGuidance?.needsClinician != true }
+
     /// Steps and walks against the usual day (ADR-0010): spikes, very low days and recovery walks.
     public var movementNotes: [MovementNote] {
+        guard showsTrainingGuidance else { return [] }
         guard let now = movementNow,
               let day = calendar.dateInterval(of: .day, for: now) else { return movementAdvice }
         let summary = MovementNote.dogWalkSummary(
@@ -335,6 +341,7 @@ public final class TodayModel {
     private let sources: [any MetricsSource]
     private let garmin: (any GarminAccount)?
     private let profiles: (any ProfileRepository)?
+    private let bodyMass: (any BodyMassSource)?
     /// Menstrual events and tracking mode of the last load, for phase-aware baselines (`cycle-phase-baselines`).
     private var cycleContext: CycleContext?
     private let checkIns: (any CheckInRepository)?
@@ -411,8 +418,12 @@ public final class TodayModel {
     }
 
     public var heroReason: String {
+        if let guidance = fuellingGuidance, !guidance.needsClinician, symptomAdvice == nil {
+            return guidance.message + "\n" + guidance.disclaimer
+        }
         if let pain = painGuidance, pain.needsEmergencyCare { return pain.body }
         if let warning = symptomUrgencyDetail { return warning }
+        if fuellingGuidance?.needsClinician == true { return HealthAdviceText.disclaimer }
         if let pain = painGuidance, symptomAdvice == pain.title { return pain.body }
         if readiness.reasons.contains(where: \.advisesSkippingTraining) {
             return readiness.reasons.first.map { text(for: $0) } ?? ""
@@ -454,6 +465,7 @@ public final class TodayModel {
     }
 
     public func primaryActionTitle(continuing workout: WorkoutContinuation? = nil) -> String? {
+        if fuellingGuidance?.needsClinician == true { return nil }
         if workout == nil, nextAction == .deload, case let .proposed(explanation) = deloadAdvice?.state {
             return DeloadProposalText.start(steadier: explanation.lifeStress == .reported)
         }
@@ -463,7 +475,7 @@ public final class TodayModel {
     /// Orders existing actions for the first viewport.
     public var nextAction: NextAction {
         let action = baseAction
-        return action == .rest && restLoggedToday ? .restLogged : action
+        return action == .rest && restLoggedToday && fuellingGuidance?.needsClinician != true ? .restLogged : action
     }
 
     private var baseAction: NextAction {
@@ -529,6 +541,7 @@ public final class TodayModel {
     public var visibleBlocks: [Block] { visibleBlocks(continuing: nil) }
 
     public func visibleBlocks(continuing workout: WorkoutContinuation?) -> [Block] {
+        guard showsTrainingGuidance else { return [.hero, .linkRow] }
         var blocks: [Block] = [.hero]
         if yourWeek != nil || scheduledStrengthToday != nil || !scheduledRunsToday.isEmpty
             || !optionalRoutineExtras.isEmpty {
@@ -564,6 +577,10 @@ public final class TodayModel {
     }
 
     public var links: [Link] {
+        if fuellingGuidance != nil && !showsTrainingGuidance { return [.why] }
+        if fuellingGuidance != nil && recoveryReadingCount == 0 && loggedSessionCount == 0 && loggedRunCount == 0 {
+            return [.why]
+        }
         guard showsReadinessCard else { return [] }
         let showsRecovery = SectionAvailability.recovery(readings: recoveryReadingCount)
         let showsHistory = SectionAvailability.history(sessions: loggedSessionCount, runs: loggedRunCount)
@@ -578,6 +595,7 @@ public final class TodayModel {
 
     /// The Options screen: one card per alternative, in the order run, lift, compare.
     public var optionCards: [TodayOptionCard] {
+        guard showsTrainingGuidance else { return [] }
         var cards: [TodayOptionCard] = []
         if let option = runningOption, option.isOptional { cards.append(.run(option)) }
         if canRequestStrengthOption { cards.append(.lift) }
@@ -595,8 +613,10 @@ public final class TodayModel {
     private var activeLoadCount = 0
     private var promptHandledLoad = -1
 
-    public var readinessLevel: ReadinessLevel { readiness.level }
-    public var readinessTitle: String { readiness.level.displayName }
+    public var readinessLevel: ReadinessLevel { showsTrainingGuidance ? readiness.level : .red }
+    public var readinessTitle: String {
+        showsTrainingGuidance ? readiness.level.displayName : FuellingGuidance.clinicianMessage
+    }
 
     /// What the light means for today's training.
     public var readinessAdvice: String {
@@ -617,6 +637,7 @@ public final class TodayModel {
         if readiness.reasons.contains(.exerciseWarningSigns) {
             return L10n.text("Skip training and seek medical advice before returning to exercise.")
         }
+        if fuellingGuidance?.needsClinician == true { return FuellingGuidance.clinicianMessage }
         if let painGuidance, painGuidance.needsCareToday { return painGuidance.title }
         if readiness.reasons.contains(.runningPainLimitsTraining) {
             return L10n.text("Skip today's session and reassess the pain before running again.")
@@ -852,7 +873,8 @@ public final class TodayModel {
 
     /// The signal tiles of the hero: at most three, chosen by `TodaySignal.signals`. Empty until a load finishes.
     public var signals: [TodaySignal] {
-        TodaySignal.signals(
+        guard showsTrainingGuidance else { return [] }
+        return TodaySignal.signals(
             .init(
                 today: loadedDay, metrics: metrics, nights: recentNights, readiness: readiness,
                 load: deloadAdvice?.loadSignal, calendar: calendar, format: format
@@ -979,6 +1001,7 @@ public final class TodayModel {
         workouts: (any WorkoutRepository)? = nil, exercises: (any ExerciseRepository)? = nil,
         recordedStrength: (any RecordedStrengthSource)? = nil, routines: (any RoutineRepository)? = nil,
         progression: (any ProgressionSettingsRepository)? = nil, cycle: (any CycleSource)? = nil,
+        bodyMass: (any BodyMassSource)? = nil,
         activityMatchChoices: @escaping @MainActor () -> ActivityMatchChoices = { .init() },
         dogWalkAnswers: [WalkCompanionAnswer] = [],
         saveDogWalkAnswers: @escaping @MainActor ([WalkCompanionAnswer]) -> Void = { _ in },
@@ -993,6 +1016,7 @@ public final class TodayModel {
         readinessSettings: ReadinessRules.Settings = ReadinessRules.Settings(), calendar: Calendar = .current,
         format: Format = Format()
     ) {
+        self.bodyMass = bodyMass
         self.rotationFeedback = rotationFeedback
         self.activityMatchChoices = activityMatchChoices
         self.profileQuestions = profileQuestions
@@ -1063,6 +1087,9 @@ public final class TodayModel {
         let snapshot = await recordLoader.load(
             now: now, profile: profile, settings: readinessSettings, calendar: calendar
         )
+        let fuelling = await snapshot.fuellingAssessment(
+            profile: profile, source: bodyMass, now: now, calendar: calendar
+        )
         let calendar = calendar
         let settings = readinessSettings
         let (assessment, weekReplan) = await Task.detached(priority: .userInitiated) {
@@ -1075,6 +1102,9 @@ public final class TodayModel {
         let garminConnected = await garminConnection != nil
         guard activeLoad == loadID else { return }
         if let profile { format.weightUnit = profile.weightUnit }
+        fuellingGuidance = FuellingGuidance(
+            cue: fuelling.cue, menstrualFlags: fuelling.menstrualFlags, reportedConcern: fuelling.reportedConcern
+        )
         cycleContext = snapshot.record.cycle
         let goal = profile?.goal.flatMap { $0.kind == .hybrid ? $0 : nil }
         hasRunningGoal = goal?.running.map { $0.distanceMeters > 0 } ?? false

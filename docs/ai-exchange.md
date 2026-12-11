@@ -22,7 +22,11 @@ code block and the request. Above 30 KB (a heuristic) the app recommends the fil
 For **Plan my next block**, the shareable text also includes the reply schema, an example, the request and any
 training availability the user enters. Choose the period and any health metric groups to include: sleep, heart rate and HRV, recovery,
 training load and fitness, steps and walks, or profile biometrics and check-ins. Each group and the cycle tracking
-setting are off by default. The app previews the exact report and requires confirmation before enabling the share
+setting are off by default. Body mass has a separate, off-by-default **Include body mass** control; selecting
+profile biometrics does not include it. Body-mass trend readings and fuelling-specific settings stay on the device.
+Today and Assistant display the same fuelling explanation locally; a clinician referral replaces the starter
+request with a request for referral only, without exporting its private reasons. The app previews the exact
+report and requires confirmation before enabling the share
 sheet, clipboard and file export. Editing the selection requires a new confirmation. Restored Garmin data is read
 from the on-device cache. The export contains normalized fields and excludes credentials, raw provider payloads
 and precise GPS routes. Without health data, the export excludes profile biometrics, check-ins (and with them each run's `pain` answers), daily metrics, the daily

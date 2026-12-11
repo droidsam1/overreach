@@ -175,6 +175,7 @@ final class AppContainer {
             workouts: workouts, exercises: exercises, progression: progression, profiles: profiles,
             routines: routines, checkIns: checkIns, sources: metricsSources,
             recordedStrength: historyRecordedStrength, activity: activitySources, cycle: cycleSource,
+            bodyMass: bodyMassSource,
             activityMatchChoices: readActivityMatchChoices,
             appVersion: Self.appVersion, balanceDismissals: muscleBalanceDismissals
         )
@@ -185,7 +186,8 @@ final class AppContainer {
             sources: metricsSources, activity: activitySources,
             checkIns: checkIns, backup: backup, garmin: garmin, profiles: profiles, workouts: workouts,
             exercises: exercises, recordedStrength: historyRecordedStrength, routines: routines,
-            progression: progression, cycle: cycleSource, activityMatchChoices: readActivityMatchChoices,
+            progression: progression, cycle: cycleSource, bodyMass: bodyMassSource,
+            activityMatchChoices: readActivityMatchChoices,
             companionAnswers: dogWalkAnswers, dogRunAnswers: dogRunAnswers,
             profileQuestions: profileQuestions, sectionHints: sectionHints,
             dismissedRunOfferDay: UserDefaults.standard.data(forKey: Self.dismissedRunOfferDayKey).flatMap {

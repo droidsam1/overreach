@@ -9,21 +9,32 @@ extension ContextPack {
         selectingMetrics(health ? Set(ContextMetricGroup.allCases) : [], cycle: cycle)
     }
 
-    public func selectingMetrics(_ groups: Set<ContextMetricGroup>, cycle: Bool) -> Self {
+    public func selectingMetrics(_ groups: Set<ContextMetricGroup>, cycle: Bool, bodyMass: Bool = false) -> Self {
+        var copy = selectingMetricGroups(groups, cycle: cycle)
+        copy.athlete.bodyMassKg = bodyMass ? athlete.bodyMassKg : nil
+        return copy
+    }
+
+    private func selectingPersonalData(_ included: Bool) -> Self {
+        guard !included else { return self }
+        var copy = self
+        copy.athlete.sex = nil
+        copy.athlete.birthYear = nil
+        copy.athlete.bodyMassKg = nil
+        copy.athlete.maxHeartRate = nil
+        copy.athlete.restingHeartRate = nil
+        copy.checkIns = []
+        return copy
+    }
+
+    private func selectingMetricGroups(_ groups: Set<ContextMetricGroup>, cycle: Bool) -> Self {
         var copy = self
         if !cycle, copy.athlete.cycleTracking != nil {
             copy.athlete.cycleTracking = nil
             // The assessment can include cycle-adjusted baselines and reasons.
             copy.today = nil
         }
-        if !groups.contains(.personal) {
-            copy.athlete.sex = nil
-            copy.athlete.birthYear = nil
-            copy.athlete.bodyMassKg = nil
-            copy.athlete.maxHeartRate = nil
-            copy.athlete.restingHeartRate = nil
-            copy.checkIns = []
-        }
+        copy = copy.selectingPersonalData(groups.contains(.personal))
         // These summaries combine several inputs, including data outside individual metric rows.
         if groups.count != ContextMetricGroup.allCases.count {
             copy.today = nil
