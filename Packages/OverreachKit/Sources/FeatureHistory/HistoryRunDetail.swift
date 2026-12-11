@@ -75,7 +75,10 @@ public struct HistoryRunDetail: View {
             if !weather.isEmpty {
                 Section {
                     ForEach(weather) { metric in
-                        LabeledContent(metric.label, value: metric.value)
+                        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                            Text(metric.label).font(.subheadline).foregroundStyle(.secondary)
+                            Text(metric.value)
+                        }
                     }
                 } header: {
                     Text("Weather near the start")

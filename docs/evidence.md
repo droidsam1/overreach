@@ -1271,6 +1271,18 @@ prescription. Refs: [Sports Med 2023](https://doi.org/10.1007/s40279-023-01972-4
 [RunnersConnect](https://runnersconnect.net/dew-point-effect-running/) ·
 [COROS](https://coros.com/au/stories/coros-coaches/c/training-and-racing-in-the-heat). Reviewed 2026-12-09.
 
+Implementation review (2026-12-11, #529): the Magnus approximation uses 17.625 and 243.04 °C
+([FAA AEDT technical manual, dew point](https://aedt.faa.gov/Documents/AEDT3e_TechManual.pdf)).
+Adversarial review: the [IOC heat consensus](https://doi.org/10.1136/bjsports-2022-105942) and
+[2024 environmental review](https://bjsm.bmj.com/content/58/15/870) support heat-related strain, but do not
+validate these temperature-plus-dew-point bands or individual pace percentages. Sun, wind, exposure duration,
+fitness and acclimatisation are not captured. The coaching table is secondary evidence, so the level remains
+heuristic and a low score never claims safe conditions. The implemented bands intentionally follow ADR-0059's
+coarse 131/151/>180 tiers, not every row in the coaching table. Invalid humidity uses the missing-data soft note;
+missing temperature shows nothing. Forecast notes describe the forecast interval; recorded-run notes describe
+conditions near the start, not a reconstruction of the whole run. Heat remains a user-selected possible explanation
+for HRV/resting-HR deviations, never an inferred cause or a reason to discard a reading automatically.
+
 ## Wearable data
 
 How Today presents numbers from the devices (evidence review 2026-11, §5). Only measured values and Overreach's own

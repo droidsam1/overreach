@@ -19,6 +19,27 @@ struct TodayForecastModelTests {
         calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: hour, minute: minute)) ?? .distantPast
     }
 
+    @Test func heatFollowsTheForecastHourAndClearsWithTheArea() async throws {
+        let source = Source(hours: [
+            WeatherHour(date: date(9), temperatureCelsius: 30, humidityPercent: 80),
+            WeatherHour(date: date(10), temperatureCelsius: 15, humidityPercent: 50),
+        ])
+        let area = try #require(WeatherArea(latitude: 40, longitude: -3))
+        let model = TodayForecastModel(
+            source: source, area: area, calendar: calendar, locate: { nil }, storeArea: { _ in }
+        )
+        await model.load(now: date(9, minute: 30))
+        let note = try #require(model.currentRunHeatNote)
+        #expect(note.contains(HealthAdviceText.disclaimer))
+        #expect(model.hours[0].heatNote == note)
+        #expect(model.hours[1].heatNote == nil)
+        await model.load(now: date(10))
+        #expect(model.currentRunHeatNote == nil)
+        await model.removeArea()
+        #expect(model.hours.isEmpty)
+        #expect(model.currentRunHeatNote == nil)
+    }
+
     @Test func groupsConsecutiveDryHoursWithoutPromisingSunAfterDark() async throws {
         let source = Source(hours: [
             WeatherHour(date: date(8), conditionCode: 800, precipitationProbability: 0, isDaylight: true),

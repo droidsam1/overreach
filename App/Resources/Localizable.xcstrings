@@ -8492,6 +8492,23 @@
         }
       }
     },
+    "For an outdoor run in this heat, postpone or move indoors.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para correr al aire libre con este calor, pospón la salida o entrena en interior."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para correr ao aire libre con esta calor, adía a saída ou adestra no interior."
+          }
+        }
+      }
+    },
     "For muscle growth the periodisation model matters little; volume and effort matter more.": {
       "extractionState": "manual",
       "localizations": {
@@ -9678,6 +9695,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calor"
+          }
+        }
+      }
+    },
+    "Heat context (heuristic)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto de calor (heurística)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto de calor (heurística)"
+          }
+        }
+      }
+    },
+    "Heat may slow your pace by about {1}; ease off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El calor puede ralentizar tu ritmo alrededor de un {1}; baja la intensidad."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A calor pode ralentizar o teu ritmo arredor dun {1}; baixa a intensidade."
+          }
+        }
+      }
+    },
+    "Heat may slow your pace by about {1}; run by effort.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El calor puede ralentizar tu ritmo alrededor de un {1}; corre por sensaciones de esfuerzo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A calor pode ralentizar o teu ritmo arredor dun {1}; corre por sensacións de esforzo."
           }
         }
       }
@@ -11157,6 +11225,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hai tempo da túa última carreira, así que se repite unha distancia sen dor."
+          }
+        }
+      }
+    },
+    "It is warm. Run by effort; humidity is unavailable for a pace estimate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hace calor. Corre por sensaciones de esfuerzo; falta la humedad para estimar el ritmo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai calor. Corre por sensacións de esforzo; falta a humidade para estimar o ritmo."
           }
         }
       }
