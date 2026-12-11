@@ -127,7 +127,7 @@ struct RootView: View {
         }
     }
 
-    var body: some View {
+    private var tabs: some View {
         TabView(selection: $selectedTab) {
             Tab("Today", systemImage: "gauge.with.needle", value: AppTab.today) {
                 TodayView(
@@ -185,6 +185,10 @@ struct RootView: View {
                 }
             }
         }
+    }
+
+    var body: some View {
+        tabs
         .preferredColorScheme(appearance.colorScheme)
         .task { await container.refreshRunWeather() }
         .task {
@@ -231,13 +235,7 @@ struct RootView: View {
             Task { await todayModel.load() }
             Task { await recoveryModel.load() }
         }
-        .onChange(of: planModel.profile.goal) {
-            Task { await todayModel.load() }
-        }
-        .onChange(of: planModel.profile.strengthMaintenance) {
-            Task { await todayModel.load() }
-        }
-        .onChange(of: planModel.profile.declinedWeekReplanKeys) {
+        .onChange(of: planModel.profile) {
             Task { await todayModel.load() }
         }
         .onChange(of: trainingSettingsModel.weightUnit) {
