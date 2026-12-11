@@ -2313,6 +2313,23 @@
         }
       }
     },
+    "Apply order to draft": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar el orden al borrador"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar a orde ao borrador"
+          }
+        }
+      }
+    },
     "Apply to matching pending sets": {
       "extractionState": "manual",
       "localizations": {
@@ -6265,6 +6282,23 @@
         }
       }
     },
+    "Current order": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orden actual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orde actual"
+          }
+        }
+      }
+    },
     "Cycle through different rep targets with a load estimated for each.": {
       "extractionState": "manual",
       "localizations": {
@@ -7689,6 +7723,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloques anteriores e rutinas fóra do teu plan"
+          }
+        }
+      }
+    },
+    "Earlier work can move": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El trabajo previo puede moverse"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O traballo previo pode moverse"
           }
         }
       }
@@ -11858,6 +11909,23 @@
         }
       }
     },
+    "Keep current order": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener el orden actual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter a orde actual"
+          }
+        }
+      }
+    },
     "Keep current plan": {
       "extractionState": "manual",
       "localizations": {
@@ -11956,6 +12024,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manter o plan"
+          }
+        }
+      }
+    },
+    "Keep power, skill, warm-ups and intentional order. Review only if earlier work can move.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén el trabajo previo de potencia, técnica, calentamiento o un orden deliberado. Revisa solo si ese trabajo puede moverse."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén o traballo previo de potencia, técnica, quecemento ou unha orde deliberada. Revisa só se ese traballo pode moverse."
           }
         }
       }
@@ -15819,6 +15904,23 @@
         }
       }
     },
+    "No order change suggested for the current goal and routine.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se sugiere cambiar el orden para el objetivo y la rutina actuales."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se suxire cambiar a orde para o obxectivo e a rutina actuais."
+          }
+        }
+      }
+    },
     "No other exercises": {
       "extractionState": "manual",
       "localizations": {
@@ -17077,6 +17179,23 @@
         }
       }
     },
+    "Only order changes. Prescriptions and warm-up settings stay with each exercise.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo cambia el orden. Las prescripciones y los ajustes de calentamiento se mantienen con cada ejercicio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só cambia a orde. As prescricións e os axustes de quecemento mantéñense con cada exercicio."
+          }
+        }
+      }
+    },
     "Open Garmin Connect": {
       "extractionState": "manual",
       "localizations": {
@@ -17464,6 +17583,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ou escríbea aquí"
+          }
+        }
+      }
+    },
+    "Order applied to the draft. Save to keep it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orden aplicado al borrador. Guarda para conservarlo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orde aplicada ao borrador. Garda para conservala."
           }
         }
       }
@@ -18964,6 +19100,23 @@
         }
       }
     },
+    "Priority placement is a heuristic. Multiple priorities keep their relative order.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adelantar las prioridades es una heurística. Las prioridades mantienen su orden relativo actual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adiantar as prioridades é unha heurística. As prioridades manteñen a súa orde relativa actual."
+          }
+        }
+      }
+    },
     "Profile biometrics and check-ins": {
       "extractionState": "manual",
       "localizations": {
@@ -19096,6 +19249,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Axustes de progresión"
+          }
+        }
+      }
+    },
+    "Proposed order": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orden propuesto"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orde proposta"
           }
         }
       }
@@ -21276,6 +21446,23 @@
         }
       }
     },
+    "Review exercise order": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar el orden de ejercicios"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar a orde dos exercicios"
+          }
+        }
+      }
+    },
     "Review move to {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -21425,6 +21612,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisar coincidencias de forza"
+          }
+        }
+      }
+    },
+    "Review strength-priority order": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar el orden de prioridades de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar a orde de prioridades de forza"
           }
         }
       }
@@ -26644,6 +26848,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "As repeticións suman {1} m, máis cós {2} m da carreira."
+          }
+        }
+      }
+    },
+    "The routine changed elsewhere. Reopen it before saving this order.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La rutina cambió en otro lugar. Vuelve a abrirla antes de guardar este orden."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rutina cambiou noutro lugar. Vólvea abrir antes de gardar esta orde."
           }
         }
       }
@@ -35076,6 +35297,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}: sen rexistros nos últimos {2} días."
+          }
+        }
+      }
+    },
+    "{1}: strength priority. Earlier placement may help strength gains here (moderate evidence).": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}: tu prioridad de fuerza. Colocarlos antes puede favorecer las ganancias de fuerza en estos ejercicios (evidencia moderada)."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}: a túa prioridade de forza. Colocalos antes pode favorecer as ganancias de forza nestes exercicios (evidencia moderada)."
           }
         }
       }

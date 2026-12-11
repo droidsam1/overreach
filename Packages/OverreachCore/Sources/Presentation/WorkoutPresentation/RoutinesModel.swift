@@ -161,6 +161,15 @@ public final class RoutinesModel {
         if !catalog.contains(where: { $0.id == exercise.id }) { catalog.append(exercise) }
     }
 
+    func reviewOrder(_ routine: Routine, earlierWorkCanMove: Bool) async -> PriorityExerciseOrder.Proposal? {
+        await RoutineOrderReview.assess(routine: routine, profiles: profiles, earlierWorkCanMove: earlierWorkCanMove)
+    }
+
+    func isCurrent(_ routine: Routine) async -> Bool {
+        guard let saved = try? await repository.allRoutines() else { return false }
+        return saved.first { $0.id == routine.id } == routine
+    }
+
     // MARK: Intents
 
     public func load() async {
@@ -342,9 +351,65 @@ public final class RoutineEditorModel: Identifiable {
     public let isNew: Bool
 
     private let list: RoutinesModel
+    private let original: Routine?
+    public var earlierWorkCanMove = false {
+        didSet { orderProposal = nil }
+    }
+    public private(set) var orderProposal: PriorityExerciseOrder.Proposal?
+    public private(set) var orderMessage: String?
+    private var appliedOrder = false
+
+    private var draft: Routine {
+        Routine(id: id, name: trimmedName, focus: focus, exerciseIDs: exerciseIDs,
+                prescriptions: prescriptions, kind: kind, holds: holds)
+    }
+
+    public var orderReason: String? {
+        guard let proposal = orderProposal else { return nil }
+        let names = list.exerciseNames
+        let lifts = proposal.priorityIDs.compactMap { names[$0] }.joined(separator: ", ")
+        return L10n.format(
+            "{1}: strength priority. Earlier placement may help strength gains here (moderate evidence).",
+            lifts
+        )
+    }
+
+    public var proposedOrderRows: [RoutineExerciseRow] {
+        let names = list.exerciseNames
+        return (orderProposal?.proposed.exerciseIDs ?? []).map {
+            RoutineExerciseRow(id: $0, name: names[$0] ?? "")
+        }
+    }
+
+    public func reviewOrder() async {
+        let snapshot = draft
+        let proposal = await list.reviewOrder(snapshot, earlierWorkCanMove: earlierWorkCanMove)
+        guard draft == snapshot, earlierWorkCanMove else { return }
+        orderProposal = proposal
+        orderMessage = proposal == nil ? L10n.text("No order change suggested for the current goal and routine.") : nil
+    }
+
+    public func declineOrder() {
+        orderProposal = nil
+        orderMessage = nil
+        earlierWorkCanMove = false
+    }
+
+    /// Confirmation changes only the draft; the existing Save action persists it.
+    public func applyOrder() {
+        guard earlierWorkCanMove, let proposal = orderProposal, proposal.original == draft else {
+            orderProposal = nil
+            return
+        }
+        exerciseIDs = proposal.proposed.exerciseIDs
+        appliedOrder = true
+        orderProposal = nil
+        orderMessage = L10n.text("Order applied to the draft. Save to keep it.")
+    }
 
     init(list: RoutinesModel, routine: Routine?) {
         self.list = list
+        original = routine
         isNew = routine == nil
         id = routine?.id ?? UUID()
         name = routine?.name ?? ""
@@ -396,10 +461,12 @@ public final class RoutineEditorModel: Identifiable {
 
     public func addExercise(id exerciseID: UUID) {
         guard !exerciseIDs.contains(exerciseID), list.catalog.contains(where: { $0.id == exerciseID }) else { return }
+        declineOrder()
         exerciseIDs.append(exerciseID)
     }
 
     public func removeExercises(at offsets: IndexSet) {
+        declineOrder()
         exerciseIDs = exerciseIDs.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
     }
 
@@ -407,6 +474,7 @@ public final class RoutineEditorModel: Identifiable {
     public func moveExercises(from source: IndexSet, to destination: Int) {
         guard source.allSatisfy({ exerciseIDs.indices.contains($0) }),
               (0...exerciseIDs.count).contains(destination) else { return }
+        declineOrder()
         let moved = source.map { exerciseIDs[$0] }
         var remaining = exerciseIDs.enumerated().filter { !source.contains($0.offset) }.map(\.element)
         remaining.insert(contentsOf: moved, at: destination - source.count(in: 0..<destination))
@@ -416,9 +484,10 @@ public final class RoutineEditorModel: Identifiable {
     /// Saves the routine. Returns true when the screen can close.
     public func save() async -> Bool {
         guard canSave else { return false }
-        return await list.save(Routine(
-            id: id, name: trimmedName, focus: focus, exerciseIDs: exerciseIDs, prescriptions: prescriptions,
-            kind: kind, holds: holds
-        ))
+        if appliedOrder, let original, !(await list.isCurrent(original)) {
+            orderMessage = L10n.text("The routine changed elsewhere. Reopen it before saving this order.")
+            return false
+        }
+        return await list.save(draft)
     }
 }
