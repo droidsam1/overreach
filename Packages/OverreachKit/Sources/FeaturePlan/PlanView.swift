@@ -46,6 +46,15 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     nextSessionCard
                     weekCard
                     weekReplanLink
+                    if let editor = model.maintenanceEditor() {
+                        NavigationLink {
+                            MaintenanceView(model: editor)
+                                .onDisappear { Task { await reload() } }
+                        } label: {
+                            NavigationCardRow(title: "Strength maintenance", symbolName: "calendar.badge.clock")
+                        }
+                        .buttonStyle(.plain)
+                    }
                     if let row = model.pendingDeloadRows.first {
                         Card {
                             VStack(alignment: .leading, spacing: Spacing.small) {

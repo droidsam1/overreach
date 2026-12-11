@@ -234,6 +234,9 @@ struct RootView: View {
         .onChange(of: planModel.profile.goal) {
             Task { await todayModel.load() }
         }
+        .onChange(of: planModel.profile.strengthMaintenance) {
+            Task { await todayModel.load() }
+        }
         .onChange(of: planModel.profile.declinedWeekReplanKeys) {
             Task { await todayModel.load() }
         }

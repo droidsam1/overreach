@@ -96,6 +96,20 @@ extension ProgressionReason {
 
     /// What the reason asks for today, with the numbers of the target.
     func instruction(_ context: ReasonContext) -> String {
+        switch self {
+        case .noHistory, .lighterStartForProfile, .repeatBaseline, .repeatWithoutEffort, .repeatAfterHighEffort,
+             .repeatBeforeLoadJump, .repeatBeforeLargeRepRangeJump:
+            return baselineInstruction(context)
+        case .topOfRangeReached, .addRepsBeforeLoad, .belowRangeTwice, .allRepsCompleted, .repeatAfterMiss,
+             .resetAfterMisses, .nextRepBlock, .loadFromEstimatedOneRepMax:
+            return progressionInstruction(context)
+        case .equipmentAdjusted, .noLoadIncrementAvailable, .rotationEffortCap, .strengthMaintenance,
+             .plannedWeek, .returnSession, .deloadWeek:
+            return adjustedInstruction(context)
+        }
+    }
+
+    private func baselineInstruction(_ context: ReasonContext) -> String {
         let format = context.format
         switch self {
         case .noHistory:
@@ -123,6 +137,13 @@ extension ProgressionReason {
             return L10n.text(
                 "The next load is a large jump even at the low end of the range. Repeat or adjust your rep range."
             )
+        default: preconditionFailure("Expected a baseline reason")
+        }
+    }
+
+    private func progressionInstruction(_ context: ReasonContext) -> String {
+        let format = context.format
+        switch self {
         case let .topOfRangeReached(reps):
             return context.topOfRangeReached(reps)
         case .addRepsBeforeLoad:
@@ -150,12 +171,23 @@ extension ProgressionReason {
                 format.weight((estimate * 10).rounded() / 10), context.reps,
                 context.effortScale.text(rpe: context.rpe, format: format)
             )
+        default: preconditionFailure("Expected a progression reason")
+        }
+    }
+
+    private func adjustedInstruction(_ context: ReasonContext) -> String {
+        let format = context.format
+        switch self {
         case .equipmentAdjusted, .noLoadIncrementAvailable:
             return equipmentInstruction
         case let .rotationEffortCap(maximumRPE):
             return L10n.format(
                 "After your run: no load increase and {1} at most.",
                 context.effortScale.text(rpe: maximumRPE, format: format)
+            )
+        case .strengthMaintenance:
+            return L10n.text(
+                "Your chosen maintenance dose caps working sets. Keep familiar loading; recovery limits still apply."
             )
         case let .plannedWeek(week, sets, offset):
             return context.plannedWeek(week: week, sets: sets, offset: offset)
@@ -165,6 +197,7 @@ extension ProgressionReason {
             )
         case let .deloadWeek(sets, reduction, maximumRPE):
             return context.deloadWeek(sets: sets, reduction: reduction, maximumRPE: maximumRPE)
+        default: preconditionFailure("Expected an adjustment reason")
         }
     }
 }

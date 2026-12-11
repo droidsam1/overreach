@@ -119,6 +119,8 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
     public var weekReplanUndo: WeekReplanUndo?
     /// Runs marked as a 12-minute time trial (ADR-0062). Absent in older backups.
     public var timeTrialRuns: [RunMark]?
+    /// The strength maintenance overlay, when the athlete has chosen one.
+    public var strengthMaintenance: StrengthMaintenanceIntent?
     private var effortReports: [RunEffortReport]?
 
     public init(
@@ -139,7 +141,8 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
         restDays: [CalendarDay] = [],
         countsBreaksAutomatically: Bool = true,
         rotationAdjustments: [RotationAdjustment] = [],
-        weightUnit: WeightUnit = .kilograms
+        weightUnit: WeightUnit = .kilograms,
+        strengthMaintenance: StrengthMaintenanceIntent? = nil
     ) {
         self.sex = sex
         self.birthYear = birthYear
@@ -152,6 +155,7 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
         self.declaredBlocks = declaredBlocks
         self.effortScale = effortScale
         self.weightUnit = weightUnit
+        self.strengthMaintenance = strengthMaintenance
         self.wearables = wearables
         self.deloads = deloads
         self.deloadPostponedUntil = deloadPostponedUntil
@@ -199,7 +203,7 @@ extension AthleteProfile {
         case declaredBlocks, effortScale, wearables, deloads, deloadPostponedUntil, deloadDecisions, restDays
         case countsBreaksAutomatically, rotationAdjustments, weightUnit
         case declinedWeekReplanKeys, weekReplanUndo, timeTrialRuns, effortReports
-        case bodyMassTrendEnabled, intentionalWeightChangeUntil, fuellingContext
+        case bodyMassTrendEnabled, intentionalWeightChangeUntil, fuellingContext, strengthMaintenance
     }
 
     /// Tolerant decoding: fields added in later versions fall back to their defaults, so older stores and
@@ -236,6 +240,9 @@ extension AthleteProfile {
         declinedWeekReplanKeys = try container.decodeIfPresent([String].self, forKey: .declinedWeekReplanKeys)
         weekReplanUndo = try container.decodeIfPresent(WeekReplanUndo.self, forKey: .weekReplanUndo)
         timeTrialRuns = try container.decodeIfPresent([RunMark].self, forKey: .timeTrialRuns)
+        strengthMaintenance = try container.decodeIfPresent(
+            StrengthMaintenanceIntent.self, forKey: .strengthMaintenance
+        )
         effortReports = try container.decodeIfPresent([RunEffortReport].self, forKey: .effortReports)
         fuellingContext = try container.decodeIfPresent(FuellingContextSettings.self, forKey: .fuellingContext)
         bodyMassTrendEnabled = try container.decodeIfPresent(Bool.self, forKey: .bodyMassTrendEnabled)

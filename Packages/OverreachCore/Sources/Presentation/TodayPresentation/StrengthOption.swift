@@ -39,11 +39,12 @@ public struct StrengthOption: Hashable, Sendable {
     static func make(
         routine: Routine?, isDated: Bool, sessions: [StrengthSession], exercises: [Exercise],
         settings: [UUID: ProgressionSettings], historyStart: Date, familiarityStart: Date, format: Format,
-        basis: Basis? = nil
+        basis: Basis? = nil, maintenance: StrengthMaintenanceIntent? = nil, day: CalendarDay? = nil
     ) -> StrengthOption {
         let context = StrengthOptionContext(
             progressionSessions: sessions.filter { $0.startedAt >= historyStart },
-            exercises: exercises, settings: settings, familiarityStart: familiarityStart, format: format
+            exercises: exercises, settings: settings, familiarityStart: familiarityStart, format: format,
+            maintenance: maintenance, day: day
         )
         if let routine {
             let rows = Array(routine.exerciseIDs.lazy.compactMap { context.row(for: $0, routine: routine) }
@@ -106,6 +107,8 @@ private struct StrengthOptionContext {
     let settings: [UUID: ProgressionSettings]
     let familiarityStart: Date
     let format: Format
+    let maintenance: StrengthMaintenanceIntent?
+    let day: CalendarDay?
 
     func row(for id: UUID, routine: Routine) -> StrengthOption.ExerciseRow? {
         guard let exercise = exercises.first(where: { $0.id == id }) else { return nil }
@@ -117,7 +120,11 @@ private struct StrengthOptionContext {
             prescription: routine.prescription(for: id), weightUnit: format.weightUnit
         )
         let target = ProgressionTargets.next(history: history, settings: resolved, weightUnit: format.weightUnit)
-        return row(exercise: exercise, referenceSets: target.sets, recent: recent, history: history, fromPlan: true)
+        let cap = day.flatMap {
+            StrengthMaintenance.setsCap(intent: maintenance, day: $0, routineID: routine.id, exerciseID: id)
+        }
+        return row(exercise: exercise, referenceSets: target.sets, recent: recent, history: history,
+                   fromPlan: true, maintenanceSets: cap)
     }
 
     func row(for id: UUID, previous: StrengthSession) -> StrengthOption.ExerciseRow? {
@@ -133,7 +140,7 @@ private struct StrengthOptionContext {
 
     private func row(
         exercise: Exercise, referenceSets: [PlannedSet], recent: ExerciseExposure, history: [ExerciseExposure],
-        fromPlan: Bool
+        fromPlan: Bool, maintenanceSets: Int? = nil
     ) -> StrengthOption.ExerciseRow? {
         guard let adjustment = EasyStrengthAdjustment.suggest(
             referenceReps: referenceSets.map(\.reps), referenceRPE: referenceSets.map(\.targetRPE).min(), recent: recent
@@ -153,7 +160,7 @@ private struct StrengthOptionContext {
         let easyLoad = adjustment.startingLoad(referenceLoadKg: referenceLoad, recent: history.filter {
             $0.date >= familiarityStart
         })
-        let sets = String(adjustment.sets)
+        let sets = String(min(adjustment.sets, maintenanceSets ?? adjustment.sets))
         let easyReps = String(adjustment.reps)
         let reserve = String(adjustment.repsInReserve)
         let suggestion = if let easyLoad {

@@ -47,6 +47,9 @@ struct TodayWhyView<Extra: View>: View {
                     .whyCard()
                 }
                 if model.showsTrainingGuidance {
+                    if let maintenance = model.maintenanceContext {
+                        Text(maintenance).font(.subheadline).whyCard()
+                    }
                     if !why.weights.isEmpty { weighing(why) }
                     ForEach(why.cards) { card in reasonCard(card) }
                     if !why.normal.isEmpty { normalSignals(why) }

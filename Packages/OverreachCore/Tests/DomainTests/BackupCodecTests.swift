@@ -35,6 +35,21 @@ struct BackupCodecTests {
         #expect(decoded.summary.sessions == 1)
     }
 
+    @Test func strengthMaintenanceRoundTripsAndOldBackupsHaveNoIntent() throws {
+        var document = sampleDocument()
+        let routine = try #require(document.routines.first)
+        let exerciseID = try #require(routine.exerciseIDs.first)
+        let start = CalendarDay(year: 2026, month: 12, day: 11)
+        document.profile.strengthMaintenance = .init(
+            start: start, end: start.adding(days: 13), review: start.adding(days: 7),
+            priority: .running, exerciseIDs: [exerciseID], muscleGroups: [.quadriceps],
+            doses: [.init(routineID: routine.id, exerciseID: exerciseID, originalSets: 3, sets: 2)]
+        )
+        #expect(try BackupCodec.decode(BackupCodec.encode(document)) == document)
+        let original = try BackupCodec.decode(Data(BackupFormatV1Tests.fixture.utf8))
+        #expect(original.profile.strengthMaintenance == nil)
+    }
+
     @Test func oldBackupsWithMissingSectionsStillLoad() throws {
         let minimal = Data(#"{"formatVersion": 1, "createdAt": 0}"#.utf8)
         let decoded = try BackupCodec.decode(minimal)

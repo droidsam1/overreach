@@ -139,6 +139,29 @@ struct FocusBalanceTests {
         ) == expected)
     }
 
+    @Test func maintenanceRespectsMappedActualScopeAndExpires() {
+        let start = CalendarDay(day(15))
+        let end = CalendarDay(day(20))
+        let intent = StrengthMaintenanceIntent(
+            start: start, end: end, review: end, priority: .running,
+            exerciseIDs: [squat.id], muscleGroups: [.quadriceps],
+            doses: [.init(routineID: UUID(), exerciseID: squat.id, originalSets: 3, sets: 1)]
+        )
+        let profile = AthleteProfile(goal: TrainingGoal(kind: .hypertrophy), strengthMaintenance: intent)
+        var logged = session(19, weight: 100, reps: 10, sets: 1)
+        func findings(at offset: Int) -> [BalanceFinding] {
+            FocusBalance.findings(sessions: [logged], exercises: [squat.id: squat], profile: profile,
+                                  now: day(offset), settings: threeWeeks)
+        }
+        #expect(!findings(at: 20).contains { if case .lowVolume(.quadriceps, _) = $0 { true } else { false } })
+        #expect(findings(at: 20).contains(.lowVolume(muscle: .chest, weeklySets: 0)))
+        #expect(findings(at: 20).contains { if case .lowVolume(.glutes, _) = $0 { true } else { false } })
+        #expect(findings(at: 21).contains { if case .lowVolume(.quadriceps, _) = $0 { true } else { false } })
+
+        logged.entries.append(.init(exerciseID: UUID(), sets: [.init(weightKg: 50, reps: 8)]))
+        #expect(findings(at: 20).contains { if case .lowVolume(.quadriceps, _) = $0 { true } else { false } })
+    }
+
     @Test func hypertrophyGoalFlagsUntrainedMuscles() {
         let profile = AthleteProfile(goal: TrainingGoal(kind: .hypertrophy))
         let findings = FocusBalance.findings(

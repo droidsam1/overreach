@@ -173,6 +173,15 @@ public final class PlanModel {
 
     var now: Date { clock() }
 
+    public func maintenanceEditor() -> MaintenanceModel? {
+        guard let routines else { return nil }
+        return MaintenanceModel(
+            planning: MaintenancePlanning(profiles: profiles, routines: routines,
+                                          exercises: exercises, progression: progression),
+            profiles: profiles, now: now, calendar: calendar
+        )
+    }
+
     /// Default distance of a new target date.
     static let defaultTargetWeeks: Double = 16
 
@@ -621,7 +630,8 @@ extension PlanModel {
         let scope = "plan.\(block.start)"
         balanceDismissalScope = scope
         let findings = MuscleBalance.findings(
-            plan: block, routines: routines, exercises: exercises, exerciseSettings: settings, profile: profile
+            plan: block, routines: routines, exercises: exercises, exerciseSettings: settings, profile: profile,
+            evaluationDay: CalendarDay(clock(), calendar: calendar)
         )
         muscleBalanceRows = dismissals.visible(MuscleBalanceAudit.rows(for: findings), in: scope)
     }

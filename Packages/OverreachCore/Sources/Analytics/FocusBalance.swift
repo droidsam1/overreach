@@ -120,6 +120,9 @@ public enum FocusBalance {
         // Per-muscle volume and focus mix.
         let weeks = Double(settings.windowDays) / 7
         let perMuscle = muscleFocusSets(observedSessions: recent, index: index, exercises: exercises)
+        let maintenanceScope = maintainedMuscles(
+            intent: profile.strengthMaintenance, day: CalendarDay(now), sessions: recent, exercises: exercises
+        )
         let tracked: [MuscleGroup] = MuscleGroup.allCases.filter { muscle in
             muscle == muscle.broadGroup && muscle != .core && muscle != .forearms
         }
@@ -127,7 +130,8 @@ public enum FocusBalance {
             let byFocus = perMuscle[muscle] ?? [:]
             let total = byFocus.values.reduce(0, +)
             let weekly = total / weeks
-            if (goal == .hypertrophy || goal == .general), weekly < settings.minimumWeeklySets {
+            let intentionallyReduced = weekly > 0 && maintenanceScope.contains(muscle)
+            if goal == .hypertrophy || goal == .general, weekly < settings.minimumWeeklySets, !intentionallyReduced {
                 result.append(.lowVolume(muscle: muscle, weeklySets: weekly))
             }
             guard goal != .hypertrophy, weekly >= settings.minimumWeeklySetsForSingleFocus,
@@ -161,6 +165,29 @@ public enum FocusBalance {
         case .hypertrophy: focus == .endurance
         case .general, .hybrid: focus != .mixed && length >= 6
         }
+    }
+
+    /// A legacy broad bucket is covered only when each known contributor and its specific muscle are scoped.
+    private static func maintainedMuscles(
+        intent: StrengthMaintenanceIntent?, day: CalendarDay, sessions: [StrengthSession], exercises: [UUID: Exercise]
+    ) -> Set<MuscleGroup> {
+        guard let intent, intent.contains(day) else { return [] }
+        var covered: Set<MuscleGroup> = []
+        var uncovered: Set<MuscleGroup> = []
+        for session in sessions {
+            for entry in session.entries where entry.sets.contains(where: \.isWorking) {
+                guard let exercise = exercises[entry.exerciseID], !exercise.needsMuscleMapping else { return [] }
+                for muscle in exercise.primaryMuscles.union(exercise.secondaryMuscles) {
+                    if intent.exerciseIDs.contains(exercise.id), intent.muscleGroups.contains(muscle),
+                       !muscle.isLegacyAggregate {
+                        covered.insert(muscle.broadGroup)
+                    } else {
+                        uncovered.insert(muscle.broadGroup)
+                    }
+                }
+            }
+        }
+        return covered.subtracting(uncovered)
     }
 
     /// Fractional working sets per muscle and focus (primary 1, secondary 0.5).

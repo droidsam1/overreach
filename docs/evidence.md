@@ -584,24 +584,49 @@ draft, with Save required and a stale-routine check. No persisted fields are add
 Refs: the research and practitioner guidance in `priority-exercise-order` above.
 Reviewed 2026-12-11: exact partition and trigger have no direct efficacy evidence; label them heuristic in the UI.
 
-### `strength-maintenance-intent` — moderate (principle; proposed implementation)
-Reduced training can retain adaptations with less work than building them required. Spiering's narrative review
-emphasizes maintained relative loading, with different size-retention results by age and insufficient athlete data.
-Mpampoulis studied 27 young women after 12 weeks of concurrent leg-press/cycling training. Weekly training retained
-outcomes better than fortnightly training over the next 12 weeks. This does not establish a universal hybrid dose.
-Strength and muscle size are distinct outcomes; retaining a fraction of total post-training muscle size is not
-retaining that same fraction of the gain. Pritchard/Pak support reduced training when time is limited as practice.
-→ Implement explicit user-chosen maintenance intent ([#581](https://github.com/droidsam1/overreach/issues/581));
-an editable preview can start near half the current working sets, rounded up with at least one per retained
-exercise. This is a product heuristic, not the same intervention as reducing volume-load in a trial. Never raise
-load/effort to compensate; symptom/recovery advice takes precedence.
-Refs: [Spiering et al. 2021](https://pubmed.ncbi.nlm.nih.gov/33629972/) (abstract checked),
-[Mpampoulis et al. 2024](https://www.mdpi.com/2075-4663/12/7/198) (methods, results and limitations checked),
-[Pritchard/Pak, SBS](https://www.strongerbyscience.com/training-for-time-poor/).
-Additional check: [Tavares et al. 2017](https://pubmed.ncbi.nlm.nih.gov/28316261/) (abstract) supports retention
-with reduced volume-load in untrained men; [Iversen et al. 2021](https://doi.org/10.1007/s40279-021-01490-1)
-(maintenance section checked) agrees with reduced-dose practice and its population limits.
-Reviewed 2026-12-11: enough for optional implementation with labelled defaults, not guaranteed retention.
+### `strength-maintenance-intent` — moderate principle; heuristic defaults
+
+Reduced resistance training can retain some previously developed adaptations, but retained strength and muscle
+size are separate outcomes and depend on age, training status, dose and duration. Spiering et al.'s 2021 narrative
+review summarizes limited studies: strength and size may be maintained for up to 32 weeks in younger populations
+with one weekly strength session and one set per exercise if relative load is maintained; older adults may need
+more work to retain muscle size. The review says specific recommendations for athletes cannot be made because data
+are insufficient. Bickel et al.'s 32-week trial found that both one-third and one-ninth maintenance prescriptions
+preserved phase-one muscle hypertrophy in young adults, but neither preserved it in older adults. Strength gains
+were largely retained across both age groups, including detraining, showing why strength must not stand in for
+muscle-size retention. This single trial does not establish an age-only prescription.
+
+Tavares et al. found that untrained young men maintained half-squat strength and quadriceps cross-sectional area
+for eight weeks with continued training at reduced frequency and roughly 50–57% lower volume-load. That
+intervention was not equivalent to halving set counts. Mpampoulis et al. studied 27 young women who completed
+12 weeks of concurrent training: lower-limb strength and quadriceps size remained unchanged over the next 12
+weeks with one weekly session, while the fortnightly group had some declines. This narrow population and
+protocol do not establish a dose for hybrid athletes. Strength performance and muscle size are distinct
+outcomes; neither the study's retained post-training size nor performance guarantees a fraction of gains will
+be preserved in other athletes.
+
+→ An explicit, time-limited athlete-chosen maintenance intent is supported as a product capability by the
+moderate principle that reduced training can retain some prior adaptations. The editable example of about half
+the planned working sets, rounded up with at least one set per included exercise, is a heuristic only; no trial
+here tests that set-count rule. Show projected planned work, allow edits or no change, and never raise load or
+effort to compensate for fewer sets. The intent narrows applicable growth-oriented volume findings within its
+scope; it does not prove that the selected dose is adequate or cancel unrelated balance, symptom or recovery
+findings. Unknown data cannot establish retention.
+
+Adversarial review 2026-12-11: checked the Spiering and Bickel abstracts and Bickel full text, Tavares abstract,
+and the full Mpampoulis article including methods, results and limitations. The NSCA older-adult position
+statement recommends resistance training on 2–3 nonconsecutive days per week per muscle group as a practice
+guideline that may support maintenance; it does not validate this product's reduced-dose default. Iversen's
+narrative review and Pritchard/Pak's practitioner article discuss time-efficient or reduced training but do not
+validate a specific maintenance set-count. One Stronger By Science forum thread exposed disagreement about
+minimum-dose advice; it is anecdote. No current committee statement or the sources checked establish a
+universal maintenance minimum. The app lacks muscle-size measures and cannot infer retention from e1RM. No
+age-only dose formula or fixed time-to-loss threshold is supported. Refs: [Spiering et al. 2021](https://pubmed.ncbi.nlm.nih.gov/33629972/),
+[Bickel et al. 2011](https://pubmed.ncbi.nlm.nih.gov/21131862/), [Tavares et al. 2017](https://pubmed.ncbi.nlm.nih.gov/28316261/),
+[Mpampoulis et al. 2024](https://www.mdpi.com/2075-4663/12/7/198), [NSCA older-adult position statement](https://pubmed.ncbi.nlm.nih.gov/31343601/),
+[Iversen et al. 2021](https://doi.org/10.1007/s40279-021-01490-1), [Pritchard and Pak, time-poor training](https://www.strongerbyscience.com/training-for-time-poor/),
+[Stronger By Science forum discussion](https://www.reddit.com/r/StrongerByScience/comments/1ds5ovc/minimum_effective_dose_training_for_maintenance/).
+The forum thread is anecdotal and commenters disagree; no r/weightroom thread was read. Reviewed 2026-12-11.
 
 ### `paired-set-efficiency` — moderate (time efficiency; proposed implementation)
 Zhang's meta-analysis supports shorter sessions with paired sets and higher perceived effort. Chronic estimates
@@ -753,7 +778,9 @@ Both reduced doses preserved muscle size gains in younger adults. Older adults l
 retaining much of their strength. This provides moderate evidence that maintenance doses can be lower than
 growth doses. A short resistance program can also improve 1RM in trained men.
 → Zero direct sets describes the logged stimulus. ~4 fractional sets per week is a heuristic for reviewing
-low coverage across training goals. The maintenance trials used reduced doses and did not establish that cutoff.
+low coverage across training goals. Bickel et al. found that both reduced prescriptions preserved hypertrophy
+in young adults, but neither preserved hypertrophy in older adults; strength gains were largely retained across
+age groups. The maintenance trials did not establish this cutoff.
 Refs: [Bickel et al. 2011](https://pubmed.ncbi.nlm.nih.gov/21131862/),
 [Spiering et al. 2021](https://doi.org/10.1519/JSC.0000000000003964),
 [Iversen et al. 2021](https://doi.org/10.1007/s40279-021-01490-1),

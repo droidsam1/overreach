@@ -32,24 +32,58 @@ public enum MuscleBalance {
             settings: settings, calendar: calendar
         ) else { return [] }
         let block = FocusBalance.activeDeclaredBlock(in: profile, now: now, calendar: calendar)
-        return findings(input: input, goal: profile.goal?.kind ?? .general, block: block, settings: settings)
+        let day = CalendarDay(now, calendar: calendar)
+        return findings(
+            input: input, goal: profile.goal?.kind ?? .general, block: block, settings: settings,
+            maintenance: (profile.strengthMaintenance, day)
+        )
     }
 
     public static func findings(
         plan block: TrainingBlock, routines: [Routine], exercises: [UUID: Exercise],
-        exerciseSettings: [UUID: ProgressionSettings], profile: AthleteProfile, settings: Settings = Settings()
+        exerciseSettings: [UUID: ProgressionSettings], profile: AthleteProfile, settings: Settings = Settings(),
+        evaluationDay: CalendarDay? = nil
     ) -> [Finding] {
+        let day = max(block.start, evaluationDay ?? block.start)
+        var maintenance = profile.strengthMaintenance
+        if let intent = maintenance, intent.contains(day) {
+            let rotation = routines.filter { block.routineIDs.contains($0.id) }
+            let validScope = StrengthMaintenance.scopedMuscles(doses: intent.doses, routines: rotation,
+                                                              exercises: exercises)
+            maintenance?.muscleGroups.formIntersection(validScope)
+        }
         guard let input = projection(
             block: block, routines: routines, exercises: exercises, exerciseSettings: exerciseSettings,
-            settings: settings
+            settings: settings, maintenance: maintenance, evaluationDay: day
         ) else { return [] }
-        return findings(input: input, goal: profile.goal?.kind ?? .general, block: block, settings: settings)
+        return findings(
+            input: input, goal: profile.goal?.kind ?? .general, block: block, settings: settings,
+            maintenance: (maintenance, day)
+        )
     }
 
     public static func findings(
         input: Input, goal: TrainingGoal.Kind, block: TrainingBlock? = nil, settings: Settings = Settings()
     ) -> [Finding] {
         Audit(input: input, goal: goal, block: block, settings: settings).findings()
+    }
+
+    private static func findings(
+        input: Input, goal: TrainingGoal.Kind, block: TrainingBlock?, settings: Settings,
+        maintenance: (intent: StrengthMaintenanceIntent?, day: CalendarDay)
+    ) -> [Finding] {
+        let findings = findings(input: input, goal: goal, block: block, settings: settings)
+        guard let intent = maintenance.intent, intent.contains(maintenance.day) else { return findings }
+        return findings.filter { finding in
+            guard let muscle = finding.muscle, intent.muscleGroups.contains(muscle),
+                  let contributors = input.weekly.exerciseIDsByMuscle[muscle], !contributors.isEmpty,
+                  contributors.isSubset(of: intent.exerciseIDs) else { return true }
+            switch finding.rule {
+            case .lowVolume, .laggingMuscle: return false
+            case .lowDeltVolume: return input.weekly.directSets[muscle, default: 0] == 0
+            default: return true
+            }
+        }
     }
 }
 

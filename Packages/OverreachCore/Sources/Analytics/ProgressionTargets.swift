@@ -36,6 +36,7 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     /// An accepted deload week: fewer sets, less load and an RPE cap (ADR-0027).
     case deloadWeek(sets: Int, loadReduction: Double, maximumRPE: Double)
     case rotationEffortCap(maximumRPE: Double)
+    case strengthMaintenance
     /// The plan gives this week of the block other sets or efforts (`TrainingBlock.WeekAdjustment`).
     case plannedWeek(week: Int, sets: Int, rpeOffset: Double)
     /// An accepted first-session option after a strength break; its dose is a product heuristic.
@@ -55,6 +56,8 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
             ProgressionEvidence.rirBasedRPE
         case .rotationEffortCap:
             RotationAdjustment.evidence
+        case .strengthMaintenance:
+            StrengthMaintenance.evidence
         case .deloadWeek:
             ProgressionEvidence.deloadDesign
         case .plannedWeek:
