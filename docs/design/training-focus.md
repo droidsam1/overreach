@@ -29,19 +29,32 @@ hypertrophy. Group (exposure, session, week): majority ≥ 60 %, otherwise mixed
 | Finding | When | Evidence |
 | --- | --- | --- |
 | Session/exercise focus mismatch | Declared focus ≠ observed (mixed is compatible with both) | loading-by-goal |
-| Focus streak | ≥ 4 sessions of hypertrophy/endurance with a strength goal; ≥ 6 of one focus for general/hybrid; not when a declared block matches | periodization |
+| Focus streak | ≥ 4 sessions of hypertrophy/endurance with a strength goal; ≥ 6 of one focus for general/hybrid; not when a declared block matches | focus-heuristics |
 | No heavy work on priority lift | Strength goal, no strength-focus exposure in 21 days | loading-by-goal |
-| Muscle single focus | ≥ 95 % of a muscle's sets in one focus (≥ 4 sets/week), goal ≠ hypertrophy, no declared block | loading-by-goal |
+| Muscle single focus | ≥ 95 % of a muscle's sets in one focus (≥ 4 sets/week), goal ≠ hypertrophy, no declared block | focus-heuristics |
 | Low volume | < 4 weekly fractional sets, hypertrophy/general goals | volume-dose-response |
 
 ## Blocks
 
 - Inferred: weekly dominant focus, consecutive equal weeks merged.
-- Next block: strength goal alternates hypertrophy/mixed (≈ 6 weeks) and strength (≈ 3–6 weeks); stalls on ≥ 2
-  lifts bring the switch forward; a target date within 5 weeks triggers a peak. Hypertrophy goal stays on
-  hypertrophy up to ~10 weeks, then a short mixed phase. General/hybrid alternate 6 and 4 weeks.
-- Plan: template per goal with deload weeks between blocks, up to 52 weeks or the target date (ending with a
-  strength block and a taper week).
+- Next block: continuation is offered whenever a current focus is known, conditional on progression and
+  recovery. Missing signals never establish either. An optional variation uses the existing 4/6/10-week review
+  points; they are coaching heuristics, not deadlines. Stalls prompt a progression review, not proof of fatigue.
+- Declared blocks (including AI imports) keep their chosen timing; the draft respects the remaining duration.
+  An open-ended declaration continues through the draft horizon. Advice never saves or changes a block.
+- Plan: an optional template per goal, up to 52 weeks or the target date. Planned low-stress weeks are labelled
+  explicitly and never claim detected fatigue. There is no immediate low-stress week just because a review point
+  has passed. A competition taper is labelled separately and bounded by the target date.
+- Reactive fatigue advice still comes from the shared deload assessment under ADR-0036, requiring current lift
+  and fatigue signals and respecting recent recovery. It is independent of this calendar template.
+- Streak/variety findings are goal-review prompts, not evidence that a productive focus must end. Streak
+  thresholds carry heuristic evidence. No stored type changed; existing declared and AI-planned blocks,
+  deloads, backup decoding and migration remain unchanged.
+
+Usability check: previously, Next presented a dated switch and Coming months called every nil-focus row a
+Deload. Now Next leads with conditional continuation alongside optional variation and its reasons; Coming
+months labels optional low-stress weeks and competition tapers. Starting a block remains an explicit action.
+No replacement calendar is claimed optimal.
 
 ## Evidence follow-ups (2026-12-11)
 

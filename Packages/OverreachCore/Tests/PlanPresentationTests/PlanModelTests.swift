@@ -452,9 +452,25 @@ struct PlanModelTests {
         #expect(model.planRows.allSatisfy { !$0.title.isEmpty && $0.weeks > 0 })
         #expect(model.findingLines.allSatisfy { !$0.text.isEmpty && !$0.evidence.isEmpty })
         if let next = model.next {
-            #expect(next.headline.contains(" block "))
+            #expect(next.headline.hasPrefix("Optional "))
+            #expect(next.continuation?.contains("Continue") == true)
+            #expect(next.reasons.contains { $0.text.contains("Elapsed weeks alone") })
             #expect(next.reasons.allSatisfy { !$0.evidence.isEmpty })
         }
+    }
+
+    @Test func loadingAdviceKeepsTheChosenBlockAndLabelsTemplateWeeks() async throws {
+        let (model, store) = await model(history: sessions())
+        model.newBlockFocus = .strength
+        model.newBlockWeeks = 12
+        await model.startNewBlock()
+        let chosen = await store.profile().declaredBlocks
+        await model.load()
+        #expect(await store.profile().declaredBlocks == chosen)
+        #expect(model.next?.continuation == "Continue strength if it is working for you.")
+        #expect(model.next?.reasons.contains { $0.text.contains("Your declared block") } == true)
+        #expect(model.planRows.contains { $0.title == "Optional low-stress week" })
+        #expect(!model.planRows.contains { $0.title == "Deload" })
     }
 
     @Test(arguments: [true, false])
