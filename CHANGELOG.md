@@ -32,6 +32,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   defaults; routine rest and restored timers keep their values (#577).
 - Today offers one optional follow-up after newly accepted deload/steadier weeks: proposed dose, logged sets,
   effort coverage and separate runs, with neutral feedback and a recovery review when still unusually tired (#586).
+- Train supports optional accessory pairs with editable transition, round and per-exercise recovery rests,
+  round-based logging, skip/undo and draft restoration. Duration estimates show uncertainty; backups preserve
+  pairs and older backups remain readable. Serial AI plans cannot silently replace paired routines (#582).
 - Routine editing offers an optional strength-priority order review with before/after order, explicit protection
   for intentional earlier work, and confirmation before changing the draft (#578).
 - Train can preview a shorter workout using explicitly protected exercises and a remaining-time budget. It keeps

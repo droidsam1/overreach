@@ -40,7 +40,7 @@ Only explicitly entered, local set RPE/RIR feeds existing set autoregulation. Se
 pairing and overall effort do not establish missed muscular RIR, change targets or add recovery days. Explain
 this beside pair controls. Advice shows evidence level, heuristic limitations and the shared disclaimer.
 
-Routine pairs and completed-session pair metadata are additive optional/default-empty fields. Backup v5
+Routine pairs and completed-session pair metadata are additive optional/default-empty fields. Backup v6
 migrates v4 by retaining absent pairs as empty; v1–v4 remain readable. Old apps reject v5 before losing rest
 semantics. Invalid pair payloads fail decoding rather than silently becoming serial. Device draft v2 stores
 pairs, per-set completion times/skips and timer explanation; v1 drafts remain readable. Resume uses persisted

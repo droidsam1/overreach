@@ -19,6 +19,8 @@ public struct DraftSet: Identifiable, Hashable, Codable, Sendable {
     public var isDone: Bool
     /// A suggested warm-up set: saved as a warm-up, so it never counts for progress or volume.
     public let isWarmUp: Bool
+    public var isSkipped: Bool?
+    var completedAt: Date?
     var prescriptionIndex: Int?
     var completionOrder: Int?
     var effortWasEntered: Bool?
@@ -199,7 +201,9 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
     /// The sets that count: everything except warm-ups.
     public var workingSets: [DraftSet] { sets.filter { !$0.isWarmUp } }
 
-    public var isComplete: Bool { !sets.isEmpty && sets.allSatisfy(\.isDone) }
+    public var isComplete: Bool {
+        !sets.isEmpty && sets.allSatisfy { $0.isDone || $0.isSkipped == true }
+    }
 
     /// One line for the compact card shown while the exercise is dragged to a new place.
     public var collapsedSummary: String { L10n.format("Sets: {1}", workingSets.count) }
@@ -470,6 +474,10 @@ public final class WorkoutModel {
     public private(set) var routinePreview: RoutinePreview?
     public var routineAdaptationNotice: String? { workoutDose?.reason }
     /// Exercises of the session in progress. Views bind to it directly (`$model.exercises`).
+    public internal(set) var pairNotice: String?
+    public internal(set) var pairs: [ExercisePair] = [] {
+        didSet { saveDraft() }
+    }
     public var exercises: [DraftExercise] = [] {
         didSet { saveDraft() }
     }
@@ -574,7 +582,7 @@ public final class WorkoutModel {
     private let health: (any HealthWorkoutWriter)?
     private let profiles: (any ProfileRepository)?
     private var strengthMaintenance: StrengthMaintenanceIntent?
-    private let clock: @Sendable () -> Date
+    let clock: @Sendable () -> Date
 
     /// How far back history is read to compute targets and stalls.
     static let historyWindow = ProgressionTargets.historyWindow
@@ -659,6 +667,8 @@ public final class WorkoutModel {
         autoAdjustPendingSets = false
         sessionFocus = routine?.focus
         sessionRoutine = routine
+        pairNotice = nil
+        pairs = routine?.pairs ?? []
         rotationRPECap = nil
         rotationCap = nil
         startsFromRotationHistory = false
@@ -765,6 +775,7 @@ public final class WorkoutModel {
         self.startsFromRotationHistory = rotation.fromHistory
         workoutDose = dose
         exercises = drafts
+        reconcilePairs()
         failure = preparationFailure
         isPreparingSession = false
         saveDraft()
@@ -815,6 +826,11 @@ public final class WorkoutModel {
         guard focus != sessionFocus else { return }
         sessionFocus = focus
         await refreshTargets()
+        if focus == .strength, !pairs.isEmpty {
+            pairNotice = PairingText.removed
+            pairs = []
+            rest.stop()
+        }
     }
 
     /// Recomputes targets for exercises with no completed set (e.g. after changing the session focus).
@@ -952,6 +968,8 @@ public final class WorkoutModel {
         guard preview.canApply(load: load, difficulty: difficulty), bodyweight || weight != nil else {
             return false
         }
+        pairs.removeAll { $0.contains(preview.original.exercise.id) }
+        rest.stop()
         for position in replacement.sets.indices { replacement.sets[position].weightKg = weight }
         for position in replacement.target.sets.indices { replacement.target.sets[position].weightKg = weight }
         if bodyweight { replacement.notes = difficulty }
@@ -1112,6 +1130,7 @@ public final class WorkoutModel {
             }
             exercises[position] = refreshed
         }
+        reconcilePairs()
     }
 
     private struct Preparation {
@@ -1275,6 +1294,7 @@ public final class WorkoutModel {
         } else {
             exercises[index].addWarmUpSet()
         }
+        pairedSetsChanged(in: exerciseID)
     }
 
     /// Moves exercises as a list's reorder does: `destination` is an offset in the list before the move. Sets,
@@ -1286,6 +1306,7 @@ public final class WorkoutModel {
         var remaining = exercises.enumerated().filter { !source.contains($0.offset) }.map(\.element)
         remaining.insert(contentsOf: moved, at: destination - source.count(in: 0..<destination))
         exercises = remaining
+        reconcilePairs()
     }
 
     /// Whether `moveExercise(_:by:)` can move the exercise that far (e.g. -1 = one place up).
@@ -1318,6 +1339,9 @@ public final class WorkoutModel {
     }
 
     public func removeExercise(_ exerciseID: DraftExercise.ID) {
+        if let exercise = exercises.first(where: { $0.id == exerciseID }) {
+            if let pair = pairs.first(where: { $0.contains(exercise.exercise.id) }) { unpair(pair.id) }
+        }
         exercises.removeAll { $0.id == exerciseID }
         rest.stop(exerciseID: exerciseID)
     }
@@ -1330,12 +1354,14 @@ public final class WorkoutModel {
             weightKg: last?.weightKg, reps: last?.reps,
             durationSeconds: last?.durationSeconds, distanceMeters: last?.distanceMeters
         ))
+        pairedSetsChanged(in: exerciseID)
     }
 
     public func removeSet(_ setID: DraftSet.ID, from exerciseID: DraftExercise.ID) {
         guard let index = exercises.firstIndex(where: { $0.id == exerciseID }) else { return }
         exercises[index].sets.removeAll { $0.id == setID }
         rest.stop(setID: setID)
+        pairedSetsChanged(in: exerciseID)
     }
 
     public func setEffort(_ rpe: Double?, for setID: DraftSet.ID, in exerciseID: DraftExercise.ID) {
@@ -1434,15 +1460,22 @@ public final class WorkoutModel {
               exercises[index].sets[setIndex].isDone != isDone else { return }
         var set = exercises[index].sets[setIndex]
         set.isDone = isDone
-        set.completionOrder = isDone ? (exercises[index].sets.compactMap(\.completionOrder).max() ?? 0) + 1 : nil
+        set.isSkipped = nil
+        set.completedAt = isDone ? clock() : nil
+        set.completionOrder = isDone ? (exercises.flatMap(\.sets).compactMap(\.completionOrder).max() ?? 0) + 1 : nil
         exercises[index].sets[setIndex] = set
         if isDone {
             if !exercises[index].sets[setIndex].isWarmUp {
                 autoAdjust(after: setID, in: exerciseID)
-                rest.start(after: setID, of: exercises[index])
+                if !startPairRest(after: setID, in: exercises[index]) {
+                    rest.start(after: setID, of: exercises[index])
+                }
             }
         } else {
             rest.stop(setID: setID)
+            if let pair = pairs.first(where: { $0.contains(exercises[index].exercise.id) }) {
+                refreshPairRest(pair)
+            }
         }
     }
 
@@ -1458,7 +1491,8 @@ public final class WorkoutModel {
 
     nonisolated private static func isUnfinished(_ exercise: DraftExercise) -> Bool {
         let working = exercise.workingSets
-        return working.contains(where: \.isDone) && working.contains { !$0.isDone }
+        return working.contains(where: \.isDone)
+            && working.contains { !$0.isDone && $0.isSkipped != true }
     }
 
     /// Saves the completed sets with the notes and closes the session. Returns `false` if saving failed (the draft
@@ -1473,7 +1507,8 @@ public final class WorkoutModel {
             let done = exercise.sets.filter(\.isDone).map { set in
                 WorkoutSet(
                     id: set.id, kind: set.isWarmUp ? .warmup : .working, weightKg: set.weightKg, reps: set.reps, rpe: set.rpe,
-                    durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters, completedAt: now
+                    durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters,
+                    completedAt: set.completedAt ?? now
                 )
             }
             return done.isEmpty ? nil : ExerciseEntry(
@@ -1493,7 +1528,9 @@ public final class WorkoutModel {
             id: sessionID, name: sessionName, startedAt: startedAt, endedAt: now, entries: entries,
             notes: Self.trimmedOrNil(sessionNotes), focus: sessionFocus,
             routineID: startsFromRotationHistory ? nil : sessionRoutine?.id,
-            rotationCap: rotationCap ?? rotationRPECap.map { .init(action: .capped, maximumRPE: $0) }
+            rotationCap: rotationCap
+                ?? rotationRPECap.map { .init(action: .capped, maximumRPE: $0) },
+            pairs: pairs.isEmpty ? nil : pairs
         )
         let targets = Dictionary(
             exercises.map { ($0.exercise.id, $0.effectiveTarget) }, uniquingKeysWith: { first, _ in first }
@@ -1578,6 +1615,7 @@ public final class WorkoutModel {
             return
         }
 
+        await loadProfilePreferences()
         sessionID = pendingDraft.id
         startedAt = pendingDraft.startedAt
         sessionName = pendingDraft.name
@@ -1591,10 +1629,14 @@ public final class WorkoutModel {
         setsBeforeShortening = pendingDraft.setsBeforeShortening
         startsFromRotationHistory = pendingDraft.startsFromRotationHistory ?? false
         effortScale = pendingDraft.effortScale
+        pairNotice = pendingDraft.pairNotice
+        pairs = pendingDraft.pairs ?? pendingDraft.routine?.pairs ?? []
         exercises = pendingDraft.exercises
+        reconcilePairs()
         if let timer = pendingDraft.rest,
            let exercise = exercises.first(where: { $0.id == timer.exerciseID }),
-           exercise.sets.contains(where: { $0.id == timer.setID && $0.isDone }) {
+           exercise.sets.contains(where: { $0.id == timer.setID && $0.isDone }),
+           timer.pairSuggestion == nil || pairs.contains(where: { $0.contains(exercise.exercise.id) }) {
             rest.restore(timer, for: exercise)
         }
         self.pendingDraft = nil
@@ -1616,14 +1658,14 @@ public final class WorkoutModel {
             routine: sessionRoutine, effortScale: effortScale, exercises: exercises, rest: rest.draft,
             rotationRPECap: rotationRPECap, startsFromRotationHistory: startsFromRotationHistory ? true : nil,
             rotationCap: rotationCap, autoAdjustPendingSets: autoAdjustPendingSets, dose: workoutDose,
-            setsBeforeShortening: setsBeforeShortening
+            setsBeforeShortening: setsBeforeShortening, pairs: pairs, pairNotice: pairNotice
         )
     }
 
     private func readSavedDraft() {
         do {
             pendingDraft = try draftStore?.readDraft().map { try JSONDecoder().decode(WorkoutDraft.self, from: $0) }
-            if let pendingDraft, pendingDraft.version != WorkoutDraft.currentVersion {
+            if let pendingDraft, !pendingDraft.isSupported {
                 self.pendingDraft = nil
                 isDraftUnreadable = true
             } else {
@@ -1636,7 +1678,7 @@ public final class WorkoutModel {
         draftErrorMessage = isDraftUnreadable ? L10n.text("Could not open the saved workout.") : nil
     }
 
-    private func saveDraft() {
+    func saveDraft() {
         guard let draftStore, !isPreparingSession, !isRecoveringDraft, !isSavingSession, let draft else { return }
         do {
             try draftStore.writeDraft(JSONEncoder().encode(draft))

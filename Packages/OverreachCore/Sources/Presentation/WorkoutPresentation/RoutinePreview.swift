@@ -18,6 +18,22 @@ public struct RoutinePreview: Identifiable {
     public let original: [ExerciseRow]
     public let adapted: [ExerciseRow]
 
+    public var originalPairs: [PairRow] { pairRows(originalDrafts) }
+    public var pairingNotice: String? { adaptedPairs.count < routine.pairs.count ? PairingText.removed : nil }
+    public var adaptedPairs: [PairRow] { pairRows(adaptedDrafts) }
+
+    private func pairRows(_ drafts: [DraftExercise]) -> [PairRow] {
+        let names = Dictionary(drafts.map { ($0.exercise.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        return routine.pairs.compactMap { pair in
+            guard let firstExercise = drafts.first(where: { $0.exercise.id == pair.first }),
+                let secondExercise = drafts.first(where: { $0.exercise.id == pair.second })
+            else { return nil }
+            return PairRow.make(
+                pair, names: names, firstCount: firstExercise.workingSets.count,
+                secondCount: secondExercise.workingSets.count)
+        }
+    }
+
     let routine: Routine
     let originalDrafts: [DraftExercise]
     let adaptedDrafts: [DraftExercise]

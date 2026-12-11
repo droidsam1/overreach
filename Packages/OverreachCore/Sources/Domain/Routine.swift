@@ -42,6 +42,7 @@ public struct Routine: Identifiable, Hashable, Codable, Sendable {
     public var kind: Kind?
     /// Timed sets for holds of this routine, at most one per exercise of the routine.
     public private(set) var holds: [RoutineHold]
+    public private(set) var pairs: [ExercisePair]
 
     public enum Kind: String, Codable, Sendable, CaseIterable {
         case strength, skill, mobility
@@ -49,7 +50,8 @@ public struct Routine: Identifiable, Hashable, Codable, Sendable {
 
     public init(
         id: UUID = UUID(), name: String, focus: TrainingFocus? = nil, exerciseIDs: [UUID] = [],
-        prescriptions: [RoutinePrescription] = [], kind: Kind? = nil, holds: [RoutineHold] = []
+        prescriptions: [RoutinePrescription] = [], kind: Kind? = nil, holds: [RoutineHold] = [],
+        pairs: [ExercisePair] = []
     ) {
         self.id = id
         self.name = name
@@ -58,8 +60,10 @@ public struct Routine: Identifiable, Hashable, Codable, Sendable {
         self.prescriptions = []
         self.kind = kind
         self.holds = []
+        self.pairs = []
         setPrescriptions(prescriptions)
         setHolds(holds)
+        _ = setPairs(pairs)
     }
 
     public var effectiveKind: Kind { kind ?? .strength }
@@ -91,7 +95,9 @@ public struct Routine: Identifiable, Hashable, Codable, Sendable {
 
     /// A routine with the name, focus and exercise order of a past session.
     public init(from session: StrengthSession) {
-        self.init(name: session.name, focus: session.focus, exerciseIDs: session.entries.map(\.exerciseID))
+        let order = session.entries.map(\.exerciseID)
+        self.init(name: session.name, focus: session.focus, exerciseIDs: order,
+                  pairs: (session.pairs ?? []).filter { ExercisePair.valid([$0], in: order) })
     }
 
     /// Sets the exercises; prescriptions of removed exercises are dropped.
@@ -99,6 +105,14 @@ public struct Routine: Identifiable, Hashable, Codable, Sendable {
         exerciseIDs = Self.withoutRepeats(ids)
         setPrescriptions(prescriptions)
         setHolds(holds)
+        pairs = pairs.filter { ExercisePair.valid([$0], in: exerciseIDs) }
+    }
+
+    @discardableResult
+    public mutating func setPairs(_ list: [ExercisePair]) -> Bool {
+        guard ExercisePair.valid(list, in: exerciseIDs) else { return false }
+        pairs = list
+        return true
     }
 
     private static func withoutRepeats(_ ids: [UUID]) -> [UUID] {
@@ -109,12 +123,19 @@ public struct Routine: Identifiable, Hashable, Codable, Sendable {
 
 extension Routine {
     private enum CodingKeys: String, CodingKey {
-        case id, name, focus, exerciseIDs, prescriptions, kind, holds
+        case id, name, focus, exerciseIDs, prescriptions, kind, holds, pairs
     }
 
     /// Tolerant decoding (ADR-0018): routines saved before prescriptions existed have none.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        let pairs = try container.decodeIfPresent([ExercisePair].self, forKey: .pairs) ?? []
+        let order = try container.decode([UUID].self, forKey: .exerciseIDs)
+        guard ExercisePair.valid(pairs, in: order) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .pairs, in: container,
+                debugDescription: "Invalid exercise pairs")
+        }
         self.init(
             id: try container.decode(UUID.self, forKey: .id),
             name: try container.decode(String.self, forKey: .name),
@@ -122,7 +143,7 @@ extension Routine {
             exerciseIDs: try container.decode([UUID].self, forKey: .exerciseIDs),
             prescriptions: try container.decodeIfPresent([RoutinePrescription].self, forKey: .prescriptions) ?? [],
             kind: try container.decodeIfPresent(Kind.self, forKey: .kind),
-            holds: try container.decodeIfPresent([RoutineHold].self, forKey: .holds) ?? []
+            holds: try container.decodeIfPresent([RoutineHold].self, forKey: .holds) ?? [], pairs: pairs
         )
     }
 }

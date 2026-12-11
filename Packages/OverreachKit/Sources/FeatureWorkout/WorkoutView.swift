@@ -338,6 +338,38 @@ private struct SessionList: View {
                 Label(deload, systemImage: "arrow.down.right.circle.fill")
                     .foregroundStyle(.tint)
             }
+            Section {
+                PairingControls(
+                    choices: model.pairChoices, rows: model.pairRows,
+                    onPair: { model.pair($0, confirmed: $1) },
+                    onUpdate: model.updatePair, onUnpair: model.unpair)
+            }
+            if let notice = model.pairNotice {
+                Text(notice).font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(model.pairRows) { pair in
+                Section {
+                    Text(pair.title).font(.headline)
+                    if let next = model.nextPairedSet(pair.id) {
+                        Text(next.title).font(.headline)
+                        let exercise = model.exercises[next.exerciseIndex]
+                        Text(model.targetSummary(for: exercise).targetLine).font(.subheadline)
+                        Text(model.targetSummary(for: exercise).lastTimeLine).font(.footnote)
+                        SetRow(
+                            number: next.number, set: $model.exercises[next.exerciseIndex].sets[next.setIndex],
+                            showsRepsInReserve: model.showsRepsInReserve, weightUnit: model.weightUnit,
+                            usesDuration: false, usesDistance: false,
+                            onEffortChange: { model.setEffort($0, for: next.setID, in: next.exerciseID) },
+                            onDoneChange: { model.setDone($0, set: next.setID, in: next.exerciseID) }
+                        )
+                        Button("Skip this set") { model.skipPairedSet(pair.id) }
+                    } else {
+                        Text("No pending paired sets")
+                    }
+                    Button("Undo skipped sets") { model.undoPairSkips(pair.id) }
+                    Text("Edit or undo completed sets in the exercise below.").font(.footnote)
+                }
+            }
             ForEach($model.exercises) { $exercise in
                 let tone: StatusTone? = exercise.isComplete ? .completed(.strength) : nil
                 let middle = CardRowBackground(tone: tone, position: .middle)
@@ -435,6 +467,9 @@ private struct SessionList: View {
                     }
                     let adjustment = model.nextSetAdjustment(for: exercise.id)
                     ForEach($exercise.sets) { $set in
+                        if set.isSkipped == true {
+                            Text("Skipped").foregroundStyle(.secondary)
+                        }
                         if let row = adjustment?.setID == set.id ? adjustment
                             : model.appliedNextSetAdjustment(for: set.id, in: exercise.id) {
                             NextSetAdjustmentRow(adjustment: row) {

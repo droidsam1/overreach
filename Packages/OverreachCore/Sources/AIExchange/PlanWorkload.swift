@@ -70,6 +70,8 @@ enum PlanWorkload {
         adjustment: TrainingBlock.WeekAdjustment? = nil, blockFocus: TrainingFocus? = nil
     ) -> Workload {
         var result = Workload()
+        var pairCounts: [UUID: Int] = [:]
+        var serialTimes: [UUID: Double] = [:]
         let variant = AdaptedRoutineTargets.variant(in: adjustment, routineID: routine.id)
         for id in routine.exerciseIDs {
             let override = variant?.exercises.first { $0.exerciseID == id }
@@ -102,10 +104,13 @@ enum PlanWorkload {
             let adjusted = variant != nil ? AdaptedRoutineTargets.applied(override, to: target)
                 : adjustment.map { PlanWeekAdjustment.applied($0, week: $0.week, to: target) } ?? target
             let sets = Double(adjusted.sets.count)
-            result.seconds += SessionDurationEstimate.seconds(
+            let serial = SessionDurationEstimate.seconds(
                 setDurations: Array(repeating: nil, count: adjusted.sets.count), restSeconds: rest,
                 unilateral: exercise.effectiveProgressionProfile == .unilateral
             )
+            result.seconds += serial
+            pairCounts[id] = adjusted.sets.count
+            serialTimes[id] = serial
             result.workingSets += sets
             result.totalRPE += adjusted.sets.reduce(0) { $0 + $1.targetRPE }
             guard let rpe = adjusted.sets.first?.targetRPE, rpe >= StrengthMetrics.minimumEffectiveSetRPE else {
@@ -115,6 +120,14 @@ enum PlanWorkload {
                 result.direct[muscle, default: 0] += sets
             }
             StrengthMetrics.addEffectiveSets(sets, for: exercise, to: &result.volume)
+        }
+        for pair in routine.pairs {
+            guard let firstCount = pairCounts[pair.first], let secondCount = pairCounts[pair.second] else { continue }
+            let paired = PairedSets.duration(
+                pair, firstCount: firstCount, secondCount: secondCount, setSeconds: 30...30)
+            result.seconds +=
+                Double(paired.paired.upperBound)
+                - (serialTimes[pair.first] ?? 0) - (serialTimes[pair.second] ?? 0)
         }
         return result
     }

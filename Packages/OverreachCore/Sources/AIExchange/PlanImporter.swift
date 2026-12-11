@@ -239,6 +239,14 @@ public enum PlanImporter {
         let match = existing.first { $0.id == stableID }
             ?? existing.first { $0.id.uuidString == explicitID.uppercased() }  // an id from the context pack
             ?? existing.first { ExerciseLookup.normalize($0.name) == ExerciseLookup.normalize(name) }
+        if let match, !match.pairs.isEmpty {
+            issues.append(
+                .invalidValue(
+                    field: "routines[\(index)]", value: name,
+                    expected: "unpair this routine in Train "
+                        + "before replacing it with a serial AI plan"))
+            return nil
+        }
         let routine = Routine(
             id: match?.id ?? stableID, name: name, focus: focus, exerciseIDs: resolved.map(\.id),
             prescriptions: prescriptions, kind: kind, holds: holds

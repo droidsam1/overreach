@@ -613,6 +613,23 @@
         }
       }
     },
+    "A pair was removed because its members, order or training role changed. Each exercise uses its normal rest.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha deshecho un par porque cambiaron sus ejercicios, su orden o su función en el entrenamiento. Cada ejercicio usa su descanso habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfíxose un par porque cambiaron os seus exercicios, a súa orde ou a súa función no adestramento. Cada exercicio usa o seu descanso habitual."
+          }
+        }
+      }
+    },
     "A priority lift": {
       "extractionState": "manual",
       "localizations": {
@@ -3171,6 +3188,23 @@
         }
       }
     },
+    "Between rounds (seconds)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre rondas (segundos)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre roldas (segundos)"
+          }
+        }
+      }
+    },
     "Biceps": {
       "extractionState": "manual",
       "localizations": {
@@ -3371,6 +3405,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ambas significan o mesmo: RPE = 10 − repeticións en reserva. O teu historial e os teus obxectivos non cambian."
+          }
+        }
+      }
+    },
+    "Both pieces of equipment are available": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambos equipos están disponibles"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambos equipos están dispoñibles"
           }
         }
       }
@@ -8390,6 +8441,23 @@
         }
       }
     },
+    "Edit or undo completed sets in the exercise below.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edita o deshaz las series completadas en el ejercicio de abajo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edita ou desfai as series completadas no exercicio de abaixo."
+          }
+        }
+      }
+    },
     "Edit routine": {
       "extractionState": "manual",
       "localizations": {
@@ -8726,6 +8794,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Introduce unha carga dispoñible válida, de cero ou máis."
+          }
+        }
+      }
+    },
+    "Enter muscular effort for each set, not breathlessness or whole-session effort. Pairing alone does not change targets or add recovery days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica el esfuerzo muscular de cada serie, no la falta de aire ni el esfuerzo de toda la sesión. Emparejar no cambia los objetivos ni añade días de recuperación."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica o esforzo muscular de cada serie, non a falta de aire nin o esforzo de toda a sesión. Emparellar non cambia os obxectivos nin engade días de recuperación."
           }
         }
       }
@@ -9440,6 +9525,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A primeira barra abrangue {1} días: {2}."
+          }
+        }
+      }
+    },
+    "First exercise recovery (seconds)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperación del primer ejercicio (segundos)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperación do primeiro exercicio (segundos)"
           }
         }
       }
@@ -16091,6 +16193,23 @@
         }
       }
     },
+    "Next: {1}. Pair rest and same-exercise recovery: {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente: {1}. Descanso del par y recuperación del mismo ejercicio: {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguinte: {1}. Descanso do par e recuperación do mesmo exercicio: {2}"
+          }
+        }
+      }
+    },
     "Nightly HRV": {
       "extractionState": "manual",
       "localizations": {
@@ -16750,6 +16869,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non hai outros exercicios"
+          }
+        }
+      }
+    },
+    "No pending paired sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No quedan series emparejadas pendientes"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non quedan series emparelladas pendentes"
           }
         }
       }
@@ -18386,6 +18522,23 @@
         }
       }
     },
+    "Optional time efficiency (moderate evidence). Accessory eligibility and rest defaults are heuristics. Keep priority heavy and power work separate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opción para ahorrar tiempo (evidencia moderada). La selección de accesorios y los descansos iniciales son heurísticos. Mantén separados el trabajo pesado prioritario y el de potencia."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opción para aforrar tempo (evidencia moderada). A selección de accesorios e os descansos iniciais son heurísticos. Mantén separados o traballo pesado prioritario e o de potencia."
+          }
+        }
+      }
+    },
     "Optional {1} block {2}, for {3}–{4} weeks.": {
       "extractionState": "manual",
       "localizations": {
@@ -18994,6 +19147,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sen dor durante nin despois"
+          }
+        }
+      }
+    },
+    "Pair {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparejar {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparellar {1}"
+          }
+        }
+      }
+    },
+    "Paired sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series emparejadas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series emparelladas"
+          }
+        }
+      }
+    },
+    "Paired work: {1}–{2}. Possible saving: 0–{3}. Setup, queues and warm-ups excluded; no saving guaranteed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabajo emparejado: {1}–{2}. Ahorro posible: 0–{3}. No incluye preparación, esperas ni calentamiento; no se garantiza ahorrar tiempo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traballo emparellado: {1}–{2}. Aforro posible: 0–{3}. Non inclúe preparación, esperas nin quecemento; non se garante aforrar tempo."
+          }
+        }
+      }
+    },
+    "Pairing needs adjacent non-competing accessories with known muscle mappings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para emparejar se necesitan accesorios contiguos que no compitan entre sí y con músculos asignados conocidos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para emparellar cómpren accesorios contiguos que non compitan entre si e con músculos asignados coñecidos."
           }
         }
       }
@@ -21293,6 +21514,23 @@
         }
       }
     },
+    "Recovery starts with each exercise's normal rest. The timer protects that time before it repeats. Skip or adjust the timer to override it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La recuperación parte del descanso habitual de cada ejercicio. El temporizador respeta ese tiempo antes de repetirlo. Puedes omitirlo o ajustarlo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A recuperación parte do descanso habitual de cada exercicio. O temporizador respecta ese tempo antes de repetilo. Podes omitilo ou axustalo."
+          }
+        }
+      }
+    },
     "Recovery time: {1} h": {
       "extractionState": "manual",
       "localizations": {
@@ -22993,6 +23231,23 @@
         }
       }
     },
+    "Round {1}: {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ronda {1}: {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rolda {1}: {2}"
+          }
+        }
+      }
+    },
     "Routine": {
       "extractionState": "manual",
       "localizations": {
@@ -24111,6 +24366,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buscar exercicios, carreiras, fontes"
+          }
+        }
+      }
+    },
+    "Second exercise recovery (seconds)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperación del segundo ejercicio (segundos)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperación do segundo exercicio (segundos)"
           }
         }
       }
@@ -25318,6 +25590,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Omitir esta carreira"
+          }
+        }
+      }
+    },
+    "Skip this set": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir esta serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir esta serie"
           }
         }
       }
@@ -28586,6 +28875,23 @@
         }
       }
     },
+    "These are accessories, with no heavy, power or priority work": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son accesorios, sin trabajo pesado, de potencia ni prioritario"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son accesorios, sen traballo pesado, de potencia nin prioritario"
+          }
+        }
+      }
+    },
     "These averages use the target cadence. Optional routines and session limits stay unchanged.": {
       "extractionState": "manual",
       "localizations": {
@@ -29963,6 +30269,23 @@
         }
       }
     },
+    "Transition rest (seconds)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso de transición (segundos)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso de transición (segundos)"
+          }
+        }
+      }
+    },
     "Travel": {
       "extractionState": "manual",
       "localizations": {
@@ -30269,6 +30592,23 @@
         }
       }
     },
+    "Undo skipped sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer series omitidas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfacer series omitidas"
+          }
+        }
+      }
+    },
     "Undo sleep window": {
       "extractionState": "manual",
       "localizations": {
@@ -30503,6 +30843,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Innecesaria"
+          }
+        }
+      }
+    },
+    "Unpair if equipment is unavailable. Moving members apart also unpairs them; completed sets and entered values stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desempareja si el equipo no está disponible. Separar los ejercicios al reordenar también deshace el par; se conservan las series completadas y los valores introducidos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desemparella se o equipo non está dispoñible. Separar os exercicios ao reordenar tamén desfai o par; consérvanse as series completadas e os valores introducidos."
+          }
+        }
+      }
+    },
+    "Unpair — equipment unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desemparejar — equipo no disponible"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desemparellar — equipo non dispoñible"
           }
         }
       }
@@ -31693,6 +32067,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quecemento: unha serie preto do peso de hoxe, porque estes músculos xa están quentes de exercicios anteriores. ({1})"
+          }
+        }
+      }
+    },
+    "Warm-up: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calentamiento: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quecemento: {1}"
           }
         }
       }

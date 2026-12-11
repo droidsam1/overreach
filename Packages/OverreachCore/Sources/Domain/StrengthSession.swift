@@ -141,6 +141,8 @@ public struct StrengthSession: Identifiable, Hashable, Codable, Sendable {
     public var routineID: UUID?
     /// Recorded when the logger applied the post-run effort cap.
     public var rotationCap: RotationAdjustment.Outcome?
+    /// Explicit paired-set prescription, never inferred from completion timestamps.
+    public var pairs: [ExercisePair]?
 
     public init(
         id: UUID = UUID(),
@@ -153,7 +155,7 @@ public struct StrengthSession: Identifiable, Hashable, Codable, Sendable {
         source: DataSourceKind = .app,
         focus: TrainingFocus? = nil,
         routineID: UUID? = nil,
-        rotationCap: RotationAdjustment.Outcome? = nil
+        rotationCap: RotationAdjustment.Outcome? = nil, pairs: [ExercisePair]? = nil
     ) {
         self.id = id
         self.name = name
@@ -166,6 +168,7 @@ public struct StrengthSession: Identifiable, Hashable, Codable, Sendable {
         self.focus = focus
         self.routineID = routineID
         self.rotationCap = rotationCap
+        self.pairs = pairs
     }
 
     public var durationSeconds: Double? {
