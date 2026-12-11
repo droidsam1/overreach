@@ -62,7 +62,7 @@ struct SleepOpportunityView: View {
                 Text("Planned bedtime")
                 DatePicker(
                     "Planned bedtime", selection: Binding(
-                        get: { model.plannedBedtime }, set: model.setPlannedBedtime
+                        get: { model.plannedBedtime }, set: { model.setPlannedBedtime($0) }
                     )
                 )
                 .labelsHidden()
@@ -70,12 +70,14 @@ struct SleepOpportunityView: View {
             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                 Text("Fixed wake-up")
                 DatePicker(
-                    "Fixed wake-up", selection: Binding(get: { model.fixedWakeUp }, set: model.setFixedWakeUp)
+                    "Fixed wake-up", selection: Binding(
+                        get: { model.fixedWakeUp }, set: { model.setFixedWakeUp($0) }
+                    )
                 )
                 .labelsHidden()
             }
             Picker("Extra sleep opportunity", selection: Binding(
-                get: { model.extraMinutes }, set: model.setExtraMinutes
+                get: { model.extraMinutes }, set: { model.setExtraMinutes($0) }
             )) {
                 ForEach(model.minuteOptions, id: \.self) { minutes in
                     Text(L10n.format("{1} min", minutes)).tag(minutes)
@@ -83,7 +85,7 @@ struct SleepOpportunityView: View {
             }
             if let window = model.preview {
                 windowRows(window)
-                Toggle(isOn: Binding(get: { model.fitsSchedule }, set: model.setFitsSchedule)) {
+                Toggle(isOn: Binding(get: { model.fitsSchedule }, set: { model.setFitsSchedule($0) })) {
                     if model.hasPlannedTraining {
                         Text("This window fits my planned training")
                     } else {
