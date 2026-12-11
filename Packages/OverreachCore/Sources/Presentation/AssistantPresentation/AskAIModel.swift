@@ -62,6 +62,8 @@ public final class AskAIModel {
     public private(set) var request: StarterRequest?
     public private(set) var metricGroups: Set<ContextMetricGroup> = []
     public private(set) var includesCycle = false
+    public private(set) var includesBodyMass = false
+    public private(set) var fuellingGuidance: FuellingGuidance?
     public private(set) var availability = ""
     public private(set) var previewMessage: String?
     /// The text to share or copy after the preview is confirmed.
@@ -98,6 +100,7 @@ public final class AskAIModel {
     private let recordLoader: TrainingRecordLoader
     private let activityMatchChoices: @MainActor () -> ActivityMatchChoices
     private let profiles: any ProfileRepository
+    private let bodyMass: (any BodyMassSource)?
     private let appVersion: String?
     private let clock: @Sendable () -> Date
     private let calendar: Calendar
@@ -115,6 +118,7 @@ public final class AskAIModel {
         recordedStrength: (any RecordedStrengthSource)? = nil,
         activity: [any ActivitySource] = [],
         cycle: (any CycleSource)? = nil,
+        bodyMass: (any BodyMassSource)? = nil,
         activityMatchChoices: @escaping @MainActor () -> ActivityMatchChoices = { .init() },
         appVersion: String? = nil,
         clock: @escaping @Sendable () -> Date = { Date() },
@@ -122,6 +126,7 @@ public final class AskAIModel {
         directory: URL = FileManager.default.temporaryDirectory,
         balanceDismissals: MuscleBalanceDismissals = .init()
     ) {
+        self.bodyMass = bodyMass
         self.activityMatchChoices = activityMatchChoices
         recordLoader = TrainingRecordLoader(
             sources: sources, activity: activity, checkIns: checkIns, workouts: workouts, exercises: exercises,
@@ -155,6 +160,11 @@ public final class AskAIModel {
         exportSelection()
     }
 
+    public func setIncludesBodyMass(_ included: Bool) {
+        includesBodyMass = included
+        exportSelection()
+    }
+
     public func setIncludesCycle(_ includesCycle: Bool) {
         self.includesCycle = includesCycle
         exportSelection()
@@ -178,7 +188,13 @@ public final class AskAIModel {
         let start = first.startDate(in: calendar)
         let profile = try? await profiles.profile()
         let snapshot = await recordLoader.load(now: now, profile: profile, exportFrom: first, calendar: calendar)
+        let fuelling = await snapshot.fuellingAssessment(
+            profile: profile, source: bodyMass, now: now, calendar: calendar
+        )
         guard preparationID == id else { return }
+        fuellingGuidance = FuellingGuidance(
+            cue: fuelling.cue, menstrualFlags: fuelling.menstrualFlags, reportedConcern: fuelling.reportedConcern
+        )
         isPreparing = false
         guard !Task.isCancelled, !snapshot.localReadFailed else {
             clearPreparedData()
@@ -250,7 +266,7 @@ public final class AskAIModel {
 
     private func exportSelection() {
         guard let context else { return }
-        let pack = context.selectingMetrics(metricGroups, cycle: includesCycle)
+        let pack = context.selectingMetrics(metricGroups, cycle: includesCycle, bodyMass: includesBodyMass)
         do {
             let data = try ContextMessage.json(pack)
             errorMessage = nil
@@ -279,6 +295,7 @@ public final class AskAIModel {
 
     private func discardPreview() {
         context = nil
+        fuellingGuidance = nil
         json = nil
         message = nil
         fileURL = nil
@@ -295,6 +312,11 @@ public final class AskAIModel {
         message = nil
         fileURL = nil
         previewMessage = json.map { json in
+            if fuellingGuidance?.needsClinician == true {
+                return ContextMessage.text(json: json, request: L10n.text(
+                    "Please give only a clinician referral message, with no training or nutrition advice."
+                ))
+            }
             guard request == .nextBlock else { return ContextMessage.text(json: json, request: request?.text) }
             let available = availability.trimmingCharacters(in: .whitespacesAndNewlines)
             var instructions = [PlanMessage.formatGuide]

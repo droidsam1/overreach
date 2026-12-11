@@ -9,7 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - Analytics detects an optional fuelling-pattern cue from at least three sustained recovery signals, with explicit
   reasons and heuristic evidence. Separate menstrual referral flags respect tracking coverage and recorded exclusions;
-  neither rule changes training loads. Screen integration follows separately (#527).
+  neither rule changes training loads (#527).
+- Today and Assistant show the optional fuelling cue, reasons, evidence and disclaimer. Settings can hide cues,
+  confirm cycle-record coverage and report a concern for clinician referral without training advice. Assistant
+  sharing excludes body mass unless explicitly selected (#528).
 - Settings offers an optional, read-only Apple Health body-mass trend for recovery context. It compares two
   14-day medians and can be paused for eight weeks during an intentional weight change. Readings stay local
   and are excluded from backups, reports and AI context (#526).
@@ -40,6 +43,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Train shows available-load confirmation from the start and separates non-comparable machine weights from
+  normal load adjustments, preserving reps and effort and excluding those weights from progression (#557).
 - Week re-planning uses the shared residual-fatigue model for moved runs and strength, accounting for routine
   muscle groups and recorded workouts while preserving race and unavailable-day protections (#547).
 - The week strip on Today showed a planned run as a strength dumbbell. Today and Plan now draw days the same way: a planned run is a blue runner, a planned lift a violet dumbbell, and today is a ring until it is done.

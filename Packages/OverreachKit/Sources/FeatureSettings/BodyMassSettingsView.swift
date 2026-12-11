@@ -40,6 +40,58 @@ public struct BodyMassSettingsView: View {
                     Text(HealthAdviceText.disclaimer)
                 }
             }
+            Section {
+                Toggle("Don't show fuelling cues", isOn: Binding(
+                    get: { model.fuellingContext.cuesDisabled },
+                    set: { value in Task { await model.setCuesDisabled(value) } }
+                ))
+                Toggle("I need medical advice about these signs", isOn: Binding(
+                    get: { model.fuellingContext.needsClinician },
+                    set: { value in Task { await model.setNeedsClinician(value) } }
+                ))
+            } footer: {
+                Text(model.fuellingHelp)
+                Text(
+                    """
+                    This report shows a clinician message in Today and Assistant until you clear it. It is not a \
+                    screening test.
+                    """
+                )
+                Text(HealthAdviceText.disclaimer)
+            }
+            .disabled(!model.canEdit)
+            if model.tracksNaturalCycle {
+                Section {
+                    Toggle("My period records are complete", isOn: Binding(
+                        get: { model.fuellingContext.cycleRecordsCompleteFrom != nil },
+                        set: { value in Task { await model.setCycleCoverage(value ? model.cycleCoverageDate : nil) } }
+                    ))
+                    if model.fuellingContext.cycleRecordsCompleteFrom != nil {
+                        DatePicker("Complete since", selection: Binding(
+                            get: { model.cycleCoverageDate },
+                            set: { value in Task { await model.setCycleCoverage(value) } }
+                        ), in: ...Date(), displayedComponents: .date)
+                    }
+                    Toggle("My cycles were previously irregular", isOn: Binding(
+                        get: { model.fuellingContext.previouslyIrregular },
+                        set: { value in Task { await model.setPreviouslyIrregular(value) } }
+                    ))
+                    Toggle("Pregnancy or breastfeeding applies", isOn: Binding(
+                        get: { model.fuellingContext.pregnancyOrBreastfeeding },
+                        set: { value in Task { await model.setPregnancyOrBreastfeeding(value) } }
+                    ))
+                } header: {
+                    Text("Period record coverage")
+                } footer: {
+                    Text(
+                        """
+                        Confirm only the time with complete Apple Health records. Missing imports do not mean missing \
+                        periods. Pregnancy or breastfeeding turns off these cycle checks.
+                        """
+                    )
+                }
+                .disabled(!model.canEdit)
+            }
             if let error = model.errorMessage {
                 Section {
                     InlineNotice(Text(error), tone: .critical) { Task { await model.load() } }

@@ -85,6 +85,34 @@ struct BodyMassSettingsModelTests {
         #expect(saved.bodyMassTrendEnabled == true)
     }
 
+    @Test func cueOptOutAndReferralArePersistedIndependentlyOfMassOptIn() async throws {
+        let store = TestStore()
+        let source = BodyMassStub()
+        let model = makeModel(store: store, source: source)
+        await model.load()
+        await model.setCuesDisabled(true)
+        await model.setNeedsClinician(true)
+        let reloaded = makeModel(store: store, source: source)
+        await reloaded.load()
+        #expect(reloaded.fuellingContext.cuesDisabled)
+        #expect(reloaded.fuellingContext.needsClinician)
+        #expect(!reloaded.isEnabled)
+        #expect(await source.ranges.isEmpty)
+        await reloaded.setNeedsClinician(false)
+        #expect(reloaded.fuellingContext.cuesDisabled)
+        #expect(!reloaded.fuellingContext.needsClinician)
+    }
+
+    @Test func failedContextSaveKeepsThePreviousPreferenceAndReportsError() async {
+        let store = TestStore()
+        let model = makeModel(store: store, source: BodyMassStub())
+        await model.load()
+        await store.setFailing(true)
+        await model.setCuesDisabled(true)
+        #expect(!model.fuellingContext.cuesDisabled)
+        #expect(model.errorMessage != nil)
+    }
+
     private func makeModel(store: TestStore, source: BodyMassStub) -> BodyMassSettingsModel {
         let day = day
         return BodyMassSettingsModel(profiles: store, source: source, today: { day })

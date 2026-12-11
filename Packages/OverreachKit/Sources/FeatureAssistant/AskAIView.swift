@@ -25,6 +25,14 @@ public struct AskAIView: View {
 
     public var body: some View {
         Form {
+            if let guidance = model.fuellingGuidance {
+                Section {
+                    Text(guidance.message)
+                    ForEach(guidance.reasons, id: \.self) { Text($0) }
+                    Text(guidance.evidence).font(.caption)
+                    Text(guidance.disclaimer).font(.caption)
+                }
+            }
             Section {
                 Picker("Period", selection: Binding(
                     get: { model.period },
@@ -77,6 +85,10 @@ public struct AskAIView: View {
                         ))
                     }
                 }
+                Toggle("Include body mass", isOn: Binding(
+                    get: { model.includesBodyMass },
+                    set: { model.setIncludesBodyMass($0); didCopy = false }
+                ))
                 Toggle("Include cycle tracking setting", isOn: Binding(
                     get: { model.includesCycle },
                     set: {

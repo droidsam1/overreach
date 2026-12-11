@@ -61,21 +61,35 @@ struct EquipmentLoadView: View {
                     .numericKeyboard(decimal: true)
                 Text(verbatim: model.weightUnit.symbol).foregroundStyle(.secondary)
             }
-            Toggle("Different equipment", isOn: $differentEquipment)
-            if let preview = model.equipmentPreview(for: exercise.id, load: availableLoad) {
+            if let preview = model.equipmentPreview(
+                for: exercise.id, load: availableLoad, differentEquipment: differentEquipment
+            ) {
                 Text(verbatim: preview.sets)
                     .monospacedDigit()
                 if preview.changesDemand {
                     Text("This load may be easier or harder than the original target.")
                         .foregroundStyle(.secondary)
                 }
-                Button("Use for this workout") {
-                    model.useAvailableLoad(
-                        availableLoad, for: exercise.id, differentEquipment: differentEquipment
-                    )
-                    dismiss()
-                }
+            } else {
+                Text("Enter a valid available load, zero or greater.")
+                    .foregroundStyle(.secondary)
             }
+            if differentEquipment {
+                Text("We'll log these sets and leave them out of your weight progression.")
+                Text("Start conservatively at the intended effort. Adjust the weight and reps after your first set.")
+                Button("Undo") { differentEquipment = false }
+            } else if exercise.canUseNonComparableWeight {
+                Button("Weight isn't comparable") { differentEquipment = true }
+            }
+            Button("Apply to this workout") {
+                model.useAvailableLoad(
+                    availableLoad, for: exercise.id, differentEquipment: differentEquipment
+                )
+                dismiss()
+            }
+            .disabled(model.equipmentPreview(
+                for: exercise.id, load: availableLoad, differentEquipment: differentEquipment
+            ) == nil)
         } header: {
             Text(exercise.exercise.displayName)
         } footer: {

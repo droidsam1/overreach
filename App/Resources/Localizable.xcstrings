@@ -749,6 +749,23 @@
         }
       }
     },
+    "A sustained body-mass trend decline.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descenso sostenido de la tendencia de masa corporal."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descenso sostido da tendencia de masa corporal."
+          }
+        }
+      }
+    },
     "A trend needs at least four readings across the last two fortnights in Apple Health.": {
       "extractionState": "manual",
       "localizations": {
@@ -2326,6 +2343,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aplicar á rutina"
+          }
+        }
+      }
+    },
+    "Apply to this workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar a este entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar a este adestramento"
           }
         }
       }
@@ -4310,6 +4344,23 @@
         }
       }
     },
+    "Complete since": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completos desde"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completos desde"
+          }
+        }
+      }
+    },
     "Completed": {
       "extractionState": "manual",
       "localizations": {
@@ -4476,6 +4527,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirmar sensores de frecuencia cardíaca"
+          }
+        }
+      }
+    },
+    "Confirm only the time with complete Apple Health records. Missing imports do not mean missing periods. Pregnancy or breastfeeding turns off these cycle checks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma solo el periodo con registros completos en Apple Health. La falta de datos importados no significa ausencia de menstruación. El embarazo o la lactancia desactivan estas comprobaciones del ciclo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma só o período con rexistros completos en Apple Health. A falta de datos importados non significa ausencia de menstruación. O embarazo ou a lactación desactivan estas comprobacións do ciclo."
           }
         }
       }
@@ -6775,23 +6843,6 @@
         }
       }
     },
-    "Different equipment": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otro equipo"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outro equipo"
-          }
-        }
-      }
-    },
     "Difficulty or assistance": {
       "extractionState": "manual",
       "localizations": {
@@ -7213,6 +7264,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nome do can"
+          }
+        }
+      }
+    },
+    "Don't show fuelling cues": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No mostrar avisos sobre alimentación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non mostrar avisos sobre alimentación"
           }
         }
       }
@@ -8118,6 +8186,23 @@
         }
       }
     },
+    "Enter a valid available load, zero or greater.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce una carga disponible válida, de cero o más."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce unha carga dispoñible válida, de cero ou máis."
+          }
+        }
+      }
+    },
     "Enter rep counts from 1 to {1}, separated by commas.": {
       "extractionState": "manual",
       "localizations": {
@@ -8301,6 +8386,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Evidencia"
+          }
+        }
+      }
+    },
+    "Evidence: limited. The signal combination and thresholds are heuristics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evidencia: limitada. La combinación de señales y los umbrales son heurísticos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evidencia: limitada. A combinación de sinais e os limiares son heurísticos."
           }
         }
       }
@@ -8594,6 +8696,23 @@
         }
       }
     },
+    "Fewer than five periods in a year of confirmed records.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menos de cinco menstruaciones en un año de registros confirmados."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menos de cinco menstruacións nun ano de rexistros confirmados."
+          }
+        }
+      }
+    },
     "Filters": {
       "extractionState": "manual",
       "localizations": {
@@ -8777,6 +8896,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repeticións fixas a un RPE obxectivo. A carga sae do teu 1RM estimado."
+          }
+        }
+      }
+    },
+    "Flat or falling comparable performance.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendimiento comparable estancado o en descenso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendemento comparable estancado ou en descenso."
           }
         }
       }
@@ -9852,6 +9988,23 @@
         }
       }
     },
+    "HRV persistently outside your baseline.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VFC persistentemente fuera de tu nivel habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VFC persistentemente fóra do teu nivel habitual."
+          }
+        }
+      }
+    },
     "HRV, resting heart rate, sleep and workouts through Apple Health.": {
       "extractionState": "manual",
       "localizations": {
@@ -10770,6 +10923,23 @@
         }
       }
     },
+    "I need medical advice about these signs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesito asesoramiento médico sobre estas señales"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesito asesoramento médico sobre estes sinais"
+          }
+        }
+      }
+    },
     "I walk a dog": {
       "extractionState": "manual",
       "localizations": {
@@ -11310,6 +11480,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No teu rango"
+          }
+        }
+      }
+    },
+    "Include body mass": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluir masa corporal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluír masa corporal"
           }
         }
       }
@@ -14034,6 +14221,23 @@
         }
       }
     },
+    "Missing or irregular natural cycles.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclos naturales ausentes o irregulares."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclos naturais ausentes ou irregulares."
+          }
+        }
+      }
+    },
     "Mixed": {
       "extractionState": "manual",
       "localizations": {
@@ -14476,6 +14680,23 @@
         }
       }
     },
+    "My cycles were previously irregular": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis ciclos ya eran irregulares"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os meus ciclos xa eran irregulares"
+          }
+        }
+      }
+    },
     "My movement is limited": {
       "extractionState": "manual",
       "localizations": {
@@ -14489,6 +14710,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O movemento está limitado"
+          }
+        }
+      }
+    },
+    "My period records are complete": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis registros de menstruación están completos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os meus rexistros de menstruación están completos"
           }
         }
       }
@@ -17910,6 +18148,40 @@
         }
       }
     },
+    "Period record coverage": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cobertura de los registros de menstruación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cobertura dos rexistros de menstruación"
+          }
+        }
+      }
+    },
+    "Periods absent for several months in confirmed records.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausencia de menstruación durante varios meses en registros confirmados."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausencia de menstruación durante varios meses en rexistros confirmados."
+          }
+        }
+      }
+    },
     "Pick all that apply. The app only shows what your devices measure.": {
       "extractionState": "manual",
       "localizations": {
@@ -18216,6 +18488,23 @@
         }
       }
     },
+    "Please give only a clinician referral message, with no training or nutrition advice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da solo un mensaje de derivación a un profesional sanitario, sin consejos de entrenamiento ni nutrición."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dá só unha mensaxe de derivación a un profesional sanitario, sen consellos de adestramento nin nutrición."
+          }
+        }
+      }
+    },
     "Plus Body Battery, stress, SpO2 and respiration.": {
       "extractionState": "manual",
       "localizations": {
@@ -18382,6 +18671,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prefiro non dicilo"
+          }
+        }
+      }
+    },
+    "Pregnancy or breastfeeding applies": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay embarazo o lactancia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai embarazo ou lactación"
           }
         }
       }
@@ -20099,6 +20405,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repite as series e rexistra cantas repeticións che quedaban para orientar a próxima sesión."
+          }
+        }
+      }
+    },
+    "Repeated cycles longer than 35 days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclos de más de 35 días de forma repetida."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclos de máis de 35 días de forma repetida."
+          }
+        }
+      }
+    },
+    "Repeated low energy check-ins.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registros repetidos de poca energía."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistros repetidos de pouca enerxía."
           }
         }
       }
@@ -22296,6 +22636,23 @@
         }
       }
     },
+    "See a doctor for a stress fracture or recurrent bone pain, fainting, rapid unplanned weight loss or eating distress. For men, persistent loss of morning erections or low libido is also a reason to see a doctor. These signs do not diagnose under-fuelling.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulta a un médico si tienes una fractura por estrés o dolor óseo recurrente, desmayos, pérdida rápida de peso no planificada o malestar relacionado con la alimentación. En hombres, la pérdida persistente de erecciones matutinas o una libido baja también justifican consultar a un médico. Estas señales no diagnostican una alimentación insuficiente."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulta cun médico se tes unha fractura por estrés ou dor ósea recorrente, desmaios, perda rápida de peso non planificada ou malestar relacionado coa alimentación. Nos homes, a perda persistente de ereccións matinais ou unha libido baixa tamén xustifican consultar cun médico. Estes sinais non diagnostican unha alimentación insuficiente."
+          }
+        }
+      }
+    },
     "See every change before it is saved": {
       "extractionState": "manual",
       "localizations": {
@@ -22819,6 +23176,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opcións de configuración"
+          }
+        }
+      }
+    },
+    "Several signals point to under-recovery. Fuelling can be one cause, and overtraining or stress look the same. Consider eating more around training and talk to a doctor or sports dietitian.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varias señales apuntan a una recuperación insuficiente. La alimentación puede ser una causa, y el sobreentrenamiento o el estrés pueden manifestarse igual. Considera comer más antes y después de entrenar y consulta a un médico o dietista deportivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varios sinais apuntan a unha recuperación insuficiente. A alimentación pode ser unha causa, e o sobreadestramento ou o estrés poden manifestarse igual. Considera comer máis antes e despois de adestrar e consulta cun médico ou dietista deportivo."
           }
         }
       }
@@ -24166,6 +24540,23 @@
         }
       }
     },
+    "Start conservatively at the intended effort. Adjust the weight and reps after your first set.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza con prudencia al esfuerzo previsto. Ajusta el peso y las repeticiones después de la primera serie."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comeza con prudencia ao esforzo previsto. Axusta o peso e as repeticións despois da primeira serie."
+          }
+        }
+      }
+    },
     "Start deload week": {
       "extractionState": "manual",
       "localizations": {
@@ -25352,6 +25743,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sincronízase soa"
+          }
+        }
+      }
+    },
+    "Talk to a doctor about these signs. A clinician can assess the cause.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulta a un médico sobre estas señales. Un profesional sanitario puede evaluar la causa."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulta cun médico sobre estes sinais. Un profesional sanitario pode avaliar a causa."
           }
         }
       }
@@ -26610,6 +27018,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este informe é longo. Compartilo como ficheiro evita que a app de chat vaia lenta."
+          }
+        }
+      }
+    },
+    "This report shows a clinician message in Today and Assistant until you clear it. It is not a screening test.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este aviso muestra un mensaje de consulta médica en Hoy y Asistente hasta que lo desactives. No es una prueba de detección."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este aviso mostra unha mensaxe de consulta médica en Hoxe e Asistente ata que o desactives. Non é unha proba de detección."
           }
         }
       }
@@ -28348,23 +28773,6 @@
         }
       }
     },
-    "Use for this workout": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar en esta sesión"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar nesta sesión"
-          }
-        }
-      }
-    },
     "Use health data to inform your training recommendation.": {
       "extractionState": "manual",
       "localizations": {
@@ -29385,6 +29793,23 @@
         }
       }
     },
+    "We'll log these sets and leave them out of your weight progression.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registraremos estas series y las excluiremos de tu progresión de peso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistraremos estas series e excluirémolas da túa progresión de peso."
+          }
+        }
+      }
+    },
     "Weather": {
       "extractionState": "manual",
       "localizations": {
@@ -29840,6 +30265,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peso en libras"
+          }
+        }
+      }
+    },
+    "Weight isn't comparable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El peso no es comparable"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O peso non é comparable"
           }
         }
       }
