@@ -866,6 +866,21 @@ public struct TodayView: View {
                 ForEach(model.scheduledRunsToday) { run in
                     SessionDetailHeader(activity: .run, title: run.title, subtitle: run.status ?? L10n.text("Today"))
                 }
+                if let forecastModel, !forecastModel.hours.isEmpty {
+                    Card {
+                        VStack(alignment: .leading, spacing: Spacing.small) {
+                            if let note = forecastModel.currentRunHeatNote { Text(note).font(.subheadline) }
+                            NavigationLink {
+                                TodayForecastView(model: forecastModel) { forecastSettings?() }
+                            } label: {
+                                Label("Weather today", systemImage: "cloud.sun")
+                            }
+                            if let updated = forecastModel.updatedText {
+                                Text(updated).font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
                 if let option = model.runningOption {
                     if model.scheduledRunsToday.isEmpty {
                         SessionDetailHeader(activity: .run, title: option.goal, subtitle: L10n.text("Today"))

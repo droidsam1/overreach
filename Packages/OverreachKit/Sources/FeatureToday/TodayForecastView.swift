@@ -103,6 +103,9 @@ struct TodayForecastView<Settings: View>: View {
                 if let conditions = hour.conditions {
                     Text(conditions).foregroundStyle(.secondary)
                 }
+                if let note = hour.heatNote {
+                    Text(note).font(.footnote)
+                }
                 if let precipitation = hour.precipitation {
                     Text(precipitation).foregroundStyle(.secondary)
                 }

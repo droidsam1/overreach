@@ -14,6 +14,9 @@ extension HistoryMetric {
             hour.windMetersPerSecond.map {
                 Self(label: L10n.text("Wind"), value: format.number($0 * 3.6, maxFractionDigits: 0) + " km/h")
             },
+            RunHeatText.note(for: hour).map {
+                Self(label: L10n.text("Heat context (heuristic)"), value: $0)
+            },
             hour.conditionCode.flatMap(weatherCondition).map {
                 Self(label: L10n.text("Conditions"), value: $0)
             },

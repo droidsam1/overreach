@@ -40,6 +40,7 @@ public final class TodayForecastModel {
         public let precipitation: String?
         public let symbol: String
         public let sky: Sky?
+        public let heatNote: String?
     }
 
     public struct Window: Identifiable, Sendable {
@@ -102,6 +103,9 @@ public final class TodayForecastModel {
         )
         return L10n.format("Updated {1}", updatedAt.formatted(style))
     }
+
+    /// The current forecast interval only; later heat must not be presented as current conditions.
+    public private(set) var currentRunHeatNote: String?
 
     public var toolbarSymbol: String { hours.first?.symbol ?? "cloud.sun" }
     public var toolbarTemperature: String? { hours.first?.temperature }
@@ -192,6 +196,7 @@ public final class TodayForecastModel {
 
     private func clearHours() {
         updatedAt = nil
+        currentRunHeatNote = nil
         hours = []
         dryWindows = []
         sunnyWindows = []
@@ -212,6 +217,9 @@ public final class TodayForecastModel {
         var seen: Set<Date> = []
         let remaining = forecast.sorted { $0.date < $1.date }.filter {
             $0.date.addingTimeInterval($0.duration) > now && $0.date < today.end && seen.insert($0.date).inserted
+        }
+        currentRunHeatNote = remaining.first.flatMap {
+            $0.date <= now ? RunHeatText.note(for: $0) : nil
         }
         hours = remaining.map(hour)
         let periods = periods(in: remaining, now: now, end: today.end)
@@ -257,7 +265,7 @@ public final class TodayForecastModel {
             }
         return Hour(
             id: value.date, temperature: temperature, conditions: sky?.text, precipitation: precipitation,
-            symbol: sky?.symbol ?? "cloud", sky: sky?.kind
+            symbol: sky?.symbol ?? "cloud", sky: sky?.kind, heatNote: RunHeatText.note(for: value)
         )
     }
 
