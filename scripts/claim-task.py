@@ -68,14 +68,16 @@ def gh_write(method, path, fields):
 def next_task(owner, repo, priorities, skip):
     """Return the first available issue and the reasons earlier rows were skipped."""
     claimed = {}
-    for pull in sorted(open_pulls(owner, repo), key=claims.claim_order):
-        claimed.setdefault(claims.task_key(pull.get("body")), pull["number"])
+    for pull in sorted(task_pulls(owner, repo), key=claims.claim_order):
+        claimed.setdefault(claims.task_key(pull.get("body")), pull)
 
     skipped = []
     for task in priorities:
         key = f"#{task.number}"
         if key in claimed:
-            reason = f"claimed by PR #{claimed[key]}"
+            pull = claimed[key]
+            status = "implemented by merged" if pull.get("merged_at") else "claimed by"
+            reason = f"{status} PR #{pull['number']}"
         elif key in skip:
             reason = "already attempted this run"
         else:
@@ -102,6 +104,12 @@ def slugify(text):
 
 def open_pulls(owner, repo):
     return claims.gh(f"repos/{owner}/{repo}/pulls?state=open&per_page=100", paginate=True)
+
+
+def task_pulls(owner, repo):
+    """Include merged implementations even when their issues remain open; ignore abandoned PRs."""
+    closed = claims.gh(f"repos/{owner}/{repo}/pulls?state=closed&per_page=100", paginate=True)
+    return open_pulls(owner, repo) + [pull for pull in closed if pull.get("merged_at")]
 
 
 def claim(owner, repo, link, args, slug):
@@ -133,11 +141,11 @@ def claim(owner, repo, link, args, slug):
 
 
 def first_claim(owner, repo, pull, key):
-    """An older open PR claiming the same task, or None when this PR is the first."""
+    """An older open claim or any merged implementation of the task, if present."""
     mine = (pull["created_at"], pull["number"])
-    older = [other for other in open_pulls(owner, repo)
+    older = [other for other in task_pulls(owner, repo)
              if other["number"] != pull["number"] and claims.task_key(other.get("body")) == key
-             and (other["created_at"], other["number"]) < mine]
+             and (other.get("merged_at") or (other["created_at"], other["number"]) < mine)]
     return min(older, key=lambda other: (other["created_at"], other["number"])) if older else None
 
 
@@ -191,9 +199,9 @@ def main():
             else:
                 link = args.task
                 key = claims.task_key(f"Task: {link}")
-                taken = [pull for pull in open_pulls(owner, repo) if claims.task_key(pull.get("body")) == key]
+                taken = [pull for pull in task_pulls(owner, repo) if claims.task_key(pull.get("body")) == key]
                 if taken:
-                    print(f"TAKEN - #{taken[0]['number']} already claims {key}. Choose another task.")
+                    print(f"TAKEN - #{taken[0]['number']} already claims or implemented {key}. Choose another task.")
                     return 1
             pull = claim(owner, repo, link, args, slugify(key))
             time.sleep(args.wait)
