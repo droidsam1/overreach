@@ -13,7 +13,6 @@ research tasks follow in dependency order. Hardware spikes require access to a F
 
 ## Ready to implement
 
-1. [#635](https://github.com/droidsam1/overreach/issues/635) — Capture a repeatable visual baseline for the iPhone flows.
 2. [#634](https://github.com/droidsam1/overreach/issues/634) — Align error and retry patterns in Today, Plan and Recovery.
 3. [#584](https://github.com/droidsam1/overreach/issues/584) — Offer an optional easy return after a confirmed marathon.
 4. [#587](https://github.com/droidsam1/overreach/issues/587) — Compare effort across confirmed repeat easy runs, opt-in.
