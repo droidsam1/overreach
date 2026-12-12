@@ -104,8 +104,8 @@ struct RootView: View {
     /// Recovery & Progress, with the progress detail from Plan's analysis. `section` opens one detail directly.
     private func recoveryProgress(section: RecoveryProgressModel.Section?) -> some View {
         TrendsView(
-            model: recoveryModel, section: section, progressSummary: planModel.progressSummary,
-            onOpenStrengthSession: openProgressSessionReport,
+            model: recoveryModel, section: section, onOpenStrengthSession: openProgressSessionReport,
+            progressSummary: planModel.progressSummary,
             onConnectGarmin: { garminModel.start() },
             progress: { PlanProgressView(model: planModel) }
         )
@@ -114,13 +114,9 @@ struct RootView: View {
                 .task { await historyModel.load() }
                 .onDisappear { Task { await recoveryModel.load() } }
         }
-        .sheet(
-            isPresented: $showsProgressSessionReport,
-            onDismiss: { historyModel.report = nil }, content: {
-            if let report = historyModel.report {
-                SessionReportSheet(content: SessionReportContent(report))
-            }
-        })
+        .background {
+            HistorySessionReportPresenter(model: historyModel, isPresented: $showsProgressSessionReport)
+        }
     }
 
     private func openProgressSessionReport(_ sessionID: UUID) {

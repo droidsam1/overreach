@@ -208,6 +208,26 @@ public struct HistoryView: View {
     }
 }
 
+/// Presents a selected strength session's report without changing the caller's navigation path.
+public struct HistorySessionReportPresenter: View {
+    @Bindable private var model: HistoryModel
+    @Binding private var isPresented: Bool
+
+    public init(model: HistoryModel, isPresented: Binding<Bool>) {
+        self.model = model
+        _isPresented = isPresented
+    }
+
+    public var body: some View {
+        Color.clear
+            .sheet(isPresented: $isPresented, onDismiss: { model.report = nil }) {
+                if let report = model.report {
+                    SessionReportSheet(content: SessionReportContent(report))
+                }
+            }
+    }
+}
+
 struct SessionRow: View {
     let summary: SessionSummary
     var showsSources = false
