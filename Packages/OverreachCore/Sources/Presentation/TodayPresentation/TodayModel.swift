@@ -1583,7 +1583,7 @@ public final class TodayModel {
             runProgression = progression
             runningOption = RunningOption(
                 goal: goal, decision: decision, hasRunToday: !scheduledRunsToday.isEmpty,
-                lowerBody: lowerBody, progression: progression, calendar: calendar, format: format
+                lowerBody: lowerBody, progression: progression, calendar: calendar, format: format, rotation: rotation
             )
         }
     }

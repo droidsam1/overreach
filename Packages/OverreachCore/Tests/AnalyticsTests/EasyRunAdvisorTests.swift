@@ -19,7 +19,7 @@ struct EasyRunAdvisorTests {
         schedule: [PlannedRun] = [], runs: [RunActivity], withMetrics: Bool = true, painFree: Bool = false,
         runningBreak: DetectedDeload? = nil, strength: [PlannedStrength] = [],
         priority: DisciplinePriority = .balanced, lowerBody: LowerBodyLoad.Level = .none,
-        legSpacedRuns: Set<UUID> = []
+        legSpacedRuns: Set<UUID> = [], rotation: RotationProjection? = nil
     ) -> EasyRunAdvisor.Decision? {
         var metrics = DailyMetrics(day: today)
         metrics.sleepSeconds = (level == .green ? 8 : 5) * 3_600
@@ -27,7 +27,8 @@ struct EasyRunAdvisorTests {
             goal: RunningGoal(distanceMeters: 5_000, targetSeconds: 900, aimsForPainFree: painFree),
             targetDay: nil, schedule: schedule, readiness: Readiness(level: level, reasons: reasons),
             metrics: withMetrics ? metrics : nil, runs: runs, now: now, calendar: calendar, runningBreak: runningBreak,
-            strength: strength, priority: priority, lowerBody: lowerBody, legSpacedRuns: legSpacedRuns
+            strength: strength, priority: priority, lowerBody: lowerBody, rotation: rotation,
+            legSpacedRuns: legSpacedRuns
         )
     }
 
@@ -107,6 +108,50 @@ struct EasyRunAdvisorTests {
         #expect(EasyRunAdvisor.rescheduleDay(for: original, goal: goal, calendar: calendar) == nil)
         goal.priority = .running
         #expect(EasyRunAdvisor.rescheduleDay(for: original, goal: goal, calendar: calendar) == sixthDay)
+    }
+
+    @Test func projectedLegWorkScreensMoveDatesButDatedStrengthWins() {
+        let run = PlannedRun(day: today, purpose: .tempo)
+        let leg = SessionRotation.Slot(id: UUID().uuidString, name: "Legs")
+        let upper = SessionRotation.Slot(id: UUID().uuidString, name: "Upper")
+        let projection = RotationProjection(
+            cadenceDays: 2,
+            last: .init(day: today.adding(days: -1, calendar: calendar), slot: upper, demand: .none),
+            upcoming: [
+                .init(day: today.adding(days: 2, calendar: calendar), slot: leg, demand: .heavy),
+                .init(day: today.adding(days: 3, calendar: calendar), slot: upper, demand: .none),
+                .init(day: today.adding(days: 4, calendar: calendar), slot: upper, demand: .none),
+                .init(day: today.adding(days: 5, calendar: calendar), slot: upper, demand: .none),
+            ]
+        )
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([run])
+        #expect(EasyRunAdvisor.rescheduleDay(for: run, goal: goal, rotation: projection, calendar: calendar)
+            == today.adding(days: 4, calendar: calendar))
+
+        goal.setStrengthSchedule([PlannedStrength(day: today.adding(days: 2, calendar: calendar), routineID: UUID())])
+        #expect(EasyRunAdvisor.rescheduleDay(for: run, goal: goal, rotation: projection, calendar: calendar)
+            == today.adding(days: 4, calendar: calendar))
+    }
+
+    @Test func anOptionalRunNeverGetsAMoveOfferEvenWithProjectedLegWork() {
+        let optional = PlannedRun(day: today, purpose: .tempo, isOptional: true)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([optional])
+        #expect(EasyRunAdvisor.rescheduleDay(for: optional, goal: goal, calendar: calendar) == nil)
+    }
+
+    @Test func projectedRotationExplainsTheScheduleConflictWithoutBiometrics() {
+        let plan = PlannedRun(day: today, purpose: .tempo)
+        let slot = SessionRotation.Slot(id: UUID().uuidString, name: "Legs")
+        let rotation = RotationProjection(
+            cadenceDays: 2,
+            last: .init(day: today.adding(days: -2, calendar: calendar), slot: slot, demand: .heavy),
+            upcoming: [.init(day: today.adding(days: 1, calendar: calendar), slot: slot, demand: .heavy)]
+        )
+        #expect(decision(reasons: [], schedule: [plan], runs: [run(daysAgo: 2, minutes: 40)], withMetrics: false,
+                         legSpacedRuns: [plan.id], rotation: rotation)
+            == .strengthConflict(plan: plan))
     }
 
     @Test func keepsAnEasyRunWhenTheGreenDayDoseAlreadyFits() {

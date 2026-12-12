@@ -24,6 +24,8 @@ public enum EasyRunAdvisor {
         case raceToday
         case nearEvent
         case scheduledStrength
+        /// A scheduled strength session conflicts with the run's requested spacing from lower-body work.
+        case strengthConflict(plan: PlannedRun)
         case familiarEffort
         case multipleToday
         /// Lower-body strength today or a heavy session yesterday, and no run planned for today.
@@ -62,8 +64,6 @@ public enum EasyRunAdvisor {
         let liftingTomorrow = datedStrength
             ? strength.contains { $0.day == tomorrow && $0.routineID != nil }
             : rotation?.session(on: tomorrow).map { $0.demand != .none } ?? false
-        guard hasBiometricSupport(readiness, metrics: metrics, today: today, calendar: calendar) else { return nil }
-
         let start = today.adding(days: -(historyDays - 1), calendar: calendar).startDate(in: calendar)
         let resumed = runningBreak?.end.adding(days: 1, calendar: calendar).startDate(in: calendar)
         // Include a mirrored recording just outside the window before filtering by the preferred record's day.
@@ -73,8 +73,7 @@ public enum EasyRunAdvisor {
         }).filter { $0.startedAt >= min(start, resumed ?? start) }
         // A run with unknown duration still counts as activity when deciding whether to offer another today.
         let dayStart = today.startDate(in: calendar)
-        guard !completed.contains(where: { $0.startedAt.addingTimeInterval($0.durationSeconds) >= dayStart })
-        else { return nil }
+        if completed.contains(where: { $0.startedAt.addingTimeInterval($0.durationSeconds) >= dayStart }) { return nil }
         if liftingToday && !scheduledToday && priority != .running { return .scheduledStrength }
 
         // An unplanned run waits when the legs have just worked, unless the athlete puts running first. A planned run
@@ -86,6 +85,17 @@ public enum EasyRunAdvisor {
         let heavyLegsPlan = lowerBody == .yesterdayHeavy && priority != .running && scheduledToday
             ? next.flatMap { Self.qualityPurposes.contains($0.purpose) && legSpacedRuns.contains($0.id) ? $0 : nil }
             : nil
+        if let plan = next, scheduledToday, priority != .running,
+           Self.qualityPurposes.contains(plan.purpose), legSpacedRuns.contains(plan.id),
+           hasStrengthConflict(on: today, strength: strength, rotation: rotation, calendar: calendar) {
+            return .strengthConflict(plan: plan)
+        }
+        let explainSpacingConflict = scheduledToday && priority != .running && next.map {
+            Self.qualityPurposes.contains($0.purpose) && legSpacedRuns.contains($0.id)
+                && hasStrengthConflict(on: today, strength: strength, rotation: rotation, calendar: calendar)
+        } == true
+        guard hasBiometricSupport(readiness, metrics: metrics, today: today, calendar: calendar)
+            || explainSpacingConflict || heavyLegsPlan != nil else { return nil }
         let protectStrength = priority != .running && (liftingToday || liftingTomorrow)
         let protectNearby = qualityTomorrow || protectStrength || legsWorked
         let returnRuns = DeloadDetection.BreakSettings().runningReturnRuns
@@ -93,11 +103,14 @@ public enum EasyRunAdvisor {
            completed.lazy.filter({ $0.startedAt >= resumed }).prefix(returnRuns).count < returnRuns {
             return .returningFromBreak(replacePlanned: scheduledToday && next?.purpose != .easy)
         }
-        if scheduledToday, readiness.level == .green, next?.purpose != .easy, heavyLegsPlan == nil { return nil }
+        if scheduledToday, readiness.level == .green, next?.purpose != .easy, heavyLegsPlan == nil,
+           !explainSpacingConflict { return nil }
+        if explainSpacingConflict, let plan = next { return .strengthConflict(plan: plan) }
 
         let recent = completed.filter { $0.startedAt >= start && $0.durationSeconds > 0 }.suffix(5)
         let fresh = today.adding(days: -14, calendar: calendar).startDate(in: calendar)
         guard let latest = recent.last, latest.startedAt >= fresh else {
+            if explainSpacingConflict, let plan = next { return .strengthConflict(plan: plan) }
             if let heavyLegsPlan { return .heavyLegsBeforePlannedRun(plan: heavyLegsPlan, minutes: nil) }
             return allowEffortOnly && !scheduledToday && !protectNearby ? .familiarEffort : nil
         }
@@ -115,14 +128,17 @@ public enum EasyRunAdvisor {
     }
 
     /// Find a date with an empty running slot and room around the quality session.
-    public static func rescheduleDay(for run: PlannedRun, goal: TrainingGoal, calendar: Calendar) -> CalendarDay? {
+    public static func rescheduleDay(
+        for run: PlannedRun, goal: TrainingGoal, rotation: RotationProjection? = nil, calendar: Calendar
+    ) -> CalendarDay? {
         (2...7).lazy.map { run.day.adding(days: $0, calendar: calendar) }.first {
-            canReschedule(run, to: $0, goal: goal, calendar: calendar)
+            canReschedule(run, to: $0, goal: goal, rotation: rotation, calendar: calendar)
         }
     }
 
     public static func canReschedule(
-        _ run: PlannedRun, to day: CalendarDay, goal: TrainingGoal, calendar: Calendar
+        _ run: PlannedRun, to day: CalendarDay, goal: TrainingGoal, rotation: RotationProjection? = nil,
+        calendar: Calendar
     ) -> Bool {
         let first = run.day.adding(days: 2, calendar: calendar)
         let last = run.day.adding(days: 7, calendar: calendar)
@@ -135,10 +151,23 @@ public enum EasyRunAdvisor {
             guard other.id != run.id, !other.isPostponed, neighborhood.contains(other.day) else { return false }
             return other.day == day || ![.easy, .rest].contains(other.purpose)
         }
-        let strengthConflicts = goal.effectivePriority != .running && goal.scheduledStrength.contains {
-            $0.routineID != nil && neighborhood.contains($0.day)
-        }
+        let datedStrength = goal.scheduledStrength.filter { $0.routineID != nil }
+        let strengthConflicts = goal.effectivePriority != .running && (datedStrength.isEmpty
+            ? rotation?.upcoming.contains {
+                $0.demand != .none && neighborhood.contains($0.day)
+            } ?? false
+            : datedStrength.contains { neighborhood.contains($0.day) })
         return !conflicts && !strengthConflicts
+    }
+
+    private static func hasStrengthConflict(
+        on day: CalendarDay, strength: [PlannedStrength], rotation: RotationProjection?, calendar: Calendar
+    ) -> Bool {
+        let yesterday = day.adding(days: -1, calendar: calendar)
+        let tomorrow = day.adding(days: 1, calendar: calendar)
+        let dated = strength.filter { $0.routineID != nil }
+        if !dated.isEmpty { return dated.contains { $0.day == yesterday || $0.day == tomorrow } }
+        return [yesterday, tomorrow].contains { rotation?.session(on: $0).map { $0.demand != .none } ?? false }
     }
 
     private static func suggestedMinutes(

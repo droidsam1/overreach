@@ -47,7 +47,7 @@ public struct RunningOption: Hashable, Sendable {
     init(
         goal trainingGoal: TrainingGoal?, decision: EasyRunAdvisor.Decision, hasRunToday: Bool,
         lowerBody: LowerBodyLoad.Level = .none, progression: RunWalkProgression.Result? = nil,
-        calendar: Calendar, format: Format
+        calendar: Calendar, format: Format, rotation: RotationProjection? = nil
     ) {
         let goal = trainingGoal?.running
         let title = goal?.displayName(format: format) ?? L10n.text("Running")
@@ -58,6 +58,12 @@ public struct RunningOption: Hashable, Sendable {
             self.init(goal: title, advice: L10n.text("Your race is today. Follow the recovery advice above."))
         case .scheduledStrength:
             self.init(goal: title, advice: L10n.text("Keep your scheduled strength session as the priority."))
+        case .strengthConflict(let plan):
+            self = Self.heavyLegsOption(
+                title: title, plan: Self.planText(plan, isToday: true, calendar: calendar, format: format),
+                minutes: nil, adjustment: Self.moveAdjustment(plan: plan, goal: trainingGoal, calendar: calendar,
+                                                               format: format, rotation: rotation)
+            )
         case .familiarEffort:
             self.init(
                 goal: title, advice: L10n.text("If you run today, keep it easy and at a conversational pace."),
@@ -91,7 +97,8 @@ public struct RunningOption: Hashable, Sendable {
             self = Self.heavyLegsOption(
                 title: title, plan: Self.planText(next, isToday: true, calendar: calendar, format: format),
                 minutes: minutes, adjustment: minutes.flatMap {
-                    Self.adjustment(plan: next, goal: trainingGoal, minutes: $0, calendar: calendar, format: format)
+                    Self.adjustment(plan: next, goal: trainingGoal, minutes: $0, calendar: calendar, format: format,
+                                    rotation: rotation)
                 }
             )
         case .returningFromBreak(let replacePlanned):
@@ -227,11 +234,12 @@ public struct RunningOption: Hashable, Sendable {
     }
 
     private static func adjustment(
-        plan: PlannedRun?, goal: TrainingGoal?, minutes: Int, calendar: Calendar, format: Format
+        plan: PlannedRun?, goal: TrainingGoal?, minutes: Int, calendar: Calendar, format: Format,
+        rotation: RotationProjection? = nil
     ) -> Adjustment? {
         guard let plan, let goal, goal.running != nil, plan.purpose != .easy,
               plan.easingTo(minutes: minutes) != plan else { return nil }
-        let moveDay = EasyRunAdvisor.rescheduleDay(for: plan, goal: goal, calendar: calendar)
+        let moveDay = EasyRunAdvisor.rescheduleDay(for: plan, goal: goal, rotation: rotation, calendar: calendar)
         let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
         let moveTitle = moveDay.map {
             let date = $0.startDate(in: calendar).formatted(style.weekday(.wide).day().month(.abbreviated))
@@ -241,6 +249,20 @@ public struct RunningOption: Hashable, Sendable {
             original: plan, minutes: minutes, applyTitle: L10n.format("Change to {1} min easy", String(minutes)),
             keepTitle: L10n.text("Keep the planned run"), moveDay: moveDay, moveTitle: moveTitle
         )
+    }
+
+    private static func moveAdjustment(
+        plan: PlannedRun, goal: TrainingGoal?, calendar: Calendar, format: Format, rotation: RotationProjection?
+    ) -> Adjustment? {
+        guard let goal, goal.running != nil else { return nil }
+        let moveDay = EasyRunAdvisor.rescheduleDay(for: plan, goal: goal, rotation: rotation, calendar: calendar)
+        let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
+        let moveTitle = moveDay.map {
+            let date = $0.startDate(in: calendar).formatted(style.weekday(.wide).day().month(.abbreviated))
+            return L10n.format("Review move to {1}", date)
+        }
+        return Adjustment(original: plan, minutes: 0, applyTitle: L10n.text("Keep the planned run"),
+                          keepTitle: L10n.text("Keep the planned run"), moveDay: moveDay, moveTitle: moveTitle)
     }
 
     private static func planText(_ next: PlannedRun, isToday: Bool, calendar: Calendar, format: Format) -> String {

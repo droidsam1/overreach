@@ -44,6 +44,12 @@ public struct RotationProjection: Hashable, Sendable {
     /// One full cycle of projected sessions after `last`, in order.
     public let upcoming: [Session]
 
+    public init(cadenceDays: Int, last: Session, upcoming: [Session]) {
+        self.cadenceDays = cadenceDays
+        self.last = last
+        self.upcoming = upcoming
+    }
+
     /// - Parameters:
     ///   - sessions: Logged strength sessions, in any order.
     ///   - exercises: The catalog, for telling lower-body exercises apart.
