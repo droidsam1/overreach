@@ -71,6 +71,7 @@ struct StrengthMaintenanceTests {
             maintenance: intent, evaluationDay: intent.start
         ))
         #expect(volume.sessions.first?.directSets[.chest] == 2)
+        #expect(volume.weekly.workingSets == 2)
         let findings = MuscleBalance.findings(
             plan: block, routines: [routine], exercises: exercises, exerciseSettings: [:], profile: profile,
             evaluationDay: intent.start
