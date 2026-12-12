@@ -97,6 +97,17 @@ struct PostMarathonReturnTests {
         #expect(assessment(profile, runs: [run], on: -1) == nil)
     }
 
+    @Test func unknownTimingUsesFinishDayForThe48HourOption() throws {
+        let run = race()
+        let confirmed = profile(race: run)
+        let early = try #require(assessment(confirmed, runs: [run], on: 1))
+        #expect(early.finishTimingKnown == false)
+        #expect(early.elapsedHours == 24)
+        #expect(early.options == [.comfortableWalkOrRest])
+        let later = try #require(assessment(confirmed, runs: [run], on: 2))
+        #expect(later.elapsedHours == 48)
+    }
+
     @Test func earlyAndLaterOptionsRespectRestAndSymptoms() throws {
         let run = race()
         let profile = profile(race: run)
@@ -118,9 +129,15 @@ struct PostMarathonReturnTests {
     @Test func reportsUpcomingQualityRunConflict() throws {
         let run = race()
         let intervals = PlannedRun(day: day(4), purpose: .intervals, durationMinutes: 45)
-        let profile = profile(race: run, extra: [intervals])
-        let result = try #require(assessment(profile, runs: [run], on: 2))
+        let athlete = profile(race: run, extra: [intervals])
+        let result = try #require(assessment(athlete, runs: [run], on: 2))
         #expect(result.conflicts == [.hardRun(id: intervals.id, day: day(4), purpose: .intervals)])
+        let daySeven = PlannedRun(day: day(7), purpose: .intervals, durationMinutes: 45)
+        let dayEight = PlannedRun(day: day(8), purpose: .intervals, durationMinutes: 45)
+        let boundaryProfile = profile(race: run, extra: [daySeven, dayEight])
+        let boundary = try #require(assessment(boundaryProfile, runs: [run], on: 2))
+        #expect(boundary.conflicts.contains(.hardRun(id: daySeven.id, day: day(7), purpose: .intervals)))
+        #expect(!boundary.conflicts.contains(.hardRun(id: dayEight.id, day: day(8), purpose: .intervals)))
     }
 
     @Test func reportsUpcomingLowerBodyRoutine() throws {
@@ -138,6 +155,43 @@ struct PostMarathonReturnTests {
             today: day(2), now: day(2).startDate(in: calendar).addingTimeInterval(86_000), calendar: calendar
         ))
         #expect(result.conflicts == [.lowerBodyStrength(id: assignment.id, day: day(4))])
+    }
+
+    @Test func postponementIncludesLowerBodyRoutineButKeepsExplicitRestAndRace() async throws {
+        let run = race()
+        let leg = Exercise(name: "Squat", primaryMuscles: [.quadriceps])
+        let routine = Routine(name: "Legs", exerciseIDs: [leg.id])
+        let assignment = PlannedStrength(day: day(4), routineID: routine.id)
+        let nextRace = PlannedRun(day: day(5), purpose: .race, distanceMeters: 10_000)
+        var goal = try #require(profile(race: run, extra: [nextRace]).goal)
+        goal.setStrengthSchedule([assignment])
+        let result = try #require(PostMarathonReturn.assess(
+            .init(goal: goal, runs: [run], routines: [routine], exercises: [leg]), today: day(2),
+            now: day(2).startDate(in: calendar).addingTimeInterval(86_000), calendar: calendar
+        ))
+        let proposal = try #require(PostMarathonReturn.propose(result, goal: goal))
+        #expect(proposal.postponedStrength.map(\.id) == [assignment.id])
+        #expect(proposal.postponedGoal.scheduledStrength == [PlannedStrength(id: assignment.id, day: day(4))])
+        #expect(proposal.postponedGoal.scheduledRuns.contains(nextRace))
+
+        let store = MarathonProfileStore(AthleteProfile(goal: goal))
+        let actions = PostMarathonReturnActions(profiles: store)
+        try await actions.apply(PostMarathonReturnReview(proposal: proposal), alternative: .postpone)
+        let applied = await store.profile()
+        #expect(applied.goal?.scheduledStrength == proposal.postponedGoal.scheduledStrength)
+        try await actions.apply(PostMarathonReturnReview(proposal: proposal), alternative: .postpone)
+        let reapplied = await store.profile()
+        #expect(reapplied == applied)
+        try await actions.undo()
+        let undone = await store.profile()
+        #expect(undone.goal == goal)
+
+        let restProtected = try #require(PostMarathonReturn.assess(
+            .init(goal: goal, runs: [run], routines: [routine], exercises: [leg], restDays: [day(4)]),
+            today: day(2), now: day(2).startDate(in: calendar).addingTimeInterval(86_000), calendar: calendar
+        ))
+        #expect(restProtected.conflicts.isEmpty)
+        #expect(try #require(PostMarathonReturn.propose(restProtected, goal: goal)).postponedStrength.isEmpty)
     }
 
     @Test func easingProposalKeepsIdentityAndCanBeUndone() async throws {

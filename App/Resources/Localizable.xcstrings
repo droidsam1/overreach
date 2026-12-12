@@ -18981,19 +18981,19 @@
         }
       }
     },
-    "Or postpone the hard runs and choose new dates later in Plan.": {
+    "Or postpone the hard sessions and choose new dates later in Plan.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "O pospón las carreras exigentes y elige otras fechas más adelante en Plan."
+            "value": "O pospón las sesiones intensas y elige nuevas fechas más adelante en Plan."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ou pospón as carreiras esixentes e escolle outras datas máis adiante en Plan."
+            "value": "Ou apraza as sesións intensas e escolle novas datas máis adiante en Plan."
           }
         }
       }
@@ -20341,19 +20341,19 @@
         }
       }
     },
-    "Postpone hard runs": {
+    "Postpone hard sessions": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posponer las carreras exigentes"
+            "value": "Aplazar sesiones intensas"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pospoñer as carreiras esixentes"
+            "value": "Atrasar sesións intensas"
           }
         }
       }
@@ -38017,6 +38017,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} · Forza do tren inferior"
+          }
+        }
+      }
+    },
+    "{1} · Lower-body strength → Rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · Fuerza de tren inferior → Descanso"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · Forza do tren inferior → Descanso"
           }
         }
       }

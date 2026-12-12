@@ -151,12 +151,16 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                                 .font(.footnote)
                         }
                     }
-                    if !review.proposal.postponedRuns.isEmpty {
-                        Text("Or postpone the hard runs and choose new dates later in Plan.")
+                    if !review.proposal.postponedRuns.isEmpty || !review.proposal.postponedStrength.isEmpty {
+                        Text("Or postpone the hard sessions and choose new dates later in Plan.")
                             .font(.footnote)
                         ForEach(review.proposal.postponedRuns) { run in
                             Text(L10n.format("{1} · {2} → Postponed", run.day.description,
                                              run.purpose.displayName)).font(.footnote)
+                        }
+                        ForEach(review.proposal.postponedStrength, id: \.id) { change in
+                            Text(L10n.format("{1} · Lower-body strength → Rest", change.day.description))
+                                .font(.footnote)
                         }
                     }
                     if !review.proposal.assessment.conflicts.isEmpty {
@@ -179,8 +183,8 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                         }
                             .buttonStyle(PrimaryButtonStyle())
                     }
-                    if !review.proposal.postponedRuns.isEmpty {
-                        Button("Postpone hard runs") {
+                    if !review.proposal.postponedRuns.isEmpty || !review.proposal.postponedStrength.isEmpty {
+                        Button("Postpone hard sessions") {
                             Task { await model.applyPostMarathonReturn(alternative: .postpone) }
                         }
                         .buttonStyle(SecondaryButtonStyle())
