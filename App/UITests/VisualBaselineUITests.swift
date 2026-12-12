@@ -133,6 +133,7 @@ final class VisualBaselineUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = [
             "-ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "-history.layout", "list",
             "-settings.appearance", appearance, "-UIPreferredContentSizeCategoryName", textSize,
         ] + fixture
         app.launch()

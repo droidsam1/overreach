@@ -171,7 +171,7 @@ final class AppContainer {
             runSources: metricsSources, backup: backup
         )
         if Self.isUITesting, CommandLine.arguments.contains("-ui-testing-ai-import") {
-            Task { await model.read(pasted: Self.visualBaselineReply) }
+            Task { await model.read(pasted: [Self.visualBaselineReply]) }
         }
         return model
     }
