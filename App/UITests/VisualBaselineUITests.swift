@@ -11,6 +11,16 @@ final class VisualBaselineUITests: XCTestCase {
     func testAccessibilityBaseline() { captureBaseline(accessibilityText: true) }
     func testTrainStandardBaseline() { captureTrainingBaseline(accessibilityText: false) }
     func testTrainAccessibilityBaseline() { captureTrainingBaseline(accessibilityText: true) }
+    func testAccessibilityDetailsBaseline() {
+        continueAfterFailure = true
+        textSize = "UICTContentSizeCategoryAccessibilityXXXL"
+        for mode in ["light", "dark"] {
+            appearance = mode
+            flow("Recovery") { try captureRecovery(accessibilityText: true) }
+            flow("Garmin") { try captureGarmin(accessibilityText: true) }
+        }
+        app.terminate()
+    }
 
     private func captureBaseline(accessibilityText: Bool) {
         continueAfterFailure = true
@@ -73,20 +83,7 @@ final class VisualBaselineUITests: XCTestCase {
                 try capture("assistant-import", ready: app.navigationBars["AI plan"])
             }
             flow("Recovery") {
-                launch(["-ui-testing-baseline"])
-                try tab("Recovery")
-                let recovery = app.scrollViews.buttons.matching(
-                    NSPredicate(format: "label BEGINSWITH %@", "Recovery")
-                ).firstMatch
-                try capture("recovery-root", ready: recovery)
-                try tap(recovery)
-                let coverage = app.buttons["Source and coverage"].firstMatch
-                try capture("recovery-reading", ready: coverage)
-                try tap(coverage)
-                try capture("recovery-source", ready: coverage)
-                let trends = app.staticTexts["Trends"]
-                try reveal(trends, swipes: 40)
-                try capture("recovery-chart", ready: trends)
+                try captureRecovery(accessibilityText: accessibilityText)
             }
             flow("Settings and Exercises") {
                 launch()
@@ -96,12 +93,7 @@ final class VisualBaselineUITests: XCTestCase {
                 try capture("exercises", ready: app.navigationBars["Exercises"])
             }
             flow("Garmin") {
-                launch()
-                try tap(app.buttons["Settings"])
-                try tap(button(containing: "Garmin"))
-                try capture("garmin-welcome", ready: app.buttons["Get started"])
-                try tap(app.buttons["Get started"])
-                try capture("garmin-create-key", ready: app.descendants(matching: .any)["Step 1"])
+                try captureGarmin(accessibilityText: accessibilityText)
             }
             flow("Onboarding") {
                 launch(["-ui-testing-onboarding"])
@@ -122,6 +114,38 @@ final class VisualBaselineUITests: XCTestCase {
                 try capture("recovery-loading", ready: app.navigationBars["Recovery & Progress"])
             }
             app.terminate()
+        }
+    }
+
+    private func captureRecovery(accessibilityText: Bool) throws {
+        launch(["-ui-testing-baseline"])
+        try tab("Recovery")
+        let recovery = app.scrollViews.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Recovery")
+        ).firstMatch
+        try capture("recovery-root", ready: recovery)
+        try tap(recovery)
+        let coverage = app.buttons["Source and coverage"].firstMatch
+        try capture("recovery-reading", ready: coverage)
+        try tap(coverage)
+        try capture("recovery-source", ready: coverage)
+        let trends = app.staticTexts["Trends"]
+        try reveal(trends, swipes: 40)
+        if accessibilityText { app.swipeUp() }
+        try capture("recovery-chart", ready: trends)
+    }
+
+    private func captureGarmin(accessibilityText: Bool) throws {
+        launch()
+        try tap(app.buttons["Settings"])
+        try tap(button(containing: "Garmin"))
+        try capture("garmin-welcome", ready: app.buttons["Get started"])
+        try tap(app.buttons["Get started"])
+        let firstStep = app.descendants(matching: .any)["Step 1"]
+        try capture("garmin-create-key", ready: firstStep)
+        if accessibilityText {
+            try reveal(firstStep)
+            try capture("garmin-key-instructions", ready: firstStep)
         }
     }
 

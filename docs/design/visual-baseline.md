@@ -26,6 +26,7 @@ Set `UI_SIMULATOR_NAME` for the compact pass. The helper matches the selected Xc
 The default behavioral UI suite skips this capture class; select it explicitly to generate the baseline.
 For logger-only changes, select `testTrainStandardBaseline` or `testTrainAccessibilityBaseline` through
 the same diagnostics workflow. These run the identical Train and completed-Today paths without the other flows.
+`testAccessibilityDetailsBaseline` replays Recovery and Garmin at accessibility text size after framing changes.
 
 Download the workflow artifacts. `captures/manifest.json` maps attachment labels to exported image files;
 the `.xcresult` retains named screenshots and per-capture text metadata even when tests pass.
@@ -56,6 +57,8 @@ The import opens the normal validation preview; it does not bypass the importer 
 | Recovery | `recovery-empty`, `recovery-root`, `recovery-reading`, `recovery-source`, `recovery-chart`, `recovery-retry`, `recovery-loading` |
 | Other | `settings`, `exercises`, `garmin-welcome`, `garmin-create-key`, `onboarding`, `whats-new`, `assistant`, `assistant-preview`, `assistant-import` |
 
+The compact pass also saves `garmin-key-instructions` after scrolling to the first numbered instruction.
+
 The History day capture selects today, which is empty until a workout is logged. The populated activity
 detail is captured separately. Reading/source captures cover the first recovery metric, and the chart
 capture covers the beginning of the Trends region. These are viewport captures, not full-page exports.
@@ -72,7 +75,8 @@ Inspect the result bundle and do not treat absent labels as reviewed.
 Initial rendered findings are tracked in [#653](https://github.com/droidsam1/overreach/pull/653):
 [secondary text contrast](https://github.com/droidsam1/overreach/issues/666),
 [Today action below the first viewport](https://github.com/droidsam1/overreach/issues/670), and
-[blank Recovery loading state](https://github.com/droidsam1/overreach/issues/671). Each issue links its
+[blank Recovery loading state](https://github.com/droidsam1/overreach/issues/671), and
+[truncated Garmin accessibility actions](https://github.com/droidsam1/overreach/issues/672). Each issue links its
 capture label, run, commit and display configuration. For subsequent passes, record
 the run URL, SHA, screenshot label and observation beside each finding. Compare page/surface separation,
 primary and secondary text, brand/action roles, caution/critical/done tones and activity colors in both
