@@ -209,7 +209,7 @@ final class AppContainer {
             },
             dismissedSourceWarningSignature: Self.dismissedSourceWarningSignature,
             saveDismissedSourceWarningSignature: { signature in
-                UserDefaults.standard.set(signature, forKey: Self.dismissedSourceWarningSignatureKey)
+                UserDefaults.standard.set(signature, forKey: "today.sourceWarning.dismissedSignature")
             },
             rotationFeedback: rotationFeedback
         )
