@@ -22,6 +22,7 @@ extension AppContainer {
     static func uiTesting() -> AppContainer {
         let suite = uiTestingSuite
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
+        UserDefaults.standard.removeObject(forKey: "history.layout")
         let status = DefaultsOnboardingStatus(suiteName: suite)
         if !CommandLine.arguments.contains("-ui-testing-onboarding") { status.markOnboardingCompleted() }
         if !CommandLine.arguments.contains("-ui-testing-whats-new") {
@@ -138,5 +139,8 @@ private struct VisualBaselineSource: MetricsSource {
         }
     }
 
-    private enum BaselineError: Error { case unavailable }
+    private enum BaselineError: LocalizedError {
+        case unavailable
+        var errorDescription: String? { "Synthetic recovery source unavailable." }
+    }
 }

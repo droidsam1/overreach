@@ -61,8 +61,9 @@ capture covers the beginning of the Trends region. These are viewport captures, 
 Missing states: all onboarding pages after the first; Garmin browser/key validation and connected/error
 states; Assistant import confirmation/result; Today loading/source retry; Train save/draft failure;
 History filtered-empty/retry; Plan empty/retry; Recovery per-metric missing data and 90-day selection.
-No production data or live service is needed to reproduce the included states. A failed assertion marks
-the run incomplete: inspect its result bundle and do not treat absent labels as reviewed.
+No production data or live service is needed to reproduce the included states. Each flow starts afresh.
+A missing state fails the run and records a labeled diagnostic, then the remaining flows continue.
+Inspect the result bundle and do not treat absent labels as reviewed.
 
 ## Review record
 
