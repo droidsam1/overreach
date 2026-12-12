@@ -4,6 +4,17 @@ import Foundation
 import TrainingServices
 
 extension PlanProjection {
+    var postMarathonReturn: PostMarathonReturn.Assessment? {
+        guard let goal, let runs = snapshot.runs, let profile = snapshot.profile else { return nil }
+        return PostMarathonReturn.assess(
+            .init(goal: goal, runs: runs.map { $0.applying(profile.timeTrialRuns ?? []) },
+                  sessions: snapshot.strengthSessions, routines: snapshot.routines, exercises: snapshot.exercises,
+                  restDays: Set(profile.restDays)),
+            today: snapshot.today, now: snapshot.today.adding(days: 1, calendar: snapshot.calendar)
+                .startDate(in: snapshot.calendar).addingTimeInterval(-1), calendar: snapshot.calendar
+        )
+    }
+
     var runningAssessment: RunningIntensityAssessment? {
         guard let goal, goal.running != nil else { return nil }
         return RunningIntensityAssessment.assess(
@@ -40,6 +51,19 @@ extension PlanProjection {
         if assessment.realism == .farBeyond {
             result.append(.init("runGoalFarBeyond", "goal.running", "Choose a later date or a slower time.",
                                 evidence: RunningIntensity.zoneEvidence))
+        }
+        if let returnReview = postMarathonReturn {
+            let summary = returnReview.conflicts.map { conflict -> String in
+                switch conflict {
+                case let .hardRun(_, day, purpose): "\(purpose.rawValue) on \(day)"
+                case let .heavyLegs(_, day): "lower-body strength on \(day)"
+                }
+            }.joined(separator: "; ")
+            let correction = summary.isEmpty
+                ? "Confirmed road marathon on \(returnReview.finishDay): consider rest, walking or easy return."
+                : "After the confirmed road marathon on \(returnReview.finishDay), review: \(summary)."
+            result.append(.init("postMarathonReturn", "schedule", correction,
+                                evidence: returnReview.evidence))
         }
         return result
     }

@@ -1626,21 +1626,24 @@ the coordinator checked the proposed actions and core sources. These entries sup
 not new shipped rules. See the [gap map and review limits](evidence-readiness-and-hybrid.md#third-pass-recovery-and-overreaching-2026-12-11).
 Useful coaching heuristics are eligible when their benefit, limits, missing-data behavior and overrides are explicit.
 
-### `post-marathon-easy-return` — limited (recovery outcomes; proposed)
+### `post-marathon-easy-return` — limited (recovery outcomes)
 A 64-finisher road-marathon trial found no detected muscle-damage blood-marker disadvantage from moderate
 running/elliptical at 48, 96 and 144 h versus rest, and a jump-performance advantage at one time point.
 A 24-runner half-marathon MRI study found slower imaging recovery with moderate/high running beginning at 24 h.
 Different events, timing, doses and endpoints prevent a universal active-recovery prescription or safety claim.
 Higdon and Pfitzinger support gradual easy returns, with different schedules (coaching practice).
-→ [#584](https://github.com/droidsam1/overreach/issues/584): after a confirmed completed road marathon, offer
-rest/comfortable walking early and an optional familiar shorter easy return later, with normal movement and settling
-soreness. Review hard run/heavy-leg conflicts for seven days; seven is not a recovery deadline. An editable first
-example of min(20 min, half usual recent easy duration), only when known, is a heuristic. Symptoms take precedence.
+→ After an explicitly confirmed linked road race recording between 40 and 44.5 km, show event context through finish
+day 7. The window is a coaching review period, not a recovery deadline. During the first 48 hours offer comfortable
+walking or rest; after that, offer an editable familiar easy outing or rest. An example of min(20 min, half usual
+recent easy duration), only when known, is a heuristic. Review planned quality runs and scheduled lower-body routines
+in the next seven days. Symptoms and explicit rest days take precedence. No hard-work clearance is implied.
 Refs: [Martinez-Navarro et al. 2021](https://pubmed.ncbi.nlm.nih.gov/33251988/) (abstract checked),
 [Zhou et al. 2026](https://doi.org/10.1186/s13102-026-01640-w) (methods/results sections checked by subagent),
 [Higdon](https://www.halhigdon.com/training-programs/post-marathon-recovery/novice-post-marathon/),
 [Pfitzinger](https://www.runnersworld.com/advanced/a20825180/marathon-recovery-part-ii/).
-Reviewed 2026-12-11: optional return support, no hard-work clearance or mandatory rest clock.
+Reviewed 2026-12-12: the event assessment requires an explicitly completed planned road race linked to its recorded
+race activity; actual finish time drives the 48-hour option and calendar day drives the review window. Optional
+return support only; no hard-work clearance or mandatory rest clock.
 
 ### `sleep-opportunity-after-shorter-week` — heuristic (limited intervention evidence)
 Walsh's athlete consensus supports individual sleep opportunity and schedule review, with caution when someone
