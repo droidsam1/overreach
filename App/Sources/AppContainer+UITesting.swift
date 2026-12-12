@@ -31,6 +31,10 @@ extension AppContainer {
                     isDeclared: true, routineIDs: [routine.id]
                 ),
             ]
+            let run = PlannedRun(day: CalendarDay(Date()).adding(days: 3), purpose: .easy)
+            profile.goal = TrainingGoal(
+                kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: run
+            )
         }
         if CommandLine.arguments.contains("-ui-testing-equipment"),
            let row = exercises.first(where: { $0.name == "Seated Row (Cable)" }) {

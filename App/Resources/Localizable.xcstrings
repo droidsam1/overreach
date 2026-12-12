@@ -20222,6 +20222,23 @@
         }
       }
     },
+    "Planning": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planificación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planificación"
+          }
+        }
+      }
+    },
     "Please give only a clinician referral message, with no training or nutrition advice.": {
       "extractionState": "manual",
       "localizations": {

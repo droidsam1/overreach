@@ -40,31 +40,9 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     if let message = model.errorMessage {
                         InlineNotice(Text(message), tone: .critical) { Task { await reload() } }
                     }
-                    if let pending = model.pendingBlockStrength {
-                        Card { PendingBlockStrengthLabel(row: pending) }
-                    }
                     nextSessionCard
                     weekCard
-                    postMarathonReturnCard
-                    postMarathonReturnUndo
-                    weekReplanLink
-                    if let editor = model.maintenanceEditor() {
-                        NavigationLink {
-                            MaintenanceView(model: editor)
-                                .onDisappear { Task { await reload() } }
-                        } label: {
-                            NavigationCardRow(title: "Strength maintenance", symbolName: "calendar.badge.clock")
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    if let row = model.pendingDeloadRows.first {
-                        Card {
-                            VStack(alignment: .leading, spacing: Spacing.small) {
-                                SectionHeader(Text("Recent break"))
-                                DeloadQuestionView(model: model, row: row)
-                            }
-                        }
-                    }
+                    planningPrompts
                     links
                 }
                 .padding(Spacing.medium)
@@ -85,6 +63,37 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                 WeekReplanView(model: model)
             }
             .calendarEditors(model: model, run: $runEditor, strength: $strengthEditor)
+        }
+    }
+
+    @ViewBuilder private var planningPrompts: some View {
+        let hasPrompts = model.pendingBlockStrength != nil || model.postMarathonReturnReview != nil
+            || model.canUndoPostMarathonReturn || model.weekReplanDetails != nil || model.canUndoWeekReplan
+            || model.maintenanceEditor() != nil || !model.pendingDeloadRows.isEmpty
+        if hasPrompts {
+            Card {
+                VStack(alignment: .leading, spacing: Spacing.medium) {
+                    SectionHeader(Text("Planning"))
+                    if let pending = model.pendingBlockStrength {
+                        PendingBlockStrengthLabel(row: pending)
+                    }
+                    postMarathonReturnCard
+                    postMarathonReturnUndo
+                    weekReplanLink
+                    if let editor = model.maintenanceEditor() {
+                        NavigationLink {
+                            MaintenanceView(model: editor)
+                                .onDisappear { Task { await reload() } }
+                        } label: {
+                            NavigationCardRow(title: "Strength maintenance", symbolName: "calendar.badge.clock")
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if let row = model.pendingDeloadRows.first {
+                        DeloadQuestionView(model: model, row: row)
+                    }
+                }
+            }
         }
     }
 
@@ -230,7 +239,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                         NavigationLink {
                             HybridCalendarView(model: model)
                         } label: {
-                            Text("Hybrid calendar").frame(maxWidth: .infinity, minHeight: 44)
+                            Text("Calendar").frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(PrimaryButtonStyle())
                     }

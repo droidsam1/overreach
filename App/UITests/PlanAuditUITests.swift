@@ -32,4 +32,27 @@ final class PlanAuditUITests: XCTestCase {
         dismiss.tap()
         XCTAssertFalse(dismiss.exists)
     }
+
+    func testNextSessionLeadsOverPendingPlanningPromptsAtLargestTextSize() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-ui-testing", "-ui-testing-plan", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+        ]
+        app.launch()
+
+        let plan = app.tabBars.buttons["Plan"]
+        XCTAssertTrue(plan.waitForExistence(timeout: 10))
+        plan.tap()
+        XCTAssertTrue(app.navigationBars["Plan"].waitForExistence(timeout: 10))
+
+        let next = app.staticTexts["Next dated session"]
+        let planning = app.staticTexts["Planning"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        XCTAssertTrue(planning.exists)
+        XCTAssertLessThan(next.frame.minY, planning.frame.minY)
+        XCTAssertTrue(app.buttons["Calendar"].exists)
+        XCTAssertFalse(app.buttons["Hybrid calendar"].exists)
+    }
 }
