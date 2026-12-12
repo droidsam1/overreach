@@ -55,4 +55,32 @@ final class PlanAuditUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Calendar"].exists)
         XCTAssertFalse(app.buttons["Hybrid calendar"].exists)
     }
+
+    func testProgressSessionOpensReportWithoutPushingAnotherProgressScreen() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-ui-testing", "-ui-testing-plan", "-ui-testing-progress-session",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
+        app.launch()
+
+        let recovery = app.tabBars.buttons["Recovery"]
+        XCTAssertTrue(recovery.waitForExistence(timeout: 10))
+        recovery.tap()
+        let progress = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Progress")).firstMatch
+        XCTAssertTrue(progress.waitForExistence(timeout: 10))
+        progress.tap()
+        XCTAssertTrue(app.navigationBars["Progress"].waitForExistence(timeout: 10))
+
+        let sessions = app.buttons["View sessions"]
+        XCTAssertTrue(sessions.waitForExistence(timeout: 10))
+        sessions.tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Progress report fixture")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.tap()
+
+        XCTAssertTrue(app.navigationBars["Progress report fixture"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "working sets")).firstMatch.exists)
+    }
 }

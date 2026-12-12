@@ -36,6 +36,25 @@ extension AppContainer {
                 kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: run
             )
         }
+        if CommandLine.arguments.contains("-ui-testing-progress-session"),
+           let squat = exercises.first(where: { $0.name == "Squat (Barbell)" }) {
+            let session = StrengthSession(
+                name: "Progress report fixture", startedAt: Date().addingTimeInterval(-86_400),
+                endedAt: Date().addingTimeInterval(-85_200),
+                entries: [ExerciseEntry(
+                    exerciseID: squat.id,
+                    sets: [WorkoutSet(weightKg: 80, reps: 5), WorkoutSet(weightKg: 80, reps: 5)]
+                )]
+            )
+            let store = InMemoryStore(
+                sessions: [session], exercises: exercises, profile: profile, routines: routines
+            )
+            return AppContainer(
+                workouts: store, exercises: store, checkIns: store, profiles: store,
+                progression: store, routines: store,
+                onboardingStatus: status, metricsSources: []
+            )
+        }
         if CommandLine.arguments.contains("-ui-testing-equipment"),
            let row = exercises.first(where: { $0.name == "Seated Row (Cable)" }) {
             // Pin the prescription so the equipment UI test exercises load adjustment independently of defaults.
