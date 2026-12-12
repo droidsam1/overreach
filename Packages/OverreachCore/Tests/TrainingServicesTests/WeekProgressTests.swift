@@ -82,10 +82,18 @@ struct WeekProgressTests {
         #expect(week.days.first { $0.day == day(19) }?.state == .empty)
     }
 
-    @Test func pastDaysWithoutTrainingAreRest() throws {
+    @Test func pastUnplannedDaysAreImplicitRestAndScheduledDaysAreMissed() throws {
         let week = try #require(progress(.init(sessions: [session(legs, on: 17)])))
 
-        #expect(week.days.map(\.done) == [.restLogged, .strength, .nothing, .nothing, .nothing, .nothing, .nothing])
+        #expect(week.days.map(\.displayState) == [
+            .restImplied, .strengthDone, .empty, .empty, .empty, .empty, .empty,
+        ])
+    }
+
+    @Test func missedRequiredWorkIsNotCountedAsRest() throws {
+        let week = try #require(progress(.init(strength: [PlannedStrength(day: day(16), routineID: legs)])))
+        #expect(week.days[0].state == .missed)
+        #expect(week.days[0].displayState == .missed)
     }
 
     @Test func aPlanWithABlockReportsItsWeek() throws {
@@ -142,7 +150,7 @@ struct WeekProgressTests {
         )))
 
         #expect(week.days.map(\.state) == [
-            .strengthDone, .runDone, .restLogged, .plannedRun, .plannedStrength, .empty, .empty,
+            .strengthDone, .runDone, .restLogged, .plannedOptionalRun, .plannedStrength, .empty, .empty,
         ])
     }
 }

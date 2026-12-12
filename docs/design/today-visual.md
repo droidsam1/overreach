@@ -30,9 +30,11 @@ Today and the charts all read it). Green, amber and red are states and never mea
 | Done border, dark / light | `#3A2E66` / `#CFC2F6` | `#1E3F66` / `#B5CDF2` | `#5C2A4A` / `#F5B8D9` | `#1E4F4A` / `#A7DDD5` |
 
 **One vocabulary for days.** Every surface that draws a week (Today, Plan, any future one) uses `WeekDayState`
-(Domain), decided by `WeekProgress.Day.state` and drawn through `WeekDayKind(_:isToday:)` (`DomainDisplay`): filled =
-done, outline = planned, the symbol and colour name the activity (a planned run is a blue runner, a planned lift a violet
-dumbbell), a ring marks today while it is open. Never add a per-screen day enum or map a state in a feature.
+(Domain), decided by `WeekProgress.Day.displayState` and drawn through `WeekDayKind(_:)` (`DomainDisplay`): filled =
+done, solid outline = required planned, dashed outline and faded symbol = optional, neutral outline = missed, a quiet
+labelled outline = implied rest, teal = logged rest, a tiny dot = empty. The symbol and colour name the activity (a
+planned run is a blue runner, a planned lift a violet dumbbell). Today is a separate halo and bold weekday initial
+around the day's state. A one-line legend names the encodings. Never add a per-screen day enum or map a state in a feature.
 `scripts/check-repo.py` and the tests in `DomainDisplayTests` and `DesignSystemTests` enforce it.
 
 Done takes the colour of what was done (`StatusTone.completed(_:)`): strength violet, run blue, walk pink, rest teal.
@@ -75,7 +77,8 @@ sleep, resting HR; ACWR ("Load") replaces one when it is a reason. Missing data 
 ## Your week
 
 Header "Your week" + block week on the right. Seven-day strip: filled circle for done (strength, run), teal
-circle for rest logged, outline for planned, highlighted ring for today, dashed for nothing. Progress bar with
+circle for rest logged, solid outline for required planned, dashed outline for optional, muted outline for missed,
+quiet labelled outline for implied rest, tiny dot for empty, halo for today. Progress bar with
 strength and run segments and one summary line. Divider, then today's session: icon tile, title, one detail line,
 tag "Today" or "Adjusted" (the planned run struck through when the advice changed it).
 

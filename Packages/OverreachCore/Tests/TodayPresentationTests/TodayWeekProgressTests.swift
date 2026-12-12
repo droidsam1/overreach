@@ -138,7 +138,7 @@ struct TodayWeekProgressTests {
         )
         let week = try #require(loaded.yourWeek)
 
-        #expect(week.days[6].state == .plannedRun)
+        #expect(week.days[6].state == .plannedOptionalRun)
     }
 
     @Test func aDayWithBothPlannedShowsStrength() async throws {

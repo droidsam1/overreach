@@ -15258,6 +15258,23 @@
         }
       }
     },
+    "Missed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No realizado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non realizado"
+          }
+        }
+      }
+    },
     "Missed sessions changed this week's plan.": {
       "extractionState": "manual",
       "localizations": {
@@ -18603,6 +18620,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Semana opcional de baixa carga"
+          }
+        }
+      }
+    },
+    "Optional run": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera opcional"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira opcional"
+          }
+        }
+      }
+    },
+    "Optional strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza opcional"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza opcional"
           }
         }
       }
@@ -22513,6 +22564,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descansa hoxe. Volve adestrar aos poucos cando te atopes ben."
+          }
+        }
+      }
+    },
+    "Rest, not logged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso, sin registrar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso, sen rexistrar"
           }
         }
       }

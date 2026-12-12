@@ -9,7 +9,11 @@ extension WeekDayState {
         case .runDone: L10n.text("Run done")
         case .bothDone: L10n.text("Strength and run done")
         case .restLogged: L10n.text("Rest logged")
+        case .restImplied: L10n.text("Rest, not logged")
+        case .missed: L10n.text("Missed")
         case .plannedStrength, .plannedRun: L10n.text("Planned")
+        case .plannedOptionalStrength: L10n.text("Optional strength")
+        case .plannedOptionalRun: L10n.text("Optional run")
         case .empty: L10n.text("Nothing planned")
         }
     }

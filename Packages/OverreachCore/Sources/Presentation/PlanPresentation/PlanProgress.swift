@@ -97,7 +97,7 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
         let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
         initial = date.formatted(style.weekday(.narrow))
         let weekday = date.formatted(style.weekday(.wide))
-        state = day.state
+        state = day.displayState
         isToday = day.isToday
         accessibilityLabel = state.accessibilityLabel(weekday: weekday, isToday: day.isToday)
     }

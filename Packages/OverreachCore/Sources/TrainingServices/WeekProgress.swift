@@ -26,6 +26,11 @@ public struct WeekProgress: Hashable, Sendable {
         public let done: Done
         public let plannedStrength: Bool
         public let plannedRun: Bool
+        public let plannedOptionalStrength: Bool
+        public let plannedOptionalRun: Bool
+        public let missedStrength: Bool
+        public let missedRun: Bool
+        public let referenceDay: CalendarDay
         /// The day falls inside a deload: fewer sessions are intended, not missed.
         public let isDeload: Bool
 
@@ -34,12 +39,25 @@ public struct WeekProgress: Hashable, Sendable {
         /// The one answer every week strip draws (Today and Plan).
         public var state: WeekDayState {
             switch done {
-            case .strength: .strengthDone
-            case .run: .runDone
-            case .both: .bothDone
-            case .restLogged: .restLogged
-            case .nothing: plannedStrength ? .plannedStrength : plannedRun ? .plannedRun : .empty
+            case .strength: return .strengthDone
+            case .run: return .runDone
+            case .both: return .bothDone
+            case .restLogged: return .restLogged
+            case .nothing:
+                if missedStrength || missedRun { return .missed }
+                if plannedStrength { return .plannedStrength }
+                if plannedRun { return .plannedRun }
+                if plannedOptionalStrength { return .plannedOptionalStrength }
+                if plannedOptionalRun { return .plannedOptionalRun }
+                return .empty
             }
+        }
+
+        public var displayState: WeekDayState {
+            if done == .nothing, !isPlanned, !plannedOptionalStrength, !plannedOptionalRun, day < referenceDay {
+                return .restImplied
+            }
+            return state
         }
     }
 
@@ -105,7 +123,8 @@ public struct WeekProgress: Hashable, Sendable {
         let inWeek = Set(weekDays)
         let completed = inputs.sessions.filter { $0.isCompleted(through: now) }
         let sessionDays = Set(completed.map { CalendarDay($0.startedAt, calendar: calendar) })
-        let plannedStrength = inputs.strength.filter { inWeek.contains($0.day) && $0.routineID != nil }
+        let allStrength = inputs.strength.filter { inWeek.contains($0.day) && $0.routineID != nil }
+        let plannedStrength = allStrength.filter { !isOptional($0, in: inputs.currentBlock) }
         let scheduledRuns = inputs.runs.filter { inWeek.contains($0.day) && $0.purpose != .rest && !$0.isPostponed }
         let plannedRuns = scheduledRuns.filter { !$0.isOptional }
 
@@ -140,13 +159,21 @@ public struct WeekProgress: Hashable, Sendable {
             case (true, true): .both
             case (true, false): .strength
             case (false, true): .run
-            // A past day with no training is a rest day, logged or not.
-            case (false, false): rests.contains(day) || day < today ? .restLogged : .nothing
+            case (false, false): rests.contains(day) ? .restLogged : .nothing
             }
+            let optionalRun = scheduledRuns.contains { $0.day == day && $0.isOptional && $0.completion == nil }
+            let requiredStrength = plannedStrength.contains { $0.day == day }
+            let optionalStrength = allStrength.contains { $0.day == day } && !requiredStrength
+            let requiredRun = scheduledRuns.contains { $0.day == day && !$0.isOptional && $0.completion == nil }
+            let stateOutcome: Done = outcome == .nothing && day < today && (requiredStrength || requiredRun)
+                ? .nothing : outcome
             return Day(
-                day: day, isToday: day == today, done: outcome,
-                plannedStrength: plannedStrength.contains { $0.day == day },
-                plannedRun: scheduledRuns.contains { $0.day == day && $0.completion == nil },
+                day: day, isToday: day == today, done: stateOutcome,
+                plannedStrength: requiredStrength,
+                plannedRun: requiredRun,
+                plannedOptionalStrength: optionalStrength,
+                plannedOptionalRun: optionalRun, missedStrength: day < today && requiredStrength,
+                missedRun: day < today && requiredRun, referenceDay: today,
                 isDeload: inputs.deloadDays.contains(day)
             )
         }
@@ -161,6 +188,11 @@ public struct WeekProgress: Hashable, Sendable {
                 || days.contains(where: \.isPlanned)
         )
         return progress.hasActivity ? progress : nil
+    }
+
+    private static func isOptional(_ planned: PlannedStrength, in block: TrainingBlock?) -> Bool {
+        guard let block, let routineID = planned.routineID else { return false }
+        return block.optionalRoutineIDs.contains(routineID)
     }
 
     /// The weekly target of the running block and the sessions of its routines done this week (any strength

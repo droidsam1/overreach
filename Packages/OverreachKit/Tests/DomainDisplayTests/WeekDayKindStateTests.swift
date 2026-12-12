@@ -17,11 +17,10 @@ struct WeekDayKindStateTests {
         #expect(WeekDayKind(.runDone, isToday: false) == .runDone)
     }
 
-    @Test func todayIsARingOnlyWhileTheDayIsOpen() {
+    @Test func todayDoesNotReplaceTheUnderlyingDayState() {
         for state in WeekDayState.allCases {
             let kind = WeekDayKind(state, isToday: true)
-            #expect((kind == .today) == state.isOpen)
-            #expect(kind == .today || kind == WeekDayKind(state, isToday: false))
+            #expect(kind == WeekDayKind(state, isToday: false))
         }
     }
 }

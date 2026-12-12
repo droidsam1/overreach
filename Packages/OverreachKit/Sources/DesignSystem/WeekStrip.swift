@@ -5,19 +5,21 @@ public enum WeekDayKind: Sendable, CaseIterable {
     case strengthDone
     case runDone
     case restLogged
+    case restImplied
+    case missed
     case plannedStrength
     case plannedRun
-    /// Today with nothing logged yet.
-    case today
+    case plannedOptionalStrength
+    case plannedOptionalRun
     /// Nothing done or planned.
     case empty
 
     var color: Color {
         switch self {
-        case .strengthDone, .plannedStrength: ActivityPalette.strength
-        case .runDone, .plannedRun: ActivityPalette.run
+        case .strengthDone, .plannedStrength, .plannedOptionalStrength: ActivityPalette.strength
+        case .runDone, .plannedRun, .plannedOptionalRun: ActivityPalette.run
         case .restLogged: ActivityPalette.rest
-        case .today: Color.primary
+        case .restImplied, .missed: Color.secondary
         case .empty: Color.secondary
         }
     }
@@ -25,15 +27,16 @@ public enum WeekDayKind: Sendable, CaseIterable {
     /// Every colour comes with a symbol; empty days have none.
     var symbolName: String? {
         switch self {
-        case .strengthDone, .plannedStrength: Symbols.strength
-        case .runDone, .plannedRun: Symbols.run
+        case .strengthDone, .plannedStrength, .plannedOptionalStrength: Symbols.strength
+        case .runDone, .plannedRun, .plannedOptionalRun: Symbols.run
         case .restLogged: Symbols.rest
-        case .today: "circle.fill"
+        case .restImplied, .missed: nil
         case .empty: nil
         }
     }
 
     var isFilled: Bool { self == .strengthDone || self == .runDone }
+    var isOptional: Bool { self == .plannedOptionalStrength || self == .plannedOptionalRun }
 }
 
 /// One cell of the strip. `accessibilityLabel` is the whole sentence, such as "Tuesday: run done".
@@ -41,16 +44,19 @@ public struct WeekDay: Identifiable, Sendable {
     public let id: Int
     public let initial: String
     public let kind: WeekDayKind
+    public let isToday: Bool
     public let accessibilityLabel: String
     /// A small dot under the circle: a day that suits an easy run. It adds no block and no new circle kind.
     public let marksRunWindow: Bool
 
     public init(
-        id: Int, initial: String, kind: WeekDayKind, accessibilityLabel: String, marksRunWindow: Bool = false
+        id: Int, initial: String, kind: WeekDayKind, accessibilityLabel: String, isToday: Bool = false,
+        marksRunWindow: Bool = false
     ) {
         self.id = id
         self.initial = initial
         self.kind = kind
+        self.isToday = isToday
         self.marksRunWindow = marksRunWindow
         self.accessibilityLabel = accessibilityLabel
     }
@@ -81,8 +87,8 @@ private struct DayCell: View {
         let kind = day.kind
         VStack(spacing: Spacing.xSmall) {
             Text(verbatim: day.initial)
-                .font(.caption.weight(kind == .today ? .heavy : .regular))
-                .foregroundStyle(kind == .today ? Color.primary : Color.secondary)
+                .font(.caption.weight(day.isToday ? .heavy : .regular))
+                .foregroundStyle(day.isToday ? Color.primary : Color.secondary)
             // Shrinks to the cell's width so seven days still fit at accessibility text sizes.
             circle
                 .frame(maxWidth: min(diameter, 60), maxHeight: min(diameter, 60))
@@ -100,22 +106,31 @@ private struct DayCell: View {
     @ViewBuilder private var circle: some View {
         let kind = day.kind
         ZStack {
+            if day.isToday { Circle().strokeBorder(Color.primary.opacity(0.35), lineWidth: 3).padding(-4) }
             if kind.isFilled {
                 Circle().fill(kind.color)
             } else if kind == .empty {
-                Circle().strokeBorder(kind.color.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
-            } else if kind == .today {
-                Circle().strokeBorder(kind.color, lineWidth: 3)
+                Circle().fill(kind.color.opacity(0.28)).frame(width: 4, height: 4)
+            } else if kind.isOptional {
+                Circle().strokeBorder(kind.color.opacity(0.65), style: StrokeStyle(lineWidth: 2, dash: [3, 2]))
+            } else if kind == .missed || kind == .restImplied {
+                Circle().strokeBorder(kind.color.opacity(0.45), lineWidth: 1.5)
             } else {
                 Circle().strokeBorder(kind.color, lineWidth: 2)
             }
             if let symbol = kind.symbolName {
                 Image(systemName: symbol)
-                    .font(.system(size: kind == .today ? 6 : 14, weight: .semibold))
-                    .foregroundStyle(kind.isFilled ? StatusTone.positive.onAccent : kind.color)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(symbolColor(kind))
                     .accessibilityHidden(true)
             }
         }
+    }
+
+    private func symbolColor(_ kind: WeekDayKind) -> Color {
+        if kind.isFilled { return StatusTone.positive.onAccent }
+        if kind.isOptional { return kind.color.opacity(0.6) }
+        return kind.color
     }
 }
 
@@ -135,8 +150,8 @@ private let previewDays: [WeekDay] = [
     .init(id: 0, initial: "M", kind: .strengthDone, accessibilityLabel: "Monday: strength done"),
     .init(id: 1, initial: "T", kind: .runDone, accessibilityLabel: "Tuesday: run done"),
     .init(id: 2, initial: "W", kind: .restLogged, accessibilityLabel: "Wednesday: rest logged"),
-    .init(id: 3, initial: "T", kind: .today, accessibilityLabel: "Thursday: today"),
+    .init(id: 3, initial: "T", kind: .plannedRun, isToday: true, accessibilityLabel: "Thursday, today: planned run"),
     .init(id: 4, initial: "F", kind: .plannedStrength, accessibilityLabel: "Friday: strength planned"),
     .init(id: 5, initial: "S", kind: .plannedRun, accessibilityLabel: "Saturday: run planned"),
-    .init(id: 6, initial: "S", kind: .empty, accessibilityLabel: "Sunday: nothing planned"),
+    .init(id: 6, initial: "S", kind: .plannedOptionalRun, accessibilityLabel: "Sunday: optional run"),
 ]

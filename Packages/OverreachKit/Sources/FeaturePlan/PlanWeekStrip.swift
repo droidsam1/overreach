@@ -14,7 +14,8 @@ struct PlanWeekStrip: View {
     private static func weekDay(_ day: PlanWeekDay) -> WeekDay {
         let kind = WeekDayKind(day.state, isToday: day.isToday)
         return WeekDay(
-            id: day.id.hashValue, initial: day.initial, kind: kind, accessibilityLabel: day.accessibilityLabel
+            id: day.id.hashValue, initial: day.initial, kind: kind, accessibilityLabel: day.accessibilityLabel,
+            isToday: day.isToday
         )
     }
 }

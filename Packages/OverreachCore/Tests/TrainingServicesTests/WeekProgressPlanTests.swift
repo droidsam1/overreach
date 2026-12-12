@@ -40,7 +40,8 @@ struct WeekProgressPlanTests {
         #expect(week.runsPlanned == 1)
         #expect(week.sessionsPlanned == 1)
         // The day still shows the optional run.
-        #expect(week.days.first { $0.day == day(20) }?.plannedRun == true)
+        #expect(week.days.first { $0.day == day(20) }?.plannedOptionalRun == true)
+        #expect(week.days.first { $0.day == day(20) }?.state == .plannedOptionalRun)
     }
 
     @Test func theBlockMinimumIsTheWeeklyTargetAndExtrasDoNotCount() throws {
@@ -101,7 +102,7 @@ struct WeekProgressPlanTests {
         let inputs = WeekProgress.Inputs(currentBlock: block(perWeek: 0))
         let week = try #require(WeekProgress.make(inputs, now: now, calendar: calendar))
         #expect(week.sessionsPlanned == 0 && week.sessionsDone == 0)
-        #expect(week.days.filter { $0.day < day(18) }.allSatisfy { $0.done == .restLogged })
+        #expect(week.days.filter { $0.day < day(18) }.allSatisfy { $0.displayState == .restImplied })
     }
 
     @Test func aRestBlockStillShowsItsOwnRunsAsTheOnlyPlannedSessions() throws {

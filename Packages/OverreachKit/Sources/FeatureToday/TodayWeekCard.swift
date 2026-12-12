@@ -164,6 +164,7 @@ struct TodayWeekCard: View {
         let kind = WeekDayKind(cell.state, isToday: cell.isToday)
         return WeekDay(
             id: cell.id.hashValue, initial: cell.label, kind: kind, accessibilityLabel: cell.accessibilityLabel,
+            isToday: cell.isToday,
             marksRunWindow: cell.hasRunWindow
         )
     }

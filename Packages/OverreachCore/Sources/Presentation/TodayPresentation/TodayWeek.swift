@@ -66,8 +66,10 @@ extension TodayWeek {
             let window = today.runWindowDays.contains(day.day) && day.done == .nothing && !day.isPlanned
             let windowNote = window ? ". " + L10n.text("Good day for an easy run") : ""
             return DayCell(
-                id: day.day, label: label, state: day.state, isToday: day.isToday, hasRunWindow: window,
-                accessibilityLabel: day.state.accessibilityLabel(weekday: full, isToday: day.isToday) + windowNote
+                id: day.day, label: label, state: day.displayState, isToday: day.isToday, hasRunWindow: window,
+                accessibilityLabel: day.displayState.accessibilityLabel(
+                    weekday: full, isToday: day.isToday
+                ) + windowNote
             )
         }
         let planned = progress.sessionsPlanned
