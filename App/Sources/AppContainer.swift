@@ -166,10 +166,14 @@ final class AppContainer {
     // MARK: Feature factories
 
     func makePlanImportModel() -> PlanImportModel {
-        PlanImportModel(
+        let model = PlanImportModel(
             exercises: exercises, routines: routines, progression: progression, profiles: profiles,
             runSources: metricsSources, backup: backup
         )
+        if Self.isUITesting, CommandLine.arguments.contains("-ui-testing-ai-import") {
+            Task { await model.read(pasted: Self.visualBaselineReply) }
+        }
+        return model
     }
 
     func enqueuePlanDocument(_ url: URL) { pendingPlanDocuments.append(url) }

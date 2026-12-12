@@ -33,6 +33,15 @@ final class VisualBaselineUITests: XCTestCase {
             capture("history-list", ready: button(startingWith: "Baseline strength"))
             tap(button(startingWith: "Baseline strength"))
             capture("history-detail", ready: app.navigationBars["Baseline strength"])
+            app.navigationBars.buttons.firstMatch.tap()
+            if accessibilityText {
+                tap(app.buttons["Show as"])
+                tap(app.buttons["Calendar"])
+            } else {
+                tap(app.segmentedControls.buttons["Calendar"])
+            }
+            tap(app.navigationBars.buttons["Today"])
+            capture("history-day", ready: app.navigationBars["History"])
 
             launch(["-ui-testing-baseline"])
             tab("Train")
@@ -40,9 +49,13 @@ final class VisualBaselineUITests: XCTestCase {
             tap(app.buttons["Start empty session"])
             tap(app.buttons["Add exercise"])
             tap(app.buttons["Bench Press (Barbell)"])
-            capture("train-live", ready: app.buttons["Add set"])
-            tap(app.buttons["Add set"])
-            let done = app.buttons["Set 1 done"].firstMatch
+            tap(app.buttons["Exercise options"].firstMatch)
+            tap(app.buttons["Use last time's values"])
+            let firstSets = app.buttons.matching(identifier: "Set 1 done")
+            XCTAssertGreaterThan(firstSets.count, 0)
+            let done = firstSets.element(boundBy: firstSets.count - 1)
+            for _ in 0..<12 where !done.isHittable { app.swipeUp() }
+            capture("train-live", ready: done)
             tap(done)
             capture("train-rest", ready: button(containing: "Skip rest"))
             tap(app.buttons["Finish"])
@@ -72,6 +85,11 @@ final class VisualBaselineUITests: XCTestCase {
             tap(app.buttons["Preview report"])
             capture("assistant-preview", ready: app.navigationBars["Preview report"])
 
+            launch(["-ui-testing-baseline", "-ui-testing-plan", "-ui-testing-ai-import"])
+            tab("Plan")
+            tap(button(startingWith: "Ask AI"))
+            capture("assistant-import", ready: app.navigationBars["AI plan"])
+
             launch(["-ui-testing-baseline"])
             tab("Recovery")
             capture("recovery-root", ready: button(startingWith: "Recovery"))
@@ -97,12 +115,15 @@ final class VisualBaselineUITests: XCTestCase {
 
             launch(["-ui-testing-onboarding"])
             capture("onboarding", ready: app.buttons["Skip setup"])
-            launch(["-ui-testing-whats-new"])
+            launch(["-ui-testing-baseline", "-ui-testing-whats-new"])
             capture("whats-new", ready: app.buttons["Continue"])
 
             launch(["-ui-testing-baseline", "-ui-testing-source-failure"])
             tab("Recovery")
             capture("recovery-retry", ready: app.buttons["Try again"])
+            launch(["-ui-testing-baseline", "-ui-testing-source-loading"])
+            tab("Recovery")
+            capture("recovery-loading", ready: app.navigationBars["Recovery & Progress"])
             app.terminate()
         }
     }

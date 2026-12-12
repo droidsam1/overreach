@@ -8,6 +8,13 @@ extension AppContainer {
 
     static let uiTestingSuite = "overreach.ui-testing"
 
+    static let visualBaselineReply = """
+    {"format":"overreach.plan","version":2,"routines":[
+      {"id":"baseline-upper","name":"Baseline upper","focus":"strength",
+       "exercises":["Bench Press (Barbell)","Bent Over Row (Barbell)"]}
+    ]}
+    """
+
     static var isUITesting: Bool { CommandLine.arguments.contains(uiTestingArgument) }
 
     /// Deterministic wiring for UI tests: the built-in exercises in memory, no Health, Garmin or weather, and the
