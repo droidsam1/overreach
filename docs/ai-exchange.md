@@ -527,4 +527,4 @@ Plan versions 1 and 2 prescribe serial exercises. Pairing is edited in Train and
 contract or the context pack's logger metadata. A plan with `pairs`, `groups`, `supersets` or pair IDs is rejected
 rather than imported with serial rest. Replacing an existing paired routine is blocked: explicitly unpair it in
 Train first, or import a separately named routine. Existing serial plans remain readable. Changing this requires
-a new plan version with pair wire types, schema and template; see ADR-0065. Backup v6 preserves all pair settings.
+a new plan version with pair wire types, schema and template; see ADR-0066. Backup v6 preserves all pair settings.

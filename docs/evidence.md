@@ -657,7 +657,7 @@ Pair type, rest and equipment access matter. The 2026 paired-set review concerns
 broader review gives no general adaptation advantage to advanced methods. A naturalbodybuilding forum thread
 raises equipment-access constraints, not evidence about gains. No fixed recovery-day penalty follows from lactate.
 → Optional user-selected pairs ([#582](https://github.com/droidsam1/overreach/issues/582)); see
-[ADR-0065](adr/0065-explicit-accessory-pairs.md). Confirm non-competing accessory intent and equipment access.
+[ADR-0066](adr/0066-explicit-accessory-pairs.md). Confirm non-competing accessory intent and equipment access.
 Keep heavy/power/priority lifts separate and preserve editable same-exercise recovery. Higher session effort is
 not a missed muscular RIR signal. No automatic pairing, pre-fatigue recommendation or extra recovery days.
 Refs: [Zhang et al. 2025](https://doi.org/10.1007/s40279-025-02176-8) (results and limitations checked),

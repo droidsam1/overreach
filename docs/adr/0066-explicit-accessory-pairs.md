@@ -1,4 +1,4 @@
-# 0065 — Explicit accessory pairs
+# 0066 — Explicit accessory pairs
 
 - **Status:** Accepted
 - **Date:** 2026-12-11
