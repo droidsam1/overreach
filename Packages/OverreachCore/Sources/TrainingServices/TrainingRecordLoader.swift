@@ -83,6 +83,14 @@ public struct TrainingRecordLoader: Sendable {
                 settings: settings, calendar: calendar
             )
         }
+
+        public func postMarathonReturn(
+            profile: AthleteProfile?, now: Date, calendar: Calendar = .current
+        ) -> PostMarathonReturn.Assessment? {
+            record.postMarathonReturn(
+                profile: profile, today: CalendarDay(now, calendar: calendar), now: now, calendar: calendar
+            )
+        }
     }
 
     public func load(
