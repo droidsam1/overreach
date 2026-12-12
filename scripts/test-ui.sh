@@ -15,15 +15,17 @@ else
 fi
 
 # xcodebuild starts testing while a cold simulator is still booting, and the first tap can be lost. Boot the
-# newest iPhone 16 and wait until it has finished.
+# requested iPhone on the selected Xcode's SDK runtime and wait until it has finished.
 export UI_SIMULATOR_NAME="${UI_SIMULATOR_NAME:-iPhone 16}"
+export UI_SIMULATOR_RUNTIME="${UI_SIMULATOR_RUNTIME:-$(xcrun --sdk iphonesimulator --show-sdk-version)}"
 simulator=$(xcrun simctl list devices available --json | python3 -c '
 import json, os, sys
 found = [([int(n) for n in runtime.split(".iOS-")[1].split("-")], device["udid"])
          for runtime, devices in json.load(sys.stdin)["devices"].items() if ".iOS-" in runtime
+         and runtime.split(".iOS-")[1].replace("-", ".") == os.environ["UI_SIMULATOR_RUNTIME"]
          for device in devices if device["name"] == os.environ["UI_SIMULATOR_NAME"]]
 if not found:
-    sys.exit("No available simulator named " + os.environ["UI_SIMULATOR_NAME"])
+    sys.exit("No available " + os.environ["UI_SIMULATOR_NAME"] + " on iOS " + os.environ["UI_SIMULATOR_RUNTIME"])
 print(max(found)[1])')
 xcrun simctl bootstatus "$simulator" -b
 
@@ -35,6 +37,7 @@ xcrun simctl status_bar "$simulator" override --time '9:41' --dataNetwork wifi -
     xcodebuild -version
     xcrun simctl list devices available --json
     echo "Selected simulator: $simulator ($UI_SIMULATOR_NAME)"
+    echo "Selected runtime: iOS $UI_SIMULATOR_RUNTIME"
     echo 'Locale: en_US; language: en; text size and appearance: per attachment metadata'
     date -u '+Capture run: %Y-%m-%dT%H:%M:%SZ'
 } > build/ui-environment.txt

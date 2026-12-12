@@ -7,7 +7,7 @@ Tracking: [#635](https://github.com/droidsam1/overreach/issues/635), following t
 
 Run the **Visual baseline** workflow on the branch under review. It runs the real app twice per device:
 light and dark, English / `en_US`, iPhone 16 at Large text and iPhone SE (3rd generation) at Accessibility XXXL.
-It uses Xcode 16.4 on macOS 15, with the newest installed compatible iOS runtime. A missing simulator fails
+It uses Xcode 16.4 on macOS 15, with the matching iOS 18.5 simulator runtime. A missing simulator fails
 explicitly; it never silently substitutes a larger phone.
 
 Before this workflow is available on main, use **UI diagnostics**, with the branch selected:
@@ -21,7 +21,8 @@ gh workflow run ui-diagnostics.yml --ref <branch> \
 ```
 
 On a Mac, generate the project with XcodeGen, then run the same test through `scripts/test-ui.sh`.
-Set `UI_SIMULATOR_NAME` for the compact pass. Start with a clean `build/UITests.xcresult` destination.
+Set `UI_SIMULATOR_NAME` for the compact pass. The helper matches the selected Xcode's simulator SDK version;
+`UI_SIMULATOR_RUNTIME` can explicitly select another installed runtime. Start with a clean result destination.
 The default behavioral UI suite skips this capture class; select it explicitly to generate the baseline.
 
 Download the workflow artifacts. `captures/manifest.json` maps attachment labels to exported image files;

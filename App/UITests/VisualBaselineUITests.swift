@@ -83,7 +83,7 @@ final class VisualBaselineUITests: XCTestCase {
             launch(["-ui-testing-baseline", "-ui-testing-plan"])
             tab("Plan")
             tap(button(startingWith: "Ask AI"))
-            capture("assistant", ready: app.buttons["Preview report"])
+            capture("assistant", ready: app.navigationBars["Ask AI"])
             tap(app.buttons["Preview report"])
             capture("assistant-preview", ready: app.navigationBars["Preview report"])
 
