@@ -134,6 +134,7 @@ public final class PlanModel {
     let clock: @Sendable () -> Date
     let calendar: Calendar
     private let runSources: [any MetricsSource]
+    private let activityMatchChoices: @MainActor () -> ActivityMatchChoices
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
     private let recordedStrength: (any RecordedStrengthSource)?
     private let weekReplanLoader: TrainingRecordLoader?
@@ -149,6 +150,7 @@ public final class PlanModel {
         clock: @escaping @Sendable () -> Date = { Date() },
         calendar: Calendar = .current, runSources: [any MetricsSource] = [],
         recordedStrength: (any RecordedStrengthSource)? = nil,
+        activityMatchChoices: @escaping @MainActor () -> ActivityMatchChoices = { .init() },
         balanceDismissals: MuscleBalanceDismissals = .init(),
         weekReplanLoader: TrainingRecordLoader? = nil,
         runTemperature: @escaping @Sendable (RunActivity) async -> Double? = { _ in nil },
@@ -162,6 +164,7 @@ public final class PlanModel {
         self.calendar = calendar
         self.routines = routines
         self.runSources = runSources
+        self.activityMatchChoices = activityMatchChoices
         self.runningTrack = runningTrack
         self.recordedStrength = recordedStrength
         self.dismissals = balanceDismissals
@@ -533,10 +536,20 @@ public final class PlanModel {
             errorMessage = L10n.text("Some exercise settings could not be read, so this analysis may be incomplete.")
         }
         let exercises = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let profile = profile
         let calendar = calendar
         let routines = (try? await routines?.allRoutines()) ?? []
-        let runReading = await SourceReader(sources: runSources).readRuns(from: start, to: now)
+        let runReading = await SourceReader(sources: runSources).readRuns(
+            from: start, to: now, choices: activityMatchChoices().runs
+        )
+        guard activeLoad == load else { return }
+        if !runReading.failed {
+            let updated = await RunCompletionSync.reconcile(
+                profile, runs: runReading.activities, repository: profiles, now: now, calendar: calendar
+            )
+            guard activeLoad == load else { return }
+            profile = updated
+        }
+        let profile = profile
         let review = await weekReplanLoader?.weekReplan(
             profile: profile, now: now, sessions: sessions, runReading: runReading, calendar: calendar
         )
@@ -794,12 +807,16 @@ extension PlanModel {
         let saved = draft.completion.map {
             RunningCompletionChoice(completion: $0, title: L10n.text("Linked run"))
         }
-        guard selectedDay <= CalendarDay(now, calendar: calendar) else { return [] }
-        let activities = await SourceReader(sources: runSources).readRuns(from: start, to: end).activities
+        guard start <= now else { return [] }
+        let activities = await SourceReader(sources: runSources).readRuns(
+            from: start, to: end, choices: activityMatchChoices().runs
+        ).activities
         let otherLinks = (profile.goal?.scheduledRuns ?? []).filter { $0.id != draft.id }.compactMap(\.completion)
-        let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).hour().minute()
+        let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
+            .weekday().day().month(.abbreviated).hour().minute()
         let choices = activities.filter { activity in
-            CalendarDay(activity.startedAt, calendar: calendar) == selectedDay
+            NearbyRunMatching.acceptsDate(activity.startedAt, for: selectedDay, purpose: draft.purpose,
+                                          calendar: calendar)
                 && activity.durationSeconds.isFinite && activity.durationSeconds >= 0
                 && activity.startedAt.addingTimeInterval(activity.durationSeconds) <= now
                 && !otherLinks.contains { $0.matches(activity) }
@@ -815,7 +832,9 @@ extension PlanModel {
         let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).day().month(.abbreviated).year()
         let status: String?
         if let completion = entry.completion {
-            status = recordedRunStatus(on: CalendarDay(completion.startedAt, calendar: calendar))
+            let recordedDay = CalendarDay(completion.startedAt, calendar: calendar)
+            status = recordedDay == entry.day ? recordedRunStatus(on: recordedDay)
+                : L10n.format("Completed on {1}", completion.startedAt.formatted(style))
         } else if entry.isPostponed {
             status = L10n.text("Postponed")
         } else if isPast, entry.purpose != .rest {
@@ -847,7 +866,14 @@ extension PlanModel {
                 }
                 // An edit prepared against an entry that was removed cannot recreate it.
                 guard isNew == (index == nil), canSchedule(entry, among: schedule) else { return false }
-                if let index { schedule[index] = entry } else { schedule.append(entry) }
+                if let index {
+                    let existing = schedule[index]
+                    let unlinked = existing.completion != nil && entry.completion == nil
+                    schedule[index] = unlinked || existing.skipsAutomaticLink == true
+                        ? entry.skippingAutomaticLink() : entry
+                } else {
+                    schedule.append(entry)
+                }
             } else {
                 guard let index else { return true }
                 schedule.remove(at: index)
@@ -891,10 +917,11 @@ extension PlanModel {
             return false
         }
         if let completion = entry.completion {
-            guard CalendarDay(completion.startedAt, calendar: calendar) == entry.day,
+            guard NearbyRunMatching.acceptsDate(completion.startedAt, for: entry.day,
+                                               purpose: entry.purpose, calendar: calendar),
                   completion.durationSeconds.isFinite, completion.durationSeconds >= 0,
                   completion.startedAt.addingTimeInterval(completion.durationSeconds) <= clock() else {
-                errorMessage = L10n.text("Choose a completed run from this date.")
+                errorMessage = L10n.text("Choose a completed run within the allowed dates.")
                 return false
             }
             if others.compactMap(\.completion).contains(where: { $0.matches(completion) }) {

@@ -10,7 +10,7 @@ struct ExercisePairBackupTests {
         for version in 1...6 {
             let data = Data("{\"formatVersion\":\(version),\"createdAt\":0}".utf8)
             let old = try BackupCodec.decode(data)
-            #expect(old.formatVersion == 7)
+            #expect(old.formatVersion == BackupDocument.currentFormatVersion)
             #expect(old.routines.isEmpty)
         }
         let firstExercise = UUID(), secondExercise = UUID()

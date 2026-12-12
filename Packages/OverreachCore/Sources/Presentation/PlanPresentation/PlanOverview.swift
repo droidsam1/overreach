@@ -21,11 +21,18 @@ extension PlanModel {
 
     /// The next dated sessions and rest days, soonest first.
     public var nextSessionRows: [HybridCalendarRow] {
-        Array(upcomingCalendarRows.prefix(Self.nextSessionCount))
+        Array(pendingCalendarRows.prefix(Self.nextSessionCount))
     }
 
     /// There are dated entries beyond `nextSessionRows`.
-    public var hasMoreSessions: Bool { upcomingCalendarRows.count > Self.nextSessionCount }
+    public var hasMoreSessions: Bool { pendingCalendarRows.count > Self.nextSessionCount }
+
+    private var pendingCalendarRows: [HybridCalendarRow] {
+        upcomingCalendarRows.filter { row in
+            if case let .run(run) = row { return run.entry.completion == nil }
+            return true
+        }
+    }
 
     /// The goal and its target date on one line.
     public var goalSummary: String {

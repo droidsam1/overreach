@@ -297,7 +297,32 @@ struct PlanModelTests {
         #expect(model.upcomingRunningEntries.allSatisfy { $0.ceilingWarning == nil })
     }
 
-    @Test func requiresAnExplicitLinkAndRejectsASecondLinkToTheMirroredRun() async throws {
+    @Test func optionalRunLinksAcrossDatesAndRespectsUnlink() async throws {
+        let day = CalendarDay(now, calendar: calendar)
+        let tomorrow = day.adding(days: 1, calendar: calendar)
+        let planned = PlannedRun(day: tomorrow, purpose: .easy, durationMinutes: 28, isOptional: true)
+        let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: planned)
+        let run = RunActivity(id: "watch", source: .garmin, startedAt: now.addingTimeInterval(-3_600),
+                              durationSeconds: 2_080, distanceMeters: 4_570)
+        let (model, store) = await model(runSources: [CalendarRunSource(run: run)])
+        try await store.save(AthleteProfile(goal: goal))
+        await model.load()
+
+        let row = try #require(model.upcomingRunningEntries.first)
+        let saved = try await store.profile()
+        #expect(saved.goal?.scheduledRuns.first?.completion?.matches(run) == true)
+        #expect(row.entry.day == tomorrow)
+        #expect(row.entry.completion?.startedAt == run.startedAt)
+        #expect(model.nextSessionRows.isEmpty)
+
+        var edit = model.editRunningEntry(row.entry)
+        edit.completion = nil
+        #expect(await model.saveRunningEntry(edit))
+        await model.load()
+        #expect(model.upcomingRunningEntries.first?.entry.completion == nil)
+    }
+
+    @Test func rejectsASecondLinkToTheMirroredRun() async throws {
         let start = now.addingTimeInterval(-2 * 86_400)
         let run = RunActivity(id: "watch", source: .garmin, startedAt: start, durationSeconds: 1_200, distanceMeters: 3_000)
         let mirror = RunActivity(id: "health", source: .appleHealth, startedAt: start.addingTimeInterval(30),

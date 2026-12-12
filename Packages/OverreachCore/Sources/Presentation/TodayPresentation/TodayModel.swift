@@ -86,6 +86,7 @@ public final class TodayModel {
         return optionalExtraCandidates
     }
     public private(set) var runningOption: RunningOption?
+    public private(set) var runLinkSuggestions: [RunLinkSuggestion] = []
     /// A recorded run to ask about pain, for goals that aim for pain-free running.
     public private(set) var runPainPrompt: RunPainPrompt?
     public private(set) var runEffortPrompt: RunEffortPrompt?
@@ -1088,31 +1089,7 @@ public final class TodayModel {
         activeLoad = loadID
         activeLoadCount += 1
         isLoading = true
-        newSectionHints = []
-        scheduledStrengthToday = nil
-        pendingBlockStrength = nil
-        rotationSummary = nil
-        scheduledRunsToday = []
-        weekProgress = nil
-        weekReplanReason = nil
-        strengthTargetMet = false
-        usualStrengthMinutes = nil
-        strengthOption = nil
-        optionalExtraCandidates = []
-        strengthInputs = nil
-        runningOption = nil
-        runWindows = []
-        runProgression = nil
-        heroTrainingAction = .train
-        rotationDecision = nil
-        liftRunContext = nil
-        legResponseRelevant = false
-        rotationSwapRoutine = nil
-        nameBasedRotationRoutine = nil
-        rotationSaveError = nil
-        recentRunPain = false
-        resetRecentPrompts()
-        dogRunCandidates = []
+        resetForLoad()
         defer {
             if activeLoad == loadID {
                 isLoading = false
@@ -1122,11 +1099,28 @@ public final class TodayModel {
 
         let today = CalendarDay(now, calendar: calendar)
         if optionalStrengthDay != today { optionalStrengthDay = nil }
-        let profile = try? await profiles?.profile()
+        let storedProfile = try? await profiles?.profile()
         async let garminConnection = garmin?.connection()
         let snapshot = await recordLoader.load(
-            now: now, profile: profile, settings: readinessSettings, calendar: calendar
+            now: now, profile: storedProfile, settings: readinessSettings, calendar: calendar
         )
+        guard activeLoad == loadID else { return }
+        let profile: AthleteProfile?
+        var linkSuggestions: [RunLinkSuggestion] = []
+        if let storedProfile, let profiles, !snapshot.record.runReadFailed {
+            let runs = RunDeduplication.resolve(snapshot.runOriginals, choices: activityMatchChoices().runs)
+                .runs.map(\.activity)
+            profile = await RunCompletionSync.reconcile(
+                storedProfile, runs: runs, repository: profiles, now: now, calendar: calendar
+            )
+            if let goal = profile?.goal, goal.kind == .hybrid {
+                linkSuggestions = NearbyRunMatching.find(
+                    schedule: goal.scheduledRuns, runs: runs, now: now, calendar: calendar
+                ).suggested.map { RunLinkSuggestion($0, calendar: calendar) }
+            }
+        } else {
+            profile = storedProfile
+        }
         let fuelling = await snapshot.fuellingAssessment(
             profile: profile, source: bodyMass, now: now, calendar: calendar
         )
@@ -1141,6 +1135,7 @@ public final class TodayModel {
         }.value
         let garminConnected = await garminConnection != nil
         guard activeLoad == loadID else { return }
+        runLinkSuggestions = linkSuggestions
         if let profile { format.weightUnit = profile.weightUnit }
         fuellingGuidance = FuellingGuidance(
             cue: fuelling.cue, menstrualFlags: fuelling.menstrualFlags, reportedConcern: fuelling.reportedConcern
@@ -1207,6 +1202,35 @@ public final class TodayModel {
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
         return formatter.string(from: day.startDate(in: calendar))
+    }
+
+    private func resetForLoad() {
+        newSectionHints = []
+        scheduledStrengthToday = nil
+        pendingBlockStrength = nil
+        rotationSummary = nil
+        scheduledRunsToday = []
+        weekProgress = nil
+        weekReplanReason = nil
+        strengthTargetMet = false
+        usualStrengthMinutes = nil
+        strengthOption = nil
+        optionalExtraCandidates = []
+        strengthInputs = nil
+        runningOption = nil
+        runWindows = []
+        runProgression = nil
+        heroTrainingAction = .train
+        rotationDecision = nil
+        liftRunContext = nil
+        legResponseRelevant = false
+        rotationSwapRoutine = nil
+        nameBasedRotationRoutine = nil
+        rotationSaveError = nil
+        recentRunPain = false
+        resetRecentPrompts()
+        runLinkSuggestions = []
+        dogRunCandidates = []
     }
 
     private func loadRecentTraining(
@@ -1597,6 +1621,15 @@ public final class TodayModel {
         }
         profile.goal = goal
         guard (try? await profiles.save(profile)) != nil else { return false }
+        await load(now: now)
+        return true
+    }
+
+    public func confirmRunLink(_ suggestion: RunLinkSuggestion, now: Date = .now) async -> Bool {
+        guard let profiles, runLinkSuggestions.contains(where: { $0.id == suggestion.id }),
+              await RunCompletionSync.confirm(suggestion.candidate, repository: profiles, calendar: calendar) else {
+            return false
+        }
         await load(now: now)
         return true
     }

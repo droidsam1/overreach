@@ -138,7 +138,8 @@ extension TodayDone {
             }
             return NextSession(title: L10n.text("Strength"), detail: routine.name)
         }
-        let runs = (goal?.scheduledRuns ?? []).filter { $0.day == tomorrow && !$0.isPostponed && $0.purpose != .rest }
+        let runs = (goal?.scheduledRuns ?? []).filter { $0.day == tomorrow && !$0.isPostponed && $0.purpose != .rest
+            && $0.completion == nil }
         return strength + runs.map { run in
             let title = run.racePriority?.displayName ?? run.purpose.displayName
             return NextSession(title: title, detail: run.plannedTotals(format: format))

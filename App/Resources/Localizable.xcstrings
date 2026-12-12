@@ -3987,19 +3987,19 @@
         }
       }
     },
-    "Choose a completed run from this date.": {
+    "Choose a completed run within the allowed dates.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige una carrera completada en esta fecha."
+            "value": "Elige una carrera completada dentro de las fechas permitidas."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolle unha carreira completada nesta data."
+            "value": "Escolle unha carreira completada dentro das datas permitidas."
           }
         }
       }
@@ -4782,6 +4782,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Completei a sesión que escollín"
+          }
+        }
+      }
+    },
+    "Completed on {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completada el {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completada o {1}"
           }
         }
       }
@@ -5717,6 +5734,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puideron exportar os teus datos."
+          }
+        }
+      }
+    },
+    "Could not link this run. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo vincular esta carrera. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido vincular esta carreira. Téntao de novo."
           }
         }
       }
@@ -14200,6 +14234,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vincula unha carreira rexistrada no calendario para vela aquí."
+          }
+        }
+      }
+    },
+    "Link a recorded run to your plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vincular una carrera registrada al plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vincular unha carreira rexistrada ao plan"
           }
         }
       }

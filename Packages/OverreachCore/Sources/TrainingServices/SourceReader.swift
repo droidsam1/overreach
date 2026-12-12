@@ -70,10 +70,13 @@ public struct SourceReader: Sendable {
     }
 
     /// Runs started in the range, each run once with every source that recorded it, oldest first.
-    public func readRuns(from start: Date, to end: Date) async -> SourceReading<[RunDeduplication.CombinedRun]> {
+    public func readRuns(
+        from start: Date, to end: Date, choices: [RunMatchPair: RunMatchChoice]? = nil
+    ) async -> SourceReading<[RunDeduplication.CombinedRun]> {
         let results = await runOriginals(from: start, to: end)
         return SourceReading(
-            value: RunDeduplication.combiningSources(results.value),
+            value: choices.map { RunDeduplication.resolve(results.value, choices: $0).runs }
+                ?? RunDeduplication.combiningSources(results.value),
             readSources: results.readSources, failures: results.failures
         )
     }

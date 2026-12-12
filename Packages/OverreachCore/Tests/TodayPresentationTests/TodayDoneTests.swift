@@ -82,6 +82,19 @@ struct TodayDoneTests {
         #expect(session.records.isEmpty)
     }
 
+    @Test func optionalRunDoneTheDayBeforeIsRemovedFromTomorrowsOutlook() async throws {
+        let tomorrow = today.adding(days: 1, calendar: calendar)
+        let planned = PlannedRun(day: tomorrow, purpose: .easy, durationMinutes: 28, isOptional: true)
+        let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: planned)
+        let run = RunActivity(id: "watch", source: .garmin, name: "Vigo Running", startedAt: morning,
+                              durationSeconds: 2_080, distanceMeters: 4_570)
+        let model = try await model(runs: [run], goal: goal)
+        let done = try #require(model.doneToday)
+
+        #expect(done.activity == .run)
+        #expect(done.tomorrow.isEmpty)
+    }
+
     @Test func loggedRestShowsTomorrowAndUndoClearsTheSummary() async throws {
         let tomorrow = today.adding(days: 1, calendar: calendar)
         let run = PlannedRun(day: tomorrow, purpose: .easy, distanceMeters: 5_000)

@@ -171,6 +171,7 @@ public struct PlannedRun: Identifiable, Hashable, Codable, Sendable {
     public var isOptional: Bool { optional == true }
     public var isAdjusted: Bool { originalDay != nil && originalDay != day }
     public private(set) var completion: PlannedRunCompletion?
+    public private(set) var skipsAutomaticLink: Bool?
 
     public init(
         id: UUID = UUID(), day: CalendarDay, purpose: Purpose, durationMinutes: Int? = nil, distanceMeters: Int? = nil,
@@ -197,6 +198,13 @@ public struct PlannedRun: Identifiable, Hashable, Codable, Sendable {
         return updated
     }
 
+    /// Respect an explicit unlink when sources are refreshed.
+    public func skippingAutomaticLink() -> Self {
+        var updated = self
+        updated.skipsAutomaticLink = true
+        return updated
+    }
+
     /// The same entry as a shorter easy run: identity, day and first date stay; distance, structure and race
     /// priority go. An entry that is rest, a race, postponed or already completed is returned unchanged.
     public func easingTo(minutes: Int) -> Self {
@@ -207,7 +215,7 @@ public struct PlannedRun: Identifiable, Hashable, Codable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case id, day, purpose, durationMinutes, distanceMeters, completion
-        case prescription, racePriority, originalDay, postponed, optional
+        case prescription, racePriority, originalDay, postponed, optional, skipsAutomaticLink
     }
 
     public init(from decoder: any Decoder) throws {
@@ -225,10 +233,11 @@ public struct PlannedRun: Identifiable, Hashable, Codable, Sendable {
                   originalDay: try values.decodeIfPresent(CalendarDay.self, forKey: .originalDay),
                   postponed: try values.decodeIfPresent(Bool.self, forKey: .postponed) ?? false,
                   isOptional: try values.decodeIfPresent(Bool.self, forKey: .optional) ?? false)
+        skipsAutomaticLink = try values.decodeIfPresent(Bool.self, forKey: .skipsAutomaticLink)
     }
 }
 
-/// An explicit user confirmation. Keep just enough data to recognize a mirrored recording later.
+/// A link to a completed activity. Keep just enough data to recognize a mirrored recording later.
 public struct PlannedRunCompletion: Hashable, Codable, Sendable {
     public let activityID: String
     public let source: DataSourceKind

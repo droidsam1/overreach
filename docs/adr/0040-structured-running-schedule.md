@@ -13,9 +13,18 @@ A planned run stores a purpose, optional duration and distance, and an optional 
 Keep the planned run identity and add optional prescription, race priority and scheduling fields. Store pace in
 seconds per kilometre and recovery in seconds. Heart-rate zone and perceived effort use the athlete's own scale.
 Keep the first date when moving an entry. A postponed entry retains its date for reference but is excluded from
-active recommendations and same-day conflicts until the athlete reschedules it. A recording explicitly linked to
-an entry is the only way to mark it completed and must be on its scheduled day. An active running rest entry
+active recommendations and same-day conflicts until the athlete reschedules it. An active running rest entry
 continues to exclude other active running entries on that day. Strength and running keep separate rest rules.
+
+Today and Plan can link one recently completed recording to one easy run when the recording started on the
+planned local date or one day either side. Each stated duration or distance target must be within 25% of the
+recorded result, with at least one target available. This is a matching heuristic. Any other pending run on the
+recording's date competes for it. If several recordings or entries could match, Today offers each compatible link
+for confirmation. Optional runs follow the same matching rule. Other purposes require an explicit same-day link.
+An explicit unlink disables matching suggestions and automatic links for that entry.
+
+The plan keeps its original date and the linked recording keeps its actual date. The weekly calendar shows the
+run on its actual day and counts required-session completion in the week of the scheduled commitment.
 
 ## Consequences
 

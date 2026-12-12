@@ -125,8 +125,10 @@ public struct WeekProgress: Hashable, Sendable {
         let done = strengthTarget.done + runsDone
 
         let recorded = inputs.recordedRuns.filter { $0.startedAt <= now }
-        let runDays = Set(recorded.map { CalendarDay($0.startedAt, calendar: calendar) })
-            .union(scheduledRuns.filter { $0.completion != nil }.map(\.day))
+        let linkedRuns = inputs.runs.compactMap(\.completion).filter { $0.startedAt <= now }
+        let runDays = Set((recorded.map(\.startedAt) + linkedRuns.map(\.startedAt)).map {
+            CalendarDay($0, calendar: calendar)
+        })
         let rests = Set(inputs.restDays)
         let days = weekDays.map { day -> Day in
             let strength = sessionDays.contains(day)
@@ -141,7 +143,7 @@ public struct WeekProgress: Hashable, Sendable {
             return Day(
                 day: day, isToday: day == today, done: outcome,
                 plannedStrength: plannedStrength.contains { $0.day == day },
-                plannedRun: scheduledRuns.contains { $0.day == day },
+                plannedRun: scheduledRuns.contains { $0.day == day && $0.completion == nil },
                 isDeload: inputs.deloadDays.contains(day)
             )
         }

@@ -391,6 +391,7 @@ final class AppContainer {
         return PlanModel(
             profiles: profiles, workouts: workouts, exercises: exercises, progression: progression,
             routines: routines, runSources: metricsSources, recordedStrength: recordedStrength,
+            activityMatchChoices: readActivityMatchChoices,
             balanceDismissals: muscleBalanceDismissals,
             weekReplanLoader: TrainingRecordLoader(
                 sources: metricsSources, activity: [], checkIns: checkIns,

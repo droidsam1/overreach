@@ -20,6 +20,8 @@ public struct TodayView: View {
     private var forecastModel: TodayForecastModel?
     private var forecastSettings: (() -> AnyView)?
     @State private var painPrompt: RunPainPrompt?
+    @State private var savingRunLink = false
+    @State private var runLinkSaveFailed = false
     @State private var savingRunEffort = false
     @State private var runEffortSaveFailed = false
     @State private var followUpCard: DeloadFollowUpCard?
@@ -124,6 +126,7 @@ public struct TodayView: View {
                         case .hero:
                             header
                             primaryDecision
+                            runLinkSuggestions
                                 .onAppear {
                                     if let kind = heroFeedbackKind { model.recordRotationFeedbackShown(kind) }
                                 }
@@ -541,6 +544,33 @@ public struct TodayView: View {
 
     private var heroFeedbackKind: RotationFeedback.Kind? {
         workoutContinuation == nil ? model.heroRotationFeedbackKind : nil
+    }
+
+    @ViewBuilder private var runLinkSuggestions: some View {
+        if !model.runLinkSuggestions.isEmpty {
+            DisclosureGroup("Link a recorded run to your plan") {
+                VStack(alignment: .leading, spacing: Spacing.small) {
+                    ForEach(model.runLinkSuggestions) { suggestion in
+                        Button {
+                            savingRunLink = true
+                            runLinkSaveFailed = false
+                            Task {
+                                runLinkSaveFailed = !(await model.confirmRunLink(suggestion))
+                                savingRunLink = false
+                            }
+                        } label: {
+                            VStack(alignment: .leading) {
+                                Text(verbatim: suggestion.activity)
+                                Text(verbatim: suggestion.session).font(.caption)
+                            }
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                    }
+                    if runLinkSaveFailed { Text("Could not link this run. Try again.").font(.caption) }
+                }
+            }
+            .disabled(savingRunLink)
+        }
     }
 
     @ViewBuilder private var primaryDecision: some View {
