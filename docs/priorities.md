@@ -36,12 +36,12 @@ research tasks follow in dependency order. Hardware spikes require access to a F
 21. [#604](https://github.com/droidsam1/overreach/issues/604) — Garmin Wake S07 — Measure battery and native sleep tracking interference.
 22. [#605](https://github.com/droidsam1/overreach/issues/605) — Garmin Wake S08 — Test persistence and lifecycle failure modes.
 23. [#606](https://github.com/droidsam1/overreach/issues/606) — Garmin Wake S09 — Compare feasible wake architectures.
-31. [#607](https://github.com/droidsam1/overreach/issues/607) — Garmin Wake S10 — Prototype optional Overreach transport.
-32. [#609](https://github.com/droidsam1/overreach/issues/609) — Garmin Wake S12 — Implement and replay a portable offline wake policy.
-33. [#610](https://github.com/droidsam1/overreach/issues/610) — Garmin Wake S13 — Validate the integrated prototype on real hardware.
-34. [#611](https://github.com/droidsam1/overreach/issues/611) — Garmin Wake S14 — Check distribution and publication feasibility.
-35. [#479](https://github.com/droidsam1/overreach/issues/479) — Evaluate and build an optional least-privilege MCP adapter over the shared CLI contract.
-36. [#662](https://github.com/droidsam1/overreach/issues/662) — Research safe, valid peer comparisons for strength and running (Progress epic).
+24. [#607](https://github.com/droidsam1/overreach/issues/607) — Garmin Wake S10 — Prototype optional Overreach transport.
+25. [#609](https://github.com/droidsam1/overreach/issues/609) — Garmin Wake S12 — Implement and replay a portable offline wake policy.
+26. [#610](https://github.com/droidsam1/overreach/issues/610) — Garmin Wake S13 — Validate the integrated prototype on real hardware.
+27. [#611](https://github.com/droidsam1/overreach/issues/611) — Garmin Wake S14 — Check distribution and publication feasibility.
+28. [#479](https://github.com/droidsam1/overreach/issues/479) — Evaluate and build an optional least-privilege MCP adapter over the shared CLI contract.
+29. [#662](https://github.com/droidsam1/overreach/issues/662) — Research safe, valid peer comparisons for strength and running (Progress epic).
 
 ## Tracking
 
