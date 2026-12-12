@@ -6,6 +6,8 @@ import json
 import subprocess
 import time
 
+from pr_checks import missing_jobs
+
 
 def summarize(pr):
     """Return a state and a printable summary using the checks on the current head."""
@@ -42,6 +44,11 @@ def snapshot(pr, repository, timeout):
         raise RuntimeError(result.stderr.strip() or "gh pr view failed")
     data = json.loads(result.stdout)
     state, summary = summarize(data)
+    if not repository and data["state"] == "OPEN" and state == "passed":
+        missing = missing_jobs(data["statusCheckRollup"])
+        if missing:
+            state = "pending"
+            summary = "waiting for " + ", ".join(sorted(missing))
     return state, f"#{data['number']} {data['headRefOid'][:7]} {summary}"
 
 

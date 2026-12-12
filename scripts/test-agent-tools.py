@@ -10,6 +10,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from pr_checks import CI_JOBS
+
 
 def load(name):
     spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
@@ -142,7 +144,7 @@ class QueueTests(unittest.TestCase):
     def setUp(self):
         self.pr = dict(number=7, state="OPEN", title="test", isDraft=False, isCrossRepository=False,
                        headRefOid="a" * 40, baseRefName="main", mergeStateStatus="CLEAN", mergeable="MERGEABLE",
-                       statusCheckRollup=[dict(state="SUCCESS")])
+                       statusCheckRollup=[dict(name=job, state="SUCCESS") for job in CI_JOBS])
 
     def test_queue_stops_at_first_failure(self):
         items = [f"{i}@" + "a" * 40 for i in range(1, 4)]
@@ -214,6 +216,23 @@ class QueueTests(unittest.TestCase):
 
 
 class WatchTests(unittest.TestCase):
+    def test_job_names_follow_ci_workflow(self):
+        workflow = Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml"
+        jobs = {line.strip()[6:] for line in workflow.read_text(encoding="utf-8").splitlines()
+                if line.startswith("    name: ")}
+        self.assertEqual(CI_JOBS, jobs)
+
+    def test_quick_check_alone_cannot_signal_green(self):
+        quick = dict(name="Fixes add a regression test", status="COMPLETED", conclusion="SUCCESS")
+        data = dict(state="OPEN", number=1, headRefOid="abc", statusCheckRollup=[quick],
+                    isDraft=False, isCrossRepository=False, mergeable="MERGEABLE")
+        response = SimpleNamespace(returncode=0, stdout=json.dumps(data))
+        with patch.object(subprocess, "run", return_value=response):
+            self.assertEqual(watcher.snapshot("1", None, 10)[0], "pending")
+        with patch.object(merger, "view", return_value=data), patch("builtins.print"), self.assertRaises(SystemExit):
+            merger.wait_for_checks("1", 1, -1)
+
+
     def test_pending_failed_and_successful_checks(self):
         def pr(*checks, state="OPEN"):
             return {"state": state, "statusCheckRollup": checks}

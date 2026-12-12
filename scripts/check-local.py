@@ -225,7 +225,7 @@ def main():
     if paths & {"scripts/priority_queue.py", "scripts/claim-task.py", "scripts/check-task-claim.py",
                 "scripts/test-priority-queue.py"}:
         statuses.append(run_check("priority-queue", [sys.executable, "scripts/test-priority-queue.py"], logs))
-    if paths & {"scripts/session-usage.py", "scripts/watch-prs.py", "scripts/test-agent-tools.py",
+    if paths & {"scripts/pr_checks.py", "scripts/session-usage.py", "scripts/watch-prs.py", "scripts/test-agent-tools.py",
                 "scripts/fit-run-walk.py", "scripts/merge-pr.py", "scripts/check-fix-tests.py"} or any(
             p.startswith("scripts/fixtures/run-walk/") for p in paths):
         statuses.append(run_check("agent-tools", [sys.executable, "scripts/test-agent-tools.py"], logs))

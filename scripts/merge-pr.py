@@ -20,6 +20,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from pr_checks import missing_jobs
+
 ROOT = Path(__file__).resolve().parent.parent
 FAILED = {"FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"}
 PASSED = {"SUCCESS", "NEUTRAL", "SKIPPED"}
@@ -126,6 +128,8 @@ def wait_for_checks(pr, interval, timeout, expected=None, update=False):
             last = None
             continue
         state, failed = check_state(data["statusCheckRollup"])
+        if state == "passed" and missing_jobs(data["statusCheckRollup"]):
+            state = "pending"
         if state != last:
             print(f"#{data['number']}: checks {state}", flush=True)
             last = state
