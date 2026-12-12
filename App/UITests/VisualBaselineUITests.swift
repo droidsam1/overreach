@@ -128,7 +128,9 @@ final class VisualBaselineUITests: XCTestCase {
         let coverage = app.buttons["Source and coverage"].firstMatch
         try capture("recovery-reading", ready: coverage)
         try tap(coverage)
-        try capture("recovery-source", ready: coverage)
+        let origin = app.staticTexts["From Garmin"]
+        try reveal(origin)
+        try capture("recovery-source", ready: origin)
         let trends = app.staticTexts["Trends"]
         try reveal(trends, swipes: 40)
         if accessibilityText { app.swipeUp() }
