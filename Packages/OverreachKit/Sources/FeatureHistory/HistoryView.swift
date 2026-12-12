@@ -220,11 +220,14 @@ public struct HistorySessionReportPresenter: View {
 
     public var body: some View {
         Color.clear
-            .sheet(isPresented: $isPresented, onDismiss: { model.report = nil }) {
-                if let report = model.report {
-                    SessionReportSheet(content: SessionReportContent(report))
+            .sheet(
+                isPresented: $isPresented,
+                onDismiss: { model.report = nil }, content: {
+                    if let report = model.report {
+                        SessionReportSheet(content: SessionReportContent(report))
+                    }
                 }
-            }
+            )
     }
 }
 
