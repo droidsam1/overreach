@@ -47,11 +47,11 @@ extension AppContainer {
                 )]
             )
             let store = InMemoryStore(
-                sessions: [session], exercises: exercises, profile: profile, routines: routines
+                exercises: exercises, sessions: [session], profile: profile, routines: routines
             )
             return AppContainer(
-                workouts: store, exercises: store, checkIns: store, profiles: store,
-                progression: store, routines: store,
+                workouts: store, exercises: store, checkIns: store, progression: store,
+                profiles: store, routines: store,
                 onboardingStatus: status, metricsSources: []
             )
         }
