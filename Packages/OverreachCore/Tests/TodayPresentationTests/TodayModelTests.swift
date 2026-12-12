@@ -17,6 +17,7 @@ private struct StubSource: MetricsSource {
     }
 
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+        if accessFails { throw MissingEntitlement() }
         if shouldFail { throw URLError(.notConnectedToInternet) }
         var metrics = DailyMetrics(day: range.upperBound, sources: [kind])
         configure(&metrics)
