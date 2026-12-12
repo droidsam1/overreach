@@ -38,4 +38,3 @@ exceptions. The contrast calculation covers the Garmin pairing only.
 appearance, text size, localization and loading, empty and error states. The [iPhone UX guide](iphone-ux.md)
 specifies the task measures for [#21](https://github.com/droidsam1/overreach/issues/21). Screenshots,
 VoiceOver traversal, touch targets, task timings and one-handed use remain pending.
-
