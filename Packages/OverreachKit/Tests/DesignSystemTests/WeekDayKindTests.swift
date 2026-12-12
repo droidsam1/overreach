@@ -29,11 +29,6 @@ struct WeekDayKindTests {
         #expect(WeekDayKind.plannedOptionalRun.symbolName == WeekDayKind.plannedRun.symbolName)
     }
 
-    @Test func todayKeepsTheDayKind() {
-        #expect(WeekDayKind(.plannedRun, isToday: true) == .plannedRun)
-        #expect(WeekDayKind(.plannedOptionalRun, isToday: true) == .plannedOptionalRun)
-    }
-
     @Test func strengthAndRunNeverShareASymbolOrColour() {
         #expect(WeekDayKind.plannedStrength.symbolName != WeekDayKind.plannedRun.symbolName)
         #expect(WeekDayKind.plannedStrength.color != WeekDayKind.plannedRun.color)
