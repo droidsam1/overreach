@@ -19,9 +19,14 @@ struct RoutinePreviewSheet: View {
                 }
                 Section("Adapted workout") {
                     rows(preview.adapted)
+                    pairRows(preview.adaptedPairs)
+                    if let notice = preview.pairingNotice { Text(notice).font(.footnote) }
                 }
                 Section {
-                    DisclosureGroup("Original routine") { rows(preview.original) }
+                    DisclosureGroup("Original routine") {
+                        rows(preview.original)
+                        pairRows(preview.originalPairs)
+                    }
                 }
                 Section {
                     Button("Start adapted workout") { model.startPreviewedRoutine(adapted: true) }
@@ -36,6 +41,16 @@ struct RoutinePreviewSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { model.cancelRoutinePreview() }
                 }
+            }
+        }
+    }
+
+    private func pairRows(_ rows: [PairRow]) -> some View {
+        ForEach(rows) { row in
+            VStack(alignment: .leading) {
+                Text(row.title).font(.headline)
+                Text(row.estimate).font(.footnote)
+                Text(PairingText.rest).font(.footnote)
             }
         }
     }

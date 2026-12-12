@@ -68,6 +68,11 @@ public enum PlanMessageReader {
         do {
             let json = try? decoder.decode(JSONValue.self, from: data)
             let ignored = json.map { ignoredFields(in: $0, version: version) } ?? []
+            let pairKeys: Set<String> = ["pairs", "pair", "pairID", "pairId", "groups", "supersets", "superset"]
+            if let unsupported = ignored.first(where: { pairKeys.contains(String($0.split(separator: ".").last ?? "")) }
+            ) {
+                return .failure(.invalid("\(unsupported): paired sets are not supported by this plan version"))
+            }
             let payload = version == 1 && ignored.contains(where: { $0.hasSuffix("].strengthWindows") })
                 ? try removingStrengthWindows(from: data) : data
             var message = try decoder.decode(PlanMessage.self, from: payload)

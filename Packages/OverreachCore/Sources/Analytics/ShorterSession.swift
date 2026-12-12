@@ -48,9 +48,10 @@ public enum ShorterSession {
         public let after: [ExerciseWork]
         public let status: Status
         public var remainingRestSeconds = 0.0
+        public var pairs: [ExercisePair] = []
         public let reason: EvidenceReference = ShorterSession.evidence
-        public var beforeSeconds: Double { before.reduce(remainingRestSeconds) { $0 + $1.seconds } }
-        public var afterSeconds: Double { after.reduce(remainingRestSeconds) { $0 + $1.seconds } }
+        public var beforeSeconds: Double { remainingRestSeconds + ShorterSession.seconds(before, pairs: pairs) }
+        public var afterSeconds: Double { remainingRestSeconds + ShorterSession.seconds(after, pairs: pairs) }
         public var removedIDs: Set<UUID> {
             Set(before.flatMap(\.rows).map(\.id)).subtracting(after.flatMap(\.rows).map(\.id))
         }
@@ -59,13 +60,14 @@ public enum ShorterSession {
     /// Defaults are product choices, not a validated minimum dose. Omission requires a separate explicit choice.
     public static func propose(
         _ work: [ExerciseWork], protected: Set<UUID>, budgetSeconds: Double,
-        allowOmission: Bool = false, protectedRemainingSets: Int = 2, remainingRestSeconds: Double = 0
+        allowOmission: Bool = false, protectedRemainingSets: Int = 2, remainingRestSeconds: Double = 0,
+        pairs: [ExercisePair] = []
     ) -> Proposal {
         guard budgetSeconds.isFinite, budgetSeconds > 0 else {
-            return Proposal(before: work, after: work, status: .invalidBudget)
+            return Proposal(before: work, after: work, status: .invalidBudget, pairs: pairs)
         }
         guard work.contains(where: { protected.contains($0.id) }) else {
-            return Proposal(before: work, after: work, status: .needsPriorities)
+            return Proposal(before: work, after: work, status: .needsPriorities, pairs: pairs)
         }
         let remainingRestSeconds = remainingRestSeconds.isFinite ? max(0, remainingRestSeconds) : 0
         var after = work
@@ -79,13 +81,39 @@ public enum ShorterSession {
         let order = work.indices.reversed().filter { !protected.contains(work[$0].id) }
             + work.indices.reversed().filter { protected.contains(work[$0].id) }
         for index in order {
-            while after.reduce(remainingRestSeconds, { $0 + $1.seconds }) > budgetSeconds,
+            while remainingRestSeconds + seconds(after, pairs: pairs) > budgetSeconds,
                   let row = after[index].rows.lastIndex(where: { !fixed.contains($0.id) }) {
                 after[index].rows.remove(at: row)
             }
         }
-        let fits = after.reduce(remainingRestSeconds) { $0 + $1.seconds } <= budgetSeconds
+        let fits = remainingRestSeconds + seconds(after, pairs: pairs) <= budgetSeconds
         return Proposal(before: work, after: after, status: fits ? .withinEstimate : .exceedsBudget,
-                        remainingRestSeconds: remainingRestSeconds)
+                        remainingRestSeconds: remainingRestSeconds, pairs: pairs)
+    }
+
+    private static func seconds(_ work: [ExerciseWork], pairs: [ExercisePair]) -> Double {
+        var total = work.reduce(0) { $0 + $1.seconds }
+        for pair in pairs {
+            guard let first = work.first(where: { $0.id == pair.first }),
+                  let second = work.first(where: { $0.id == pair.second }) else { continue }
+            let firstSets = first.rows.filter { !$0.isWarmUp }.map {
+                PairedSets.TimedSet(duration: $0.durationSeconds, isPending: !$0.isCompleted)
+            }
+            let secondSets = second.rows.filter { !$0.isWarmUp }.map {
+                PairedSets.TimedSet(duration: $0.durationSeconds, isPending: !$0.isCompleted)
+            }
+            total += PairedSets.remainingSeconds(pair, first: firstSets, second: secondSets)
+                + warmUpSeconds(first) + warmUpSeconds(second) - first.seconds - second.seconds
+        }
+        return total
+    }
+
+    private static func warmUpSeconds(_ work: ExerciseWork) -> Double {
+        let warmUps = work.rows.filter { $0.isWarmUp && !$0.isCompleted }
+        guard !warmUps.isEmpty else { return 0 }
+        let pause = work.rows.contains { !$0.isWarmUp && !$0.isCompleted } ? work.restSeconds : 0
+        return SessionDurationEstimate.seconds(setDurations: warmUps.map(\.durationSeconds),
+                                               restSeconds: work.restSeconds, unilateral: work.unilateral)
+            + Double(pause)
     }
 }

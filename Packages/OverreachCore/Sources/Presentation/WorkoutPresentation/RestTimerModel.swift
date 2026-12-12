@@ -95,6 +95,14 @@ public final class RestTimerModel {
         restore(draft, for: exercise)
     }
 
+    func startPair(after setID: UUID, of exercise: DraftExercise, seconds: Int, suggestion: String, nextName: String) {
+        let draft = RestTimerDraft(
+            setID: setID, exerciseID: exercise.id, endsAt: clock().addingTimeInterval(Double(seconds)),
+            durationSeconds: seconds, pairSuggestion: suggestion, pairNextName: nextName
+        )
+        restore(draft, for: exercise)
+    }
+
     func restore(_ draft: RestTimerDraft, for exercise: DraftExercise) {
         let prescription = exercise.restPrescription
         let suggestion = if let seconds = exercise.prescribedRestSeconds {
@@ -104,7 +112,9 @@ public final class RestTimerModel {
                         format.minutesAndSeconds(prescription.seconds), prescription.evidence.level.displayName,
                         prescription.evidence.key)
         }
-        running = Running(draft: draft, exerciseName: exercise.name, suggestion: suggestion)
+        running = Running(
+            draft: draft, exerciseName: draft.pairNextName ?? exercise.name,
+            suggestion: draft.pairSuggestion ?? suggestion)
         if draft.endsAt > clock() {
             scheduleAlert()
         }

@@ -231,6 +231,12 @@ struct RoutineEditorView: View {
                     Text("Weights and reps are suggested from your history when you start.")
                 }
                 Section {
+                    PairingControls(
+                        choices: model.pairChoices, rows: model.pairRows,
+                        onPair: { model.pair($0, confirmed: $1) },
+                        onUpdate: model.updatePair, onUnpair: model.unpair)
+                }
+                Section {
                     DisclosureGroup("Review strength-priority order") {
                         Text("Keep power, skill, warm-ups and intentional order. Review only if earlier work can move.")
                             .font(.footnote)

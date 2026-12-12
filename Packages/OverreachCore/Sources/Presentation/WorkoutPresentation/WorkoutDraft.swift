@@ -3,7 +3,7 @@ import Foundation
 
 /// An unfinished workout. This versioned file is intentionally separate from backup and history formats.
 struct WorkoutDraft: Codable {
-    static let currentVersion = 1
+    static let currentVersion = 2
 
     var version = currentVersion
     let id: UUID
@@ -21,6 +21,13 @@ struct WorkoutDraft: Codable {
     var autoAdjustPendingSets: Bool?
     var dose: WorkoutDose?
     var setsBeforeShortening: ShorterSessionUndo?
+    var pairs: [ExercisePair]?
+    var pairNotice: String?
+
+    var isSupported: Bool {
+        (1...Self.currentVersion).contains(version)
+            && ExercisePair.valid(pairs ?? [], in: exercises.map { $0.exercise.id })
+    }
 }
 
 struct RestTimerDraft: Codable {
@@ -28,4 +35,6 @@ struct RestTimerDraft: Codable {
     let exerciseID: DraftExercise.ID
     var endsAt: Date
     var durationSeconds: Int
+    var pairSuggestion: String?
+    var pairNextName: String?
 }
