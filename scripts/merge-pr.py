@@ -6,12 +6,17 @@ Steps: wait for the checks on the PR head, squash-merge, delete the remote branc
 worktree has it checked out, and print the command that removes the PR's worktree.
 
 Usage: scripts/merge-pr.py [PR number | URL | branch]   (default: the current branch's PR)
+       scripts/merge-pr.py --queue NUMBER@FULL_SHA ... [--rebase-behind]
+Queue only trusted, handed-off PRs. Process in order, leaving branches for their owners.
+Optional rebases run the PR's local checks in a disposable checkout. A failure stops the queue.
 Exit codes: 0 merged, 1 checks failed or merge refused, 2 checks still pending at --timeout.
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -36,7 +41,8 @@ def gh(*args, check=True):
 
 
 def view(pr):
-    fields = "number,state,headRefName,title,url,mergeable,statusCheckRollup"
+    fields = ("number,state,headRefName,headRefOid,title,url,mergeable,statusCheckRollup,"
+              "baseRefName,isDraft,isCrossRepository,mergeStateStatus")
     args = ["pr", "view", "--json", fields] + ([pr] if pr else [])
     return json.loads(gh(*args)[1])
 
@@ -63,18 +69,67 @@ def check_state(rollup):
     return ("pending" if pending else "passed"), []
 
 
-def wait_for_checks(pr, interval, timeout):
+def rebase(data):
+    """Rebase one trusted head, without switching or resetting the owner's branch."""
+    ref = "refs/heads/" + data["headRefName"]
+    old = data["headRefOid"]
+
+    def git(*args, cwd=ROOT):
+        return subprocess.check_output(["git", *args], cwd=cwd, encoding="utf-8").strip()
+
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "checkout"
+        git("clone", "--no-local", "--no-checkout", "--single-branch", "--branch", data["headRefName"],
+            git("remote", "get-url", "origin"), str(path))
+        if git("rev-parse", "HEAD", cwd=path) != old:
+            sys.exit("Remote head changed before rebase.")
+        git("restore", "--source=HEAD", "--staged", "--worktree", ".", cwd=path)
+        git("fetch", "origin", "refs/heads/main:refs/remotes/origin/main", cwd=path)
+        base = git("rev-parse", "origin/main", cwd=path)
+        git("-c", "rerere.enabled=false", "rebase", base, cwd=path)
+        new = git("rev-parse", "HEAD", cwd=path)
+        if new in {old, base}:
+            sys.exit("Rebase produced no new PR head. Check the branch and base.")
+        subprocess.run([sys.executable, "scripts/check-local.py"], cwd=path, check=True)
+        git("push", f"--force-with-lease={ref}:{old}", "origin", f"{new}:{ref}", cwd=path)
+        print(f"#{data['number']} rebased to {new}", flush=True)
+        return new
+
+
+def wait_for_checks(pr, interval, timeout, expected=None, update=False):
     deadline = time.monotonic() + timeout
-    last = None
+    last = previous = None
     while True:
         data = view(pr)
+        if data["isCrossRepository"]:
+            sys.exit("Only same-repository PRs are supported.")
         if data["state"] != "OPEN":
             return data
+        if data["isDraft"]:
+            sys.exit(f"#{pr}: expected a ready PR in this repository.")
+        if previous and data["headRefOid"] == previous and time.monotonic() < deadline:
+            time.sleep(interval)
+            continue
+        if expected and (data["headRefOid"] != expected or data["baseRefName"] != "main"):
+            sys.exit(f"#{pr}: head or base changed. Confirm the handoff again.")
+        if data["mergeable"] == "CONFLICTING":
+            sys.exit(f"#{pr}: conflict. Return to the branch owner for resolution.")
+        if expected and data["mergeStateStatus"] == "BEHIND":
+            if not update:
+                sys.exit(f"#{pr}: behind main. Ask the owner to rebase or authorize --rebase-behind.")
+            previous = expected
+            try:
+                expected = rebase(data)
+            except subprocess.CalledProcessError as error:
+                sys.exit(f"#{pr}: rebase, local checks or push failed ({error.returncode}). Return to owner.")
+            update = False
+            last = None
+            continue
         state, failed = check_state(data["statusCheckRollup"])
         if state != last:
             print(f"#{data['number']}: checks {state}", flush=True)
             last = state
-        if state == "passed":
+        if state == "passed" and data["mergeable"] == "MERGEABLE":
             return data
         if state == "failed":
             sys.exit(f"#{data['number']}: failed checks: {', '.join(failed)}. "
@@ -120,27 +175,44 @@ def clean_up(branch):
         print(f"Deleted local branch {branch}")
 
 
+def merge(pr, interval, timeout, expected=None, update=False):
+    data = wait_for_checks(pr, interval, timeout, expected, update)
+    number = str(data["number"])
+    if data["state"] == "CLOSED":
+        sys.exit(f"#{number} is closed without merging.")
+    if data["state"] == "OPEN":
+        code, out, err = gh("pr", "merge", number, "--squash", "--match-head-commit",
+                            data["headRefOid"], check=False)
+        if code != 0 and view(number)["state"] != "MERGED":
+            sys.exit(f"#{number}: merge refused: {err or out}")
+        print(f"Merged #{number}: {data['title']}", flush=True)
+    else:
+        print(f"#{number} was already merged")
+    if not expected:
+        clean_up(data["headRefName"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("pr", nargs="?", help="PR number, URL or branch (default: current branch)")
+    parser.add_argument("--queue", nargs="+", help="authorized PRs in order, each NUMBER@FULL_SHA")
+    parser.add_argument("--rebase-behind", action="store_true", help="allow one clean rebase per queued PR")
     parser.add_argument("--interval", type=int, default=30, help="Seconds between check polls")
     parser.add_argument("--timeout", type=int, default=3600, help="Seconds to wait for pending checks")
     args = parser.parse_args()
 
-    data = wait_for_checks(args.pr, args.interval, args.timeout)
-    number, branch = str(data["number"]), data["headRefName"]
-    if data["state"] == "CLOSED":
-        sys.exit(f"#{number} is closed without merging.")
-    if data["state"] == "OPEN":
-        if data["mergeable"] == "CONFLICTING":
-            sys.exit(f"#{number} conflicts with its base. Rebase on origin/main, run check-local.py and push.")
-        code, out, err = gh("pr", "merge", number, "--squash", check=False)
-        if code != 0 and view(number)["state"] != "MERGED":
-            sys.exit(f"#{number}: merge refused: {err or out}")
-        print(f"Merged #{number}: {data['title']}")
+    if min(args.interval, args.timeout) < 1:
+        parser.error("interval and timeout must be positive")
+    if args.queue:
+        if args.pr or not all(re.fullmatch(r"[1-9]\d*@[0-9a-f]{40}", item) for item in args.queue):
+            parser.error("use --queue NUMBER@FULL_SHA ... without a positional PR")
+        for item in args.queue:
+            number, head = item.split("@")
+            merge(number, args.interval, args.timeout, head, args.rebase_behind)
+    elif args.rebase_behind:
+        parser.error("--rebase-behind requires --queue")
     else:
-        print(f"#{number} was already merged")
-    clean_up(branch)
+        merge(args.pr, args.interval, args.timeout)
     return 0
 
 

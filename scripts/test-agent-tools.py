@@ -121,6 +121,98 @@ class SessionUsageTests(unittest.TestCase):
         self.assertEqual(dict(worker.tokens), {"read": 15, "input": 5, "output": 3})
 
 
+    def test_phase_deltas_exclude_duplicate_counts(self):
+        records = [record("session_meta", id="chat", cwd="/overreach"), token_stats(10, 5, 1),
+                   record("response_item", type="custom_tool_call", input="py scripts/merge-pr.py 1"),
+                   token_stats(20, 12, 2), token_stats(20, 12, 2),
+                   record("response_item", type="function_call", name="sleep"), token_stats(30, 20, 3),
+                   record("response_item", type="custom_tool_call", input="py scripts/ci-failures.py 1"),
+                   token_stats(42, 30, 7)]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "rollout-chat.jsonl"
+            path.write_text("\n".join(map(json.dumps, records)), encoding="utf-8")
+            session, = usage.codex_sessions(path.parent, "overreach", datetime.min.replace(tzinfo=timezone.utc))
+        self.assertEqual(session.phases["waiting"], dict(read=15, input=5, output=2, calls=2))
+        self.assertEqual(session.phases["repair"]["output"], 4)
+        for key, total in session.tokens.items():
+            self.assertEqual(sum(row[key] for row in session.phases.values()), total)
+
+
+class QueueTests(unittest.TestCase):
+    def setUp(self):
+        self.pr = dict(number=7, state="OPEN", title="test", isDraft=False, isCrossRepository=False,
+                       headRefOid="a" * 40, baseRefName="main", mergeStateStatus="CLEAN", mergeable="MERGEABLE",
+                       statusCheckRollup=[dict(state="SUCCESS")])
+
+    def test_queue_stops_at_first_failure(self):
+        items = [f"{i}@" + "a" * 40 for i in range(1, 4)]
+        with patch("sys.argv", ["merge-pr.py", "--queue", *items]), \
+                patch.object(merger, "merge", side_effect=[None, SystemExit(1)]) as merge, self.assertRaises(SystemExit):
+            merger.main()
+        self.assertEqual([call.args[0] for call in merge.call_args_list], ["1", "2"])
+
+    def test_refuse_unsafe_handoff(self):
+        for changed in [dict(isDraft=True), dict(isCrossRepository=True), dict(baseRefName="other"),
+                        dict(headRefOid="b" * 40), dict(mergeable="CONFLICTING"), dict(mergeStateStatus="BEHIND")]:
+            with self.subTest(changed=changed), patch.object(merger, "view", return_value=self.pr | changed), \
+                    patch.object(merger, "gh") as gh, self.assertRaises(SystemExit):
+                merger.merge("7", 1, 10, "a" * 40)
+            gh.assert_not_called()
+
+    def test_recheck_new_head_before_merge(self):
+        new = self.pr | dict(headRefOid="b" * 40)
+        behind = self.pr | dict(mergeStateStatus="BEHIND")
+        with patch.object(merger, "view", side_effect=[behind, behind, new | dict(statusCheckRollup=[]), new]), \
+                patch.object(merger, "rebase", return_value="b" * 40) as update, patch("time.sleep"), \
+                patch.object(merger, "gh", return_value=(0, "", "")) as gh, patch("builtins.print"):
+            merger.merge("7", 1, 10, "a" * 40, True)
+        update.assert_called_once_with(behind)
+        gh.assert_called_once_with("pr", "merge", "7", "--squash", "--match-head-commit", "b" * 40, check=False)
+
+    def test_rebase_keeps_owner_checkout_and_checks_before_push(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            remote = root / "remote.git"
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, encoding="utf-8").strip()
+
+            git("init", "--initial-branch=main")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.com")
+            git("config", "commit.gpgsign", "false")
+            git("init", "--bare", str(remote))
+            git("remote", "add", "origin", str(remote))
+            (root / "scripts").mkdir()
+            (root / "scripts/check-local.py").write_text("assert __import__('os').path.exists('base')")
+            git("add", "scripts")
+            git("commit", "-m", "start")
+            git("branch", "feature")
+            (root / "base").touch()
+            git("add", "base")
+            git("commit", "-m", "base")
+            git("switch", "feature")
+            (root / "feature").touch()
+            git("add", "feature")
+            git("commit", "-m", "feature")
+            git("push", "origin", "main", "feature")
+            old = git("rev-parse", "HEAD")
+            (root / "feature").write_text("unfinished")
+            run = subprocess.run
+            env = dict(os.environ, GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="test@example.com",
+                       GIT_ALLOW_PROTOCOL="file")
+
+            def local_run(*args, **kwargs):
+                return run(*args, **kwargs, env=env)
+
+            with patch.object(merger, "ROOT", root), patch.object(subprocess, "run", side_effect=local_run):
+                new = merger.rebase(dict(headRefName="feature", headRefOid=old, number=7))
+            self.assertEqual(git("rev-parse", "HEAD"), old)
+            self.assertEqual((root / "feature").read_text(), "unfinished")
+            self.assertEqual(git("--git-dir", str(remote), "rev-parse", "feature"), new)
+            self.assertEqual(git("--git-dir", str(remote), "rev-parse", "feature^"), git("rev-parse", "main"))
+
+
 class WatchTests(unittest.TestCase):
     def test_pending_failed_and_successful_checks(self):
         def pr(*checks, state="OPEN"):
