@@ -88,7 +88,7 @@ struct TodayWhyTests {
         )
         let result = why(readiness)
         #expect(result.weights.isEmpty)
-        #expect(result.narrative.contains("within the ranges"))
+        #expect(result.narrative.contains("No measured recovery signal currently calls for reducing training"))
         #expect(result.cards.isEmpty)
         #expect(result.normal.map(\.kind) == [.hrv, .sleep, .restingHeartRate])
         #expect(result.normal.first?.value == "50")
