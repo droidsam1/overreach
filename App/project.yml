@@ -39,6 +39,26 @@ targets:
       properties:
         CFBundleDisplayName: Overreach
         CFBundleLocalizations: [en, es, gl]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Overreach training plan
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.droidsam.overreach.plan]
+          - CFBundleTypeName: JSON training plan
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.json]
+          - CFBundleTypeName: Text training plan
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.plain-text]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.droidsam.overreach.plan
+            UTTypeDescription: Overreach training plan
+            UTTypeConformsTo: [public.json, public.text]
+            UTTypeTagSpecification:
+              "public.filename-extension": [overreach]
+              "public.mime-type": [application/vnd.overreach.plan+json]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}

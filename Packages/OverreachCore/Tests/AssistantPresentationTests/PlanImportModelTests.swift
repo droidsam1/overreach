@@ -124,4 +124,33 @@ struct PlanImportModelTests {
         #expect(model.errorMessage == "Could not open that file.")
         #expect(model.preview == nil)
     }
+
+    @Test func opensPlanFilesThroughTheSamePreviewPath() async throws {
+        let (model, store) = makeModel()
+        let accepted = await model.read(fileData: Data(answer.utf8), filenameExtension: "overreach")
+        #expect(accepted)
+        #expect(model.preview?.canImport == true)
+        #expect(try await store.allRoutines().isEmpty)
+    }
+
+    @Test func detectsPlanJSONButDoesNotClaimOtherJSON() {
+        let plan = "{\"format\":\"overreach.plan\",\"version\":1}"
+        let context = "{\"format\":\"overreach.context\",\"version\":1}"
+        let unrelated = "{\"name\":\"ordinary document\"}"
+        #expect(PlanImportModel.isPlanDocument(plan, filenameExtension: "json"))
+        #expect(PlanImportModel.isPlanDocument(context, filenameExtension: "txt"))
+        #expect(!PlanImportModel.isPlanDocument(unrelated, filenameExtension: "json"))
+        #expect(!PlanImportModel.isPlanDocument(plan, filenameExtension: "csv"))
+    }
+
+    @Test func rejectsEmptyAndOversizedPlanFiles() async {
+        let (model, _) = makeModel()
+        let emptyAccepted = await model.read(fileData: Data(), filenameExtension: "overreach")
+        let oversizedAccepted = await model.read(
+            fileData: Data(repeating: 0, count: PlanImportModel.maximumFileBytes + 1), filenameExtension: "overreach"
+        )
+        #expect(!emptyAccepted)
+        #expect(!oversizedAccepted)
+        #expect(model.preview == nil)
+    }
 }

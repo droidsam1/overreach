@@ -17,31 +17,30 @@ research tasks follow in dependency order. Hardware spikes require access to a F
 2. [#634](https://github.com/droidsam1/overreach/issues/634) — Align error and retry patterns in Today, Plan and Recovery.
 3. [#584](https://github.com/droidsam1/overreach/issues/584) — Offer an optional easy return after a confirmed marathon.
 4. [#587](https://github.com/droidsam1/overreach/issues/587) — Compare effort across confirmed repeat easy runs, opt-in.
-5. [#540](https://github.com/droidsam1/overreach/issues/540) — Open Overreach plan files directly in the import preview.
-6. [#541](https://github.com/droidsam1/overreach/issues/541) — Open the plan preview from a copied reply or Shortcut.
-7. [#633](https://github.com/droidsam1/overreach/issues/633) — Make report sharing and plan import independently discoverable.
-8. [#542](https://github.com/droidsam1/overreach/issues/542) — Provide agent-friendly plan validation and packaging using the shared CLI contract.
-9. [#474](https://github.com/droidsam1/overreach/issues/474) — Package portable evidence-based coaching skills and orchestration.
-10. [#478](https://github.com/droidsam1/overreach/issues/478) — Benchmark coaching workflows using synthetic evaluations.
-11. [#480](https://github.com/droidsam1/overreach/issues/480) — Verify and document the end-to-end hybrid coaching workflow.
-12. [#483](https://github.com/droidsam1/overreach/issues/483) — Add measurable skill goals and progression.
-13. [#500](https://github.com/droidsam1/overreach/issues/500) — Use environmental conditions to advise and compare runs.
-14. [#598](https://github.com/droidsam1/overreach/issues/598) — Garmin Wake S01 — Audit prior art and open-source implementations.
-15. [#599](https://github.com/droidsam1/overreach/issues/599) — Garmin Wake S02 — Establish Connect IQ and Forerunner 265 capabilities.
-16. [#608](https://github.com/droidsam1/overreach/issues/608) — Garmin Wake S11 — Review sleep and circadian evidence.
-17. [#600](https://github.com/droidsam1/overreach/issues/600) — Garmin Wake S03 — Measure background scheduling.
-18. [#601](https://github.com/droidsam1/overreach/issues/601) — Garmin Wake S04 — Test background alert mechanisms.
-19. [#602](https://github.com/droidsam1/overreach/issues/602) — Garmin Wake S05 — Test sleep mode and Do Not Disturb behavior.
-20. [#603](https://github.com/droidsam1/overreach/issues/603) — Garmin Wake S06 — Probe available biomarker history.
-21. [#604](https://github.com/droidsam1/overreach/issues/604) — Garmin Wake S07 — Measure battery and native sleep tracking interference.
-22. [#605](https://github.com/droidsam1/overreach/issues/605) — Garmin Wake S08 — Test persistence and lifecycle failure modes.
-23. [#606](https://github.com/droidsam1/overreach/issues/606) — Garmin Wake S09 — Compare feasible wake architectures.
-24. [#607](https://github.com/droidsam1/overreach/issues/607) — Garmin Wake S10 — Prototype optional Overreach transport.
-25. [#609](https://github.com/droidsam1/overreach/issues/609) — Garmin Wake S12 — Implement and replay a portable offline wake policy.
-26. [#610](https://github.com/droidsam1/overreach/issues/610) — Garmin Wake S13 — Validate the integrated prototype on real hardware.
-27. [#611](https://github.com/droidsam1/overreach/issues/611) — Garmin Wake S14 — Check distribution and publication feasibility.
-28. [#479](https://github.com/droidsam1/overreach/issues/479) — Evaluate and build an optional least-privilege MCP adapter over the shared CLI contract.
-29. [#662](https://github.com/droidsam1/overreach/issues/662) — Research safe, valid peer comparisons for strength and running (Progress epic).
+5. [#541](https://github.com/droidsam1/overreach/issues/541) — Open the plan preview from a copied reply or Shortcut.
+6. [#633](https://github.com/droidsam1/overreach/issues/633) — Make report sharing and plan import independently discoverable.
+7. [#542](https://github.com/droidsam1/overreach/issues/542) — Provide agent-friendly plan validation and packaging using the shared CLI contract.
+8. [#474](https://github.com/droidsam1/overreach/issues/474) — Package portable evidence-based coaching skills and orchestration.
+9. [#478](https://github.com/droidsam1/overreach/issues/478) — Benchmark coaching workflows using synthetic evaluations.
+10. [#480](https://github.com/droidsam1/overreach/issues/480) — Verify and document the end-to-end hybrid coaching workflow.
+11. [#483](https://github.com/droidsam1/overreach/issues/483) — Add measurable skill goals and progression.
+12. [#500](https://github.com/droidsam1/overreach/issues/500) — Use environmental conditions to advise and compare runs.
+13. [#598](https://github.com/droidsam1/overreach/issues/598) — Garmin Wake S01 — Audit prior art and open-source implementations.
+14. [#599](https://github.com/droidsam1/overreach/issues/599) — Garmin Wake S02 — Establish Connect IQ and Forerunner 265 capabilities.
+15. [#608](https://github.com/droidsam1/overreach/issues/608) — Garmin Wake S11 — Review sleep and circadian evidence.
+16. [#600](https://github.com/droidsam1/overreach/issues/600) — Garmin Wake S03 — Measure background scheduling.
+17. [#601](https://github.com/droidsam1/overreach/issues/601) — Garmin Wake S04 — Test background alert mechanisms.
+18. [#602](https://github.com/droidsam1/overreach/issues/602) — Garmin Wake S05 — Test sleep mode and Do Not Disturb behavior.
+19. [#603](https://github.com/droidsam1/overreach/issues/603) — Garmin Wake S06 — Probe available biomarker history.
+20. [#604](https://github.com/droidsam1/overreach/issues/604) — Garmin Wake S07 — Measure battery and native sleep tracking interference.
+21. [#605](https://github.com/droidsam1/overreach/issues/605) — Garmin Wake S08 — Test persistence and lifecycle failure modes.
+22. [#606](https://github.com/droidsam1/overreach/issues/606) — Garmin Wake S09 — Compare feasible wake architectures.
+23. [#607](https://github.com/droidsam1/overreach/issues/607) — Garmin Wake S10 — Prototype optional Overreach transport.
+24. [#609](https://github.com/droidsam1/overreach/issues/609) — Garmin Wake S12 — Implement and replay a portable offline wake policy.
+25. [#610](https://github.com/droidsam1/overreach/issues/610) — Garmin Wake S13 — Validate the integrated prototype on real hardware.
+26. [#611](https://github.com/droidsam1/overreach/issues/611) — Garmin Wake S14 — Check distribution and publication feasibility.
+27. [#479](https://github.com/droidsam1/overreach/issues/479) — Evaluate and build an optional least-privilege MCP adapter over the shared CLI contract.
+28. [#662](https://github.com/droidsam1/overreach/issues/662) — Research safe, valid peer comparisons for strength and running (Progress epic).
 
 ## Tracking
 

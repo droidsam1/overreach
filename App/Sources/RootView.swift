@@ -47,6 +47,9 @@ struct RootView: View {
     @State private var onboardingDestination: OnboardingDestination?
     @State private var showsStrongImport = false
     @State private var showsSettings = false
+    @State private var queuedPlanDocuments: [URL] = []
+    @State private var isShowingPlanFilePreview = false
+    @State private var planFileError: String?
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system
     @Environment(\.scenePhase) private var scenePhase
     private let container: AppContainer
@@ -193,6 +196,18 @@ struct RootView: View {
         .preferredColorScheme(appearance.colorScheme)
         .task { await container.refreshRunWeather() }
         .task {
+            queuedPlanDocuments.append(contentsOf: container.takePlanDocuments())
+            await presentNextPlanDocument()
+        }
+        .sheet(isPresented: $isShowingPlanFilePreview, onDismiss: planFilePreviewDismissed) {
+            PlanImportPreviewView(model: planImportModel)
+        }
+        .alert("Could not open that file.", isPresented: Binding(
+            get: { planFileError != nil }, set: { if !$0 { planFileError = nil } }
+        )) {
+            Button("OK", role: .cancel) { planFileError = nil }
+        } message: { Text(planFileError ?? "") }
+        .task {
             await backupModel.load()
             await garminModel.load()
             await backupModel.checkRestoreOffer()
@@ -208,8 +223,9 @@ struct RootView: View {
                 await whatsNewModel.checkAtLaunch()
             }
         }
-        .sheet(isPresented: $whatsNewModel.isPresented, onDismiss: {
+        .sheet(isPresented: $whatsNewModel.isPresented, onDismiss: { _ in
             Task { await whatsNewModel.markCurrentAsSeen() }
+            Task { await presentNextPlanDocument() }
         }) {
             WhatsNewView(model: whatsNewModel)
         }
@@ -264,6 +280,9 @@ struct RootView: View {
                 }
             }
         }
+        .onChange(of: planImportModel.preview) {
+            if planImportModel.preview != nil { isShowingPlanFilePreview = true }
+        }
         .alert("Restore your data?", isPresented: $backupModel.isOfferingRestore) {
             Button("Restore") {
                 Task {
@@ -279,6 +298,9 @@ struct RootView: View {
             if let message = backupModel.restoreOfferMessage {
                 Text(message)
             }
+        }
+        .onChange(of: garminModel.isPresented) {
+            if !garminModel.isPresented { Task { await presentNextPlanDocument() } }
         }
     }
 
@@ -332,5 +354,32 @@ struct RootView: View {
             showsSettings = true
             backupModel.requestFolderChoice()
         }
+    }
+
+    @MainActor private func presentNextPlanDocument() async {
+        guard !queuedPlanDocuments.isEmpty, !isShowingPlanFilePreview,
+              !planImportModel.isShowingPreview else { return }
+        let url = queuedPlanDocuments.removeFirst()
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let values = try url.resourceValues(forKeys: [.fileSizeKey])
+            guard let size = values.fileSize, size > 0, size <= PlanImportModel.maximumFileBytes else {
+                planFileError = "Choose a non-empty plan file smaller than 1 MB."
+                return
+            }
+            let data = try Data(contentsOf: url, options: .mappedIfSafe)
+            guard await planImportModel.read(fileData: data, filenameExtension: url.pathExtension) else {
+                planFileError = "This file is not an Overreach plan. Choose a .overreach file or JSON with its format."
+                return
+            }
+            isShowingPlanFilePreview = true
+        } catch {
+            planFileError = "Could not read this file. Try opening it again."
+        }
+    }
+
+    private func planFilePreviewDismissed() {
+        Task { await presentNextPlanDocument() }
     }
 }

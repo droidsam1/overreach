@@ -11,6 +11,7 @@ import TrainingServices
 @MainActor
 @Observable
 public final class PlanImportModel {
+    public static let maximumFileBytes = 1_048_576
     public struct RoutineRow: Identifiable, Hashable, Sendable {
         public let id: UUID
         public let name: String
@@ -188,11 +189,36 @@ public final class PlanImportModel {
     }
 
     public func read(fileData: Data) async {
+        guard !fileData.isEmpty, fileData.count <= Self.maximumFileBytes else {
+            fileCouldNotBeOpened()
+            return
+        }
         guard let text = String(data: fileData, encoding: .utf8) else {
             fileCouldNotBeOpened()
             return
         }
         await read(text: text)
+    }
+
+    /// Reads an opened document only when its extension and JSON header identify it as an Overreach plan.
+    public func read(fileData: Data, filenameExtension: String) async -> Bool {
+        let ext = filenameExtension.lowercased()
+        guard ["overreach", "json", "txt"].contains(ext), !fileData.isEmpty,
+              fileData.count <= Self.maximumFileBytes,
+              let text = String(data: fileData, encoding: .utf8),
+              Self.isPlanDocument(text, filenameExtension: ext) else { return false }
+        await read(text: text)
+        return true
+    }
+
+    public static func isPlanDocument(_ text: String, filenameExtension: String) -> Bool {
+        guard ["overreach", "json", "txt"].contains(filenameExtension.lowercased()),
+              let data = text.data(using: .utf8), data.count <= maximumFileBytes else { return false }
+        if filenameExtension.lowercased() == "overreach" { return true }
+        struct Header: Decodable { let format: String? }
+        guard let header = try? JSONDecoder().decode(Header.self, from: data),
+              let format = header.format else { return false }
+        return format.hasPrefix("overreach.")
     }
 
     public func fileCouldNotBeOpened() {

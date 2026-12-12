@@ -262,6 +262,8 @@ dated runs from `asOf` on. Week adjustments stay in the block as the context giv
 The user copies the reply format from **Plan → Ask AI → Import the reply → Copy the reply format** into the chat when they want
 routines, exercise settings, a multi-week plan, a hybrid goal or planned runs (ADR-0054). The AI answers with one JSON code block. The user pastes the whole answer, or opens
 it as a file. The app shows what would change and saves nothing until the user confirms.
+For **Open in**, save the exact JSON object as `overreach-plan.overreach` (plain UTF-8 JSON with no wrapper). `.json` and `.txt` files are also accepted when their top-level `format` starts with `overreach.`; ordinary JSON files are not claimed.
+Files must be non-empty UTF-8 and no larger than 1 MiB. To check the system flow, save the example below as `overreach-plan.overreach`, open its share sheet or Files action, choose Overreach, and verify that the import preview appears without saving until **Confirm**.
 
 ```json
 {

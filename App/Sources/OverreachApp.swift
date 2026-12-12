@@ -7,6 +7,7 @@ struct OverreachApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(container: container)
+                .onOpenURL { url in container.enqueuePlanDocument(url) }
         }
     }
 }

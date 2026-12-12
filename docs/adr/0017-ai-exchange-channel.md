@@ -46,6 +46,13 @@ The app and the chat app exchange **self-describing, versioned JSON messages** o
 The field reference lives in `docs/ai-exchange.md` and is linked from the pack itself, so an assistant can read
 it.
 
+## Amendment — Open in
+
+AI plan files use the same `overreach.plan` JSON object with the `.overreach` extension. iOS registers it as an
+Overreach document type conforming to JSON and text, so Files, Mail and share sheets can offer **Open in Overreach**.
+The app also accepts `.json` and `.txt` only when their top-level `format` starts with `overreach.`. Opening a file
+routes its text through the existing importer and preview; the user must confirm before anything is written.
+
 ## Consequences
 
 - It works today with ChatGPT and Claude, and with any other chat app that takes text or files.

@@ -251,6 +251,7 @@ extension PlanMessage {
         for my Overreach app, reply with one JSON code block that validates against this JSON Schema \
         (overreach.plan v2). Use only the fields in this installation's schema. Download: \(schemaURL)
         Reference: \(referenceURL)
+        If you create a file for Overreach, save this exact JSON as `overreach-plan.overreach` (UTF-8 JSON, no wrapper).
 
         ```json
         \(jsonSchema)

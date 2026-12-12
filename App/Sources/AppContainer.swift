@@ -53,6 +53,7 @@ final class AppContainer {
     private let weatherCredentials: (any WeatherCredentials)?
     private let weatherSelection: (any WeatherProviderSelection)?
     private var isRefreshingRunWeather = false
+    private(set) var pendingPlanDocuments: [URL] = []
 
     private var runWeather: GarminRunWeather? {
         guard let weather, let tracks = garmin as? any RunningTrackSource else { return nil }
@@ -169,6 +170,13 @@ final class AppContainer {
             exercises: exercises, routines: routines, progression: progression, profiles: profiles,
             runSources: metricsSources, backup: backup
         )
+    }
+
+    func enqueuePlanDocument(_ url: URL) { pendingPlanDocuments.append(url) }
+
+    func takePlanDocuments() -> [URL] {
+        defer { pendingPlanDocuments.removeAll() }
+        return pendingPlanDocuments
     }
 
     func makeAskAIModel() -> AskAIModel {
