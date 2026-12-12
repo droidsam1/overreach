@@ -48,11 +48,13 @@ research tasks follow in dependency order. Hardware spikes require access to a F
 33. [#610](https://github.com/droidsam1/overreach/issues/610) — Garmin Wake S13 — Validate the integrated prototype on real hardware.
 34. [#611](https://github.com/droidsam1/overreach/issues/611) — Garmin Wake S14 — Check distribution and publication feasibility.
 35. [#479](https://github.com/droidsam1/overreach/issues/479) — Evaluate and build an optional least-privilege MCP adapter over the shared CLI contract.
+36. [#662](https://github.com/droidsam1/overreach/issues/662) — Research safe, valid peer comparisons for strength and running (Progress epic).
 
 ## Tracking
 
 - [#576](https://github.com/droidsam1/overreach/issues/576) — Strength and recovery evidence follow-ups.
 - [#597](https://github.com/droidsam1/overreach/issues/597) — Sleep & Circadian Intelligence research epic.
+- [#656](https://github.com/droidsam1/overreach/issues/656) — Progress redesign, personal coaching and evidence-based athlete benchmarks.
 - [#472](https://github.com/droidsam1/overreach/issues/472) — Model-independent coaching epic.
 - [#90](https://github.com/droidsam1/overreach/issues/90) — UX design reference. Device follow-up is listed below.
 - [#508](https://github.com/droidsam1/overreach/issues/508) — Running intensity delivery tracker. Sharing shipped in
