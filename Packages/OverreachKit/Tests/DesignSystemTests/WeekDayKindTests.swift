@@ -10,11 +10,17 @@ struct WeekDayKindTests {
         let color: String
         let filled: Bool
         let dashed: Bool
+        let missed: Bool
+        let impliedRest: Bool
+        let empty: Bool
     }
 
     @Test func everyKindLooksDifferent() {
         let looks = WeekDayKind.allCases.map {
-            Look(symbol: $0.symbolName, color: String(describing: $0.color), filled: $0.isFilled, dashed: $0.isOptional)
+            Look(
+                symbol: $0.symbolName, color: String(describing: $0.color), filled: $0.isFilled, dashed: $0.isOptional,
+                missed: $0.isMissed, impliedRest: $0.isImpliedRest, empty: $0.isEmpty
+            )
         }
         #expect(Set(looks).count == WeekDayKind.allCases.count)
     }

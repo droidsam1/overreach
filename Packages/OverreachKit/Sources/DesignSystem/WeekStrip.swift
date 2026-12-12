@@ -37,6 +37,9 @@ public enum WeekDayKind: Sendable, CaseIterable {
 
     var isFilled: Bool { self == .strengthDone || self == .runDone }
     var isOptional: Bool { self == .plannedOptionalStrength || self == .plannedOptionalRun }
+    var isMissed: Bool { self == .missed }
+    var isImpliedRest: Bool { self == .restImplied }
+    var isEmpty: Bool { self == .empty }
 }
 
 /// One cell of the strip. `accessibilityLabel` is the whole sentence, such as "Tuesday: run done".
@@ -113,8 +116,10 @@ private struct DayCell: View {
                 Circle().fill(kind.color.opacity(0.28)).frame(width: 4, height: 4)
             } else if kind.isOptional {
                 Circle().strokeBorder(kind.color.opacity(0.65), style: StrokeStyle(lineWidth: 2, dash: [3, 2]))
-            } else if kind == .missed || kind == .restImplied {
-                Circle().strokeBorder(kind.color.opacity(0.45), lineWidth: 1.5)
+            } else if kind.isMissed {
+                Circle().strokeBorder(kind.color.opacity(0.65), lineWidth: 1.5)
+            } else if kind.isImpliedRest {
+                Circle().strokeBorder(kind.color.opacity(0.3), lineWidth: 1)
             } else {
                 Circle().strokeBorder(kind.color, lineWidth: 2)
             }
