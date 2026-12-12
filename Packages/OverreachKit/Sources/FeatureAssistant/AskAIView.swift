@@ -255,13 +255,15 @@ public struct AskAIView: View {
 }
 
 /// What an AI answer would change, with the problems that block it and a correction to send back.
-struct PlanImportPreviewView: View {
+public struct PlanImportPreviewView: View {
     let model: PlanImportModel
     @State private var didCopyCorrection = false
     @State private var note = ""
     @State private var didCopyRevision = false
 
-    var body: some View {
+    public init(model: PlanImportModel) { self.model = model }
+
+    public var body: some View {
         NavigationStack {
             List {
                 if let preview = model.preview {
