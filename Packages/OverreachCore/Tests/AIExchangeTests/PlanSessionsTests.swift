@@ -71,6 +71,57 @@ struct PlanSessionsTests {
         #expect(planned.runs.allSatisfy { $0.action == .add })
     }
 
+    @Test func requiredSessionsArePlacedBeforeOptionalSessionsWhenSlotsAreScarce() throws {
+        var profile = hybridProfile
+        profile.goal?.setRunningSchedule((24...29).enumerated().map { index, offset in
+            PlannedRun(id: UUID(), day: today.adding(days: offset, calendar: calendar), purpose: .easy,
+                       completion: PlannedRunCompletion(RunActivity(
+                        id: "busy-\(index)", source: .appleHealth,
+                        startedAt: today.adding(days: offset, calendar: calendar).startDate(in: calendar),
+                        durationSeconds: 1, distanceMeters: 1
+                       )),
+                       isOptional: true)
+        })
+        let text = #"""
+        {"format":"overreach.plan","version":2,"mode":"replace","startDate":"2026-11-23","goal":{"kind":"hybrid"},
+         "blocks":[{"id":"b","name":"B","focus":"strength","weeks":2,"sessionsPerWeek":0,
+          "runSessions":[
+           {"id":"optional","purpose":"easy","preferredDays":["monday"],"required":false},
+           {"id":"required","purpose":"long","preferredDays":["monday"]}
+          ]}]}
+        """#
+        let planned = try importing(text, profile: profile)
+        #expect(planned.issues.isEmpty)
+        let placed = try #require(planned.runs.first { $0.run.id == TrainingBlock.runID(
+            blockKey: "b", session: "required", week: 1
+        ) })
+        #expect(placed.run.day == day(11, 23))
+        #expect(!placed.run.isOptional)
+        let optional = try #require(planned.runs.first { $0.run.id == TrainingBlock.runID(
+            blockKey: "b", session: "optional", week: 2
+        ) })
+        #expect(optional.run.day == day(12, 2))
+        #expect(optional.run.isOptional)
+    }
+
+    @Test func optionalSessionsRemainOptionalWhenBothFit() throws {
+        let text = #"""
+        {"format":"overreach.plan","version":2,"startDate":"2026-11-23","goal":{"kind":"hybrid"},
+         "blocks":[{"id":"b","name":"B","focus":"strength","weeks":1,"sessionsPerWeek":0,
+          "runSessions":[
+           {"id":"optional","purpose":"easy","preferredDays":["monday"],"required":false},
+           {"id":"required","purpose":"long","preferredDays":["tuesday"]}
+          ]}]}
+        """#
+        let planned = try importing(text, profile: hybridProfile)
+        #expect(planned.issues.isEmpty)
+        let optional = try #require(planned.runs.first { $0.run.isOptional })
+        let required = try #require(planned.runs.first { !$0.run.isOptional })
+        #expect(optional.run.day == day(11, 23))
+        #expect(required.run.day == day(11, 24))
+        #expect(!planned.warnings.contains { if case .runSessionNotPlaced = $0 { true } else { false } })
+    }
+
     @Test func importingTheSameReplyAgainChangesNothing() throws {
         for mode in ["replace", "extend"] {
             let first = try importing(plan(mode: mode), profile: hybridProfile)

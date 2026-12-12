@@ -235,12 +235,18 @@ extension PlanImporter {
                 let pending = keys.indices.filter {
                     !kept.contains(TrainingBlock.runID(blockKey: template.blockKey, session: keys[$0], week: week))
                 }
+                // Required sessions get first choice of the week's eligible days. Keep declaration order within
+                // each group so IDs and placement preferences remain stable.
+                let placementOrder = pending.sorted {
+                    (template.sessions[$0].required == false ? 1 : 0)
+                        < (template.sessions[$1].required == false ? 1 : 0)
+                }
                 let placed = RunSessionPlacement.days(
-                    for: pending.map { request(template.sessions[$0]) }, week: days, busy: busy,
+                    for: placementOrder.map { request(template.sessions[$0]) }, week: days, busy: busy,
                     lowerBody: placement.lowerBodyDays, earliest: placement.today, calendar: placement.calendar
                 )
                 let dose = block.adjustment(week: week)?.runDoseMultiplier ?? 1
-                for (index, day) in zip(pending, placed) {
+                for (index, day) in zip(placementOrder, placed) {
                     guard let day else {
                         if first >= placement.today {
                             planned.warnings.append(.runSessionNotPlaced(block: block.name ?? template.blockKey,
