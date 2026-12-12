@@ -9,6 +9,9 @@ if (( $# > 0 )); then
         exit 2
     fi
     selection+=("-only-testing:$1")
+else
+    # Visual review is an explicit workflow, not part of the behavioral regression suite on every PR.
+    selection+=("-skip-testing:OverreachUITests/VisualBaselineUITests")
 fi
 
 # xcodebuild starts testing while a cold simulator is still booting, and the first tap can be lost. Boot the

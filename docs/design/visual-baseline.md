@@ -22,6 +22,7 @@ gh workflow run ui-diagnostics.yml --ref <branch> \
 
 On a Mac, generate the project with XcodeGen, then run the same test through `scripts/test-ui.sh`.
 Set `UI_SIMULATOR_NAME` for the compact pass. Start with a clean `build/UITests.xcresult` destination.
+The default behavioral UI suite skips this capture class; select it explicitly to generate the baseline.
 
 Download the workflow artifacts. `captures/manifest.json` maps attachment labels to exported image files;
 the `.xcresult` retains named screenshots and per-capture text metadata even when tests pass.
