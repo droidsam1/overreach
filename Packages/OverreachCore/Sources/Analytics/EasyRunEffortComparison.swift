@@ -25,6 +25,18 @@ public enum EasyRunEffortComparison {
         public let recentDateRange: ClosedRange<CalendarDay>
     }
 
+    /// Why the optional comparison cannot currently be shown. Ratings remain available in run history.
+    public enum Coverage: Sendable, Equatable {
+        case unavailable
+        case insufficient(reference: Int, recent: Int)
+        case comparable(reference: Int, recent: Int)
+    }
+
+    public struct Assessment: Sendable, Equatable {
+        public let coverage: Coverage
+        public let comparison: Result?
+    }
+
     public struct Observation: Sendable, Equatable {
         public let day: CalendarDay
         public let rpe: Double
@@ -43,6 +55,14 @@ public enum EasyRunEffortComparison {
         runs: [RunActivity], reports: [RunEffortReport], today: CalendarDay, calendar: Calendar,
         settings: Settings = .init()
     ) -> Result? {
+        assessWithCoverage(runs: runs, reports: reports, today: today, calendar: calendar,
+                           settings: settings).comparison
+    }
+
+    public static func assessWithCoverage(
+        runs: [RunActivity], reports: [RunEffortReport], today: CalendarDay, calendar: Calendar,
+        settings: Settings = .init()
+    ) -> Assessment {
         let unique = RunDeduplication.removingDuplicates(runs)
         var observations: [ConfirmedRun] = []
         for run in unique {
@@ -51,19 +71,24 @@ public enum EasyRunEffortComparison {
                   run.durationSeconds.isFinite, run.durationSeconds >= 10 * 60,
                   run.distanceMeters.isFinite, run.distanceMeters >= 1_000,
                   run.runWalk?.walking == nil, run.runWalk?.standing == nil,
-                  let report = reports.first(where: { $0.matches(run) }),
+                  let report = reports.first(where: { $0.source == run.source && $0.activityID == run.id }),
                   let rating = report.validRPE, let name = report.easyRunProtocol,
                   report.conditionsComparable == true, report.progressionComparable == true else { continue }
             let observation = Observation(day: CalendarDay(run.startedAt, calendar: calendar), rpe: rating)
             observations.append(ConfirmedRun(activity: run, report: report, observation: observation))
         }
         guard let latest = observations.max(by: { $0.activity.startedAt < $1.activity.startedAt }),
-              let name = latest.report.easyRunProtocol else { return nil }
+              let name = latest.report.easyRunProtocol
+        else {
+            return Assessment(coverage: .unavailable, comparison: nil)
+        }
         guard latest.observation.day >= today.adding(days: -settings.recentDays + 1, calendar: calendar) else {
-            return nil
+            return Assessment(coverage: .unavailable, comparison: nil)
         }
         // Races and time trials are excluded even if an old report carries the same protocol label.
-        guard latest.activity.kind != .race, latest.activity.isTimeTrial != true else { return nil }
+        guard latest.activity.kind != .race, latest.activity.isTimeTrial != true else {
+            return Assessment(coverage: .unavailable, comparison: nil)
+        }
         let recentStart = today.adding(days: -settings.recentDays + 1, calendar: calendar)
         let referenceStart = today.adding(days: -settings.referenceDays, calendar: calendar)
         let sameProtocol = observations.filter { item in
@@ -76,17 +101,40 @@ public enum EasyRunEffortComparison {
         let recent = sameProtocol.map(\.observation).filter { $0.day >= recentStart && $0.day <= today }
         let reference = sameProtocol.map(\.observation).filter { $0.day >= referenceStart && $0.day < recentStart }
         guard reference.count >= settings.minimumReferenceCount, recent.count >= settings.minimumRecentCount else {
-            return nil
+            return Assessment(
+                coverage: .insufficient(reference: reference.count, recent: recent.count), comparison: nil
+            )
+        }
+        return comparisonAssessment(
+            name: name, reference: reference, recent: recent, settings: settings
+        )
+    }
+
+    private static func comparisonAssessment(
+        name: String, reference: [Observation], recent: [Observation], settings: Settings
+    ) -> Assessment {
+        guard reference.count >= settings.minimumReferenceCount, recent.count >= settings.minimumRecentCount else {
+            return Assessment(
+                coverage: .insufficient(reference: reference.count, recent: recent.count), comparison: nil
+            )
         }
         let referenceMedian = median(reference.map(\.rpe))
         let recentMedian = median(recent.map(\.rpe))
-        guard recentMedian - referenceMedian >= settings.increase else { return nil }
+        let coverage = Coverage.comparable(reference: reference.count, recent: recent.count)
+        guard recentMedian - referenceMedian >= settings.increase else {
+            return Assessment(coverage: coverage, comparison: nil)
+        }
         guard let referenceFirst = reference.map(\.day).min(), let referenceLast = reference.map(\.day).max(),
-              let recentFirst = recent.map(\.day).min(), let recentLast = recent.map(\.day).max() else { return nil }
-        return Result(protocolName: name, reference: reference.sorted { $0.day < $1.day },
-                      recent: recent.sorted { $0.day < $1.day }, referenceMedian: referenceMedian,
-                      recentMedian: recentMedian, referenceDateRange: referenceFirst...referenceLast,
-                      recentDateRange: recentFirst...recentLast)
+              let recentFirst = recent.map(\.day).min(), let recentLast = recent.map(\.day).max() else {
+            return Assessment(coverage: .unavailable, comparison: nil)
+        }
+        let result = Result(
+            protocolName: name, reference: reference.sorted { $0.day < $1.day },
+            recent: recent.sorted { $0.day < $1.day }, referenceMedian: referenceMedian,
+            recentMedian: recentMedian, referenceDateRange: referenceFirst...referenceLast,
+            recentDateRange: recentFirst...recentLast
+        )
+        return Assessment(coverage: coverage, comparison: result)
     }
 
     private static func median(_ values: [Double]) -> Double {

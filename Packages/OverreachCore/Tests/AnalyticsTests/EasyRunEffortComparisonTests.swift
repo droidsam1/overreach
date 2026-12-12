@@ -44,6 +44,11 @@ struct EasyRunEffortComparisonTests {
         #expect(result.recentMedian == 6)
         #expect(result.reference.count == 4 && result.recent.count == 2)
         #expect(result.reference[0].rpe == 3)
+        let coverage = EasyRunEffortComparison.assessWithCoverage(
+            runs: runs, reports: reports, today: today, calendar: calendar
+        )
+        #expect(coverage.coverage == .comparable(reference: 4, recent: 2))
+        #expect(coverage.comparison == result)
     }
 
     @Test func requiresExplicitGroupingEnoughCoverageAndARecentComparison() {
@@ -60,6 +65,11 @@ struct EasyRunEffortComparisonTests {
         #expect(EasyRunEffortComparison.assess(
             runs: Array(runs.dropLast()), reports: [], today: today, calendar: calendar
         ) == nil)
+        let sparse = EasyRunEffortComparison.assessWithCoverage(
+            runs: runs, reports: Array(runs.prefix(5)).map { report($0, 3) }, today: today, calendar: calendar
+        )
+        #expect(sparse.coverage == .insufficient(reference: 4, recent: 1))
+        #expect(sparse.comparison == nil)
         let stale = runs.map { report($0, 3) }
         let oldRuns = runs.map { old in
             var value = old
@@ -83,6 +93,11 @@ struct EasyRunEffortComparisonTests {
             runs: unique, reports: reports + [duplicateReport], today: today, calendar: calendar
         ))
         #expect(result.recent.count == 2)
+        let mismatchedOnly = EasyRunEffortComparison.assessWithCoverage(
+            runs: runs, reports: reports.filter { $0.activityID != "recent2" } + [duplicateReport],
+            today: today, calendar: calendar
+        )
+        #expect(mismatchedOnly.coverage == .insufficient(reference: 4, recent: 1))
         #expect(EasyRunEffortComparison.assess(
             runs: runs, reports: reports.filter { $0.validRPE != 6 }, today: today, calendar: calendar
         ) == nil)
