@@ -868,6 +868,23 @@
         }
       }
     },
+    "About the same": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más o menos igual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máis ou menos igual"
+          }
+        }
+      }
+    },
     "About you": {
       "extractionState": "manual",
       "localizations": {
@@ -1017,6 +1034,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aceptada"
+          }
+        }
+      }
+    },
+    "Accepted week: {1} – {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana aceptada: {1} – {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana aceptada: {1} – {2}"
           }
         }
       }
@@ -1412,6 +1446,23 @@
         }
       }
     },
+    "Additional strength recordings without set logs: {1}. Their sets are unknown.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registros adicionales de fuerza sin series anotadas: {1}. Se desconocen sus series."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistros adicionais de forza sen series anotadas: {1}. Descoñécense as súas series."
+          }
+        }
+      }
+    },
     "Adds to your plan. Blocks and runs the answer does not mention stay as they are.": {
       "extractionState": "manual",
       "localizations": {
@@ -1646,6 +1697,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Despois da primeira sesión dun exercicio, compara as propostas e escolle como progresar."
+          }
+        }
+      }
+    },
+    "After your planned easier week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tras la semana de descarga prevista"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tras a semana de descarga prevista"
           }
         }
       }
@@ -2122,6 +2190,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Outro reloxo ou anel"
+          }
+        }
+      }
+    },
+    "Answer saved. Review your recovery and symptoms before deciding how to return.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respuesta guardada. Revisa tu recuperación y síntomas antes de decidir cómo volver."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resposta gardada. Revisa a túa recuperación e síntomas antes de decidir como volver."
           }
         }
       }
@@ -2683,6 +2768,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Media de {1} días con pasos"
+          }
+        }
+      }
+    },
+    "Average recorded set RPE: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RPE medio de las series registradas: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RPE medio das series rexistradas: {1}."
           }
         }
       }
@@ -4340,6 +4442,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Próximo bloque: {1}"
+          }
+        }
+      }
+    },
+    "Comparable strength reference: unknown.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referencia de fuerza comparable: desconocida."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referencia de forza comparable: descoñecida."
           }
         }
       }
@@ -6146,6 +6265,23 @@
         }
       }
     },
+    "Could not save your answer. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar tu respuesta. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido gardar a túa resposta. Téntao de novo."
+          }
+        }
+      }
+    },
     "Could not save your answers. Try again or skip the setup.": {
       "extractionState": "manual",
       "localizations": {
@@ -6312,6 +6448,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contalos igualmente"
+          }
+        }
+      }
+    },
+    "Counts describe available logs, not all training or life stress.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las cifras describen los registros disponibles, no todo el entrenamiento ni el estrés diario."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As cifras describen os rexistros dispoñibles, non todo o adestramento nin o estrés diario."
           }
         }
       }
@@ -9495,6 +9648,23 @@
         }
       }
     },
+    "Fresher": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con más energía"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con máis enerxía"
+          }
+        }
+      }
+    },
     "From an older race, {1}: {2} km in {3}. Treat these paces with caution.": {
       "extractionState": "manual",
       "localizations": {
@@ -11055,6 +11225,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Que tal foi a túa última carreira?"
+          }
+        }
+      }
+    },
+    "How do you feel before your next strength session?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo te sientes antes de tu próxima sesión de fuerza?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como te sentes antes da túa próxima sesión de forza?"
           }
         }
       }
@@ -14149,6 +14336,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sesións rexistradas na app: últimos 7 días fronte ás 3 semanas anteriores."
+          }
+        }
+      }
+    },
+    "Logged: {1} strength sessions, {2} working sets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrado: {1} sesiones de fuerza, {2} series de trabajo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistrado: {1} sesións de forza, {2} series de traballo."
           }
         }
       }
@@ -19338,6 +19542,23 @@
         }
       }
     },
+    "Preceding equal-length period, same logged exercises and sources: {1} sessions, {2} working sets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodo anterior de igual duración, mismos ejercicios y fuentes registrados: {1} sesiones, {2} series de trabajo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Período anterior de igual duración, mesmos exercicios e fontes rexistrados: {1} sesións, {2} series de traballo."
+          }
+        }
+      }
+    },
     "Prefer not to say": {
       "extractionState": "manual",
       "localizations": {
@@ -19827,6 +20048,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Orde proposta"
+          }
+        }
+      }
+    },
+    "Proposed: {1} of usual working sets, about {2} less load, RPE {3} at most.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propuesta: {1} de las series de trabajo habituales, alrededor de un {2} menos de carga, RPE máximo {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposta: {1} das series de traballo habituais, arredor dun {2} menos de carga, RPE máximo {3}."
           }
         }
       }
@@ -22211,6 +22449,23 @@
         }
       }
     },
+    "Review recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar recuperación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar recuperación"
+          }
+        }
+      }
+    },
     "Review rest, starting weight, or reps for this lift.": {
       "extractionState": "manual",
       "localizations": {
@@ -22377,6 +22632,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisa o peso ou as repeticións da seguinte serie."
+          }
+        }
+      }
+    },
+    "Review this week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar esta semana"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar esta semana"
           }
         }
       }
@@ -23095,6 +23367,23 @@
         }
       }
     },
+    "Running records could not be read.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer los registros de carrera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puideron ler os rexistros de carreira."
+          }
+        }
+      }
+    },
     "Running rest day": {
       "extractionState": "manual",
       "localizations": {
@@ -23108,6 +23397,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Día de descanso de carreira"
+          }
+        }
+      }
+    },
+    "Running, counted separately: {1} recorded runs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera, contada por separado: {1} carreras registradas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira, contada por separado: {1} carreiras rexistradas."
           }
         }
       }
@@ -26019,6 +26325,23 @@
         }
       }
     },
+    "Still unusually tired": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún con cansancio inusual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aínda con cansazo inusual"
+          }
+        }
+      }
+    },
     "Stop sets a rep or two earlier than usual for a week. Strength lost in a break comes back quickly.": {
       "extractionState": "manual",
       "localizations": {
@@ -27749,6 +28072,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O plan elimina a carreira «{1}», que non está planificada."
+          }
+        }
+      }
+    },
+    "The proposal was not a fixed weekly set target. Logged work is not proof it was followed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La propuesta no fijaba un total semanal de series. Lo registrado no demuestra que se siguiera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A proposta non fixaba un total semanal de series. O rexistrado non demostra que se seguise."
           }
         }
       }
@@ -30490,6 +30830,23 @@
         }
       }
     },
+    "Valid set effort: {1} of {2} working sets. Missing effort stays unknown.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esfuerzo válido: {1} de {2} series de trabajo. El esfuerzo no registrado sigue siendo desconocido."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esforzo válido: {1} de {2} series de traballo. O esforzo non rexistrado segue sendo descoñecido."
+          }
+        }
+      }
+    },
     "Value": {
       "extractionState": "manual",
       "localizations": {
@@ -33172,6 +33529,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O teu plan de OpenWeather. Cóbrase por riba do límite diario."
+          }
+        }
+      }
+    },
+    "Your answer adds context. Logs and feelings cannot show that the easier week caused recovery.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu respuesta aporta contexto para la vuelta. Los registros y sensaciones no demuestran que la descarga causara la recuperación."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa resposta achega contexto para a volta. Os rexistros e sensacións non demostran que a descarga causase a recuperación."
           }
         }
       }

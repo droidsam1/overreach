@@ -436,7 +436,9 @@ struct DeloadAdviceTests {
         #expect(try await store.profile().deloadPostponedUntil == today.adding(days: 6, calendar: calendar))
 
         await model.acceptDeload(now: now)
-        #expect(try await store.profile().deloads == [DeloadRecord(start: today, days: 7)])
+        #expect(await store.profile().deloads == [DeloadRecord(
+            start: today, days: 7, followUp: DeloadFollowUp(acceptedOn: today)
+        )])
         #expect(try await store.profile().deloadPostponedUntil == nil)
         guard case .inProgress = model.deloadAdvice?.state else {
             Issue.record("expected the deload week")

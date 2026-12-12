@@ -22,6 +22,7 @@ public struct TodayView: View {
     @State private var painPrompt: RunPainPrompt?
     @State private var savingRunEffort = false
     @State private var runEffortSaveFailed = false
+    @State private var followUpCard: DeloadFollowUpCard?
     private let onConnectGarmin: () -> Void
     private let recoveryHistory: (() -> AnyView)?
     private var settingsDestination: (() -> AnyView)?
@@ -188,6 +189,13 @@ public struct TodayView: View {
             }
             .navigationDestination(isPresented: $showsRun) { runDetails }
             .sheet(item: $painPrompt) { prompt in RunPainSheet(model: model, prompt: prompt) }
+            .sheet(isPresented: Binding(
+                get: { followUpCard != nil }, set: { if !$0 { followUpCard = nil } }
+            )) {
+                if let followUpCard {
+                    DeloadFollowUpView(card: followUpCard, model: model, reviewRecovery: onOpenRecovery)
+                }
+            }
             .sheet(item: $checkInSheet) { sheet in
                 CheckInView(model: sheet) {
                     savedCheckInCount += 1
@@ -345,6 +353,8 @@ public struct TodayView: View {
             }
         case .checkIn:
             quickCheckInPrompt
+        case .deloadFollowUp:
+            deloadFollowUpPrompt
         case .connectHealth:
             TodayPromptCard(
                 title: Text("Apple Health"), detail: Text("Use health data to inform your training recommendation."),
@@ -388,12 +398,35 @@ public struct TodayView: View {
         case .runOffer:
             if let offer = model.runOffer { runOfferLine(offer) }
         case .profileQuestion:
-            if let card = model.profileQuestion {
-                ProfileQuestionPrompt(
-                    card: card, answer: { answer in Task { await model.answerProfileQuestion(answer) } },
-                    later: model.postponeProfileQuestion
-                )
+            profileQuestionPrompt
+        }
+    }
+
+    @ViewBuilder private var profileQuestionPrompt: some View {
+        if let card = model.profileQuestion {
+            ProfileQuestionPrompt(
+                card: card, answer: { answer in Task { await model.answerProfileQuestion(answer) } },
+                later: model.postponeProfileQuestion
+            )
+        }
+    }
+
+    @ViewBuilder private var deloadFollowUpPrompt: some View {
+        if let card = model.deloadFollowUp {
+            TodayPromptCard(
+                title: Text("After your planned easier week"), detail: Text(verbatim: card.summary),
+                dismiss: skipDeloadFollowUp
+            ) {
+                Button("Review this week") { followUpCard = card }
+                    .buttonStyle(SecondaryButtonStyle())
             }
+        }
+    }
+
+    private func skipDeloadFollowUp() {
+        guard let card = model.deloadFollowUp else { return }
+        Task {
+            if !(await model.answerDeloadFollowUp(card, answer: .skipped)) { followUpCard = card }
         }
     }
 

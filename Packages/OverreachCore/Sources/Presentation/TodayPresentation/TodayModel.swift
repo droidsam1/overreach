@@ -72,6 +72,7 @@ public final class TodayModel {
     /// A recorded run to ask about pain, for goals that aim for pain-free running.
     public private(set) var runPainPrompt: RunPainPrompt?
     public private(set) var runEffortPrompt: RunEffortPrompt?
+    public private(set) var deloadFollowUp: DeloadFollowUpCard?
     private var keptPlannedRunDay: CalendarDay?
     /// Rest days of the projected strength rotation scored as run windows, from today to the end of the cycle.
     private var runWindows: [RunWindow] = []
@@ -535,6 +536,8 @@ public final class TodayModel {
         facts.sourceFailure = showsSourceWarning || trainingReadNote != nil
         if symptomAdvice == nil, case .confirmBreak = deloadAdvice?.state { facts.confirmBreak = true }
         facts.checkIn = showsCheckIn
+        facts.deloadFollowUp = workout == nil && symptomAdvice == nil && readiness.level != .red
+            && !restLoggedToday && deloadFollowUp != nil
         facts.connectHealth = showsConnectHealth
         facts.connectGarmin = showsConnectGarmin
         facts.dogRun = dogRunQuestion != nil
@@ -1089,8 +1092,7 @@ public final class TodayModel {
         nameBasedRotationRoutine = nil
         rotationSaveError = nil
         recentRunPain = false
-        runPainPrompt = nil
-        runEffortPrompt = nil
+        resetRecentPrompts()
         dogRunCandidates = []
         defer {
             if activeLoad == loadID {
@@ -1240,6 +1242,7 @@ public final class TodayModel {
             trainedToday: training.hasTrained,
             strengthPlanned: !strengthDone && assignment?.routineID != nil
         )
+        loadDeloadFollowUp(profile: profile, snapshot: snapshot, now: now)
         if !strengthDone, !restLoggedToday, !record.runReadFailed, !snapshot.localReadFailed {
             let runs = RunDeduplication.resolve(snapshot.runOriginals, choices: choices.runs).runs.map(\.activity)
             if usesRotation, !resolved.swapped, !resolved.postponed, strength != nil, let rotation {
@@ -1268,6 +1271,27 @@ public final class TodayModel {
         loadStrengthOption(
             today: today, now: now, assignedRoutine: assignedRoutine, snapshot: snapshot
         )
+    }
+
+    private func resetRecentPrompts() {
+        runPainPrompt = nil
+        runEffortPrompt = nil
+        deloadFollowUp = nil
+    }
+
+    private func loadDeloadFollowUp(
+        profile: AthleteProfile?, snapshot: TrainingRecordLoader.Snapshot, now: Date
+    ) {
+        guard let profile, !snapshot.sessionsFailed, !snapshot.localReadFailed,
+              case let .startStrength(routine) = heroTrainingAction else { return }
+        let record = snapshot.record
+        let familiar = record.sessions.contains {
+            $0.isCompleted(through: now) && ($0.routineID == routine.id
+                || SessionRotation.slot(for: $0).name == routine.name)
+        }
+        deloadFollowUp = DeloadFollowThroughAssessment.assess(
+            profile: profile, training: record, familiarStrengthDue: familiar, now: now, calendar: calendar
+        ).map { DeloadFollowUpCard($0, format: format, calendar: calendar) }
     }
 
     private func loadBlockStrength(
@@ -1581,11 +1605,32 @@ public final class TodayModel {
         let today = CalendarDay(now, calendar: calendar)
         let plan = deloadPlan
         profile.deloads.append(DeloadRecord(
-            start: today, days: plan.durationDays, forLifeStress: plan == .stressAware ? true : nil
+            start: today, days: plan.durationDays, forLifeStress: plan == .stressAware ? true : nil,
+            followUp: DeloadFollowUp(acceptedOn: today)
         ))
         profile.deloadPostponedUntil = nil
         try? await profiles.save(profile)
         await load(now: now)
+    }
+
+    /// Persists an answer or skip before hiding the question. Save failure leaves it available for retry.
+    @discardableResult
+    public func answerDeloadFollowUp(
+        _ card: DeloadFollowUpCard, answer: DeloadFollowUp.Answer, now: Date = .now
+    ) async -> Bool {
+        guard let profiles else { return false }
+        let day = CalendarDay(now, calendar: calendar)
+        do {
+            try await profiles.updateProfile { profile in
+                guard let index = profile.deloads.firstIndex(where: { $0.start == card.start }),
+                      var followUp = profile.deloads[index].followUp else { throw CancellationError() }
+                followUp.record(answer, on: day)
+                profile.deloads[index].followUp = followUp
+            }
+        } catch { return false }
+        await load(now: now)
+        dismissPendingPrompt()
+        return true
     }
 
     /// Hides the proposal for a week. It comes back then if training and recovery still suggest it.

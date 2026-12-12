@@ -7,7 +7,7 @@ struct RoutineVariantBackupTests {
     @Test func oldWeeksInheritBaseAndEveryBackupVersionMigrates() throws {
         let oldWeek = Data(#"{"week":1,"setsMultiplier":0.6}"#.utf8)
         #expect(try JSONDecoder().decode(TrainingBlock.WeekAdjustment.self, from: oldWeek).routineVariants == nil)
-        for version in 1...4 {
+        for version in 1..<BackupDocument.currentFormatVersion {
             let old = Data("{\"formatVersion\":\(version),\"createdAt\":0}".utf8)
             let restored = try BackupCodec.decode(old)
             #expect(restored.formatVersion == BackupDocument.currentFormatVersion)
