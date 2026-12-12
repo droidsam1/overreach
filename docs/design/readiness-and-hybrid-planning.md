@@ -39,6 +39,14 @@ The 37 ms and 59 bpm in the screenshot are weekly averages. A personal normal ra
 
 The numbers above are examples for fixtures and copy review. Eligibility, actual duration, sets and effort must come from validated rules, recent exposure and the priority of adjacent sessions.
 
+For #585, add any shorter-week observation inside the existing Recovery/Today explanation rather than as another
+card or readiness input. Show comparable closed Garmin `sleepTimeSeconds` intervals, both window dates and coverage;
+do not compare Apple Health's merged values unless device and protocol provenance are available. The 7-night and
+28-night coverage floors and 60-minute drop are product heuristics, not sleep-need thresholds. Offer an editable
+schedule change only after the athlete reports that scheduling restricts opportunity. Keep fixed wake time, skip and
+decline available; difficulty sleeping suppresses the opportunity action. See [`sleep-opportunity-after-shorter-week`](../evidence.md#sleep-opportunity-after-shorter-week--limited-intervention-evidence-proposed)
+and [ADR-0052](../adr/0052-evidence-review-instead-of-clinical-sign-off.md).
+
 ## Implementation backlog
 
 Each task includes the portions already shipped and criteria for the remaining work. Start from the current delivery above.

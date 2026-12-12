@@ -60,6 +60,7 @@ final class AppContainer {
     }
     private let recordedStrength: (any RecordedStrengthSource)?
     private let historyRecordedStrength: (any RecordedStrengthSource)?
+    @ObservationIgnored private lazy var sleepOpportunityModel = makeSleepOpportunityModel()
 
     init(
         workouts: any WorkoutRepository,
@@ -289,8 +290,20 @@ final class AppContainer {
             runningTrack: { await trackSource?.runningTrack(for: $0) },
             pulseSensors: defaults.dictionary(forKey: pulseKey) as? [String: String] ?? [:],
             savePulseSensors: { defaults.set($0, forKey: pulseKey) },
-            balanceDismissals: muscleBalanceDismissals
+            balanceDismissals: muscleBalanceDismissals,
+            sleepOpportunity: sleepOpportunityModel
         )
+    }
+
+    private func makeSleepOpportunityModel() -> SleepOpportunityModel {
+        let key = "trends.sleepOpportunity"
+        let defaults = Self.isUITesting ? UserDefaults(suiteName: Self.uiTestingSuite) ?? .standard : .standard
+        let saved = defaults.data(forKey: key).flatMap {
+            try? JSONDecoder().decode(SleepOpportunityModel.StoredWeek.self, from: $0)
+        }
+        return SleepOpportunityModel(storedWeek: saved) { state in
+            if let data = try? JSONEncoder().encode(state) { defaults.set(data, forKey: key) }
+        }
     }
 
     func makeWorkoutModel() -> WorkoutModel {
