@@ -24,6 +24,8 @@ On a Mac, generate the project with XcodeGen, then run the same test through `sc
 Set `UI_SIMULATOR_NAME` for the compact pass. The helper matches the selected Xcode's simulator SDK version;
 `UI_SIMULATOR_RUNTIME` can explicitly select another installed runtime. Start with a clean result destination.
 The default behavioral UI suite skips this capture class; select it explicitly to generate the baseline.
+For logger-only changes, select `testTrainStandardBaseline` or `testTrainAccessibilityBaseline` through
+the same diagnostics workflow. These run the identical Train and completed-Today paths without the other flows.
 
 Download the workflow artifacts. `captures/manifest.json` maps attachment labels to exported image files;
 the `.xcresult` retains named screenshots and per-capture text metadata even when tests pass.
@@ -67,7 +69,11 @@ Inspect the result bundle and do not treat absent labels as reviewed.
 
 ## Review record
 
-Rendered palette/legibility review is pending until successful capture artifacts are inspected. Record
+Initial rendered findings are tracked in [#653](https://github.com/droidsam1/overreach/pull/653):
+[secondary text contrast](https://github.com/droidsam1/overreach/issues/666),
+[Today action below the first viewport](https://github.com/droidsam1/overreach/issues/670), and
+[blank Recovery loading state](https://github.com/droidsam1/overreach/issues/671). Each issue links its
+capture label, run, commit and display configuration. For subsequent passes, record
 the run URL, SHA, screenshot label and observation beside each finding. Compare page/surface separation,
 primary and secondary text, brand/action roles, caution/critical/done tones and activity colors in both
 appearances. Check text wrapping, clipped labels, fixed buttons covering content, chart labels and 44 pt

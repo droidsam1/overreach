@@ -9,6 +9,8 @@ final class VisualBaselineUITests: XCTestCase {
 
     func testStandardBaseline() { captureBaseline(accessibilityText: false) }
     func testAccessibilityBaseline() { captureBaseline(accessibilityText: true) }
+    func testTrainStandardBaseline() { captureTrainingBaseline(accessibilityText: false) }
+    func testTrainAccessibilityBaseline() { captureTrainingBaseline(accessibilityText: true) }
 
     private func captureBaseline(accessibilityText: Bool) {
         continueAfterFailure = true
@@ -44,32 +46,7 @@ final class VisualBaselineUITests: XCTestCase {
                 try capture("history-day", ready: app.navigationBars["History"])
             }
             flow("Train") {
-                launch(["-ui-testing-baseline"])
-                try tab("Train")
-                try capture("train-start", ready: app.buttons["Start empty session"])
-                try tap(app.buttons["Start empty session"])
-                try tap(app.buttons["Add exercise"])
-                try tap(app.buttons["Bench Press (Barbell)"])
-                try tap(app.buttons["Exercise options"].firstMatch)
-                try tap(app.buttons["Use last time's values"])
-                let firstSets = app.buttons.matching(identifier: "Set 1 done")
-                for _ in 0..<12 where firstSets.count == 0 { app.swipeUp() }
-                guard firstSets.count > 0 else { throw MissingState(name: "train working set") }
-                let done = firstSets.element(boundBy: firstSets.count - 1)
-                try reveal(done)
-                try capture("train-live", ready: done)
-                try tap(done)
-                try capture("train-rest", ready: button(containing: "Skip rest"))
-                try tap(app.buttons["Finish"])
-                if app.buttons["Save without counting them"].waitForExistence(timeout: 2) {
-                    try tap(app.buttons["Save without counting them"])
-                }
-                try capture("train-finish", ready: app.staticTexts["Workout saved to History"])
-                try tap(app.buttons["Done"])
-                try tab("Today")
-                try capture("today-completed", ready: app.staticTexts.matching(
-                    NSPredicate(format: "label ENDSWITH %@", "completed")
-                ).firstMatch)
+                try captureTrain()
             }
             flow("Plan") {
                 launch(["-ui-testing-baseline", "-ui-testing-plan"])
@@ -148,6 +125,45 @@ final class VisualBaselineUITests: XCTestCase {
         }
     }
 
+    private func captureTrainingBaseline(accessibilityText: Bool) {
+        continueAfterFailure = true
+        textSize = accessibilityText ? "UICTContentSizeCategoryAccessibilityXXXL" : "UICTContentSizeCategoryL"
+        for mode in ["light", "dark"] {
+            appearance = mode
+            flow("Train") { try captureTrain() }
+        }
+        app.terminate()
+    }
+
+    private func captureTrain() throws {
+        launch(["-ui-testing-baseline"])
+        try tab("Train")
+        try capture("train-start", ready: app.buttons["Start empty session"])
+        try tap(app.buttons["Start empty session"])
+        try tap(app.buttons["Add exercise"])
+        try tap(app.buttons["Bench Press (Barbell)"])
+        try tap(app.buttons["Exercise options"].firstMatch)
+        try tap(app.buttons["Use last time's values"])
+        let firstSets = app.switches.matching(identifier: "Set 1 done")
+        for _ in 0..<12 where firstSets.count == 0 { app.swipeUp() }
+        guard firstSets.count > 0 else { throw MissingState(name: "train working set") }
+        let done = firstSets.element(boundBy: firstSets.count - 1)
+        try reveal(done)
+        try capture("train-live", ready: done)
+        try tap(done)
+        try capture("train-rest", ready: button(containing: "Skip rest"))
+        try tap(app.buttons["Finish"])
+        if app.buttons["Save without counting them"].waitForExistence(timeout: 2) {
+            try tap(app.buttons["Save without counting them"])
+        }
+        try capture("train-finish", ready: app.staticTexts["Workout saved to History"])
+        try tap(app.buttons["Done"])
+        try tab("Today")
+        try capture("today-completed", ready: app.staticTexts.matching(
+            NSPredicate(format: "label ENDSWITH %@", "completed")
+        ).firstMatch)
+    }
+
     private struct MissingState: Error { let name: String }
 
     private func flow(_ name: String, steps: () throws -> Void) {
@@ -186,6 +202,7 @@ final class VisualBaselineUITests: XCTestCase {
     private func reveal(_ element: XCUIElement, swipes: Int = 12) throws {
         _ = element.waitForExistence(timeout: 5)
         for _ in 0..<swipes where !element.exists || !element.isHittable { app.swipeUp() }
+        for _ in 0..<swipes where !element.exists || !element.isHittable { app.swipeDown() }
         guard element.exists, element.isHittable else { throw MissingState(name: element.description) }
     }
 
