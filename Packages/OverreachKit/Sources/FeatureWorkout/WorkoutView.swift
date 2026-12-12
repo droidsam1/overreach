@@ -725,6 +725,11 @@ private struct SetRow: View {
     let onDoneChange: (Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var completionIdentifier: String {
+        let prefix = set.isWarmUp ? "workout.set.done.warmup" : "workout.set.done.working"
+        return prefix + "." + String(number)
+    }
+
     var body: some View {
         SetEntryRow(number: SetNumberLabel(number, isWarmUp: set.isWarmUp)) {
             SetValueFields(
@@ -752,9 +757,7 @@ private struct SetRow: View {
                     .contentShape(Rectangle())
             }
             .toggleStyle(.button)
-            .accessibilityIdentifier(
-                "workout.set.done.\(set.isWarmUp ? "warmup" : "working").\(number)"
-            )
+            .accessibilityIdentifier(completionIdentifier)
             // Confirms completion without looking at the screen.
             .haptic(.completed, trigger: set.isDone) { _, isDone in isDone }
         }
