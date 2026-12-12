@@ -310,7 +310,7 @@ private let galleryDays: [WeekDay] = [
     .init(id: 0, initial: "M", kind: .strengthDone, accessibilityLabel: "Monday: strength done"),
     .init(id: 1, initial: "T", kind: .runDone, accessibilityLabel: "Tuesday: run done"),
     .init(id: 2, initial: "W", kind: .restLogged, accessibilityLabel: "Wednesday: rest logged"),
-    .init(id: 3, initial: "T", kind: .today, accessibilityLabel: "Thursday: today"),
+    .init(id: 3, initial: "T", kind: .plannedRun, accessibilityLabel: "Thursday, today: planned run", isToday: true),
     .init(id: 4, initial: "F", kind: .plannedStrength, accessibilityLabel: "Friday: strength planned"),
     .init(id: 5, initial: "S", kind: .plannedRun, accessibilityLabel: "Saturday: run planned"),
     .init(id: 6, initial: "S", kind: .empty, accessibilityLabel: "Sunday: nothing planned"),
