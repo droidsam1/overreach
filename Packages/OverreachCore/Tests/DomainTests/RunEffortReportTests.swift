@@ -54,4 +54,18 @@ struct RunEffortReportTests {
         #expect(restored.profile.runEffortReports == [rating, skip])
         #expect(restored.profile.goal == nil)
     }
+
+    @Test func protocolConfirmationIsOptionalAndOldReportsDecode() throws {
+        let report = RunEffortReport(
+            run, sessionRPE: 7, easyRunProtocol: "park loop", conditionsComparable: true,
+            progressionComparable: true
+        )
+        let legacy = #"{"activityID":"old","source":"garmin","startedAt":0,"durationSeconds":1800,"sessionRPE":7}"#
+        let decoded = try JSONDecoder().decode(RunEffortReport.self, from: Data(legacy.utf8))
+        #expect(decoded.easyRunProtocol == nil)
+        #expect(decoded.conditionsComparable == nil)
+        #expect(decoded.progressionComparable == nil)
+        let restored = try JSONDecoder().decode(RunEffortReport.self, from: JSONEncoder().encode(report))
+        #expect(restored == report)
+    }
 }

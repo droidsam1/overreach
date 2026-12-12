@@ -528,6 +528,23 @@
         }
       }
     },
+    "A familiar easy run felt harder": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una carrera suave habitual se sintió más dura"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unha carreira suave habitual sentiuse máis dura"
+          }
+        }
+      }
+    },
     "A free OpenWeather key needs no card. The forecast has 3-hour steps and there is no weather for past runs. The key stays here and only goes to OpenWeather.": {
       "extractionState": "manual",
       "localizations": {
@@ -11841,6 +11858,23 @@
         }
       }
     },
+    "I was not intentionally progressing this run": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No estaba aumentando el ritmo de forma intencionada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non estaba aumentando o ritmo de xeito intencionado"
+          }
+        }
+      }
+    },
     "I'm sick": {
       "extractionState": "manual",
       "localizations": {
@@ -18046,6 +18080,23 @@
         }
       }
     },
+    "On confirmed easy runs, recent effort was {1}/10 ({2} runs, {3}–{4}) versus {5}/10 ({6} earlier runs, {7}–{8}). You confirmed similar conditions. Review route and weather.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En las carreras suaves confirmadas, el esfuerzo reciente fue {1}/10 ({2} carreras, {3}–{4}) frente a {5}/10 ({6} carreras anteriores, {7}–{8}). Confirmaste condiciones similares. Revisa la ruta y el tiempo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nas carreiras suaves confirmadas, o esforzo recente foi {1}/10 ({2} carreiras, {3}–{4}) fronte a {5}/10 ({6} carreiras anteriores, {7}–{8}). Confirmaches condicións similares. Revisa a ruta e o tempo."
+          }
+        }
+      }
+    },
     "On target or better in {1} of {2} exercises.": {
       "extractionState": "manual",
       "localizations": {
@@ -21939,6 +21990,23 @@
         }
       }
     },
+    "Repeat easy route": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta suave habitual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta suave habitual"
+          }
+        }
+      }
+    },
     "Repeat today's target and log how many reps you had left to guide the next session.": {
       "extractionState": "manual",
       "localizations": {
@@ -22976,6 +23044,23 @@
         }
       }
     },
+    "Review route, weather and how you feel. Keep it conversational if useful.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la ruta, el tiempo y cómo te encuentras. Si te conviene, mantén un ritmo que te permita conversar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa a ruta, o tempo e como te atopas. Se che convén, mantén un ritmo que che permita conversar."
+          }
+        }
+      }
+    },
     "Review run matches": {
       "extractionState": "manual",
       "localizations": {
@@ -23261,6 +23346,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rolda {1}: {2}"
+          }
+        }
+      }
+    },
+    "Route, grade and weather were similar": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ruta, el desnivel y el tiempo fueron similares"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A ruta, o desnivel e o tempo foron similares"
           }
         }
       }
@@ -24128,6 +24230,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mesma banda pectoral"
+          }
+        }
+      }
+    },
+    "Same easy route or treadmill": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misma ruta suave o cinta"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesma ruta suave ou cinta"
           }
         }
       }
@@ -29283,6 +29402,23 @@
         }
       }
     },
+    "This was a repeat easy run, not intervals": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fue una carrera suave repetida, no de intervalos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foi unha carreira suave repetida, non de intervalos"
+          }
+        }
+      }
+    },
     "This week": {
       "extractionState": "manual",
       "localizations": {
@@ -31251,6 +31387,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usa a última sesión como referencia. Fai menos repeticións ou baixa o peso se precisas deixar máis repeticións en reserva."
+          }
+        }
+      }
+    },
+    "Use the same route, or name the same treadmill protocol.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa la misma ruta o indica el mismo protocolo de cinta."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa a mesma ruta ou indica o mesmo protocolo de cinta."
           }
         }
       }

@@ -89,6 +89,8 @@ public final class TodayModel {
     /// A recorded run to ask about pain, for goals that aim for pain-free running.
     public private(set) var runPainPrompt: RunPainPrompt?
     public private(set) var runEffortPrompt: RunEffortPrompt?
+    /// Neutral comparison of confirmed repeat easy-run effort, shown only without symptom precautions.
+    public private(set) var easyRunEffortContext: String?
     public private(set) var deloadFollowUp: DeloadFollowUpCard?
     private var keptPlannedRunDay: CalendarDay?
     /// Rest days of the projected strength rotation scored as run windows, from today to the end of the cycle.
@@ -1164,6 +1166,7 @@ public final class TodayModel {
         )
         checkIn = snapshot.checkIn
         painGuidance = snapshot.localizedPainGuidance(calendar: calendar).map(PainGuidanceCard.init)
+        easyRunEffortContext = symptomAdvice == nil ? assessment.easyRunEffort.map(easyRunEffortText) : nil
         isGarminConnected = garminConnected
         wearsGarmin = profile?.wearables.contains(.garmin) ?? false
         questionProfile = profile
@@ -1182,6 +1185,28 @@ public final class TodayModel {
         loadRecentTraining(
             in: weekStart...today, now: now, profile: profile, snapshot: snapshot, runningBreak: assessment.runningBreak
         )
+    }
+
+    private func easyRunEffortText(_ comparison: EasyRunEffortComparison.Result) -> String {
+        L10n.format(
+            "On confirmed easy runs, recent effort was {1}/10 ({2} runs, {3}–{4}) versus {5}/10 "
+                + "({6} earlier runs, {7}–{8}). You confirmed similar conditions. Review route and weather.",
+            format.number(comparison.recentMedian, maxFractionDigits: 1),
+            String(comparison.recent.count), date(comparison.recentDateRange.lowerBound),
+            date(comparison.recentDateRange.upperBound),
+            format.number(comparison.referenceMedian, maxFractionDigits: 1), String(comparison.reference.count),
+            date(comparison.referenceDateRange.lowerBound), date(comparison.referenceDateRange.upperBound)
+        )
+    }
+
+    private func date(_ day: CalendarDay) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = format.locale
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: day.startDate(in: calendar))
     }
 
     private func loadRecentTraining(
@@ -1578,10 +1603,18 @@ public final class TodayModel {
 
     /// A nil answer explicitly skips this run; it keeps the heart-rate estimate rather than storing zero effort.
     @discardableResult
-    public func saveRunEffort(_ prompt: RunEffortPrompt, rpe: Double?, now: Date = .now) async -> Bool {
+    public func saveRunEffort(
+        _ prompt: RunEffortPrompt, rpe: Double?, easyRunProtocol: String? = nil,
+        conditionsComparable: Bool = false, progressionComparable: Bool = false, now: Date = .now
+    ) async -> Bool {
         if let rpe, !rpe.isFinite || !(0...10).contains(rpe) { return false }
         guard let profiles, var profile = try? await profiles.profile() else { return false }
-        profile.record(RunEffortReport(prompt.report.asActivity, sessionRPE: rpe, skipped: rpe == nil ? true : nil))
+        profile.record(RunEffortReport(
+            prompt.report.asActivity, sessionRPE: rpe, skipped: rpe == nil ? true : nil,
+            easyRunProtocol: rpe == nil ? nil : easyRunProtocol,
+            conditionsComparable: rpe == nil ? nil : conditionsComparable,
+            progressionComparable: rpe == nil ? nil : progressionComparable
+        ))
         guard (try? await profiles.save(profile)) != nil else { return false }
         await load(now: now)
         return true

@@ -109,6 +109,16 @@ public struct TodayView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.large) {
+                    if let effortContext = model.easyRunEffortContext {
+                        Card(radius: Radius.tile) {
+                            VStack(alignment: .leading, spacing: Spacing.small) {
+                                Text("A familiar easy run felt harder").font(.subheadline.weight(.semibold))
+                                Text(verbatim: effortContext).font(.footnote).foregroundStyle(.secondary)
+                                Text("Review route, weather and how you feel. Keep it conversational if useful.")
+                                    .font(.footnote)
+                            }
+                        }
+                    }
                     ForEach(model.visibleBlocks(continuing: workoutContinuation), id: \.self) { block in
                         switch block {
                         case .hero:
@@ -436,11 +446,17 @@ public struct TodayView: View {
             if let prompt = model.runPainPrompt { runPainCard(prompt) }
         case .runEffort:
             if let prompt = model.runEffortPrompt {
-                RunEffortCard(prompt: prompt, isSaving: savingRunEffort, saveFailed: runEffortSaveFailed) { rpe in
+                RunEffortCard(
+                    prompt: prompt, isSaving: savingRunEffort, saveFailed: runEffortSaveFailed
+                ) { (rpe, protocolName, conditionsComparable, progressionComparable) in
                     savingRunEffort = true
                     runEffortSaveFailed = false
                     Task {
-                        let saved = await model.saveRunEffort(prompt, rpe: rpe)
+                        let saved = await model.saveRunEffort(
+                            prompt, rpe: rpe, easyRunProtocol: protocolName,
+                            conditionsComparable: conditionsComparable,
+                            progressionComparable: progressionComparable
+                        )
                         savingRunEffort = false
                         runEffortSaveFailed = !saved
                     }

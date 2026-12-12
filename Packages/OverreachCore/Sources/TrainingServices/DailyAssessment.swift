@@ -36,6 +36,8 @@ public struct DailyAssessment: Sendable {
     public let runningBreak: DetectedDeload?
     /// The weekly load comparison the deload proposal reads, with its coverage. `nil` without a profile.
     public let weeklyLoad: WeeklyLoadComparison?
+    /// Optional descriptive comparison of athlete-confirmed repeat easy-run effort.
+    public let easyRunEffort: EasyRunEffortComparison.Result?
 
     public init(
         record: TrainingRecord, profile: AthleteProfile?, checkIn: CheckIn?, now: Date,
@@ -47,6 +49,12 @@ public struct DailyAssessment: Sendable {
             settings: settings, calendar: calendar
         )
         weeklyLoad = profile.map { record.weeklyLoadComparison(profile: $0, today: today, calendar: calendar) }
+        easyRunEffort = profile.flatMap { profile in
+            guard !record.runReadFailed else { return nil }
+            return EasyRunEffortComparison.assess(
+                runs: record.runs, reports: profile.runEffortReports, today: today, calendar: calendar
+            )
+        }
         let periods = profile.map {
             record.recoveryPeriods(profile: $0, today: today, calendar: calendar)
         } ?? []
