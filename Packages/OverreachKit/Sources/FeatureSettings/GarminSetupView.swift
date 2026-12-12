@@ -321,12 +321,15 @@ public struct GarminSetupView: View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.medium) {
             Text(verbatim: "\(number)")
                 .font(.headline.monospacedDigit())
-                .foregroundStyle(.white)
+                .foregroundStyle(StatusTone.done.onAccent)
                 .frame(width: instructionBadgeSize, height: instructionBadgeSize)
-                .background(Circle().fill(.tint))
+                .background(Circle().fill(StatusTone.done.accent))
                 .accessibilityHidden(true)
             Text(text)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Step \(number)"))
+        .accessibilityValue(Text(text))
     }
 
     private var privacyNote: some View {

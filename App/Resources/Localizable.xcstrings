@@ -27413,6 +27413,23 @@
         }
       }
     },
+    "Step %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso %lld"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso %lld"
+          }
+        }
+      }
+    },
     "Step {1} of {2}": {
       "extractionState": "manual",
       "localizations": {
