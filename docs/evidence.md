@@ -1310,6 +1310,13 @@ least one of HRV or resting HR → red. Subjective and sleep signals alone never
 (no baseline, no sleep, no check-in) → unknown. Phase-aware baselines for naturally cycling users (ADR-0009)
 are not applied yet. All thresholds configurable. Reviewed 2026-11-19.
 
+### Deterministic daily narrative — synthesis, not a new evidence claim
+The Why screen can turn the existing readiness level and its ordered reason lines into a short reading: green means no measured recovery signal currently calls for reducing training; amber keeps effort easy and names each contributing signal; red points to a recovery day and names the contributing signals; unknown says the comparison is limited and avoids implying either recovery or illness. A training-limiting symptom or illness takes precedence and is described as reported by the athlete. When training already happened today, the narrative remains about the day's recovery recommendation and must not imply the completed session should be undone.
+
+This is a user-facing synthesis of `readiness-hrv`, `readiness-resting-hr`, `readiness-sleep`, `readiness-subjective`, `readiness-context-prompt`, `readiness-reported-symptoms`, `readiness-combination` and `deload-recovery-signals`; it does not add thresholds or combine markers into a score. Personal-baseline comparisons, signal counts and ordering come from the existing deterministic rules. Workout timing can contextualize readings, but local-date alignment does not establish whether a workout caused a reading. Stress and cycle context explain possible comparisons; they do not prove a cause. Garmin Body Battery, stress and other proprietary composite scores are excluded from the interpretation. Do not call one day's data an assessment of general health, fitness, injury risk, overtraining or medical clearance. Show the shared non-diagnostic disclaimer.
+
+Evidence supporting this synthesis is mixed and marker-specific: HRV-guided endurance plans show similar or slightly better outcomes in a small set of trials but do not validate resistance prescriptions; acute sleep loss has heterogeneous effects; resting HR is nonspecific; self-report can be more responsive than common objective markers; no single marker identifies under-recovery. The narrative therefore explains what the app's coaching rules infer about today's training effort, not a clinical or physiological state. Reviewed 2026-12-12.
+
 ### `readiness-input-quality` — heuristic
 Data-quality defaults for the readiness inputs (ADR-0032). HRV outside 3–300 ms, resting HR outside 25–150 bpm and
 sleep of 0 h or above 18 h are treated as measurement errors and ignored. Sleep and daytime HRV readings are

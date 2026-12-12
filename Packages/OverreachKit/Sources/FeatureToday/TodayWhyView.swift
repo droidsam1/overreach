@@ -31,6 +31,7 @@ struct TodayWhyView<Extra: View>: View {
                     .whyCard(tone: .critical)
                 }
                 if let guidance = model.visiblePainGuidance { PainGuidanceView(card: guidance) }
+                narrative(why)
                 if model.symptomAdvice == nil, let safety = why.safetyText {
                     Label(safety, systemImage: "exclamationmark.triangle.fill")
                         .font(.subheadline.weight(.semibold))
@@ -71,6 +72,23 @@ struct TodayWhyView<Extra: View>: View {
         }
         .navigationTitle(model.whyTitle)
         .inlineNavigationTitle()
+    }
+
+    private func narrative(_ why: TodayWhy) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            Label("Today's reading", systemImage: "text.alignleft")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: why.narrative)
+                .font(.body)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: why.narrativeDisclaimer)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .whyCard(tone: why.level == .red ? .critical : .neutral)
     }
 
     // MARK: What weighs

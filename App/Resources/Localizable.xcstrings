@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    " Other contributing signals: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " Otras señales que contribuyen: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " Outros sinais que contribúen: {1}."
+          }
+        }
+      }
+    },
     "%lld lines could not be read and will be skipped.": {
       "extractionState": "manual",
       "localizations": {
@@ -17077,6 +17094,23 @@
         }
       }
     },
+    "No measured recovery signal currently calls for reducing training. This supports following the plan, while leaving room for how you feel during the session.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna señal de recuperación medida indica ahora que debas reducir el entrenamiento. Esto respalda seguir el plan, teniendo en cuenta cómo te sientas durante la sesión."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún sinal de recuperación medido indica agora que debas reducir o adestramento. Isto apoia seguir o plan, tendo en conta como te sintas durante a sesión."
+          }
+        }
+      }
+    },
     "No muscles assigned": {
       "extractionState": "manual",
       "localizations": {
@@ -25628,6 +25662,40 @@
         }
       }
     },
+    "Several recovery signals support a recovery day today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varias señales de recuperación respaldan que hoy sea un día de recuperación."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varios sinais de recuperación apoian que hoxe sexa un día de recuperación."
+          }
+        }
+      }
+    },
+    "Several recovery signals support a recovery day today. {1}{2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varias señales de recuperación respaldan que hoy sea un día de recuperación. {1}{2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varios sinais de recuperación apoian que hoxe sexa un día de recuperación. {1}{2}"
+          }
+        }
+      }
+    },
     "Several signals point to under-recovery. Fuelling can be one cause, and overtraining or stress look the same. Consider eating more around training and talk to a doctor or sports dietitian.": {
       "extractionState": "manual",
       "localizations": {
@@ -29317,6 +29385,40 @@
         }
       }
     },
+    "The readiness rules suggest keeping effort easy today. The available information is limited, so use how you feel and choose an effort you can adjust.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las reglas de preparación sugieren entrenar suave hoy. La información disponible es limitada, así que guíate por cómo te sientes y elige un esfuerzo que puedas ajustar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As regras de preparación suxiren adestrar suave hoxe. A información dispoñible é limitada, así que guíate por como te sintas e escolle un esforzo que poidas axustar."
+          }
+        }
+      }
+    },
+    "The readiness rules suggest keeping effort easy today. {1}{2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las reglas de preparación sugieren entrenar suave hoy. {1}{2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As regras de preparación suxiren adestrar suave hoxe. {1}{2}"
+          }
+        }
+      }
+    },
     "The recording does not include an elapsed finish time; the calendar day is approximate.": {
       "extractionState": "manual",
       "localizations": {
@@ -29500,6 +29602,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non hai un prazo fixo: como te atopas decide cando volver adestrar."
+          }
+        }
+      }
+    },
+    "There is not enough recent, reliable information for a confident readiness comparison. That does not mean you are recovered or unwell; use your check-in and choose an effort you can adjust.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay información reciente y fiable suficiente para comparar tu preparación con confianza. Esto no significa que estés recuperado ni que estés mal; usa tu registro diario y elige un esfuerzo que puedas ajustar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai información recente e fiable suficiente para comparar a túa preparación con confianza. Isto non significa que esteas recuperado nin que esteas mal; usa o teu rexistro diario e escolle un esforzo que poidas axustar."
           }
         }
       }
@@ -30316,6 +30435,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoxe · {1} · {2}"
+          }
+        }
+      }
+    },
+    "Today's reading": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura de hoy"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura de hoxe"
           }
         }
       }
@@ -35063,6 +35199,23 @@
         }
       }
     },
+    "Your check-in reports a symptom or illness that limits training.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu registro diario indica un síntoma o una enfermedad que limita el entrenamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu rexistro diario indica un síntoma ou unha enfermidade que limita o adestramento."
+          }
+        }
+      }
+    },
     "Your choice · {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -35909,6 +36062,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O teu estrés"
+          }
+        }
+      }
+    },
+    "Your training markers are within the ranges used by the readiness rules. {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus indicadores de entrenamiento están dentro de los rangos que usan las reglas de preparación. {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os teus indicadores de adestramento están dentro dos rangos que usan as regras de preparación. {1}"
           }
         }
       }

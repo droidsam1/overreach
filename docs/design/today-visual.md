@@ -102,7 +102,7 @@ run pain, recent run question, check-in, run offer, connect Health, connect Garm
 
 ## Link tiles
 
-Grid of 3–4 tiles (Why · Options · Recovery · History): icon at the top, label at the bottom, 70–76 pt high. Recovery and History switch to their tab; Why and Options push level-2
+Grid of 3–4 tiles (Why · Options · Recovery · History): icons align in a fixed-height top slot, labels share the lower edge and wrap to at most two lines, 70–76 pt high. Recovery and History switch to their tab; Why and Options push level-2
 screens inside Today. Every icon uses one neutral token, `LinkTile.iconColor` (the app tint). The tiles are routes,
 not statuses, so none takes a `StatusTone` (orange on Why read as a caution), and the activity colours (strength violet,
 run blue, walk pink, rest teal) keep their one meaning. Section hints for newly unlocked sections render inside the link row.
@@ -115,7 +115,7 @@ same card; there is no third level and no disclosure group. `TodayModel.optionCa
 
 ## Why
 
-Back to Today; title "Why "<verdict>"?". At the top, the pain guidance card when there is one (`PainGuidanceView`:
+Back to Today; title "Why "<verdict>"?". A concise deterministic narrative interprets the existing verdict and signals, followed by the shared non-diagnostic disclaimer. It never adds a threshold or says a marker caused the result. At the top, the pain guidance card when there is one (`PainGuidanceView`:
 title, body and the evidence disclaimer; the urgent emphasis keeps the critical tone). "What weighs" segmented bar with legend. One card per reason with a signal:
 value, 14-night chart over the band with out-of-band points in the accent, one sentence, evidence pill and source
 link; ACWR as a gauge with its usual zone. Normal signals as two small cards. Rows: training that counts, sources and

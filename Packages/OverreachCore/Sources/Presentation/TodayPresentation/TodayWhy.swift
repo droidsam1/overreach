@@ -57,6 +57,10 @@ public struct TodayWhy: Hashable, Sendable {
     }
 
     public let level: ReadinessLevel
+    /// A short, deterministic reading of today's training state, derived from the same verdict and reasons.
+    public let narrative: String
+    /// Restrains the interpretation to athletic preparation and repeats the shared safety boundary.
+    public let narrativeDisclaimer: String
     /// Shown before anything else when the reasons advise skipping training; such a verdict has no signal cards.
     public let safetyText: String?
     /// Segments of the bar, heaviest first. Signals in range are one more, neutral segment (`normalWeight`).
@@ -123,9 +127,70 @@ public struct TodayWhy: Hashable, Sendable {
         }
 
         return TodayWhy(
-            level: readiness.level, safetyText: safety, weights: weights, normalWeight: normal.isEmpty ? 0 : 1,
+            level: readiness.level, narrative: narrative(readiness: readiness, reasons: reasons, skips: skipsTraining),
+            narrativeDisclaimer: L10n.text(
+                "Suggestion based on published evidence and coaching heuristics. Not a diagnosis or medical advice."
+            ),
+            safetyText: safety, weights: weights, normalWeight: normal.isEmpty ? 0 : 1,
             cards: cards, normal: normal, rows: rows(inputs, lines: inputs.lines)
         )
+    }
+
+    private static func narrative(
+        readiness: Readiness, reasons: [(ReadinessReason, ReadinessLine)], skips: Bool
+    ) -> String {
+        if skips {
+            return L10n.text("Your check-in reports a symptom or illness that limits training.")
+        }
+
+        let trainingReasons = reasons.filter { !$0.0.isContext && $0.0 != .missingData }
+        let signals = trainingReasons.map { $0.1.text }
+        let first = signals.first
+        let additional = signals.count > 1 ? signals.count - 1 : 0
+        let signalSummary: String
+        if additional > 0 {
+            signalSummary = L10n.format(
+                " Other contributing signals: {1}.", signals.dropFirst().joined(separator: " · ")
+            )
+        } else {
+            signalSummary = ""
+        }
+
+        switch readiness.level {
+        case .green:
+            if let first {
+                return L10n.format(
+                    "Your training markers are within the ranges used by the readiness rules. {1}", first
+                )
+            }
+            return L10n.text(
+                "No measured recovery signal currently calls for reducing training. This supports following the plan, "
+                    + "while leaving room for how you feel during the session."
+            )
+        case .amber:
+            guard let first else {
+                return L10n.text(
+                    "The readiness rules suggest keeping effort easy today. The available information is limited, "
+                        + "so use how you feel and choose an effort you can adjust."
+                )
+            }
+            return L10n.format(
+                "The readiness rules suggest keeping effort easy today. {1}{2}",
+                first, signalSummary
+            )
+        case .red:
+            guard let first else { return L10n.text("Several recovery signals support a recovery day today.") }
+            return L10n.format(
+                "Several recovery signals support a recovery day today. {1}{2}",
+                first, signalSummary
+            )
+        case .unknown:
+            return L10n.text(
+                "There is not enough recent, reliable information for a confident readiness comparison. "
+                    + "That does not mean you are recovered or unwell; use your check-in and choose an effort "
+                    + "you can adjust."
+            )
+        }
     }
 
     private static func signalKind(of reason: ReadinessReason) -> TodaySignal.Kind? {

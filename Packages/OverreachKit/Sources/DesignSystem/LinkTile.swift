@@ -22,18 +22,22 @@ public struct LinkTile: View {
             Image(systemName: symbolName)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Self.iconColor)
+                .frame(height: 24, alignment: .topLeading)
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
         }
-        .frame(maxWidth: .infinity, minHeight: max(height, 44), alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: max(height, 60), alignment: .leading)
         .padding(Spacing.small + Spacing.xSmall)
         .background(.background.secondary, in: .rect(cornerRadius: Radius.tile))
         .contentShape(.rect(cornerRadius: Radius.tile))
         .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, minHeight: max(height, 60), alignment: .leading)
     }
 }
 
