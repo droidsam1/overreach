@@ -105,10 +105,33 @@ public final class MaintenanceModel {
     }
 
     public func load() async {
+        let isRetry = errorMessage == L10n.text("Could not load your plan.")
+        let savedStart = start
+        let savedEnd = end
+        let savedReview = review
+        let savedPriority = priority
+        let savedDoses = doses
         do {
             let loaded = try await planning.snapshot()
+            let previousSnapshot = snapshot
             snapshot = loaded
-            if let intent = loaded.profile.strengthMaintenance {
+            if isRetry, let previousSnapshot {
+                start = savedStart
+                end = savedEnd
+                review = savedReview
+                priority = savedPriority
+                doses = savedDoses
+                if previousSnapshot.profile.strengthMaintenance != loaded.profile.strengthMaintenance {
+                    errorMessage = L10n.text("The plan changed. Review the refreshed preview before confirming.")
+                    return
+                }
+            } else if isRetry {
+                start = savedStart
+                end = savedEnd
+                review = savedReview
+                priority = savedPriority
+                doses = savedDoses
+            } else if let intent = loaded.profile.strengthMaintenance {
                 start = intent.start.startDate(in: calendar)
                 end = intent.end.startDate(in: calendar)
                 review = intent.review.startDate(in: calendar)
@@ -123,7 +146,7 @@ public final class MaintenanceModel {
                     }) { edited.sets = min(row.originalSets, max(1, saved.sets)) }
                     return edited
                 }
-            } else {
+            } else if !isRetry {
                 doses = loaded.doses(exerciseIDs: Set(loaded.routines.flatMap(\.exerciseIDs)))
             }
             errorMessage = nil

@@ -94,6 +94,30 @@ struct MaintenanceModelTests {
         #expect(!model.didSave)
     }
 
+    @Test func failedInitialLoadRetryKeepsMaintenanceDraft() async throws {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell)
+        let routine = Routine(name: "Strength", exerciseIDs: [exercise.id], prescriptions: [
+            RoutinePrescription(exerciseID: exercise.id,
+                scheme: .linearLoad(sets: 3, reps: 6, targetRPE: 8)),
+        ])
+        let store = TestStore(exercises: [exercise], routines: [routine])
+        let model = MaintenanceModel(
+            planning: MaintenancePlanning(profiles: store, routines: store, exercises: store, progression: store),
+            profiles: store, now: now, calendar: calendar
+        )
+        await model.load()
+        model.priority = .running
+        model.end = now.addingTimeInterval(21 * 86_400)
+        model.setSets(1, at: 0)
+        await store.setFailing(true)
+        await model.load()
+        await store.setFailing(false)
+        await model.load()
+        #expect(model.priority == .running)
+        #expect(model.end == now.addingTimeInterval(21 * 86_400))
+        #expect(model.errorMessage == nil)
+    }
+
     @Test func unknownPrescriptionOffersNoCalculatedDose() async {
         let exercise = Exercise(name: "Unknown", primaryMuscles: [], equipment: .other)
         let routine = Routine(name: "Unconfigured", exerciseIDs: [exercise.id])

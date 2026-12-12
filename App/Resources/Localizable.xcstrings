@@ -6673,19 +6673,19 @@
         }
       }
     },
-    "Couldn't save run effort. Tap your answer to try again.": {
+    "Couldn't save run effort. Your answer is still here.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo guardar el esfuerzo. Toca tu respuesta para reintentarlo."
+            "value": "No se pudo guardar el esfuerzo de la carrera. Tu respuesta sigue aquí."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non se puido gardar o esforzo. Toca a túa resposta para tentalo de novo."
+            "value": "Non se puido gardar o esforzo da carreira. A túa resposta segue aquí."
           }
         }
       }
@@ -22160,23 +22160,6 @@
         }
       }
     },
-    "Reload preview": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volver a cargar la vista previa"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volver cargar a vista previa"
-          }
-        }
-      }
-    },
     "Remaining time: %lld min": {
       "extractionState": "manual",
       "localizations": {
@@ -26835,19 +26818,19 @@
         }
       }
     },
-    "Some sources could not be updated.": {
+    "Some recovery readings may be missing. Available readings are still shown.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Algunas fuentes no se han podido actualizar."
+            "value": "Puede que falten algunas mediciones de recuperación. Las mediciones disponibles siguen visibles."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Algunhas fontes non se puideron actualizar."
+            "value": "É posible que falten algunhas lecturas de recuperación. As lecturas dispoñibles seguen visibles."
           }
         }
       }
@@ -29262,6 +29245,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O plan cambiou. Volve cargar a vista previa antes de confirmar."
+          }
+        }
+      }
+    },
+    "The plan changed. Review the refreshed preview before confirming.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan ha cambiado. Revisa la vista previa actualizada antes de confirmar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plan cambiou. Revisa a vista previa actualizada antes de confirmar."
           }
         }
       }

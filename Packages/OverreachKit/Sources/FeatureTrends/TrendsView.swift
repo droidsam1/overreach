@@ -119,20 +119,18 @@ private struct SourceStatus: View {
 
     var body: some View {
         if model.showsFailure || model.trainingReadNote != nil {
-            VStack(alignment: .leading, spacing: Spacing.small) {
-                if model.showsFailure {
-                    Label("Some sources could not be updated.", systemImage: "exclamationmark.triangle")
-                    ForEach(model.failureLines, id: \.self) { Text($0).textSelection(.enabled) }
-                }
-                if let note = model.trainingReadNote {
-                    Label(note, systemImage: "exclamationmark.triangle")
-                }
-                Button("Try again", systemImage: "arrow.clockwise") { Task { await model.load() } }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .disabled(model.isLoading)
+            InlineNotice(
+                Text("Some recovery readings may be missing. Available readings are still shown."),
+                tone: model.showsFailure ? .critical : .caution,
+                retry: { Task { await model.load() } }
+            )
+            .disabled(model.isLoading)
+            if model.showsFailure {
+                ForEach(model.failureLines, id: \.self) { Text($0).font(.footnote).textSelection(.enabled) }
             }
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            if let note = model.trainingReadNote {
+                Text(note).font(.footnote).foregroundStyle(.secondary)
+            }
         }
         if model.showsConnectGarmin {
             Button("Connect your Garmin", systemImage: "applewatch.radiowaves.left.and.right", action: onConnectGarmin)

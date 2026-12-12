@@ -46,9 +46,7 @@ struct RunEffortCard: View {
                 Button("Skip this run") { answer(nil, nil, false, false) }
                     .frame(minHeight: 44)
                 if saveFailed {
-                    Text("Couldn't save run effort. Tap your answer to try again.")
-                        .font(.footnote).foregroundStyle(.red)
-                        .accessibilityAddTraits(.updatesFrequently)
+                    InlineNotice(Text("Couldn't save run effort. Your answer is still here."), tone: .critical)
                 }
             }
             .disabled(isSaving)

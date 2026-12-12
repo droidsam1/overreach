@@ -49,8 +49,7 @@ struct MaintenanceView: View {
             }
             Section {
                 if let error = model.errorMessage {
-                    Text(error).foregroundStyle(.red)
-                    Button("Reload preview") { Task { await model.load() } }
+                    InlineNotice(Text(verbatim: error), tone: .critical) { Task { await model.load() } }
                 }
                 if model.didSave { Label("Maintenance plan saved", systemImage: "checkmark") }
                 Button("Confirm maintenance dose") { Task { await model.confirm() } }
