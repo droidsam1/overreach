@@ -95,6 +95,23 @@ struct TodayDoneTests {
         #expect(done.tomorrow.isEmpty)
     }
 
+    @Test func ambiguousEarlyRunCanBeLinkedFromToday() async throws {
+        let tomorrow = today.adding(days: 1, calendar: calendar)
+        let early = PlannedRun(day: tomorrow, purpose: .easy, durationMinutes: 28, isOptional: true)
+        let sameDay = PlannedRun(day: today, purpose: .easy, durationMinutes: 30)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([sameDay, early])
+        let run = RunActivity(id: "watch", source: .garmin, startedAt: morning,
+                              durationSeconds: 2_080, distanceMeters: 4_570)
+        let model = try await model(runs: [run], goal: goal)
+        #expect(model.runLinkSuggestions.count == 2)
+
+        let suggestion = try #require(model.runLinkSuggestions.last)
+        #expect(await model.confirmRunLink(suggestion, now: now))
+        #expect(model.runLinkSuggestions.isEmpty)
+        #expect(model.doneToday?.tomorrow.isEmpty == true)
+    }
+
     @Test func loggedRestShowsTomorrowAndUndoClearsTheSummary() async throws {
         let tomorrow = today.adding(days: 1, calendar: calendar)
         let run = PlannedRun(day: tomorrow, purpose: .easy, distanceMeters: 5_000)

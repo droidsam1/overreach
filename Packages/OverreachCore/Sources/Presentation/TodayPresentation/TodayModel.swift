@@ -1097,6 +1097,7 @@ public final class TodayModel {
             }
         }
 
+        let calendar = calendar
         let today = CalendarDay(now, calendar: calendar)
         if optionalStrengthDay != today { optionalStrengthDay = nil }
         let storedProfile = try? await profiles?.profile()
@@ -1114,8 +1115,9 @@ public final class TodayModel {
                 storedProfile, runs: runs, repository: profiles, now: now, calendar: calendar
             )
             if let goal = profile?.goal, goal.kind == .hybrid {
+                let candidates = runs.map { $0.applying(profile?.timeTrialRuns ?? []) }
                 linkSuggestions = NearbyRunMatching.find(
-                    schedule: goal.scheduledRuns, runs: runs, now: now, calendar: calendar
+                    schedule: goal.scheduledRuns, runs: candidates, now: now, calendar: calendar
                 ).suggested.map { RunLinkSuggestion($0, calendar: calendar) }
             }
         } else {
@@ -1124,7 +1126,6 @@ public final class TodayModel {
         let fuelling = await snapshot.fuellingAssessment(
             profile: profile, source: bodyMass, now: now, calendar: calendar
         )
-        let calendar = calendar
         let settings = readinessSettings
         let (assessment, weekReplan) = await Task.detached(priority: .userInitiated) {
             let assessment = snapshot.assessment(profile: profile, now: now, settings: settings, calendar: calendar)

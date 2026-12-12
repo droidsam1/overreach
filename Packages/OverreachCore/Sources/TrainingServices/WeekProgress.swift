@@ -125,7 +125,10 @@ public struct WeekProgress: Hashable, Sendable {
         let done = strengthTarget.done + runsDone
 
         let recorded = inputs.recordedRuns.filter { $0.startedAt <= now }
-        let linkedRuns = inputs.runs.compactMap(\.completion).filter { $0.startedAt <= now }
+        let linkedRuns = inputs.runs.compactMap(\.completion).filter {
+            $0.durationSeconds.isFinite && $0.durationSeconds >= 0
+                && $0.startedAt.addingTimeInterval($0.durationSeconds) <= now
+        }
         let runDays = Set((recorded.map(\.startedAt) + linkedRuns.map(\.startedAt)).map {
             CalendarDay($0, calendar: calendar)
         })

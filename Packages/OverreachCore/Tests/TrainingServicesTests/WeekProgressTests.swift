@@ -71,6 +71,17 @@ struct WeekProgressTests {
         #expect(week.days[3].plannedRun && week.days[4].plannedStrength)
     }
 
+    @Test func anEarlyRunIsShownOnceOnItsActualDay() throws {
+        let early = run(on: 18)
+        let week = try #require(progress(.init(
+            runs: [PlannedRun(day: day(19), purpose: .easy, completion: PlannedRunCompletion(early))]
+        )))
+
+        #expect(week.runsDone == 1 && week.runsPlanned == 1)
+        #expect(week.days.filter { $0.done == .run }.map(\.day) == [day(18)])
+        #expect(week.days.first { $0.day == day(19) }?.state == .empty)
+    }
+
     @Test func pastDaysWithoutTrainingAreRest() throws {
         let week = try #require(progress(.init(sessions: [session(legs, on: 17)])))
 

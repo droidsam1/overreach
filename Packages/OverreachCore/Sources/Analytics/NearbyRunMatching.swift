@@ -33,6 +33,7 @@ public enum NearbyRunMatching {
         let completed = runs.filter { run in
             run.startedAt >= oldest && run.durationSeconds.isFinite && run.durationSeconds > 0
                 && run.startedAt.addingTimeInterval(run.durationSeconds) <= now
+                && run.kind != .race && run.isTimeTrial != true
                 && !linked.contains { $0.matches(run) }
         }
         let byActivity = completed.map { run in

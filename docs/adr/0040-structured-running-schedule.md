@@ -17,10 +17,11 @@ active recommendations and same-day conflicts until the athlete reschedules it. 
 continues to exclude other active running entries on that day. Strength and running keep separate rest rules.
 
 Today and Plan can link one recently completed recording to one easy run when the recording started on the
-planned local date or one day either side. Each stated duration or distance target must be within 25% of the
+planned local date or one day either side. Each stated duration or distance target must be within 25% when compared with the
 recorded result, with at least one target available. This is a matching heuristic. Any other pending run on the
 recording's date competes for it. If several recordings or entries could match, Today offers each compatible link
-for confirmation. Optional runs follow the same matching rule. Other purposes require an explicit same-day link.
+for confirmation. Optional runs follow the same matching rule. Race and time-trial recordings remain outside
+automatic matching. Other planned purposes require an explicit same-day link.
 An explicit unlink disables matching suggestions and automatic links for that entry.
 
 The plan keeps its original date and the linked recording keeps its actual date. The weekly calendar shows the
