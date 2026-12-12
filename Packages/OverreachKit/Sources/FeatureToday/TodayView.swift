@@ -539,7 +539,7 @@ public struct TodayView: View {
             Label(note, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.secondary)
         }
         if model.showsSourceWarning {
-            InlineNotice(Text(model.sourceWarningMessage), tone: .caution)
+            InlineNotice(Text(model.sourceWarningMessage), tone: .critical)
             DisclosureGroup("Technical details") {
                 if let detail = model.sourceWarningDetail {
                     Text(detail).font(.footnote).textSelection(.enabled)

@@ -36865,6 +36865,23 @@
         }
       }
     },
+    "{1} could not be updated. Open Settings to check its connection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo actualizar {1}. Abre Ajustes para comprobar la conexión."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido actualizar {1}. Abre Axustes para comprobar a conexión."
+          }
+        }
+      }
+    },
     "{1} days": {
       "extractionState": "manual",
       "localizations": {

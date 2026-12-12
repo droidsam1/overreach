@@ -31,8 +31,8 @@ public final class TodayModel {
     public private(set) var failedSources: [DataSourceKind] = []
     /// Why each failed source failed (the system's own message), so the screen can say more than "failed".
     private var failureReasons: [DataSourceKind: String] = [:]
-    private var sourceWarningDismissed = false
-    private let saveSourceWarningDismissed: @MainActor (Bool) -> Void
+    private var dismissedSourceWarningSignature: String?
+    private let saveDismissedSourceWarningSignature: @MainActor (String?) -> Void
     /// Set when asking a source for access failed, e.g. Apple Health without the HealthKit entitlement.
     public private(set) var accessError: String?
     /// Today's check-in, once filled in.
@@ -1034,17 +1034,27 @@ public final class TodayModel {
         return L10n.format("From {1}", names.joined(separator: " · "))
     }
 
-    public var showsSourceWarning: Bool { !failedSources.isEmpty && !sourceWarningDismissed }
+    private var sourceWarningSignature: String? {
+        guard !failedSources.isEmpty else { return nil }
+        return failedSources.map { kind in "\(kind.rawValue):\(failureReasons[kind] ?? "")" }.joined(separator: "\n")
+    }
+    public var showsSourceWarning: Bool {
+        guard let sourceWarningSignature else { return false }
+        return dismissedSourceWarningSignature != sourceWarningSignature
+    }
     public var sourceWarningMessage: String {
         let missingEntitlement =
             sourceWarningDetail?.localizedCaseInsensitiveContains("com.apple.developer.healthkit") == true
-        return failedSources.contains(.appleHealth) && missingEntitlement
-            ? L10n.text("Apple Health is not connected on this install. Open Settings to connect it.")
-            : L10n.text("Some sources could not be updated.")
+        if failedSources.contains(.appleHealth), missingEntitlement {
+            return L10n.text("Apple Health is not connected on this install. Open Settings to connect it.")
+        }
+        let names = failedSources.map(\.displayName).joined(separator: ", ")
+        return L10n.format("{1} could not be updated. Open Settings to check its connection.", names)
     }
     public func dismissSourceWarning() {
-        sourceWarningDismissed = true
-        saveSourceWarningDismissed(true)
+        guard let sourceWarningSignature else { return }
+        dismissedSourceWarningSignature = sourceWarningSignature
+        saveDismissedSourceWarningSignature(sourceWarningSignature)
     }
     /// "Apple Health: <system message>" for each failed source, one per line.
     public var sourceWarningDetail: String? {
@@ -1080,8 +1090,8 @@ public final class TodayModel {
         saveDismissedRunOfferDay: @escaping @MainActor (CalendarDay) -> Void = { _ in },
         dismissedRotationDay: CalendarDay? = nil,
         saveDismissedRotationDay: @escaping @MainActor (CalendarDay) -> Void = { _ in },
-        sourceWarningDismissed: Bool = false,
-        saveSourceWarningDismissed: @escaping @MainActor (Bool) -> Void = { _ in },
+        dismissedSourceWarningSignature: String? = nil,
+        saveDismissedSourceWarningSignature: @escaping @MainActor (String?) -> Void = { _ in },
         rotationFeedback: RotationFeedback = RotationFeedback(),
         readinessSettings: ReadinessRules.Settings = ReadinessRules.Settings(), calendar: Calendar = .current,
         format: Format = Format()
@@ -1097,8 +1107,8 @@ public final class TodayModel {
         self.saveDismissedRunOfferDay = saveDismissedRunOfferDay
         self.dismissedRotationDay = dismissedRotationDay
         self.saveDismissedRotationDay = saveDismissedRotationDay
-        self.sourceWarningDismissed = sourceWarningDismissed
-        self.saveSourceWarningDismissed = saveSourceWarningDismissed
+        self.dismissedSourceWarningSignature = dismissedSourceWarningSignature
+        self.saveDismissedSourceWarningSignature = saveDismissedSourceWarningSignature
         recordLoader = TrainingRecordLoader(
             sources: sources, activity: activity, checkIns: checkIns, workouts: workouts, exercises: exercises,
             recordedStrength: recordedStrength, routines: routines, progression: progression, cycle: cycle

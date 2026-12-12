@@ -71,10 +71,10 @@ struct TodayModelTests {
     }
 
     @Test func missingHealthEntitlementMapsToActionableMessageAndDismissalStaysQuiet() async {
-        var savedDismissal = false
+        var savedSignature: String?
         let model = TodayModel(
             sources: [StubSource(kind: .appleHealth, accessFails: true)],
-            saveSourceWarningDismissed: { savedDismissal = $0 }
+            saveDismissedSourceWarningSignature: { savedSignature = $0 }
         )
 
         await model.load()
@@ -85,8 +85,37 @@ struct TodayModelTests {
         #expect(model.sourceWarningDetail?.contains("com.apple.developer.healthkit") == true)
         #expect(model.showsSourceWarning)
         model.dismissSourceWarning()
-        #expect(savedDismissal)
+        #expect(savedSignature?.contains("com.apple.developer.healthkit") == true)
         #expect(!model.showsSourceWarning)
+    }
+
+    @Test func dismissedSourceWarningReturnsWhenFailureChanges() async {
+        var savedSignature: String?
+        let failed = StubSource(kind: .appleHealth, shouldFail: true)
+        let model = TodayModel(
+            sources: [failed], saveDismissedSourceWarningSignature: { savedSignature = $0 }
+        )
+        await model.load()
+        model.dismissSourceWarning()
+        #expect(!model.showsSourceWarning)
+        #expect(savedSignature != nil)
+
+        let recovered = TodayModel(
+            sources: [StubSource(kind: .appleHealth)], dismissedSourceWarningSignature: savedSignature
+        )
+        await recovered.load()
+        #expect(!recovered.showsSourceWarning)
+
+        let changed = TodayModel(
+            sources: [StubSource(kind: .appleHealth, accessFails: true)],
+            dismissedSourceWarningSignature: savedSignature
+        )
+        await changed.load()
+        #expect(changed.showsSourceWarning)
+        #expect(
+            changed.sourceWarningMessage
+                == "Apple Health is not connected on this install. Open Settings to connect it."
+        )
     }
 
     @Test func aPermissionRequestThatCannotBeMadeIsShown() async {

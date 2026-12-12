@@ -207,9 +207,9 @@ final class AppContainer {
                     UserDefaults.standard.set(data, forKey: Self.dismissedRotationDayKey)
                 }
             },
-            sourceWarningDismissed: UserDefaults.standard.bool(forKey: Self.sourceWarningDismissedKey),
-            saveSourceWarningDismissed: { dismissed in
-                UserDefaults.standard.set(dismissed, forKey: Self.sourceWarningDismissedKey)
+            dismissedSourceWarningSignature: Self.dismissedSourceWarningSignature,
+            saveDismissedSourceWarningSignature: { signature in
+                UserDefaults.standard.set(signature, forKey: Self.dismissedSourceWarningSignatureKey)
             },
             rotationFeedback: rotationFeedback
         )
@@ -219,7 +219,9 @@ final class AppContainer {
     private static let dismissedRunOfferDayKey = "today.runOffer.dismissedDay"
 
     private static let dismissedRotationDayKey = "today.rotation.dismissedDay"
-    private static let sourceWarningDismissedKey = "today.sourceWarning.dismissed"
+    private static var dismissedSourceWarningSignature: String? {
+        UserDefaults.standard.string(forKey: "today.sourceWarning.dismissedSignature")
+    }
 
     private let rotationFeedback: RotationFeedback = {
         let defaults = UserDefaults.standard
