@@ -88,6 +88,7 @@ struct TodayHero<Action: View>: View {
             VStack(alignment: .leading, spacing: Spacing.small) {
                 if let done {
                     Text(verbatim: done.title)
+                        .accessibilityIdentifier("today.verdict")
                         .font(.title2.weight(.heavy))
                         .accessibilityAddTraits(.isHeader)
                     if let advice = model.symptomAdvice {
@@ -105,6 +106,7 @@ struct TodayHero<Action: View>: View {
                 } else {
                     StatusBadge(title: model.readinessTitle, tone: tone).accessibilitySortPriority(1)
                     Text(model.heroTitle)
+                        .accessibilityIdentifier("today.verdict")
                         .font(.title2.weight(.heavy))
                         .accessibilityAddTraits(.isHeader)
                         .accessibilitySortPriority(3)

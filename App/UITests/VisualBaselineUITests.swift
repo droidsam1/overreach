@@ -21,21 +21,21 @@ final class VisualBaselineUITests: XCTestCase {
         for mode in ["light", "dark"] {
             appearance = mode
             launch()
-            capture("today-limited", ready: app.buttons["Settings"])
+            capture("today-limited", ready: app.staticTexts["today.verdict"])
             tab("History")
             capture("history-empty", ready: app.staticTexts["No activities yet"])
             tab("Recovery")
             capture("recovery-empty", ready: app.staticTexts["No data yet"])
 
             launch(["-ui-testing-baseline", "-ui-testing-plan"])
-            capture("today-recommendation", ready: app.buttons["Settings"])
+            capture("today-recommendation", ready: app.staticTexts["today.verdict"])
             tab("History")
             capture("history-list", ready: button(startingWith: "Baseline strength"))
             tap(button(startingWith: "Baseline strength"))
             capture("history-detail", ready: app.navigationBars["Baseline strength"])
             app.navigationBars.buttons.firstMatch.tap()
             if accessibilityText {
-                tap(app.buttons["Show as"])
+                tap(button(startingWith: "Show as"))
                 tap(app.buttons["Calendar"])
             } else {
                 tap(app.segmentedControls.buttons["Calendar"])
@@ -65,7 +65,9 @@ final class VisualBaselineUITests: XCTestCase {
             capture("train-finish", ready: app.staticTexts["Workout saved to History"])
             tap(app.buttons["Done"])
             tab("Today")
-            capture("today-completed", ready: app.buttons["Settings"])
+            capture("today-completed", ready: app.staticTexts.matching(
+                NSPredicate(format: "label ENDSWITH %@", "completed")
+            ).firstMatch)
 
             launch(["-ui-testing-baseline", "-ui-testing-plan"])
 
@@ -92,8 +94,10 @@ final class VisualBaselineUITests: XCTestCase {
 
             launch(["-ui-testing-baseline"])
             tab("Recovery")
-            capture("recovery-root", ready: button(startingWith: "Recovery"))
-            tap(button(startingWith: "Recovery"))
+            let recovery = app.scrollViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Recovery"))
+                .firstMatch
+            capture("recovery-root", ready: recovery)
+            tap(recovery)
             capture("recovery-reading", ready: app.buttons["Source and coverage"].firstMatch)
             tap(app.buttons["Source and coverage"].firstMatch)
             capture("recovery-source", ready: app.buttons["Source and coverage"].firstMatch)
@@ -150,9 +154,12 @@ final class VisualBaselineUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: 15), app.debugDescription)
-        for _ in 0..<12 where !element.isHittable { app.swipeUp() }
+        _ = element.waitForExistence(timeout: 5)
+        for _ in 0..<12 where !element.exists || !element.isHittable { app.swipeUp() }
+        XCTAssertTrue(element.exists, app.debugDescription)
         XCTAssertTrue(element.isHittable, element.debugDescription)
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: element)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 15), .completed)
         element.tap()
     }
 
