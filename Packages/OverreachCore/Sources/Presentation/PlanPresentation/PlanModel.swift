@@ -592,7 +592,7 @@ public final class PlanModel {
             from: start, to: now, choices: activityMatchChoices().runs
         )
         guard activeLoad == load else { return }
-        if !runReading.failed {
+        if !runReading.activities.isEmpty {
             let updated = await RunCompletionSync.reconcile(
                 profile, runs: runReading.activities, repository: profiles, now: now, calendar: calendar
             )

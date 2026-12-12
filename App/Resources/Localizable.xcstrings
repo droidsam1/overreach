@@ -17757,6 +17757,23 @@
         }
       }
     },
+    "No workout scheduled": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin entrenamiento programado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen adestramento programado"
+          }
+        }
+      }
+    },
     "None": {
       "extractionState": "manual",
       "localizations": {

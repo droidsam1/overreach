@@ -6,12 +6,16 @@ import PresentationKit
 import Testing
 
 private struct CalendarRunSource: MetricsSource {
+    private enum ReadError: Error { case unavailable }
+
     let run: RunActivity
-    var kind: DataSourceKind { run.source }
+    var fails = false
+    var kind: DataSourceKind { fails ? .appleHealth : run.source }
     func isAvailable() async -> Bool { true }
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
-        (start...end).contains(run.startedAt) ? [run] : []
+        if fails { throw ReadError.unavailable }
+        return (start...end).contains(run.startedAt) ? [run] : []
     }
 }
 
@@ -304,7 +308,8 @@ struct PlanModelTests {
         let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: planned)
         let run = RunActivity(id: "watch", source: .garmin, startedAt: now.addingTimeInterval(-3_600),
                               durationSeconds: 2_080, distanceMeters: 4_570)
-        let (model, store) = await model(runSources: [CalendarRunSource(run: run)])
+        let sources = [CalendarRunSource(run: run), CalendarRunSource(run: run, fails: true)]
+        let (model, store) = await model(runSources: sources)
         try await store.save(AthleteProfile(goal: goal))
         await model.load()
 

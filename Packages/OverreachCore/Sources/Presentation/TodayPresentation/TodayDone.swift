@@ -129,8 +129,9 @@ extension TodayDone {
     }
 
     static func outlook(
-        goal: TrainingGoal?, tomorrow: CalendarDay, routines: [Routine], format: Format
+        goal: TrainingGoal?, today: CalendarDay, routines: [Routine], format: Format, calendar: Calendar
     ) -> [NextSession] {
+        let tomorrow = today.adding(days: 1, calendar: calendar)
         let strength = (goal?.scheduledStrength ?? []).filter { $0.day == tomorrow }.map { assignment in
             let routine = routines.first { $0.id == assignment.routineID }
             guard let routine else {
@@ -138,8 +139,14 @@ extension TodayDone {
             }
             return NextSession(title: L10n.text("Strength"), detail: routine.name)
         }
-        let runs = (goal?.scheduledRuns ?? []).filter { $0.day == tomorrow && !$0.isPostponed && $0.purpose != .rest
-            && $0.completion == nil }
+        let scheduled = (goal?.scheduledRuns ?? []).filter { $0.day == tomorrow && !$0.isPostponed }
+        let runs = scheduled.filter { $0.purpose != .rest && $0.completion == nil }
+        let finishedEarly = scheduled.compactMap(\.completion).contains {
+            CalendarDay($0.startedAt, calendar: calendar) < tomorrow
+        }
+        if strength.isEmpty && runs.isEmpty && finishedEarly {
+            return [NextSession(title: L10n.text("No workout scheduled"), detail: nil)]
+        }
         return strength + runs.map { run in
             let title = run.racePriority?.displayName ?? run.purpose.displayName
             return NextSession(title: title, detail: run.plannedTotals(format: format))

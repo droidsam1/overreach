@@ -82,17 +82,25 @@ struct TodayDoneTests {
         #expect(session.records.isEmpty)
     }
 
-    @Test func optionalRunDoneTheDayBeforeIsRemovedFromTomorrowsOutlook() async throws {
+    @Test func earlyOptionalRunLinksEvenWhenAnotherSourceFails() async throws {
         let tomorrow = today.adding(days: 1, calendar: calendar)
         let planned = PlannedRun(day: tomorrow, purpose: .easy, durationMinutes: 28, isOptional: true)
         let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: planned)
         let run = RunActivity(id: "watch", source: .garmin, name: "Vigo Running", startedAt: morning,
                               durationSeconds: 2_080, distanceMeters: 4_570)
-        let model = try await model(runs: [run], goal: goal)
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let model = TodayModel(
+            sources: [DoneSource(day: today, runs: [run]), FailingRunSource()],
+            profiles: store, calendar: calendar, format: format
+        )
+        await model.load(now: now)
         let done = try #require(model.doneToday)
 
         #expect(done.activity == .run)
-        #expect(done.tomorrow.isEmpty)
+        #expect(done.tomorrow.map(\.title) == ["No workout scheduled"])
+        let saved = try await store.profile()
+        #expect(saved.goal?.scheduledRuns.first?.completion?.matches(run) == true)
     }
 
     @Test func ambiguousEarlyRunCanBeLinkedFromToday() async throws {
@@ -150,6 +158,15 @@ struct TodayDoneTests {
         #expect(done.sessions.first?.distance == nil)
         #expect(done.sessions.first?.pace == nil)
     }
+}
+
+private struct FailingRunSource: MetricsSource {
+    private enum ReadError: Error { case unavailable }
+
+    let kind = DataSourceKind.appleHealth
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { throw ReadError.unavailable }
 }
 
 private struct DoneSource: MetricsSource, CheckInRepository {

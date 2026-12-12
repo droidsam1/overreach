@@ -1127,7 +1127,7 @@ public final class TodayModel {
         guard activeLoad == loadID else { return }
         let profile: AthleteProfile?
         var linkSuggestions: [RunLinkSuggestion] = []
-        if let storedProfile, let profiles, !snapshot.record.runReadFailed {
+        if let storedProfile, let profiles, !snapshot.runOriginals.isEmpty {
             let runs = RunDeduplication.resolve(snapshot.runOriginals, choices: activityMatchChoices().runs)
                 .runs.map(\.activity)
             profile = await RunCompletionSync.reconcile(
@@ -1310,7 +1310,7 @@ public final class TodayModel {
         }.map { max(5, Int((($0 / 60) / 5).rounded()) * 5) }
         let activeRuns = goal?.scheduledRuns.filter { $0.day == today && !$0.isPostponed } ?? []
         tomorrowSessions = TodayDone.outlook(
-            goal: goal, tomorrow: today.adding(days: 1, calendar: calendar), routines: record.routines, format: format
+            goal: goal, today: today, routines: record.routines, format: format, calendar: calendar
         )
         let nextSlot = recentWorkouts?.planned
         let strengthDone = training.hasStrength
