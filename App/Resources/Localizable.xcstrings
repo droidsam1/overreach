@@ -2364,6 +2364,23 @@
         }
       }
     },
+    "Apple Health is not connected on this install. Open Settings to connect it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health no está conectado en esta instalación. Abre Ajustes para conectarlo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health non está conectado nesta instalación. Abre Axustes para conectalo."
+          }
+        }
+      }
+    },
     "Apple Health requested": {
       "extractionState": "manual",
       "localizations": {
@@ -28259,6 +28276,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os obxectivos din que facer hoxe, e os estancamentos explican por que e que probar."
+          }
+        }
+      }
+    },
+    "Technical details": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles técnicos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles técnicos"
           }
         }
       }

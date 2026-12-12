@@ -508,11 +508,16 @@ public struct TodayView: View {
             Label(note, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.secondary)
         }
         if model.showsSourceWarning {
-            Label("Some sources could not be updated.", systemImage: "exclamationmark.triangle")
-                .font(.footnote).foregroundStyle(.secondary)
-            if let detail = model.sourceWarningDetail {
-                Text(detail).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
+            InlineNotice(Text(model.sourceWarningMessage), tone: .caution)
+            DisclosureGroup("Technical details") {
+                if let detail = model.sourceWarningDetail {
+                    Text(detail).font(.footnote).textSelection(.enabled)
+                }
             }
+            .font(.footnote)
+            Button("Dismiss", systemImage: "xmark") { model.dismissSourceWarning() }
+                .labelStyle(.iconOnly)
+                .accessibilityLabel("Dismiss")
         }
         retryLoad(prominent: false)
     }

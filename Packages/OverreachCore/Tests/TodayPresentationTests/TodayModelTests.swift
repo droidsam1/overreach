@@ -69,6 +69,25 @@ struct TodayModelTests {
         #expect(model.sourceWarningDetail == "Apple Health: \(URLError(.notConnectedToInternet).localizedDescription)")
     }
 
+    @Test func missingHealthEntitlementMapsToActionableMessageAndDismissalStaysQuiet() async {
+        var savedDismissal = false
+        let model = TodayModel(
+            sources: [StubSource(kind: .appleHealth, accessFails: true)],
+            saveSourceWarningDismissed: { savedDismissal = $0 }
+        )
+
+        await model.load()
+
+        #expect(
+            model.sourceWarningMessage == "Apple Health is not connected on this install. Open Settings to connect it."
+        )
+        #expect(model.sourceWarningDetail?.contains("com.apple.developer.healthkit") == true)
+        #expect(model.showsSourceWarning)
+        model.dismissSourceWarning()
+        #expect(savedDismissal)
+        #expect(!model.showsSourceWarning)
+    }
+
     @Test func aPermissionRequestThatCannotBeMadeIsShown() async {
         let model = TodayModel(sources: [StubSource(kind: .appleHealth, accessFails: true)])
 
