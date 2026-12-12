@@ -511,6 +511,23 @@
         }
       }
     },
+    "A comfortable walk or rest is also an option.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También puedes elegir un paseo cómodo o descansar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamén podes escoller un paseo cómodo ou descansar."
+          }
+        }
+      }
+    },
     "A conversational pace keeps the effort easy. The duration is a coaching estimate.": {
       "extractionState": "manual",
       "localizations": {
@@ -1735,6 +1752,23 @@
         }
       }
     },
+    "After your marathon": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después del maratón"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despois do maratón"
+          }
+        }
+      }
+    },
     "After your planned easier week": {
       "extractionState": "manual",
       "localizations": {
@@ -2075,6 +2109,23 @@
         }
       }
     },
+    "An optional familiar easy outing has no numeric dose.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes elegir una salida suave que ya conozcas, sin una duración fijada."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podes escoller unha saída suave que xa coñezas, sen unha duración fixada."
+          }
+        }
+      }
+    },
     "Anaerobic training effect": {
       "extractionState": "manual",
       "localizations": {
@@ -2411,6 +2462,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aplicar"
+          }
+        }
+      }
+    },
+    "Apply easier plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar el plan más suave"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar o plan máis suave"
           }
         }
       }
@@ -4293,6 +4361,23 @@
         }
       }
     },
+    "Choose rest today; no extra outing is suggested.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige descansar hoy; no se sugiere añadir otra actividad."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle descansar hoxe; non se suxire engadir outra actividade."
+          }
+        }
+      }
+    },
     "Choose start, end and review dates. Review must fall within the block. Dates do not predict when strength or muscle might be lost.": {
       "extractionState": "manual",
       "localizations": {
@@ -4973,6 +5058,23 @@
         }
       }
     },
+    "Confirm only a road race you completed. Trail races and ordinary runs do not qualify.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma solo una carrera en carretera que hayas terminado. Las carreras de montaña y los entrenamientos normales no cuentan."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma só unha carreira en estrada que remataches. As carreiras de montaña e os adestramentos normais non contan."
+          }
+        }
+      }
+    },
     "Confirm only the time with complete Apple Health records. Missing imports do not mean missing periods. Pregnancy or breastfeeding turns off these cycle checks.": {
       "extractionState": "manual",
       "localizations": {
@@ -5003,6 +5105,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirmar informe"
+          }
+        }
+      }
+    },
+    "Confirm this as a completed road marathon": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar que este maratón en carretera está completado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar que este maratón en estrada está completado"
           }
         }
       }
@@ -12691,6 +12810,23 @@
         }
       }
     },
+    "It is not a recovery deadline or clearance for hard training.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No fija un plazo de recuperación ni autoriza entrenamientos exigentes."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non fixa un prazo de recuperación nin autoriza adestramentos esixentes."
+          }
+        }
+      }
+    },
     "It is warm. Run by effort; humidity is unavailable for a pace estimate.": {
       "extractionState": "manual",
       "localizations": {
@@ -18590,6 +18726,23 @@
         }
       }
     },
+    "Optional familiar easy outing: {1} min.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salida suave opcional y conocida: {1} min."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída suave opcional e coñecida: {1} min."
+          }
+        }
+      }
+    },
     "Optional low-stress week": {
       "extractionState": "manual",
       "localizations": {
@@ -18726,6 +18879,23 @@
         }
       }
     },
+    "Or postpone the hard runs and choose new dates later in Plan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pospón las carreras exigentes y elige otras fechas más adelante en Plan."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou pospón as carreiras esixentes e escolle outras datas máis adiante en Plan."
+          }
+        }
+      }
+    },
     "Or type it here": {
       "extractionState": "manual",
       "localizations": {
@@ -18807,6 +18977,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Outros factores, como o adestramento non rexistrado ou o estrés, poderían explicar estes cambios."
+          }
+        }
+      }
+    },
+    "Other hard sessions remain on your plan for review:": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas sesiones exigentes siguen en tu plan para que las revises:"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas sesións esixentes seguen no teu plan para que as revises:"
           }
         }
       }
@@ -19848,6 +20035,23 @@
         }
       }
     },
+    "Planned run": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera prevista"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira prevista"
+          }
+        }
+      }
+    },
     "Planned runs after importing": {
       "extractionState": "manual",
       "localizations": {
@@ -19980,6 +20184,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Posible estancamento"
+          }
+        }
+      }
+    },
+    "Post-marathon review": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión después del maratón"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión despois do maratón"
+          }
+        }
+      }
+    },
+    "Postpone hard runs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posponer las carreras exigentes"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pospoñer as carreiras esixentes"
           }
         }
       }
@@ -20558,6 +20796,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os axustes de progresión non están dispoñibles para as prescricións sen especificar."
+          }
+        }
+      }
+    },
+    "Proposed easier sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones más suaves propuestas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesións máis suaves propostas"
           }
         }
       }
@@ -22976,6 +23231,23 @@
         }
       }
     },
+    "Review in Plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar en Plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar en Plan"
+          }
+        }
+      }
+    },
     "Review move to {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -23040,6 +23312,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisa as miñas rutinas e dime que cambiarías."
+          }
+        }
+      }
+    },
+    "Review plan after confirmed marathon {1}. Calendar day is approximate; finish timing is missing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa el plan tras el maratón confirmado del {1}. El día es aproximado porque falta la hora de finalización."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa o plan tras o maratón confirmado do {1}. O día é aproximado porque falta a hora de remate."
+          }
+        }
+      }
+    },
+    "Review plan after confirmed marathon {1}. Coaching check, not a recovery deadline.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa el plan tras el maratón confirmado del {1}. Es una revisión de entrenamiento, no un plazo de recuperación."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa o plan tras o maratón confirmado do {1}. É unha revisión do adestramento, non un prazo de recuperación."
           }
         }
       }
@@ -28892,6 +29198,23 @@
         }
       }
     },
+    "The recording does not include an elapsed finish time; the calendar day is approximate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El registro no incluye la hora de finalización; el día del calendario es aproximado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O rexistro non inclúe a hora de remate; o día do calendario é aproximado."
+          }
+        }
+      }
+    },
     "The reduced set dose does not override today's readiness or symptom limits.": {
       "extractionState": "manual",
       "localizations": {
@@ -29330,6 +29653,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta carga pode resultar máis doada ou máis difícil ca o obxectivo orixinal."
+          }
+        }
+      }
+    },
+    "This optional review covers the week after your confirmed road marathon.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta revisión opcional abarca la semana posterior a tu maratón en carretera confirmado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta revisión opcional abrangue a semana posterior ao teu maratón en estrada confirmado."
           }
         }
       }
@@ -30741,6 +31081,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desfacer o cambio de mantemento"
+          }
+        }
+      }
+    },
+    "Undo marathon return changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer los cambios de vuelta al entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfacer os cambios de volta ao adestramento"
           }
         }
       }
@@ -37409,6 +37766,23 @@
         }
       }
     },
+    "{1} · Lower-body strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · Fuerza de tren inferior"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · Forza do tren inferior"
+          }
+        }
+      }
+    },
     "{1} · No logged session": {
       "extractionState": "manual",
       "localizations": {
@@ -37643,6 +38017,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} · {2} series de traballo planificadas, {3} completadas · {4} de {5} series comparables fóra do obxectivo."
+          }
+        }
+      }
+    },
+    "{1} · {2} → Easy · {3} min": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · {2} → Suave · {3} min"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · {2} → Suave · {3} min"
+          }
+        }
+      }
+    },
+    "{1} · {2} → Postponed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · {2} → Pospuesta"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · {2} → Posposta"
           }
         }
       }

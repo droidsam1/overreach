@@ -45,6 +45,8 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     }
                     nextSessionCard
                     weekCard
+                    postMarathonReturnCard
+                    postMarathonReturnUndo
                     weekReplanLink
                     if let editor = model.maintenanceEditor() {
                         NavigationLink {
@@ -101,6 +103,92 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                 NavigationCardRow(title: "Week plan updated", symbolName: "calendar")
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder private var postMarathonReturnCard: some View {
+        if let review = model.postMarathonReturnReview {
+            Card(tone: .caution) {
+                VStack(alignment: .leading, spacing: Spacing.small) {
+                    SectionHeader(Text("Post-marathon review"))
+                    Text("This optional review covers the week after your confirmed road marathon.")
+                        .font(.footnote)
+                    Text("It is not a recovery deadline or clearance for hard training.")
+                        .font(.footnote)
+                    if !review.proposal.assessment.finishTimingKnown {
+                        Text("The recording does not include an elapsed finish time; the calendar day is approximate.")
+                            .font(.footnote)
+                    }
+                    ForEach(Array(review.proposal.assessment.options.enumerated()), id: \.offset) { _, option in
+                        switch option {
+                        case let .familiarEasy(minutes):
+                            Text(minutes.map { L10n.format("Optional familiar easy outing: {1} min.", $0) }
+                                ?? L10n.text("An optional familiar easy outing has no numeric dose."))
+                                .font(.footnote)
+                        case .comfortableWalkOrRest:
+                            Text("A comfortable walk or rest is also an option.").font(.footnote)
+                        case .restDay:
+                            Text("Choose rest today; no extra outing is suggested.").font(.footnote)
+                        }
+                    }
+                    if !review.proposal.easedRuns.isEmpty {
+                        Text("Proposed easier sessions").font(.subheadline.weight(.semibold))
+                        ForEach(review.proposal.easedRuns) { run in
+                            let before = review.proposal.originalGoal.scheduledRuns.first { $0.id == run.id }
+                            Text(L10n.format(
+                                "{1} · {2} → Easy · {3} min", run.day.description,
+                                before?.purpose.displayName ?? L10n.text("Planned run"), run.durationMinutes ?? 0
+                            ))
+                                .font(.footnote)
+                        }
+                    }
+                    if !review.proposal.postponedRuns.isEmpty {
+                        Text("Or postpone the hard runs and choose new dates later in Plan.")
+                            .font(.footnote)
+                        ForEach(review.proposal.postponedRuns) { run in
+                            Text(L10n.format("{1} · {2} → Postponed", run.day.description,
+                                             run.purpose.displayName)).font(.footnote)
+                        }
+                    }
+                    if !review.proposal.assessment.conflicts.isEmpty {
+                        Text("Other hard sessions remain on your plan for review:")
+                            .font(.footnote.weight(.semibold))
+                        ForEach(Array(review.proposal.assessment.conflicts.enumerated()), id: \.offset) { _, conflict in
+                            switch conflict {
+                            case let .hardRun(_, day, purpose):
+                                Text(L10n.format("{1} · {2}", day.description, purpose.displayName))
+                                    .font(.footnote)
+                            case let .lowerBodyStrength(_, day):
+                                Text(L10n.format("{1} · Lower-body strength", day.description)).font(.footnote)
+                            }
+                        }
+                    }
+                    Text(HealthAdviceText.disclaimer).font(.caption).foregroundStyle(.secondary)
+                    if !review.proposal.easedRuns.isEmpty {
+                        Button("Apply easier plan") {
+                            Task { await model.applyPostMarathonReturn(alternative: .easier) }
+                        }
+                            .buttonStyle(PrimaryButtonStyle())
+                    }
+                    if !review.proposal.postponedRuns.isEmpty {
+                        Button("Postpone hard runs") {
+                            Task { await model.applyPostMarathonReturn(alternative: .postpone) }
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                    }
+                    Button("Keep current plan") { Task { await model.declinePostMarathonReturn() } }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
+                .disabled(model.isSavingProfile)
+            }
+        }
+    }
+
+    @ViewBuilder private var postMarathonReturnUndo: some View {
+        if model.canUndoPostMarathonReturn {
+            Button("Undo marathon return changes") { Task { await model.undoPostMarathonReturn() } }
+                .buttonStyle(SecondaryButtonStyle())
+                .disabled(model.isSavingProfile)
         }
     }
 

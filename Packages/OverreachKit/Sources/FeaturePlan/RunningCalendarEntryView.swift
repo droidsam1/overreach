@@ -56,6 +56,13 @@ struct RunningCalendarEntryView: View {
                         Text("To move a completed entry, unlink the recorded run first.")
                     }
                 }
+                if draft.canConfirmRoadMarathon {
+                    Section {
+                        Toggle("Confirm this as a completed road marathon", isOn: $draft.confirmedRoadMarathon)
+                    } footer: {
+                        Text("Confirm only a road race you completed. Trail races and ordinary runs do not qualify.")
+                    }
+                }
                 if !draft.isNew && !draft.isSuggestedRunMove {
                     Button("Remove running day", role: .destructive) { confirmRemoval = true }
                         .disabled(model.isSavingProfile)
@@ -79,6 +86,12 @@ struct RunningCalendarEntryView: View {
                 }
             }
             .onChange(of: draft.date) { draft.postponed = false }
+            .onChange(of: draft.purpose) { _, purpose in
+                if purpose != .race { draft.confirmedRoadMarathon = false }
+            }
+            .onChange(of: draft.completion) { _, _ in
+                draft.confirmedRoadMarathon = false
+            }
             .task(id: draft.date) {
                 choices = []
                 guard !draft.isSuggestedRunMove else { return }

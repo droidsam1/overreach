@@ -25,7 +25,7 @@ extension PlanProjection {
     }
 
     /// The running checks Plan shows, for the proposed schedule (ADR-0061).
-    var runningReview: [PlanEvaluation.Diagnostic] {
+    private var runningPlanDiagnostics: [PlanEvaluation.Diagnostic] {
         guard let assessment = runningAssessment else { return [] }
         var result = assessment.findings.map { finding -> PlanEvaluation.Diagnostic in
             let day: CalendarDay
@@ -52,19 +52,36 @@ extension PlanProjection {
             result.append(.init("runGoalFarBeyond", "goal.running", "Choose a later date or a slower time.",
                                 evidence: RunningIntensity.zoneEvidence))
         }
-        if let returnReview = postMarathonReturn {
-            let summary = returnReview.conflicts.map { conflict -> String in
-                switch conflict {
-                case let .hardRun(_, day, purpose): "\(purpose.rawValue) on \(day)"
-                case let .heavyLegs(_, day): "lower-body strength on \(day)"
-                }
-            }.joined(separator: "; ")
-            let correction = summary.isEmpty
-                ? "Confirmed road marathon on \(returnReview.finishDay): consider rest, walking or easy return."
-                : "After the confirmed road marathon on \(returnReview.finishDay), review: \(summary)."
-            result.append(.init("postMarathonReturn", "schedule", correction,
-                                evidence: returnReview.evidence))
-        }
         return result
+    }
+
+    var runningReview: [PlanEvaluation.Diagnostic] {
+        runningPlanDiagnostics + (postMarathonDiagnostic.map { [$0] } ?? [])
+    }
+
+    private var postMarathonDiagnostic: PlanEvaluation.Diagnostic? {
+        guard let returnReview = postMarathonReturn else { return nil }
+        let easyReturnAvailable = returnReview.options.contains { option in
+            if case .familiarEasy = option { return true }
+            return false
+        }
+        let summary = returnReview.conflicts.map { conflict -> String in
+            switch conflict {
+            case let .hardRun(_, day, purpose): "\(purpose.rawValue) on \(day)"
+            case let .lowerBodyStrength(_, day): "lower-body strength on \(day)"
+            }
+        }.joined(separator: "; ")
+        let action: String
+        if returnReview.options.contains(.restDay) {
+            action = "Choose rest today; no extra outing is suggested."
+        } else if easyReturnAvailable {
+            action = "Choose rest or walking, or consider a familiar shorter conversational outing if comfortable."
+        } else {
+            action = "Choose rest or comfortable walking; no easy run without normal movement and settling soreness."
+        }
+        let correction = summary.isEmpty
+            ? "Confirmed road marathon on \(returnReview.finishDay): \(action)"
+            : "After the confirmed road marathon on \(returnReview.finishDay), review: \(summary). \(action)"
+        return .init("postMarathonReturn", "schedule", correction, evidence: returnReview.evidence)
     }
 }

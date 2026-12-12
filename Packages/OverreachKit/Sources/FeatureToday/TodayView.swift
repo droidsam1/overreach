@@ -32,6 +32,7 @@ public struct TodayView: View {
     private var settingsBadgeCount = 0
     private var onStartStrength: ((Routine, RotationAdjustment.Outcome?, Bool) -> Void)?
     private var onReviewWeekReplan: (() -> Void)?
+    private var onReviewPostMarathon: (() -> Void)?
     private var onReviewRunMove: ((PlannedRun, CalendarDay) -> Void)?
 
     private let workoutContinuation: TodayModel.WorkoutContinuation?
@@ -104,6 +105,12 @@ public struct TodayView: View {
     public func reviewWeekReplan(_ action: @escaping () -> Void) -> TodayView {
         var copy = self
         copy.onReviewWeekReplan = action
+        return copy
+    }
+
+    public func reviewPostMarathon(_ action: @escaping () -> Void) -> TodayView {
+        var copy = self
+        copy.onReviewPostMarathon = action
         return copy
     }
 
@@ -408,10 +415,34 @@ public struct TodayView: View {
                         .buttonStyle(SecondaryButtonStyle())
                 }
             }
+        case .postMarathonReturn:
+            postMarathonPrompt
         case .runOffer:
             if let offer = model.runOffer { runOfferLine(offer) }
         case .profileQuestion:
             profileQuestionPrompt
+        }
+    }
+
+    @ViewBuilder private var postMarathonPrompt: some View {
+        if let assessment = model.postMarathonReturnAssessment, let onReviewPostMarathon {
+            let detail = assessment.finishTimingKnown
+                ? L10n.format(
+                    "Review plan after confirmed marathon {1}. Coaching check, not a recovery deadline.",
+                    assessment.finishDay.description
+                )
+                : L10n.format(
+                    "Review plan after confirmed marathon {1}. Calendar day is approximate; finish timing is missing.",
+                    assessment.finishDay.description
+                )
+            TodayPromptCard(
+                title: Text("After your marathon"),
+                detail: Text(detail),
+                dismiss: model.dismissPendingPrompt
+            ) {
+                Button("Review in Plan", action: onReviewPostMarathon)
+                    .buttonStyle(SecondaryButtonStyle())
+            }
         }
     }
 

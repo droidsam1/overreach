@@ -1,7 +1,7 @@
 /// The one secondary prompt Today shows under the hero (ADR-0041, rule 2).
 public enum TodayPrompt: Int, CaseIterable, Comparable, Sendable {
     case rotationOffer, sourceFailure, confirmBreak, runPain, runEffort, dogRun, checkIn, deloadFollowUp,
-         weekReplan, runOffer, connectHealth,
+         weekReplan, postMarathonReturn, runOffer, connectHealth,
          connectGarmin, dogWalk, profileQuestion
 
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
@@ -17,6 +17,7 @@ public enum TodayPrompt: Int, CaseIterable, Comparable, Sendable {
         var checkIn = false
         var deloadFollowUp = false
         var weekReplan = false
+        var postMarathonReturn = false
         var runOffer = false
         var connectHealth = false
         var connectGarmin = false
@@ -35,7 +36,8 @@ public enum TodayPrompt: Int, CaseIterable, Comparable, Sendable {
             .rotationOffer: facts.rotationOffer, .sourceFailure: facts.sourceFailure,
             .confirmBreak: facts.confirmBreak, .runPain: facts.runPain, .runEffort: facts.runEffort,
             .dogRun: facts.dogRun,
-            .checkIn: facts.checkIn, .weekReplan: facts.weekReplan, .runOffer: facts.runOffer,
+            .checkIn: facts.checkIn, .weekReplan: facts.weekReplan,
+            .postMarathonReturn: facts.postMarathonReturn, .runOffer: facts.runOffer,
             .deloadFollowUp: facts.deloadFollowUp,
             .connectHealth: facts.connectHealth, .connectGarmin: facts.connectGarmin, .dogWalk: facts.dogWalk,
             .profileQuestion: facts.profileQuestion

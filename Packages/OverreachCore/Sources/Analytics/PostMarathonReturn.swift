@@ -14,13 +14,17 @@ public enum PostMarathonReturn {
 
     public enum Conflict: Hashable, Sendable {
         case hardRun(id: UUID, day: CalendarDay, purpose: PlannedRun.Purpose)
-        case heavyLegs(id: UUID, day: CalendarDay)
+        case lowerBodyStrength(id: UUID, day: CalendarDay)
     }
+
+    public enum Alternative: Hashable, Sendable { case easier, postpone }
 
     public struct Assessment: Hashable, Sendable {
         public let finishDay: CalendarDay
         public let dayNumber: Int
         public let elapsedHours: Double
+        public let familiarEasyMinutes: Int?
+        public let explicitRestDays: Set<CalendarDay>
         public let finishTimingKnown: Bool
         public let options: [Option]
         public let conflicts: [Conflict]
@@ -33,6 +37,7 @@ public enum PostMarathonReturn {
         let finish: Date
         let dayNumber: Int
         let elapsedHours: Double
+        let familiarEasyMinutes: Int?
         let today: CalendarDay
         let calendar: Calendar
     }
@@ -60,6 +65,63 @@ public enum PostMarathonReturn {
         }
     }
 
+    public struct Proposal: Hashable, Sendable {
+        public let assessment: Assessment
+        public let originalGoal: TrainingGoal
+        public let updatedGoal: TrainingGoal
+        public let easedRuns: [PlannedRun]
+        public let postponedGoal: TrainingGoal
+        public let postponedRuns: [PlannedRun]
+
+        public var key: String {
+            let conflicts = assessment.conflicts.map { conflict -> String in
+                switch conflict {
+                case let .hardRun(id, day, _), let .lowerBodyStrength(id, day): "\(id):\(day)"
+                }
+            }.sorted().joined(separator: ",")
+            return "post-marathon:\(assessment.finishDay):\(conflicts)"
+        }
+    }
+
+    public static func propose(_ assessment: Assessment, goal: TrainingGoal) -> Proposal? {
+        let conflictIDs = Set(assessment.conflicts.compactMap { conflict -> UUID? in
+            guard case let .hardRun(id, _, _) = conflict else { return nil }
+            return id
+        })
+        let easyReturnAllowed = assessment.options.contains { option in
+            if case .familiarEasy = option { return true }
+            return false
+        }
+        let changes = goal.scheduledRuns.compactMap { run -> PlannedRun? in
+            guard easyReturnAllowed, let minutes = assessment.familiarEasyMinutes else { return nil }
+            guard conflictIDs.contains(run.id), run.purpose != .race, run.purpose != .rest,
+                  run.completion == nil, !run.isPostponed,
+                  !assessment.explicitRestDays.contains(run.day),
+                  !goal.scheduledRuns.contains(where: { $0.day == run.day && $0.purpose == .rest }) else { return nil }
+            return run.easingTo(minutes: minutes)
+        }
+        let postponements = goal.scheduledRuns.compactMap { run -> PlannedRun? in
+            guard conflictIDs.contains(run.id), run.purpose != .race, run.purpose != .rest,
+                  run.completion == nil, !run.isPostponed else { return nil }
+            let postponed = run.postponing()
+            return postponed.isPostponed ? postponed : nil
+        }
+        let easier = applying(changes, to: goal)
+        let postponed = applying(postponements, to: goal)
+        return Proposal(assessment: assessment, originalGoal: goal, updatedGoal: easier, easedRuns: changes,
+                        postponedGoal: postponed, postponedRuns: postponements)
+    }
+
+    private static func applying(_ changes: [PlannedRun], to goal: TrainingGoal) -> TrainingGoal {
+        var updated = goal
+        var schedule = goal.scheduledRuns
+        for change in changes {
+            if let index = schedule.firstIndex(where: { $0.id == change.id }) { schedule[index] = change }
+        }
+        updated.setRunningSchedule(schedule)
+        return updated
+    }
+
     /// Only a completed, linked 42 km road event qualifies. Unlinked recordings, ordinary long runs, ultras and
     /// duplicate imports cannot create a trigger.
     public static func assess(
@@ -67,30 +129,37 @@ public enum PostMarathonReturn {
     ) -> Assessment? {
         let linked = RunDeduplication.removingDuplicates(inputs.runs)
         let races = inputs.goal.scheduledRuns.compactMap { planned -> (PlannedRun, RunActivity)? in
-            guard planned.purpose == .race, !planned.isPostponed, let completion = planned.completion,
+            guard planned.purpose == .race, planned.isConfirmedRoadMarathon, !planned.isPostponed,
+                  let completion = planned.completion,
                   let run = linked.first(where: { completion.matches($0) }),
-                  run.kind == .race, run.distanceMeters.isFinite,
+                  run.distanceMeters.isFinite,
                   (40_000...44_500).contains(Int(run.distanceMeters.rounded())) else { return nil }
             return (planned, run)
         }
         guard let (_, run) = races.max(by: { $0.1.startedAt < $1.1.startedAt }),
-              run.startedAt <= now, run.durationSeconds.isFinite, run.durationSeconds > 0,
-              run.startedAt.addingTimeInterval(run.durationSeconds) <= now else { return nil }
-        let finish = run.startedAt.addingTimeInterval(run.durationSeconds)
+              run.startedAt <= now, run.durationSeconds.isFinite, run.durationSeconds > 0 else { return nil }
+        let elapsed = run.elapsedSeconds.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } ?? run.durationSeconds
+        let finish = run.startedAt.addingTimeInterval(elapsed)
+        guard finish <= now else { return nil }
         let finishDay = CalendarDay(finish, calendar: calendar)
         let dayNumber = calendar.dateComponents(
             [.day], from: finishDay.startDate(in: calendar), to: today.startDate(in: calendar)
         ).day ?? -1
         guard (0...7).contains(dayNumber) else { return nil }
 
+        let usual = usualEasyMinutes(runs: linked, goal: inputs.goal, before: finish, calendar: calendar)
+        let easyExample = usual.map { min(20, max(1, $0 / 2)) }
         let options = returnOptions(inputs, context: ReturnContext(
             runs: linked, finishDay: finishDay, finish: finish, dayNumber: dayNumber,
-            elapsedHours: now.timeIntervalSince(finish) / 3_600, today: today,
+            elapsedHours: now.timeIntervalSince(finish) / 3_600, familiarEasyMinutes: easyExample, today: today,
             calendar: calendar
         ))
-        let conflicts = upcomingConflicts(inputs, finishDay: finishDay, calendar: calendar)
+        let conflicts = upcomingConflicts(inputs, finishDay: finishDay, today: today, calendar: calendar)
         return Assessment(finishDay: finishDay, dayNumber: dayNumber,
-                          elapsedHours: now.timeIntervalSince(finish) / 3_600, finishTimingKnown: true,
+                          elapsedHours: now.timeIntervalSince(finish) / 3_600,
+                          familiarEasyMinutes: easyExample,
+                          explicitRestDays: inputs.restDays,
+                          finishTimingKnown: run.elapsedSeconds.map { $0.isFinite && $0 > 0 } ?? false,
                           options: options, conflicts: conflicts, evidence: evidence)
     }
 
@@ -98,39 +167,64 @@ public enum PostMarathonReturn {
         let symptomatic = inputs.checkIns.contains { checkIn in
             guard checkIn.day >= context.finishDay && checkIn.day <= context.today else { return false }
             return checkIn.isSick || checkIn.exerciseWarningSigns == true || checkIn.localizedPain.map {
-                $0.limitsMovement == true || !$0.redFlagSet.isEmpty
+                $0.zone != nil || $0.limitsMovement == true || !$0.redFlagSet.isEmpty
             } == true
         }
-        if symptomatic { return [.comfortableWalkOrRest] }
+        let racePain = inputs.goal.scheduledRuns.filter(\.isConfirmedRoadMarathon).compactMap(\.completion)
+            .contains { completion in
+                completion.painDuring == true || completion.painAfter == true
+                    || (completion.severityDuring ?? 0) > 0 || (completion.severityAfter ?? 0) > 0
+                    || completion.settledByMorning == false
+            }
+        if symptomatic || racePain { return [.restDay] }
         if inputs.restDays.contains(context.today) || inputs.goal.scheduledRuns.contains(where: {
             $0.day == context.today && $0.purpose == .rest
         }) { return [.restDay] }
-        guard context.elapsedHours >= 48 else { return [.comfortableWalkOrRest] }
-        let usual = usualEasyMinutes(runs: context.runs, goal: inputs.goal, before: context.finish,
-                                     calendar: context.calendar)
-        return [.familiarEasy(minutes: usual.map { min(20, max(1, $0 / 2)) }), .comfortableWalkOrRest]
+        guard context.elapsedHours >= 48,
+              movementAndSorenessSettling(inputs.checkIns, since: context.finishDay, today: context.today)
+        else { return [.comfortableWalkOrRest] }
+        return [.familiarEasy(minutes: context.familiarEasyMinutes), .comfortableWalkOrRest]
+    }
+
+    private static func movementAndSorenessSettling(
+        _ checkIns: [CheckIn], since day: CalendarDay, today: CalendarDay
+    ) -> Bool {
+        let recent = checkIns.filter { $0.day >= day }.sorted { $0.day > $1.day }
+        guard let latest = recent.first, latest.day == today,
+              latest.legResponse == .normal else { return false }
+        if latest.soreness == 0 { return true }
+        guard let previous = recent.dropFirst().first, let currentSoreness = latest.soreness,
+              let previousSoreness = previous.soreness else { return false }
+        return currentSoreness < previousSoreness
     }
 
     private static func upcomingConflicts(
-        _ inputs: Inputs, finishDay: CalendarDay, calendar: Calendar
+        _ inputs: Inputs, finishDay: CalendarDay, today: CalendarDay, calendar: Calendar
     ) -> [Conflict] {
-        let start = finishDay.adding(days: 1, calendar: calendar)
+        let start = max(finishDay, today)
         let end = finishDay.adding(days: 7, calendar: calendar)
         let conflicts = inputs.goal.scheduledRuns.compactMap { planned -> Conflict? in
-            guard (start...end).contains(planned.day), !planned.isPostponed,
+            guard (start...end).contains(planned.day), !planned.isPostponed, planned.completion == nil,
+                  planned.day > finishDay || planned.day == today,
                   [.intervals, .tempo, .threshold, .long].contains(planned.purpose) else { return nil }
             return .hardRun(id: planned.id, day: planned.day, purpose: planned.purpose)
         } + inputs.goal.scheduledStrength.compactMap { strength -> Conflict? in
             guard (start...end).contains(strength.day), strength.routineID != nil,
                   let routine = strength.routineID,
                   let template = inputs.routines.first(where: { $0.id == routine }),
+                  !inputs.sessions.contains(where: {
+                      $0.routineID == routine && $0.endedAt != nil
+                          && CalendarDay($0.startedAt, calendar: calendar) == strength.day
+                  }),
                   template.exerciseIDs.contains(where: { id in
-                      inputs.exercises.first(where: { $0.id == id })?.primaryMuscles.contains(where: {
-                          $0.region == .lower
-                      }) == true
+                      inputs.exercises.first(where: { $0.id == id }).map { exercise in
+                          (exercise.primaryMuscles.union(exercise.secondaryMuscles)).contains {
+                              $0.region == .lower
+                          }
+                      } == true
                   })
             else { return nil }
-            return .heavyLegs(id: strength.id, day: strength.day)
+            return .lowerBodyStrength(id: strength.id, day: strength.day)
         }
         return conflicts
     }

@@ -19,6 +19,7 @@ struct TodayPromptTests {
             case .checkIn: facts.checkIn = true
             case .deloadFollowUp: facts.deloadFollowUp = true
             case .weekReplan: facts.weekReplan = true
+            case .postMarathonReturn: facts.postMarathonReturn = true
             case .runOffer: facts.runOffer = true
             case .connectHealth: facts.connectHealth = true
             case .connectGarmin: facts.connectGarmin = true
@@ -58,7 +59,7 @@ struct TodayPromptTests {
         #expect(
             TodayPrompt.allCases
                 == [.rotationOffer, .sourceFailure, .confirmBreak, .runPain, .runEffort, .dogRun, .checkIn,
-                    .deloadFollowUp, .weekReplan,
+                    .deloadFollowUp, .weekReplan, .postMarathonReturn,
                     .runOffer,
                     .connectHealth, .connectGarmin, .dogWalk, .profileQuestion]
         )
@@ -87,6 +88,7 @@ struct TodayPromptTests {
     func replanPriority() {
         #expect(TodayPrompt.next(facts([.weekReplan, .checkIn])) == .checkIn)
         #expect(TodayPrompt.next(facts([.weekReplan, .runOffer])) == .weekReplan)
+        #expect(TodayPrompt.next(facts([.postMarathonReturn, .runOffer])) == .postMarathonReturn)
     }
 
     @Test("a prompt the primary action shows is not repeated; the next one takes its place")

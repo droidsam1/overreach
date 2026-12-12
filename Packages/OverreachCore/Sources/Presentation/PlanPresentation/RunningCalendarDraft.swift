@@ -16,6 +16,7 @@ public struct RunningCalendarDraft: Identifiable, Hashable, Sendable {
     public var racePriority: PlannedRun.RacePriority?
     public var postponed: Bool
     public var completion: PlannedRunCompletion?
+    public var confirmedRoadMarathon: Bool
     var moveOriginal: PlannedRun?
     /// Kept from the entry: the editor does not show them, so saving must not drop them.
     private let structure: PlannedRun.Structure?
@@ -37,6 +38,7 @@ public struct RunningCalendarDraft: Identifiable, Hashable, Sendable {
         racePriority = entry?.racePriority
         postponed = entry?.isPostponed ?? false
         completion = entry?.completion
+        confirmedRoadMarathon = entry?.isConfirmedRoadMarathon ?? false
         previousDay = entry?.day
         originalDay = entry?.originalDay
         structure = entry?.prescription?.structure
@@ -48,6 +50,10 @@ public struct RunningCalendarDraft: Identifiable, Hashable, Sendable {
     public var showsRacePriority: Bool { purpose == .race }
     public var showsPostpone: Bool { showsWorkoutDetails && completion == nil }
     public var showsCompletion: Bool { (showsWorkoutDetails && !postponed) || completion != nil }
+    public var canConfirmRoadMarathon: Bool {
+        guard purpose == .race, let meters = completion?.distanceMeters, meters.isFinite else { return false }
+        return (40_000...44_500).contains(Int(meters.rounded()))
+    }
     public var intensityTargetLabel: String? {
         switch intensityBasis {
         case .pace: L10n.text("Target seconds per km")
@@ -84,14 +90,16 @@ public struct RunningCalendarDraft: Identifiable, Hashable, Sendable {
             return PlannedRun(id: original.id, day: day, purpose: original.purpose,
                               durationMinutes: original.durationMinutes, distanceMeters: original.distanceMeters,
                               prescription: original.prescription, racePriority: original.racePriority,
-                              originalDay: original.originalDay ?? original.day, isOptional: original.isOptional)
+                              originalDay: original.originalDay ?? original.day, isOptional: original.isOptional,
+                              confirmedRoadMarathon: original.isConfirmedRoadMarathon)
         }
         let distance = showsWorkoutDetails ? Int((distanceKm * 1_000).rounded()) : 0
         let firstDay = originalDay ?? (previousDay == day ? nil : previousDay)
         return PlannedRun(id: id, day: day, purpose: purpose,
                           durationMinutes: minutes > 0 ? minutes : nil, distanceMeters: distance > 0 ? distance : nil,
                           completion: completion, prescription: prescription, racePriority: racePriority,
-                          originalDay: firstDay, postponed: postponed, isOptional: isOptional)
+                          originalDay: firstDay, postponed: postponed, isOptional: isOptional,
+                          confirmedRoadMarathon: confirmedRoadMarathon && canConfirmRoadMarathon)
     }
 }
 

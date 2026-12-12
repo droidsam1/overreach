@@ -1632,18 +1632,22 @@ running/elliptical at 48, 96 and 144 h versus rest, and a jump-performance advan
 A 24-runner half-marathon MRI study found slower imaging recovery with moderate/high running beginning at 24 h.
 Different events, timing, doses and endpoints prevent a universal active-recovery prescription or safety claim.
 Higdon and Pfitzinger support gradual easy returns, with different schedules (coaching practice).
-→ After an explicitly confirmed linked road race recording between 40 and 44.5 km, show event context through finish
-day 7. The window is a coaching review period, not a recovery deadline. During the first 48 hours offer comfortable
-walking or rest; after that, offer an editable familiar easy outing or rest. An example of min(20 min, half usual
-recent easy duration), only when known, is a heuristic. Review planned quality runs and scheduled lower-body routines
-in the next seven days. Symptoms and explicit rest days take precedence. No hard-work clearance is implied.
+→ Only a road-marathon flag the athlete confirms on an explicitly linked race entry and recording between 40 and
+44.5 km qualifies. Show one review through finish day 7; acceptance or decline is kept on-device and suppresses
+repeat prompts for that finish. The window is a coaching review period, not a recovery deadline. During the first
+48 hours offer comfortable walking or rest; later offer a familiar easy outing only when today's check-in reports
+normal leg movement and zero or decreasing soreness. An example of min(20 min, half usual recent easy duration),
+only when known, is a heuristic. Show planned quality runs and lower-body routines through day 7. The athlete may
+accept an easier run or postpone a hard run; races and rest days stay protected. Accepted edits have a separate undo.
+Symptoms and explicit rest days take precedence. No hard-work clearance is implied.
 Refs: [Martinez-Navarro et al. 2021](https://pubmed.ncbi.nlm.nih.gov/33251988/) (abstract checked),
 [Zhou et al. 2026](https://doi.org/10.1186/s13102-026-01640-w) (methods/results sections checked by subagent),
 [Higdon](https://www.halhigdon.com/training-programs/post-marathon-recovery/novice-post-marathon/),
 [Pfitzinger](https://www.runnersworld.com/advanced/a20825180/marathon-recovery-part-ii/).
-Reviewed 2026-12-12: the event assessment requires an explicitly completed planned road race linked to its recorded
-race activity; actual finish time drives the 48-hour option and calendar day drives the review window. Optional
-return support only; no hard-work clearance or mandatory rest clock.
+Reviewed 2026-12-12: Plan requires the athlete to link a recording and explicitly confirm a road marathon; trail,
+training and ultra events are not inferred. Actual elapsed finish time drives the 48-hour option, with the recorded
+duration as a labelled calendar-day approximation when elapsed timing is absent. Optional return support only; no
+hard-work clearance or mandatory rest clock.
 
 ### `sleep-opportunity-after-shorter-week` — heuristic (limited intervention evidence)
 Walsh's athlete consensus supports individual sleep opportunity and schedule review, with caution when someone

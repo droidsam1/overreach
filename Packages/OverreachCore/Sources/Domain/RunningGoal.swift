@@ -172,12 +172,15 @@ public struct PlannedRun: Identifiable, Hashable, Codable, Sendable {
     public var isAdjusted: Bool { originalDay != nil && originalDay != day }
     public private(set) var completion: PlannedRunCompletion?
     public private(set) var skipsAutomaticLink: Bool?
+    /// Athlete explicitly confirmed this linked race as a road marathon. Absent in older backups.
+    public private(set) var confirmedRoadMarathon: Bool?
+    public var isConfirmedRoadMarathon: Bool { confirmedRoadMarathon == true }
 
     public init(
         id: UUID = UUID(), day: CalendarDay, purpose: Purpose, durationMinutes: Int? = nil, distanceMeters: Int? = nil,
         completion: PlannedRunCompletion? = nil, prescription: Prescription? = nil,
         racePriority: RacePriority? = nil, originalDay: CalendarDay? = nil, postponed: Bool = false,
-        isOptional: Bool = false
+        isOptional: Bool = false, confirmedRoadMarathon: Bool = false
     ) {
         self.id = id
         self.day = day
@@ -190,11 +193,21 @@ public struct PlannedRun: Identifiable, Hashable, Codable, Sendable {
         self.originalDay = originalDay
         self.postponed = postponed && purpose != .rest && completion == nil ? true : nil
         optional = isOptional && purpose != .rest && purpose != .race ? true : nil
+        self.confirmedRoadMarathon = confirmedRoadMarathon && purpose == .race && completion != nil ? true : nil
     }
 
     public func updatingCompletion(_ completion: PlannedRunCompletion) -> Self {
         var updated = self
-        if purpose != .rest && !isPostponed { updated.completion = completion }
+        if purpose != .rest && !isPostponed {
+            if self.completion?.matches(completion) != true { updated.confirmedRoadMarathon = nil }
+            updated.completion = completion
+        }
+        return updated
+    }
+
+    public func confirmingRoadMarathon(_ confirmed: Bool) -> Self {
+        var updated = self
+        updated.confirmedRoadMarathon = confirmed && purpose == .race && completion != nil ? true : nil
         return updated
     }
 
@@ -213,9 +226,18 @@ public struct PlannedRun: Identifiable, Hashable, Codable, Sendable {
                     isOptional: isOptional)
     }
 
+    /// Leaves the session unscheduled at its original date until the athlete chooses another one.
+    public func postponing() -> Self {
+        guard purpose != .rest, purpose != .race, completion == nil, !isPostponed else { return self }
+        return Self(id: id, day: day, purpose: purpose, durationMinutes: durationMinutes,
+                    distanceMeters: distanceMeters, prescription: prescription, racePriority: racePriority,
+                    originalDay: originalDay, postponed: true, isOptional: isOptional)
+    }
+
     private enum CodingKeys: String, CodingKey {
         case id, day, purpose, durationMinutes, distanceMeters, completion
         case prescription, racePriority, originalDay, postponed, optional, skipsAutomaticLink
+        case confirmedRoadMarathon
     }
 
     public init(from decoder: any Decoder) throws {
@@ -234,6 +256,11 @@ public struct PlannedRun: Identifiable, Hashable, Codable, Sendable {
                   postponed: try values.decodeIfPresent(Bool.self, forKey: .postponed) ?? false,
                   isOptional: try values.decodeIfPresent(Bool.self, forKey: .optional) ?? false)
         skipsAutomaticLink = try values.decodeIfPresent(Bool.self, forKey: .skipsAutomaticLink)
+        confirmedRoadMarathon = try values.decodeIfPresent(Bool.self, forKey: .confirmedRoadMarathon)
+        // Keep the explicit road-marathon flag through the normal initializer validation.
+        if confirmedRoadMarathon == true {
+            self.confirmedRoadMarathon = purpose == .race && self.completion != nil ? true : nil
+        }
     }
 }
 

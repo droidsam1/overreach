@@ -122,6 +122,10 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
     public var declinedWeekReplanKeys: [String]?
     /// The latest confirmed week re-plan, while it can be undone.
     public var weekReplanUndo: WeekReplanUndo?
+    /// The latest accepted post-marathon plan change, kept separate from ordinary week re-plans.
+    public var postMarathonReturnUndo: WeekReplanUndo?
+    /// Finish day of the latest post-marathon review the athlete accepted or declined.
+    public var postMarathonReturnHandledFinishDay: CalendarDay?
     /// Runs marked as a 12-minute time trial (ADR-0062). Absent in older backups.
     public var timeTrialRuns: [RunMark]?
     /// The strength maintenance overlay, when the athlete has chosen one.
@@ -207,7 +211,8 @@ extension AthleteProfile {
         case sex, birthYear, bodyMassKg, maxHeartRate, restingHeartRate, cycleTracking, walkingRoutine, goal
         case declaredBlocks, effortScale, wearables, deloads, deloadPostponedUntil, deloadDecisions, restDays
         case countsBreaksAutomatically, rotationAdjustments, weightUnit
-        case declinedWeekReplanKeys, weekReplanUndo, timeTrialRuns, effortReports
+        case declinedWeekReplanKeys, weekReplanUndo, postMarathonReturnUndo, postMarathonReturnHandledFinishDay
+        case timeTrialRuns, effortReports
         case bodyMassTrendEnabled, intentionalWeightChangeUntil, fuellingContext, strengthMaintenance
     }
 
@@ -244,6 +249,10 @@ extension AthleteProfile {
         )
         declinedWeekReplanKeys = try container.decodeIfPresent([String].self, forKey: .declinedWeekReplanKeys)
         weekReplanUndo = try container.decodeIfPresent(WeekReplanUndo.self, forKey: .weekReplanUndo)
+        postMarathonReturnUndo = try container.decodeIfPresent(WeekReplanUndo.self, forKey: .postMarathonReturnUndo)
+        postMarathonReturnHandledFinishDay = try container.decodeIfPresent(
+            CalendarDay.self, forKey: .postMarathonReturnHandledFinishDay
+        )
         timeTrialRuns = try container.decodeIfPresent([RunMark].self, forKey: .timeTrialRuns)
         strengthMaintenance = try container.decodeIfPresent(
             StrengthMaintenanceIntent.self, forKey: .strengthMaintenance

@@ -94,12 +94,23 @@ public struct TrainingRecord: Sendable {
         profile: AthleteProfile?, today: CalendarDay, now: Date, calendar: Calendar = .current
     ) -> PostMarathonReturn.Assessment? {
         guard let profile, !runReadFailed, let goal = profile.goal else { return nil }
-        return PostMarathonReturn.assess(
+        guard let assessment = PostMarathonReturn.assess(
             .init(goal: goal, runs: runs, checkIns: checkIns, sessions: sessions, routines: routines,
                   exercises: exercises,
                   restDays: Set(profile.restDays)),
             today: today, now: now, calendar: calendar
-        )
+        ), assessment.finishDay != profile.postMarathonReturnHandledFinishDay else { return nil }
+        return assessment
+    }
+
+    public func postMarathonReturnReview(
+        profile: AthleteProfile?, today: CalendarDay, now: Date, calendar: Calendar = .current
+    ) -> PostMarathonReturnReview? {
+        guard let profile, let goal = profile.goal,
+              let assessment = postMarathonReturn(profile: profile, today: today, now: now, calendar: calendar),
+              let proposal = PostMarathonReturn.propose(assessment, goal: goal),
+              profile.declinedWeekReplanKeys?.contains(proposal.key) != true else { return nil }
+        return PostMarathonReturnReview(proposal: proposal)
     }
 
     public init(

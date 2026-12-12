@@ -154,6 +154,7 @@ struct RootView: View {
                     showsWeekReplan = true
                     selectedTab = .plan
                 }
+                .reviewPostMarathon { selectedTab = .plan }
                 .reviewRunMove { entry, day in
                     suggestedRun = planModel.reviewRunMove(entry, to: day)
                     selectedTab = .plan

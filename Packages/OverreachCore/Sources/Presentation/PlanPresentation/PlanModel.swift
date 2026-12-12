@@ -78,8 +78,12 @@ public final class PlanModel {
     public private(set) var importedPlanProgress: [ImportedPlanProgressRow] = []
     public private(set) var isReviewingDeload = false
     public private(set) var weekReplanDetails: WeekReplanDetails?
+    public private(set) var postMarathonReturnReview: PostMarathonReturnReview?
     private var activeLoad = UUID()
     public var canUndoWeekReplan: Bool { profile.weekReplanUndo?.applies(to: profile.goal) == true }
+    public var canUndoPostMarathonReturn: Bool {
+        profile.postMarathonReturnUndo?.applies(to: profile.goal) == true
+    }
     private var deloads: [DetectedDeload] = []
     private var recentDeloadQuestions: [DetectedDeload] = []
     private var weeksSinceDeload: Int?
@@ -345,11 +349,13 @@ public final class PlanModel {
             if showsHybridCalendar { await loadCalendarRoutines() }
             guard activeLoad == load else { return }
             await analyse(sessions: sessions, from: start, now: now)
+            await loadPostMarathonReturn(now: now, profile: profile, load: load)
         } catch {
             guard activeLoad == load else { return }
             isAnalysing = false
             blockStrengthCandidate = nil
             weekReplanDetails = nil
+            postMarathonReturnReview = nil
             muscleBalanceRows = []
             errorMessage = L10n.text("Could not load your plan.")
         }
@@ -386,6 +392,50 @@ public final class PlanModel {
     public func undoWeekReplan() async {
         guard canUndoWeekReplan else { return }
         await saveWeekReplan { try await $0.undo() }
+    }
+
+    public func applyPostMarathonReturn(
+        alternative: PostMarathonReturn.Alternative = .easier
+    ) async {
+        guard let review = postMarathonReturnReview else { return }
+        await savePostMarathonReturn { try await $0.apply(review, alternative: alternative) }
+    }
+    public func declinePostMarathonReturn() async {
+        guard let review = postMarathonReturnReview else { return }
+        await savePostMarathonReturn { try await $0.decline(review) }
+    }
+    public func undoPostMarathonReturn() async { await savePostMarathonReturn { try await $0.undo() } }
+
+    private func savePostMarathonReturn(
+        _ action: (PostMarathonReturnActions) async throws -> Void
+    ) async {
+        guard !isSavingProfile else { return }
+        isSavingProfile = true
+        defer { isSavingProfile = false }
+        do {
+            try await action(PostMarathonReturnActions(profiles: profiles))
+            savedChangeCount += 1
+            await load()
+        } catch {
+            await load()
+            errorMessage = L10n.text("Your plan changed. Review the latest schedule.")
+        }
+    }
+
+    private func loadPostMarathonReturn(now: Date, profile: AthleteProfile, load: UUID) async {
+        guard profile.goal?.scheduledRuns.contains(where: { $0.isConfirmedRoadMarathon }) == true,
+              let snapshot = await weekReplanLoader?.load(now: now, profile: profile, calendar: calendar),
+              activeLoad == load else { return }
+        var record = snapshot.record
+        record.routines = availableRoutines
+        record.exercises = catalog
+        guard let review = record.postMarathonReturnReview(
+            profile: profile, today: CalendarDay(now, calendar: calendar), now: now, calendar: calendar
+        ) else {
+            postMarathonReturnReview = nil
+            return
+        }
+        postMarathonReturnReview = review
     }
 
     private func saveWeekReplan(_ action: (WeekReplanActions) async throws -> Void) async {
