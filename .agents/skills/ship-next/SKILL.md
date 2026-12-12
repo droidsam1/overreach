@@ -8,10 +8,16 @@ description: Claim and implement the next available Overreach priority in an iso
 1. From the Overreach repository, run `python3 scripts/claim-task.py --next --worktree` (`py -3` on Windows).
    Wait for `CLAIMED`. Use the last `WORKTREE` path in every command that follows.
    If the script reports `NONE` or fails, report its reason and any worktree or PR it created.
-2. Read the claimed issue and the [repository guide](../../../AGENTS.md) in the new worktree. Implement the issue
+2. Before implementing, verify the claimed issue is still open and that no merged PR already implements it:
+   inspect the issue and the claim PR, then run `scripts/claim-task.py --next --dry-run` from a fresh `origin/main`
+   checkout. If the task is closed, absent from the queue, or skipped as implemented by a merged PR, stop work and
+   close the redundant claim PR with a comment naming the implementing PR. Do not treat an issue that merely
+   remains open as proof that no implementation has merged; a merge may have landed between selection and review.
+3. Read the claimed issue and the [repository guide](../../../AGENTS.md) in the new worktree. Implement the issue
    against its acceptance criteria. Use the priority list and claim script when choosing a task.
-3. Run the required checks and finish the claimed draft PR using the repository guide. Report the issue, PR
-   and check status. This invocation covers one task.
+4. Run the required checks and finish the claimed draft PR using the repository guide. Before merging, remove the
+   completed row from `docs/priorities.md` and close the issue in the same PR, as required by that guide. Report the
+   issue, PR and check status. This invocation covers one task.
 
 ## CI and merge
 
