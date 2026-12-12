@@ -31,6 +31,7 @@ struct RootView: View {
     @State private var workoutModel: WorkoutModel
     @State private var routinesModel: RoutinesModel
     @State private var historyModel: HistoryModel
+    @State private var showsProgressSessionReport = false
     @State private var planModel: PlanModel
     @State private var importModel: ImportModel
     @State private var backupModel: BackupModel
@@ -104,6 +105,7 @@ struct RootView: View {
     private func recoveryProgress(section: RecoveryProgressModel.Section?) -> some View {
         TrendsView(
             model: recoveryModel, section: section, progressSummary: planModel.progressSummary,
+            onOpenStrengthSession: openProgressSessionReport,
             onConnectGarmin: { garminModel.start() },
             progress: { PlanProgressView(model: planModel) }
         )
@@ -111,6 +113,21 @@ struct RootView: View {
             performanceSession(session)
                 .task { await historyModel.load() }
                 .onDisappear { Task { await recoveryModel.load() } }
+        }
+        .sheet(
+            isPresented: $showsProgressSessionReport,
+            onDismiss: { historyModel.report = nil }, content: {
+            if let report = historyModel.report {
+                SessionReportSheet(content: SessionReportContent(report))
+            }
+        })
+    }
+
+    private func openProgressSessionReport(_ sessionID: UUID) {
+        Task {
+            if historyModel.summaries.isEmpty { await historyModel.load() }
+            await historyModel.showReport(for: sessionID)
+            showsProgressSessionReport = historyModel.report != nil
         }
     }
 
