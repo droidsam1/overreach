@@ -168,10 +168,7 @@ final class VisualBaselineUITests: XCTestCase {
         try tap(app.buttons["Start empty session"])
         try tap(app.buttons["Add exercise"])
         try tap(app.buttons["Bench Press (Barbell)"])
-        let firstSets = app.switches.matching(identifier: "Set 1 done")
-        for _ in 0..<12 where firstSets.count == 0 { app.swipeUp() }
-        guard firstSets.count > 0 else { throw MissingState(name: "train working set") }
-        let done = firstSets.element(boundBy: firstSets.count - 1)
+        let done = app.switches["workout.set.done.working.1"]
         try reveal(done)
         try capture("train-live", ready: done)
         try tap(done)

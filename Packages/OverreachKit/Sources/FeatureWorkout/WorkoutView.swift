@@ -752,6 +752,9 @@ private struct SetRow: View {
                     .contentShape(Rectangle())
             }
             .toggleStyle(.button)
+            .accessibilityIdentifier(
+                "workout.set.done.\(set.isWarmUp ? "warmup" : "working").\(number)"
+            )
             // Confirms completion without looking at the screen.
             .haptic(.completed, trigger: set.isDone) { _, isDone in isDone }
         }
