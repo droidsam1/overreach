@@ -7,7 +7,11 @@ struct RunEffortCard: View {
     let prompt: RunEffortPrompt
     let isSaving: Bool
     let saveFailed: Bool
-    let answer: (Double?) -> Void
+    let answer: (Double?, String?, Bool, Bool) -> Void
+    @State private var confirmsEasyProtocol = false
+    @State private var conditionsComparable = false
+    @State private var progressionComparable = false
+    @State private var protocolName = ""
 
     var body: some View {
         Card(radius: Radius.tile) {
@@ -18,7 +22,9 @@ struct RunEffortCard: View {
                     .font(.footnote).foregroundStyle(.secondary)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 48))], spacing: Spacing.small) {
                     ForEach(0...10, id: \.self) { rating in
-                        Button { answer(Double(rating)) } label: {
+                        Button {
+                            answer(Double(rating), confirmedProtocol, conditionsComparable, progressionComparable)
+                        } label: {
                             Text(verbatim: "\(rating)")
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
@@ -26,7 +32,18 @@ struct RunEffortCard: View {
                         .accessibilityLabel(Text("Run effort: \(rating) out of 10"))
                     }
                 }
-                Button("Skip this run") { answer(nil) }
+                Toggle("This was a repeat easy run, not intervals", isOn: $confirmsEasyProtocol)
+                    .font(.footnote)
+                if confirmsEasyProtocol {
+                    TextField("Same easy route or treadmill", text: $protocolName)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityHint(Text("Use the same route, or name the same treadmill protocol."))
+                    Toggle("Route, grade and weather were similar", isOn: $conditionsComparable)
+                        .font(.footnote)
+                    Toggle("I was not intentionally progressing this run", isOn: $progressionComparable)
+                        .font(.footnote)
+                }
+                Button("Skip this run") { answer(nil, nil, false, false) }
                     .frame(minHeight: 44)
                 if saveFailed {
                     Text("Couldn't save run effort. Tap your answer to try again.")
@@ -36,5 +53,12 @@ struct RunEffortCard: View {
             }
             .disabled(isSaving)
         }
+    }
+
+    private var confirmedProtocol: String? {
+        guard confirmsEasyProtocol else { return nil }
+        let value = protocolName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard conditionsComparable else { return nil }
+        return value.isEmpty ? "Repeat easy route" : value
     }
 }

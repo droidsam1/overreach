@@ -10,14 +10,31 @@ public struct RunEffortReport: Hashable, Codable, Sendable {
     public let durationSeconds: Double
     public let sessionRPE: Double?
     public let skipped: Bool?
+    /// Athlete-confirmed comparable easy-run protocol. Absent unless explicitly opted in.
+    public let easyRunProtocol: String?
+    /// Athlete confirmed comparable weather/conditions for this report. Absent in older backups.
+    public let conditionsComparable: Bool?
+    /// Athlete confirmed the run was not part of intentional pace progression. Absent in older backups.
+    public let progressionComparable: Bool?
 
-    public init(_ run: RunActivity, sessionRPE: Double? = nil, skipped: Bool? = nil) {
+    public init(
+        _ run: RunActivity, sessionRPE: Double? = nil, skipped: Bool? = nil, easyRunProtocol: String? = nil,
+        conditionsComparable: Bool? = nil, progressionComparable: Bool? = nil
+    ) {
         activityID = run.id
         source = run.source
         startedAt = run.startedAt
         durationSeconds = run.durationSeconds
         self.sessionRPE = Self.validated(sessionRPE)
         self.skipped = skipped
+        if let protocolName = easyRunProtocol?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !protocolName.isEmpty {
+            self.easyRunProtocol = String(protocolName.prefix(60))
+        } else {
+            self.easyRunProtocol = nil
+        }
+        self.conditionsComparable = conditionsComparable
+        self.progressionComparable = progressionComparable
     }
 
     /// Validates decoded values as well as newly entered answers.
