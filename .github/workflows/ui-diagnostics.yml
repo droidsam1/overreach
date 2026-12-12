@@ -7,6 +7,11 @@ on:
         description: XCTest identifier (OverreachUITests/ClassName or OverreachUITests/ClassName/testMethod)
         required: true
         type: string
+      simulator:
+        description: Available iPhone simulator name
+        required: false
+        default: iPhone 16
+        type: string
 
 jobs:
   ui-diagnostics:
@@ -25,10 +30,20 @@ jobs:
         id: ui-tests
         env:
           UI_TEST: ${{ inputs.ui_test }}
+          UI_SIMULATOR_NAME: ${{ inputs.simulator }}
         run: bash scripts/test-ui.sh "$UI_TEST"
+      - name: Export capture attachments
+        if: always() && steps.ui-tests.outcome != 'skipped'
+        run: |
+          if [ -d build/UITests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/captures
+          fi
       - name: Upload UI test results
-        if: failure() && steps.ui-tests.outcome == 'failure'
+        if: always() && steps.ui-tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: ui-test-results
-          path: build/UITests.xcresult
+          path: |
+            build/UITests.xcresult
+            build/ui-environment.txt
+            build/captures

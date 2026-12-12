@@ -16,8 +16,10 @@ extension AppContainer {
         let suite = uiTestingSuite
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         let status = DefaultsOnboardingStatus(suiteName: suite)
-        status.markOnboardingCompleted()
-        status.markReleaseNotesSeen(version: appVersion ?? "")
+        if !CommandLine.arguments.contains("-ui-testing-onboarding") { status.markOnboardingCompleted() }
+        if !CommandLine.arguments.contains("-ui-testing-whats-new") {
+            status.markReleaseNotesSeen(version: appVersion ?? "")
+        }
         let exercises = ExerciseCatalog.builtIn
         var profile = AthleteProfile()
         var routines: [Routine] = []
@@ -45,10 +47,19 @@ extension AppContainer {
                 prescriptions: [RoutinePrescription(exerciseID: row.id, scheme: scheme)]
             ))
         }
-        let store = InMemoryStore(exercises: exercises, profile: profile, routines: routines)
+        let baseline = CommandLine.arguments.contains("-ui-testing-baseline")
+        var sessions: [StrengthSession] = []
+        if baseline, let bench = exercises.first(where: { $0.name == "Bench Press (Barbell)" }) {
+            let start = Calendar.current.startOfDay(for: Date()).addingTimeInterval(-86_400 + 36_000)
+            sessions = [StrengthSession(
+                name: "Baseline strength", startedAt: start, endedAt: start.addingTimeInterval(1_800),
+                entries: [ExerciseEntry(exerciseID: bench.id, sets: [WorkoutSet(weightKg: 50, reps: 8, rpe: 7)])]
+            )]
+        }
+        let store = InMemoryStore(exercises: exercises, sessions: sessions, profile: profile, routines: routines)
         return AppContainer(
             workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
-            routines: store, onboardingStatus: status, metricsSources: []
+            routines: store, onboardingStatus: status, metricsSources: baseline ? [VisualBaselineSource()] : []
         )
     }
 
@@ -67,4 +78,43 @@ extension AppContainer {
         }
         return InMemoryStore(sessions: sessions)
     }
+}
+
+/// Synthetic values only. Relative calendar days keep the real app's current-day queries populated on every run.
+private struct VisualBaselineSource: MetricsSource {
+    let kind = DataSourceKind.garmin
+
+    func isAvailable() async -> Bool { true }
+
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+        if CommandLine.arguments.contains("-ui-testing-source-loading") {
+            try await Task.sleep(for: .seconds(60))
+        }
+        if CommandLine.arguments.contains("-ui-testing-source-failure") { throw BaselineError.unavailable }
+        let today = CalendarDay(Date())
+        return (0..<90).compactMap { offset in
+            let day = today.adding(days: -offset)
+            guard range.contains(day) else { return nil }
+            var metrics = DailyMetrics(day: day, sources: [.garmin])
+            metrics.hrvRMSSDMs = 55 + Double(offset % 7)
+            metrics.restingHeartRate = 52 + Double(offset % 3)
+            metrics.sleepSeconds = 28_800 - Double(offset % 4) * 600
+            metrics.steps = 8_000
+            return metrics
+        }
+    }
+
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
+        let midnight = Calendar.current.startOfDay(for: Date())
+        return [2, 5].compactMap { offset in
+            let date = midnight.addingTimeInterval(-Double(offset) * 86_400 + 36_000)
+            guard date >= start, date <= end else { return nil }
+            return RunActivity(
+                id: "baseline-run-\(offset)", source: .garmin, name: "Baseline easy run",
+                startedAt: date, durationSeconds: 1_800, distanceMeters: 5_000, averageHeartRate: 140
+            )
+        }
+    }
+
+    private enum BaselineError: Error { case unavailable }
 }

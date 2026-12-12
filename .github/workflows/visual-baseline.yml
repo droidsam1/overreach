@@ -1,0 +1,50 @@
+name: Visual baseline
+
+on:
+  workflow_dispatch:
+
+jobs:
+  capture:
+    name: Capture (${{ matrix.device }})
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iPhone 16
+            test: testStandardBaseline
+            label: standard
+          - device: iPhone SE (3rd generation)
+            test: testAccessibilityBaseline
+            label: compact-accessibility
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app || sudo xcode-select -s /Applications/Xcode.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: App
+        run: xcodegen generate
+      - name: Capture light and dark states
+        env:
+          UI_SIMULATOR_NAME: ${{ matrix.device }}
+          UI_TEST: OverreachUITests/VisualBaselineUITests/${{ matrix.test }}
+        run: bash scripts/test-ui.sh "$UI_TEST" > build-visual-baseline.log 2>&1
+      - name: Export labeled attachments
+        if: always()
+        run: |
+          if [ -d build/UITests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/captures
+          fi
+      - name: Upload captures and environment even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baseline-${{ matrix.label }}
+          path: |
+            build/captures
+            build/ui-environment.txt
+            build/UITests.xcresult
+            build-visual-baseline.log
