@@ -66,7 +66,9 @@ extension AppContainer {
         let store = InMemoryStore(exercises: exercises, sessions: sessions, profile: profile, routines: routines)
         return AppContainer(
             workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
-            routines: store, onboardingStatus: status, metricsSources: baseline ? [VisualBaselineSource()] : []
+            routines: store, backupDestination: UITestingSystemServices(),
+            restAlerts: UITestingSystemServices(), health: UITestingSystemServices(),
+            onboardingStatus: status, metricsSources: baseline ? [VisualBaselineSource()] : []
         )
     }
 
@@ -85,6 +87,19 @@ extension AppContainer {
         }
         return InMemoryStore(sessions: sessions)
     }
+}
+
+/// Rendering tests must not open permission sheets, query HealthKit or read a previously chosen backup folder.
+private struct UITestingSystemServices: HealthWorkoutWriter, RestAlertScheduler, BackupDestination {
+    func saveWorkout(for session: StrengthSession) async throws {}
+    func deleteWorkout(forSessionID sessionID: UUID) async throws {}
+    func scheduleRestEnd(at date: Date, title: String, body: String) async {}
+    func cancelRestEnd() async {}
+    func isConfigured() async -> Bool { false }
+    func folderName() async -> String? { nil }
+    func configure(folder: URL) async throws {}
+    func write(_ data: Data, at date: Date) async throws {}
+    func latest() async throws -> Data? { nil }
 }
 
 /// Synthetic values only. Relative calendar days keep the real app's current-day queries populated on every run.
