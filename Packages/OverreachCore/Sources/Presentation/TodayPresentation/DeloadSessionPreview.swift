@@ -26,14 +26,25 @@ public struct DeloadSessionPreview: Hashable, Sendable {
         let context: RoutineExerciseTargets.Context
         let format: Format
         let effortScale: EffortScale
+        var maintenance: StrengthMaintenanceIntent?
+        var day: CalendarDay?
     }
 
     static func make(_ input: Input) -> DeloadSessionPreview? {
         let catalog = Dictionary(input.exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let rows = input.routine.exerciseIDs.compactMap { id -> Row? in
             guard let exercise = catalog[id] else { return nil }
+            let cap = input.day.flatMap {
+                StrengthMaintenance.setsCap(intent: input.maintenance, day: $0,
+                                            routineID: input.routine.id, exerciseID: id)
+            }
+            let context = RoutineExerciseTargets.Context(
+                routine: input.context.routine, focus: input.context.focus, dose: input.context.dose,
+                maximumRPE: input.context.maximumRPE, weightUnit: input.context.weightUnit,
+                maintenanceSets: cap
+            )
             let resolved = RoutineExerciseTargets.resolve(
-                exercise, sessions: input.sessions, stored: input.settings[id], context: input.context
+                exercise, sessions: input.sessions, stored: input.settings[id], context: context
             )
             let override = input.context.dose.exerciseOverride(for: id)
             let lines = override?.omitted == true ? [L10n.text("Omitted")]

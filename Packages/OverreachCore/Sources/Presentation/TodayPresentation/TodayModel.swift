@@ -332,6 +332,22 @@ public final class TodayModel {
 
     private let profileQuestions: ProfileQuestionLog
     private var questionProfile: AthleteProfile?
+
+    public var maintenanceContext: String? {
+        guard let day = loadedDay, let intent = questionProfile?.strengthMaintenance,
+              intent.contains(day) else { return nil }
+        let priority: String = switch intent.priority {
+        case .running: L10n.text("Running priority")
+        case .busySchedule: L10n.text("Busy schedule")
+        case .strengthRetention: L10n.text("Strength retention")
+        }
+        let dates = L10n.format("Strength maintenance · {1} · {2}–{3}", priority,
+                                intent.start.startDate(in: calendar).formatted(date: .abbreviated, time: .omitted),
+                                intent.end.startDate(in: calendar).formatted(date: .abbreviated, time: .omitted))
+        let review = day >= intent.review ? L10n.text("Review your maintenance dose in Plan.") : ""
+        return [dates, L10n.text("The reduced set dose does not override today's readiness or symptom limits."), review]
+            .filter { !$0.isEmpty }.joined(separator: " ")
+    }
     private let saveDismissedRunOfferDay: @MainActor (CalendarDay) -> Void
     private var movementWalks: [WalkBout] = []
     private var movementRoutine = WalkingRoutine()
@@ -1774,7 +1790,8 @@ public final class TodayModel {
         strengthOption = StrengthOption.make(
             routine: routine, isDated: inputs.assignedRoutine != nil, sessions: inputs.sessions,
             exercises: inputs.catalog, settings: inputs.settings, historyStart: inputs.historyStart,
-            familiarityStart: inputs.familiarityStart, format: format, basis: routine == nil ? nextWorkout : nil
+            familiarityStart: inputs.familiarityStart, format: format, basis: routine == nil ? nextWorkout : nil,
+            maintenance: questionProfile?.strengthMaintenance, day: loadedDay
         )
     }
 
@@ -1786,7 +1803,8 @@ public final class TodayModel {
                 exercises: inputs.catalog, settings: inputs.settings,
                 context: .init(routine: routine, focus: routine.focus, dose: .variant(variant),
                                maximumRPE: rotationRPECap(for: routine), weightUnit: format.weightUnit),
-                format: format, effortScale: context.effortScale
+                format: format, effortScale: context.effortScale,
+                maintenance: questionProfile?.strengthMaintenance, day: loadedDay
               )) else { return nil }
         return StrengthOption(
             heading: L10n.format("Up next in your plan · {1}", routine.name),
@@ -1834,7 +1852,8 @@ public final class TodayModel {
             exercises: context.catalog, settings: context.settings,
             context: .init(routine: routine, focus: routine.focus, dose: dose,
                            maximumRPE: rotationRPECap(for: routine), weightUnit: format.weightUnit),
-            format: format, effortScale: context.effortScale
+            format: format, effortScale: context.effortScale,
+            maintenance: questionProfile?.strengthMaintenance, day: loadedDay
         ))
     }
 

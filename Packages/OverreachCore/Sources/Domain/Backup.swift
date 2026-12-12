@@ -16,7 +16,7 @@ public struct ProgressionSettingsEntry: Hashable, Codable, Sendable {
 /// Built-in catalog exercises are not included unless the user changed them; they are part of the app.
 public struct BackupDocument: Hashable, Codable, Sendable {
     /// Bump when the format changes in a way older apps cannot read.
-    public static let currentFormatVersion = 4
+    public static let currentFormatVersion = 5
 
     public var formatVersion: Int
     public var createdAt: Date
@@ -157,13 +157,14 @@ public enum BackupCodec {
     /// fills in unchanged built-in mappings from the catalog.
     /// Version 3 can record equipment-adjusted targets. Older entries decode without them.
     /// Version 4 adds optional routine variants to planned weeks. Older weeks inherit the base routine.
+    /// Version 5 can carry a strength maintenance overlay. Older profiles have no overlay.
     static func migrate(_ data: Data, from version: Int) throws -> Data {
         guard version >= 1 else { throw BackupError.notABackup }
         var current = data
         var step = version
         while step < BackupDocument.currentFormatVersion {
             switch step {
-            case 1, 2, 3:
+            case 1, 2, 3, 4:
                 guard var object = try JSONSerialization.jsonObject(with: current) as? [String: Any] else {
                     throw BackupError.notABackup
                 }

@@ -573,6 +573,7 @@ public final class WorkoutModel {
     private let backup: (any BackupService)?
     private let health: (any HealthWorkoutWriter)?
     private let profiles: (any ProfileRepository)?
+    private var strengthMaintenance: StrengthMaintenanceIntent?
     private let clock: @Sendable () -> Date
 
     /// How far back history is read to compute targets and stalls.
@@ -615,6 +616,7 @@ public final class WorkoutModel {
 
     private func loadProfilePreferences() async {
         guard let profile = try? await profiles?.profile() else { return }
+        strengthMaintenance = profile.strengthMaintenance
         priorityStrengthLifts = profile.goal?.kind == .strength ? Set(profile.goal?.priorityLifts ?? []) : []
         applyEffortScale(profile.effortScale)
         weightUnit = profile.weightUnit
@@ -1141,13 +1143,18 @@ public final class WorkoutModel {
         let history = ExerciseExposure.history(of: exercise.id, in: sessions)
         let (stored, readSettings) = await workoutSettings(for: exercise, override: storedOverride)
         let declaredFocus = stored?.focus ?? context.focus
+        let maintenanceSets = StrengthMaintenance.setsCap(
+            intent: strengthMaintenance, day: CalendarDay(now), routineID: context.routine?.id,
+            exerciseID: exercise.id
+        )
         let resolved = RoutineExerciseTargets.resolve(
             exercise, sessions: sessions, stored: stored,
             context: .init(routine: context.routine, focus: context.focus, dose: context.dose,
-                           maximumRPE: context.cap, weightUnit: weightUnit)
+                           maximumRPE: context.cap, weightUnit: weightUnit, maintenanceSets: maintenanceSets)
         )
         if resolved.performanceSets != nil {
-            return performanceDraft(exercise, id: id, resolved: resolved, context: context, stored: stored)
+            return performanceDraft(exercise, id: id, resolved: resolved, context: context, stored: stored,
+                                    maintenanceActive: maintenanceSets != nil)
         }
         let prescription = context.routine?.prescriptionDetails(for: exercise.id)
         let prescribed = prescription?.scheme
@@ -1158,7 +1165,7 @@ public final class WorkoutModel {
         let focus = declaredFocus ?? inferredFocus
         let fromBaseline = stored == nil && prescribed == nil
         let target = resolved.target
-        let choices = fromBaseline && readSettings && !context.isReduced
+        let choices = fromBaseline && readSettings && !context.isReduced && maintenanceSets == nil
             ? baselineChoices(history: history, settings: settings, exercise: exercise, focus: declaredFocus) : []
         let lift = LiftStatus.assess(exerciseID: exercise.id, history: history, settings: settings, now: now)
         let primed = context.primed
@@ -1181,13 +1188,13 @@ public final class WorkoutModel {
             firstProgressionChoices: choices,
             setsBeforeProgressionChoice: choices.isEmpty ? [] : sets,
             lastTime: LastTimeSets.latest(of: exercise.id, in: sessions),
-            isReducedDay: context.isReduced
+            isReducedDay: context.isReduced || maintenanceSets != nil
         )
     }
 
     private func performanceDraft(
         _ exercise: Exercise, id: UUID, resolved: RoutineExerciseTargets.Result,
-        context: Preparation, stored: ProgressionSettings?
+        context: Preparation, stored: ProgressionSettings?, maintenanceActive: Bool
     ) -> DraftExercise {
         let sets = resolved.sets.enumerated().map { index, set in
             var draft = DraftSet(weightKg: set.weightKg, reps: set.reps,
@@ -1198,7 +1205,8 @@ public final class WorkoutModel {
         return DraftExercise(
             id: id, exercise: exercise, target: resolved.target, status: .notEnoughData, sets: sets,
             focus: stored?.focus ?? context.focus, isFocusInferred: false, restSeconds: 90...180,
-            appliedSettings: stored, scheme: .default, effortScale: effortScale, isReducedDay: context.isReduced
+            appliedSettings: stored, scheme: .default, effortScale: effortScale,
+            isReducedDay: context.isReduced || maintenanceActive
         )
     }
 

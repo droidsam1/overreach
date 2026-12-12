@@ -9,14 +9,17 @@ public enum RoutineExerciseTargets {
         public let dose: RoutineSessionDose
         public let maximumRPE: Double?
         public let weightUnit: WeightUnit
+        public let maintenanceSets: Int?
 
         public init(routine: Routine?, focus: TrainingFocus? = nil, dose: RoutineSessionDose = .original,
-                    maximumRPE: Double? = nil, weightUnit: WeightUnit = .kilograms) {
+                    maximumRPE: Double? = nil, weightUnit: WeightUnit = .kilograms,
+                    maintenanceSets: Int? = nil) {
             self.routine = routine
             self.focus = focus
             self.dose = dose
             self.maximumRPE = maximumRPE
             self.weightUnit = weightUnit
+            self.maintenanceSets = maintenanceSets
         }
     }
 
@@ -76,8 +79,31 @@ public enum RoutineExerciseTargets {
         let assisted = profile == .assistedBodyweight
         let adjusted = context.dose.applied(to: base, exerciseID: exercise.id, incrementKg: settings.incrementKg,
                                             loadIsAssistance: assisted)
-        let target = capped(adjusted, maximumRPE: context.maximumRPE, previousLoad: history.last?.workingWeightKg,
-                            assisted: assisted, keepReasons: context.dose.deload != nil)
+        let recoveryTarget = capped(
+            adjusted, maximumRPE: context.maximumRPE, previousLoad: history.last?.workingWeightKg,
+            assisted: assisted, keepReasons: context.dose.deload != nil
+        )
+        let maintenanceActive = context.maintenanceSets != nil
+        let cappedTarget = maintenanceActive ? ExerciseTarget(sets: recoveryTarget.sets.map { set in
+            var maintained = set
+            if let last = history.last?.workingWeightKg, let proposed = set.weightKg {
+                maintained.weightKg = assisted ? max(last, proposed) : min(last, proposed)
+            }
+            maintained.targetRPE = min(set.targetRPE, settings.scheme.targetRPE)
+            return maintained
+        }, reasons: recoveryTarget.reasons.filter { reason in
+            switch reason {
+            case .topOfRangeReached, .addRepsBeforeLoad, .allRepsCompleted, .nextRepBlock,
+                 .loadFromEstimatedOneRepMax: false
+            default: true
+            }
+        } + [.strengthMaintenance]) : recoveryTarget
+        let target = ExerciseTarget(
+            sets: Array(cappedTarget.sets.prefix(
+                context.maintenanceSets.map { max(1, $0) } ?? cappedTarget.sets.count
+            )),
+            reasons: cappedTarget.reasons
+        )
         if profile == .power, stored == nil, prescription == nil {
             return power(target, settings: settings, context: context, exerciseID: exercise.id)
         }
@@ -105,7 +131,7 @@ public enum RoutineExerciseTargets {
         _ exercise: Exercise, sessions: [StrengthSession], settings: ProgressionSettings, context: Context
     ) -> Result {
         let previous = PerformanceProgression.latest(exerciseID: exercise.id, sessions: sessions)
-        let mayProgress = !context.dose.isReduced && context.maximumRPE == nil
+        let mayProgress = !context.dose.isReduced && context.maximumRPE == nil && context.maintenanceSets == nil
         let base: [SetValues]
         if exercise.effectiveProgressionProfile == .isometric {
             base = PerformanceProgression.holds(previous: previous, mayProgress: mayProgress,
@@ -121,7 +147,8 @@ public enum RoutineExerciseTargets {
                 }
         }
         let override = context.dose.exerciseOverride(for: exercise.id)
-        let count = performanceCount(base.count, override: override, dose: context.dose)
+        let count = min(performanceCount(base.count, override: override, dose: context.dose),
+                        context.maintenanceSets.map { max(1, $0) } ?? Int.max)
         let sets = base.last.map { last in (0..<count).map { base.indices.contains($0) ? base[$0] : last } } ?? []
         return Result(settings: settings, target: .init(sets: [], reasons: []), performanceSets: sets)
     }

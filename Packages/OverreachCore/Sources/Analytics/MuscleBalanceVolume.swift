@@ -6,6 +6,7 @@ extension MuscleBalance {
     public struct SessionVolume: Hashable, Sendable {
         private static let catalog = Dictionary(uniqueKeysWithValues: ExerciseCatalog.builtIn.map { ($0.id, $0) })
 
+        var exerciseIDsByMuscle: [MuscleGroup: Set<UUID>] = [:]
         public var directSets: [MuscleGroup: Double] = [:]
         /// Prescribed working sets, counted once per exercise (a unilateral set is one set per side).
         public var workingSets: Double = 0
@@ -35,10 +36,12 @@ extension MuscleBalance {
             // A broad back tag on reviewed stability work or hinges represents spinal erectors.
             let backMeansLumbar = exercise.movementPattern == .hinge || usesReviewedMapping
             for muscle in primary where muscle != .back || !backMeansLumbar {
+                exerciseIDsByMuscle[muscle, default: []].insert(exercise.id)
                 directSets[muscle, default: 0] += count
                 fractionalSets[muscle, default: 0] += count
             }
             for muscle in secondary where muscle != .back || !backMeansLumbar {
+                exerciseIDsByMuscle[muscle, default: []].insert(exercise.id)
                 fractionalSets[muscle, default: 0] += count * 0.5
             }
             if let pattern = exercise.movementPattern {
@@ -63,6 +66,9 @@ extension MuscleBalance {
 
         mutating func add(_ volume: SessionVolume, weight: Double) {
             workingSets += volume.workingSets * weight
+            for (muscle, ids) in volume.exerciseIDsByMuscle {
+                exerciseIDsByMuscle[muscle, default: []].formUnion(ids)
+            }
             for (muscle, count) in volume.directSets {
                 directSets[muscle, default: 0] += count * weight
             }
@@ -102,12 +108,14 @@ extension MuscleBalance {
     /// Projects the planned rotation, including a partial final turn for blocks with an end date.
     public static func projection(
         block: TrainingBlock, routines: [Routine], exercises: [UUID: Exercise],
-        exerciseSettings: [UUID: ProgressionSettings], settings: Settings = Settings()
+        exerciseSettings: [UUID: ProgressionSettings], settings: Settings = Settings(),
+        maintenance: StrengthMaintenanceIntent? = nil, evaluationDay: CalendarDay? = nil
     ) -> Input? {
         let byID = Dictionary(routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let rotation = block.routineIDs.compactMap { byID[$0] }
         guard !rotation.isEmpty, rotation.count == block.routineIDs.count,
               block.plannedWeeks.map({ $0 > 0 }) != false else { return nil }
+        let day = max(block.start, evaluationDay ?? block.start)
         let sessions = rotation.map { routine in
             var volume = SessionVolume()
             for exerciseID in routine.exerciseIDs {
@@ -117,7 +125,12 @@ extension MuscleBalance {
                     for: exercise, stored: stored, focus: stored?.focus ?? routine.focus,
                     prescription: routine.prescription(for: exerciseID)
                 )
-                volume.record(config.scheme.sets, of: exercise)
+                let cap = StrengthMaintenance.setsCap(
+                    intent: maintenance, day: day, routineID: routine.id, exerciseID: exerciseID
+                )
+                let plannedSets = cap != nil && exercise?.effectiveProgressionProfile == .isometric
+                    ? routine.hold(for: exerciseID)?.sets ?? config.scheme.sets : config.scheme.sets
+                volume.record(min(plannedSets, cap ?? plannedSets), of: exercise)
             }
             return volume
         }

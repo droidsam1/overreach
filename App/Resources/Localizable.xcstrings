@@ -2984,6 +2984,23 @@
         }
       }
     },
+    "Before and after": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes y después"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes e despois"
+          }
+        }
+      }
+    },
     "Below target: {1} vs {2}": {
       "extractionState": "manual",
       "localizations": {
@@ -3286,6 +3303,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sube as repeticións dentro dun rango e logo aumenta o peso. É a opción máis sinxela para comezar."
+          }
+        }
+      }
+    },
+    "Busy schedule": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenda apretada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axenda axustada"
           }
         }
       }
@@ -3851,6 +3885,23 @@
         }
       }
     },
+    "Choose a temporary strength dose while running or other priorities take more time. This is not a recovery deload.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una dosis temporal de fuerza mientras correr u otras prioridades requieren más tiempo. No es una descarga para recuperarte."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle unha dose temporal de forza mentres correr ou outras prioridades requiren máis tempo. Non é unha descarga de recuperación."
+          }
+        }
+      }
+    },
     "Choose a weather provider to see a forecast for running and walks.": {
       "extractionState": "manual",
       "localizations": {
@@ -4034,6 +4085,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escoller progresión"
+          }
+        }
+      }
+    },
+    "Choose start, end and review dates. Review must fall within the block. Dates do not predict when strength or muscle might be lost.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige las fechas de inicio, fin y revisión. La revisión debe quedar dentro del bloque. Las fechas no predicen cuándo podrías perder fuerza o músculo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle as datas de inicio, fin e revisión. A revisión debe quedar dentro do bloque. As datas non predín cando poderías perder forza ou músculo."
           }
         }
       }
@@ -4646,6 +4714,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirmar sensores de frecuencia cardíaca"
+          }
+        }
+      }
+    },
+    "Confirm maintenance dose": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar dosis de mantenimiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar a dose de mantemento"
           }
         }
       }
@@ -8322,6 +8407,23 @@
         }
       }
     },
+    "End maintenance intent": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finalizar el objetivo de mantenimiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rematar o obxectivo de mantemento"
+          }
+        }
+      }
+    },
     "Endurance": {
       "extractionState": "manual",
       "localizations": {
@@ -8692,6 +8794,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Evidencia: {1}"
+          }
+        }
+      }
+    },
+    "Exclude from maintenance": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir del mantenimiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluír do mantemento"
           }
         }
       }
@@ -9121,6 +9240,23 @@
         }
       }
     },
+    "First seven days of dated sessions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeros siete días con sesiones fechadas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiros sete días con sesións datadas."
+          }
+        }
+      }
+    },
     "First time: choose a weight for {1} reps that leaves about {2} more in reserve ({3}).": {
       "extractionState": "manual",
       "localizations": {
@@ -9457,6 +9593,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deltoides anteriores"
+          }
+        }
+      }
+    },
+    "Full-week rotation average.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promedio de rotación para una semana completa."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media da rotación para unha semana completa."
           }
         }
       }
@@ -10290,6 +10443,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "VFC, frecuencia cardíaca en repouso, sono e adestramentos a través de Apple Saúde."
+          }
+        }
+      }
+    },
+    "Half the planned working sets, rounded up, is an editable starting heuristic. It is not a guaranteed maintenance dose.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mitad de las series efectivas previstas, redondeada hacia arriba, es una pauta inicial editable. No garantiza el mantenimiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A metade das series efectivas previstas, redondeada cara arriba, é unha pauta inicial editable. Non garante o mantemento."
           }
         }
       }
@@ -12160,6 +12330,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fai cada repetición de xeito rápido e controlado. Remata a serie se baixa a velocidade ou se deteriora a técnica."
+          }
+        }
+      }
+    },
+    "Keep familiar, tolerable loading. Do not increase load or effort to replace removed sets. Readiness, symptoms and recovery reductions still take precedence.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén cargas conocidas y tolerables. No aumentes la carga ni el esfuerzo para compensar las series eliminadas. La preparación, los síntomas y los ajustes de recuperación siguen teniendo prioridad."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén cargas coñecidas e tolerables. Non aumentes a carga nin o esforzo para compensar as series eliminadas. A disposición, os síntomas e os axustes de recuperación seguen tendo prioridade."
           }
         }
       }
@@ -14153,6 +14340,40 @@
         }
       }
     },
+    "Maintenance plan saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan de mantenimiento guardado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan de mantemento gardado"
+          }
+        }
+      }
+    },
+    "Maintenance priority": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prioridad del mantenimiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prioridade do mantemento"
+          }
+        }
+      }
+    },
     "Make it a recovery day: a walk or a very easy session. If you lift, keep it light (RPE 6 or less).": {
       "extractionState": "manual",
       "localizations": {
@@ -15938,6 +16159,23 @@
         }
       }
     },
+    "No known planned working sets. Add a routine prescription or exercise progression settings, then reload the preview.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se conocen las series efectivas previstas. Añade una prescripción a la rutina o ajustes de progresión del ejercicio y vuelve a cargar la vista previa."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se coñecen as series efectivas previstas. Engade unha prescrición á rutina ou axustes de progresión do exercicio e volve cargar a vista previa."
+          }
+        }
+      }
+    },
     "No leg-heavy workout the day before or after, so your legs are fresh.": {
       "extractionState": "manual",
       "localizations": {
@@ -16393,6 +16631,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non hai unha carreira recente da que partir, así que se comeza con suavidade."
+          }
+        }
+      }
+    },
+    "No recorded history establishes a guaranteed dose. Compare logged performance descriptively; estimated 1RM does not measure muscle size.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El historial registrado no permite establecer una dosis garantizada. Compara el rendimiento registrado de forma descriptiva; el 1RM estimado no mide el tamaño muscular."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O historial rexistrado non permite establecer unha dose garantida. Compara o rendemento rexistrado de forma descritiva; o 1RM estimado non mide o tamaño muscular."
           }
         }
       }
@@ -20715,6 +20970,23 @@
         }
       }
     },
+    "Reload preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a cargar la vista previa"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver cargar a vista previa"
+          }
+        }
+      }
+    },
     "Remaining time: %lld min": {
       "extractionState": "manual",
       "localizations": {
@@ -21221,6 +21493,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fonte científica"
+          }
+        }
+      }
+    },
+    "Reset exercise scope": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer la selección de ejercicios"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer a selección de exercicios"
           }
         }
       }
@@ -21820,6 +22109,23 @@
         }
       }
     },
+    "Review dose": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar la dosis"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar a dose"
+          }
+        }
+      }
+    },
     "Review exercise order": {
       "extractionState": "manual",
       "localizations": {
@@ -22105,6 +22411,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisar os cambios da semana"
+          }
+        }
+      }
+    },
+    "Review your maintenance dose in Plan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa tu dosis de mantenimiento en Plan."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa a túa dose de mantemento en Plan."
           }
         }
       }
@@ -22755,6 +23078,23 @@
         }
       }
     },
+    "Running priority": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prioridad de carrera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prioridade de carreira"
+          }
+        }
+      }
+    },
     "Running rest day": {
       "extractionState": "manual",
       "localizations": {
@@ -23346,6 +23686,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Selecciona os exercicios que queres protexer para ver unha sesión máis curta."
+          }
+        }
+      }
+    },
+    "Selected exercises per week: {1} → {2} working sets. Frequency unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicios seleccionados por semana: {1} → {2} series efectivas. La frecuencia no cambia."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercicios seleccionados por semana: {1} → {2} series efectivas. A frecuencia non cambia."
           }
         }
       }
@@ -25832,6 +26189,40 @@
         }
       }
     },
+    "Strength maintenance": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantenimiento de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantemento da forza"
+          }
+        }
+      }
+    },
+    "Strength maintenance · {1} · {2}–{3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantenimiento de fuerza · {1} · {2}–{3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantemento da forza · {1} · {2}–{3}"
+          }
+        }
+      }
+    },
     "Strength order: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -25913,6 +26304,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Día de descanso de forza"
+          }
+        }
+      }
+    },
+    "Strength retention": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar la fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar a forza"
           }
         }
       }
@@ -27243,6 +27651,23 @@
         }
       }
     },
+    "The plan changed. Reload the preview before confirming.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan ha cambiado. Vuelve a cargar la vista previa antes de confirmar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plan cambiou. Volve cargar a vista previa antes de confirmar."
+          }
+        }
+      }
+    },
     "The plan changes a run that is already done.": {
       "extractionState": "manual",
       "localizations": {
@@ -27341,6 +27766,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A carreira está demasiado preto para recuperar esta sesión."
+          }
+        }
+      }
+    },
+    "The reduced set dose does not override today's readiness or symptom limits.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dosis reducida de series no anula los límites de preparación ni los síntomas de hoy."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dose reducida de series non anula os límites de disposición nin os síntomas de hoxe."
           }
         }
       }
@@ -29079,6 +29521,23 @@
         }
       }
     },
+    "Undo maintenance change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer el cambio de mantenimiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfacer o cambio de mantemento"
+          }
+        }
+      }
+    },
     "Undo rest": {
       "extractionState": "manual",
       "localizations": {
@@ -29602,6 +30061,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escolle exercicios coñecidos desta rutina e remata cada serie con polo menos catro repeticións en reserva."
+          }
+        }
+      }
+    },
+    "Use half-set example": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar el ejemplo de mitad de series"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar o exemplo de metade de series"
           }
         }
       }
@@ -31034,6 +31510,23 @@
         }
       }
     },
+    "Weekly projection unavailable. Set a rotation or dated strength sessions in Plan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyección semanal no disponible. Configura una rotación o sesiones de fuerza con fecha en Plan."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proxección semanal non dispoñible. Configura unha rotación ou sesións de forza con data en Plan."
+          }
+        }
+      }
+    },
     "Weekly strength goal complete.": {
       "extractionState": "manual",
       "localizations": {
@@ -31833,6 +32326,23 @@
         }
       }
     },
+    "Working sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series efectivas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series efectivas"
+          }
+        }
+      }
+    },
     "Working sets for {1} in “{2}”": {
       "extractionState": "manual",
       "localizations": {
@@ -31863,6 +32373,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Series de traballo: de {1} a {2}"
+          }
+        }
+      }
+    },
+    "Working sets: {1} → {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series efectivas: {1} → {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series efectivas: {1} → {2}"
           }
         }
       }
@@ -32730,6 +33257,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A túa elección: {1}"
+          }
+        }
+      }
+    },
+    "Your chosen maintenance dose caps working sets. Keep familiar loading; recovery limits still apply.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dosis de mantenimiento que has elegido limita las series efectivas. Mantén cargas conocidas; siguen aplicándose los límites de recuperación."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dose de mantemento que escolliches limita as series efectivas. Mantén cargas coñecidas; seguen aplicándose os límites de recuperación."
           }
         }
       }
