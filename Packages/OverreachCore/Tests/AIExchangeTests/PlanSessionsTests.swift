@@ -202,6 +202,17 @@ struct PlanSessionsTests {
         return planned.runs.map(\.run).sorted { $0.day < $1.day }
     }
 
+    private func dosedDistanceIntervals(distanceMeters: Int, dose: Double, prescription: String) throws -> PlanImport {
+        let text = """
+            {"format": "overreach.plan", "version": 2, "startDate": "2026-11-23", "goal": {"kind": "hybrid"},
+             "blocks": [{"id": "b", "name": "B", "focus": "strength", "weeks": 2, "sessionsPerWeek": 0,
+                         "weekAdjustments": [{"week": 2, "runDoseMultiplier": \(dose)}],
+                         "runSessions": [{"id": "iv", "purpose": "intervals", "distanceMeters": \(distanceMeters),
+                                          "prescription": {\(prescription)}}]}]}
+            """
+        return try importing(text, profile: hybridProfile)
+    }
+
     private func timed(_ run: PlannedRun) -> Int {
         let prescription = run.prescription
         let work = (prescription?.workSeconds ?? 0) + (prescription?.recoverySeconds ?? 0)
@@ -232,6 +243,38 @@ struct PlanSessionsTests {
         #expect(runs[1].durationMinutes == 32)
         #expect(runs[1].prescription?.repetitions == 4)
         #expect(timed(runs[1]) <= 32 + PlanImporter.structureToleranceMinutes)
+    }
+
+    @Test func aDoseFitsDistanceRepetitionsToTheScaledSessionTotal() throws {
+        let planned = try dosedDistanceIntervals(distanceMeters: 3_000, dose: 0.5,
+                                                 prescription: #""repetitions": 3, "workMeters": 1000"#)
+        #expect(planned.issues.isEmpty)
+        let runs = planned.runs.map(\.run).sorted { $0.day < $1.day }
+        #expect(runs[1].distanceMeters == 1_500)
+        #expect(runs[1].prescription?.repetitions == 1)
+        #expect(planned.warnings.isEmpty)
+    }
+
+    @Test func distanceFittingCountsDistanceBasedRecovery() throws {
+        let planned = try dosedDistanceIntervals(distanceMeters: 1_600, dose: 0.5,
+            prescription: #""repetitions": 3, "workMeters": 400, "recoveryMeters": 200"#)
+        #expect(planned.issues.isEmpty)
+        let run = try #require(planned.runs.max { $0.run.day < $1.run.day })
+        #expect(run.run.distanceMeters == 800)
+        #expect(run.run.prescription?.repetitions == 1)
+        #expect(planned.warnings.isEmpty)
+    }
+
+    @Test func oneDistanceRepetitionRemainsAndWarnsWhenItCannotFit() throws {
+        let planned = try dosedDistanceIntervals(distanceMeters: 1_000, dose: 0.5,
+                                                 prescription: #""repetitions": 1, "workMeters": 2000"#)
+        #expect(planned.issues.isEmpty)
+        let run = try #require(planned.runs.max { $0.run.day < $1.run.day })
+        #expect(run.run.distanceMeters == 500)
+        #expect(run.run.prescription?.repetitions == 1)
+        #expect(planned.warnings.contains(.runStructureOverDistance(
+            day: run.run.day, structureMeters: 2_000, distanceMeters: 500
+        )))
     }
 
     @Test func aRunWhoseStructureExceedsItsDurationOrDistanceIsWarnedAbout() throws {

@@ -296,19 +296,21 @@ extension PlanImporter {
     ) -> PlanMessage.RunProposal {
         let scaled = { (value: Int?) in value.map { max(1, Int((Double($0) * dose).rounded())) } }
         let minutes = scaled(session.durationMinutes)
+        let meters = scaled(session.distanceMeters)
         return PlanMessage.RunProposal(
             id: id, purpose: session.purpose, durationMinutes: minutes,
-            distanceMeters: scaled(session.distanceMeters),
-            prescription: session.prescription.map { withDose($0, dose: dose, minutes: minutes) },
+            distanceMeters: meters,
+            prescription: session.prescription.map { withDose($0, dose: dose, minutes: minutes, meters: meters) },
             required: session.required
         )
     }
 
     /// The prescription of a week with the dose: fewer or more repetitions (at least one) of the same work and
     /// recovery. The fixed warm-up and cool-down can leave a timed structure over the scaled duration; then one
-    /// repetition at a time goes (never the last) until it fits.
+    /// repetition at a time goes (never the last) until it fits. Distance structures use the same rule when all
+    /// parts are measured in metres.
     private static func withDose(
-        _ prescription: PlanMessage.RunPrescriptionProposal, dose: Double, minutes: Int?
+        _ prescription: PlanMessage.RunPrescriptionProposal, dose: Double, minutes: Int?, meters: Int?
     ) -> PlanMessage.RunPrescriptionProposal {
         guard let repetitions = prescription.repetitions, repetitions > 0, dose != 1 else { return prescription }
         var result = prescription
@@ -316,6 +318,14 @@ extension PlanImporter {
         if let minutes {
             while let count = result.repetitions, count > 1,
                   let total = structureMinutes(result), total > minutes + structureToleranceMinutes {
+                result.repetitions = count - 1
+            }
+        }
+        if let meters, result.workMeters != nil, result.workSeconds == nil, result.recoverySeconds == nil,
+           result.warmUpMinutes == nil, result.coolDownMinutes == nil {
+            while let count = result.repetitions, count > 1,
+                  let work = result.workMeters,
+                  count * (work + (result.recoveryMeters ?? 0)) > meters + structureToleranceMeters {
                 result.repetitions = count - 1
             }
         }
