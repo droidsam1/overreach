@@ -46,6 +46,7 @@ struct TrainedTodayTests {
         let model = await model(sessions: [lift])
         #expect(model.readinessLevel == .green)
         #expect(model.nextAction == .trainedToday)
+        #expect(model.whyHeading == "You've trained today. Recovery is part of the plan.")
         #expect(model.heroTitle == "You've trained today. Recovery is part of the plan.")
         #expect(model.primaryActionTitle() == "Log another workout")
     }

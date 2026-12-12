@@ -13,7 +13,7 @@ Dark values are from the mock-ups; light values are chosen in #212 with the same
 | Accent (ring, badge, button) | `#4ADE80` | `#F5A524` | `#F87171` | `#F3F4F6` | `#9CA3AF` |
 | Surface (hero card) | `#13261B` | `#2A1F0C` | `#2A1212` | `#1A1D22` | `#1A1D22` |
 | Border | `#1F4A31` | `#5A4116` | `#5A1E1E` | `#374151` | none |
-| Symbol | ✓ | – | ✕ | ✓ | ? |
+| Symbol | âœ“ | â€“ | âœ• | âœ“ | ? |
 
 Other colours: page `#0E1013`, card `#1A1D22`, inner tile `#2A2E35`, secondary text `#A1A7B0`. Typography uses the
 system font, with a large title for "Today", heavy title2 for the verdict and heavy title3 for values.
@@ -59,18 +59,18 @@ take their tone or activity colour (#440).
 
 ## Hero
 
-Ring (88 pt) · badge "Green · Ready" · verdict · one reason line. Below: three signal tiles in a row, then the full-width
+Ring (88 pt) Â· badge "Green Â· Ready" Â· verdict Â· one reason line. Below: three signal tiles in a row, then the full-width
 accent button with the verb. Deload, safety and loading states use the same card.
 
 Pain guidance never adds a block (#441). When the check-in reports pain or soreness, the reason line states it
-(`PainGuidanceCard.reason`, one sentence) and a text link under it, "What to do about the pain" (or "…the soreness"),
+(`PainGuidanceCard.reason`, one sentence) and a text link under it, "What to do about the pain" (or "â€¦the soreness"),
 opens the full guidance under Why. The guidance does not change the readiness light, so the hero keeps its verdict and
 tone; the reason line and the link carry it. Urgent guidance (a red flag, "Get medical care today") is the reason in
 every state, also on a done day, and its link takes the critical tone. The link is at least 44 pt high.
 
 ## Signal tiles
 
-Title, value + unit, compact trend (7–14 days) over the shaded personal band, status line. The tile behind an amber or
+Title, value + unit, compact trend (7â€“14 days) over the shaded personal band, status line. The tile behind an amber or
 red verdict has an accent border and the status in the accent colour with an arrow. Order: leading reason, then HRV,
 sleep, resting HR; ACWR ("Load") replaces one when it is a reason. Missing data hides a tile. Tap opens Why.
 
@@ -84,8 +84,8 @@ tag "Today" or "Adjusted" (the planned run struck through when the advice change
 
 ## Pending prompt
 
-Card with title, why it matters, dismiss (×). The check-in shows five options (symbol + word, a battery family for
-energy, never weather) answered with one tap, and "More: sleep, stress, pain…".
+Card with title, why it matters, dismiss (Ã—). The check-in shows five options (symbol + word, a battery family for
+energy, never weather) answered with one tap, and "More: sleep, stress, painâ€¦".
 
 The full sheet asks the same questions with the same `AnswerScale`. Order, decided by `CheckInModel.visibleSections`:
 context, HRV or resting HR deviation and leg response questions when they apply, then energy and soreness, then
@@ -102,7 +102,7 @@ run pain, recent run question, check-in, run offer, connect Health, connect Garm
 
 ## Link tiles
 
-Grid of 3–4 tiles (Why · Options · Recovery · History): icons align in a fixed-height top slot, labels share the lower edge and wrap to at most two lines, 70–76 pt high. Recovery and History switch to their tab; Why and Options push level-2
+Grid of 3â€“4 tiles (Why Â· Options Â· Recovery Â· History): icons align in a fixed-height top slot, labels share the lower edge and wrap to at most two lines, 70â€“76 pt high. Recovery and History switch to their tab; Why and Options push level-2
 screens inside Today. Every icon uses one neutral token, `LinkTile.iconColor` (the app tint). The tiles are routes,
 not statuses, so none takes a `StatusTone` (orange on Why read as a caution), and the activity colours (strength violet,
 run blue, walk pink, rest teal) keep their one meaning. Section hints for newly unlocked sections render inside the link row.
@@ -115,7 +115,9 @@ same card; there is no third level and no disclosure group. `TodayModel.optionCa
 
 ## Why
 
-Back to Today; title "Why "<verdict>"?". A concise deterministic narrative interprets the existing verdict and signals, followed by the shared non-diagnostic disclaimer. It never adds a threshold or says a marker caused the result. At the top, the pain guidance card when there is one (`PainGuidanceView`:
+Use a short Why navigation title. Show the full action in the card with a summary of compared readings,
+reported reasons and the shared disclaimer. Clinical guidance replaces the summary. Keep pain guidance first
+(`PainGuidanceView`:
 title, body and the evidence disclaimer; the urgent emphasis keeps the critical tone). "What weighs" segmented bar with legend. One card per reason with a signal:
 value, 14-night chart over the band with out-of-band points in the accent, one sentence, evidence pill and source
 link; ACWR as a gauge with its usual zone. Normal signals as two small cards. Rows: training that counts, sources and
@@ -123,7 +125,7 @@ coverage, further reading.
 
 ## After training
 
-Hero in the colour of what was done: full ring with ✓, "Push A completed", "Recovery is part of the plan". Three totals, a record
+Hero in the colour of what was done: full ring with âœ“, "Push A completed", "Recovery is part of the plan". Three totals, a record
 row with a trophy when the session set one, then Your week with tomorrow's session. "Log another activity" as a
 secondary button. Rest logged uses the same layout in teal.
 

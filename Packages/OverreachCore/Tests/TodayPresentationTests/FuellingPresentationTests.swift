@@ -53,6 +53,7 @@ struct FuellingPresentationTests {
     @Test func referralOverridesOptOutAndNeverOffersTrainingOrAPlanRequest() async throws {
         let (today, assistant) = try await models(disabled: true, concern: true)
         #expect(today.fuellingGuidance?.needsClinician == true)
+        #expect(today.whyHeading == nil)
         #expect(today.heroTitle == FuellingGuidance.clinicianMessage)
         #expect(today.primaryActionTitle() == nil)
         #expect(today.optionCards.isEmpty && today.movementNotes.isEmpty)

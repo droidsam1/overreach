@@ -1310,12 +1310,24 @@ least one of HRV or resting HR → red. Subjective and sleep signals alone never
 (no baseline, no sleep, no check-in) → unknown. Phase-aware baselines for naturally cycling users (ADR-0009)
 are not applied yet. All thresholds configurable. Reviewed 2026-11-19.
 
-### Deterministic daily narrative — synthesis, not a new evidence claim
-The Why screen can turn the existing readiness level and its ordered reason lines into a short reading: green means no measured recovery signal currently calls for reducing training; amber keeps effort easy and names each contributing signal; red points to a recovery day and names the contributing signals; unknown says the comparison is limited and avoids implying either recovery or illness. A training-limiting symptom or illness takes precedence and is described as reported by the athlete. When training already happened today, the narrative remains about the day's recovery recommendation and must not imply the completed session should be undone.
+#### Why narrative review (#652, 2026-12-12)
 
-This is a user-facing synthesis of `readiness-hrv`, `readiness-resting-hr`, `readiness-sleep`, `readiness-subjective`, `readiness-context-prompt`, `readiness-reported-symptoms`, `readiness-combination` and `deload-recovery-signals`; it does not add thresholds or combine markers into a score. Personal-baseline comparisons, signal counts and ordering come from the existing deterministic rules. Workout timing can contextualize readings, but local-date alignment does not establish whether a workout caused a reading. Stress and cycle context explain possible comparisons; they do not prove a cause. Garmin Body Battery, stress and other proprietary composite scores are excluded from the interpretation. Do not call one day's data an assessment of general health, fitness, injury risk, overtraining or medical clearance. Show the shared non-diagnostic disclaimer.
+The decision comes from Today's action. A completed session or logged rest takes precedence over a green
+light. A pending check-in asks for input. Clinical, symptom and limiting pain advice suppress the ordinary
+summary, including when biometrics look reassuring. Unknown coverage gives no exercise prescription.
+Amber and red reuse the existing effort guidance and supporting reasons. The combination remains a coaching
+heuristic. The order and four sentence limit are editorial choices.
 
-Evidence supporting this synthesis is mixed and marker-specific: HRV-guided endurance plans show similar or slightly better outcomes in a small set of trials but do not validate resistance prescriptions; acute sleep loss has heterogeneous effects; resting HR is nonspecific; self-report can be more responsive than common objective markers; no single marker identifies under-recovery. The narrative therefore explains what the app's coaching rules infer about today's training effort, not a clinical or physiological state. Reviewed 2026-12-12.
+- [Manresa-Rocamora et al.](https://pubmed.ncbi.nlm.nih.gov/34639599/) found uncertain performance benefits.
+  Reject using high HRV as clearance or reporting one night as a trend. Require the selected series comparison.
+- [Bosquet et al.](https://pubmed.ncbi.nlm.nih.gov/18308872/) found pulse changes can overlap daily noise.
+  Describe the comparison only. A recorded workout does not establish why a reading changed.
+- [Craven et al.](https://pubmed.ncbi.nlm.nih.gov/35708888/) report variable effects of sleep loss.
+  Passing the short sleep threshold cannot establish adequate sleep or a personal normal range.
+- [Saw et al.](https://pubmed.ncbi.nlm.nih.gov/26423706/) support retaining subjective reports when device
+  measures disagree. Cycle and stress context cannot become independent votes. Retain the escalation in
+  readiness-reported-symptoms and the shared disclaimer. No reviewed study validates individual daily
+  performance forecasts from this combination.
 
 ### `readiness-input-quality` — heuristic
 Data-quality defaults for the readiness inputs (ADR-0032). HRV outside 3–300 ms, resting HR outside 25–150 bpm and

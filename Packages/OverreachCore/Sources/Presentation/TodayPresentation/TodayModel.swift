@@ -449,8 +449,19 @@ public final class TodayModel {
         }
     }
 
-    /// Title of the Why screen: the verdict as a question.
-    public var whyTitle: String { L10n.format("Why “{1}”?", heroTitle) }
+    /// Clinical and pain guidance have their own cards and always take precedence.
+    public var whyHeading: String? {
+        guard showsTrainingGuidance, symptomAdvice == nil, !isLoading else { return nil }
+        switch nextAction {
+        case .loading: return nil
+        case .deload:
+            if case let .proposed(explanation) = deloadAdvice?.state { return explanation.summary }
+            return nextAction.title
+        case .rest where readinessLevel != .red: return L10n.text("Rest today")
+        case .checkIn, .connectHealth, .connectGarmin, .retry: return nextAction.title
+        default: return heroTitle
+        }
+    }
 
     /// The readings behind the reasons, each once, in the order the reasons are listed.
     public var furtherReadings: [Reading] {
