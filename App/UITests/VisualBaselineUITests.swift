@@ -129,7 +129,7 @@ final class VisualBaselineUITests: XCTestCase {
         try capture("recovery-reading", ready: coverage)
         try tap(coverage)
         let origin = app.staticTexts["From Garmin"]
-        try reveal(origin)
+        try frameReading(origin)
         try capture("recovery-source", ready: origin)
         let trends = app.staticTexts["Trends"]
         try reveal(trends, swipes: 40)
@@ -146,7 +146,7 @@ final class VisualBaselineUITests: XCTestCase {
         let firstStep = app.descendants(matching: .any)["Step 1"]
         try capture("garmin-create-key", ready: firstStep)
         if accessibilityText {
-            try reveal(firstStep)
+            try frameReading(firstStep)
             try capture("garmin-key-instructions", ready: firstStep)
         }
     }
@@ -227,6 +227,24 @@ final class VisualBaselineUITests: XCTestCase {
         guard element.exists, element.isHittable else { throw MissingState(name: element.description) }
     }
 
+    /// Text can have a hit point while its useful content is below the viewport. Anchor it without a fling.
+    private func frameReading(_ element: XCUIElement) throws {
+        guard element.waitForExistence(timeout: 10) else { throw MissingState(name: element.description) }
+        let target = app.frame.height * 0.35
+        let limit = app.frame.height * 0.15
+        for _ in 0..<12 {
+            let distance = element.frame.minY - target
+            if abs(distance) < 24 { return }
+            let offset = max(-limit, min(limit, distance))
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            start.press(
+                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -offset)),
+                withVelocity: .slow, thenHoldForDuration: 0.15
+            )
+        }
+        throw MissingState(name: "Could not frame \(element.description): \(element.frame)")
+    }
+
     private func tap(_ element: XCUIElement) throws {
         try reveal(element)
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: element)
@@ -253,6 +271,7 @@ final class VisualBaselineUITests: XCTestCase {
         fixtureArguments=\(app.launchArguments.joined(separator: " "))
         capturedAt=\(Date().ISO8601Format())
         viewport=\(app.frame)
+        readyFrame=\(element.frame)
         """)
         metadata.name = label + "--metadata"
         metadata.lifetime = .keepAlways
