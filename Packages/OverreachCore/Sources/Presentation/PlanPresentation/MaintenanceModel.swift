@@ -55,6 +55,11 @@ public final class MaintenanceModel {
     private let profiles: any ProfileRepository
     private let calendar: Calendar
     private enum SaveError: Error { case stale }
+    private enum RetryAction {
+        case load
+        case save(StrengthMaintenanceIntent?, expected: StrengthMaintenanceIntent?, validateSnapshot: Bool)
+    }
+    private var retryAction: RetryAction?
 
     public init(planning: MaintenancePlanning, profiles: any ProfileRepository, now: Date,
                 calendar: Calendar = .current) {
@@ -105,7 +110,7 @@ public final class MaintenanceModel {
     }
 
     public func load() async {
-        let isRetry = errorMessage == L10n.text("Could not load your plan.")
+        let isRetry = errorMessage != nil
         let savedStart = start
         let savedEnd = end
         let savedReview = review
@@ -116,21 +121,16 @@ public final class MaintenanceModel {
             let previousSnapshot = snapshot
             snapshot = loaded
             if isRetry, let previousSnapshot {
-                start = savedStart
-                end = savedEnd
-                review = savedReview
-                priority = savedPriority
-                doses = savedDoses
+                restoreDraft(start: savedStart, end: savedEnd, review: savedReview,
+                             priority: savedPriority, doses: savedDoses)
                 if previousSnapshot.profile.strengthMaintenance != loaded.profile.strengthMaintenance {
                     errorMessage = L10n.text("The plan changed. Review the refreshed preview before confirming.")
+                    retryAction = .load
                     return
                 }
             } else if isRetry {
-                start = savedStart
-                end = savedEnd
-                review = savedReview
-                priority = savedPriority
-                doses = savedDoses
+                restoreDraft(start: savedStart, end: savedEnd, review: savedReview,
+                             priority: savedPriority, doses: savedDoses)
             } else if let intent = loaded.profile.strengthMaintenance {
                 start = intent.start.startDate(in: calendar)
                 end = intent.end.startDate(in: calendar)
@@ -150,8 +150,30 @@ public final class MaintenanceModel {
                 doses = loaded.doses(exerciseIDs: Set(loaded.routines.flatMap(\.exerciseIDs)))
             }
             errorMessage = nil
+            retryAction = nil
         } catch {
             errorMessage = L10n.text("Could not load your plan.")
+            retryAction = .load
+        }
+    }
+
+    private func restoreDraft(start: Date, end: Date, review: Date, priority: StrengthMaintenancePriority,
+                              doses: [StrengthMaintenanceDose]) {
+        self.start = start
+        self.end = end
+        self.review = review
+        self.priority = priority
+        self.doses = doses
+    }
+
+    /// Retry the operation that failed while keeping the athlete's edited dose in memory.
+    public func retryError() async {
+        switch retryAction ?? .load {
+        case .load:
+            await load()
+        case let .save(intent, expected, validateSnapshot):
+            await save(intent, expected: expected, validateSnapshot: validateSnapshot,
+                       retryAction: .save(intent, expected: expected, validateSnapshot: validateSnapshot))
         }
     }
 
@@ -184,23 +206,26 @@ public final class MaintenanceModel {
 
     public func confirm() async {
         guard canConfirm, let intent, let snapshot else { return }
-        await save(intent, expected: snapshot.profile.strengthMaintenance, validateSnapshot: true)
+        await save(intent, expected: snapshot.profile.strengthMaintenance, validateSnapshot: true,
+                   retryAction: .save(intent, expected: snapshot.profile.strengthMaintenance, validateSnapshot: true))
     }
 
     public func finish() async {
         guard let snapshot, !isSaving else { return }
-        await save(nil, expected: snapshot.profile.strengthMaintenance, validateSnapshot: false)
+        await save(nil, expected: snapshot.profile.strengthMaintenance, validateSnapshot: false,
+                   retryAction: .save(nil, expected: snapshot.profile.strengthMaintenance, validateSnapshot: false))
     }
 
     public func undo() async {
         guard canUndo, !isSaving else { return }
         let previous = undoIntent
-        await save(previous, expected: savedIntent, validateSnapshot: false)
+        await save(previous, expected: savedIntent, validateSnapshot: false,
+                   retryAction: .save(previous, expected: savedIntent, validateSnapshot: false))
         if errorMessage == nil { canUndo = false }
     }
 
     private func save(_ intent: StrengthMaintenanceIntent?, expected: StrengthMaintenanceIntent?,
-                      validateSnapshot: Bool) async {
+                      validateSnapshot: Bool, retryAction failedSave: RetryAction) async {
         isSaving = true
         defer { isSaving = false }
         do {
@@ -223,10 +248,13 @@ public final class MaintenanceModel {
             didSave = true
             snapshot = current.replacingProfile(updated)
             errorMessage = nil
+            retryAction = nil
         } catch SaveError.stale {
             errorMessage = L10n.text("The plan changed. Reload the preview before confirming.")
+            retryAction = .load
         } catch {
             errorMessage = L10n.text("Could not save your plan. Try again.")
+            retryAction = failedSave
         }
     }
 }
