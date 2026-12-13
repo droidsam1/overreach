@@ -21,6 +21,12 @@ public enum PerformanceDistance: Int, CaseIterable, Identifiable, Sendable {
 public enum PerformanceSession: Hashable, Sendable {
     case run(RunActivity)
     case strength(sessionID: UUID, setID: UUID)
+
+    /// Strength points open the session report directly; run points keep their existing detail route.
+    public var reportSessionID: UUID? {
+        guard case let .strength(sessionID, _) = self else { return nil }
+        return sessionID
+    }
 }
 
 public struct PerformancePoint: Identifiable, Sendable {

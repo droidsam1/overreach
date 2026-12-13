@@ -10,6 +10,18 @@ struct StrengthProgressTests {
     private let calendar = Calendar(identifier: .gregorian)
     private let exercise = Exercise(name: "Lateral raise", primaryMuscles: [.sideDelts], equipment: .dumbbell)
 
+    @Test func strengthSessionSelectionOpensReportWhileRunKeepsItsDetailRoute() {
+        let sessionID = UUID()
+        let setID = UUID()
+        let strength = PerformanceSession.strength(sessionID: sessionID, setID: setID)
+        let run = PerformanceSession.run(RunActivity(
+            id: UUID().uuidString, source: .garmin, startedAt: now, durationSeconds: 1_800, distanceMeters: 5_000
+        ))
+
+        #expect(strength.reportSessionID == sessionID)
+        #expect(run.reportSessionID == nil)
+    }
+
     @Test func recordedMetricShowsBothSourcesInChronologicalOrder() throws {
         let imported = workout(.strongImport, daysAgo: 10, loads: [8, 10])
         let local = workout(.app, daysAgo: 3, loads: [10, 12])
