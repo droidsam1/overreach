@@ -82,3 +82,5 @@ contain fixed messages without input contents or file paths.
 See [Ask AI: file-based hybrid coaching workflow](coaching-workflow.md) for the end-to-end file workflow, version
 negotiation, export preview and troubleshooting. See [AI exchange](ai-exchange.md) for the context and plan fields
 and the evaluation semantics.
+
+For a compatible desktop client, see the optional [local MCP adapter](coaching-mcp.md).

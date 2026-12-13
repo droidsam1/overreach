@@ -89,6 +89,8 @@ def main():
         assert run("export", *export)["result"]["planVersion"] == 2
         assert artifact.read_bytes() == candidate.read_bytes()
         assert json.loads(artifact.read_bytes()) == plan
+        check_mcp(root / "scripts" / "overreach-mcp.py", executable, context_file, dict(context), plan, run)
+        write_json(context_file, context)
         assert run("validate", "--candidate", "-", *options, stdin=artifact.read_bytes())["result"] == accepted
         run("export", *export, status=5)
         assert artifact.read_bytes() == candidate.read_bytes()
@@ -112,6 +114,114 @@ def main():
         assert run("report", *options, "--source", "backup")["source"] == "backupWithBundledCatalog"
         run("catalog", *options, status=3)
 
+
+
+def check_mcp(script, executable, context_file, context, plan, run):
+    def send(message):
+        line = json.dumps(message).encode("utf-8") + b"\n"
+        process.stdin.write(line)
+        process.stdin.flush()
+
+    def request(method, params=None, request_id=1):
+        send({"jsonrpc": "2.0", "id": request_id, "method": method, "params": params or {}})
+        response = json.loads(process.stdout.readline())
+        assert response["jsonrpc"] == "2.0" and response["id"] == request_id, response
+        return response
+
+    def call(name, **args):
+        return request("tools/call", {"name": name, "arguments": args})["result"]
+
+    launch = [sys.executable, str(script), "--coach", executable, "--snapshot", str(context_file)]
+    options = ("--input", context_file)
+    candidate_file = context_file.with_name("candidate.json")
+    context["sessions"] = [{
+        "id": "test-session", "date": "2027-01-03", "startedAt": "2027-01-03T12:00:00Z",
+        "name": "Training", "source": "manual", "notes": "PRIVATE_NOTE",
+        "exercises": [{"exercise": "Synthetic Press", "notes": "PRIVATE_NOTE", "sets": [{"reps": 5, "weightKg": 40}]}],
+    }]
+    context["checkIns"] = [{"date": "2027-01-03", "isSick": False, "note": "PRIVATE_NOTE"}]
+    context["apiKey"] = "PRIVATE_CREDENTIAL"
+    context["gpsRoute"] = [{"latitude": 51.123456, "longitude": -0.123456}]
+    write_json(context_file, context)
+    expected_results = {
+        "get_training_summary": run("report", *options),
+        "get_current_plan": run("current", *options),
+        "get_exercise_catalog": run("catalog", *options),
+        "get_plan_schema": run("schema", "--plan-version", 2),
+        "evaluate_plan": run("validate", *options, "--plan-version", 2, "--candidate", candidate_file),
+    }
+    with subprocess.Popen(launch, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+        try:
+            assert request("tools/list")["error"]["code"] == -32002
+            assert request("ping", request_id="ping")["result"] == {}
+            initialized = request("initialize", {"protocolVersion": "2025-11-25",
+                                                 "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}})
+            assert initialized["result"]["protocolVersion"] == "2025-11-25"
+            assert initialized["result"]["capabilities"] == {"tools": {}}
+            send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+            definitions = request("tools/list")["result"]["tools"]
+            assert {item["name"] for item in definitions} == expected_results.keys()
+            # Changing the file after initialization cannot switch the athlete in a running process.
+            write_json(context_file, dict(context, catalog=["Other athlete"]))
+            for definition in definitions:
+                name = definition["name"]
+                args = {"planVersion": 2} if name in ("get_plan_schema", "evaluate_plan") else {}
+                if name == "evaluate_plan":
+                    args["candidate"] = plan
+                Draft202012Validator(definition["inputSchema"]).validate(args)
+                assert definition["annotations"]["readOnlyHint"]
+                result = call(name, **args)
+                assert not result["isError"], result
+                assert result["structuredContent"] == json.loads(result["content"][0]["text"]) == expected_results[name]
+                Draft202012Validator(definition.get("outputSchema", {})).validate(result["structuredContent"])
+                assert all(secret not in str(result) for secret in ("PRIVATE_", "51.123456", "Other athlete"))
+
+            assert request("tools/call", {"name": "export_plan"})["error"]["code"] == -32602
+            for extra in ("path", "snapshot", "command", "output"):
+                args = {"name": "get_training_summary", "arguments": {extra: "../private.json"}}
+                assert request("tools/call", args)["error"]["code"] == -32602
+            assert request("tools/call", {"name": "evaluate_plan", "arguments": {"planVersion": True}})["error"]
+            assert call("evaluate_plan", planVersion=2, candidate={})["isError"]
+            oversized = call("evaluate_plan", planVersion=2, candidate={"padding": "x" * (1024 * 1024)})
+            assert oversized == {"content": [{"type": "text", "text": "Could not evaluate the scoped input."}],
+                                 "isError": True}
+            process.stdin.write(b"{" + b"x" * (2 * 1024 * 1024) + b"\n")
+            process.stdin.flush()
+            assert json.loads(process.stdout.readline())["error"]["code"] == -32700
+            assert request("ping")["result"] == {}
+            process.stdin.close()
+            assert process.wait(timeout=10) == 0
+            assert not process.stderr.read()
+        finally:
+            if process.poll() is None:
+                process.kill()
+
+    # Older clients negotiate their version and use the text result.
+    messages = [
+        {"id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+        {"method": "notifications/initialized"},
+        {"id": 2, "method": "tools/call", "params": {"name": "get_exercise_catalog"}},
+    ]
+    completed = subprocess.run(
+        launch, input=b"".join(json.dumps(dict(message, jsonrpc="2.0")).encode() + b"\n" for message in messages),
+        capture_output=True, timeout=30, check=True,
+    )
+    initialized, called = map(json.loads, completed.stdout.splitlines())
+    assert initialized["result"]["protocolVersion"] == "2024-11-05"
+    assert "structuredContent" not in called["result"]
+    assert json.loads(called["result"]["content"][0]["text"])["result"] == ["Other athlete"]
+
+    symlink = context_file.with_name("symlink.json")
+    symlink.symlink_to(context_file)
+    oversized = context_file.with_name("oversized.json")
+    with oversized.open("wb") as stream:
+        stream.truncate(32 * 1024 * 1024 + 1)
+    backup = context_file.with_name("backup.json")
+    write_json(backup, {"formatVersion": 3, "createdAt": 820972800})
+    for path in (symlink, oversized, backup):
+        failed = subprocess.run([*launch[:-1], str(path)], input=b"", capture_output=True, timeout=10)
+        assert failed.returncode == 2 and not failed.stdout
+        assert failed.stderr == b"Could not open the configured executable or context.\n"
 
 if __name__ == "__main__":
     main()
