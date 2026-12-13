@@ -3,9 +3,9 @@ import AssistantPresentation
 import Foundation
 
 struct ImportPlanFromClipboardIntent: AppIntent {
-    static var title: LocalizedStringResource = "Import plan from clipboard"
-    static var description = IntentDescription("Review an Overreach plan copied from an AI reply.")
-    static var openAppWhenRun = true
+    nonisolated(unsafe) static var title: LocalizedStringResource = "Import plan from clipboard"
+    nonisolated(unsafe) static var description = IntentDescription("Review an Overreach plan copied from an AI reply.")
+    nonisolated(unsafe) static var openAppWhenRun = true
 
     func perform() async throws -> some IntentResult {
         UserDefaults.standard.set(PlanImportModel.clipboardIntentKind,
@@ -15,8 +15,8 @@ struct ImportPlanFromClipboardIntent: AppIntent {
 }
 
 struct ImportPlanFromFileIntent: AppIntent {
-    static var title: LocalizedStringResource = "Import plan from file"
-    static var description = IntentDescription("Open an Overreach plan file for review.")
+    nonisolated(unsafe) static var title: LocalizedStringResource = "Import plan from file"
+    nonisolated(unsafe) static var description = IntentDescription("Open an Overreach plan file for review.")
     @Parameter(title: "Overreach plan file", supportedTypeIdentifiers: ["com.droidsam.overreach.plan"])
     var file: IntentFile?
 
