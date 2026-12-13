@@ -30,31 +30,10 @@ The exact card order, chart choices and labels should be validated against the e
 
 ## Evidence review: peer benchmarks
 
-### Strength
+The [athlete benchmark specification](athlete-benchmark-specification.md) clears a limited set of reference ranges
+for documented meet lifts and defers running comparisons pending an auditable race-finisher source.
 
-Van den Hoek et al. (2024) report normative squat, bench press and deadlift data from **809,986 competition entries** in global drug-tested, unequipped powerlifting federations. The paper stratifies results by sex, age classification and competitive weight class and reports distributions/percentiles. Its discussion explicitly cautions that competitors are strength-trained and the figures are unlikely to directly represent community-dwelling people, untrained populations or athletes in other sports. The cohort can support a narrowly labelled comparison for powerlifting-style results; it cannot establish a general “gym-goer average.”
-
-“Drug-tested” describes federation/event testing rules, not independently verified lifetime abstinence for each competitor. It must not be presented as a census of natural athletes or a guarantee about an individual. Ordinary gym logging also differs from a judged competition attempt: lift variant, range/depth, pause, equipment, attempt selection and estimated versus tested 1RM can all break comparability. Age and body-mass strata should be used only where the source publishes adequate observations. If source cells or licensing do not support the user's case, suppress the comparison rather than extrapolate.
-
-Source: [van den Hoek et al., Journal of Science and Medicine in Sport (2024), DOI 10.1016/j.jsams.2024.07.005](https://doi.org/10.1016/j.jsams.2024.07.005). Abstract and publisher-indexed methods/results/discussion metadata reviewed 2026-12-12; implementation research must verify the full paper, source data, cell counts and redistribution license.
-
-### Running
-
-Thuany et al. (2021) produced age- and sex-specific running-pace percentiles from **1,152 Brazilian non-professional runners**. The cohort used an online questionnaire and self-reported preferred running pace/distance. It is useful evidence that a specific recreational cohort can be described with age-specific percentile curves; it is not a worldwide standard, an all-runners average, or necessarily equivalent to a verified race result over a standardized course. Self-report, regional representation, distance/protocol differences and race-finisher selection limit generalization. A 2026 audit of redistributable race-result candidates found two CC BY 4.0 marathon datasets, but neither establishes recreational representativeness or comparable multi-distance race timing. #660 remains deferred; see the [road race benchmark dataset audit](running-benchmark-dataset-audit.md).
-
-A future in-app comparison should use a verified or explicitly linked result at a supported race distance and only source strata that can be audited. It must display cohort geography and measurement basis. If the study's measure cannot be mapped to a user's result, do not show a percentile. Do not derive a peer percentile from easy-run pace, watch VO₂max or an unrelated predicted race time.
-
-Source: [Thuany et al., Healthcare (2021), DOI 10.3390/healthcare9070829](https://doi.org/10.3390/healthcare9070829). Abstract and methods/limitations summaries reviewed 2026-12-12; the implementation research must inspect the full tables, sample sizes in strata and reuse terms.
-
-### Meaning of “natural” and benchmark eligibility
-
-No reviewed source provides a universal verified-natural label across gym and running populations. Testing protocols vary, and tested competition status cannot prove lifetime natural status. Therefore:
-
-- Say **“results from drug-tested, unequipped powerlifting competitions”** when that is the data source.
-- Never claim “natural athlete average,” infer drug use, or promise that the cohort excludes every athlete who has used prohibited substances.
-- Do not create a “gym average” from competition data or app users. Self-selected app-user data would also require a privacy and representativeness basis that this single-user, offline app does not have.
-- Keep lifting and running norms separate; no combined hybrid rank or score.
-- Treat norms as descriptive context. A percentile does not prescribe load, volume, pace, bodyweight change or training frequency.
+The 2026-12-14 [road race dataset audit](running-benchmark-dataset-audit.md) found two licensed marathon-only candidates, but neither establishes recreational representativeness or comparable multi-distance race timing. #660 remains deferred.
 
 ## Evidence review: turning progress into guidance
 
@@ -97,13 +76,3 @@ These product choices also follow Overreach's existing progressive-disclosure an
 
 Parent issue: [#656](https://github.com/droidsam1/overreach/issues/656).
 
-## Open evidence questions before implementation
-
-1. Verify complete source tables and whether published strata have enough observations for dependable display.
-2. Confirm licensing for embedding derived values or distributing source-derived static tables.
-3. Decide if gym-log estimated 1RM can be compared at all, or if the first version must require an explicit competition result/protocol confirmation.
-4. **Resolved for #706 (2026-12-14):** defer the requested recreational, multi-distance running benchmark UI. The [road race dataset audit](running-benchmark-dataset-audit.md) records two licensed marathon-only candidates and why neither qualifies for #660. A separately labeled marathon-finisher study remains possible after provenance, timing, course, repeated-finisher and clustered-uncertainty checks.
-5. Decide the least intrusive profile inputs and supported category language without inferring identity.
-6. Document benchmark refresh cadence and source-version attribution.
-
-No exact standards, minimum sample thresholds or progression rates are asserted here. The research issue must settle them from source data before implementation.
