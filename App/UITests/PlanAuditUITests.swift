@@ -65,7 +65,7 @@ final class PlanAuditUITests: XCTestCase {
         ]
         app.launch()
 
-        let plan = app.buttons["Plan"]
+        let plan = app.tabBars.buttons["Plan"]
         XCTAssertTrue(plan.waitForExistence(timeout: 10))
         plan.tap()
         let progress = app.buttons["View progress"]
