@@ -8,15 +8,38 @@ Use one issue link and a short summary per row. Record prerequisites as GitHub i
 finishes a task, close the issue and update this list in the same PR. Link any remaining work to its own issue.
 Keep delivery history in the relevant design document or ADR.
 
-Reviewed 2026-12-13. Fix daily decisions, accessibility and planning first, then improve plan exchange.
+Reviewed 2026-12-13 against open GitHub issues and current `origin/main`. The ready queue includes implementation and
+research issues; the selector skips open blockers and claims already held by PRs. Human/device validation stays
+outside the automated queue.
 
 The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clock/issues/1) lives in its own repository.
 
 ## Ready to implement
 
-1. [#542](https://github.com/droidsam1/overreach/issues/542) — Provide agent-friendly plan validation and packaging using the shared CLI contract.
-2. [#500](https://github.com/droidsam1/overreach/issues/500) — Use environmental conditions to advise and compare runs.
-3. [#662](https://github.com/droidsam1/overreach/issues/662) — Research safe, valid peer comparisons for strength and running (Progress epic).
+1. [#666](https://github.com/droidsam1/overreach/issues/666) — Improve secondary body text contrast on Today cards.
+2. [#670](https://github.com/droidsam1/overreach/issues/670) — Keep Today’s primary action visible with three recovery signals.
+3. [#671](https://github.com/droidsam1/overreach/issues/671) — Show loading feedback at the Recovery root.
+4. [#672](https://github.com/droidsam1/overreach/issues/672) — Preserve Garmin action labels at compact accessibility text size.
+5. [#540](https://github.com/droidsam1/overreach/issues/540) — Open `.overreach` files directly in the import preview.
+6. [#557](https://github.com/droidsam1/overreach/issues/557) — Clarify unavailable and non-comparable workout loads.
+7. [#556](https://github.com/droidsam1/overreach/issues/556) — Change exercise when the planned load is unavailable.
+8. [#508](https://github.com/droidsam1/overreach/issues/508) — Prescribe running intensities and evaluate plans for performance goals.
+9. [#509](https://github.com/droidsam1/overreach/issues/509) — Learn individual training and recovery responses.
+10. [#510](https://github.com/droidsam1/overreach/issues/510) — Research fuelling, energy availability and heat as recovery context.
+11. [#706](https://github.com/droidsam1/overreach/issues/706) — Find or rule out a redistributable road race benchmark dataset.
+12. [#659](https://github.com/droidsam1/overreach/issues/659) — Add eligible drug-tested powerlifting reference bands.
+13. [#660](https://github.com/droidsam1/overreach/issues/660) — Add eligible recreational running reference bands.
+14. [#657](https://github.com/droidsam1/overreach/issues/657) — Rework Progress around personal change and the next useful action.
+15. [#658](https://github.com/droidsam1/overreach/issues/658) — Connect personal lifting trends to next-session guidance.
+16. [#661](https://github.com/droidsam1/overreach/issues/661) — Connect running goal progress to a practical training pathway.
+17. [#587](https://github.com/droidsam1/overreach/issues/587) — Compare effort across athlete-confirmed repeat easy runs.
+19. [#384](https://github.com/droidsam1/overreach/issues/384) — Audit weekly muscle balance across a plan’s routines.
+20. [#380](https://github.com/droidsam1/overreach/issues/380) — Complete muscle balance alerts for routines and history.
+21. [#472](https://github.com/droidsam1/overreach/issues/472) — Complete model-independent AI coaching and plan exchange.
+22. [#90](https://github.com/droidsam1/overreach/issues/90) — Continue the attention-cost and progressive-disclosure UX plan.
+23. [#40](https://github.com/droidsam1/overreach/issues/40) — Complete the unified activity log across app and health sources.
+24. [#11](https://github.com/droidsam1/overreach/issues/11) — Verify data persistence across re-signing and reinstall.
+25. [#22](https://github.com/droidsam1/overreach/issues/22) — Prepare the v0.1.0 release and beta guide.
 
 ## Tracking
 
@@ -24,19 +47,29 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 - [#656](https://github.com/droidsam1/overreach/issues/656) — Progress redesign, personal coaching and evidence-based athlete benchmarks.
 - [#472](https://github.com/droidsam1/overreach/issues/472) — Model-independent coaching epic.
 - [#90](https://github.com/droidsam1/overreach/issues/90) — UX design reference. Device follow-up is listed below.
-- [#508](https://github.com/droidsam1/overreach/issues/508) — Running intensity delivery tracker. Sharing shipped in
-  PR 570. Device checks are listed below.
 - [#506](https://github.com/droidsam1/overreach/issues/506) — Week re-planning delivery tracker. Planner, Today and Plan
   integration, and residual-fatigue placement have shipped.
-- [#380](https://github.com/droidsam1/overreach/issues/380) — Muscle balance delivery tracker. The Plan device check
-  is listed below.
-- [#556](https://github.com/droidsam1/overreach/issues/556) and [#557](https://github.com/droidsam1/overreach/issues/557)
-  remain open on GitHub after PRs 594 and 595 shipped their workout flows.
+- [#656](https://github.com/droidsam1/overreach/issues/656) — Progress redesign and benchmark epic; implementation
+  is queued through its child issues.
+- [#576](https://github.com/droidsam1/overreach/issues/576) — Strength and recovery evidence follow-ups; implementation
+  tasks are queued through its child issues.
+- [#507](https://github.com/droidsam1/overreach/issues/507) — Closed; its concurrent-training model shipped.
+- [#542](https://github.com/droidsam1/overreach/issues/542) — Closed by PR #683, plan validation and packaging CLI.
+- [#662](https://github.com/droidsam1/overreach/issues/662) — Research specification shipped by PR #705; child implementation
+  issues are queued above.
 
 ## Deferred
 
 - [#625](https://github.com/droidsam1/overreach/issues/625) — Evaluate lightweight agents for PR exceptions once
   enough sessions using the new merge procedure have been measured.
+
+- [#592](https://github.com/droidsam1/overreach/issues/592) — Validate fuelling-pattern thresholds on consented real
+  histories before release.
+- [#349](https://github.com/droidsam1/overreach/issues/349) — Validate circadian timing thresholds on real histories.
+- [#501](https://github.com/droidsam1/overreach/issues/501) — Audit Apple Health fallback against Garmin on a signed iPhone.
+- [#520](https://github.com/droidsam1/overreach/issues/520) — Review automatic next-set changes, overrides and outcomes on iPhone.
+- [#537](https://github.com/droidsam1/overreach/issues/537) — Check running intensity views with large text and VoiceOver.
+- [#21](https://github.com/droidsam1/overreach/issues/21) — Complete real-device UI and usability review.
 
 ## Needs a person or an iPhone
 
