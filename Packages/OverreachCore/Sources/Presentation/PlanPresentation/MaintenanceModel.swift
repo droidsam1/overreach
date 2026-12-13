@@ -167,7 +167,7 @@ public final class MaintenanceModel {
     }
 
     /// Retry the operation that failed while keeping the athlete's edited dose in memory.
-    public func retryError() async {
+    public func retryFailedOperation() async {
         switch retryAction ?? .load {
         case .load:
             await load()
