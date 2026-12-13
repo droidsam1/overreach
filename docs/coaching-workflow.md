@@ -200,7 +200,7 @@ importer path; it is not a model-quality score. No live baseline-versus-skills/t
 provider budget approval and model/version selection were not established for this run. Record baseline and
 skills/tools runs on at least two capability tiers, repeat each manifest scenario as specified, and preserve the
 manifest's per-run fields, concrete failures, corrections, cost, latency and rubric ratings. Do not infer the result
-from the deterministic check or average away regressions.
+from the deterministic check or average away regressions; do not claim that a smaller model is always correct.
 
 Manual iPhone verification is also pending because this task environment has no signed iPhone. On a device, check
 the exact export preview and confirmation, share the chosen artifact, import a CLI-exported plan, inspect the preview,
