@@ -370,6 +370,7 @@ private struct PlanDocumentHost<Content: View>: View {
     @State private var error: String?
     @AppStorage(PlanImportModel.clipboardBannerPreferenceKey) private var clipboardBannerEnabled = false
     @State private var clipboardBanner = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         content
