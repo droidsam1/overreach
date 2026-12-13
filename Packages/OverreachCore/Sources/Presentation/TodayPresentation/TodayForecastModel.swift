@@ -38,6 +38,7 @@ public final class TodayForecastModel {
         public let temperature: String?
         public let conditions: String?
         public let precipitation: String?
+        public let airQuality: String?
         public let symbol: String
         public let sky: Sky?
         public let heatNote: String?
@@ -265,6 +266,7 @@ public final class TodayForecastModel {
             }
         return Hour(
             id: value.date, temperature: temperature, conditions: sky?.text, precipitation: precipitation,
+            airQuality: value.airQualityIndex.map { L10n.format("OpenWeather air quality {1} of 5", String($0)) },
             symbol: sky?.symbol ?? "cloud", sky: sky?.kind, heatNote: RunHeatText.note(for: value)
         )
     }

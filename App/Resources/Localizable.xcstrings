@@ -18964,6 +18964,23 @@
         }
       }
     },
+    "OpenWeather air quality {1} of 5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidad del aire de OpenWeather: {1} de 5"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidade do aire de OpenWeather: {1} de 5"
+          }
+        }
+      }
+    },
     "OpenWeather free key": {
       "extractionState": "manual",
       "localizations": {

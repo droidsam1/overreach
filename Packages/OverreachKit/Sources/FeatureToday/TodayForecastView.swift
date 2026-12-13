@@ -109,6 +109,9 @@ struct TodayForecastView<Settings: View>: View {
                 if let precipitation = hour.precipitation {
                     Text(precipitation).foregroundStyle(.secondary)
                 }
+                if let airQuality = hour.airQuality {
+                    Text(airQuality).foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: Spacing.small)
             if let temperature = hour.temperature { Text(temperature).monospacedDigit() }

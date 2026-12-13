@@ -19,6 +19,8 @@ public struct WeatherHour: Equatable, Codable, Sendable {
     public let windMetersPerSecond: Double?
     public let conditionCode: Int?
     public let precipitationProbability: Double?
+    /// OpenWeather's categorical 1–5 scale. Nil means the provider did not return air quality.
+    public let airQualityIndex: Int?
     public let isDaylight: Bool?
     /// How long the values hold from `date`, in seconds. Nil means one hour; a 3-hour provider step says 10 800.
     public let durationSeconds: TimeInterval?
@@ -30,7 +32,8 @@ public struct WeatherHour: Equatable, Codable, Sendable {
     public init(
         date: Date, temperatureCelsius: Double? = nil, humidityPercent: Double? = nil,
         windMetersPerSecond: Double? = nil, conditionCode: Int? = nil,
-        precipitationProbability: Double? = nil, isDaylight: Bool? = nil, durationSeconds: TimeInterval? = nil
+        precipitationProbability: Double? = nil, airQualityIndex: Int? = nil,
+        isDaylight: Bool? = nil, durationSeconds: TimeInterval? = nil
     ) {
         self.date = date
         self.temperatureCelsius = temperatureCelsius
@@ -38,6 +41,7 @@ public struct WeatherHour: Equatable, Codable, Sendable {
         self.windMetersPerSecond = windMetersPerSecond
         self.conditionCode = conditionCode
         self.precipitationProbability = precipitationProbability
+        self.airQualityIndex = airQualityIndex
         self.isDaylight = isDaylight
         self.durationSeconds = durationSeconds
     }
