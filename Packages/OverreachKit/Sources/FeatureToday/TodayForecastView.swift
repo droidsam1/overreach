@@ -83,7 +83,7 @@ struct TodayForecastView<Settings: View>: View {
     }
 
     private var runAdvice: some View {
-        Section("Plan a run") {
+        Section {
             DatePicker(
                 "Available from", selection: availabilityBinding(isStart: true), displayedComponents: .hourAndMinute
             )
@@ -113,6 +113,8 @@ struct TodayForecastView<Settings: View>: View {
             }
         } footer: {
             Text("These estimates use conditions throughout the full run. Unknown air quality is not treated as good.")
+        } header: {
+            Text("Plan a run")
         }
     }
 
