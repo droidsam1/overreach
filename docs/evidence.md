@@ -1530,6 +1530,23 @@ Eating the main meal late was linked to less weight lost in a 20-week programme 
 night. Overreach does not record meals, so this has no rule or insight; it may appear later as optional advice.
 Reviewed 2026-11-25.
 
+### `wake-window-sleep-inertia` — limited (no rule)
+Sleep inertia after waking varies with prior sleep loss, circadian phase, task and individual; the independent effect
+of sleep stage at awakening is mixed. DLMO is a direct circadian-phase marker, while sleep schedule, free-day midpoint,
+chronotype questionnaires and wrist rest/activity are behavioral proxies that can be confounded by social schedule,
+shift work, travel, light and sleep loss. Consumer wearable sleep stages have limited agreement with PSG; published
+Garmin validation is on older models and does not establish Forerunner 265 accuracy. One small multimodal smart-alarm
+crossover found no overall improvement in vigilance, sleepiness or mood; stage-triggered efficacy was not isolated.
+Regular adult sleep guidance of ≥ 7 hours is a population benchmark, not an individualized minimum for one night.
+→ No stage-based early-wake recommendation, biological-phase claim or inferred sleep-debt score. Any future wake window
+must be optional, preserve the user's fixed deadline and sleep opportunity, fall back to an independent native alarm,
+and be prospectively checked on hardware and with within-person outcomes. The proposed study does not validate Garmin
+alarm reliability or generalize across users. Sources, search record, limitations and a prospective protocol:
+[`Garmin Wake S11 evidence review`](research/garmin-wake-s11-sleep-circadian-evidence.md). Refs: Hilditch & McHill
+2019, doi 10.2147/NSS.S188911; Klerman et al. 2022, doi 10.1002/ctm2.1131; Watson et al. 2015, doi
+10.5664/jcsm.4758; Chinoy et al. 2021, doi 10.1093/sleep/zsab071; Miller et al. 2022, doi
+10.3390/s22166317; Baumgartner et al. 2024, doi 10.3390/clockssleep6010013. Reviewed 2026-12-13.
+
 ## Fuelling and heat
 
 Research entries for [ADR-0059](adr/0059-fuelling-and-heat-as-recovery-context.md) (proposed; no rule ships before the

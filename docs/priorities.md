@@ -21,7 +21,6 @@ research tasks follow in dependency order. Hardware spikes require access to a F
 11. [#483](https://github.com/droidsam1/overreach/issues/483) — Add measurable skill goals and progression.
 12. [#500](https://github.com/droidsam1/overreach/issues/500) — Use environmental conditions to advise and compare runs.
 14. [#599](https://github.com/droidsam1/overreach/issues/599) — Garmin Wake S02 — Establish Connect IQ and Forerunner 265 capabilities.
-15. [#608](https://github.com/droidsam1/overreach/issues/608) — Garmin Wake S11 — Review sleep and circadian evidence.
 16. [#600](https://github.com/droidsam1/overreach/issues/600) — Garmin Wake S03 — Measure background scheduling.
 17. [#601](https://github.com/droidsam1/overreach/issues/601) — Garmin Wake S04 — Test background alert mechanisms.
 18. [#602](https://github.com/droidsam1/overreach/issues/602) — Garmin Wake S05 — Test sleep mode and Do Not Disturb behavior.
