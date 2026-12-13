@@ -18,7 +18,7 @@ extension AppContainer {
         }
         let locator = ForecastAreaLocator()
         return TodayForecastModel(
-            source: weather, area: area, runWindowPreference: preference,
+            source: weather, area: area,
             locate: { await locator.currentArea() },
             storeArea: { area in
                 if let area {
@@ -27,6 +27,7 @@ extension AppContainer {
                     defaults.removeObject(forKey: key)
                 }
             },
+            runWindowPreference: preference,
             storeRunWindowPreference: { preference in
                 if let data = try? JSONEncoder().encode(preference) { defaults.set(data, forKey: preferenceKey) }
             }

@@ -302,17 +302,15 @@ final class AppContainer {
         let trackSource = garmin as? any RunningTrackSource
         let pulseKey = "trends.garminPulseSensors"
         let defaults = UserDefaults.standard
+        let environmentalAssessments = EnvironmentalAssessmentStore(
+            defaults: defaults, key: Self.runEnvironmentalAssessmentsKey
+        )
         let runWeather = self.runWeather
         let readAssessments: @Sendable () -> [String: RunEnvironmentalAssessment] = {
-            defaults.data(forKey: Self.runEnvironmentalAssessmentsKey).flatMap {
-                try? JSONDecoder().decode([String: RunEnvironmentalAssessment].self, from: $0)
-            } ?? [:]
+            environmentalAssessments.read()
         }
         let saveAssessments: @Sendable ([String: RunEnvironmentalAssessment]) -> Void = { assessments in
-            let bounded = Dictionary(uniqueKeysWithValues: assessments.sorted { $0.key < $1.key }.prefix(512))
-            if let data = try? JSONEncoder().encode(bounded) {
-                defaults.set(data, forKey: Self.runEnvironmentalAssessmentsKey)
-            }
+            environmentalAssessments.save(assessments)
         }
         return RecoveryProgressModel(
             sources: metricsSources, activity: activitySources, checkIns: checkIns, garmin: garmin,
@@ -330,7 +328,7 @@ final class AppContainer {
         )
     }
 
-    private static let runEnvironmentalAssessmentsKey = "trends.runEnvironmentalAssessments.v1"
+    nonisolated private static let runEnvironmentalAssessmentsKey = "trends.runEnvironmentalAssessments.v1"
 
     private func makeSleepOpportunityModel() -> SleepOpportunityModel {
         let key = "trends.sleepOpportunity"
