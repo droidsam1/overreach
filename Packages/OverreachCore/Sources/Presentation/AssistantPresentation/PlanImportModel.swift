@@ -21,6 +21,11 @@ public final class PlanImportModel {
     public static let pendingIntentKindKey = "pendingPlanImportKind"
     public static let pendingIntentFilePathKey = "pendingShortcutPlanPath"
     public static let pendingIntentFilename = "overreach-shortcut-plan.json"
+    public static let clipboardIntentKind = "clipboard"
+    public static let fileIntentKind = "file"
+    public static let pendingIntentKindKey = "pendingPlanImportKind"
+    public static let pendingIntentFilePathKey = "pendingShortcutPlanPath"
+    public static let intentSymbols = ["doc.on.clipboard", "doc"]
     public struct RoutineRow: Identifiable, Hashable, Sendable {
         public let id: UUID
         public let name: String
