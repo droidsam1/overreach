@@ -18913,6 +18913,23 @@
         }
       }
     },
+    "Opening the plan preview.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abriendo la vista previa del plan."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrindo a vista previa do plan."
+          }
+        }
+      }
+    },
     "Opens in the browser": {
       "extractionState": "manual",
       "localizations": {
