@@ -17,7 +17,7 @@ struct TodayPromptCard<Content: View>: View {
                     VStack(alignment: .leading, spacing: Spacing.xSmall) {
                         title.font(.headline).accessibilityAddTraits(.isHeader)
                         if let detail {
-                            detail.font(.subheadline).foregroundStyle(.secondary)
+                            detail.font(.subheadline).foregroundStyle(.primary)
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
