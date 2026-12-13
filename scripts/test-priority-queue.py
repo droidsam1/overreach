@@ -4,6 +4,7 @@
 import contextlib
 import importlib.util
 import io
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -27,6 +28,30 @@ def queue(*rows):
 
 
 class PriorityQueueTests(unittest.TestCase):
+    def test_next_refuses_to_run_from_a_stale_selector_checkout(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output, patch.object(
+            sys, "argv", ["claim-task.py", "--next", "--dry-run"]
+        ), patch.object(selector.claims, "repository", return_value=("droidsam1", "overreach")), patch.object(
+            selector, "git", return_value=""
+        ) as git, patch.object(selector, "stale_selector_files", return_value=["scripts/claim-task.py"]), patch.object(
+            selector.claims, "gh"
+        ) as gh, patch.object(selector, "claim") as claim:
+            self.assertEqual(selector.main(), 1)
+        self.assertIn("STALE - --next requires selector files from origin/main", output.getvalue())
+        self.assertIn("no task or PR was created", output.getvalue())
+        git.assert_called_once_with("fetch", "--quiet", "origin", "main")
+        gh.assert_not_called()
+        claim.assert_not_called()
+
+    def test_stale_selector_files_compares_all_runtime_modules_with_origin_main(self):
+        completed = lambda code: subprocess.CompletedProcess([], code, b"", b"")
+        with patch.object(selector.subprocess, "run", side_effect=[completed(0), completed(1), completed(0)]) as run:
+            self.assertEqual(selector.stale_selector_files(), ["scripts/check-task-claim.py"])
+        self.assertEqual(run.call_count, len(selector.SELECTOR_FILES))
+        self.assertEqual(run.call_args_list[1].args[0], [
+            "git", "diff", "--quiet", "origin/main", "--", "scripts/check-task-claim.py"
+        ])
+
     def test_merged_implementation_skips_stale_open_issue(self):
         merged = {"number": 594, "body": "Task: #556", "created_at": "2026-12-10T00:00:00Z",
                   "merged_at": "2026-12-11T00:00:00Z"}
@@ -112,7 +137,9 @@ class PriorityQueueTests(unittest.TestCase):
                 sys, "argv", ["claim-task.py", "--next", "--dry-run"]
             ), patch.object(selector.claims, "repository", return_value=("droidsam1", "overreach")), patch.object(
                 selector, "git", return_value=queue(row(1, 8))
-            ), patch.object(selector, "next_task", return_value=(selection, ["SKIP #7 - closed"])), patch.object(
+            ), patch.object(selector, "stale_selector_files", return_value=[]), patch.object(
+                selector, "next_task", return_value=(selection, ["SKIP #7 - closed"])
+            ), patch.object(
                 selector, "claim"
             ) as claim:
                 self.assertEqual(selector.main(), status)

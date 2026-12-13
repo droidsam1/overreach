@@ -5,9 +5,12 @@ description: Claim and implement the next available Overreach priority in an iso
 
 # Implement the next Overreach priority
 
-1. From the Overreach repository, run `python3 scripts/claim-task.py --next --worktree` (`py -3` on Windows).
-   Wait for `CLAIMED`. Use the last `WORKTREE` path in every command that follows.
-   If the script reports `NONE` or fails, report its reason and any worktree or PR it created.
+1. Fetch `origin/main`, then run `python3 scripts/claim-task.py --next --worktree` (`py -3` on Windows) from a
+   checkout whose selector files match `origin/main`. The script checks this and exits `STALE` before creating a
+   worktree or PR when run from old code. If stale, create a temporary detached worktree at `origin/main`, run the
+   selector there, and remove that temporary checkout after it prints the task `WORKTREE`. Wait for `CLAIMED` and use
+   the last task `WORKTREE` path in every command that follows. If the script reports `NONE` or fails, report why and
+   any worktree or PR it created.
 2. Before implementing, verify the claimed issue is still open and that no merged PR already implements it:
    inspect the issue and the claim PR, then run `scripts/claim-task.py --next --dry-run` from a fresh `origin/main`
    checkout. If the task is closed, absent from the queue, or skipped as implemented by a merged PR, stop work and

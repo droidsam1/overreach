@@ -39,6 +39,11 @@ claims = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(claims)
 
 MAX_ATTEMPTS = 5
+SELECTOR_FILES = (
+    "scripts/claim-task.py",
+    "scripts/check-task-claim.py",
+    "scripts/priority_queue.py",
+)
 
 
 def git(*args, cwd=None, check=True):
@@ -46,6 +51,21 @@ def git(*args, cwd=None, check=True):
     if check and result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or f"git {' '.join(args)} failed")
     return result.stdout.strip()
+
+
+def stale_selector_files():
+    """List selector files that differ from origin/main in this checkout."""
+    changed = []
+    for path in SELECTOR_FILES:
+        result = subprocess.run(
+            ["git", "diff", "--quiet", "origin/main", "--", path], cwd=ROOT, capture_output=True
+        )
+        if result.returncode == 1:
+            changed.append(path)
+        elif result.returncode != 0:
+            detail = result.stderr.decode("utf-8", errors="replace").strip()
+            raise RuntimeError(detail or f"could not compare {path} with origin/main")
+    return changed
 
 
 def gh_write(method, path, fields):
@@ -177,6 +197,12 @@ def main():
     try:
         owner, repo = claims.repository()
         git("fetch", "--quiet", "origin", "main")
+        if args.next:
+            stale = stale_selector_files()
+            if stale:
+                print("STALE - --next requires selector files from origin/main; changed: " + ", ".join(stale)
+                      + ". Run it from a fresh origin/main checkout; no task or PR was created.")
+                return 1
         if args.none:
             pull = claim(owner, repo, f"none — {args.none}", args, slugify(args.none))
             print(f"CLAIMED none #{pull['number']} {pull['branch']}")
