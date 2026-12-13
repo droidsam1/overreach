@@ -93,13 +93,13 @@ struct TodayHero<Action: View>: View {
                         .accessibilityAddTraits(.isHeader)
                     if let advice = model.symptomAdvice {
                         Text(verbatim: advice).font(.subheadline)
-                        Text(verbatim: model.heroReason).font(.subheadline).foregroundStyle(.secondary)
+                        Text(verbatim: model.heroReason).font(.subheadline).foregroundStyle(.primary)
                     } else if model.nextAction == .trainedToday {
-                        Text(model.heroTitle).font(.subheadline).foregroundStyle(.secondary)
+                        Text(model.heroTitle).font(.subheadline).foregroundStyle(.primary)
                     }
                     if let pain = model.visiblePainGuidance {
                         if model.symptomAdvice == nil {
-                            Text(verbatim: pain.reason).font(.subheadline).foregroundStyle(.secondary)
+                            Text(verbatim: pain.reason).font(.subheadline).foregroundStyle(.primary)
                         }
                         painLink(pain)
                     }
@@ -110,7 +110,7 @@ struct TodayHero<Action: View>: View {
                         .font(.title2.weight(.heavy))
                         .accessibilityAddTraits(.isHeader)
                         .accessibilitySortPriority(3)
-                    Text(model.heroReason).font(.subheadline).foregroundStyle(.secondary)
+                    Text(model.heroReason).font(.subheadline).foregroundStyle(.primary)
                         .accessibilitySortPriority(2)
                     if let pain = model.visiblePainGuidance { painLink(pain) }
                 }

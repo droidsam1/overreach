@@ -324,7 +324,7 @@ public struct TodayView: View {
         Card(radius: Radius.tile) {
             VStack(alignment: .leading, spacing: Spacing.small) {
                 Text(card.title).font(.headline).accessibilityAddTraits(.isHeader)
-                Text(card.summary).font(.subheadline).foregroundStyle(.secondary)
+                Text(card.summary).font(.subheadline).foregroundStyle(.primary)
                 if isRevealed(card.kind) {
                     optionDetails(card.kind)
                 } else {

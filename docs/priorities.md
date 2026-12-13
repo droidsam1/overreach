@@ -16,7 +16,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-1. [#666](https://github.com/droidsam1/overreach/issues/666) — Improve secondary body text contrast on Today cards.
 2. [#670](https://github.com/droidsam1/overreach/issues/670) — Keep Today’s primary action visible with three recovery signals.
 3. [#671](https://github.com/droidsam1/overreach/issues/671) — Show loading feedback at the Recovery root.
 4. [#672](https://github.com/droidsam1/overreach/issues/672) — Preserve Garmin action labels at compact accessibility text size.
