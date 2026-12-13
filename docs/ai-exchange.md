@@ -477,6 +477,8 @@ Version 1 keeps its own: [`schemas/overreach.plan.v1.schema.json`](schemas/overr
 - **No extra fields.** It has types, required fields, allowed values and ranges, and `additionalProperties: false`.
 - **Guidance in chat apps.** Chat apps cannot enforce a schema, so the app still validates everything. A test keeps
   the schema, the published file and the app's validation identical.
+- **Agent validator.** The offline [`package-plan` CLI and fallback instructions](coaching-cli.md#package-a-standalone-plan)
+  validate drafts and create the `.overreach` file. Context pack `imports[].validationGuide` links to the same guide.
 
 ### Validation
 

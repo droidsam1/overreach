@@ -5,6 +5,16 @@ import Foundation
 // MARK: - Correction for the AI
 
 extension PlanImporter {
+    /// Stable, user-readable diagnostics for tools that validate plans without an app preview.
+    public static func explanations(for issues: [PlanIssue]) -> [String] {
+        issues.map(explanation(of:))
+    }
+
+    /// Stable, user-readable warnings for tools that validate plans without an app preview.
+    public static func explanations(for warnings: [PlanWarning]) -> [String] {
+        warnings.map(explanation(of:))
+    }
+
     /// The text the user pastes back into the chat to get a fixed reply. English, for the AI. With only warnings,
     /// it asks to remove the ignored fields.
     public static func correctionPrompt(for issues: [PlanIssue], warnings: [PlanWarning] = []) -> String {

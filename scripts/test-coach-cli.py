@@ -36,6 +36,34 @@ def main():
             published = published.parent / "v2-routine-variants" / published.name
         assert run("schema", "--plan-version", version) == json.loads(published.read_text(encoding="utf-8"))
 
+    portable_fixtures = root / "docs" / "fixtures" / "plan-validation"
+    catalog_snapshot = root / "docs" / "plan-exercise-catalog.json"
+    assert run("exercise-catalog") == json.loads(catalog_snapshot.read_text(encoding="utf-8"))
+
+    with tempfile.TemporaryDirectory() as directory:
+        folder = Path(directory)
+        fixture_expectations = {
+            "valid-v1.json": True,
+            "valid-v2.json": True,
+            "invalid-unknown-exercise.json": False,
+            "invalid-duplicate-id.json": False,
+        }
+        for filename, expected in fixture_expectations.items():
+            source = portable_fixtures / filename
+            output = folder / f"{filename}.overreach"
+            result = run("package-plan", "--input", source, "--output", output, status=0 if expected else 4)
+            assert result["ok"] is expected
+            assert bool(result["issues"]) is (not expected)
+            if expected:
+                assert output.read_bytes()[:3] != b"\xef\xbb\xbf"
+                first = output.read_bytes()
+                second = folder / f"repeat-{filename}.overreach"
+                run("package-plan", "--input", source, "--output", second)
+                assert second.read_bytes() == first
+                assert json.loads(first)["format"] == "overreach.plan"
+            else:
+                assert not output.exists()
+
     with tempfile.TemporaryDirectory() as directory:
         folder = Path(directory)
         context_file = folder / "context.json"

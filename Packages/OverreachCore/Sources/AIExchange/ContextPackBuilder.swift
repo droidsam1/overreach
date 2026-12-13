@@ -127,7 +127,8 @@ public enum ContextPackBuilder {
             today: input.today,
             rotationAdjustments: scheduleChanges.isEmpty ? nil : scheduleChanges,
             imports: [.init(format: PlanMessage.formatName, version: PlanMessage.currentVersion,
-                            reference: PlanMessage.referenceURL, schema: PlanMessage.schemaURL)]
+                            reference: PlanMessage.referenceURL, schema: PlanMessage.schemaURL,
+                            validationGuide: PlanMessage.validationGuideURL)]
         )
     }
 

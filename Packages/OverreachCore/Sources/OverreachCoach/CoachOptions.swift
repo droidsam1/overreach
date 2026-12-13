@@ -5,6 +5,8 @@ struct CoachOptions {
     static let commands = [
         "capabilities",
         "schema [--plan-version 1|2]",
+        "package-plan --input FILE --output FILE.overreach",
+        "exercise-catalog",
         "catalog --input FILE [--source context|backup]",
         "current --input FILE [source and calendar options]",
         "report --input FILE [source and calendar options]",

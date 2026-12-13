@@ -157,6 +157,7 @@ struct ContextPackTests {
         #expect(pack.exercises.first?.progression?.scheme.type == "linearLoad")
         #expect(pack.exercises.last?.progression == nil)
         #expect(pack.exercises.last?.secondaryMuscles == ["triceps"])
+        #expect(pack.imports?.first?.validationGuide?.contains("coaching-cli.md") == true)
     }
 
     @Test func profileRoutinesAndCheckInsUseNamesAndDays() {

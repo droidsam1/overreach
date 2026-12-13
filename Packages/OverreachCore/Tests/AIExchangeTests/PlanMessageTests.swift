@@ -41,6 +41,20 @@ struct PlanMessageTests {
         #expect(try read("Sure! \(plan) Enjoy.").exerciseSettings?.count == 1)
     }
 
+    @Test func sharedPortableValidationFixturesMatchTheImporter() throws {
+        let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appending(path: "docs/fixtures/plan-validation")
+        for (name, expected) in [("valid-v1.json", true), ("valid-v2.json", true),
+                                 ("invalid-unknown-exercise.json", false), ("invalid-duplicate-id.json", false)] {
+            let data = try Data(contentsOf: fixtures.appending(path: name))
+            let message = try PlanMessageReader.read(data).get()
+            let result = PlanImporter.plan(message, exercises: ExerciseCatalog.builtIn, routines: [], settings: [:],
+                                           today: CalendarDay(year: 2026, month: 1, day: 1))
+            #expect(result.canImport == expected, "Fixture: \(name)")
+        }
+    }
+
     @Test func explainsWhatIsWrongWithTheText() {
         #expect(PlanMessageReader.read("No JSON here") == .failure(.noJSON))
         #expect(PlanMessageReader.read(#"{"format":"overreach.context","version":1}"#)

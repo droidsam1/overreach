@@ -248,6 +248,8 @@ public struct PlanMessage: Codable, Hashable, Sendable {
     static func fields(version: Int) -> [String: Set<String>] { version >= 2 ? fields : fieldsV1 }
 
     static let referenceURL = "https://github.com/droidsam1/overreach/blob/main/docs/ai-exchange.md"
+    static let validationGuideURL = "https://github.com/droidsam1/overreach/blob/main/docs/coaching-cli.md"
+        + "#package-a-standalone-plan"
     // Published revisions are frozen. Add a new path when the bundled contract changes.
     static let schemaURL = "https://raw.githubusercontent.com/droidsam1/overreach/main/docs/schemas/"
         + "v2-routine-variants/overreach.plan.v2.schema.json"
@@ -262,6 +264,9 @@ extension PlanMessage {
         (overreach.plan v2). Use only the fields in this installation's schema. Download: \(schemaURL)
         Reference: \(referenceURL)
         If you create a file for Overreach, save this exact JSON as `overreach-plan.overreach` (UTF-8 JSON, no wrapper).
+        Use JSON only: no comments, Markdown fences or trailing commas. If you cannot run a validator, check that each
+        routine has a name and exercise, IDs are unique, block routine references resolve, prescriptions belong to
+        their routines, and values use the schema's types and ranges. Do not claim automated validation ran.
 
         ```json
         \(jsonSchema)

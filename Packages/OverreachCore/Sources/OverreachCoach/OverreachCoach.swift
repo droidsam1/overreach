@@ -2,6 +2,18 @@ import AIExchange
 import Domain
 import Foundation
 
+private struct PackageResult: Encodable {
+    let isValid: Bool
+    let issues: [String]
+    let warnings: [String]
+    let output: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case isValid = "ok"
+        case issues, warnings, output
+    }
+}
+
 @main
 enum OverreachCoach {
     static func main() {
@@ -30,6 +42,13 @@ enum OverreachCoach {
         guard let command = arguments.first else { throw CoachFailure.usage }
         if command == "capabilities", arguments.count == 1 {
             try capabilities()
+            return 0
+        }
+        if command == "package-plan" {
+            return try packagePlan(Array(arguments.dropFirst()))
+        }
+        if command == "exercise-catalog", arguments.count == 1 {
+            try emit(Array(Set(ExerciseCatalog.builtIn.flatMap(\.knownNames))).sorted())
             return 0
         }
         let options = try CoachOptions(command, arguments: Array(arguments.dropFirst()))
@@ -61,6 +80,51 @@ enum OverreachCoach {
             return 0
         }
         return try evaluate(options, source: source, snapshot: snapshot)
+    }
+
+    private static func packagePlan(_ arguments: [String]) throws -> Int32 {
+        guard arguments.count == 4, arguments[0] == "--input", arguments[2] == "--output",
+              URL(fileURLWithPath: arguments[3]).pathExtension == "overreach" else {
+            throw CoachFailure.usage
+        }
+        let data = try CoachInput.read(arguments[1], limit: CoachInput.planLimit)
+        guard let text = String(data: data, encoding: .utf8) else { throw CoachFailure.malformed }
+        let message: PlanMessage
+        switch PlanMessageReader.read(text) {
+        case let .success(parsed): message = parsed
+        case let .failure(failure):
+            let failed = PlanImporter.failed(failure)
+            try emit(PackageResult(isValid: false, issues: PlanImporter.explanations(for: failed.issues),
+                                   warnings: [], output: nil))
+            return 4
+        }
+        let day = CalendarDay(year: 2026, month: 1, day: 1)
+        let planned = PlanImporter.plan(message, exercises: ExerciseCatalog.builtIn, routines: [], settings: [:],
+                                        today: day, calendar: Calendar(identifier: .gregorian))
+        let issues = PlanImporter.explanations(for: planned.issues)
+        let warnings = PlanImporter.explanations(for: planned.warnings)
+        guard planned.canImport else {
+            try emit(PackageResult(isValid: false, issues: issues, warnings: warnings, output: nil))
+            return 4
+        }
+        let artifactURL = URL(fileURLWithPath: arguments[3])
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        let canonicalData = try encoder.encode(message)
+        guard !FileManager.default.fileExists(atPath: artifactURL.path) else { throw CoachFailure.output }
+        do {
+            try canonicalData.write(to: artifactURL, options: .withoutOverwriting)
+            let written = try Data(contentsOf: artifactURL)
+            guard written == canonicalData, case .success = PlanMessageReader.read(written) else {
+                try? FileManager.default.removeItem(at: artifactURL)
+                throw CoachFailure.output
+            }
+        } catch {
+            try? FileManager.default.removeItem(at: artifactURL)
+            throw CoachFailure.output
+        }
+        try emit(PackageResult(isValid: true, issues: [], warnings: warnings, output: artifactURL.path))
+        return 0
     }
 
     private static func evaluate(

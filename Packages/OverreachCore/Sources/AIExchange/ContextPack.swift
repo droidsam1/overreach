@@ -62,6 +62,8 @@ public struct ContextPack: Codable, Hashable, Sendable {
         public var reference: String
         /// JSON Schema of the format. Optional, added after v1 shipped.
         public var schema: String?
+        /// Local/offline validator and packaging instructions. Optional for existing context readers.
+        public var validationGuide: String?
     }
 
     public struct AppInfo: Codable, Hashable, Sendable {

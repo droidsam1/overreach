@@ -84,3 +84,9 @@ negotiation, export preview and troubleshooting. See [AI exchange](ai-exchange.m
 and the evaluation semantics.
 
 For a compatible desktop client, see the optional [local MCP adapter](coaching-mcp.md).
+
+
+
+## Chat apps without code execution  Use the following instructions when the assistant cannot run the validator:  > Save the reply as `overreach-plan.overreach`. The file must contain only one JSON object, with no Markdown fences, > comments or trailing commas. Set `format` to `overreach.plan` and `version` to 1 or 2. Use the exact field names, > types, allowed values and ranges in the [v1 schema](schemas/overreach.plan.v1.schema.json) or the current > [v2 schema](schemas/v2-routine-variants/overreach.plan.v2.schema.json). Use exercise names from the `catalog` in > my Overreach context. Before sending, check that every routine has a name and at least one exercise; IDs are > unique; every block references a plan routine or an existing routine; prescriptions reference exercises in > their routine; and all dates, ranges and run references are valid. Do not claim that the plan passed automated > validation. I will review it in Overreach before importing.  Worked example (synthetic data only):  ```json {"format":"overreach.plan","version":1,"routines":[{"id":"starter","name":"Starter",  "focus":"strength","exercises":["Bench Press (Barbell)"]}]} ```
+
+
