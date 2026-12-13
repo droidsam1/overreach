@@ -8,38 +8,20 @@ Use one issue link and a short summary per row. Record prerequisites as GitHub i
 finishes a task, close the issue and update this list in the same PR. Link any remaining work to its own issue.
 Keep delivery history in the relevant design document or ADR.
 
-Reviewed 2026-12-12. Fix daily decisions, accessibility and planning first, then improve plan exchange. The Garmin Wake
-research tasks follow in dependency order. Hardware spikes require access to a Forerunner 265.
+Reviewed 2026-12-13. Fix daily decisions, accessibility and planning first, then improve plan exchange.
+
+The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clock/issues/1) lives in its own repository.
 
 ## Ready to implement
 
-2. [#634](https://github.com/droidsam1/overreach/issues/634) — Align error and retry patterns in Today, Plan and Recovery.
-3. [#584](https://github.com/droidsam1/overreach/issues/584) — Offer an optional easy return after a confirmed marathon.
-4. [#587](https://github.com/droidsam1/overreach/issues/587) — Compare effort across confirmed repeat easy runs, opt-in.
-7. [#542](https://github.com/droidsam1/overreach/issues/542) — Provide agent-friendly plan validation and packaging using the shared CLI contract.
-8. [#474](https://github.com/droidsam1/overreach/issues/474) — Package portable evidence-based coaching skills and orchestration.
-11. [#483](https://github.com/droidsam1/overreach/issues/483) — Add measurable skill goals and progression.
-12. [#500](https://github.com/droidsam1/overreach/issues/500) — Use environmental conditions to advise and compare runs.
-14. [#599](https://github.com/droidsam1/overreach/issues/599) — Garmin Wake S02 — Establish Connect IQ and Forerunner 265 capabilities.
-15. [#608](https://github.com/droidsam1/overreach/issues/608) — Garmin Wake S11 — Review sleep and circadian evidence.
-16. [#600](https://github.com/droidsam1/overreach/issues/600) — Garmin Wake S03 — Measure background scheduling.
-17. [#601](https://github.com/droidsam1/overreach/issues/601) — Garmin Wake S04 — Test background alert mechanisms.
-18. [#602](https://github.com/droidsam1/overreach/issues/602) — Garmin Wake S05 — Test sleep mode and Do Not Disturb behavior.
-19. [#603](https://github.com/droidsam1/overreach/issues/603) — Garmin Wake S06 — Probe available biomarker history.
-20. [#604](https://github.com/droidsam1/overreach/issues/604) — Garmin Wake S07 — Measure battery and native sleep tracking interference.
-21. [#605](https://github.com/droidsam1/overreach/issues/605) — Garmin Wake S08 — Test persistence and lifecycle failure modes.
-22. [#606](https://github.com/droidsam1/overreach/issues/606) — Garmin Wake S09 — Compare feasible wake architectures.
-23. [#607](https://github.com/droidsam1/overreach/issues/607) — Garmin Wake S10 — Prototype optional Overreach transport.
-24. [#609](https://github.com/droidsam1/overreach/issues/609) — Garmin Wake S12 — Implement and replay a portable offline wake policy.
-25. [#610](https://github.com/droidsam1/overreach/issues/610) — Garmin Wake S13 — Validate the integrated prototype on real hardware.
-26. [#611](https://github.com/droidsam1/overreach/issues/611) — Garmin Wake S14 — Check distribution and publication feasibility.
-27. [#479](https://github.com/droidsam1/overreach/issues/479) — Evaluate and build an optional least-privilege MCP adapter over the shared CLI contract.
-28. [#662](https://github.com/droidsam1/overreach/issues/662) — Research safe, valid peer comparisons for strength and running (Progress epic).
+1. [#542](https://github.com/droidsam1/overreach/issues/542) — Provide agent-friendly plan validation and packaging using the shared CLI contract.
+2. [#500](https://github.com/droidsam1/overreach/issues/500) — Use environmental conditions to advise and compare runs.
+3. [#479](https://github.com/droidsam1/overreach/issues/479) — Evaluate and build an optional least-privilege MCP adapter over the shared CLI contract.
+4. [#662](https://github.com/droidsam1/overreach/issues/662) — Research safe, valid peer comparisons for strength and running (Progress epic).
 
 ## Tracking
 
 - [#576](https://github.com/droidsam1/overreach/issues/576) — Strength and recovery evidence follow-ups.
-- [#597](https://github.com/droidsam1/overreach/issues/597) — Sleep & Circadian Intelligence research epic.
 - [#656](https://github.com/droidsam1/overreach/issues/656) — Progress redesign, personal coaching and evidence-based athlete benchmarks.
 - [#472](https://github.com/droidsam1/overreach/issues/472) — Model-independent coaching epic.
 - [#90](https://github.com/droidsam1/overreach/issues/90) — UX design reference. Device follow-up is listed below.
