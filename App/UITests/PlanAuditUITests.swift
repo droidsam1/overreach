@@ -65,10 +65,10 @@ final class PlanAuditUITests: XCTestCase {
         ]
         app.launch()
 
-        let recovery = app.buttons["Recovery"]
-        XCTAssertTrue(recovery.waitForExistence(timeout: 10))
-        recovery.tap()
-        let progress = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Progress")).firstMatch
+        let plan = app.buttons["Plan"]
+        XCTAssertTrue(plan.waitForExistence(timeout: 10))
+        plan.tap()
+        let progress = app.buttons["View progress"]
         XCTAssertTrue(progress.waitForExistence(timeout: 10))
         progress.tap()
         XCTAssertTrue(app.navigationBars["Progress"].waitForExistence(timeout: 10))
