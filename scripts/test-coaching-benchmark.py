@@ -26,7 +26,7 @@ def main():
             "generatedAt": "2027-01-03T12:00:00Z", "app": {"name": "Overreach"},
             "units": {"weight": "kg", "distance": "m", "duration": "s", "heartRate": "bpm", "hrv": "ms"},
             "period": {"from": "2026-11-23", "to": "2027-01-03"},
-            "athlete": {"goal": {"kind": "hybrid", "priority": "strength", "running": {
+            "athlete": {"goal": {"kind": "hybrid", "priorityLifts": [], "priority": "strength", "running": {
                 "distanceMeters": 5000, "aimsForPainFree": True, "continuous": True}}, "declaredBlocks": []},
             "catalog": ["Synthetic Squat", "Synthetic Press"], "routines": [],
             "exercises": [
