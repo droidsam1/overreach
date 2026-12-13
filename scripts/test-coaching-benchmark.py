@@ -44,7 +44,7 @@ def main():
         report_envelope = json.loads(report_process.stdout)
         report = report_envelope["result"]
         assert report["format"] == "overreach.analysis" and report["asOf"] == "2027-01-03"
-        assert report["period"] == {"from": "2026-11-23", "to": "2027-01-03"}
+        assert report["source"]["period"] == {"from": "2026-11-23", "to": "2027-01-03"}
 
         plan = {
             "format": "overreach.plan", "version": 2, "mode": "extend", "startDate": "2027-01-03",
