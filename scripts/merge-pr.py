@@ -169,13 +169,21 @@ def clean_up(branch):
 
     path = worktrees().get(branch)
     if path:
-        print(f"Branch {branch} is checked out in {path}. When you are done there, remove it from another "
-              f"directory with: git worktree remove {path} && git branch -D {branch}")
-        return
+        if Path(path).resolve() == ROOT.resolve():
+            print(f"WARN branch {branch} is checked out in the merge-pr.py repository ({path}); "
+                  "keeping the local branch")
+            return
+        status = subprocess.run(["git", "-C", path, "status", "--porcelain"], capture_output=True,
+                                text=True, check=True).stdout
+        if status:
+            print(f"WARN branch {branch} has uncommitted changes in {path}; keeping the worktree and local branch")
+            return
+        subprocess.run(["git", "worktree", "remove", "--", path], cwd=ROOT, check=True, capture_output=True)
+        print(f"Removed clean worktree {path}")
     exists = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"], cwd=ROOT,
                             capture_output=True).returncode == 0
     if exists:
-        subprocess.run(["git", "branch", "-D", branch], cwd=ROOT, check=True, capture_output=True)
+        subprocess.run(["git", "branch", "-d", branch], cwd=ROOT, check=True, capture_output=True)
         print(f"Deleted local branch {branch}")
 
 

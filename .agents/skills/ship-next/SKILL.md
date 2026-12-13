@@ -22,7 +22,9 @@ description: Claim and implement the next available Overreach priority in an iso
 ## CI and merge
 
 - **Checks only.** Run `python3 scripts/watch-prs.py 123 124` once for the batch. Report green and stop.
-- **Authorized merge.** Run `python3 scripts/merge-pr.py 123` once. It waits for CI and squash-merges.
+- **Authorized merge.** Run `python3 scripts/merge-pr.py 123` once. It waits for CI, squash-merges, and deletes the
+  remote branch and its clean local task worktree/branch. If the worktree has uncommitted changes, it keeps the
+  worktree and local branch and reports the path.
 - **Authorized batch.** Collect trusted owners’ explicit handoffs. Run one coordinator from a trusted checkout
   with `python3 scripts/merge-pr.py --queue 123@<full-sha> 124@<full-sha>` in dependency order. Replace the
   placeholders. Each PR waits its turn before updating. Owners leave the branches idle and handle cleanup.
