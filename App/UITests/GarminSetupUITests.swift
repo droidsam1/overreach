@@ -48,6 +48,13 @@ final class GarminSetupUITests: XCTestCase {
                 "Step 4. Tap Copy, then Done to come back here.",
             ])
 
+            let openGarmin = app.buttons["Open Garmin Connect"]
+            let alreadyHaveKey = app.buttons["I already have a key"]
+            XCTAssertTrue(openGarmin.exists, "Open action keeps its full label in \(appearance) mode")
+            XCTAssertTrue(alreadyHaveKey.exists, "Existing-key action keeps its full label in \(appearance) mode")
+            XCTAssertTrue(openGarmin.isHittable, "Open Garmin Connect is reachable in \(appearance) mode")
+            XCTAssertTrue(alreadyHaveKey.isHittable, "I already have a key is reachable in \(appearance) mode")
+
             let screenshot = XCTAttachment(screenshot: app.screenshot())
             screenshot.name = "Garmin create key steps - \(appearance)"
             screenshot.lifetime = .keepAlways

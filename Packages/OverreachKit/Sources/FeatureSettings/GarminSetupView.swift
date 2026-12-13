@@ -269,7 +269,9 @@ public struct GarminSetupView: View {
         case .createKey:
             VStack(spacing: Spacing.small) {
                 primaryButton("Open Garmin Connect", systemImage: "arrow.up.forward.app") { openGarmin() }
+                    .frame(maxWidth: .infinity, minHeight: 52)
                 Button("I already have a key") { model.next() }
+                    .frame(maxWidth: .infinity, minHeight: 52)
             }
         case .pasteKey:
             Button("Open Garmin Connect again", systemImage: "arrow.up.forward.app") { openGarmin() }
@@ -302,7 +304,7 @@ public struct GarminSetupView: View {
 
     private func hero(_ symbol: String) -> some View {
         Image(systemName: symbol)
-            .font(.system(size: heroSize, weight: .semibold))
+            .font(.system(size: typeSize.isAccessibilitySize ? min(heroSize, 44) : heroSize, weight: .semibold))
             .symbolRenderingMode(.hierarchical)
             .foregroundStyle(.tint)
             .symbolEffect(.bounce, options: .nonRepeating, value: model.step)
