@@ -19746,6 +19746,23 @@
         }
       }
     },
+    "Paste reply": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegar respuesta"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegar resposta"
+          }
+        }
+      }
+    },
     "Paste the correction into the chat and bring the new answer. Nothing was saved.": {
       "extractionState": "manual",
       "localizations": {
@@ -22619,6 +22636,23 @@
         }
       }
     },
+    "Report confirmed. Changes to report options require a fresh confirmation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe confirmado. Si cambias las opciones, tendrás que volver a confirmarlo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe confirmado. Se cambias as opcións, terás que confirmalo de novo."
+          }
+        }
+      }
+    },
     "Reps in reserve (RIR)": {
       "extractionState": "manual",
       "localizations": {
@@ -23720,6 +23754,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisa a dor ou as agulletas localizadas que indiquei nos meus check-ins. Valóraas xunto coa miña VFC, a miña frecuencia cardíaca en repouso, o sono, os check-ins e as miñas últimas sesións de forza e carreiras. Dime se debo adestrar, cambiar exercicios, deixar de correr ou ir a un profesional sanitario. Non diagnostiques. Se painGuidance nos datos é máis prudente que a túa lectura, segue ese criterio."
+          }
+        }
+      }
+    },
+    "Review the plan reply": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar la respuesta con el plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar a resposta co plan"
+          }
+        }
+      }
+    },
+    "Review the report, then confirm it to enable copying and sharing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa el informe y confírmalo para poder copiarlo y compartirlo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa o informe e confírmao para poder copialo e compartilo."
           }
         }
       }

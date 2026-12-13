@@ -133,6 +133,22 @@ struct PlanImportModelTests {
         #expect(try await store.allRoutines().isEmpty)
     }
 
+    @Test(arguments: ["es", "gl"])
+    func longLocalizedRepliesCanBePastedAndImportedFromFiles(_ language: String) async throws {
+        let (pastedModel, pastedStore) = makeModel()
+        let localizedLeadIn = language == "es" ? "Aquí tienes el plan. " : "Aquí tes o plan. "
+        let longReply = String(repeating: localizedLeadIn, count: 20) + answer
+        await pastedModel.read(pasted: [longReply])
+        #expect(pastedModel.preview?.canImport == true)
+        #expect(try await pastedStore.allRoutines().isEmpty)
+
+        let (fileModel, fileStore) = makeModel()
+        let accepted = await fileModel.read(fileData: Data(longReply.utf8), filenameExtension: "overreach")
+        #expect(accepted)
+        #expect(fileModel.preview?.canImport == true)
+        #expect(try await fileStore.allRoutines().isEmpty)
+    }
+
     @Test func detectsPlanJSONButDoesNotClaimOtherJSON() {
         let plan = "{\"format\":\"overreach.plan\",\"version\":1}"
         let context = "{\"format\":\"overreach.context\",\"version\":1}"

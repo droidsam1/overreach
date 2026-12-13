@@ -17,6 +17,7 @@ public struct AskAIView: View {
     @State private var didCopyFormat = false
     @State private var isPickingFile = false
     @State private var showsPreview = false
+    @State private var hasClipboardReply = false
 
     public init(model: AskAIModel, importer: PlanImportModel) {
         _model = State(initialValue: model)
@@ -25,6 +26,9 @@ public struct AskAIView: View {
 
     public var body: some View {
         Form {
+            if importer.preview != nil || importer.resultMessage != nil || hasClipboardReply {
+                answerSection
+            }
             if let guidance = model.fuellingGuidance {
                 Section {
                     Text(guidance.message)
@@ -105,6 +109,10 @@ public struct AskAIView: View {
                 InlineNotice(Text(message), tone: .critical) { Task { await model.prepare() } }
             }
             Section {
+                Text(model.message == nil ? "Review the report, then confirm it to enable copying and sharing." :
+                    "Report confirmed. Changes to report options require a fresh confirmation.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 Button("Preview report", systemImage: "doc.text.magnifyingglass") { showsPreview = true }
                     .disabled(model.previewMessage == nil)
                 if model.recommendsFile {
@@ -144,13 +152,20 @@ public struct AskAIView: View {
                     """
                 )
             }
-            answerSection
+            if importer.preview == nil, importer.resultMessage == nil, !hasClipboardReply {
+                answerSection
+            }
         }
         .navigationTitle("Ask AI")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .task { await model.prepare() }
+        .task {
+            #if canImport(UIKit)
+            hasClipboardReply = UIPasteboard.general.hasStrings
+            #endif
+            await model.prepare()
+        }
         .fileImporter(isPresented: $isPickingFile, allowedContentTypes: [.json, .plainText, .text]) { result in
             readPicked(result)
         }
@@ -202,6 +217,16 @@ public struct AskAIView: View {
 
     private var answerSection: some View {
         Section {
+            if hasClipboardReply && importer.preview == nil {
+                PasteButton(payloadType: String.self) { [importer] texts in
+                    Task { @MainActor in
+                        await importer.read(pasted: texts)
+                        hasClipboardReply = false
+                    }
+                } label: {
+                    Label("Paste reply", systemImage: "doc.on.clipboard")
+                }
+            }
             Button {
                 copyToClipboard(importer.formatGuide)
                 didCopyFormat = true
@@ -223,7 +248,7 @@ public struct AskAIView: View {
                 InlineNotice(Text(message), tone: .critical)
             }
         } header: {
-            Text("Import the reply")
+            Text(importer.preview == nil ? "Import the reply" : "Review the plan reply")
         } footer: {
             Text(
                 """

@@ -18,7 +18,6 @@ research tasks follow in dependency order. Hardware spikes require access to a F
 3. [#584](https://github.com/droidsam1/overreach/issues/584) — Offer an optional easy return after a confirmed marathon.
 4. [#587](https://github.com/droidsam1/overreach/issues/587) — Compare effort across confirmed repeat easy runs, opt-in.
 5. [#541](https://github.com/droidsam1/overreach/issues/541) — Open the plan preview from a copied reply or Shortcut.
-6. [#633](https://github.com/droidsam1/overreach/issues/633) — Make report sharing and plan import independently discoverable.
 7. [#542](https://github.com/droidsam1/overreach/issues/542) — Provide agent-friendly plan validation and packaging using the shared CLI contract.
 8. [#474](https://github.com/droidsam1/overreach/issues/474) — Package portable evidence-based coaching skills and orchestration.
 9. [#478](https://github.com/droidsam1/overreach/issues/478) — Benchmark coaching workflows using synthetic evaluations.
