@@ -220,14 +220,18 @@ public struct AskAIView: View {
     private var answerSection: some View {
         Section {
             if hasClipboardReply && importer.preview == nil {
-                PasteButton(payloadType: String.self) { [importer] texts in
-                    Task { @MainActor in
-                        await importer.read(pasted: texts)
-                        hasClipboardReply = false
-                        importer.isShowingPreview = true
+                HStack {
+                    Text("Import copied reply")
+                    Spacer()
+                    PasteButton(payloadType: String.self) { [importer] texts in
+                        Task { @MainActor in
+                            await importer.read(pasted: texts)
+                            hasClipboardReply = false
+                            importer.isShowingPreview = true
+                        }
                     }
+                    .accessibilityLabel("Import copied reply")
                 }
-                .accessibilityLabel("Import copied reply")
             }
             Button {
                 copyToClipboard(importer.formatGuide)
