@@ -48,7 +48,7 @@ struct OverreachPlanShortcuts: AppShortcutsProvider {
             intent: ImportPlanFromFileIntent(),
             phrases: ["Import plan file"],
             shortTitle: "Import plan file",
-            systemImageName: "doc"
+            systemImageName: "doc.text"
         )
     }
 }
