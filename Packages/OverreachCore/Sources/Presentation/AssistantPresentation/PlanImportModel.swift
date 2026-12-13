@@ -12,6 +12,15 @@ import TrainingServices
 @Observable
 public final class PlanImportModel {
     public static let maximumFileBytes = 1_048_576
+    public static let clipboardBannerPreferenceKey = "replyImportBannerEnabled"
+    public static let intentSymbols = ["doc.on.clipboard", "doc"]
+    public static let defaultPlanExtension = "overreach"
+    public static let correctionAssistantURLs = ["https://chatgpt.com", "https://claude.ai"]
+    public static let clipboardIntentKind = "clipboard"
+    public static let fileIntentKind = "file"
+    public static let pendingIntentKindKey = "pendingPlanImportKind"
+    public static let pendingIntentFilePathKey = "pendingShortcutPlanPath"
+    public static let pendingIntentFilename = "overreach-shortcut-plan.json"
     public struct RoutineRow: Identifiable, Hashable, Sendable {
         public let id: UUID
         public let name: String
@@ -173,6 +182,20 @@ public final class PlanImportModel {
         pending = planned
         outcome = planned.outcome(over: profile, today: CalendarDay(clock(), calendar: calendar), calendar: calendar)
         preview = makePreview(planned)
+    }
+
+    /// Reads clipboard text only in response to an explicit paste or Shortcut action.
+    public func readClipboard(_ text: String?) async {
+        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            await read(text: "")
+            return
+        }
+        await read(text: text)
+    }
+
+    public static func isPlanText(_ text: String) -> Bool {
+        if case .success = PlanMessageReader.read(text) { return true }
+        return false
     }
 
     /// Recorded runs of the last 30 days from every source, Garmin runs without a planned entry included.

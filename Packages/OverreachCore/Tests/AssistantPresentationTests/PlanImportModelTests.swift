@@ -110,6 +110,22 @@ struct PlanImportModelTests {
         #expect(model.preview?.issues == ["No plan found. Copy the reply format into the chat and ask again."])
     }
 
+    @Test func clipboardInputUsesTheMessageReaderWithoutSaving() async throws {
+        let (model, store) = makeModel()
+        await model.readClipboard(answer)
+        #expect(model.preview?.canImport == true)
+        #expect(try await store.allRoutines().isEmpty)
+        await model.readClipboard("   ")
+        #expect(model.preview?.issues.first?.contains("No plan found") == true)
+        await model.readClipboard("garbage")
+        #expect(model.preview?.correction != nil)
+    }
+
+    @Test func shortcutTextDetectionRoutesOnlyPlanMessages() {
+        #expect(PlanImportModel.isPlanText(answer))
+        #expect(!PlanImportModel.isPlanText("ordinary copied text"))
+    }
+
     @Test func cancellingDropsThePreview() async {
         let (model, _) = makeModel()
         await model.read(text: answer)

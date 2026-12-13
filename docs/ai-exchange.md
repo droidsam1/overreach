@@ -260,8 +260,9 @@ dated runs from `asOf` on. Week adjustments stay in the block as the context giv
 ## `overreach.plan` v2 — AI → app
 
 The user copies the reply format from **Plan → Ask AI → Import the reply → Copy the reply format** into the chat when they want
-routines, exercise settings, a multi-week plan, a hybrid goal or planned runs (ADR-0054). The AI answers with one JSON code block. The user pastes the whole answer, or opens
-it as a file. The app shows what would change and saves nothing until the user confirms.
+routines, exercise settings, a multi-week plan, a hybrid goal or planned runs (ADR-0054). The AI answers with one JSON code block. In Overreach, **Import copied reply** reads the clipboard after the user taps it and opens the preview directly; fenced JSON and surrounding prose are accepted. **Import reply file** and **Copy the reply format** remain beside it. Empty, unrelated and unreadable content is explained in the preview with a correction prompt when possible. The app saves nothing until the user confirms.
+
+The **Import plan from clipboard** and **Import plan from file** App Shortcuts open the same review flow and never save. Siri can invoke the clipboard action with “Import plan from clipboard in Overreach”; the shortcuts can also be added to Home Screen, Action Button or Back Tap. The optional **Show reply ready banner when returning to Overreach** setting is off by default. When enabled, returning to the app checks whether the clipboard contains an Overreach plan and shows a banner; tapping it reads the text and opens the preview.
 For **Open in**, save the exact JSON object as `overreach-plan.overreach` (plain UTF-8 JSON with no wrapper). `.json` and `.txt` files are also accepted when their top-level `format` starts with `overreach.`; ordinary JSON files are not claimed.
 Files must be non-empty UTF-8 and no larger than 1 MiB. To check the system flow, save the example below as `overreach-plan.overreach`, open its share sheet or Files action, choose Overreach, and verify that the import preview appears without saving until **Confirm**.
 

@@ -16,6 +16,7 @@ import PlanPresentation
 import SettingsPresentation
 import SwiftUI
 import TodayPresentation
+import UIKit
 import TrendsPresentation
 import WorkoutPresentation
 
@@ -367,6 +368,8 @@ private struct PlanDocumentHost<Content: View>: View {
     @State private var queuedURLs: [URL] = []
     @State private var isShowingPreview = false
     @State private var error: String?
+    @AppStorage(PlanImportModel.clipboardBannerPreferenceKey) private var clipboardBannerEnabled = false
+    @State private var clipboardBanner = false
 
     var body: some View {
         content
@@ -379,6 +382,25 @@ private struct PlanDocumentHost<Content: View>: View {
                 Task { await presentNext() }
             }
             .onChange(of: retryToken) { Task { await presentNext() } }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                if UserDefaults.standard.string(forKey: PlanImportModel.pendingIntentKindKey) != nil {
+                    Task { await consumeShortcutRequest() }
+                    return
+                }
+                guard clipboardBannerEnabled else { return }
+                clipboardBanner = UIPasteboard.general.string.map(PlanImportModel.isPlanText) ?? false
+            }
+            .overlay(alignment: .top) {
+                if clipboardBanner {
+                    Button("Reply ready to import") {
+                        clipboardBanner = false
+                        Task { await importer.readClipboard(UIPasteboard.general.string); isShowingPreview = true }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .padding()
+                }
+            }
             .sheet(isPresented: $isShowingPreview, onDismiss: previewDismissed) {
                 PlanImportPreviewView(model: importer)
             }
@@ -390,6 +412,23 @@ private struct PlanDocumentHost<Content: View>: View {
             .onChange(of: importer.preview) {
                 if importer.preview != nil { isShowingPreview = true }
             }
+    }
+
+    @MainActor private func consumeShortcutRequest() async {
+        guard let kind = UserDefaults.standard.string(forKey: PlanImportModel.pendingIntentKindKey) else { return }
+        UserDefaults.standard.removeObject(forKey: PlanImportModel.pendingIntentKindKey)
+        if kind == PlanImportModel.clipboardIntentKind {
+            await importer.readClipboard(UIPasteboard.general.string)
+        } else if let path = UserDefaults.standard.string(forKey: PlanImportModel.pendingIntentFilePathKey) {
+            UserDefaults.standard.removeObject(forKey: PlanImportModel.pendingIntentFilePathKey)
+            defer { try? FileManager.default.removeItem(atPath: path) }
+            if let data = try? Data(contentsOf: URL(fileURLWithPath: path)) {
+                await importer.read(fileData: data)
+            } else {
+                importer.fileCouldNotBeOpened()
+            }
+        }
+        isShowingPreview = true
     }
 
     @MainActor private func presentNext() async {

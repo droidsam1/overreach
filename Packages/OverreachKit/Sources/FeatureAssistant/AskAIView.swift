@@ -18,6 +18,8 @@ public struct AskAIView: View {
     @State private var isPickingFile = false
     @State private var showsPreview = false
     @State private var hasClipboardReply = false
+    @State private var showsAssistantPicker = false
+    @AppStorage(PlanImportModel.clipboardBannerPreferenceKey) private var clipboardBannerEnabled = false
 
     public init(model: AskAIModel, importer: PlanImportModel) {
         _model = State(initialValue: model)
@@ -222,9 +224,10 @@ public struct AskAIView: View {
                     Task { @MainActor in
                         await importer.read(pasted: texts)
                         hasClipboardReply = false
+                        importer.isShowingPreview = true
                     }
                 }
-                .accessibilityLabel("Paste reply")
+                .accessibilityLabel("Import copied reply")
             }
             Button {
                 copyToClipboard(importer.formatGuide)
@@ -236,23 +239,21 @@ public struct AskAIView: View {
                     Label("Copy the reply format", systemImage: "curlybraces")
                 }
             }
-            PasteButton(payloadType: String.self) { [importer] texts in
-                Task { @MainActor in await importer.read(pasted: texts) }
-            }
             Button("Import reply file…", systemImage: "folder") { isPickingFile = true }
-            if let result = importer.resultMessage {
-                InlineNotice(Text(result), tone: .positive)
-            }
+            Toggle("Show reply ready banner when returning to Overreach", isOn: $clipboardBannerEnabled)
             if let message = importer.errorMessage {
                 InlineNotice(Text(message), tone: .critical)
+            }
+            if let result = importer.resultMessage {
+                InlineNotice(Text(result), tone: .positive)
             }
         } header: {
             Text(importer.preview == nil ? "Import the reply" : "Review the plan reply")
         } footer: {
             Text(
                 """
-                Copy the reply format into the chat when you want routines or exercise settings. Then paste the \
-                AI's answer here: you see every change before it is saved.
+                Copy the reply format into the chat when you want routines or exercise settings. Then import the \
+                copied answer here: you see every change before it is saved. The optional banner checks when you return.
                 """
             )
         }
@@ -281,6 +282,8 @@ public struct AskAIView: View {
 /// What an AI answer would change, with the problems that block it and a correction to send back.
 public struct PlanImportPreviewView: View {
     let model: PlanImportModel
+    @State private var showsAssistantPicker = false
+    @Environment(\.openURL) private var openURL
     @State private var didCopyCorrection = false
     @State private var note = ""
     @State private var didCopyRevision = false
@@ -303,9 +306,13 @@ public struct PlanImportPreviewView: View {
                                 Button {
                                     copyToClipboard(correction)
                                     didCopyCorrection = true
+                                    showsAssistantPicker = true
                                 } label: {
                                     if didCopyCorrection {
-                                        Label("Copied", systemImage: "checkmark")
+                                        Label(
+                                            "Copy correction and return to the AI",
+                                            systemImage: "arrowshape.turn.up.right"
+                                        )
                                     } else {
                                         Label("Copy the correction for the AI", systemImage: "doc.on.doc")
                                     }
@@ -401,6 +408,11 @@ public struct PlanImportPreviewView: View {
                     }
                 }
             }
+            .confirmationDialog("Copy correction and return to the AI", isPresented: $showsAssistantPicker) {
+                Button("Open ChatGPT") { openAssistant(PlanImportModel.correctionAssistantURLs[0]) }
+                Button("Open Claude") { openAssistant(PlanImportModel.correctionAssistantURLs[1]) }
+                Button("Cancel", role: .cancel) {}
+            } message: { Text("The correction is copied. Choose the assistant app to return to.") }
             .navigationTitle("AI plan")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -415,6 +427,11 @@ public struct PlanImportPreviewView: View {
                 }
             }
         }
+    }
+
+    private func openAssistant(_ value: String) {
+        guard let url = URL(string: value) else { return }
+        openURL(url)
     }
 }
 

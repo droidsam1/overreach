@@ -1,0 +1,52 @@
+import AppIntents
+import AssistantPresentation
+import Foundation
+
+struct ImportPlanFromClipboardIntent: AppIntent {
+    static var title: LocalizedStringResource = "Import plan from clipboard"
+    static var description = IntentDescription("Review an Overreach plan copied from an AI reply.")
+    static var openAppWhenRun = true
+
+    func perform() async throws -> some IntentResult {
+        UserDefaults.standard.set(PlanImportModel.clipboardIntentKind,
+                                  forKey: PlanImportModel.pendingIntentKindKey)
+        return .result()
+    }
+}
+
+struct ImportPlanFromFileIntent: AppIntent {
+    static var title: LocalizedStringResource = "Import plan from file"
+    static var description = IntentDescription("Open an Overreach plan file for review.")
+    @Parameter(title: "Overreach plan file", supportedTypeIdentifiers: ["com.droidsam.overreach.plan"])
+    var file: IntentFile?
+
+    func perform() async throws -> some IntentResult {
+        guard let file, let data = try? file.data, data.count <= PlanImportModel.maximumFileBytes,
+              let text = String(data: data, encoding: .utf8), PlanImportModel.isPlanText(text) else {
+            return .result(dialog: "The selected file is not a readable Overreach plan.")
+        }
+        let fileURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(PlanImportModel.pendingIntentFilename)
+        try data.write(to: fileURL, options: .atomic)
+        UserDefaults.standard.set(fileURL.path, forKey: PlanImportModel.pendingIntentFilePathKey)
+        UserDefaults.standard.set(PlanImportModel.fileIntentKind, forKey: PlanImportModel.pendingIntentKindKey)
+        return .result()
+    }
+}
+
+struct OverreachPlanShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(
+            intent: ImportPlanFromClipboardIntent(),
+            phrases: ["Import plan from clipboard"],
+            shortTitle: "Import plan",
+            systemImageName: PlanImportModel.intentSymbols[0]
+        )
+        AppShortcut(
+            intent: ImportPlanFromFileIntent(),
+            phrases: ["Import plan file"],
+            shortTitle: "Import plan file",
+            systemImageName: PlanImportModel.intentSymbols[1]
+        )
+    }
+}

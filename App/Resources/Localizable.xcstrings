@@ -5619,6 +5619,23 @@
         }
       }
     },
+    "Copy correction and return to the AI": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar la corrección y volver a la IA"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar a corrección e volver á IA"
+          }
+        }
+      }
+    },
     "Copy fills in the muscles below. Merge moves this exercise's history to the other one.": {
       "extractionState": "manual",
       "localizations": {
@@ -5721,19 +5738,19 @@
         }
       }
     },
-    "Copy the reply format into the chat when you want routines or exercise settings. Then paste the AI's answer here: you see every change before it is saved.": {
+    "Copy the reply format into the chat when you want routines or exercise settings. Then import the copied answer here: you see every change before it is saved. The optional banner checks when you return.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copia el formato de respuesta en el chat cuando quieras rutinas o ajustes de ejercicios. Después pega aquí la respuesta de la IA: verás cada cambio antes de guardarlo."
+            "value": "Copia el formato de respuesta en el chat para pedir rutinas o ajustes de ejercicios. Después, importa aquí la respuesta copiada: verás cada cambio antes de guardarlo. El aviso opcional comprueba el portapapeles al volver."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copia o formato de resposta no chat cando queiras rutinas ou axustes de exercicios. Despois pega aquí a resposta da IA: verás cada cambio antes de gardalo."
+            "value": "Copia o formato de resposta no chat para pedir rutinas ou axustes de exercicios. Despois, importa aquí a resposta copiada: verás cada cambio antes de gardalo. O aviso opcional comproba o portapapeis ao volver."
           }
         }
       }
@@ -12266,6 +12283,23 @@
         }
       }
     },
+    "Import copied reply": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar respuesta copiada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar resposta copiada"
+          }
+        }
+      }
+    },
     "Import from Strong": {
       "extractionState": "manual",
       "localizations": {
@@ -12279,6 +12313,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Importar desde Strong"
+          }
+        }
+      }
+    },
+    "Import plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar plan"
+          }
+        }
+      }
+    },
+    "Import plan file": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar archivo de plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar ficheiro de plan"
+          }
+        }
+      }
+    },
+    "Import plan from clipboard": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar plan del portapapeles"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar plan do portapapeis"
+          }
+        }
+      }
+    },
+    "Import plan from file": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar plan de un archivo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar plan dun ficheiro"
           }
         }
       }
@@ -18522,6 +18624,40 @@
         }
       }
     },
+    "Open ChatGPT": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ChatGPT"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ChatGPT"
+          }
+        }
+      }
+    },
+    "Open Claude": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Claude"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Claude"
+          }
+        }
+      }
+    },
     "Open Garmin Connect": {
       "extractionState": "manual",
       "localizations": {
@@ -18586,6 +18722,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir Adestrar"
+          }
+        }
+      }
+    },
+    "Open an Overreach plan file for review.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir un archivo de plan de Overreach para revisarlo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir un ficheiro de plan de Overreach para revisalo."
           }
         }
       }
@@ -19287,6 +19440,23 @@
         }
       }
     },
+    "Overreach plan file": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo de plan de Overreach"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficheiro de plan de Overreach"
+          }
+        }
+      }
+    },
     "Overreach saves a coarse area for the forecast. Update it if you move to another area.": {
       "extractionState": "manual",
       "localizations": {
@@ -19742,23 +19912,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Días de adestramento pasados"
-          }
-        }
-      }
-    },
-    "Paste reply": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pegar respuesta"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pegar resposta"
           }
         }
       }
@@ -22636,6 +22789,23 @@
         }
       }
     },
+    "Reply ready to import": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respuesta lista para importar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resposta lista para importar"
+          }
+        }
+      }
+    },
     "Report confirmed. Changes to report options require a fresh confirmation.": {
       "extractionState": "manual",
       "localizations": {
@@ -23363,6 +23533,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volve adestrar de xeito gradual tras a enfermidade."
+          }
+        }
+      }
+    },
+    "Review an Overreach plan copied from an AI reply.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar un plan de Overreach copiado de una respuesta de IA."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar un plan de Overreach copiado dunha resposta de IA."
           }
         }
       }
@@ -26100,6 +26287,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amosar como"
+          }
+        }
+      }
+    },
+    "Show reply ready banner when returning to Overreach": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar aviso de respuesta lista al volver a Overreach"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amosar aviso de resposta lista ao volver a Overreach"
           }
         }
       }
@@ -29062,6 +29266,23 @@
         }
       }
     },
+    "The correction is copied. Choose the assistant app to return to.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La corrección está copiada. Elige la aplicación de IA a la que volver."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A corrección está copiada. Escolle a aplicación de IA á que volver."
+          }
+        }
+      }
+    },
     "The end time is before the start time.": {
       "extractionState": "manual",
       "localizations": {
@@ -29585,6 +29806,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os mesmos pesos resultan máis duros en {1} exercicios (sobe o RPE)."
+          }
+        }
+      }
+    },
+    "The selected file is not a readable Overreach plan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo seleccionado no es un plan de Overreach legible."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ficheiro seleccionado non é un plan de Overreach lexible."
           }
         }
       }
