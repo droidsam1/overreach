@@ -115,6 +115,11 @@ public struct PlanImport: Hashable, Sendable {
 
 /// Turns an `overreach.plan` message into changes against the user's data (ADR-0017). Pure.
 public enum PlanImporter {
+    private struct SkillGoalContext {
+        let kind: Routine.Kind?
+        let exercises: [Exercise]
+        let lookup: ExerciseLookup
+    }
     static let focusValues = "strength, hypertrophy, mixed or endurance"
     static let setRange = 1...10
     static let repRange = 1...50
@@ -234,6 +239,9 @@ public enum PlanImporter {
         ), let holds = holds(proposal.prescriptions ?? [], in: resolved, field: "routines[\(index)]",
                              lookup: lookup, issues: &issues)
         else { return nil }
+        let skillGoal = skillGoal(proposal.skillGoal, field: "routines[\(index)].skillGoal",
+                                  context: SkillGoalContext(kind: kind, exercises: resolved, lookup: lookup),
+                                  issues: &issues)
 
         let stableID = UUID.stable("ai-routine|\(key)")
         let match = existing.first { $0.id == stableID }
@@ -249,10 +257,83 @@ public enum PlanImporter {
         }
         let routine = Routine(
             id: match?.id ?? stableID, name: name, focus: focus, exerciseIDs: resolved.map(\.id),
-            prescriptions: prescriptions, kind: kind, holds: holds
+            prescriptions: prescriptions, kind: kind, holds: holds, skillGoal: skillGoal
         )
         let ordered = routine.exerciseIDs.compactMap { id in resolved.first { $0.id == id } }
         return .init(routine: routine, isUpdate: match != nil, exercises: ordered)
+    }
+
+    private static func skillGoal(
+        _ proposal: PlanMessage.SkillGoalProposal?, field: String, context: SkillGoalContext,
+        issues: inout [PlanIssue]
+    ) -> SkillGoal? {
+        guard let proposal else { return nil }
+        guard context.kind == .skill else {
+            issues.append(.invalidValue(field: field, value: "present", expected: "a goal on a skill routine"))
+            return nil
+        }
+        guard let value = proposal.measure, let measure = SkillGoal.Measure(rawValue: value) else {
+            issues.append(.invalidValue(field: "\(field).measure", value: proposal.measure ?? "missing",
+                                        expected: "holdSeconds, reps or level"))
+            return nil
+        }
+        switch measure {
+        case .holdSeconds, .reps:
+            return measuredSkillGoal(proposal, measure: measure, field: field, context: context, issues: &issues)
+        case .level:
+            return levelSkillGoal(proposal, field: field, context: context, issues: &issues)
+        }
+    }
+
+    private static func measuredSkillGoal(
+        _ proposal: PlanMessage.SkillGoalProposal, measure: SkillGoal.Measure, field: String,
+        context: SkillGoalContext, issues: inout [PlanIssue]
+    ) -> SkillGoal? {
+        let target = proposal.target ?? 0
+        let range = measure == .holdSeconds ? 1...600 : 1...50
+        guard range.contains(target) else {
+            issues.append(.invalidValue(field: "\(field).target", value: "\(target)",
+                                        expected: "\(range.lowerBound) to \(range.upperBound)"))
+            return nil
+        }
+        guard let name = proposal.exercise, let exercise = context.lookup.resolve(name, issues: &issues) else {
+            if proposal.exercise == nil {
+                issues.append(.invalidValue(field: "\(field).exercise", value: "missing",
+                                            expected: "one exercise in the routine"))
+            }
+            return nil
+        }
+        guard context.exercises.contains(where: { $0.id == exercise.id }) else {
+            issues.append(.invalidValue(field: "\(field).exercise", value: name,
+                                        expected: "an exercise in this routine"))
+            return nil
+        }
+        return SkillGoal(measure: measure, exerciseID: exercise.id, target: target)
+    }
+
+    private static func levelSkillGoal(
+        _ proposal: PlanMessage.SkillGoalProposal, field: String, context: SkillGoalContext,
+        issues: inout [PlanIssue]
+    ) -> SkillGoal? {
+        guard let names = proposal.levels, names.count >= 2 else {
+            issues.append(.invalidValue(field: "\(field).levels", value: "missing or too short",
+                                        expected: "at least two ordered exercises in the routine"))
+            return nil
+        }
+        let resolved = names.compactMap { context.lookup.resolve($0, issues: &issues) }
+        guard resolved.count == names.count, Set(resolved.map(\.id)).count == resolved.count,
+              resolved.allSatisfy({ level in context.exercises.contains(where: { $0.id == level.id }) }) else {
+            issues.append(.invalidValue(field: "\(field).levels", value: names.joined(separator: ", "),
+                                        expected: "unique exercises in this routine"))
+            return nil
+        }
+        let target = proposal.target ?? 0
+        guard (1...resolved.count).contains(target) else {
+            issues.append(.invalidValue(field: "\(field).target", value: "\(target)",
+                                        expected: "1 to \(resolved.count)"))
+            return nil
+        }
+        return SkillGoal(measure: .level, levels: resolved.map(\.id), target: target)
     }
 
     // MARK: - Exercise settings

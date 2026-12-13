@@ -55,6 +55,21 @@ public struct PlanProgressView: View {
                         }
                     }
                 }
+                if !model.skillGoalRows.isEmpty {
+                    Card {
+                        VStack(alignment: .leading, spacing: Spacing.small) {
+                            SectionHeader(Text("Skill goals"))
+                            ForEach(model.skillGoalRows) { row in
+                                VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                                    Text(row.title).font(.headline)
+                                    Text(row.goal).font(.subheadline)
+                                    Text(row.progress).font(.footnote).foregroundStyle(.secondary)
+                                }
+                                .accessibilityElement(children: .combine)
+                            }
+                        }
+                    }
+                }
                 if model.hasRecoveryHistory {
                     Card {
                         VStack(alignment: .leading, spacing: Spacing.small) {

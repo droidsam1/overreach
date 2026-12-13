@@ -27,6 +27,27 @@ public struct RoutineHold: Hashable, Codable, Sendable {
     }
 }
 
+/// A measurable target for a skill routine. The ordered exercises describe progression levels; otherwise the
+/// target is a hold duration or repetition count for one exercise. Optional so backups predating goals still read.
+public struct SkillGoal: Hashable, Codable, Sendable {
+    public enum Measure: String, Codable, Hashable, Sendable { case holdSeconds, reps, level }
+
+    public var measure: Measure
+    /// Exercise measured for hold-time or repetition goals.
+    public var exerciseID: UUID?
+    /// Ordered variation exercises for a progression-level goal, easiest first.
+    public var levels: [UUID]?
+    /// Seconds, repetitions, or a 1-based level, according to `measure`.
+    public var target: Int
+
+    public init(measure: Measure, exerciseID: UUID? = nil, levels: [UUID]? = nil, target: Int) {
+        self.measure = measure
+        self.exerciseID = exerciseID
+        self.levels = levels
+        self.target = target
+    }
+}
+
 /// A session template: a name, an optional focus and an ordered list of exercises. It stores no weights or reps:
 /// the progression engine prefills them from history when a session starts.
 public struct Routine: Identifiable, Hashable, Codable, Sendable {
@@ -42,6 +63,8 @@ public struct Routine: Identifiable, Hashable, Codable, Sendable {
     public var kind: Kind?
     /// Timed sets for holds of this routine, at most one per exercise of the routine.
     public private(set) var holds: [RoutineHold]
+    /// A measurable target for a skill routine. Older routines have none.
+    public private(set) var skillGoal: SkillGoal?
     public private(set) var pairs: [ExercisePair]
 
     public enum Kind: String, Codable, Sendable, CaseIterable {
@@ -51,6 +74,7 @@ public struct Routine: Identifiable, Hashable, Codable, Sendable {
     public init(
         id: UUID = UUID(), name: String, focus: TrainingFocus? = nil, exerciseIDs: [UUID] = [],
         prescriptions: [RoutinePrescription] = [], kind: Kind? = nil, holds: [RoutineHold] = [],
+        skillGoal: SkillGoal? = nil,
         pairs: [ExercisePair] = []
     ) {
         self.id = id
@@ -60,6 +84,7 @@ public struct Routine: Identifiable, Hashable, Codable, Sendable {
         self.prescriptions = []
         self.kind = kind
         self.holds = []
+        self.skillGoal = Self.validSkillGoal(skillGoal, kind: kind, exerciseIDs: self.exerciseIDs)
         self.pairs = []
         setPrescriptions(prescriptions)
         setHolds(holds)
@@ -105,7 +130,26 @@ public struct Routine: Identifiable, Hashable, Codable, Sendable {
         exerciseIDs = Self.withoutRepeats(ids)
         setPrescriptions(prescriptions)
         setHolds(holds)
+        skillGoal = Self.validSkillGoal(skillGoal, kind: kind, exerciseIDs: exerciseIDs)
         pairs = pairs.filter { ExercisePair.valid([$0], in: exerciseIDs) }
+    }
+
+    private static func validSkillGoal(
+        _ goal: SkillGoal?, kind: Kind?, exerciseIDs: [UUID]
+    ) -> SkillGoal? {
+        guard let goal, kind == .skill else { return nil }
+        switch goal.measure {
+        case .holdSeconds:
+            guard let id = goal.exerciseID, exerciseIDs.contains(id),
+                  (1...600).contains(goal.target) else { return nil }
+        case .reps:
+            guard let id = goal.exerciseID, exerciseIDs.contains(id),
+                  (1...50).contains(goal.target) else { return nil }
+        case .level:
+            guard let levels = goal.levels, levels.count >= 2, Set(levels).count == levels.count,
+                  levels.allSatisfy(exerciseIDs.contains), (1...levels.count).contains(goal.target) else { return nil }
+        }
+        return goal
     }
 
     @discardableResult
@@ -123,7 +167,7 @@ public struct Routine: Identifiable, Hashable, Codable, Sendable {
 
 extension Routine {
     private enum CodingKeys: String, CodingKey {
-        case id, name, focus, exerciseIDs, prescriptions, kind, holds, pairs
+        case id, name, focus, exerciseIDs, prescriptions, kind, holds, skillGoal, pairs
     }
 
     /// Tolerant decoding (ADR-0018): routines saved before prescriptions existed have none.
@@ -143,7 +187,8 @@ extension Routine {
             exerciseIDs: try container.decode([UUID].self, forKey: .exerciseIDs),
             prescriptions: try container.decodeIfPresent([RoutinePrescription].self, forKey: .prescriptions) ?? [],
             kind: try container.decodeIfPresent(Kind.self, forKey: .kind),
-            holds: try container.decodeIfPresent([RoutineHold].self, forKey: .holds) ?? [], pairs: pairs
+            holds: try container.decodeIfPresent([RoutineHold].self, forKey: .holds) ?? [],
+            skillGoal: try container.decodeIfPresent(SkillGoal.self, forKey: .skillGoal), pairs: pairs
         )
     }
 }

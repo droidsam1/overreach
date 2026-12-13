@@ -11484,6 +11484,23 @@
         }
       }
     },
+    "Hold target: {1} s": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo de aguante: {1} s"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obxectivo de aguante: {1} s"
+          }
+        }
+      }
+    },
     "Holding": {
       "extractionState": "manual",
       "localizations": {
@@ -14255,6 +14272,23 @@
         }
       }
     },
+    "Latest level: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último nivel: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último nivel: {1}"
+          }
+        }
+      }
+    },
     "Latest reading: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -14285,6 +14319,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Última lectura utilizable o {1}."
+          }
+        }
+      }
+    },
+    "Latest: {1} reps": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último: {1} repeticiones"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último: {1} repeticións"
+          }
+        }
+      }
+    },
+    "Latest: {1} s": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último: {1} s"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último: {1} s"
           }
         }
       }
@@ -17175,6 +17243,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sen comparación de carga: non se puideron ler as túas carreiras."
+          }
+        }
+      }
+    },
+    "No logged skill sets yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay series de habilidad registradas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aínda non hai series de habilidade rexistradas"
           }
         }
       }
@@ -22415,6 +22500,23 @@
         }
       }
     },
+    "Regressing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrocediendo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrocedendo"
+          }
+        }
+      }
+    },
     "Remaining time: %lld min": {
       "extractionState": "manual",
       "localizations": {
@@ -22734,6 +22836,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rexistros repetidos de pouca enerxía."
+          }
+        }
+      }
+    },
+    "Repetition target: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo de repeticiones: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obxectivo de repeticións: {1}"
           }
         }
       }
@@ -26495,6 +26614,23 @@
         }
       }
     },
+    "Skill goals": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivos de habilidad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obxectivos de habilidade"
+          }
+        }
+      }
+    },
     "Skip": {
       "extractionState": "manual",
       "localizations": {
@@ -28922,6 +29058,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zona de frecuencia cardíaca obxectivo"
+          }
+        }
+      }
+    },
+    "Target level: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivel objetivo: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivel obxectivo: {1}"
           }
         }
       }

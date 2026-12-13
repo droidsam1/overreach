@@ -7,6 +7,26 @@ configurable). Keys are referenced from code as `EvidenceReference(key:level:)`.
 
 Latest full review: `docs/evidence-review-2026-11.md` (2026-11-20), with open findings and proposed entries.
 
+## Skill goal progression
+
+### `skill-goal-progression` — heuristic
+
+Reviewed 2026-12-13 for #483. Log-based comparisons describe only the chosen exercise, hold time, repetitions or
+variation level. They do not measure technical quality, readiness, or future performance. The app has no validated
+cutoff for advancing, holding or regressing a skill, so these labels are configurable descriptive heuristics; no
+missed optional session is treated as a failed exposure.
+
+1. **Syntheses and trials.** Checked a systematic review and meta-analysis on transfer between dynamic and
+   isometric strength: [Task Specificity of Dynamic Resistance Training and Its Transferability to Non-trained
+   Isometric Muscle Strength](https://pmc.ncbi.nlm.nih.gov/articles/PMC12296774/), searched through March 2024.
+   It supports treating unlike tasks separately, not a skill advancement threshold. Checked the
+   [2025 handstand training intervention](https://openurl.ebsco.com/contentitem/gcd%3A186513853?crl=f&id=ebsco%3Agcd%3A186513853&jrnl=22322639&sid=ebsco%3Aplink%3Acrawler-gcd)
+   abstract; it does not validate this app's rule.
+2. **Committees and coaches.** Checked the FIG [age-group program manual](https://www.gymnastics.sport/site/pages/education/agegroup-pk-manual-e.pdf)
+   progression charts. They are sport-specific coaching guidance, not a general validation study.
+3. **Rule limit.** No direct evidence found for using a fixed percentage drop or exposure count to infer skill regression.
+   Missing data remains unknown; optional sessions do not affect adherence or the progression state.
+
 ## Where to look
 
 Before a rule, search in this order (ADR-0012, ADR-0052) and write down what each step found, including nothing:

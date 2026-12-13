@@ -81,6 +81,18 @@ struct TodayOptionalRoutineTests {
         #expect(model.optionalRoutineExtras.isEmpty)
     }
 
+    @Test func aSkippedOptionalSkillRoutineShowsItsGoalAsUnknownWithoutAdherencePenalty() async throws {
+        let goalRoutine = Routine(name: "Hang", exerciseIDs: [stretch.id], kind: .skill,
+                                  skillGoal: SkillGoal(measure: .holdSeconds, exerciseID: stretch.id, target: 30))
+        let (model, _) = try await load(optional: [goalRoutine])
+        let extra = try #require(model.optionalRoutineExtras.first)
+
+        #expect(extra.skillProgress?.status == .unknown)
+        #expect(extra.detail.contains("Not counted in your week"))
+        #expect(extra.detail.contains("Hold target: 30 s"))
+        #expect(extra.detail.contains("Unknown"))
+    }
+
     @Test func anOptionalRoutineThatNoLongerExistsIsLeftOut() async throws {
         let (model, _) = try await load(optional: [hipMobility], blockOptionalIDs: [UUID(), hipMobility.id])
         #expect(model.optionalRoutineExtras.map(\.routine) == [hipMobility])

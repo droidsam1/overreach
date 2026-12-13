@@ -48,6 +48,7 @@ extension PlanModel {
     /// Something to show in Progress: a recovery period or question, a stalled lift or a linked running result.
     public var hasProgress: Bool {
         hasRecoveryHistory || !liftsToUnblockRows.isEmpty || runningGoalProgress != nil || !importedPlanProgress.isEmpty
+            || !skillGoalRows.isEmpty
     }
 
     /// One line for the Progress row: the last recovery, stalled lifts and the running goal.

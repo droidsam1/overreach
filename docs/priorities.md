@@ -20,7 +20,6 @@ research tasks follow in dependency order. Hardware spikes require access to a F
 7. [#542](https://github.com/droidsam1/overreach/issues/542) — Provide agent-friendly plan validation and packaging using the shared CLI contract.
 8. [#474](https://github.com/droidsam1/overreach/issues/474) — Package portable evidence-based coaching skills and orchestration.
 10. [#480](https://github.com/droidsam1/overreach/issues/480) — Verify and document the end-to-end hybrid coaching workflow.
-11. [#483](https://github.com/droidsam1/overreach/issues/483) — Add measurable skill goals and progression.
 12. [#500](https://github.com/droidsam1/overreach/issues/500) — Use environmental conditions to advise and compare runs.
 13. [#598](https://github.com/droidsam1/overreach/issues/598) — Garmin Wake S01 — Audit prior art and open-source implementations.
 14. [#599](https://github.com/droidsam1/overreach/issues/599) — Garmin Wake S02 — Establish Connect IQ and Forerunner 265 capabilities.

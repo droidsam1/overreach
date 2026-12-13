@@ -65,15 +65,35 @@ public enum ContextPlanSnapshot {
     private static func routine(_ input: ContextPack.RoutineInfo) throws -> Routine {
         guard let id = UUID(uuidString: input.id) else { throw Failure.incompletePlan }
         let exerciseID = AthleteAnalysisRecords.exerciseID
-        return try Routine(
+        let skillGoal = try self.skillGoal(input.skillGoal, exerciseID: exerciseID)
+        let routine = try Routine(
             id: id, name: input.name, focus: input.focus.flatMap(TrainingFocus.init(rawValue:)),
             exerciseIDs: input.exercises.map(exerciseID), prescriptions: (input.prescriptions ?? []).map {
                 try RoutinePrescription(exerciseID: exerciseID($0.exercise), scheme: scheme($0.scheme),
                                         restSeconds: $0.restSeconds)
             }, kind: input.kind.flatMap(Routine.Kind.init(rawValue:)), holds: (input.holds ?? []).map {
                 RoutineHold(exerciseID: exerciseID($0.exercise), sets: $0.sets, seconds: $0.seconds)
-            }
+            }, skillGoal: skillGoal
         )
+        guard skillGoal == nil || routine.skillGoal == skillGoal else { throw Failure.incompletePlan }
+        return routine
+    }
+
+    private static func skillGoal(
+        _ input: ContextPack.SkillGoalInfo?, exerciseID: (String) -> UUID
+    ) throws -> SkillGoal? {
+        guard let input else { return nil }
+        guard let measure = SkillGoal.Measure(rawValue: input.measure), input.target > 0 else {
+            throw Failure.incompletePlan
+        }
+        switch measure {
+        case .holdSeconds, .reps:
+            guard let name = input.exercise, input.levels == nil else { throw Failure.incompletePlan }
+            return SkillGoal(measure: measure, exerciseID: exerciseID(name), target: input.target)
+        case .level:
+            guard let levels = input.levels, input.exercise == nil else { throw Failure.incompletePlan }
+            return SkillGoal(measure: measure, levels: levels.map(exerciseID), target: input.target)
+        }
     }
 
     private static func block(
