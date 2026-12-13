@@ -6,7 +6,8 @@ read it.
 
 For the planned offline coaching workflow and its Core boundaries, see [ADR-0055](adr/0055-offline-ai-coaching.md).
 The portable coaching prompts and their supported artifact versions are listed in the
-[coaching package manifest](coaching/manifest.json).
+[coaching package manifest](coaching/manifest.json). For the consented Ask AI export, local report and plan
+validation, import preview, and next-block workflow, see the [end-to-end guide](coaching-workflow.md).
 
 ## Versioning
 

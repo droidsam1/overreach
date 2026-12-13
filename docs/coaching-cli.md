@@ -26,7 +26,7 @@ a Linux Swift environment, such as WSL or the repository's `swift:6.0` Docker en
   exercises. Context results carry `source: sharedContext`. Use exact catalog names. Exercise IDs are stable
   within the adapter. Custom aliases, unshared exercise metadata, dated strength, original run completion details
   and other local state can be absent, so the app's preview on the live install can differ.
-- `--source backup --input FILE` reads Overreach portable backup formats 1–3 using the app's backup codec. The
+- `--source backup --input FILE` reads Overreach portable backup formats 1–8 using the app's backup codec. The
   adapter overlays stored exercises by ID on the bundled built-in catalog, as when restoring into an install
   seeded with that catalog. Use a CLI checkout with the same built-in catalog as the target install.
   Results carry `source: backupWithBundledCatalog`. Backups themselves omit unchanged built-in exercises and
@@ -79,4 +79,6 @@ contain fixed messages without input contents or file paths.
 | 4 | Proposal rejected by the app reader or preview checks. Stdout carries the evaluation and corrections |
 | 5 | Output could not be written or verified, including an existing destination |
 
-See [AI exchange](ai-exchange.md) for the context and plan fields and the evaluation semantics.
+See [Ask AI: file-based hybrid coaching workflow](coaching-workflow.md) for the end-to-end file workflow, version
+negotiation, export preview and troubleshooting. See [AI exchange](ai-exchange.md) for the context and plan fields
+and the evaluation semantics.
