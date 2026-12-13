@@ -47,9 +47,7 @@ struct RootView: View {
     @State private var onboardingDestination: OnboardingDestination?
     @State private var showsStrongImport = false
     @State private var showsSettings = false
-    @State private var queuedPlanDocuments: [URL] = []
-    @State private var isShowingPlanFilePreview = false
-    @State private var planFileError: String?
+    @State private var planDocumentRetryToken = 0
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system
     @Environment(\.scenePhase) private var scenePhase
     private let container: AppContainer
@@ -192,21 +190,15 @@ struct RootView: View {
     }
 
     var body: some View {
+        PlanDocumentHost(container: container, importer: planImportModel, retryToken: $planDocumentRetryToken) {
+            appContent
+        }
+    }
+
+    private var appContent: some View {
         tabs
         .preferredColorScheme(appearance.colorScheme)
         .task { await container.refreshRunWeather() }
-        .task {
-            queuedPlanDocuments.append(contentsOf: container.takePlanDocuments())
-            await presentNextPlanDocument()
-        }
-        .sheet(isPresented: $isShowingPlanFilePreview, onDismiss: planFilePreviewDismissed) {
-            PlanImportPreviewView(model: planImportModel)
-        }
-        .alert("Could not open that file.", isPresented: Binding(
-            get: { planFileError != nil }, set: { if !$0 { planFileError = nil } }
-        )) {
-            Button("OK", role: .cancel) { planFileError = nil }
-        } message: { Text(planFileError ?? "") }
         .task {
             await backupModel.load()
             await garminModel.load()
@@ -223,9 +215,9 @@ struct RootView: View {
                 await whatsNewModel.checkAtLaunch()
             }
         }
-        .sheet(isPresented: $whatsNewModel.isPresented, onDismiss: { _ in
+        .sheet(isPresented: $whatsNewModel.isPresented, onDismiss: {
             Task { await whatsNewModel.markCurrentAsSeen() }
-            Task { await presentNextPlanDocument() }
+            planDocumentRetryToken += 1
         }) {
             WhatsNewView(model: whatsNewModel)
         }
@@ -280,9 +272,6 @@ struct RootView: View {
                 }
             }
         }
-        .onChange(of: planImportModel.preview) {
-            if planImportModel.preview != nil { isShowingPlanFilePreview = true }
-        }
         .alert("Restore your data?", isPresented: $backupModel.isOfferingRestore) {
             Button("Restore") {
                 Task {
@@ -300,7 +289,7 @@ struct RootView: View {
             }
         }
         .onChange(of: garminModel.isPresented) {
-            if !garminModel.isPresented { Task { await presentNextPlanDocument() } }
+            if !garminModel.isPresented { planDocumentRetryToken += 1 }
         }
     }
 
@@ -355,31 +344,62 @@ struct RootView: View {
             backupModel.requestFolderChoice()
         }
     }
+}
 
-    @MainActor private func presentNextPlanDocument() async {
-        guard !queuedPlanDocuments.isEmpty, !isShowingPlanFilePreview,
-              !planImportModel.isShowingPreview else { return }
-        let url = queuedPlanDocuments.removeFirst()
+private struct PlanDocumentHost<Content: View>: View {
+    let container: AppContainer
+    let importer: PlanImportModel
+    @Binding var retryToken: Int
+    @ViewBuilder let content: Content
+    @State private var queuedURLs: [URL] = []
+    @State private var isShowingPreview = false
+    @State private var error: String?
+
+    var body: some View {
+        content
+            .task {
+                queuedURLs.append(contentsOf: container.takePlanDocuments())
+                await presentNext()
+            }
+            .onOpenURL { url in
+                queuedURLs.append(url)
+                Task { await presentNext() }
+            }
+            .onChange(of: retryToken) { Task { await presentNext() } }
+            .sheet(isPresented: $isShowingPreview, onDismiss: previewDismissed) {
+                PlanImportPreviewView(model: importer)
+            }
+            .alert("Could not open that file.", isPresented: Binding(
+                get: { error != nil }, set: { if !$0 { error = nil } }
+            )) {
+                Button("OK", role: .cancel) { error = nil }
+            } message: { Text(error ?? "") }
+            .onChange(of: importer.preview) {
+                if importer.preview != nil { isShowingPreview = true }
+            }
+    }
+
+    @MainActor private func presentNext() async {
+        guard !queuedURLs.isEmpty, !isShowingPreview, !importer.isShowingPreview else { return }
+        let url = queuedURLs.removeFirst()
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
         do {
             let values = try url.resourceValues(forKeys: [.fileSizeKey])
             guard let size = values.fileSize, size > 0, size <= PlanImportModel.maximumFileBytes else {
-                planFileError = "Choose a non-empty plan file smaller than 1 MB."
+                error = "Choose a non-empty plan file smaller than 1 MB."
                 return
             }
             let data = try Data(contentsOf: url, options: .mappedIfSafe)
-            guard await planImportModel.read(fileData: data, filenameExtension: url.pathExtension) else {
-                planFileError = "This file is not an Overreach plan. Choose a .overreach file or JSON with its format."
+            guard await importer.read(fileData: data, filenameExtension: url.pathExtension) else {
+                error = "This file is not an Overreach plan. Choose a .overreach file or JSON with its format."
                 return
             }
-            isShowingPlanFilePreview = true
+            isShowingPreview = true
         } catch {
-            planFileError = "Could not read this file. Try opening it again."
+            self.error = "Could not read this file. Try opening it again."
         }
     }
 
-    private func planFilePreviewDismissed() {
-        Task { await presentNextPlanDocument() }
-    }
+    private func previewDismissed() { Task { await presentNext() } }
 }
