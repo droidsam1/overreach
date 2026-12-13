@@ -56,6 +56,21 @@ Verify the weekly counts, run deduplication, historical continuity and missing-d
 sessions never increase missed commitments and that the travel constraint is visible in the evaluation.
 The worked example must preserve the evidence gap for pain and completion of the continuous 5 km goal.
 
+## Deterministic benchmark baseline
+
+The versioned [synthetic benchmark manifest](../../scripts/fixtures/coaching-benchmark/manifest.json) names the
+eleven acceptance scenarios, the human review rubric and the fields to record for repeated provider runs. Its
+seed and profile version make fixture evolution explicit. The offline [benchmark check](../../scripts/test-coaching-benchmark.py)
+runs in Linux CI alongside the CLI contract check. It verifies report period and as-of provenance, validates a
+synthetic plan against the published v2 schema, evaluates a feasible two-day strength block, and confirms that an
+unknown exercise is rejected by the same catalog-aware importer used by the app.
+
+This is the deterministic baseline, not a model score: it does not call providers, estimate coaching quality, or
+claim every scenario has a full athlete-history fixture yet. Repeated model/provider comparisons, cost and latency
+capture, and completed scenario histories belong in the end-to-end workflow task (#480). Live calls remain opt-in
+and are never required for CI. Human reviewers should rate the rubric per run and retain failures and raw scenario
+outcomes; averages alone conceal regressions.
+
 This excerpt is current plan v2 JSON for the goal and one optional run. A complete fixture would also include
 the block and available routine references. The travel constraint is an evaluation input. The date and proposal ID are synthetic.
 

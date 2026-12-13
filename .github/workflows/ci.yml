@@ -43,6 +43,7 @@ jobs:
           apt-get install -y -qq python3-jsonschema
           swift build --package-path Packages/OverreachCore --product overreach-coach
           python3 scripts/test-coach-cli.py "$(swift build --package-path Packages/OverreachCore --show-bin-path)/overreach-coach"
+          python3 scripts/test-coaching-benchmark.py "$(swift build --package-path Packages/OverreachCore --show-bin-path)/overreach-coach"
 
   apple:
     name: Kit tests, lint and app build (macOS)

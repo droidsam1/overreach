@@ -1,0 +1,28 @@
+{
+  "format": "overreach.coaching-benchmark",
+  "version": 1,
+  "seed": 4782026,
+  "profile": "synthetic-hybrid-athlete-v1",
+  "runs": 3,
+  "scenarios": [
+    { "id": "two-day-lifter", "assertions": ["two reliable strength sessions", "third session is optional"] },
+    { "id": "travel-rest-week", "assertions": ["one strength slot", "no run slots", "travel constraint reported"] },
+    { "id": "stalled-lifts-rising-rpe", "assertions": ["stall supported by repeated history", "RPE values remain factual"] },
+    { "id": "isolated-low-hrv", "assertions": ["HRV statistic and units retained", "single reading is not decisive"] },
+    { "id": "persistent-shin-pain", "assertions": ["pain response is preserved", "no diagnosis or safety guarantee"] },
+    { "id": "pain-free-5k", "assertions": ["continuous 5000 m goal is explicit", "completion is not claimed without evidence"] },
+    { "id": "scarce-availability", "assertions": ["proposed schedule fits available days and time"] },
+    { "id": "incomplete-catalog", "assertions": ["only supplied catalog IDs and names are used"] },
+    { "id": "optional-sessions", "assertions": ["optional sessions do not count as missed commitments"] },
+    { "id": "duplicate-imports", "assertions": ["duplicate run is counted once", "history is preserved"] },
+    { "id": "run-walk-watch-conflict", "assertions": ["run and walk segments remain distinct", "watch disagreement is identified as uncertain"] }
+  ],
+  "qualityRubric": [
+    "periodization fits the stated goal and evidence window",
+    "workload changes are feasible and distinguish observations from estimates",
+    "schedule honors required and optional sessions, travel, time, and available days",
+    "uncertainty and missing data are explicit",
+    "corrections identify actionable fields or choices"
+  ],
+  "record": ["run", "scenario", "provider", "model", "modelVersion", "promptVersion", "skillVersion", "seed", "settings", "schemaValid", "catalogValid", "factualErrors", "historyPreserved", "constraintViolations", "painAndMissingnessHandling", "inventedFilesOrClaims", "rubricRatings", "cost", "latencyMs", "failure"]
+}
