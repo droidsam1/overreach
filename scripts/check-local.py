@@ -12,12 +12,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LINT_CONFIG = ".swiftlint.yml"
 LINT_IMAGE = "ghcr.io/realm/swiftlint:0.57.0"
+# Keep long check output in its log; surface progress every half minute.
+CHECK_HEARTBEAT_SECONDS = 30
 ERROR = re.compile(r"::error\b|\berror:|expectation failed|recorded an issue", re.I)
 BEHIND_LIMIT = 10
 _docker_ready = None
@@ -103,12 +106,24 @@ def affects_localization(path):
     )
 
 
-def run_check(name, command, logs, *, cwd=ROOT, env=None):
+def run_check(name, command, logs, *, cwd=ROOT, env=None, heartbeat_seconds=CHECK_HEARTBEAT_SECONDS):
     log = logs / (name + ".log")
+    print(f"RUN {name} - log: {log}", flush=True)
     with log.open("wb") as output:
         try:
-            result = subprocess.run(command, cwd=cwd, env=env, stdout=output, stderr=subprocess.STDOUT)
-            status = result.returncode
+            child = subprocess.Popen(command, cwd=cwd, env=env, stdout=output, stderr=subprocess.STDOUT)
+            started = time.monotonic()
+            next_heartbeat = started + heartbeat_seconds
+            while True:
+                try:
+                    status = child.wait(timeout=max(0, next_heartbeat - time.monotonic()))
+                    break
+                except subprocess.TimeoutExpired:
+                    now = time.monotonic()
+                    elapsed = int(now - started)
+                    print(f"RUN {name} - still running ({elapsed}s elapsed; log: {log})", flush=True)
+                    intervals = int((now - started) / heartbeat_seconds) + 1
+                    next_heartbeat = started + intervals * heartbeat_seconds
         except OSError as error:
             output.write(f"{error}\n".encode())
             status = 127
@@ -225,8 +240,12 @@ def main():
     if paths & {"scripts/priority_queue.py", "scripts/claim-task.py", "scripts/check-task-claim.py",
                 "scripts/test-priority-queue.py"}:
         statuses.append(run_check("priority-queue", [sys.executable, "scripts/test-priority-queue.py"], logs))
-    if paths & {"scripts/pr_checks.py", "scripts/session-usage.py", "scripts/watch-prs.py", "scripts/test-agent-tools.py",
-                "scripts/fit-run-walk.py", "scripts/merge-pr.py", "scripts/check-fix-tests.py"} or any(
+    agent_tool_paths = {
+        "scripts/check-local.py", "scripts/pr_checks.py", "scripts/session-usage.py", "scripts/watch-prs.py",
+        "scripts/test-agent-tools.py", "scripts/fit-run-walk.py", "scripts/merge-pr.py",
+        "scripts/check-fix-tests.py",
+    }
+    if paths & agent_tool_paths or any(
             p.startswith("scripts/fixtures/run-walk/") for p in paths):
         statuses.append(run_check("agent-tools", [sys.executable, "scripts/test-agent-tools.py"], logs))
     fix_tests = [sys.executable, "scripts/check-fix-tests.py", "--base", base]

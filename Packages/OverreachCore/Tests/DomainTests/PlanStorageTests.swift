@@ -14,6 +14,20 @@ struct PlanStorageTests {
         let routine = try JSONDecoder().decode(Routine.self, from: Data(old.utf8))
         #expect(routine.id == id)
         #expect(routine.prescriptions.isEmpty)
+        #expect(routine.skillGoal == nil)
+    }
+
+    @Test func skillGoalsRoundTripWithoutChangingOlderRoutines() throws {
+        let routine = Routine(name: "Hang", exerciseIDs: [squat], kind: .skill,
+                              skillGoal: SkillGoal(measure: .holdSeconds, exerciseID: squat, target: 45))
+        let decoded = try JSONDecoder().decode(Routine.self, from: JSONEncoder().encode(routine))
+        #expect(decoded.skillGoal == routine.skillGoal)
+    }
+
+    @Test func aSkillGoalMustBelongToASkillRoutineExercise() {
+        let goal = SkillGoal(measure: .reps, exerciseID: squat, target: 8)
+        #expect(Routine(name: "Old routine", exerciseIDs: [squat], skillGoal: goal).skillGoal == nil)
+        #expect(Routine(name: "Skill", exerciseIDs: [bench], kind: .skill, skillGoal: goal).skillGoal == nil)
     }
 
     @Test func prescriptionsRoundTripAndFollowTheExercises() throws {

@@ -60,6 +60,14 @@ public struct PriorityLiftRow: Identifiable, Hashable, Sendable {
     public let isSelected: Bool
 }
 
+/// A skill goal and its latest observable progression state for Plan and Progress.
+public struct SkillGoalRow: Identifiable, Hashable, Sendable {
+    public let id: UUID
+    public let title: String
+    public let goal: String
+    public let progress: String
+}
+
 /// Goal, current block, next-block advice, balance findings and the plan for the coming months (ADR-0013).
 @MainActor
 @Observable
@@ -76,6 +84,7 @@ public final class PlanModel {
     /// True while the history is being analysed (off the main actor).
     public private(set) var isAnalysing = false
     public private(set) var importedPlanProgress: [ImportedPlanProgressRow] = []
+    public private(set) var skillGoalRows: [SkillGoalRow] = []
     public private(set) var isReviewingDeload = false
     public private(set) var weekReplanDetails: WeekReplanDetails?
     public private(set) var postMarathonReturnReview: PostMarathonReturnReview?
@@ -656,6 +665,7 @@ public final class PlanModel {
         importedPlanProgress = blockProgress.map {
             ImportedPlanProgressRow(block: $0.block, weeks: $0.weeks, calendar: calendar)
         }
+        skillGoalRows = makeSkillGoalRows(routines: routines, sessions: sessions)
         currentBlock = analysis.currentBlock
         updateMuscleBalance(
             block: settingsLoaded ? analysis.currentBlock : nil, routines: routines,
@@ -669,6 +679,14 @@ public final class PlanModel {
         weeksSinceDeload = analysis.weeksSinceDeload
         lastRecoveryKind = analysis.lastRecoveryKind
         stalledLifts = analysis.liftsToUnblock
+    }
+
+    private func makeSkillGoalRows(routines: [Routine], sessions: [StrengthSession]) -> [SkillGoalRow] {
+        routines.compactMap { routine in
+            guard let goal = routine.skillGoal else { return nil }
+            let result = SkillProgression.assess(goal, in: sessions.filter { $0.routineID == routine.id })
+            return SkillGoalRow(id: routine.id, title: routine.name, goal: result.goalText, progress: result.summary)
+        }
     }
 }
 

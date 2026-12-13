@@ -11,6 +11,8 @@ public struct OptionalRoutineExtra: Identifiable, Hashable, Sendable {
     public let title: String
     /// "Mobility · Not counted in your week"
     public let detail: String
+    /// The latest deterministic comparison with this routine's measurable skill goal.
+    public let skillProgress: SkillProgression.Result?
 
     public var id: UUID { routine.id }
 
@@ -32,9 +34,14 @@ public struct OptionalRoutineExtra: Identifiable, Hashable, Sendable {
             guard !block.routineIDs.contains(id), !doneToday.contains(id), let routine = byID[id],
                   seen.insert(id).inserted else { return nil }
             let kind = routine.nonStrengthKindName ?? Routine.Kind.strength.displayName
+            let skillProgress = routine.skillGoal.map { goal in
+                SkillProgression.assess(goal, in: sessions.filter { $0.routineID == id })
+            }
+            let progressText = skillProgress.map { "\($0.goalText) · \($0.summary)" }
             return OptionalRoutineExtra(
                 routine: routine, title: L10n.format("Optional: {1}", routine.name),
-                detail: L10n.format("{1} · Not counted in your week", kind)
+                detail: ([L10n.format("{1} · Not counted in your week", kind)] + [progressText].compactMap { $0 })
+                    .joined(separator: " · "), skillProgress: skillProgress
             )
         }
     }

@@ -91,6 +91,20 @@ struct PlanHybridTests {
         #expect(planned.canImport)
     }
 
+    @Test func skillGoalsImportAsOptionalRoutineTargets() throws {
+        let text = #"""
+            {"format":"overreach.plan","version":2,
+             "routines":[{"id":"hang","name":"Hang","kind":"skill","exercises":["Plank"],
+                          "skillGoal":{"measure":"holdSeconds","exercise":"Plank","target":45}}],
+             "blocks":[{"focus":"strength","weeks":2,"optionalRoutines":["hang"]}]}
+            """#
+        let planned = try importing(text)
+        #expect(planned.issues.isEmpty)
+        let routine = try #require(planned.routines.first?.routine)
+        #expect(routine.skillGoal == SkillGoal(measure: .holdSeconds, exerciseID: plank.id, target: 45))
+        #expect(planned.blocks.first?.optionalRoutineIDs == [routine.id])
+    }
+
     @Test func runsNeedAHybridGoal() throws {
         let text = """
             {"format": "overreach.plan", "version": 2, "runs": [{"day": "2026-11-20", "purpose": "easy"}]}

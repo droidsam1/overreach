@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 import importlib.util
+import io
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -26,6 +29,7 @@ fit = load("fit-run-walk")
 merger = load("merge-pr")
 fix_tests = load("check-fix-tests")
 claim_task = load("claim-task")
+local_checks = load("check-local")
 EXAMPLES = Path(__file__).with_name("fixtures") / "run-walk"
 NOW = "2026-11-25T12:00:00Z"
 
@@ -94,6 +98,35 @@ class ClaimWorktreeTests(unittest.TestCase):
             self.assertEqual(draft.call_args.args[2]["head"], branch)
             self.assertTrue(draft.call_args.args[2]["draft"])
             git("worktree", "remove", str(checkout))
+
+
+class LocalCheckProgressTests(unittest.TestCase):
+    def test_long_check_reports_heartbeat_and_preserves_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            logs = Path(directory)
+            output = io.StringIO()
+            command = [sys.executable, "-c", "import time; time.sleep(0.12); print('tests passed')"]
+            with redirect_stdout(output):
+                status = local_checks.run_check("slow-check", command, logs, heartbeat_seconds=0.03)
+
+            report = output.getvalue()
+            self.assertEqual(status, 0)
+            self.assertIn("RUN slow-check - log:", report)
+            self.assertIn("still running (", report)
+            self.assertIn("PASS slow-check", report)
+            self.assertIn("tests passed", (logs / "slow-check.log").read_text(encoding="utf-8"))
+
+    def test_failed_check_keeps_exit_status_and_diagnostic(self):
+        with tempfile.TemporaryDirectory() as directory:
+            logs = Path(directory)
+            output = io.StringIO()
+            command = [sys.executable, "-c", "import sys; print('error: synthetic failure'); sys.exit(3)"]
+            with redirect_stdout(output):
+                status = local_checks.run_check("failed-check", command, logs, heartbeat_seconds=0.03)
+
+            self.assertEqual(status, 3)
+            self.assertIn("FAIL failed-check (exit 3)", output.getvalue())
+            self.assertIn("error: synthetic failure", output.getvalue())
 
 
 class SessionUsageTests(unittest.TestCase):

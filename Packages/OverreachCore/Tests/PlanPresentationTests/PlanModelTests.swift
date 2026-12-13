@@ -104,6 +104,20 @@ struct PlanModelTests {
         #expect(model.priorityLiftRows.first?.isSelected == true)
     }
 
+    @Test func skillGoalsAppearOnPlanEvenWhenNoSetsHaveBeenLogged() async throws {
+        let routine = Routine(name: "Hang practice", exerciseIDs: [bench.id], kind: .skill,
+                              skillGoal: SkillGoal(measure: .reps, exerciseID: bench.id, target: 8))
+        let store = TestStore(exercises: [bench], routines: [routine])
+        let fixedNow = now
+        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
+                              routines: store, clock: { fixedNow }, calendar: calendar)
+        await model.load()
+
+        #expect(model.skillGoalRows.map(\.title) == ["Hang practice"])
+        #expect(model.skillGoalRows.first?.goal == "Repetition target: 8")
+        #expect(model.skillGoalRows.first?.progress.contains("Unknown") == true)
+    }
+
     @Test func targetDateToggleKeepsTheChosenDate() async throws {
         let (model, store) = await model()
         #expect(!model.hasTargetDate)

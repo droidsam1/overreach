@@ -201,6 +201,14 @@ public struct ContextPack: Codable, Hashable, Sendable {
         /// `strength` when absent.
         public var kind: String?
         public var holds: [Hold]?
+        public var skillGoal: SkillGoalInfo?
+    }
+
+    public struct SkillGoalInfo: Codable, Hashable, Sendable {
+        public var measure: String
+        public var exercise: String?
+        public var levels: [String]?
+        public var target: Int
     }
 
     /// Timed sets of a hold exercise in a routine.

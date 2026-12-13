@@ -41,6 +41,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                         InlineNotice(Text(message), tone: .critical) { Task { await reload() } }
                     }
                     nextSessionCard
+                    skillGoalCard
                     weekCard
                     planningPrompts
                     links
@@ -63,6 +64,24 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                 WeekReplanView(model: model)
             }
             .calendarEditors(model: model, run: $runEditor, strength: $strengthEditor)
+        }
+    }
+
+    @ViewBuilder private var skillGoalCard: some View {
+        if !model.skillGoalRows.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: Spacing.small) {
+                    SectionHeader(Text("Skill goals"))
+                    ForEach(model.skillGoalRows) { row in
+                        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                            Text(row.title).font(.headline)
+                            Text(row.goal).font(.subheadline)
+                            Text(row.progress).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
         }
     }
 

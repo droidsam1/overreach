@@ -137,6 +137,15 @@ public struct PlanMessage: Codable, Hashable, Sendable {
         public var maxDurationMinutes: Int?
         /// v2: `strength` (default), `skill` or `mobility`.
         public var kind: String?
+        /// v2 optional measurable goal for a skill routine.
+        public var skillGoal: SkillGoalProposal?
+    }
+
+    public struct SkillGoalProposal: Codable, Hashable, Sendable {
+        public var measure: String?
+        public var exercise: String?
+        public var levels: [String]?
+        public var target: Int?
     }
 
     /// A scheme for one exercise of one routine. It wins over the exercise's own settings in that routine.
@@ -214,7 +223,8 @@ public struct PlanMessage: Codable, Hashable, Sendable {
     /// Fields of each object in v2, as in its schema. A test keeps them in line with `jsonSchema`.
     static let fields: [String: Set<String>] = fieldsV1.merging([
         "plan": fieldsV1["plan", default: []].union(["mode", "goal", "runs"]),
-        "routine": fieldsV1["routine", default: []].union(["kind"]),
+        "routine": fieldsV1["routine", default: []].union(["kind", "skillGoal"]),
+        "skillGoal": ["measure", "exercise", "levels", "target"],
         "prescription": fieldsV1["prescription", default: []].union(["hold"]),
         "hold": ["sets", "seconds"],
         "block": fieldsV1["block", default: []].union([
@@ -366,6 +376,10 @@ extension PlanMessage {
         must be explicitly planned; do not infer a mandatory ramp after a vacation or lighter week.
         - Mobility, skill or technique routines ("kind") go in a block's "optionalRoutines"; optional runs have \
         "required": false. Optional work is never counted as missed and never rescheduled.
+        - A skill routine can include "skillGoal": {"measure":"holdSeconds","exercise":"Handstand","target":30}, \
+        {"measure":"reps","exercise":"Band Pull-up","target":8}, or \
+        {"measure":"level","levels":["Incline Push-up","Knee Push-up","Push-up"],"target":3}. \
+        The progression labels are heuristics based only on logged working sets, not skill quality.
         - Runs need a hybrid goal ("goal.kind": "hybrid", now or already in my context). For runs every week, \
         use a block's "runSessions" (the block needs an "id"): the app picks the days, trying "preferredDays" \
         first. Use dated "runs" for races, tests and fixed appointments, placed with "week" and "weekday" \

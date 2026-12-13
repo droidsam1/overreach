@@ -101,6 +101,10 @@ public enum ContextPackBuilder {
                       kind: routine.kind?.rawValue,
                       holds: routine.holds.isEmpty ? nil : routine.holds.map {
                           .init(exercise: name($0.exerciseID), sets: $0.sets, seconds: $0.seconds)
+                      },
+                      skillGoal: routine.skillGoal.map { goal in
+                          .init(measure: goal.measure.rawValue, exercise: goal.exerciseID.map(name),
+                                levels: goal.levels?.map(name), target: goal.target)
                       })
             },
             sessions: sessions.map { session in

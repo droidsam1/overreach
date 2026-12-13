@@ -122,8 +122,44 @@
           ],
           "default": "strength",
           "description": "skill and mobility routines usually go in a block's optionalRoutines."
+        },
+        "skillGoal": {
+          "$ref": "#/$defs/skillGoal"
         }
-      }
+      },
+      "allOf": [{
+        "if": { "required": ["skillGoal"] },
+        "then": { "properties": { "kind": { "const": "skill" } } }
+      }]
+    },
+    "skillGoal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measure", "target"],
+      "properties": {
+        "measure": { "enum": ["holdSeconds", "reps", "level"] },
+        "exercise": { "type": "string", "minLength": 1 },
+        "levels": {
+          "type": "array", "minItems": 2, "maxItems": 50,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "target": { "type": "integer", "minimum": 1, "maximum": 600 }
+      },
+      "oneOf": [
+        {
+          "properties": { "measure": { "const": "holdSeconds" }, "target": { "maximum": 600 } },
+          "required": ["measure", "exercise"]
+        },
+        {
+          "properties": { "measure": { "const": "reps" }, "target": { "maximum": 50 } },
+          "required": ["measure", "exercise"]
+        },
+        {
+          "properties": { "measure": { "const": "level" }, "target": { "maximum": 50 } },
+          "required": ["measure", "levels"]
+        }
+      ],
+      "description": "Optional measurable target for a skill routine. levels are ordered easiest first."
     },
     "prescription": {
       "type": "object",

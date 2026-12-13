@@ -48,7 +48,7 @@ struct PlanSchemaTests {
         #expect(try properties(schema) == PlanMessage.fields["plan"])
         for kind in ["routine", "prescription", "block", "exerciseSettings", "scheme", "goal", "runningGoal", "run",
                      "runPrescription", "hold", "runSession", "weekAdjustment", "strengthWindow",
-                     "routineVariant", "exerciseOverride"] {
+                     "routineVariant", "exerciseOverride", "skillGoal"] {
             #expect(try properties(definition(kind)) == PlanMessage.fields[kind], "\(kind)")
         }
         let object = try JSONSerialization.jsonObject(with: Data(PlanMessage.jsonSchemaV1.utf8))
