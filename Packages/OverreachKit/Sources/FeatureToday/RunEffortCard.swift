@@ -8,7 +8,7 @@ struct RunEffortCard: View {
     let isSaving: Bool
     let saveFailed: Bool
     let answer: (Double?, String?, Bool, Bool) -> Void
-    @State private var pendingAnswer: PendingAnswer?
+    @State private var pendingAnswer: RunEffortAnswer?
     @State private var confirmsEasyProtocol = false
     @State private var conditionsComparable = false
     @State private var progressionComparable = false
@@ -24,7 +24,7 @@ struct RunEffortCard: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 48))], spacing: Spacing.small) {
                     ForEach(0...10, id: \.self) { rating in
                         Button {
-                            submit(PendingAnswer(
+                            submit(RunEffortAnswer(
                                 rating: Double(rating), protocolName: confirmedProtocol,
                                 conditionsComparable: conditionsComparable,
                                 progressionComparable: progressionComparable
@@ -49,7 +49,7 @@ struct RunEffortCard: View {
                         .font(.footnote)
                 }
                 Button("Skip this run") {
-                    submit(PendingAnswer(
+                    submit(RunEffortAnswer(
                         rating: nil, protocolName: nil,
                         conditionsComparable: false, progressionComparable: false
                     ))
@@ -74,23 +74,13 @@ struct RunEffortCard: View {
         return value.isEmpty ? "Repeat easy route" : value
     }
 
-    private func submit(_ pending: PendingAnswer) {
+    private func submit(_ pending: RunEffortAnswer) {
         pendingAnswer = pending
-        answer(pending.rating, pending.protocolName, pending.conditionsComparable, pending.progressionComparable)
+        pending.submit(to: answer)
     }
 
     private func retryAnswer() {
         guard let pendingAnswer else { return }
-        answer(
-            pendingAnswer.rating, pendingAnswer.protocolName,
-            pendingAnswer.conditionsComparable, pendingAnswer.progressionComparable
-        )
+        pendingAnswer.submit(to: answer)
     }
-}
-
-private struct PendingAnswer {
-    let rating: Double?
-    let protocolName: String?
-    let conditionsComparable: Bool
-    let progressionComparable: Bool
 }

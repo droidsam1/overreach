@@ -28,3 +28,24 @@ public struct RunEffortPrompt: Identifiable, Hashable, Sendable {
         return Self(report: RunEffortReport(run), summary: [distance, day].compactMap { $0 }.joined(separator: " · "))
     }
 }
+
+/// A selected run-effort response that can be submitted again after a temporary save failure.
+public struct RunEffortAnswer: Equatable, Sendable {
+    public let rating: Double?
+    public let protocolName: String?
+    public let conditionsComparable: Bool
+    public let progressionComparable: Bool
+
+    public init(rating: Double?, protocolName: String?, conditionsComparable: Bool,
+                progressionComparable: Bool) {
+        self.rating = rating
+        self.protocolName = protocolName
+        self.conditionsComparable = conditionsComparable
+        self.progressionComparable = progressionComparable
+    }
+
+    @MainActor
+    public func submit(to answer: (Double?, String?, Bool, Bool) -> Void) {
+        answer(rating, protocolName, conditionsComparable, progressionComparable)
+    }
+}

@@ -59,6 +59,21 @@ struct RunEffortPromptTests {
         #expect(TodayPrompt.next(facts) == .runEffort)
     }
 
+    @Test func retrySubmitsTheOriginalRatingAndComparisonDetails() {
+        let pending = RunEffortAnswer(
+            rating: 7, protocolName: "Park loop", conditionsComparable: true, progressionComparable: false
+        )
+        var submitted: RunEffortAnswer?
+
+        pending.submit {
+            submitted = RunEffortAnswer(
+                rating: $0, protocolName: $1, conditionsComparable: $2, progressionComparable: $3
+            )
+        }
+
+        #expect(submitted == pending)
+    }
+
     @Test func savesWithoutARunningGoalAndRoundTripsInBackup() async throws {
         let store = TestStore()
         let model = TodayModel(sources: [EffortRunSource(run: run())], profiles: store, calendar: calendar)
