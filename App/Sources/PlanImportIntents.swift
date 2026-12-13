@@ -40,13 +40,13 @@ struct OverreachPlanShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: ImportPlanFromClipboardIntent(),
-            phrases: ["Import plan from clipboard"],
+            phrases: ["Import plan from clipboard in \(.applicationName)"],
             shortTitle: "Import plan",
             systemImageName: "doc.on.clipboard"
         )
         AppShortcut(
             intent: ImportPlanFromFileIntent(),
-            phrases: ["Import plan file"],
+            phrases: ["Import plan file in \(.applicationName)"],
             shortTitle: "Import plan file",
             systemImageName: "doc.text"
         )

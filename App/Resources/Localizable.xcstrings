@@ -12351,6 +12351,23 @@
         }
       }
     },
+    "Import plan file in %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar archivo de plan en %lld"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar ficheiro de plan en %lld"
+          }
+        }
+      }
+    },
     "Import plan from clipboard": {
       "extractionState": "manual",
       "localizations": {
@@ -12364,6 +12381,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Importar plan do portapapeis"
+          }
+        }
+      }
+    },
+    "Import plan from clipboard in %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar plan del portapapeles en %lld"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar plan do portapapeis en %lld"
           }
         }
       }
