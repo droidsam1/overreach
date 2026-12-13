@@ -61,6 +61,9 @@ public struct TrendsView<Progress: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.large) {
                 SourceStatus(model: model, onConnectGarmin: onConnectGarmin)
+                if !model.hasLoaded {
+                    LoadingState("Loading recovery…")
+                }
                 ForEach(model.newSectionHints, id: \.self) { hint in
                     Text(hint).font(.subheadline).foregroundStyle(.secondary)
                 }

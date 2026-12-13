@@ -111,7 +111,8 @@ final class VisualBaselineUITests: XCTestCase {
             flow("Recovery loading") {
                 launch(["-ui-testing-baseline", "-ui-testing-source-loading"])
                 try tab("Recovery")
-                try capture("recovery-loading", ready: app.navigationBars["Recovery & Progress"])
+                let loading = app.descendants(matching: .any)["Loading recovery…"]
+                try capture("recovery-loading", ready: loading)
             }
             app.terminate()
         }

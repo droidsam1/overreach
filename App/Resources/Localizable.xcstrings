@@ -15071,6 +15071,23 @@
         }
       }
     },
+    "Loading recovery…": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando recuperación…"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cargar a recuperación…"
+          }
+        }
+      }
+    },
     "Loading weather": {
       "extractionState": "manual",
       "localizations": {
