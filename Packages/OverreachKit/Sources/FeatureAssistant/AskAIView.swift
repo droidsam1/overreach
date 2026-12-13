@@ -223,9 +223,8 @@ public struct AskAIView: View {
                         await importer.read(pasted: texts)
                         hasClipboardReply = false
                     }
-                } label: {
-                    Label("Paste reply", systemImage: "doc.on.clipboard")
                 }
+                .accessibilityLabel("Paste reply")
             }
             Button {
                 copyToClipboard(importer.formatGuide)
