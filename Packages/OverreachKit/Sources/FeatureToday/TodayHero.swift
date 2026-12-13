@@ -149,9 +149,7 @@ struct TodayHero<Action: View>: View {
                         accessibilityLabel: [signal.title, "\(signal.value) \(signal.unit)", signal.status]
                             .joined(separator: ", "),
                         action: openWhy
-                    ) {
-                        SignalTrendChart(values: signal.trend, band: signal.band, tone: signal.tone.tone)
-                    }
+                    )
                 }
             }
         }

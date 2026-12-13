@@ -16,7 +16,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-2. [#670](https://github.com/droidsam1/overreach/issues/670) — Keep Today’s primary action visible with three recovery signals.
 4. [#672](https://github.com/droidsam1/overreach/issues/672) — Preserve Garmin action labels at compact accessibility text size.
 5. [#540](https://github.com/droidsam1/overreach/issues/540) — Open `.overreach` files directly in the import preview.
 6. [#557](https://github.com/droidsam1/overreach/issues/557) — Clarify unavailable and non-comparable workout loads.
