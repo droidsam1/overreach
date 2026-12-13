@@ -83,39 +83,41 @@ struct TodayForecastView<Settings: View>: View {
     }
 
     private var runAdvice: some View {
-        Section {
-            DatePicker(
-                "Available from", selection: availabilityBinding(isStart: true), displayedComponents: .hourAndMinute
-            )
-            DatePicker(
-                "Available until", selection: availabilityBinding(isStart: false), displayedComponents: .hourAndMinute
-            )
-            Picker("Run duration", selection: durationBinding) {
-                ForEach([30, 45, 60, 90, 120], id: \.self) { minutes in
-                    Text(verbatim: L10n.format("{1} minutes", String(minutes)))
-                        .tag(minutes)
-                }
-            }
-            if model.recommendedRunWindows.isEmpty {
-                Text("No full-run weather window is available in this period.")
-                    .foregroundStyle(.secondary)
-            } else {
-                ForEach(model.recommendedRunWindows) { suggestion in
-                    VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                        Text(verbatim: "\(suggestion.start.formatted(.dateTime.hour().minute())) – "
-                             + suggestion.end.formatted(.dateTime.hour().minute()))
-                            .font(.headline)
-                        Text(verbatim: suggestion.recommendation)
-                        Text(verbatim: suggestion.mainFactor).font(.footnote).foregroundStyle(.secondary)
+        Section(
+            header: Text("Plan a run"),
+            footer: Text(
+                "These estimates use conditions throughout the full run. Unknown air quality is not treated as good."
+            ),
+            content: {
+                DatePicker(
+                    "Available from", selection: availabilityBinding(isStart: true), displayedComponents: .hourAndMinute
+                )
+                DatePicker(
+                    "Available until", selection: availabilityBinding(isStart: false),
+                    displayedComponents: .hourAndMinute
+                )
+                Picker("Run duration", selection: durationBinding) {
+                    ForEach([30, 45, 60, 90, 120], id: \.self) { minutes in
+                        Text(verbatim: L10n.format("{1} minutes", String(minutes)))
+                            .tag(minutes)
                     }
-                    .accessibilityElement(children: .combine)
                 }
-            }
-        } footer: {
-            Text("These estimates use conditions throughout the full run. Unknown air quality is not treated as good.")
-        } header: {
-            Text("Plan a run")
-        }
+                if model.recommendedRunWindows.isEmpty {
+                    Text("No full-run weather window is available in this period.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(model.recommendedRunWindows) { suggestion in
+                        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                            Text(verbatim: "\(suggestion.start.formatted(.dateTime.hour().minute())) – "
+                                 + suggestion.end.formatted(.dateTime.hour().minute()))
+                                .font(.headline)
+                            Text(verbatim: suggestion.recommendation)
+                            Text(verbatim: suggestion.mainFactor).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+        })
     }
 
     private func availabilityBinding(isStart: Bool) -> Binding<Date> {
