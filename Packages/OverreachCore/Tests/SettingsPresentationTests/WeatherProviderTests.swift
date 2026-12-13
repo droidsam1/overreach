@@ -9,15 +9,15 @@ import Testing
 struct WeatherProviderTests {
     @Test func theSettingsListEveryProviderWithTheSelectedOneMarked() async {
         let model = WeatherSettingsModel(
-            credentials: WeatherCredentialsFixture(), selection: WeatherSelectionFixture(selected: .openMeteo)
+            credentials: WeatherCredentialsFixture(), selection: WeatherSelectionFixture(selected: .openWeatherFree)
         )
         await model.load()
         #expect(model.canChooseProvider)
-        #expect(model.providerOptions.map(\.provider) == [.openMeteo, .openWeatherOneCall, .openWeatherFree])
-        #expect(model.providerOptions.filter(\.isSelected).map(\.provider) == [.openMeteo])
+        #expect(model.providerOptions.map(\.provider) == [.openWeatherOneCall, .openWeatherFree])
+        #expect(model.providerOptions.filter(\.isSelected).map(\.provider) == [.openWeatherFree])
         #expect(model.providerOptions.allSatisfy { !$0.title.isEmpty && !$0.summary.isEmpty })
-        #expect(!model.showsKeySection && model.needsOpenMeteoConfirmation)
-        #expect(model.attributionURL?.host == "open-meteo.com")
+        #expect(model.showsKeySection && !model.needsOpenMeteoConfirmation)
+        #expect(model.attributionURL?.host == "openweathermap.org")
     }
 
     @Test func everyProviderStatesSetupCardResolutionHistoryAndTerms() {
@@ -43,12 +43,13 @@ struct WeatherProviderTests {
         #expect(WeatherProvider.openMeteo.attributionTitle.contains("Open-Meteo"))
     }
 
-    @Test func confirmingOpenMeteoMakesItReady() async {
-        let selection = WeatherSelectionFixture(selected: .openMeteo)
-        let model = WeatherSettingsModel(credentials: WeatherCredentialsFixture(), selection: selection)
+    @Test func openMeteoIsNotAvailableInTheShippingProviderPicker() async {
+        let model = WeatherSettingsModel(
+            credentials: WeatherCredentialsFixture(), selection: WeatherSelectionFixture(selected: .openWeatherFree)
+        )
         await model.load()
-        await model.confirmOpenMeteo()
-        #expect(model.isOpenMeteoActive && !model.needsOpenMeteoConfirmation)
+        #expect(model.providerOptions.map(\.provider) == [.openWeatherOneCall, .openWeatherFree])
+        #expect(!model.isOpenMeteoActive && !model.needsOpenMeteoConfirmation)
     }
 
     @Test func switchingProviderKeepsTheSavedKeyAndShowsTheKeySection() async {
@@ -101,21 +102,9 @@ struct WeatherProviderTests {
         #expect(model.errorMessage != nil)
     }
 
-    @Test func openMeteoOnboardingIsAConfirmationWithAttributionAndNoKey() async {
-        let selection = WeatherSelectionFixture(selected: .openWeatherOneCall)
-        let credentials = WeatherCredentialsFixture()
-        let model = WeatherOnboardingModel(credentials: credentials, selection: selection, provider: .openMeteo)
-        #expect(model.steps == [.why, .confirm] && model.stepCount == 2)
-        #expect(model.message.contains("no key"))
-        model.next()
-        #expect(model.step == .confirm && model.isLastStep && model.action == .confirmOpenMeteo)
-        #expect(model.attributionURL?.host == "open-meteo.com")
-        #expect(model.message.contains("CC BY 4.0"))
-        await model.confirmOpenMeteo()
-        #expect(model.isConnected)
-        #expect(await selection.confirmed)
-        #expect(await selection.selections == [.openMeteo])
-        #expect(await credentials.validatedKeys.isEmpty)
+    @Test func openMeteoOnboardingExplainsItIsUnavailableInThisDistribution() {
+        let model = WeatherOnboardingModel(credentials: WeatherCredentialsFixture(), provider: .openMeteo)
+        #expect(model.message.contains("unavailable in this distribution"))
     }
 
     @Test func freeKeyOnboardingSkipsTheDailyLimitStepAndSaysNoCardIsNeeded() {

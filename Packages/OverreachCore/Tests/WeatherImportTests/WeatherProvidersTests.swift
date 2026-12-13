@@ -7,18 +7,14 @@ struct WeatherProvidersTests {
     private static let now = Date(timeIntervalSince1970: 1_710_000_000)
     private static let area = WeatherArea(latitude: 42.6, longitude: -8.4)
 
-    @Test func newInstallsDefaultToOpenMeteoAndWaitForConfirmation() async throws {
+    @Test func newInstallsDefaultToOpenWeatherWithoutMakingRequestsUntilConfigured() async throws {
         let setup = Setup(key: nil)
-        #expect(await setup.providers.selectedProvider() == .openMeteo)
+        #expect(await setup.providers.selectedProvider() == .openWeatherFree)
         #expect(await !setup.providers.isConfigured())
         let area = try #require(Self.area)
         #expect(await setup.providers.forecast(for: area, forceRefresh: false).hours.isEmpty)
         #expect(setup.requests.paths.isEmpty)
-
-        await setup.providers.confirmOpenMeteo()
-        #expect(await setup.providers.isConfigured())
-        #expect(await setup.providers.forecast(for: area, forceRefresh: false).hours.count == 1)
-        #expect(setup.requests.hosts == ["api.open-meteo.com"])
+        #expect(await !setup.providers.isReady(.openMeteo))
     }
 
     @Test func installsWithAnOpenWeatherKeyKeepOpenWeather() async throws {
@@ -30,22 +26,19 @@ struct WeatherProvidersTests {
         #expect(setup.requests.hosts == ["api.openweathermap.org"])
     }
 
-    @Test func switchingClearsTheForecastAndKeepsTheKey() async throws {
+    @Test func switchingOpenWeatherModeClearsForecastAndKeepsKey() async throws {
         let setup = Setup(key: "stored")
         let area = try #require(Self.area)
         _ = await setup.providers.forecast(for: area, forceRefresh: false)
         #expect(await setup.providers.cachedForecast(for: area) != nil)
-
-        await setup.providers.select(.openMeteo)
-        #expect(await setup.providers.selectedProvider() == .openMeteo)
+        await setup.providers.select(.openWeatherFree)
+        #expect(await setup.providers.selectedProvider() == .openWeatherFree)
         #expect(setup.keys.value == "stored")
         #expect(await setup.openWeather.cachedForecast(for: area) == nil)
-        #expect(await !setup.providers.isConfigured())
+        #expect(await setup.providers.isConfigured())
         #expect(await setup.providers.isReady(.openWeatherOneCall))
-
         await setup.providers.select(.openWeatherOneCall)
         #expect(await setup.providers.isConfigured())
-        #expect(await setup.providers.cachedForecast(for: area) == nil)
     }
 
     @Test func openWeatherFreeIsAProviderOfItsOwn() async {
@@ -60,11 +53,19 @@ struct WeatherProvidersTests {
     @Test func theChoiceIsRememberedAcrossInstances() async {
         let store = ChoiceStore()
         let first = Setup(key: nil, store: store)
-        await first.providers.confirmOpenMeteo()
         await first.providers.select(.openWeatherFree)
         let second = Setup(key: nil, store: store, folder: first.folder)
         #expect(await second.providers.selectedProvider() == .openWeatherFree)
-        #expect(await second.providers.isReady(.openMeteo))
+        #expect(await !second.providers.isReady(.openMeteo))
+    }
+
+    @Test func aPreviouslySelectedOpenMeteoInstallMigratesToOpenWeather() async {
+        let store = ChoiceStore()
+        store.set(.init(family: .openMeteo, openMeteoConfirmed: true))
+        let setup = Setup(key: nil, store: store)
+        #expect(await setup.providers.selectedProvider() == .openWeatherFree)
+        #expect(store.value.family == .openWeather)
+        #expect(await !setup.providers.isConfigured())
     }
 }
 

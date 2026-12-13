@@ -1,4 +1,4 @@
-# 0046 — Weather providers: Open-Meteo by default, OpenWeather optional
+# 0046 — Weather providers: OpenWeather for distribution, Open-Meteo isolated
 
 - **Status:** Accepted
 - **Date:** 2026-11-25
@@ -24,28 +24,24 @@ Checked on the official pages (25 Nov 2026):
 
 ## Decision
 
-1. Three selectable providers: **Open-Meteo** (default for new installs), **OpenWeather One Call** and
-   **OpenWeather free key**. Settings shows what each needs, costs and cannot do (setup, card, resolution, past
-   runs, terms) before the person chooses.
-2. An install that already saved an OpenWeather key and never chose keeps OpenWeather. A new install starts on
-   Open-Meteo but sends nothing until the person confirms it once: the coarse 0.1° area leaves the device to a third
-   party, so the consent is explicit even though there is no key to enter.
+1. The shipping distribution selects **OpenWeather One Call** or **OpenWeather free key** based on the saved key and the
+   person's setup. Settings explains setup, card, resolution, past-run access and applicable terms.
+2. The Open-Meteo implementation remains isolated for non-commercial builds, but the shipping distribution does not
+   route requests to its hosted Free API. Existing saved Open-Meteo selections migrate to OpenWeather and require the
+   person to provide their own key. The approximate area leaves the device only after the person configures weather
+   and asks for a forecast.
 3. OpenWeather keys are validated with One Call first; a refusal (401 or 403) falls back to the free forecast.
-   The detected mode selects the provider and is shown in settings with a hint to upgrade. The free mode returns no
+   The detected mode selects the provider and is shown in settings with a hint to upgrade. Free mode returns no
    past-run weather, with no error.
-4. All providers produce `WeatherHour`. Open-Meteo WMO codes are mapped to the OpenWeather condition ids that the
-   forecast model already understands, so the Today screen, windows and symbols are provider independent. A
-   `WeatherHour` can last more than one hour (`durationSeconds`) so 3-hour steps keep their meaning.
-5. Switching provider clears stored forecasts and keeps the OpenWeather key until Disconnect. Each provider has its
-   own cache file, daily request budget (200) and back-off. Only the coarse area, the requested variables and a
-   date range are sent to Open-Meteo; no key, identifier or other personal data.
-6. Every screen that shows weather links to the active provider (Open-Meteo.com or OpenWeather).
-
+4. OpenWeather free forecasts include hourly/coarse weather and AQI data when available. AQI uses OpenWeather's own
+   1 to 5 scale, is shown with provider attribution, and is never represented as the European AQI.
+5. Every screen that shows OpenWeather data displays visible attribution and a link to OpenWeather; the UI uses a
+   cloud symbol as a compact wordmark substitute. Every screen that shows Open-Meteo data links to Open-Meteo.com.
 ## Consequences
 
 - People without a card get weather with no setup. Overreach must stay non-commercial (no subscriptions or ads) to
   keep using the free Open-Meteo API; commercial use would need a paid plan or another provider.
-- Open-Meteo sees the user's IP address and coarse area, like OpenWeather did; both are disclosed in Settings.
+- OpenWeather receives the user's IP address and coarse area when a forecast is requested; this is disclosed in Settings.
 - Runs from the last seven days read the forecast API's `past_days`, because the archive lags by days.
 - Open-Meteo history has no precipitation probability, so past-run weather never shows one.
 - Adding a provider means a `WeatherSource` implementation, a `WeatherProvider` case with its limitations and an

@@ -239,8 +239,14 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
                 ? OpenWeatherFreeForecast.url(for: query.area, key: key)
                 : OpenWeatherTimeline.url(for: query.area, start: start, key: key),
               reserveAttempt(at: date) else { return [] }
-        let airQualityURL = start == nil && mode == .free
-            ? OpenWeatherAirPollution.forecastURL(for: query.area, key: key) : nil
+        let airQualityURL: URL?
+        if let start, mode == .oneCall {
+            airQualityURL = OpenWeatherAirPollution.historyURL(for: query.area, at: start, key: key)
+        } else if start == nil, mode == .free {
+            airQualityURL = OpenWeatherAirPollution.forecastURL(for: query.area, key: key)
+        } else {
+            airQualityURL = nil
+        }
         let hasAirQualityBudget = airQualityURL != nil && reserveAttempt(at: date)
 
         let revision = generation

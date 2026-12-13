@@ -1,7 +1,26 @@
+import Analytics
 import Domain
 import Foundation
 import Observation
 import PresentationKit
+
+public struct RunWindowPreference: Codable, Equatable, Sendable {
+    public let startMinute: Int
+    /// 1,440 means midnight at the end of the day.
+    public let endMinute: Int
+    public let durationMinutes: Int
+
+    public init(startMinute: Int, endMinute: Int, durationMinutes: Int) {
+        self.startMinute = startMinute
+        self.endMinute = endMinute
+        self.durationMinutes = durationMinutes
+    }
+
+    public var isValid: Bool {
+        (0..<1_440).contains(startMinute) && (1...1_440).contains(endMinute)
+            && endMinute > startMinute && (15...240).contains(durationMinutes)
+    }
+}
 
 @MainActor
 @Observable
@@ -50,6 +69,14 @@ public final class TodayForecastModel {
         public var id: Date { start }
     }
 
+    public struct RunSuggestion: Identifiable, Sendable {
+        public let start: Date
+        public let end: Date
+        public let recommendation: String
+        public let mainFactor: String
+        public var id: Date { start }
+    }
+
     private struct Periods {
         let dry: [Window]
         let sunny: [Window]
@@ -69,15 +96,20 @@ public final class TodayForecastModel {
     private let source: any WeatherSource
     private let locate: @MainActor () async -> WeatherArea?
     private let storeArea: @MainActor (WeatherArea?) -> Void
+    private let runWindowPreference: RunWindowPreference?
+    private let storeRunWindowPreference: @MainActor (RunWindowPreference) -> Void
     private let calendar: Calendar
     private let format: Format
     private var loadID = UUID()
     private var hasLoaded = false
+    private var forecastHours: [WeatherHour] = []
 
     public init(
         source: any WeatherSource, area: WeatherArea? = nil, calendar: Calendar = .current,
         format: Format = Format(), locate: @escaping @MainActor () async -> WeatherArea?,
-        storeArea: @escaping @MainActor (WeatherArea?) -> Void
+        storeArea: @escaping @MainActor (WeatherArea?) -> Void,
+        runWindowPreference: RunWindowPreference? = nil,
+        storeRunWindowPreference: @escaping @MainActor (RunWindowPreference) -> Void = { _ in }
     ) {
         self.source = source
         self.area = area
@@ -85,6 +117,8 @@ public final class TodayForecastModel {
         self.format = format
         self.locate = locate
         self.storeArea = storeArea
+        self.runWindowPreference = runWindowPreference?.isValid == true ? runWindowPreference : nil
+        self.storeRunWindowPreference = storeRunWindowPreference
     }
 
     /// The provider behind the forecast on screen, for the attribution link and its limits.
@@ -107,6 +141,12 @@ public final class TodayForecastModel {
 
     /// The current forecast interval only; later heat must not be presented as current conditions.
     public private(set) var currentRunHeatNote: String?
+    /// Full-session forecast windows for the athlete's selected availability and planned duration.
+    public private(set) var recommendedRunWindows: [RunSuggestion] = []
+    public private(set) var runAvailabilityStart: Date?
+    public private(set) var runAvailabilityEnd: Date?
+    public private(set) var plannedRunDurationMinutes = 60
+    public private(set) var forecastIsStale = false
 
     public var toolbarSymbol: String { hours.first?.symbol ?? "cloud.sun" }
     public var toolbarTemperature: String? { hours.first?.temperature }
@@ -164,6 +204,18 @@ public final class TodayForecastModel {
         if let removed { await source.discardForecast(for: removed) }
     }
 
+    /// Restricts the ranked starts to the athlete's available period and planned run duration.
+    public func setRunAvailability(start: Date, end: Date, durationMinutes: Int) {
+        guard start < end, (15...240).contains(durationMinutes) else { return }
+        runAvailabilityStart = start
+        runAvailabilityEnd = end
+        plannedRunDurationMinutes = durationMinutes
+        if let preference = preference(start: start, end: end, durationMinutes: durationMinutes) {
+            storeRunWindowPreference(preference)
+        }
+        updateRecommendedRunWindows()
+    }
+
     /// Shows the stored forecast first, then asks the source, which only goes to the network when the stored one
     /// is stale. `forceRefresh` (pull to refresh) skips that freshness check, not the source's request budget.
     public func load(now: Date = .now, forceRefresh: Bool = false) async {
@@ -199,6 +251,11 @@ public final class TodayForecastModel {
         updatedAt = nil
         currentRunHeatNote = nil
         hours = []
+        forecastHours = []
+        recommendedRunWindows = []
+        runAvailabilityStart = nil
+        runAvailabilityEnd = nil
+        forecastIsStale = false
         dryWindows = []
         sunnyWindows = []
     }
@@ -207,6 +264,7 @@ public final class TodayForecastModel {
         // A failed refresh returns nothing: keep what is shown rather than blanking the screen.
         if forecast.hours.isEmpty, !hours.isEmpty { return }
         updatedAt = forecast.fetchedAt
+        forecastIsStale = forecast.fetchedAt.map { now.timeIntervalSince($0) > 3 * 3_600 } ?? true
         apply(forecast.hours, now: now)
     }
 
@@ -216,6 +274,7 @@ public final class TodayForecastModel {
             return
         }
         var seen: Set<Date> = []
+        forecastHours = forecast
         let remaining = forecast.sorted { $0.date < $1.date }.filter {
             $0.date.addingTimeInterval($0.duration) > now && $0.date < today.end && seen.insert($0.date).inserted
         }
@@ -226,6 +285,104 @@ public final class TodayForecastModel {
         let periods = periods(in: remaining, now: now, end: today.end)
         dryWindows = periods.dry
         sunnyWindows = periods.sunny
+        if runAvailabilityStart == nil || runAvailabilityEnd == nil {
+            if let preference = runWindowPreference,
+               let availability = availability(for: preference, on: today.start) {
+                runAvailabilityStart = max(now, availability.start)
+                runAvailabilityEnd = availability.end
+                plannedRunDurationMinutes = preference.durationMinutes
+            } else {
+                runAvailabilityStart = now
+                runAvailabilityEnd = today.end
+            }
+        } else {
+            runAvailabilityStart = max(now, runAvailabilityStart ?? now)
+            runAvailabilityEnd = min(today.end, runAvailabilityEnd ?? today.end)
+        }
+        updateRecommendedRunWindows()
+    }
+
+    private func availability(for preference: RunWindowPreference, on day: Date) -> DateInterval? {
+        guard preference.isValid, let interval = calendar.dateInterval(of: .day, for: day),
+              let start = calendar.date(byAdding: .minute, value: preference.startMinute, to: interval.start),
+              let end = preference.endMinute == 1_440
+                ? interval.end
+                : calendar.date(byAdding: .minute, value: preference.endMinute, to: interval.start),
+              start < end else { return nil }
+        return DateInterval(start: start, end: end)
+    }
+
+    private func preference(start: Date, end: Date, durationMinutes: Int) -> RunWindowPreference? {
+        guard let day = calendar.dateInterval(of: .day, for: start), end <= day.end else { return nil }
+        let startComponents = calendar.dateComponents([.hour, .minute], from: start)
+        let endComponents = calendar.dateComponents([.hour, .minute], from: end)
+        guard let startHour = startComponents.hour, let startMinute = startComponents.minute,
+              let endHour = endComponents.hour, let endMinute = endComponents.minute else { return nil }
+        let storedEnd = end >= day.end ? 1_440 : endHour * 60 + endMinute
+        let result = RunWindowPreference(
+            startMinute: startHour * 60 + startMinute, endMinute: storedEnd, durationMinutes: durationMinutes
+        )
+        return result.isValid ? result : nil
+    }
+
+    private func updateRecommendedRunWindows() {
+        guard let start = runAvailabilityStart, let end = runAvailabilityEnd, start < end else {
+            recommendedRunWindows = []
+            return
+        }
+        recommendedRunWindows = RunWindowAdvice.rank(
+            forecast: forecastHours,
+            availability: DateInterval(start: start, end: end),
+            duration: TimeInterval(plannedRunDurationMinutes * 60),
+            isStale: forecastIsStale
+        ).prefix(3).map(runSuggestion)
+    }
+
+    private func runSuggestion(_ window: RunWindowAdvice.Window) -> RunSuggestion {
+        RunSuggestion(
+            start: window.start, end: window.end,
+            recommendation: recommendationText(window.recommendation),
+            mainFactor: mainFactorText(window.reasons)
+        )
+    }
+
+    private func recommendationText(_ recommendation: RunWindowAdvice.Recommendation) -> String {
+        switch recommendation {
+        case .useWindow: L10n.text("Best fit for your available time")
+        case .easeEffort: L10n.text("Ease off and run by effort")
+        case .deferOptionalRun: L10n.text("Consider moving indoors or postponing this optional run")
+        case .weatherUnknown: L10n.text("Weather is incomplete or stale; check conditions before running")
+        }
+    }
+
+    private func mainFactorText(_ reasons: [RunWindowAdvice.Reason]) -> String {
+        if case let .heat(tier)? = reasons.first(where: { reason in
+            if case .heat = reason { return true }
+            return false
+        }) {
+            return heatFactorText(tier)
+        }
+        if reasons.contains(.staleForecast) { return L10n.text("Forecast may be stale") }
+        if reasons.contains(.airQualityUnknown) { return L10n.text("Air quality unknown; not assumed favorable") }
+        if reasons.contains(.forecastIncomplete) { return L10n.text("Forecast missing for part of the run") }
+        if case let .airQuality(index)? = reasons.first(where: { reason in
+            if case .airQuality = reason { return true }
+            return false
+        }) {
+            return L10n.format("OpenWeather air quality {1} of 5", String(index))
+        }
+        if reasons.contains(.rainLikely) { return L10n.text("Rain likely during part of the run") }
+        if reasons.contains(.dry) { return L10n.text("Low rain chance for the whole run") }
+        return L10n.text("Cooler temperatures")
+    }
+
+    private func heatFactorText(_ tier: RunHeatContext.Tier) -> String {
+        switch tier {
+        case .warm: L10n.text("Warm conditions")
+        case .runByEffort: L10n.text("Heat may affect pace")
+        case .easeOff: L10n.text("High heat load")
+        case .postpone: L10n.text("Extreme heat load")
+        }
     }
 
     private func periods(in hours: [WeatherHour], now: Date, end: Date) -> Periods {

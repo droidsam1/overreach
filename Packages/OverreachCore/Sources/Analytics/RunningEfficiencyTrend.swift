@@ -35,13 +35,15 @@ public enum RunningEfficiencyTrend {
     /// Compare runs returned by `eligibleRuns`. The newest usable group must span 28 calendar days.
     /// Distance and known temperature must agree pairwise.
     public static func direction(
-        for runs: [RunActivity], temperatures: [RunActivity: Double] = [:], calendar: Calendar
+        for runs: [RunActivity], temperatures: [RunActivity: Double] = [:],
+        environmentalAssessments: [RunActivity: RunEnvironmentalAssessment] = [:], calendar: Calendar
     ) -> Direction? {
         let samples = runs.compactMap { run -> Sample? in
             guard let pace = run.paceSecondsPerKm, let heartRate = run.averageHeartRate else { return nil }
             let temperature = temperatures[run].flatMap { $0.isFinite ? $0 : nil }
             return Sample(day: CalendarDay(run.startedAt, calendar: calendar), distance: run.distanceMeters,
-                          pace: pace, heartRate: heartRate, temperature: temperature)
+                          pace: pace, heartRate: heartRate, temperature: temperature,
+                          environment: environmentalAssessments[run])
         }
         let newestFirst = samples.sorted { $0.day > $1.day }
         for index in newestFirst.indices {
@@ -75,11 +77,51 @@ public enum RunningEfficiencyTrend {
         let pace: Double
         let heartRate: Double
         let temperature: Double?
+        let environment: RunEnvironmentalAssessment?
 
         func isComparable(to other: Self) -> Bool {
             guard max(distance, other.distance) <= min(distance, other.distance) * 1.25 else { return false }
-            guard let temperature, let otherTemperature = other.temperature else { return true }
-            return abs(temperature - otherTemperature) <= 5
+            if let temperature, let otherTemperature = other.temperature,
+               abs(temperature - otherTemperature) > 5 { return false }
+            return environmentsComparable(environment, other.environment)
+        }
+    }
+
+    private static func environmentsComparable(
+        _ lhs: RunEnvironmentalAssessment?, _ rhs: RunEnvironmentalAssessment?
+    ) -> Bool {
+        // Coarse category bands are conservative comparability heuristics, not exposure thresholds.
+        guard let lhs, let rhs else { return true }
+        guard lhs.heatLoad != .unknown, rhs.heatLoad != .unknown else { return true }
+        guard heatDifference(lhs.heatLoad, rhs.heatLoad) <= 1 else { return false }
+        guard let leftAir = lhs.airQuality, let rightAir = rhs.airQuality else { return true }
+        return abs(airLevel(leftAir) - airLevel(rightAir)) <= 1
+    }
+
+    private static func heatDifference(
+        _ lhs: RunEnvironmentalAssessment.HeatLoad, _ rhs: RunEnvironmentalAssessment.HeatLoad
+    ) -> Int {
+        abs(heatLevel(lhs) - heatLevel(rhs))
+    }
+
+    private static func heatLevel(_ value: RunEnvironmentalAssessment.HeatLoad) -> Int {
+        switch value {
+        case .low: 0
+        case .warm: 1
+        case .runByEffort: 2
+        case .high: 3
+        case .veryHigh: 4
+        case .unknown: 0
+        }
+    }
+
+    private static func airLevel(_ value: RunEnvironmentalAssessment.AirQuality) -> Int {
+        switch value {
+        case .good: 1
+        case .fair: 2
+        case .moderate: 3
+        case .poor: 4
+        case .veryPoor: 5
         }
     }
 

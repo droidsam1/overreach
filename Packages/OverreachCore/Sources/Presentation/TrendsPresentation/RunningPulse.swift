@@ -45,7 +45,9 @@ extension PerformanceProgress {
                 let day = CalendarDay(observation.run.startedAt, calendar: calendar)
                 let sleep = metrics.first { $0.day == day }?.sleepSeconds
                 let load = loadDescription(observation.run.trainingLoad)
-                let details = [block, sleepDescription(sleep), load].compactMap { $0 }.joined(separator: " · ")
+                let weather = environmentalDescription(observation.environmentalAssessment)
+                let details = [block, sleepDescription(sleep), load, weather].compactMap { $0 }
+                    .joined(separator: " · ")
                 return PerformancePoint(
                     id: .run(observation.run), date: observation.run.startedAt, value: effort.heartRateBPM,
                     valueText: format.number(effort.heartRateBPM) + " bpm", detail: details
@@ -71,7 +73,44 @@ extension PerformanceProgress {
         if let cadence = comparison.cadenceStepsPerMinute {
             series.context = L10n.format("Median cadence {1} steps/min", format.number(cadence))
         }
+        let environmental = comparison.results.compactMap(\.environmentalAssessment)
+        if Set(environmental).count > 1 {
+            let note = L10n.text(
+                "Weather differed between runs; it may be associated with heart-rate changes, not cause them."
+            )
+            series.context = [series.context, note].compactMap { $0 }.joined(separator: " · ")
+        }
         return series
+    }
+
+    private func environmentalDescription(_ assessment: RunEnvironmentalAssessment?) -> String? {
+        guard let assessment else { return nil }
+        let factors = [heatDescription(assessment.heatLoad), airQualityDescription(assessment.airQuality)]
+            .compactMap { $0 }
+        guard !factors.isEmpty else { return nil }
+        return L10n.format("Historical weather estimate: {1}", factors.joined(separator: ", "))
+    }
+
+    private func heatDescription(_ load: RunEnvironmentalAssessment.HeatLoad) -> String? {
+        switch load {
+        case .low: L10n.text("Low heat load")
+        case .warm: L10n.text("Warm conditions")
+        case .runByEffort: L10n.text("Heat may affect pace")
+        case .high: L10n.text("High heat load")
+        case .veryHigh: L10n.text("Very high heat load")
+        case .unknown: nil
+        }
+    }
+
+    private func airQualityDescription(_ quality: RunEnvironmentalAssessment.AirQuality?) -> String? {
+        switch quality {
+        case .good: L10n.text("OpenWeather air quality: good")
+        case .fair: L10n.text("OpenWeather air quality: fair")
+        case .moderate: L10n.text("OpenWeather air quality: moderate")
+        case .poor: L10n.text("OpenWeather air quality: poor")
+        case .veryPoor: L10n.text("OpenWeather air quality: very poor")
+        case nil: nil
+        }
     }
 
     private func clock(_ seconds: Double) -> String {

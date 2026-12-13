@@ -28,10 +28,25 @@ struct OpenWeatherTests {
         #expect(one == two)
         #expect(one?.temperatureCelsius == 8)
         #expect(one?.isDaylight == true)
-        #expect(await fixture.calls == 1)
+        #expect(await fixture.calls == 2)
         let reloaded = await service(cache: cache, fixture: fixture).historical(for: area, at: date)
         #expect(reloaded == one)
-        #expect(await fixture.calls == 1)
+        #expect(await fixture.calls == 2)
+    }
+
+    @Test func historicalRunWeatherIncludesAQIWhenTheProviderReturnsIt() async throws {
+        let fixture = HistoricalAirFixture()
+        let area = try #require(WeatherArea(latitude: 42.6, longitude: -8.4))
+        let date = Date(timeIntervalSince1970: 1_700_003_020)
+        let weather = OpenWeatherService(
+            cacheFile: temporaryCache(), readKey: { "key" }, writeKey: { _ in },
+            request: { await fixture.request($0) }, now: { Date(timeIntervalSince1970: 1_800_000_000) }
+        )
+
+        let hour = await weather.historical(for: area, at: date)
+        #expect(hour?.temperatureCelsius == 8)
+        #expect(hour?.airQualityIndex == 3)
+        #expect(await fixture.paths == ["/data/4.0/onecall/timeline/1h", "/data/2.5/air_pollution/history"])
     }
 
     @Test func forecastUsesOneRequestAndKeepsProbabilitySeparateFromCondition() async throws {
@@ -267,6 +282,21 @@ private actor RequestFixture {
         {"data":[{"dt":1700002800,"temp":8,"humidity":75,"wind_speed":3,
         "pop":0.2,"weather":[{"id":800,"icon":"01d"}]}]}
         """.utf8))
+    }
+}
+
+private actor HistoricalAirFixture {
+    private(set) var paths: [String] = []
+
+    func request(_ url: URL) -> OpenWeatherService.Response {
+        paths.append(url.path)
+        if url.path.contains("air_pollution") {
+            return .data(Data(#"{"list":[{"dt":1700002800,"main":{"aqi":3}}]}"#.utf8))
+        }
+        return .data(Data(#"""
+        {"data":[{"dt":1700002800,"temp":8,"humidity":75,"wind_speed":3,
+        "weather":[{"id":800,"icon":"01d"}]}]}
+        """#.utf8))
     }
 }
 

@@ -110,7 +110,7 @@ public final class WeatherOnboardingModel: Identifiable {
     private var whyMessage: String {
         switch provider {
         case .openMeteo:
-            L10n.text("Open-Meteo needs no key, no account and no card. It is free for non-commercial use.")
+            L10n.text("This provider is unavailable in this distribution. Choose OpenWeather in Settings.")
         case .openWeatherOneCall:
             L10n.text(
                 "One Call needs your own OpenWeather key and a One Call subscription. OpenWeather asks for a card; "

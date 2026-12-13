@@ -214,6 +214,10 @@ public final class HistoryModel {
         await weatherProvider().attributionTitle
     }
 
+    public func weatherAttributionURL() async -> URL? {
+        await weatherProvider().attributionURL
+    }
+
     public func weatherDetails(for run: HistoryRunActivity) async -> [HistoryMetric] {
         guard let hour = await runWeather(run.original) else { return [] }
         return HistoryMetric.weather(hour, format: format)

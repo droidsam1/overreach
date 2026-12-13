@@ -18,13 +18,23 @@ public enum RunningBlockComparison {
         public let blockNumber: Int
         public let previousRecoverySeconds: Double?
         public let blockDurationSeconds: Double
+        public let environmentalAssessment: RunEnvironmentalAssessment?
         let route: [Location]
 
         public func confirmingSensor(_ identifier: String?) -> Result {
             Result(
                 run: run, effort: effort, sensorID: sensorID ?? identifier,
                 blockNumber: blockNumber, previousRecoverySeconds: previousRecoverySeconds,
-                blockDurationSeconds: blockDurationSeconds, route: route
+                blockDurationSeconds: blockDurationSeconds, environmentalAssessment: environmentalAssessment,
+                route: route
+            )
+        }
+
+        public func withEnvironmentalAssessment(_ assessment: RunEnvironmentalAssessment?) -> Result {
+            Result(
+                run: run, effort: effort, sensorID: sensorID, blockNumber: blockNumber,
+                previousRecoverySeconds: previousRecoverySeconds, blockDurationSeconds: blockDurationSeconds,
+                environmentalAssessment: assessment, route: route
             )
         }
 
@@ -59,7 +69,8 @@ public enum RunningBlockComparison {
             return Result(
                 run: run, effort: effort, sensorID: track.heartRateSensorID,
                 blockNumber: index + 1, previousRecoverySeconds: recovery,
-                blockDurationSeconds: block.durationSeconds, route: routeSamples(positions)
+                blockDurationSeconds: block.durationSeconds, environmentalAssessment: nil,
+                route: routeSamples(positions)
             )
         }
     }

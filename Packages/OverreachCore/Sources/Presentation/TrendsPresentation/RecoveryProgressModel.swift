@@ -77,6 +77,9 @@ public final class RecoveryProgressModel {
     private var performanceInputs: PerformanceInputs?
     private let runningSegments: RunningSegmentLoader
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
+    private let runWeather: @Sendable (RunActivity) async -> WeatherHour?
+    private let readEnvironmentalAssessments: @Sendable () -> [String: RunEnvironmentalAssessment]
+    private let saveEnvironmentalAssessments: @Sendable ([String: RunEnvironmentalAssessment]) -> Void
     private let savePulseSensors: @MainActor ([String: String]) -> Void
     private var pulseSensors: [String: String]
 
@@ -193,6 +196,9 @@ public final class RecoveryProgressModel {
         runChoices: @escaping @MainActor () -> [RunMatchPair: RunMatchChoice] = { [:] },
         runningSegments: @escaping RunningSegmentLoader = { _ in [] },
         runningTrack: @escaping @Sendable (RunActivity) async -> RunningTrack? = { _ in nil },
+        runWeather: @escaping @Sendable (RunActivity) async -> WeatherHour? = { _ in nil },
+        readEnvironmentalAssessments: @escaping @Sendable () -> [String: RunEnvironmentalAssessment] = { [:] },
+        saveEnvironmentalAssessments: @escaping @Sendable ([String: RunEnvironmentalAssessment]) -> Void = { _ in },
         pulseSensors: [String: String] = [:],
         savePulseSensors: @escaping @MainActor ([String: String]) -> Void = { _ in },
         balanceDismissals: MuscleBalanceDismissals = .init(), sleepOpportunity: SleepOpportunityModel = .init()
@@ -210,6 +216,9 @@ public final class RecoveryProgressModel {
         self.runChoices = runChoices
         self.runningSegments = runningSegments
         self.runningTrack = runningTrack
+        self.runWeather = runWeather
+        self.readEnvironmentalAssessments = readEnvironmentalAssessments
+        self.saveEnvironmentalAssessments = saveEnvironmentalAssessments
         self.pulseSensors = pulseSensors
         self.savePulseSensors = savePulseSensors
         self.balanceDismissals = balanceDismissals
@@ -313,27 +322,10 @@ public final class RecoveryProgressModel {
         } else {
             muscleBalanceRows = []
         }
-        async let legacy = runningSegments(runs)
-        let comparison = PerformanceComparison(through: today, days: TrendRange.days90.days, calendar: calendar)
-        let blocks = await Self.loadRunningBlocks(
-            runs.filter { $0.source == .garmin && $0.kind == .training && comparison.contains($0.startedAt) },
-            from: runningTrack, maxHeartRate: profile?.maxHeartRate
-        )
-        let segments = await legacy
-        guard activeLoad == loadID else { return }
-        let tracks = await Self.loadTracks(
-            runs.filter { $0.source == .garmin && comparison.contains($0.startedAt) }, from: runningTrack
+        performanceInputs = await makePerformanceInputs(
+            runs: runs, now: now, profile: profile, snapshot: snapshot, record: record
         )
         guard activeLoad == loadID else { return }
-        let results = Dictionary(uniqueKeysWithValues: PerformanceDistance.allCases.map { distance in
-            (distance, RunningPerformance.bestTimes(for: distance.distance, runs: runs, tracks: tracks))
-        })
-        performanceInputs = PerformanceInputs(
-            today: today, now: now, profile: profile, runResults: results, runningSegments: segments,
-            runningBlocks: blocks, metrics: snapshot.metrics.value,
-            sets: StrengthPerformance.recordedSets(in: record.sessions, through: now),
-            exercises: record.exercises
-        )
         let readiness = ReadinessAssessment.assess(
             today: today, history: record.metrics, checkIn: snapshot.checkIn, profile: profile, cycle: record.cycle,
             settings: readinessSettings, calendar: calendar
@@ -383,6 +375,32 @@ public final class RecoveryProgressModel {
         hasLoaded = true
     }
 
+    private func makePerformanceInputs(
+        runs: [RunActivity], now: Date, profile: AthleteProfile?,
+        snapshot: TrainingRecordLoader.Snapshot, record: TrainingRecord
+    ) async -> PerformanceInputs {
+        async let segments = runningSegments(runs)
+        let today = CalendarDay(now, calendar: calendar)
+        let comparison = PerformanceComparison(through: today, days: TrendRange.days90.days, calendar: calendar)
+        let inWindow = runs.filter { $0.source == .garmin && comparison.contains($0.startedAt) }
+        let rawBlocks = await Self.loadRunningBlocks(
+            inWindow.filter { $0.kind == .training }, from: runningTrack, maxHeartRate: profile?.maxHeartRate
+        )
+        let blocks = await Self.addEnvironmentalAssessments(
+            rawBlocks, runWeather: runWeather, read: readEnvironmentalAssessments, save: saveEnvironmentalAssessments
+        )
+        let runningSegments = await segments
+        let tracks = await Self.loadTracks(inWindow, from: runningTrack)
+        let results = Dictionary(uniqueKeysWithValues: PerformanceDistance.allCases.map { distance in
+            (distance, RunningPerformance.bestTimes(for: distance.distance, runs: runs, tracks: tracks))
+        })
+        return PerformanceInputs(
+            today: today, now: now, profile: profile, runResults: results, runningSegments: runningSegments,
+            runningBlocks: blocks, metrics: snapshot.metrics.value,
+            sets: StrengthPerformance.recordedSets(in: record.sessions, through: now), exercises: record.exercises
+        )
+    }
+
     private func updateSleepOpportunity(
         snapshot: TrainingRecordLoader.Snapshot, readiness: Readiness, week: WeeklySleep?,
         profile: AthleteProfile?, now: Date
@@ -412,6 +430,10 @@ public final class RecoveryProgressModel {
         return tracks
     }
 
+    private nonisolated static func assessmentKey(for run: RunActivity) -> String {
+        "\(run.source.rawValue):\(run.id)"
+    }
+
     private nonisolated static func loadRunningBlocks(
         _ runs: [RunActivity], from source: @Sendable (RunActivity) async -> RunningTrack?, maxHeartRate: Double?
     ) async -> [RunningBlockComparison.Result] {
@@ -423,6 +445,26 @@ public final class RecoveryProgressModel {
             }
         }
         return results
+    }
+
+    private nonisolated static func addEnvironmentalAssessments(
+        _ blocks: [RunningBlockComparison.Result],
+        runWeather: @Sendable (RunActivity) async -> WeatherHour?,
+        read: @Sendable () -> [String: RunEnvironmentalAssessment],
+        save: @Sendable ([String: RunEnvironmentalAssessment]) -> Void
+    ) async -> [RunningBlockComparison.Result] {
+        var assessments = read().filter { $0.value.version == RunEnvironmentalAssessment.currentVersion }
+        let runs = Array(Set(blocks.map(\.run)).sorted { $0.startedAt > $1.startedAt }.prefix(40))
+        var didAssess = false
+        for run in runs where assessments[assessmentKey(for: run)] == nil {
+            guard !Task.isCancelled, let weather = await runWeather(run) else { continue }
+            assessments[assessmentKey(for: run)] = RunEnvironmentalAssessment(weather: weather)
+            didAssess = true
+        }
+        if didAssess { save(assessments) }
+        return blocks.map { result in
+            result.withEnvironmentalAssessment(assessments[assessmentKey(for: result.run)])
+        }
     }
 
     /// Shows the charts for another interval from the data already read.

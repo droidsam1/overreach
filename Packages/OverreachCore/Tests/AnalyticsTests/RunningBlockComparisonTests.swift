@@ -53,6 +53,17 @@ struct RunningBlockComparisonTests {
         #expect(measuredSensor.first?.confirmingSensor("strap").sensorID == "watch")
     }
 
+    @Test func keepsCoarseEnvironmentalAssessmentsInTheSelectedCohort() throws {
+        let assessment = RunEnvironmentalAssessment(
+            weather: WeatherHour(date: .distantPast, temperatureCelsius: 30, humidityPercent: 70, airQualityIndex: 4)
+        )
+        let observations = (run("earlier", day: -31, pulse: 149) + run("recent", day: -2, pulse: 145))
+            .map { $0.withEnvironmentalAssessment(assessment) }
+        let comparison = try #require(RunningBlockComparison.compare(observations, window: window))
+        #expect(comparison.results.count == 2)
+        #expect(comparison.results.allSatisfy { $0.environmentalAssessment == assessment })
+    }
+
     private var window: PerformanceComparison {
         PerformanceComparison(through: today, days: 30, calendar: calendar)
     }

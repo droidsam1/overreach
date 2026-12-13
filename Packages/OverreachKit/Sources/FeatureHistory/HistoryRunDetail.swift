@@ -46,6 +46,7 @@ public struct HistoryRunDetail: View {
     @Environment(\.dismiss) private var dismiss
     @State private var weather: [HistoryMetric] = []
     @State private var attribution = ""
+    @State private var attributionURL: URL?
     let run: HistoryRunActivity
     let history: HistoryModel
 
@@ -81,9 +82,18 @@ public struct HistoryRunDetail: View {
                         }
                     }
                 } header: {
-                    Text("Weather near the start")
+                    Text("Estimated weather near the start")
                 } footer: {
-                    Text(verbatim: attribution)
+                    VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                        Text("Conditions are estimated for the approximate area and time of this run.")
+                        if let attributionURL {
+                            Link(destination: attributionURL) {
+                                Label(attribution, systemImage: "cloud.sun.fill")
+                            }
+                        } else {
+                            Text(verbatim: attribution)
+                        }
+                    }
                 }
             }
             if !run.movementMetrics.isEmpty {
@@ -125,9 +135,11 @@ public struct HistoryRunDetail: View {
         .task(id: run.id) {
             let details = await history.weatherDetails(for: run)
             let credit = await history.weatherAttribution()
+            let creditURL = await history.weatherAttributionURL()
             if !Task.isCancelled {
                 weather = details
                 attribution = credit
+                attributionURL = creditURL
             }
         }
     }

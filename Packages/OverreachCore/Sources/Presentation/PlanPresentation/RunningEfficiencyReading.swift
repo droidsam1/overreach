@@ -30,12 +30,16 @@ extension PlanModel {
         guard efficiencyReading?.runs != runs,
               RunningEfficiencyTrend.direction(for: runs, calendar: calendar) != nil else { return }
         var temperatures: [RunActivity: Double] = [:]
+        var environments: [RunActivity: RunEnvironmentalAssessment] = [:]
         for run in runs {
             if Task.isCancelled { return }
             temperatures[run] = await runTemperature(run)
+            if let assessment = await runEnvironmentalAssessment(run) { environments[run] = assessment }
         }
         guard !Task.isCancelled, runs == runningEfficiencyRuns else { return }
-        let direction = RunningEfficiencyTrend.direction(for: runs, temperatures: temperatures, calendar: calendar)
+        let direction = RunningEfficiencyTrend.direction(
+            for: runs, temperatures: temperatures, environmentalAssessments: environments, calendar: calendar
+        )
         efficiencyReading = RunningEfficiencyReading(runs: runs, line: direction.map { Self.efficiencyLine($0) })
     }
 

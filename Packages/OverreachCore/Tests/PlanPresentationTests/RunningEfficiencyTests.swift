@@ -1,3 +1,4 @@
+import Analytics
 import Domain
 import Fixtures
 import Foundation
@@ -124,6 +125,22 @@ struct RunningEfficiencyTests {
         #expect(await weather.requests == 4)
         await model.loadRunningEfficiency()
         #expect(await weather.requests == 4)
+    }
+
+    @Test func differentCoarseHeatAndAirQualityBandsDoNotFormAComparisonCohort() {
+        let temperatures = Dictionary(uniqueKeysWithValues: runs.map { ($0, 20.0) })
+        let assessments = Dictionary(uniqueKeysWithValues: runs.enumerated().map { index, run in
+            let heat = index < 2 ? 10.0 : 36.0
+            let aqi = index < 2 ? 1 : 5
+            return (run, RunEnvironmentalAssessment(
+                weather: WeatherHour(
+                    date: run.startedAt, temperatureCelsius: heat, humidityPercent: 70, airQualityIndex: aqi
+                )
+            ))
+        })
+        #expect(RunningEfficiencyTrend.direction(
+            for: runs, temperatures: temperatures, environmentalAssessments: assessments, calendar: calendar
+        ) == nil)
     }
 
     @Test func unlinkingARunImmediatelyHidesTheCachedTrend() async throws {

@@ -15,7 +15,8 @@ struct OpenWeatherFreeModeTests {
     """.utf8)
     private static let oneCallBody = Data(#"{"data":[{"dt":1710000000,"temp":8}]}"#.utf8)
     private static let airBody = Data(#"""
-    {"list":[{"dt":1710000000,"main":{"aqi":3}},{"dt":1710010800,"main":{"aqi":8}}]}
+    {"list":[{"dt":1710000000,"main":{"aqi":3}},{"dt":1710003600,"main":{"aqi":4}},
+    {"dt":1710010800,"main":{"aqi":8}}]}
     """#.utf8)
 
     @Test func freeForecastStepsLastThreeHours() throws {
@@ -83,17 +84,29 @@ struct OpenWeatherFreeModeTests {
         #expect(items?.first { $0.name == "lat" }?.value == "42.6")
         #expect(items?.first { $0.name == "appid" }?.value == "k")
         let air = try OpenWeatherAirPollution.decode(Self.airBody)
-        #expect(air.count == 1 && air[0].airQualityIndex == 3)
+        #expect(air.count == 2 && air.map(\.airQualityIndex) == [3, 4])
     }
 
-    @Test func airQualityOnlyMergesNearbyTimesAndLeavesUnknownValuesUnknown() throws {
+    @Test func airPollutionHistoryUsesTheActivityHourAndCoarseArea() throws {
+        let area = try #require(Self.area)
+        let url = try #require(
+            OpenWeatherAirPollution.historyURL(for: area, at: Date(timeIntervalSince1970: 1_700_003_020), key: "k")
+        )
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+        #expect(url.path == "/data/2.5/air_pollution/history")
+        #expect(items?.first { $0.name == "start" }?.value == "1700002800")
+        #expect(items?.first { $0.name == "end" }?.value == "1700006400")
+        #expect(items?.first { $0.name == "lat" }?.value == "42.6")
+    }
+
+    @Test func airQualityMergesTheWorstValueAcrossCoarseForecastPeriods() throws {
         let air = try OpenWeatherAirPollution.decode(Self.airBody)
         let weather = [
-            WeatherHour(date: Self.now, temperatureCelsius: 20),
-            WeatherHour(date: Self.now.addingTimeInterval(30_000), temperatureCelsius: 21),
+            WeatherHour(date: Self.now, temperatureCelsius: 20, durationSeconds: 10_800),
+            WeatherHour(date: Self.now.addingTimeInterval(30_000), temperatureCelsius: 21, durationSeconds: 10_800),
         ]
         let merged = OpenWeatherAirPollution.merging(air, into: weather)
-        #expect(merged[0].airQualityIndex == 3)
+        #expect(merged[0].airQualityIndex == 4)
         #expect(merged[1].airQualityIndex == nil)
         #expect(merged[0].temperatureCelsius == 20)
     }

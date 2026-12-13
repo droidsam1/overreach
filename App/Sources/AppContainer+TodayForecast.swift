@@ -8,20 +8,29 @@ extension AppContainer {
         guard let weather else { return nil }
         let key = "today.weather.area"
         let defaults = UserDefaults.standard
+        let preferenceKey = "today.weather.runWindowPreference"
+        let preference = defaults.data(forKey: preferenceKey).flatMap {
+            try? JSONDecoder().decode(RunWindowPreference.self, from: $0)
+        }
         let saved = defaults.array(forKey: key) as? [Double]
         let area = saved.flatMap { values in
             values.count == 2 ? WeatherArea(latitude: values[0], longitude: values[1]) : nil
         }
         let locator = ForecastAreaLocator()
-        return TodayForecastModel(source: weather, area: area) {
-            await locator.currentArea()
-        } storeArea: { area in
-            if let area {
-                defaults.set([area.latitude, area.longitude], forKey: key)
-            } else {
-                defaults.removeObject(forKey: key)
+        return TodayForecastModel(
+            source: weather, area: area, runWindowPreference: preference,
+            locate: { await locator.currentArea() },
+            storeArea: { area in
+                if let area {
+                    defaults.set([area.latitude, area.longitude], forKey: key)
+                } else {
+                    defaults.removeObject(forKey: key)
+                }
+            },
+            storeRunWindowPreference: { preference in
+                if let data = try? JSONEncoder().encode(preference) { defaults.set(data, forKey: preferenceKey) }
             }
-        }
+        )
     }
 }
 

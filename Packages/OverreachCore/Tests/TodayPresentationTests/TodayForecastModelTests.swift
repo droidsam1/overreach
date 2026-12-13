@@ -66,6 +66,44 @@ struct TodayForecastModelTests {
         #expect(model.sunnyWindows.map(\.end) == [date(10)])
     }
 
+    @Test func ranksFullRunWindowsInsideAvailabilityAndLabelsUnknownAirQuality() async throws {
+        let area = try #require(WeatherArea(latitude: 40, longitude: -3))
+        let hours = [
+            WeatherHour(date: date(8), temperatureCelsius: 35, humidityPercent: 70,
+                        precipitationProbability: 0, airQualityIndex: 1),
+            WeatherHour(date: date(9), temperatureCelsius: 18, humidityPercent: 50,
+                        precipitationProbability: 0, airQualityIndex: 1),
+            WeatherHour(date: date(10), temperatureCelsius: 18, humidityPercent: 50,
+                        precipitationProbability: 0, airQualityIndex: nil),
+        ]
+        var savedPreference: RunWindowPreference?
+        let model = TodayForecastModel(
+            source: StoredSource(
+                stored: nil, refreshed: WeatherForecast(hours: hours, fetchedAt: date(8))
+            ),
+            area: area, calendar: calendar, locate: { nil }, storeArea: { _ in },
+            storeRunWindowPreference: { savedPreference = $0 }
+        )
+        await model.load(now: date(8))
+        model.setRunAvailability(start: date(8), end: date(11), durationMinutes: 60)
+        #expect(model.recommendedRunWindows.map(\.start) == [date(9), date(10), date(8)])
+        #expect(model.recommendedRunWindows[1].recommendation
+                == "Weather is incomplete or stale; check conditions before running")
+        #expect(model.recommendedRunWindows[1].mainFactor
+                == "Air quality unknown; not assumed favorable")
+        #expect(savedPreference == RunWindowPreference(startMinute: 480, endMinute: 660, durationMinutes: 60))
+
+        let reopened = TodayForecastModel(
+            source: StoredSource(stored: nil, refreshed: WeatherForecast(hours: hours, fetchedAt: date(8))),
+            area: area, calendar: calendar, locate: { nil }, storeArea: { _ in },
+            runWindowPreference: savedPreference
+        )
+        await reopened.load(now: date(8))
+        #expect(reopened.runAvailabilityStart == date(8))
+        #expect(reopened.runAvailabilityEnd == date(11))
+        #expect(reopened.plannedRunDurationMinutes == 60)
+    }
+
     @Test func checksConsentAndOnlyLooksUpWeatherWithAStoredArea() async throws {
         let area = try #require(WeatherArea(latitude: 40, longitude: -3))
         let source = Source(hours: [])

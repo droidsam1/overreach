@@ -11,6 +11,9 @@ extension HistoryMetric {
             hour.humidityPercent.map {
                 Self(label: L10n.text("Humidity"), value: format.number($0, maxFractionDigits: 0) + "%")
             },
+            hour.airQualityIndex.map {
+                Self(label: L10n.text("OpenWeather air quality (1 to 5)"), value: String($0))
+            },
             hour.windMetersPerSecond.map {
                 Self(label: L10n.text("Wind"), value: format.number($0 * 3.6, maxFractionDigits: 0) + " km/h")
             },

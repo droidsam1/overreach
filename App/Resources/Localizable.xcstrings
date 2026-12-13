@@ -1854,6 +1854,23 @@
         }
       }
     },
+    "Air quality unknown; not assumed favorable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidad del aire desconocida; no se considera favorable"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidade do aire descoñecida; non se considera favorable"
+          }
+        }
+      }
+    },
     "Alcohol last night": {
       "extractionState": "manual",
       "localizations": {
@@ -2840,6 +2857,23 @@
         }
       }
     },
+    "Available from": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible desde"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispoñible desde"
+          }
+        }
+      }
+    },
     "Available load": {
       "extractionState": "manual",
       "localizations": {
@@ -2853,6 +2887,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carga dispoñible"
+          }
+        }
+      }
+    },
+    "Available until": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible hasta"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispoñible ata"
           }
         }
       }
@@ -3286,6 +3337,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Por debaixo do teu rango habitual."
+          }
+        }
+      }
+    },
+    "Best fit for your available time": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor opción dentro de tu horario disponible"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mellor opción na túa franxa dispoñible"
           }
         }
       }
@@ -5024,6 +5092,23 @@
         }
       }
     },
+    "Conditions are estimated for the approximate area and time of this run.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las condiciones son estimaciones para la zona aproximada y la hora de esta carrera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As condicións son estimacións para a zona aproximada e a hora desta carreira."
+          }
+        }
+      }
+    },
     "Confirm Open-Meteo": {
       "extractionState": "manual",
       "localizations": {
@@ -5483,6 +5568,23 @@
         }
       }
     },
+    "Consider moving indoors or postponing this optional run": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera correr en interior o posponer esta carrera opcional"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera correr no interior ou aprazar esta carreira opcional"
+          }
+        }
+      }
+    },
     "Consider spreading sets for {1} across sessions.": {
       "extractionState": "manual",
       "localizations": {
@@ -5581,6 +5683,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreira continua non rexistrada"
+          }
+        }
+      }
+    },
+    "Cooler temperatures": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperaturas más frescas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperaturas máis frescas"
           }
         }
       }
@@ -8492,6 +8611,23 @@
         }
       }
     },
+    "Ease off and run by effort": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reduce el esfuerzo y corre por sensaciones"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reduce o esforzo e corre por sensacións"
+          }
+        }
+      }
+    },
     "Easier planned runs": {
       "extractionState": "manual",
       "localizations": {
@@ -9223,6 +9359,23 @@
         }
       }
     },
+    "Estimated weather near the start": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo estimado cerca del inicio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo estimado preto do comezo"
+          }
+        }
+      }
+    },
     "Every session this week: for example, 4 × 6 at {1} becomes 2 × 6 at {2}, with at least 3 reps left.": {
       "extractionState": "manual",
       "localizations": {
@@ -9559,6 +9712,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tempo adicional dispoñible para durmir"
+          }
+        }
+      }
+    },
+    "Extreme heat load": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calor extremo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calor extremo"
           }
         }
       }
@@ -10035,6 +10205,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Antebrazos"
+          }
+        }
+      }
+    },
+    "Forecast may be stale": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pronóstico puede estar desactualizado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A previsión pode estar desactualizada"
+          }
+        }
+      }
+    },
+    "Forecast missing for part of the run": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta el pronóstico para parte de la carrera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta a previsión para parte da carreira"
           }
         }
       }
@@ -11263,6 +11467,23 @@
         }
       }
     },
+    "Heat may affect pace": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El calor puede afectar al ritmo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A calor pode afectar o ritmo"
+          }
+        }
+      }
+    },
     "Heat may slow your pace by about {1}; ease off.": {
       "extractionState": "manual",
       "localizations": {
@@ -11416,6 +11637,23 @@
         }
       }
     },
+    "High heat load": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calor intenso"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calor intenso"
+          }
+        }
+      }
+    },
     "Higher-rep accessory": {
       "extractionState": "manual",
       "localizations": {
@@ -11463,6 +11701,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cadeira ou ingua"
+          }
+        }
+      }
+    },
+    "Historical weather estimate: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimación histórica del tiempo: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimación histórica do tempo: {1}"
           }
         }
       }
@@ -15173,6 +15428,40 @@
         }
       }
     },
+    "Low heat load": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga térmica baja"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga térmica baixa"
+          }
+        }
+      }
+    },
+    "Low rain chance for the whole run": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poca probabilidad de lluvia durante toda la carrera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pouca probabilidade de chuvia durante toda a carreira"
+          }
+        }
+      }
+    },
     "Lower back": {
       "extractionState": "manual",
       "localizations": {
@@ -17094,6 +17383,23 @@
         }
       }
     },
+    "No full-run weather window is available in this period.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay una franja con pronóstico completo para toda la carrera en este horario."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai unha franxa con previsión completa para toda a carreira neste horario."
+          }
+        }
+      }
+    },
     "No illustrations": {
       "extractionState": "manual",
       "localizations": {
@@ -18896,23 +19202,6 @@
         }
       }
     },
-    "Open-Meteo needs no key, no account and no card. It is free for non-commercial use.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open-Meteo no necesita clave, cuenta ni tarjeta. Es gratis para uso no comercial."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open-Meteo non precisa chave, conta nin tarxeta. É gratis para uso non comercial."
-          }
-        }
-      }
-    },
     "OpenWeather": {
       "extractionState": "manual",
       "localizations": {
@@ -18964,6 +19253,23 @@
         }
       }
     },
+    "OpenWeather air quality (1 to 5)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidad del aire de OpenWeather (de 1 a 5)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidade do aire de OpenWeather (de 1 a 5)"
+          }
+        }
+      }
+    },
     "OpenWeather air quality {1} of 5": {
       "extractionState": "manual",
       "localizations": {
@@ -18977,6 +19283,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calidade do aire de OpenWeather: {1} de 5"
+          }
+        }
+      }
+    },
+    "OpenWeather air quality: fair": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidad del aire de OpenWeather: aceptable"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidade do aire de OpenWeather: aceptable"
+          }
+        }
+      }
+    },
+    "OpenWeather air quality: good": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidad del aire de OpenWeather: buena"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidade do aire de OpenWeather: boa"
+          }
+        }
+      }
+    },
+    "OpenWeather air quality: moderate": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidad del aire de OpenWeather: moderada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidade do aire de OpenWeather: moderada"
+          }
+        }
+      }
+    },
+    "OpenWeather air quality: poor": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidad del aire de OpenWeather: mala"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidade do aire de OpenWeather: mala"
+          }
+        }
+      }
+    },
+    "OpenWeather air quality: very poor": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidad del aire de OpenWeather: muy mala"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calidade do aire de OpenWeather: moi mala"
           }
         }
       }
@@ -20286,6 +20677,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plan"
+          }
+        }
+      }
+    },
+    "Plan a run": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planifica una carrera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planifica unha carreira"
           }
         }
       }
@@ -21799,6 +22207,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chuvia"
+          }
+        }
+      }
+    },
+    "Rain likely during part of the run": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es probable que llueva durante parte de la carrera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É probable que chova durante parte da carreira"
           }
         }
       }
@@ -24570,6 +24995,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreira feita"
+          }
+        }
+      }
+    },
+    "Run duration": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración de la carrera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración da carreira"
           }
         }
       }
@@ -30167,6 +30609,23 @@
         }
       }
     },
+    "These estimates use conditions throughout the full run. Unknown air quality is not treated as good.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas estimaciones consideran las condiciones durante toda la carrera. La calidad del aire desconocida no se considera buena."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas estimacións consideran as condicións durante toda a carreira. A calidade do aire descoñecida non se considera boa."
+          }
+        }
+      }
+    },
     "These walks can't be skipped": {
       "extractionState": "manual",
       "localizations": {
@@ -30469,6 +30928,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este plan usa unha versión que a app non coñece."
+          }
+        }
+      }
+    },
+    "This provider is unavailable in this distribution. Choose OpenWeather in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este provedor non está dispoñible nesta versión. Escolle OpenWeather en Axustes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este proveedor no está disponible en esta versión. Elige OpenWeather en Ajustes."
           }
         }
       }
@@ -33040,6 +33516,23 @@
         }
       }
     },
+    "Very high heat load": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga térmica muy alta"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga térmica moi alta"
+          }
+        }
+      }
+    },
     "Very poor": {
       "extractionState": "manual",
       "localizations": {
@@ -33291,6 +33784,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paseos con {1} hoxe: {2}."
+          }
+        }
+      }
+    },
+    "Warm conditions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperaturas cálidas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperaturas cálidas"
           }
         }
       }
@@ -33635,6 +34145,23 @@
         }
       }
     },
+    "Weather differed between runs; it may be associated with heart-rate changes, not cause them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El tiempo varió entre carreras y podría estar asociado a cambios en la frecuencia cardíaca, pero no demostrar que los cause."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tempo variou entre carreiras e podería estar asociado a cambios na frecuencia cardíaca, pero non demostrar que os cause."
+          }
+        }
+      }
+    },
     "Weather is connected.": {
       "extractionState": "manual",
       "localizations": {
@@ -33652,19 +34179,19 @@
         }
       }
     },
-    "Weather near the start": {
+    "Weather is incomplete or stale; check conditions before running": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tiempo cerca de la salida"
+            "value": "El pronóstico está incompleto o desactualizado; comprueba las condiciones antes de correr"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tempo preto da saída"
+            "value": "A previsión está incompleta ou desactualizada; comproba as condicións antes de correr"
           }
         }
       }
@@ -37205,6 +37732,23 @@
         }
       }
     },
+    "today.weather.runWindowPreference": {
+      "extractionState": "manual",
+      "localizations": {
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferencias de horario para correr"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferencias de horario para correr"
+          }
+        }
+      }
+    },
     "travel": {
       "extractionState": "manual",
       "localizations": {
@@ -37915,6 +38459,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} min, {2} km"
+          }
+        }
+      }
+    },
+    "{1} minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} minutos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} minutos"
           }
         }
       }

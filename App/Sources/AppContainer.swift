@@ -1,3 +1,4 @@
+import Analytics
 import AssistantPresentation
 import Domain
 import ExercisesPresentation
@@ -301,18 +302,35 @@ final class AppContainer {
         let trackSource = garmin as? any RunningTrackSource
         let pulseKey = "trends.garminPulseSensors"
         let defaults = UserDefaults.standard
+        let runWeather = self.runWeather
+        let readAssessments: @Sendable () -> [String: RunEnvironmentalAssessment] = {
+            defaults.data(forKey: Self.runEnvironmentalAssessmentsKey).flatMap {
+                try? JSONDecoder().decode([String: RunEnvironmentalAssessment].self, from: $0)
+            } ?? [:]
+        }
+        let saveAssessments: @Sendable ([String: RunEnvironmentalAssessment]) -> Void = { assessments in
+            let bounded = Dictionary(uniqueKeysWithValues: assessments.sorted { $0.key < $1.key }.prefix(512))
+            if let data = try? JSONEncoder().encode(bounded) {
+                defaults.set(data, forKey: Self.runEnvironmentalAssessmentsKey)
+            }
+        }
         return RecoveryProgressModel(
             sources: metricsSources, activity: activitySources, checkIns: checkIns, garmin: garmin,
             profiles: profiles, workouts: workouts, exercises: exercises, recordedStrength: recordedStrength,
             routines: routines, progression: progression, cycle: cycleSource, sectionHints: sectionHints,
             runChoices: { self.readActivityMatchChoices().runs },
             runningTrack: { await trackSource?.runningTrack(for: $0) },
+            runWeather: { run in await runWeather?.weather(for: run) },
+            readEnvironmentalAssessments: readAssessments,
+            saveEnvironmentalAssessments: saveAssessments,
             pulseSensors: defaults.dictionary(forKey: pulseKey) as? [String: String] ?? [:],
             savePulseSensors: { defaults.set($0, forKey: pulseKey) },
             balanceDismissals: muscleBalanceDismissals,
             sleepOpportunity: sleepOpportunityModel
         )
     }
+
+    private static let runEnvironmentalAssessmentsKey = "trends.runEnvironmentalAssessments.v1"
 
     private func makeSleepOpportunityModel() -> SleepOpportunityModel {
         let key = "trends.sleepOpportunity"
@@ -418,6 +436,10 @@ final class AppContainer {
                 progression: nil, cycle: cycleSource
             ),
             runTemperature: { run in await runWeather?.weather(for: run)?.temperatureCelsius },
+            runEnvironmentalAssessment: { run in
+                guard let weather = await runWeather?.weather(for: run) else { return nil }
+                return RunEnvironmentalAssessment(weather: weather)
+            },
             runningTrack: { [trackSource] in await trackSource?.runningTrack(for: $0) }
         )
     }

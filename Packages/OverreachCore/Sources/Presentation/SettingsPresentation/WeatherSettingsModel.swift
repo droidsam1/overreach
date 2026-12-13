@@ -28,7 +28,7 @@ public final class WeatherSettingsModel {
     public private(set) var isSaving = false
     /// The selected provider. Without a selection store the model behaves as the One Call key screen it started as.
     public private(set) var provider: WeatherProvider = .openWeatherOneCall
-    /// Whether the selected provider can serve requests (Open-Meteo confirmed, or an OpenWeather key saved).
+    /// Whether the selected provider can serve requests (an OpenWeather key saved).
     public private(set) var isProviderReady = false
     private let credentials: any WeatherCredentials
     private let selection: (any WeatherProviderSelection)?
@@ -54,7 +54,7 @@ public final class WeatherSettingsModel {
     public var canChooseProvider: Bool { selection != nil }
 
     public var providerOptions: [ProviderOption] {
-        WeatherProvider.allCases.map {
+        WeatherProvider.allCases.filter(\.isOpenWeather).map {
             ProviderOption(provider: $0, title: $0.displayName, summary: $0.summary, isSelected: $0 == provider)
         }
     }
@@ -68,8 +68,8 @@ public final class WeatherSettingsModel {
     public var showsKeySection: Bool { provider.isOpenWeather }
 
     /// Open-Meteo needs no key, only the person's agreement to send the approximate area.
-    public var needsOpenMeteoConfirmation: Bool { provider == .openMeteo && !isProviderReady }
-    public var isOpenMeteoActive: Bool { provider == .openMeteo && isProviderReady }
+    public var needsOpenMeteoConfirmation: Bool { false }
+    public var isOpenMeteoActive: Bool { false }
 
     /// Which OpenWeather mode the saved key runs in, with a hint to upgrade when it is the free one.
     public var modeNote: String? {
