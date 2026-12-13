@@ -19,7 +19,6 @@ research tasks follow in dependency order. Hardware spikes require access to a F
 4. [#587](https://github.com/droidsam1/overreach/issues/587) — Compare effort across confirmed repeat easy runs, opt-in.
 5. [#541](https://github.com/droidsam1/overreach/issues/541) — Open the plan preview from a copied reply or Shortcut.
 7. [#542](https://github.com/droidsam1/overreach/issues/542) — Provide agent-friendly plan validation and packaging using the shared CLI contract.
-8. [#474](https://github.com/droidsam1/overreach/issues/474) — Package portable evidence-based coaching skills and orchestration.
 9. [#478](https://github.com/droidsam1/overreach/issues/478) — Benchmark coaching workflows using synthetic evaluations.
 10. [#480](https://github.com/droidsam1/overreach/issues/480) — Verify and document the end-to-end hybrid coaching workflow.
 11. [#483](https://github.com/droidsam1/overreach/issues/483) — Add measurable skill goals and progression.

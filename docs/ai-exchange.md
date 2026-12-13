@@ -5,6 +5,8 @@ clipboard or files (ADR-0017). This page is the field reference. The context pac
 read it.
 
 For the planned offline coaching workflow and its Core boundaries, see [ADR-0055](adr/0055-offline-ai-coaching.md).
+The portable coaching prompts and their supported artifact versions are listed in the
+[coaching package manifest](coaching/manifest.json).
 
 ## Versioning
 

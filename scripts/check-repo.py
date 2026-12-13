@@ -17,6 +17,7 @@ Checks:
 Usage: scripts/check-repo.py
 """
 import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -92,6 +93,8 @@ def links():
     guides = [ROOT / name for name in AGENT_GUIDES]
     for root in SKILL_MIRRORS:
         guides += sorted(root.rglob("*.md")) if root.is_dir() else []
+    coaching = ROOT / "docs/coaching"
+    guides += sorted(coaching.rglob("*.md")) if coaching.is_dir() else []
     problems = []
     for guide in guides:
         if not guide.is_file():
@@ -165,9 +168,58 @@ def priorities():
     return []
 
 
+def coaching_package():
+    """Keep the portable coaching entry points and their declared references packageable."""
+    package = ROOT / "docs/coaching"
+    manifest_path = package / "manifest.json"
+    if not manifest_path.is_file():
+        return ["Missing docs/coaching/manifest.json"]
+    try:
+        manifest = json.loads(text(manifest_path))
+    except (ValueError, OSError) as error:
+        return [f"Invalid docs/coaching/manifest.json: {error}"]
+    problems = []
+    if manifest.get("format") != "overreach.coaching-skills" or manifest.get("version") != 1:
+        problems.append("Coaching manifest must use overreach.coaching-skills v1.")
+    paths = [manifest.get("dispatcher"), *manifest.get("references", [])]
+    for path in paths:
+        if not isinstance(path, str) or not path or not (package / path).is_file():
+            problems.append(f"Coaching manifest references a missing file: {path!r}")
+    references = manifest.get("references", [])
+    required_references = {"athlete-analysis.md", "strength-planning.md", "running-planning.md",
+                            "hybrid-planning.md", "recovery-management.md", "plan-review.md"}
+    if set(references) != required_references:
+        problems.append("Coaching manifest must list the six coaching references.")
+    dispatcher = package / "dispatcher.md"
+    if dispatcher.is_file():
+        source = text(dispatcher)
+        workflow = ["Retrieve facts", "Interpret", "Select strategy", "Draft", "Simulate", "Validate", "Revise", "Export"]
+        positions = [source.find(f"**{step}.**") for step in workflow]
+        if any(position < 0 for position in positions) or positions != sorted(positions):
+            problems.append("Coaching dispatcher must keep all eight workflow steps in order.")
+        if "Counterexamples" not in source:
+            problems.append("Coaching dispatcher must include counterexamples.")
+    expected_artifacts = {"overreach.context", "overreach.backup", "overreach.plan",
+                          "overreach.analysis", "overreach.plan-evaluation"}
+    actual_artifacts = {entry.get("format") for group in manifest.get("artifacts", {}).values()
+                        for entry in group if isinstance(entry, dict)}
+    if not expected_artifacts <= actual_artifacts:
+        problems.append("Coaching manifest must declare context, backup, plan, analysis and evaluation formats.")
+    backup = next((entry for entry in manifest.get("artifacts", {}).get("inputs", [])
+                   if isinstance(entry, dict) and entry.get("format") == "overreach.backup"), {})
+    plan = next((entry for entry in manifest.get("artifacts", {}).get("outputs", [])
+                 if isinstance(entry, dict) and entry.get("format") == "overreach.plan"), {})
+    if backup.get("versions") != list(range(1, 9)) or plan.get("versions") != [1, 2]:
+        problems.append("Coaching manifest backup and plan versions must match current CLI support.")
+    for linked in (ROOT / "docs/ai-exchange.md", ROOT / "docs/coaching-cli.md"):
+        if "docs/coaching/manifest.json" not in text(linked) and "coaching/manifest.json" not in text(linked):
+            problems.append(f"{linked.relative_to(ROOT)} must point to the portable coaching package.")
+    return problems
+
+
 def main():
     problems = adrs() + backup_fixture() + release_notes() + skills() + links() + bytecode()
-    problems += training_services_boundary() + week_day_vocabulary() + evidence_keys() + priorities()
+    problems += training_services_boundary() + week_day_vocabulary() + evidence_keys() + priorities() + coaching_package()
     print("\n".join(problems) or "Repository rules hold.")
     return 1 if problems else 0
 

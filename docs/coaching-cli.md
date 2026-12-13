@@ -1,5 +1,8 @@
 # Offline coaching CLI
 
+Portable coaching instructions are packaged in [docs/coaching/manifest.json](coaching/manifest.json). Start with its
+dispatcher and load only the references needed for the athlete's question.
+
 `overreach-coach` reads Overreach files and evaluates plan proposals using the same Swift reader and importer as
 the iOS Assistant preview. It runs locally on Linux and macOS 15+ with Swift 6. The CLI has no third-party
 dependencies and makes no network calls. It never writes to the app or imports a plan.

@@ -1,0 +1,30 @@
+{
+  "format": "overreach.coaching-skills",
+  "version": 1,
+  "name": "Overreach evidence-based coaching",
+  "description": "Portable instructions for analyzing an athlete snapshot and drafting, evaluating, revising, and exporting an Overreach plan.",
+  "dispatcher": "dispatcher.md",
+  "references": [
+    "athlete-analysis.md",
+    "strength-planning.md",
+    "running-planning.md",
+    "hybrid-planning.md",
+    "recovery-management.md",
+    "plan-review.md"
+  ],
+  "artifacts": {
+    "inputs": [
+      { "format": "overreach.context", "versions": [1] },
+      { "format": "overreach.backup", "versions": [1, 2, 3, 4, 5, 6, 7, 8] }
+    ],
+    "outputs": [
+      { "format": "overreach.plan", "versions": [1, 2] },
+      { "format": "overreach.analysis", "versions": [1] },
+      { "format": "overreach.plan-evaluation", "versions": [1] }
+    ]
+  },
+  "discovery": {
+    "cli": "See ../coaching-cli.md and run `overreach-coach capabilities` for runtime support.",
+    "exchange": "See ../ai-exchange.md for wire contracts, selection and sharing behavior."
+  }
+}
