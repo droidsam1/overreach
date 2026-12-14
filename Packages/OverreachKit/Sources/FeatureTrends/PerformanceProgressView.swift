@@ -39,7 +39,12 @@ struct PerformanceProgressView<Plan: View>: View {
                 } else if !model.hasLoaded {
                     LoadingState("Loading…")
                 } else if model.trainingReadNote == nil {
-                    ListEmptyState(title: "No data yet", systemImage: "chart.line.uptrend.xyaxis")
+                    ListEmptyState(
+                        title: "No comparisons yet", systemImage: "chart.line.uptrend.xyaxis",
+                        description: Text(
+                            "Log two sessions for the same lift or distance to see how your own results change."
+                        )
+                    )
                 }
                 planLink
             }
@@ -87,6 +92,8 @@ struct PerformanceProgressView<Plan: View>: View {
                     .frame(minHeight: 44)
                     if let selected {
                         metricPicker("Run type", options: options, selected: selected, binding: $runningKind)
+                        Text(selected.comparison).font(.subheadline)
+                        coverage(selected)
                         PerformanceSeriesContent(
                             series: selected, showsTitle: false, onOpenStrengthSession: onOpenStrengthSession
                         )
@@ -172,6 +179,8 @@ struct PerformanceProgressView<Plan: View>: View {
                         .onChange(of: liftID) { strengthMetric = nil }
 
                         metricPicker("Record", options: series, selected: result, binding: $strengthMetric)
+                        Text(result.comparison).font(.subheadline)
+                        coverage(result)
                         PerformanceSeriesContent(
                             series: result, showsTitle: false, onOpenStrengthSession: onOpenStrengthSession
                         )
@@ -181,6 +190,15 @@ struct PerformanceProgressView<Plan: View>: View {
                 }
             }
         }
+    }
+
+    private func coverage(_ series: PerformanceSeries) -> some View {
+        Text(L10n.format(
+            "{1} observations in the selected {2}-day period", String(series.points.count),
+            String(model.performanceRange.days)
+        ))
+        .font(.footnote)
+        .foregroundStyle(.secondary)
     }
 
     private func metricPicker(
@@ -217,6 +235,9 @@ private struct PerformanceSeriesContent: View {
     let series: PerformanceSeries
     var showsTitle = true
     let onOpenStrengthSession: (UUID) -> Void
+    private var coverageText: String {
+        L10n.format("{1} observations in the selected period", String(series.points.count))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
@@ -247,17 +268,14 @@ private struct PerformanceSeriesContent: View {
                     .accessibilityLabel(Text(series.trendAccessibilitySummary ?? trend))
             }
             if !series.points.isEmpty {
-                chart
-            }
-            Text(series.comparison).font(.footnote).foregroundStyle(.secondary)
-            if !series.points.isEmpty {
-                Divider()
-                DisclosureGroup("View sessions") {
-                    ForEach(series.points.reversed()) { point in
-                        sessionRow(point)
-                    }
+                Text(coverageText).font(.footnote).foregroundStyle(.secondary)
+                DisclosureGroup("View chart and sessions") {
+                    chart
+                    Divider()
+                    ForEach(series.points.reversed()) { point in sessionRow(point) }
                 }
             }
+            Text(series.comparison).font(.footnote).foregroundStyle(.secondary)
         }
     }
 

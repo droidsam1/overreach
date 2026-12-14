@@ -38,9 +38,7 @@ public struct TrendsView<Progress: View>: View {
             case .recovery: RecoveryDetail(model: model, onConnectGarmin: onConnectGarmin, linksToRecentLoad: true)
             case .recentLoad: RecentLoadDetail(model: model, onConnectGarmin: onConnectGarmin)
             case .progress:
-                PerformanceProgressView(
-                    model: model, onOpenStrengthSession: onOpenStrengthSession, plan: progress
-                )
+                progress
             case nil: sections
             }
         }
@@ -76,9 +74,7 @@ public struct TrendsView<Progress: View>: View {
                 }
                 RecentLoadLink(model: model, onConnectGarmin: onConnectGarmin)
                 if model.showsProgress, Progress.self != EmptyView.self {
-                    NavigationLink(destination: PerformanceProgressView(
-                        model: model, onOpenStrengthSession: onOpenStrengthSession, plan: progress
-                    )) {
+                    NavigationLink(destination: progress) {
                         NavigationCardRow(
                             title: "Progress", symbolName: "chart.line.uptrend.xyaxis", detail: progressSummary
                         )

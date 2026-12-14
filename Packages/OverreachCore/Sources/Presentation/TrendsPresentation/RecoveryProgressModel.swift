@@ -101,6 +101,21 @@ public final class RecoveryProgressModel {
     public var performanceRange = TrendRange.days90
     public var performanceDistance = PerformanceDistance.fiveKilometers
 
+    /// Plain-language headline for the best available personal change in the selected comparison window.
+    public var progressSummary: String {
+        guard hasLoaded else { return L10n.text("Loading…") }
+        let strengths = strengthPerformanceOptions.flatMap { strengthPerformance(for: $0) }
+        let running = runningPerformance
+        let candidates = strengths + running
+        if let changed = candidates.first(where: { $0.points.count > 1 && $0.comparison.contains("Median change") }) {
+            return L10n.format("{1}: {2}", changed.title, changed.comparison)
+        }
+        if let first = candidates.first, !first.points.isEmpty { return first.comparison }
+        if hasStrengthPerformance { return L10n.text("Log another session to compare your results") }
+        if hasRunningPerformance { return L10n.text("Record another comparable run to see change") }
+        return L10n.text("Log workouts or link runs to see personal change")
+    }
+
     public var hasRunningPerformance: Bool {
         guard let inputs = performanceInputs else { return false }
         return inputs.runResults.values.contains { !$0.isEmpty }

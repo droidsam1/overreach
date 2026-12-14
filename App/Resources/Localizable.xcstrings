@@ -15309,6 +15309,23 @@
         }
       }
     },
+    "Log another session to compare your results": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra otra sesión para comparar tus resultados"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra outra sesión para comparar os teus resultados"
+          }
+        }
+      }
+    },
     "Log another workout": {
       "extractionState": "manual",
       "localizations": {
@@ -15428,6 +15445,23 @@
         }
       }
     },
+    "Log two sessions for the same lift or distance to see how your own results change.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra dos sesiones del mismo ejercicio o distancia para ver cómo cambian tus resultados."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistra dúas sesións do mesmo exercicio ou distancia para ver como cambian os teus resultados."
+          }
+        }
+      }
+    },
     "Log watch workouts": {
       "extractionState": "manual",
       "localizations": {
@@ -15441,6 +15475,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rexistra os adestramentos do reloxo"
+          }
+        }
+      }
+    },
+    "Log workouts or link runs to see personal change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra entrenamientos o enlaza carreras para ver tu evolución personal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistra adestramentos ou enlaza carreiras para ver a túa evolución persoal"
           }
         }
       }
@@ -17464,6 +17515,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non hai sesións comparables neste período"
+          }
+        }
+      }
+    },
+    "No comparisons yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay comparaciones"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aínda non hai comparacións"
           }
         }
       }
@@ -22818,6 +22886,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marca"
+          }
+        }
+      }
+    },
+    "Record another comparable run to see change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra otra carrera comparable para ver el cambio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistra outra carreira comparable para ver o cambio"
           }
         }
       }
@@ -28976,6 +29061,23 @@
         }
       }
     },
+    "Strength and running results": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultados de fuerza y carrera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultados de forza e carreira"
+          }
+        }
+      }
+    },
     "Strength athletes report taking lighter weeks roughly every five to six weeks.": {
       "extractionState": "manual",
       "localizations": {
@@ -28989,6 +29091,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os deportistas de forza din que adestran máis suave unha semana cada cinco ou seis, aproximadamente."
+          }
+        }
+      }
+    },
+    "Strength changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambios en fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambios na forza"
           }
         }
       }
@@ -33906,6 +34025,23 @@
         }
       }
     },
+    "View chart and sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver gráfico y sesiones"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver gráfico e sesións"
+          }
+        }
+      }
+    },
     "View progress": {
       "extractionState": "manual",
       "localizations": {
@@ -33919,23 +34055,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ver progreso"
-          }
-        }
-      }
-    },
-    "View sessions": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ver sesiones"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ver sesións"
           }
         }
       }
@@ -37272,6 +37391,23 @@
         }
       }
     },
+    "Your progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu progreso"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu progreso"
+          }
+        }
+      }
+    },
     "Your race is today. Follow the recovery advice above.": {
       "extractionState": "manual",
       "localizations": {
@@ -37421,6 +37557,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O teu calendario cambiou. Revisa o plan actual e téntao de novo."
+          }
+        }
+      }
+    },
+    "Your sessions are building a baseline. Log another comparable session to see change.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus sesiones están creando una referencia. Registra otra sesión comparable para ver el cambio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As túas sesións están creando unha referencia. Rexistra outra sesión comparable para ver o cambio."
           }
         }
       }
@@ -38849,6 +39002,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} ms o {2}"
+          }
+        }
+      }
+    },
+    "{1} observations in the selected period": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} observaciones en el periodo seleccionado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} observacións no período seleccionado"
+          }
+        }
+      }
+    },
+    "{1} observations in the selected {2}-day period": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} observaciones en el periodo seleccionado de {2} días"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} observacións no período seleccionado de {2} días"
           }
         }
       }

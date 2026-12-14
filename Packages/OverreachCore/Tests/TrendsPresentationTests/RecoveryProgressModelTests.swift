@@ -74,6 +74,7 @@ struct RecoveryProgressModelTests {
         let model = RecoveryProgressModel(sources: [DaysSource()], calendar: calendar)
         #expect(!model.hasLoaded && model.readings.isEmpty)
         #expect(model.recoverySummary == "Loading…")
+        #expect(model.progressSummary == "Loading…")
     }
 
     @Test func sleepTimingCardAppearsWithAWeekOfNights() async {
@@ -337,6 +338,12 @@ struct RecoveryProgressModelTests {
         await model.load(now: now)
         #expect(!model.showsRecentLoad)
         #expect(model.recentLoadSummary == "No training in the last weeks")
+    }
+
+    @Test func progressSummaryExplainsWhatUnlocksPersonalChange() async {
+        let model = RecoveryProgressModel(sources: [DaysSource()], calendar: calendar)
+        await model.load(now: now)
+        #expect(model.progressSummary == "Log workouts or link runs to see personal change")
     }
 }
 

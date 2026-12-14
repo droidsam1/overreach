@@ -41,6 +41,19 @@ Use the existing Trends destination for Recovery & Progress. Start with one row 
 (Recovery, Recent load, Progress) and a short summary. **Recovery** in Today's link row and **View progress**
 from Plan open the relevant section directly. When moving content, ship its new route in the same
 change. Use shared training results so today's explanation and the supporting readings agree.
+The Progress detail starts with a plain-language personal-change summary, then current goal and plan progress.
+Its supporting sections answer these questions and appear only when their data is available:
+
+| Progress section | User question | Data that unlocks it |
+| --- | --- | --- |
+| Goal and plan progress | How is my current plan or goal moving? | A saved running goal, skill goal, imported block or linked result. |
+| Strength changes | Which lift needs a useful next step? | A lift with a supported stall finding. |
+| Recovery periods | What breaks or deloads have I recorded? | At least one saved recovery period. |
+| Strength and running results | How have my comparable results changed? | Recorded lift sets or supported running results; comparisons name their period and observed sessions. |
+
+Charts and session lists stay collapsed until requested. Sparse comparisons explain that another comparable
+session adds coverage; they do not label an athlete as underperforming. Plan opens goal and plan progress first;
+performance charts remain available under **Strength and running results**.
 The Recovery and Recent load details include 30- and 90-day trends ([#127](https://github.com/droidsam1/overreach/issues/127)).
 Keep missing days visible, compare one HRV source and protocol at a time, and label the shorter first bucket
 in weekly totals. Provide a text summary for VoiceOver and use the device review to check large text.
