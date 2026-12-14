@@ -4752,6 +4752,23 @@
         }
       }
     },
+    "Comparable sessions {1} · {2} to {3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones comparables {1} · {2} a {3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesións comparables {1} · {2} a {3}"
+          }
+        }
+      }
+    },
     "Comparable strength reference: unknown.": {
       "extractionState": "manual",
       "localizations": {
@@ -9325,6 +9342,40 @@
         }
       }
     },
+    "Estimated 1RM excludes warm-ups, drop sets, incomplete work, and excluded exercises.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El 1RM estimado excluye calentamientos, series descendentes, trabajo incompleto y ejercicios excluidos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O 1RM estimado exclúe quecementos, series descendentes, traballo incompleto e exercicios excluídos."
+          }
+        }
+      }
+    },
+    "Estimated 1RM is a heuristic, not a measured max.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El 1RM estimado es heurístico, no un máximo medido."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O 1RM estimado é heurístico, non un máximo medido."
+          }
+        }
+      }
+    },
     "Estimated from your best recent efforts; at least this fast.": {
       "extractionState": "manual",
       "localizations": {
@@ -9695,6 +9746,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esgotado"
+          }
+        }
+      }
+    },
+    "Existing next-session target: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo existente para la próxima sesión: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obxectivo existente para a próxima sesión: {1}"
+          }
+        }
+      }
+    },
+    "Existing stall finding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hallazgo de estancamiento existente"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achado de estancamento existente"
           }
         }
       }
@@ -17366,6 +17451,23 @@
         }
       }
     },
+    "No comparable sessions in this period": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay sesiones comparables en este periodo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai sesións comparables neste período"
+          }
+        }
+      }
+    },
     "No data yet": {
       "extractionState": "manual",
       "localizations": {
@@ -21173,23 +21275,6 @@
         }
       }
     },
-    "Possible plateau": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Posible estancamiento"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Posible estancamento"
-          }
-        }
-      }
-    },
     "Post-marathon review": {
       "extractionState": "manual",
       "localizations": {
@@ -21815,6 +21900,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os axustes de progresión non están dispoñibles para as prescricións sen especificar."
+          }
+        }
+      }
+    },
+    "Progression status: holding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de progresión: mantener"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de progresión: manter"
+          }
+        }
+      }
+    },
+    "Progression status: insufficient comparable history": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de progresión: historial comparable insuficiente"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de progresión: historial comparable insuficiente"
+          }
+        }
+      }
+    },
+    "Progression status: progressing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de progresión: progresando"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de progresión: progresando"
+          }
+        }
+      }
+    },
+    "Progression status: stall finding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de progresión: indicio de estancamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de progresión: indicio de estancamento"
           }
         }
       }
@@ -23345,6 +23498,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ruta suave habitual"
+          }
+        }
+      }
+    },
+    "Repeat the current prescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir la prescripción actual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir a prescrición actual"
           }
         }
       }
@@ -28143,6 +28313,23 @@
         }
       }
     },
+    "Stable across comparable sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estable en sesiones comparables"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estable en sesións comparables"
+          }
+        }
+      }
+    },
     "Stalled": {
       "extractionState": "manual",
       "localizations": {
@@ -32253,6 +32440,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cinta"
+          }
+        }
+      }
+    },
+    "Trend method: heuristic comparison of comparable session medians.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Método de tendencia: comparación heurística de las medianas de sesiones comparables."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Método da tendencia: comparación heurística das medianas de sesións comparables."
           }
         }
       }
@@ -39546,6 +39750,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} · semana {2} de {3}"
+          }
+        }
+      }
+    },
+    "{1} · {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} · {2}"
           }
         }
       }

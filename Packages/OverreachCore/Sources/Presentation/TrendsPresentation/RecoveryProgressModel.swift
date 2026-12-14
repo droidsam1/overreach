@@ -93,6 +93,9 @@ public final class RecoveryProgressModel {
         let metrics: [DailyMetrics]
         let sets: [StrengthPerformance.RecordedSet]
         let exercises: [Exercise]
+        let sessions: [StrengthSession]
+        let settings: [UUID: ProgressionSettings]
+        let routines: [Routine]
     }
 
     public var performanceRange = TrendRange.days90
@@ -155,7 +158,10 @@ public final class RecoveryProgressModel {
 
     public var strengthPerformanceOptions: [StrengthPerformanceOption] {
         guard let inputs = performanceInputs else { return [] }
-        return performance(using: inputs).strengthOptions(inputs.sets, exercises: inputs.exercises)
+        return performance(using: inputs).strengthOptions(
+            inputs.sets, exercises: inputs.exercises, sessions: inputs.sessions, storedSettings: inputs.settings,
+            routines: inputs.routines, now: inputs.now, weightUnit: inputs.profile?.weightUnit ?? .kilograms
+        )
     }
 
     public func strengthPerformance(
@@ -397,7 +403,8 @@ public final class RecoveryProgressModel {
         return PerformanceInputs(
             today: today, now: now, profile: profile, runResults: results, runningSegments: runningSegments,
             runningBlocks: blocks, metrics: snapshot.metrics.value,
-            sets: StrengthPerformance.recordedSets(in: record.sessions, through: now), exercises: record.exercises
+            sets: StrengthPerformance.recordedSets(in: record.sessions, through: now), exercises: record.exercises,
+            sessions: record.sessions, settings: record.settings, routines: record.routines
         )
     }
 

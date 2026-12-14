@@ -242,7 +242,9 @@ private struct PerformanceSeriesContent: View {
                 Text(context).font(.subheadline).foregroundStyle(.secondary)
             }
             if let trend = series.trend {
-                Text(trend).font(.subheadline)
+                Text(trend)
+                    .font(.subheadline)
+                    .accessibilityLabel(Text(series.trendAccessibilitySummary ?? trend))
             }
             if !series.points.isEmpty {
                 chart

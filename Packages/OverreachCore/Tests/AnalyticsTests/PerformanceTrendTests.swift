@@ -26,7 +26,7 @@ struct PerformanceTrendTests {
         ([99.0, 100, 101, 105, 106, 107], Label.improving),
         ([99.0, 100, 101, 93, 94, 95], Label.declining),
         ([92.0, 100, 107, 95, 102, 105], Label.withinVariability),
-        ([99.0, 100, 101, 99.5, 100, 102], Label.possiblePlateau),
+        ([99.0, 100, 101, 99.5, 100, 102], Label.stable),
         ([100.0, 100, 100, 100, 100, 100], Label.insufficientEvidence),
         ([99.0, 100, 101, 99.5, 100], Label.insufficientEvidence)
     ]) func replaysStrengthChanges(values: [Double], expected: PerformanceTrend.Label) {
@@ -66,7 +66,7 @@ struct PerformanceTrendTests {
         let runOnly = DeloadDecision(start: day, end: day, reason: .easyRuns, accepted: true, discipline: .running)
         let profile = AthleteProfile(deloadDecisions: [runOnly], restDays: [day])
         let context = PerformanceTrend.StrengthContext(through: now, profile: profile, calendar: calendar)
-        #expect(PerformanceTrend.strength(points, context: context) == .possiblePlateau)
+        #expect(PerformanceTrend.strength(points, context: context) == .stable)
     }
 
     @Test func heartRateReplaysRejectSensorSwitchAndTrackMeaningfulChange() {

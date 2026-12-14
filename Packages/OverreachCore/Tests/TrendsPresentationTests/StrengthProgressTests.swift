@@ -58,8 +58,40 @@ struct StrengthProgressTests {
         let window = PerformanceComparison(through: CalendarDay(now, calendar: calendar), days: 30, calendar: calendar)
         let progress = PerformanceProgress(window: window, format: Format(locale: Locale(identifier: "en_US")))
         let sets = StrengthPerformance.recordedSets(in: workouts, through: now)
-        let lift = try #require(progress.strengthOptions(sets, exercises: [exercise]).first)
+        let lift = try #require(progress.strengthOptions(
+            sets, exercises: [exercise], sessions: workouts, storedSettings: [:], routines: [], now: now
+        ).first)
         return try #require(progress.strengthSeries(lift, profile: nil, now: now, calendar: calendar).first)
+    }
+
+    @Test func estimatedTrendExplainsCoverageLimitsAndEngineStatus() throws {
+        let bench = try #require(ExerciseCatalog.builtIn.first { $0.name == "Bench Press (Barbell)" })
+        let workouts = (0..<6).map { offset in
+            let session = StrengthSession(
+                name: "Strength session",
+                startedAt: now.addingTimeInterval(-Double(49 - offset * 7) * 86_400),
+                endedAt: now.addingTimeInterval(-Double(49 - offset * 7) * 86_400 + 600),
+                entries: [ExerciseEntry(
+                    exerciseID: bench.id,
+                    sets: [WorkoutSet(weightKg: 100 + Double(offset), reps: 5, rpe: 9)]
+                )], source: .app
+            )
+            return session
+        }
+        let window = PerformanceComparison(through: CalendarDay(now, calendar: calendar), days: 30, calendar: calendar)
+        let progress = PerformanceProgress(window: window, format: Format(locale: Locale(identifier: "en_US")))
+        let sets = StrengthPerformance.recordedSets(in: workouts, through: now)
+        let lift = try #require(progress.strengthOptions(
+            sets, exercises: [bench],
+            sessions: workouts, storedSettings: [:], routines: [], now: now
+        ).first)
+        let estimated = try #require(progress.strengthSeries(lift, profile: nil, now: now, calendar: calendar)
+            .first { $0.id == "estimated" })
+
+        #expect(estimated.context?.contains("Estimated 1RM is a heuristic") == true)
+        #expect(estimated.trendAccessibilitySummary?.contains("Comparable sessions") == true)
+        #expect(estimated.trendAccessibilitySummary?.contains("Trend method: heuristic") == true)
+        #expect(estimated.trendAccessibilitySummary?.contains("Progression status:") == true)
     }
 
     private func workout(_ source: DataSourceKind, daysAgo: Int, loads: [Double]) -> StrengthSession {

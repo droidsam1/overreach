@@ -69,6 +69,7 @@ extension PerformanceProgress {
         case .declining: series.trend = L10n.text("Pulse trending higher at comparable pace")
         case .withinVariability: series.trend = trendText(.withinVariability)
         case .insufficientEvidence, .possiblePlateau: series.trend = trendText(.insufficientEvidence)
+        case .stable: series.trend = L10n.text("Stable across comparable sessions")
         }
         if let cadence = comparison.cadenceStepsPerMinute {
             series.context = L10n.format("Median cadence {1} steps/min", format.number(cadence))

@@ -68,7 +68,7 @@ public enum FuellingPattern {
 
     private static func performanceSignal(_ performance: PerformanceTrend.Label) -> Bool? {
         switch performance {
-        case .declining, .possiblePlateau, .withinVariability: true
+        case .declining, .possiblePlateau, .withinVariability, .stable: true
         case .insufficientEvidence: nil
         case .improving: false
         }

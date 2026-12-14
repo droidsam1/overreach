@@ -9,8 +9,10 @@ public enum PerformanceTrend {
     public enum Label: Hashable, Sendable {
         case insufficientEvidence
         case improving
+        case stable
         case withinVariability
         case declining
+        @available(*, deprecated, message: "Use stable")
         case possiblePlateau
     }
 
@@ -100,7 +102,7 @@ public enum PerformanceTrend {
         if windows.delta > tolerance { return .improving }
         if windows.delta < -tolerance { return .declining }
         let narrowSpread = windows.maximumDeviation <= 0.04 * windows.baseline
-        if narrowSpread, abs(windows.delta) <= 0.02 * windows.baseline { return .possiblePlateau }
+        if narrowSpread, abs(windows.delta) <= 0.02 * windows.baseline { return .stable }
         return .withinVariability
     }
 
