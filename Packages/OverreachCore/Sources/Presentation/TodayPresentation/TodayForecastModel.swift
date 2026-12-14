@@ -35,6 +35,8 @@ public final class TodayForecastModel {
         case loading
         /// A forecast for the rest of today.
         case ready
+        /// The available forecast starts tomorrow or later.
+        case noRemainingForecast
         /// A key and an area, but the forecast could not be loaded.
         case unavailable
     }
@@ -102,6 +104,7 @@ public final class TodayForecastModel {
     private let format: Format
     private var loadID = UUID()
     private var hasLoaded = false
+    private var hasForecastAfterToday = false
     private var forecastHours: [WeatherHour] = []
 
     public init(
@@ -158,7 +161,8 @@ public final class TodayForecastModel {
         guard isConfigured else { return .notConnected }
         guard area != nil else { return .needsArea }
         if !hours.isEmpty { return .ready }
-        return isLoading ? .loading : .unavailable
+        if isLoading { return .loading }
+        return hasForecastAfterToday ? .noRemainingForecast : .unavailable
     }
 
     public var toolbarAccessibilityLabel: String {
@@ -170,6 +174,7 @@ public final class TodayForecastModel {
         case .notConnected: ""
         case .needsArea: L10n.text("Weather area not set")
         case .loading: L10n.text("Loading weather")
+        case .noRemainingForecast: L10n.text("No forecast hours remain for today.")
         case .unavailable: L10n.text("Forecast unavailable")
         case .ready: [hours.first?.temperature, hours.first?.conditions].compactMap { $0 }.joined(separator: ", ")
         }
@@ -251,6 +256,7 @@ public final class TodayForecastModel {
         updatedAt = nil
         currentRunHeatNote = nil
         hours = []
+        hasForecastAfterToday = false
         forecastHours = []
         recommendedRunWindows = []
         runAvailabilityStart = nil
@@ -278,6 +284,7 @@ public final class TodayForecastModel {
         let remaining = forecast.sorted { $0.date < $1.date }.filter {
             $0.date.addingTimeInterval($0.duration) > now && $0.date < today.end && seen.insert($0.date).inserted
         }
+        hasForecastAfterToday = remaining.isEmpty && forecast.contains { $0.date >= today.end }
         currentRunHeatNote = remaining.first.flatMap {
             $0.date <= now ? RunHeatText.note(for: $0) : nil
         }

@@ -17400,6 +17400,22 @@
         }
       }
     },
+    "No forecast hours remain for today.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No quedan horas de previsión para hoy."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non quedan horas de previsión para hoxe."
+          }
+        }
+      }
+    },
     "No full-run weather window is available in this period.": {
       "extractionState": "manual",
       "localizations": {

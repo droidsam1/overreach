@@ -35,6 +35,8 @@ struct TodayForecastView<Settings: View>: View {
             if model.hours.isEmpty {
                 if model.isLoading {
                     LoadingState("Loading…")
+                } else if model.toolbarState == .noRemainingForecast {
+                    Text("No forecast hours remain for today.")
                 } else {
                     Text("The forecast is unavailable. Try refreshing later.")
                 }
@@ -210,7 +212,7 @@ struct TodayWeatherToolbarLabel: View {
     var body: some View {
         HStack(spacing: Spacing.xSmall) {
             switch model.toolbarState {
-            case .notConnected, .needsArea:
+            case .notConnected, .needsArea, .noRemainingForecast:
                 WeatherSymbol(systemName: "cloud.sun", tone: .muted)
             case .loading:
                 WeatherSymbol(systemName: "cloud.sun", tone: .muted)

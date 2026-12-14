@@ -163,16 +163,33 @@ def claim(owner, repo, link, args, slug):
 def first_claim(owner, repo, pull, key):
     """An older open claim or any merged implementation of the task, if present."""
     mine = (pull["created_at"], pull["number"])
-    older = [other for other in task_pulls(owner, repo)
-             if other["number"] != pull["number"] and claims.task_key(other.get("body")) == key
-             and (other.get("merged_at") or (other["created_at"], other["number"]) < mine)]
-    return min(older, key=lambda other: (other["created_at"], other["number"])) if older else None
+    candidates = [other for other in task_pulls(owner, repo)
+                  if other["number"] != pull["number"] and claims.task_key(other.get("body")) == key
+                  and (other.get("merged_at") or (other["created_at"], other["number"]) < mine)]
+    return min(candidates, key=lambda other: (not other.get("merged_at"), *claims.claim_order(other)),
+               default=None)
 
 
-def withdraw(owner, repo, pull, winner):
+def claim_conflict(owner, repo, pull, key):
+    """Explain why a newly opened claim must be withdrawn, if any."""
+    if re.fullmatch(r"#\d+", key):
+        issue = claims.gh(f"repos/{owner}/{repo}/issues/{key[1:]}")
+    else:
+        issue = None
+    winner = first_claim(owner, repo, pull, key)
+    if winner:
+        if winner.get("merged_at"):
+            return f"Merged PR #{winner['number']} already implements {key}."
+        return f"PR #{winner['number']} claimed {key} first."
+    if issue is not None and issue["state"] != "open":
+        return f"Issue {key} is closed."
+    return None
+
+
+def withdraw(owner, repo, pull, reason):
     gh_write("PATCH", f"repos/{owner}/{repo}/pulls/{pull['number']}", {"state": "closed"})
     gh_write("POST", f"repos/{owner}/{repo}/issues/{pull['number']}/comments", {
-        "body": f"Withdrawn: #{winner['number']} claimed the same task first.",
+        "body": f"Withdrawn: {reason}",
     })
 
 
@@ -231,14 +248,14 @@ def main():
                     return 1
             pull = claim(owner, repo, link, args, slugify(key))
             time.sleep(args.wait)
-            winner = first_claim(owner, repo, pull, key)
-            if winner is None:
+            reason = claim_conflict(owner, repo, pull, key)
+            if reason is None:
                 print(f"CLAIMED {key} #{pull['number']} {pull['branch']}")
                 if item:
                     print(item)
                 return 0
-            withdraw(owner, repo, pull, winner)
-            print(f"LOST - #{winner['number']} claimed {key} first; #{pull['number']} is closed.")
+            withdraw(owner, repo, pull, reason)
+            print(f"LOST - {reason} Claim PR #{pull['number']} is closed.")
             if not args.next or args.here or (args.worktree and args.branch):
                 return 1
             skip.add(key)

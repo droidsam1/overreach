@@ -11,15 +11,10 @@ description: Claim and implement the next available Overreach priority in an iso
    selector there, and remove that temporary checkout after it prints the task `WORKTREE`. Wait for `CLAIMED` and use
    the last task `WORKTREE` path in every command that follows. If the script reports `NONE` or fails, report why and
    any worktree or PR it created.
-2. Before implementing, verify the claimed issue is still open and no merged PR already implements it: inspect the
-   issue and claim PR, then run `scripts/claim-task.py --next --dry-run` from a fresh `origin/main` checkout. Do
-   not treat an open issue as proof that its work is still pending; a merge may have landed after selection. If the
-   issue is closed, absent from the queue, or skipped as implemented by a merged PR, close the redundant claim PR
-   with a comment naming the implementing PR, then return to step 1 and claim the next priority. Repeat this check
-   until a current task is confirmed or the selector reports `NONE`.
-3. Read the current claimed issue and the [repository guide](../../../AGENTS.md) in its new worktree. Implement the issue
-   against its acceptance criteria. Use the priority list and claim script when choosing a task.
-4. Run the required checks and finish the claimed draft PR using the repository guide. Before merging, remove the
+   The selector revalidates draft claims, closes obsolete claims it opened, and tries the next priority.
+2. Read the current claimed issue and the [repository guide](../../../AGENTS.md) in the task worktree.
+   Implement the issue against its acceptance criteria.
+3. Run the required checks and finish the claimed draft PR using the repository guide. Before merging, remove the
    completed row from `docs/priorities.md` and close the issue in the same PR, as required by that guide. Report the
    issue, PR and check status. This invocation covers one task.
 

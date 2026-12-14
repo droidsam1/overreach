@@ -20,7 +20,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from pr_checks import missing_jobs
+from pr_checks import latest_checks, missing_jobs
 
 ROOT = Path(__file__).resolve().parent.parent
 FAILED = {"FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"}
@@ -54,7 +54,7 @@ def check_state(rollup):
     if not rollup:
         return "pending", []
     failed, pending = [], False
-    for check in rollup:
+    for check in latest_checks(rollup):
         name = check.get("name") or check.get("context") or "check"
         if "status" in check:  # GitHub Actions check run
             outcome = check.get("conclusion") if check["status"] == "COMPLETED" else None

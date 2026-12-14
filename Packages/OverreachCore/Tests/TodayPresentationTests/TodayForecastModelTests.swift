@@ -19,6 +19,27 @@ struct TodayForecastModelTests {
         calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: hour, minute: minute)) ?? .distantPast
     }
 
+    @Test func distinguishesATomorrowOnlyForecastFromALoadFailure() async throws {
+        let area = try #require(WeatherArea(latitude: 40, longitude: -3))
+        let successful = TodayForecastModel(
+            source: Source(hours: [WeatherHour(date: date(24), temperatureCelsius: 12)]),
+            area: area, calendar: calendar, locate: { nil }, storeArea: { _ in }
+        )
+        let failed = TodayForecastModel(
+            source: Source(hours: []), area: area, calendar: calendar, locate: { nil }, storeArea: { _ in }
+        )
+        let lateEvening = date(23, minute: 5)
+        await successful.load(now: lateEvening)
+        await failed.load(now: lateEvening)
+        #expect(successful.hours.isEmpty)
+        #expect(successful.toolbarState == .noRemainingForecast)
+        #expect(successful.toolbarAccessibilityValue == "No forecast hours remain for today.")
+        #expect(failed.toolbarState == .unavailable)
+
+        await successful.load(now: date(24))
+        #expect(successful.toolbarState == .ready)
+    }
+
     @Test func heatFollowsTheForecastHourAndClearsWithTheArea() async throws {
         let source = Source(hours: [
             WeatherHour(date: date(9), temperatureCelsius: 30, humidityPercent: 80),

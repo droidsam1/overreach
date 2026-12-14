@@ -85,6 +85,25 @@ class PriorityQueueTests(unittest.TestCase):
         with patch.object(selector, "task_pulls", return_value=[merged]):
             self.assertEqual(selector.first_claim("owner", "repo", mine, "#556"), merged)
 
+    def test_closed_issue_during_claim_withdraws_and_tries_next_priority(self):
+        first, second = ready_issues(queue(row(1, 556), row(2, 579)))
+        initial = {"number": 10, "created_at": "2026-12-10T00:00:00Z", "branch": "task/556"}
+        next_claim = {**initial, "number": 12, "branch": "task/579"}
+        with contextlib.redirect_stdout(io.StringIO()) as output, patch.object(
+            sys, "argv", ["claim-task.py", "--next", "--worktree", "--wait", "0"]
+        ), patch.object(selector.claims, "repository", return_value=("droidsam1", "overreach")), patch.object(
+            selector, "git", return_value=queue(row(1, 556), row(2, 579))
+        ), patch.object(selector, "stale_selector_files", return_value=[]), patch.object(
+            selector, "next_task", side_effect=[(first, []), (second, [])]
+        ), patch.object(selector, "claim", side_effect=[initial, next_claim]), patch.object(
+            selector, "task_pulls", return_value=[]
+        ), patch.object(selector.claims, "gh", side_effect=[{"state": "closed"}, {"state": "open"}]), patch.object(
+            selector, "withdraw"
+        ) as withdraw:
+            self.assertEqual(selector.main(), 0)
+        withdraw.assert_called_once_with("droidsam1", "overreach", initial, "Issue #556 is closed.")
+        self.assertIn("CLAIMED #579 #12 task/579", output.getvalue())
+
     def test_ready_rows_keep_their_order_and_ignore_delivery_history(self):
         markdown = queue(row(1, 8), row(2, 2), "", "## Shipped", row(1, 9))
         self.assertEqual([task.number for task in ready_issues(markdown)], ["8", "2"])

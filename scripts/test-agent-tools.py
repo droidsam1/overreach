@@ -321,6 +321,24 @@ class MergePrTests(unittest.TestCase):
         self.assertEqual(merger.check_state([{"context": "x", "state": "PENDING"}]), ("pending", []))
 
 
+    def test_latest_check_supersedes_stale_results_within_its_workflow(self):
+        older = {
+            "name": "regression", "workflowName": "Fix tests", "status": "COMPLETED",
+            "conclusion": "FAILURE", "startedAt": "2026-12-13T21:32:16Z",
+        }
+        newer = {**older, "conclusion": "SUCCESS", "startedAt": "2026-12-13T21:33:16Z"}
+        self.assertEqual(merger.check_state([newer, older]), ("passed", []))
+        self.assertEqual(merger.check_state([
+            {**older, "conclusion": "SUCCESS"}, {**newer, "conclusion": "FAILURE"},
+        ]), ("failed", ["regression"]))
+        self.assertEqual(merger.check_state([
+            {**older, "workflowName": "Another workflow"}, newer,
+        ]), ("failed", ["regression"]))
+        self.assertEqual(merger.check_state([
+            older, {**newer, "status": "IN_PROGRESS", "conclusion": None},
+        ]), ("pending", []))
+
+
 class FixTestsTests(unittest.TestCase):
     def test_fix_title_and_test_paths(self):
         self.assertEqual(fix_tests.FIX.match("fix(today): x").group(1), "today")

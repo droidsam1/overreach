@@ -9,3 +9,26 @@ CI_JOBS = {
 
 def missing_jobs(checks):
     return CI_JOBS.difference(check.get("name") for check in checks)
+
+
+def latest_checks(checks):
+    """Keep the latest execution of each workflow job or commit status."""
+    latest = {}
+    undated = []
+    for check in checks:
+        if "status" in check:
+            key = ("run", check.get("workflowName"), check.get("name"))
+            started = check.get("startedAt") or ""
+        else:
+            key = ("status", check.get("context"))
+            started = check.get("createdAt") or ""
+        if not started or started.startswith("0001-"):
+            undated.append(check)
+            continue
+        current = latest.get(key)
+        if current is None or started > current[0]:
+            latest[key] = (started, [check])
+        elif started == current[0]:
+            # Keep ties when the response cannot establish which execution is newer.
+            current[1].append(check)
+    return undated + [check for _, executions in latest.values() for check in executions]
