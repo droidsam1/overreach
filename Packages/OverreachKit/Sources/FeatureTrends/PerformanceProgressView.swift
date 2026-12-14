@@ -3,6 +3,7 @@ import DesignSystem
 import PresentationKit
 import SwiftUI
 import TrendsPresentation
+import UIKit
 
 public struct PerformanceProgressView<Plan: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
