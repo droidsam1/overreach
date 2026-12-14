@@ -1453,6 +1453,13 @@ public final class TodayModel {
     private func updateWeekReviewRows(
         goal: TrainingGoal?, snapshot: TrainingRecordLoader.Snapshot, now: Date
     ) {
+        completedWeekSessions = completedWeekReviewRows(goal: goal, snapshot: snapshot, now: now)
+        plannedWeekOccurrences = plannedWeekReviewRows(goal: goal, snapshot: snapshot, now: now)
+    }
+
+    private func completedWeekReviewRows(
+        goal: TrainingGoal?, snapshot: TrainingRecordLoader.Snapshot, now: Date
+    ) -> [TodayCompletedSession] {
         let weekInterval = calendar.dateInterval(of: .weekOfYear, for: now)
         let dateStyle = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
             .weekday(.abbreviated).day().month(.abbreviated)
@@ -1484,7 +1491,15 @@ public final class TodayModel {
                 date: run.startedAt.formatted(dateStyle), reference: .run(run)
             ))
         }
-        completedWeekSessions = (completedStrength + completedRuns).sorted { $0.0 > $1.0 }.map(\.1)
+        return (completedStrength + completedRuns).sorted { $0.0 > $1.0 }.map(\.1)
+    }
+
+    private func plannedWeekReviewRows(
+        goal: TrainingGoal?, snapshot: TrainingRecordLoader.Snapshot, now: Date
+    ) -> [TodayPlannedOccurrence] {
+        let weekInterval = calendar.dateInterval(of: .weekOfYear, for: now)
+        let dateStyle = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
+            .weekday(.abbreviated).day().month(.abbreviated)
         let strengthSchedule = goal?.scheduledStrength ?? []
         let exerciseNames = Exercise.displayNames(snapshot.record.exercises)
         let strengthOccurrences: [(CalendarDay, TodayPlannedOccurrence)] = strengthSchedule.compactMap { entry in
@@ -1515,8 +1530,7 @@ public final class TodayModel {
                 status: entry.completion == nil ? nil : L10n.text("Completed"), reference: .run(entry)
             ))
         }
-        plannedWeekOccurrences = (strengthOccurrences + runOccurrences)
-            .sorted(by: { left, right in left.0 < right.0 }).map { $0.1 }
+        return (strengthOccurrences + runOccurrences).sorted { $0.0 < $1.0 }.map(\.1)
     }
 
     private func strengthPlanningAnswers(
