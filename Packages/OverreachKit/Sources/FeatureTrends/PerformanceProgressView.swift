@@ -46,7 +46,7 @@ struct PerformanceProgressView<Plan: View>: View {
                         )
                     )
                 }
-                planLink
+                if Plan.self != EmptyView.self { planLink }
             }
             .padding(Spacing.medium)
         }
@@ -255,6 +255,10 @@ private struct PerformanceSeriesContent: View {
             .accessibilityElement(children: .combine)
             if series.points.isEmpty {
                 Text("No results in this period").font(.subheadline).foregroundStyle(.secondary)
+                if series.unit == .elapsedSeconds {
+                    Text("A run at this distance will unlock a comparison.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             } else if series.resultKind != .recorded {
                 Label(series.resultKind.title, systemImage: resultSymbolName)
                     .font(.footnote).foregroundStyle(.secondary)

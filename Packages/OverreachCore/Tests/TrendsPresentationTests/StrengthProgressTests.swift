@@ -38,6 +38,7 @@ struct StrengthProgressTests {
         #expect(series.points.map(\.value) == [10, 12])
         #expect(series.hasMultipleSources)
         #expect(series.best?.source == .app)
+        #expect(!series.hasComparableChange)
         #expect(series.comparison == L10n.format("Sessions this period {1} · Previous period {2}", "2", "1"))
     }
 
@@ -52,6 +53,7 @@ struct StrengthProgressTests {
         #expect(!mixed.hasMultipleSources)
         #expect(mixed.comparison == counts)
         #expect(local.comparison == L10n.format("Median change {1} · {2}", "+3 kg", counts))
+        #expect(local.hasComparableChange)
     }
 
     private func heaviest(_ workouts: [StrengthSession]) throws -> PerformanceSeries {

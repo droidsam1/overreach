@@ -80,6 +80,7 @@ public struct PerformanceSeries: Identifiable, Sendable {
     public let points: [PerformancePoint]
     public let best: PerformancePoint?
     public internal(set) var comparison: String
+    public let hasComparableChange: Bool
     public var trend: String?
     /// Full, accessible explanation of the comparison and its limits.
     public var trendAccessibilitySummary: String?
@@ -371,10 +372,11 @@ struct PerformanceProgress {
             "Sessions this period {1} · Previous period {2}",
             String(summary.currentCount), String(summary.previousCount)
         )
-        let comparison: String
         // Imported and local sets can use different load conventions.
         let comparisonSources = Set(points.lazy.filter { window.contains($0.date) }.compactMap(\.source))
-        if resultKind != .upperBound, comparisonSources.count <= 1, let delta = summary.delta {
+        let comparableDelta = resultKind != .upperBound && comparisonSources.count <= 1 ? summary.delta : nil
+        let comparison: String
+        if let delta = comparableDelta {
             let direction = delta < 0 ? "−" : delta > 0 ? "+" : ""
             comparison = L10n.format("Median change {1} · {2}", direction + text(abs(delta), unit: unit), counts)
         } else {
@@ -383,7 +385,7 @@ struct PerformanceProgress {
         let visibleSources = Set(visible.compactMap(\.source))
         return PerformanceSeries(
             id: id, title: title, unit: unit, resultKind: resultKind, points: visible, best: best,
-            comparison: comparison, sources: visibleSources,
+            comparison: comparison, hasComparableChange: comparableDelta != nil, sources: visibleSources,
             format: format
         )
     }

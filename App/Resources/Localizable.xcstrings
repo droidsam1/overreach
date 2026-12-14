@@ -715,6 +715,23 @@
         }
       }
     },
+    "A run at this distance will unlock a comparison.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una carrera de esta distancia permitirá comparar resultados."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unha carreira desta distancia permitirá comparar os resultados."
+          }
+        }
+      }
+    },
     "A running rest day must be the only entry on that date.": {
       "extractionState": "manual",
       "localizations": {

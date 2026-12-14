@@ -144,15 +144,23 @@ public struct PlanProgressView: View {
 
     @ViewBuilder private var summary: some View {
         if model.hasProgress {
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                    Text("Your progress").font(.headline)
-                    Text(model.progressSummary).font(.subheadline).foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .accessibilityElement(children: .combine)
+            ProgressLeadCard(summary: model.progressSummary)
         }
+    }
+}
+
+private struct ProgressLeadCard: View {
+    let summary: String
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                Text("Your progress").font(.headline)
+                Text(summary).font(.subheadline).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -219,4 +227,17 @@ struct DeloadQuestionView: View {
         .buttonStyle(.borderless)
         .disabled(model.isReviewingDeload)
     }
+}
+
+#Preview("Progress summary · Light") {
+    ProgressLeadCard(summary: "Squat: Median change +5 kg · 4 current sessions · 3 previous")
+        .padding()
+        .preferredColorScheme(.light)
+}
+
+#Preview("Progress summary · Dark · Large text") {
+    ProgressLeadCard(summary: "Running goal: building toward your planned distance")
+        .padding()
+        .preferredColorScheme(.dark)
+        .dynamicTypeSize(.accessibility3)
 }

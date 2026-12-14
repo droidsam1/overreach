@@ -107,7 +107,7 @@ public final class RecoveryProgressModel {
         let strengths = strengthPerformanceOptions.flatMap { strengthPerformance(for: $0) }
         let running = runningPerformance
         let candidates = strengths + running
-        if let changed = candidates.first(where: { $0.points.count > 1 && $0.comparison.contains("Median change") }) {
+        if let changed = candidates.first(where: {$0.hasComparableChange}) {
             return L10n.format("{1}: {2}", changed.title, changed.comparison)
         }
         if let first = candidates.first, !first.points.isEmpty { return first.comparison }
