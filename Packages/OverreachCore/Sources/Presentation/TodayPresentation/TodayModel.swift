@@ -1314,14 +1314,17 @@ public final class TodayModel {
         )
         let assignment = goal?.scheduledStrength.first { $0.day == today }
         let currentBlock = PlanSchedule.runningBlock(profile?.declaredBlocks ?? [], today: today, calendar: calendar)
+        let strengthAnswers = strengthPlanningAnswers(
+            goal: goal, profile: profile, currentBlock: currentBlock, snapshot: snapshot, now: now
+        )
         let blockStrengthUnavailable = loadBlockStrength(
-            currentBlock, schedule: goal?.scheduledStrength ?? [], snapshot: snapshot, today: today, now: now
+            strengthAnswers.block, schedule: goal?.scheduledStrength ?? [], today: today
         )
         let assignedRoutine = assignment?.routineID.flatMap { id in record.routines.first { $0.id == id } }
         loadWorkoutContext(today: today, profile: profile, record: record,
                            plannedRoutine: assignedRoutine ?? pendingBlockStrength?.routine, now: now)
         updateDeloadSession()
-        loadWeekProgress(goal: goal, profile: profile, currentBlock: currentBlock, snapshot: snapshot, now: now)
+        loadWeekProgress(strengthAnswers.calendar)
 
         scheduledStrengthToday = assignment.map {
             ScheduledTrainingRow.strength($0, routine: assignedRoutine, sessions: record.sessions,
@@ -1404,38 +1407,49 @@ public final class TodayModel {
     }
 
     private func loadBlockStrength(
-        _ block: TrainingBlock?, schedule: [PlannedStrength], snapshot: TrainingRecordLoader.Snapshot,
-        today: CalendarDay, now: Date
+        _ assessment: StrengthPlanningAssessment.BlockStrength, schedule: [PlannedStrength], today: CalendarDay
     ) -> Bool {
-        guard let block, !schedule.contains(where: { $0.day == today }) else { return false }
-        strengthTargetMet = PlanSchedule.strengthTargetMet(
-            in: block, sessions: snapshot.allSessions, now: now, calendar: calendar
-        )
-        let candidate = PlanSchedule.pendingStrength(
-            in: block, routines: snapshot.record.routines, sessions: snapshot.record.sessions,
-            now: now, calendar: calendar
-        )
+        guard !schedule.contains(where: { $0.day == today }) else { return false }
+        strengthTargetMet = assessment.targetMet
+        let candidate = assessment.pending
         let isBooked = candidate?.isScheduled(in: schedule, from: today) == true
         let unavailable = isBooked || candidate?.isEligible(on: today) == false
         pendingBlockStrength = unavailable ? nil : candidate
         return unavailable
     }
 
-    private func loadWeekProgress(
+    private func strengthPlanningAssessment(
         goal: TrainingGoal?, profile: AthleteProfile?, currentBlock: TrainingBlock?,
         snapshot: TrainingRecordLoader.Snapshot, now: Date
-    ) {
-        weekProgress = WeekProgress.make(
+    ) -> StrengthPlanningAssessment.CalendarAnswer {
+        StrengthPlanningAssessment.calendar(
             .init(
                 strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
-                sessions: snapshot.allSessions, recordedRuns: snapshot.record.runs, restDays: profile?.restDays ?? [],
-                deloadDays: deloadDays(from: CalendarDay(now, calendar: calendar)),
+                sessions: snapshot.allSessions, recordedRuns: snapshot.record.runs,
+                restDays: profile?.restDays ?? [], deloadDays: deloadDays(from: CalendarDay(now, calendar: calendar)),
                 currentBlock: currentBlock
-            ),
-            now: now, calendar: calendar
+            ), now: now, sessionsAvailable: !snapshot.sessionsFailed, calendar: calendar
         )
-        guard !snapshot.sessionsFailed, let progress = weekProgress, progress.strengthPlanned > 0 else { return }
-        calendarWeekStrengthTargetMet = progress.strengthDone >= progress.strengthPlanned
+    }
+
+    private func strengthPlanningAnswers(
+        goal: TrainingGoal?, profile: AthleteProfile?, currentBlock: TrainingBlock?,
+        snapshot: TrainingRecordLoader.Snapshot, now: Date
+    ) -> (calendar: StrengthPlanningAssessment.CalendarAnswer, block: StrengthPlanningAssessment.BlockStrength) {
+        let calendarAnswer = strengthPlanningAssessment(
+            goal: goal, profile: profile, currentBlock: currentBlock, snapshot: snapshot, now: now
+        )
+        let blockAnswer = StrengthPlanningAssessment.block(
+            in: currentBlock, routines: snapshot.record.routines, targetSessions: snapshot.allSessions,
+            rotationSessions: snapshot.record.sessions, now: now,
+            sessionsAvailable: !snapshot.sessionsFailed, calendar: calendar
+        )
+        return (calendarAnswer, blockAnswer)
+    }
+
+    private func loadWeekProgress(_ assessment: StrengthPlanningAssessment.CalendarAnswer) {
+        weekProgress = assessment.progress
+        calendarWeekStrengthTargetMet = assessment.strength.targetMet == true
     }
 
     private func updateCompletedSessions(

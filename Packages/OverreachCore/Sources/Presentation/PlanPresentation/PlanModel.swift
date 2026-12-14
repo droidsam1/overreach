@@ -107,6 +107,7 @@ public final class PlanModel {
     public private(set) var isApplyingLiftChange = false
     /// Completed and in-progress strength sessions of the last eight days, for this week's progress.
     private(set) var weekSessions: [StrengthSession] = []
+    var weekSessionsAvailable = false
     private var blockStrengthCandidate: PendingBlockStrength?
     private var pendingRotationName: String?
     private var strengthRecordedDays: Set<CalendarDay> = []
@@ -339,6 +340,7 @@ public final class PlanModel {
     public func load() async {
         let load = UUID()
         activeLoad = load
+        weekSessionsAvailable = false
         do {
             let loadedProfile = try await profiles.profile()
             guard activeLoad == load else { return }
@@ -643,18 +645,15 @@ public final class PlanModel {
         guard activeLoad == load else { return }
         let weekStart = CalendarDay(now, calendar: calendar).adding(days: -7, calendar: calendar)
         weekSessions = sessions.filter { $0.startedAt >= weekStart.startDate(in: calendar) }
+        weekSessionsAvailable = true
         let today = CalendarDay(now, calendar: calendar)
         let completedSessions = sessions.filter { $0.isCompleted(through: now) }
-        blockStrengthCandidate = PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
-            .flatMap {
-                PlanSchedule.pendingStrength(in: $0, routines: routines, sessions: completedSessions,
-                                             now: now, calendar: calendar)
-            }
-        let strengthDates = completedSessions.map(\.startedAt) + recordings.filter { activity in
-            activity.durationSeconds.isFinite && activity.durationSeconds >= 0
-                && activity.startedAt.addingTimeInterval(activity.durationSeconds) <= now
-        }.map(\.startedAt)
-        strengthRecordedDays = Set(strengthDates.map { CalendarDay($0, calendar: calendar) })
+        let declaredBlock = PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
+        blockStrengthCandidate = makePendingBlockStrengthCandidate(
+            block: declaredBlock, routines: routines, sessions: sessions,
+            rotationSessions: completedSessions, now: now
+        )
+        strengthRecordedDays = recordedStrengthDays(completedSessions, recordings: recordings, through: now)
         let rotationStart = today.adding(days: -LiftStatus.rotationHistoryDays, calendar: calendar)
             .startDate(in: calendar)
         pendingRotationName = SessionRotation.detect(
@@ -1031,6 +1030,27 @@ extension PlanModel {
         guard let candidate = blockStrengthCandidate, candidate.week.contains(today),
               !candidate.isScheduled(in: profile.goal?.scheduledStrength ?? [], from: today) else { return nil }
         return PendingBlockStrengthRow(candidate, calendar: calendar)
+    }
+
+    private func makePendingBlockStrengthCandidate(
+        block: TrainingBlock?, routines: [Routine], sessions: [StrengthSession],
+        rotationSessions: [StrengthSession], now: Date
+    ) -> PendingBlockStrength? {
+        StrengthPlanningAssessment.block(
+            in: block, routines: routines, targetSessions: sessions,
+            rotationSessions: rotationSessions, now: now, calendar: calendar
+        ).pending
+    }
+
+    private func recordedStrengthDays(
+        _ sessions: [StrengthSession], recordings: [RecordedStrengthActivity], through now: Date
+    ) -> Set<CalendarDay> {
+        let sessionDates = sessions.map(\.startedAt)
+        let recordingDates = recordings.filter { activity in
+            activity.durationSeconds.isFinite && activity.durationSeconds >= 0
+                && activity.startedAt.addingTimeInterval(activity.durationSeconds) <= now
+        }.map(\.startedAt)
+        return Set((sessionDates + recordingDates).map { CalendarDay($0, calendar: calendar) })
     }
 
     public var pastCalendarRows: [HybridCalendarRow] {

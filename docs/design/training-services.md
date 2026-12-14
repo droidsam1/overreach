@@ -24,6 +24,24 @@ Found on `main` at 569b67f (2026-11-21). Line numbers move; search for the names
 The rules themselves (`DeloadDetection`, `DeloadAdvisor`, `StallDetection`, `ReadinessRules`) exist once. The
 drift is in what feeds them and how they are combined, which is the job of an application layer.
 
+## Shared strength planning (#744)
+
+`StrengthPlanningAssessment` in `TrainingServices` owns focused calendar and block strength queries consumed by
+Today and Plan. The calendar query enriches shared `WeekProgress` with a typed strength count and optional
+completion (nil when its session read is unavailable). The block query returns target completion and the pending
+rotation candidate. The calendar week uses the injected user's `Calendar`; block rotation uses the seven-day period
+starting at the block's own start. These periods must not be collapsed: a block target can be met while the calendar
+week still owes required strength.
+
+Inputs name the session use for calendar progress, block target completion, and rotation ordering separately.
+Callers preserve their established source windows: Today uses `Snapshot.allSessions` for calendar and block counts,
+and `record.sessions` for rotation ordering; Plan passes its analysis read to both. The service suppresses target
+and candidate answers when the session read is unavailable while retaining calendar context for other planned
+activity. Today still applies its same-day assignment, eligible-window and booking precedence; Plan still hides a
+candidate already scheduled in the block week. `StrengthPlanningAssessmentTests` fixes these semantics with a
+midweek rollover fixture: a block starting 30 December, with two completed sessions, reaches its 2-session target
+by Monday 4 January while the new calendar week remains at 0/2.
+
 ## Target shape
 
 ```

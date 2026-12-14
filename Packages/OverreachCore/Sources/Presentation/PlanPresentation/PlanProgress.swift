@@ -44,14 +44,13 @@ public struct PlanProgress: Hashable, Sendable {
 
     /// The count and the block week come from `WeekProgress`, the answer Today shares (ADR-0042).
     static func make(_ schedule: Schedule, currentBlock: TrainingBlock?, now: Date, calendar: Calendar) -> Self? {
-        let progress = WeekProgress.make(
+        let progress = StrengthPlanningAssessment.calendar(
             .init(
                 strength: schedule.strength, runs: schedule.runs, sessions: schedule.sessions,
                 blockWeek: schedule.blockWeek, currentBlock: currentBlock
-            ),
-            now: now, calendar: calendar
+            ), now: now, calendar: calendar
         )
-        return make(progress)
+        return make(progress.progress)
     }
 
     static func make(_ progress: WeekProgress?) -> Self? {
@@ -172,20 +171,18 @@ extension PlanModel {
     /// Required strength from the block fallback that has no dated strength entries in this calendar week.
     /// Keep this separate from the block's next rotation slot: that slot follows block-week and window rules.
     public var undatedStrengthRemainingCount: Int? {
-        guard let progress = weekProgress,
-              pendingBlockStrength == nil,
-              !progress.days.contains(where: \.plannedStrength),
-              progress.strengthPlanned > progress.strengthDone else { return nil }
-        return progress.strengthPlanned - progress.strengthDone
+        guard weekSessionsAvailable, pendingBlockStrength == nil else { return nil }
+        return StrengthPlanningAssessment.calendar(weekProgress).strength.undatedRequiredRemaining
     }
 
     private func weekProgress(through now: Date, runs: [RunActivity]) -> WeekProgress? {
         let goal = profile.goal.flatMap { $0.kind == .hybrid ? $0 : nil }
         return WeekProgress.make(
-            .init(strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
-                  sessions: weekSessions, recordedRuns: runs, restDays: profile.restDays,
-                  currentBlock: currentBlock),
-            now: now, calendar: calendar
+            .init(
+                strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
+                sessions: weekSessions, recordedRuns: runs, restDays: profile.restDays,
+                currentBlock: currentBlock
+            ), now: now, calendar: calendar
         )
     }
 }

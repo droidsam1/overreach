@@ -118,6 +118,7 @@ def training_services_boundary():
         r"\.(?:runs\s*\(\s*from:|dailyMetrics\s*\(\s*in:)"
         r"|\b(?:DeloadDetection|DeloadAdvisor)\s*\."
         r"|\b(?:StallDetection\s*\.\s*status|ReadinessRules\s*\.\s*readiness)\b"
+        r"|\bPlanSchedule\s*\.\s*(?:pendingStrength|strengthTargetMet)\s*\("
     )
     problems = []
     for path in sorted(presentation.rglob("*.swift")):
