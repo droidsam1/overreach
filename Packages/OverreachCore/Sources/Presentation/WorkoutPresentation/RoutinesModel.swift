@@ -286,17 +286,23 @@ public final class RoutinesModel {
         }
         sections = makeSections(
             blocks: profile.declaredBlocks, sessions: sessions, now: now, planNext: upNext?.routine.id,
-            planDetail: upNext?.detail
+            planDetail: upNext?.detail, profile: profile, sessionsAvailable: snapshot?.sessionsFailed != true
         )
     }
 
     private func makeSections(
         blocks: [TrainingBlock], sessions: [StrengthSession], now: Date, planNext: UUID? = nil,
-        planDetail: String? = nil
+        planDetail: String? = nil, profile: AthleteProfile? = nil, sessionsAvailable: Bool = true
     ) -> [RoutineSection] {
         let names = exerciseNames
         let input = RoutineSections.Input(
             routines: routines, blocks: blocks, sessions: sessions.filter { $0.startedAt <= now },
+            inferredRotation: StrengthPlanningAssessment.InferredRotation.next(
+                in: TrainingRecord(
+                    sessions: sessions, exercises: catalog, settings: [:], routines: routines, runs: []
+                ), adjustments: profile?.rotationAdjustments ?? [], now: now,
+                sessionsAvailable: sessionsAvailable, calendar: calendar
+            ),
             planNext: planNext, planDetail: planDetail, today: CalendarDay(now, calendar: calendar), now: now
         )
         return RoutineSections.make(

@@ -39,6 +39,7 @@ enum RoutineSections {
         var blocks: [TrainingBlock]
         /// Completed sessions, oldest first or in any order.
         var sessions: [StrengthSession]
+        var inferredRotation: SessionRotation?
         /// The routine the running block has next, when a plan runs.
         var planNext: UUID?
         /// "Strength · week 2 of 6" for the running block.
@@ -88,7 +89,7 @@ enum RoutineSections {
                 rows: blockRoutines.map { row($0, $0.id == input.planNext) } + optionalRows, startsCollapsed: false
             )
         }
-        guard let rotation = currentRotation(input, calendar: calendar) else { return nil }
+        guard let rotation = input.inferredRotation else { return nil }
         let routines = rotation.order.compactMap { UUID(uuidString: $0.id).flatMap { byID[$0] } }
         guard routines.count >= 2 else { return nil }
         let next = UUID(uuidString: rotation.next.id)
@@ -162,15 +163,6 @@ enum RoutineSections {
             ))
         }
         return sections
-    }
-
-    /// The rotation followed lately: detected from recent sessions only, so an order abandoned months ago does not
-    /// come back as current.
-    private static func currentRotation(_ input: Input, calendar: Calendar) -> SessionRotation? {
-        let since = input.now.addingTimeInterval(-Double(dormantAfterDays) * 86_400)
-        let recent = input.sessions.filter { $0.startedAt >= since }
-        guard !recent.isEmpty else { return nil }
-        return SessionRotation.detect(in: recent, calendar: calendar)
     }
 
     private static func lastDoneDates(_ sessions: [StrengthSession]) -> [UUID: Date] {

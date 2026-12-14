@@ -5,6 +5,32 @@ import Foundation
 /// Shared strength planning queries for Today and Plan (ADR-0035).
 /// Calendar-week adherence and block-week rotation are distinct periods by design.
 public enum StrengthPlanningAssessment {
+    /// One policy for the inferred rotation shown in Train, Today and Plan (ADR-0035).
+    public enum InferredRotation {
+        public static let historyDays = 120
+
+        public static func next(
+            in record: TrainingRecord, adjustments: [RotationAdjustment], now: Date,
+            sessionsAvailable: Bool = true, calendar: Calendar = .current
+        ) -> SessionRotation? {
+            next(
+                sessions: record.sessions, adjustments: adjustments, now: now,
+                sessionsAvailable: sessionsAvailable, calendar: calendar
+            )
+        }
+
+        public static func next(
+            sessions: [StrengthSession], adjustments: [RotationAdjustment], now: Date,
+            sessionsAvailable: Bool = true, calendar: Calendar = .current
+        ) -> SessionRotation? {
+            guard sessionsAvailable else { return nil }
+            let start = CalendarDay(now, calendar: calendar)
+                .adding(days: -historyDays, calendar: calendar).startDate(in: calendar)
+            let completed = sessions.filter { $0.startedAt >= start && $0.isCompleted(through: now) }
+            return SessionRotation.detect(in: completed, adjustments: adjustments, calendar: calendar)
+        }
+    }
+
     public struct CalendarStrength: Hashable, Sendable {
         public let planned: Int
         public let done: Int?

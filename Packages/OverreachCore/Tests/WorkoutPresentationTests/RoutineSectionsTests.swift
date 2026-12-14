@@ -22,6 +22,7 @@ struct RoutineSectionsTests {
     private func done(_ routine: Routine, daysAgo: Int) -> StrengthSession {
         StrengthSession(
             name: routine.name, startedAt: now.addingTimeInterval(-Double(daysAgo) * 86_400),
+            endedAt: now.addingTimeInterval(-Double(daysAgo) * 86_400).addingTimeInterval(1_800),
             entries: [ExerciseEntry(exerciseID: bench.id, sets: [WorkoutSet(weightKg: 60, reps: 8)])],
             routineID: routine.id
         )

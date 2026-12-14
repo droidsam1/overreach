@@ -654,11 +654,9 @@ public final class PlanModel {
             rotationSessions: completedSessions, now: now
         )
         strengthRecordedDays = recordedStrengthDays(completedSessions, recordings: recordings, through: now)
-        let rotationStart = today.adding(days: -LiftStatus.rotationHistoryDays, calendar: calendar)
-            .startDate(in: calendar)
-        pendingRotationName = SessionRotation.detect(
-            in: completedSessions.filter { $0.startedAt >= rotationStart },
-            adjustments: profile.rotationAdjustments, calendar: calendar
+        pendingRotationName = StrengthPlanningAssessment.InferredRotation.next(
+            sessions: completedSessions, adjustments: profile.rotationAdjustments, now: now,
+            calendar: calendar
         )?.next.name
         dayTraining = DayTraining.assess(
             sessions: sessions, recordings: recordings, runs: runs,

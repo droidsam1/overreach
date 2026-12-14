@@ -1322,7 +1322,8 @@ public final class TodayModel {
         )
         let assignedRoutine = assignment?.routineID.flatMap { id in record.routines.first { $0.id == id } }
         loadWorkoutContext(today: today, profile: profile, record: record,
-                           plannedRoutine: assignedRoutine ?? pendingBlockStrength?.routine, now: now)
+                           plannedRoutine: assignedRoutine ?? pendingBlockStrength?.routine, now: now,
+                           sessionsAvailable: !snapshot.sessionsFailed)
         updateDeloadSession()
         loadWeekProgress(strengthAnswers.calendar)
 
@@ -1338,17 +1339,14 @@ public final class TodayModel {
         tomorrowSessions = TodayDone.outlook(
             goal: goal, today: today, routines: record.routines, format: format, calendar: calendar
         )
-        let nextSlot = recentWorkouts?.planned
         let strengthDone = training.hasStrength
-        let usesRotation = !strengthTargetMet && !blockStrengthUnavailable && recentWorkouts?.planned == nil
-            && assignment == nil && !strengthDone
-        let resolved = usesRotation
-            ? rotationStrength(rotation, today: today, record: record, adjustments: adjustments)
-            : RotationStrength()
+        let (resolved, usesRotation) = currentRotationStrength(.init(
+            rotation: rotation, today: today, record: record, adjustments: adjustments,
+            assignment: assignment, blockStrengthUnavailable: blockStrengthUnavailable,
+            strengthDone: strengthDone
+        ))
         rotationSummary = usesRotation ? pendingRotation(after: resolved) : nil
-        let strength = resolved.routine ?? nextSlot.flatMap { slot in
-            record.routines.first { $0.id.uuidString == slot.id }
-        }
+        let strength = resolved.routine ?? plannedRoutine(record: record)
         heroTrainingAction = trainingAction(
             strength: strengthDone ? nil : strength,
             strengthRest: resolved.postponed || (assignment != nil && assignment?.routineID == nil),
@@ -1382,6 +1380,21 @@ public final class TodayModel {
         loadStrengthOption(
             today: today, now: now, assignedRoutine: assignedRoutine, snapshot: snapshot
         )
+    }
+
+    private func currentRotationStrength(_ context: RotationStrengthContext) -> (RotationStrength, Bool) {
+        let usesRotation = !strengthTargetMet && !context.blockStrengthUnavailable && recentWorkouts?.planned == nil
+            && context.assignment == nil && !context.strengthDone
+        guard usesRotation else { return (RotationStrength(), false) }
+        return (
+            rotationStrength(context.rotation, today: context.today, record: context.record,
+                             adjustments: context.adjustments), true
+        )
+    }
+
+    private func plannedRoutine(record: TrainingRecord) -> Routine? {
+        guard let slot = recentWorkouts?.planned else { return nil }
+        return record.routines.first { $0.id.uuidString == slot.id }
     }
 
     private func resetRecentPrompts() {
@@ -1875,22 +1888,35 @@ public final class TodayModel {
         let familiarityStart: Date
     }
 
+    private struct RotationStrengthContext {
+        let rotation: RotationProjection?
+        let today: CalendarDay
+        let record: TrainingRecord
+        let adjustments: [RotationAdjustment]
+        let assignment: PlannedStrength?
+        let blockStrengthUnavailable: Bool
+        let strengthDone: Bool
+    }
+
     private func loadWorkoutContext(
-        today: CalendarDay, profile: AthleteProfile?, record: TrainingRecord, plannedRoutine: Routine?, now: Date
+        today: CalendarDay, profile: AthleteProfile?, record: TrainingRecord, plannedRoutine: Routine?, now: Date,
+        sessionsAvailable: Bool
     ) {
         guard workouts != nil else {
             recentWorkouts = nil
             updateStrengthChoices()
             return
         }
-        let rotationStart = today.adding(days: -LiftStatus.rotationHistoryDays, calendar: calendar)
-            .startDate(in: calendar)
-        let recent = record.sessions.filter { $0.startedAt >= rotationStart }
+        let recent = record.sessions.filter { $0.startedAt <= now }
         if chosenWorkout?.day != today { chosenWorkout = nil }
         recentWorkouts = WorkoutContext(
             sessions: recent, catalog: record.exercises, settings: record.settings,
-            rotation: SessionRotation.detect(
-                in: recent, adjustments: profile?.rotationAdjustments ?? [], calendar: calendar
+            rotation: StrengthPlanningAssessment.InferredRotation.next(
+                in: TrainingRecord(
+                    sessions: recent, exercises: record.exercises, settings: record.settings,
+                    routines: record.routines, runs: []
+                ), adjustments: profile?.rotationAdjustments ?? [], now: now,
+                sessionsAvailable: sessionsAvailable, calendar: calendar
             ),
             planned: plannedRoutine.map { SessionRotation.Slot(id: $0.id.uuidString, name: $0.name) },
             recent: SessionRotation.recentWorkouts(in: recent), routine: plannedRoutine,
