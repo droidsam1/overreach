@@ -20,6 +20,11 @@ path from data to the screen.
    when the plan stands. A capped session carries its effort limit into the workout and is excluded from progression.
 4. `nextAction` (`baseAction`) orders the hero by urgency: safety advice, check-in, red light, deload proposal,
    then `heroTrainingAction`. `heroTitle` and `heroReason` are the texts for that action.
+   Strength uses two week clocks for different decisions: block rotation, caps and eligibility use the seven-day
+   window anchored to the block start; the “Weekly strength goal complete” headline follows the Monday–Sunday
+   strength target shown by `WeekProgress` in the week card. A fulfilled block week can therefore still show
+   strength remaining in the calendar-week card. The headline requires a positive target and a successful session
+   read, and retains the existing rest/readiness precedence.
 5. `FeatureToday` only renders: `TodayView` lays out the blocks and its `primaryAction` switch maps each `NextAction`
    to a button. `TodayHero` draws the card (ring, badge, `heroTitle`, `heroReason`, `signals`) around that button, or
    `TodayDoneSummary` once `doneToday` is set; `TodayHeroPlaceholder` while loading. `TodayWeekCard` draws `yourWeek`,

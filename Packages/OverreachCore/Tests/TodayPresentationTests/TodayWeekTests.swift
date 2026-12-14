@@ -459,6 +459,37 @@ struct TodayWeekTests {
         }
     }
 
+    @Test func weeklyStrengthHeadlineUsesCalendarWeekWhileRotationKeepsBlockWeek() async throws {
+        let wednesday = CalendarDay(year: 2026, month: 12, day: 9)
+        let friday = wednesday.adding(days: 2, calendar: calendar)
+        let monday = wednesday.adding(days: 5, calendar: calendar)
+        let mondayNoon = monday.startDate(in: calendar).addingTimeInterval(12 * 3_600)
+        let routine = Routine(name: "Block strength")
+        let block = TrainingBlock(focus: .mixed, start: wednesday, plannedWeeks: 1, isDeclared: true,
+                                  routineIDs: [routine.id], sessionsPerWeek: 2, minSessionsPerWeek: 2)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([PlannedRun(day: monday, purpose: .rest)])
+        let profile = AthleteProfile(goal: goal, declaredBlocks: [block])
+        func session(_ day: CalendarDay) -> StrengthSession {
+            let started = day.startDate(in: calendar).addingTimeInterval(8 * 3_600)
+            return StrengthSession(name: routine.name, startedAt: started,
+                                   endedAt: started.addingTimeInterval(3_600), routineID: routine.id)
+        }
+        var metrics = DailyMetrics(day: monday, sources: [.appleHealth])
+        metrics.sleepSeconds = 8 * 3_600
+        let source = WeekSource(days: [metrics])
+
+        let rolloverStore = TestStore(sessions: [session(wednesday), session(friday)], routines: [routine])
+        try await rolloverStore.save(profile)
+        let rollover = TodayModel(sources: [source], profiles: rolloverStore, workouts: rolloverStore,
+                                  routines: rolloverStore, calendar: calendar)
+        await rollover.load(now: mondayNoon)
+
+        #expect(rollover.yourWeek?.summary == "0 of 2 sessions")
+        #expect(rollover.nextAction == .rest)
+        #expect(rollover.heroTitle != "Weekly strength goal complete.")
+    }
+
     @Test func aDatedStrengthRestDaySuppressesTheUndatedSuggestion() async throws {
         let today = CalendarDay(now, calendar: calendar)
         let run = PlannedRun(day: today, purpose: .rest)

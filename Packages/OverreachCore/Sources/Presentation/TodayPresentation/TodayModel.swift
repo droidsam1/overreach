@@ -66,6 +66,7 @@ public final class TodayModel {
     }
     private var weekProgress: WeekProgress?
     private var strengthTargetMet = false
+    private var calendarWeekStrengthTargetMet = false
     /// How long today's planned routine usually takes, from its last completed session.
     private var usualStrengthMinutes: Int?
     /// Set by `answerQuickCheckIn(_:)` when the answer calls for the full check-in; the next answer resets it.
@@ -437,7 +438,7 @@ public final class TodayModel {
         if let symptomAdvice { return symptomAdvice }
         return switch nextAction {
         case .restLogged: L10n.text("Rest logged. Recovery is training too.")
-        case .rest where strengthTargetMet && heroTrainingAction == .rest && readinessLevel != .red:
+        case .rest where calendarWeekStrengthTargetMet && heroTrainingAction == .rest && readinessLevel != .red:
             L10n.text("Weekly strength goal complete.")
         case .trainedToday: L10n.text("You've trained today. Recovery is part of the plan.")
         case .checkIn where shouldAskLegResponse: CheckInModel.warmupQuestion
@@ -1255,6 +1256,7 @@ public final class TodayModel {
         weekProgress = nil
         weekReplanReason = nil
         strengthTargetMet = false
+        calendarWeekStrengthTargetMet = false
         usualStrengthMinutes = nil
         strengthOption = nil
         optionalExtraCandidates = []
@@ -1361,10 +1363,7 @@ public final class TodayModel {
                 liftRunContext = liftRun(runs, record: record, profile: profile, now: now)
             }
         }
-        completedSessions = heroTrainingAction == .trainedToday ? TodayDone.completedSessions(
-            record, plannedRuns: activeRuns, effortScale: profile?.effortScale ?? .rpe,
-            today: calendar.startOfDay(for: now)...now, format: format
-        ) : []
+        updateCompletedSessions(record: record, runs: activeRuns, profile: profile, now: now)
         updateMovement(
             snapshot, today: today, now: now, profile: profile,
             schedule: .init(strength: assignment,
@@ -1435,6 +1434,17 @@ public final class TodayModel {
             ),
             now: now, calendar: calendar
         )
+        guard !snapshot.sessionsFailed, let progress = weekProgress, progress.strengthPlanned > 0 else { return }
+        calendarWeekStrengthTargetMet = progress.strengthDone >= progress.strengthPlanned
+    }
+
+    private func updateCompletedSessions(
+        record: TrainingRecord, runs: [PlannedRun], profile: AthleteProfile?, now: Date
+    ) {
+        completedSessions = heroTrainingAction == .trainedToday ? TodayDone.completedSessions(
+            record, plannedRuns: runs, effortScale: profile?.effortScale ?? .rpe,
+            today: calendar.startOfDay(for: now)...now, format: format
+        ) : []
     }
 
     /// Records today as a deliberate rest. The hero then shows a calm confirmation (ADR-0041, rule 7).
