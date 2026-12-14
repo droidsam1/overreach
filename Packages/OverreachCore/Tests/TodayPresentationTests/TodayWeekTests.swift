@@ -1,6 +1,7 @@
 import Domain
 import Fixtures
 import Foundation
+import PlanPresentation
 import PresentationKit
 import Testing
 import TodayPresentation
@@ -459,7 +460,7 @@ struct TodayWeekTests {
         }
     }
 
-    @Test func weeklyStrengthHeadlineUsesCalendarWeekWhileRotationKeepsBlockWeek() async throws {
+    @Test func todayAndPlanAgreeWhenOnlyTheBlockWeekStrengthTargetIsMet() async throws {
         let wednesday = CalendarDay(year: 2026, month: 12, day: 9)
         let friday = wednesday.adding(days: 2, calendar: calendar)
         let monday = wednesday.adding(days: 5, calendar: calendar)
@@ -485,9 +486,18 @@ struct TodayWeekTests {
                                   routines: rolloverStore, calendar: calendar)
         await rollover.load(now: mondayNoon)
 
+        let plan = PlanModel(
+            profiles: rolloverStore, workouts: rolloverStore, exercises: rolloverStore,
+            progression: rolloverStore, routines: rolloverStore, clock: { mondayNoon }, calendar: calendar
+        )
+        await plan.load()
+
         #expect(rollover.yourWeek?.summary == "0 of 2 sessions")
         #expect(rollover.nextAction == .rest)
         #expect(rollover.heroTitle != "Weekly strength goal complete.")
+        #expect(plan.progress?.week?.title == "This week: 0 of 2 sessions")
+        #expect(plan.undatedStrengthRemainingCount == 2)
+        #expect(plan.pendingBlockStrength == nil)
     }
 
     @Test func aDatedStrengthRestDaySuppressesTheUndatedSuggestion() async throws {

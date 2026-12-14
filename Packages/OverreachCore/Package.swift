@@ -147,7 +147,7 @@ let package = Package(
             name: "TodayPresentationTests",
             dependencies: [
                 "TodayPresentation", "PresentationKit", "Domain", "Fixtures", "AIExchange", "WorkoutPresentation",
-                "AssistantPresentation", "TrainingServices",
+                "AssistantPresentation", "TrainingServices", "PlanPresentation",
             ]
         ),
         .testTarget(

@@ -42,6 +42,10 @@ candidate already scheduled in the block week. `StrengthPlanningAssessmentTests`
 midweek rollover fixture: a block starting 30 December, with two completed sessions, reaches its 2-session target
 by Monday 4 January while the new calendar week remains at 0/2.
 
+When another surface displays the same training fact, reuse the application query and test both surfaces against
+the same input. Name the period and data availability in the answer when they change its meaning. The repository
+check prevents direct presentation calls to the two block-strength rules now wrapped by the service.
+
 ## Target shape
 
 ```
