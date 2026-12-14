@@ -157,6 +157,21 @@ reviews and position stand support prescription through the evidence-backed rule
 and [ADR-0012](../adr/0012-evidence-based-rules.md). [ADR-0052](../adr/0052-evidence-review-instead-of-clinical-sign-off.md)
 applies when introducing health-facing advice. No benchmark-specific coaching threshold was substantiated.
 
+## Bundled strength table
+
+The optional Progress comparison adapts the 18 age/category/lift rows listed above from van den Hoek et al. (2024),
+version of record, Tables 3–4. The bundled values, lift-specific sample counts and both published 95% confidence
+intervals are recorded in [`PowerliftingReference.swift`](../../Packages/OverreachCore/Sources/Analytics/PowerliftingReference.swift).
+The table is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); Overreach attributes the authors,
+links the DOI and labels its P20–P80 display as an adaptation. The ratio is successful single load in kilograms divided
+by same-meet body mass in kilograms. User-entered loads and body mass are converted from the selected display unit.
+
+One source value needs special handling: Table 4 prints the male 36–59 bench-press P20 as 1.26 with a 95% interval
+of 1.29–1.27. The cell is retained verbatim for auditability and unavailable in the app because its interval is
+reversed. It is not reordered or estimated. All other supported rows use the source's two-decimal precision. The
+lookup asks for age at the meet and the source category explicitly; it does not read those values or body mass from
+the profile and does not save comparison inputs.
+
 ## Release and follow-up
 
 Pin each bundled table to a DOI or dataset revision with extraction date, units, cohort, source table, row counts,

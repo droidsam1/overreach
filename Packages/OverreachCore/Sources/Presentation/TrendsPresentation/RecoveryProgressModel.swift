@@ -100,6 +100,22 @@ public final class RecoveryProgressModel {
 
     public var performanceRange = TrendRange.days90
     public var performanceDistance = PerformanceDistance.fiveKilometers
+    public var powerliftingWeightUnitLabel: String { powerliftingWeightUnit.symbol }
+    /// Inputs for an optional comparison; none are persisted or inferred from the athlete profile.
+    public var powerliftingLiftChoice = PowerliftingLiftChoice.notSelected {
+        didSet { clearPowerliftingAssessment() }
+    }
+    public var powerliftingMeetYearText = "" { didSet { clearPowerliftingAssessment() } }
+    public var powerliftingLoadText = "" { didSet { clearPowerliftingAssessment() } }
+    public var powerliftingAgeText = "" { didSet { clearPowerliftingAssessment() } }
+    public var powerliftingBodyMassText = "" { didSet { clearPowerliftingAssessment() } }
+    public var powerliftingCategoryChoice = PowerliftingCategoryChoice.notSelected {
+        didSet { clearPowerliftingAssessment() }
+    }
+    public var confirmsPowerliftingMeetCategory = false { didSet { clearPowerliftingAssessment() } }
+    public var confirmsPowerliftingMeetAttempt = false { didSet { clearPowerliftingAssessment() } }
+    public private(set) var powerliftingReferenceSummary: PowerliftingReferenceSummary?
+    public private(set) var powerliftingReferenceUnavailable: String?
 
     /// Plain-language headline for the best available personal change in the selected comparison window.
     public var progressSummary: String {
@@ -186,6 +202,88 @@ public final class RecoveryProgressModel {
         return performance(using: inputs).strengthSeries(
             option, profile: inputs.profile, now: inputs.now, calendar: calendar
         )
+    }
+
+    public func comparePowerliftingMeetResult() {
+        guard let lift = powerliftingLiftChoice.referenceLift,
+              let exerciseID = lift.catalogExerciseID else {
+            powerliftingReferenceSummary = nil
+            powerliftingReferenceUnavailable = PowerliftingReferencePresentation.noLift
+            return
+        }
+        let yearText = powerliftingMeetYearText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !yearText.isEmpty else {
+            powerliftingReferenceSummary = nil
+            powerliftingReferenceUnavailable = PowerliftingReferencePresentation.missingYear
+            return
+        }
+        let loadText = powerliftingLoadText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !loadText.isEmpty else {
+            powerliftingReferenceSummary = nil
+            powerliftingReferenceUnavailable = PowerliftingReferencePresentation.missingLoad
+            return
+        }
+        guard let year = Int(yearText), let load = parsedNumber(loadText) else {
+            powerliftingReferenceSummary = nil
+            powerliftingReferenceUnavailable = PowerliftingReferencePresentation.invalidNumber
+            return
+        }
+        let bodyMass = parsedNumber(powerliftingBodyMassText)
+        let category = powerliftingCategoryChoice.sourceCategory
+        let result = PowerliftingReference.assess(PowerliftingReference.MeetResult(
+            exerciseID: exerciseID,
+            reps: 1,
+            load: load,
+            loadUnit: powerliftingWeightUnit,
+            sameMeetBodyMass: bodyMass,
+            bodyMassUnit: powerliftingWeightUnit,
+            ageAtMeet: Int(powerliftingAgeText.trimmingCharacters(in: .whitespacesAndNewlines)),
+            category: category,
+            categoryDeclined: powerliftingCategoryChoice == .skipped,
+            meetYear: year,
+            confirmsTestedUnequippedCategory: confirmsPowerliftingMeetCategory,
+            confirmsSuccessfulHeaviestJudgedAttempt: confirmsPowerliftingMeetAttempt
+        ))
+        switch result {
+        case let .available(comparison):
+            powerliftingReferenceSummary = PowerliftingReferencePresentation.summary(comparison, format: format)
+            powerliftingReferenceUnavailable = nil
+        case let .unavailable(reason):
+            powerliftingReferenceSummary = nil
+            powerliftingReferenceUnavailable = PowerliftingReferencePresentation.unavailable(reason)
+        }
+    }
+
+    public func clearPowerliftingMeetComparison() {
+        powerliftingLiftChoice = .notSelected
+        powerliftingMeetYearText = ""
+        powerliftingLoadText = ""
+        powerliftingAgeText = ""
+        powerliftingBodyMassText = ""
+        powerliftingCategoryChoice = .notSelected
+        confirmsPowerliftingMeetCategory = false
+        confirmsPowerliftingMeetAttempt = false
+        clearPowerliftingAssessment()
+    }
+
+    private func clearPowerliftingAssessment() {
+        powerliftingReferenceSummary = nil
+        powerliftingReferenceUnavailable = nil
+    }
+
+    private var powerliftingWeightUnit: WeightUnit {
+        performanceInputs?.profile?.weightUnit ?? format.weightUnit
+    }
+
+    private func parsedNumber(_ text: String) -> Double? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let decimalSeparator = format.locale.decimalSeparator ?? "."
+        let escapedSeparator = NSRegularExpression.escapedPattern(for: decimalSeparator)
+        let pattern = "^[+-]?(?:[0-9]+(?:\(escapedSeparator)[0-9]*)?|\(escapedSeparator)[0-9]+)$"
+        guard let expression = try? NSRegularExpression(pattern: pattern) else { return nil }
+        let range = NSRange(trimmed.startIndex..., in: trimmed)
+        guard expression.firstMatch(in: trimmed, range: range)?.range == range else { return nil }
+        return Double(trimmed.replacingOccurrences(of: decimalSeparator, with: "."))
     }
 
     private func performance(using inputs: PerformanceInputs) -> PerformanceProgress {
@@ -312,6 +410,7 @@ public final class RecoveryProgressModel {
     }
 
     public func load(now: Date = .now) async {
+        clearPowerliftingMeetComparison()
         let loadID = UUID()
         activeLoad = loadID
         isLoading = true

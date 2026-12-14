@@ -190,7 +190,118 @@ public struct PerformanceProgressView<Plan: View>: View {
                     }
                 }
             }
+            DisclosureGroup("Optional meet reference") {
+                powerliftingReference
+                    .padding(.top, Spacing.small)
+            }
+            .padding(.horizontal, Spacing.small)
         }
+    }
+
+    private var powerliftingReference: some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            Text(
+                "Use a judged, successful, unequipped meet single from a matching drug-tested category."
+            )
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+
+            Picker("Competition lift", selection: $model.powerliftingLiftChoice) {
+                ForEach(PowerliftingLiftChoice.allCases, id: \.self) { choice in
+                    Text(choice.title).tag(choice)
+                }
+            }
+            .pickerStyle(.menu)
+            .frame(minHeight: 44)
+
+            TextField("Meet year (1968–2022)", text: $model.powerliftingMeetYearText)
+                .keyboardType(.numberPad)
+                .textFieldStyle(.roundedBorder)
+
+            TextField("Competition single load", text: $model.powerliftingLoadText)
+                .keyboardType(.decimalPad)
+                .textFieldStyle(.roundedBorder)
+
+            TextField("Age on meet date", text: $model.powerliftingAgeText)
+                .keyboardType(.numberPad)
+                .textFieldStyle(.roundedBorder)
+
+            TextField("Same-meet weigh-in body mass", text: $model.powerliftingBodyMassText)
+                .keyboardType(.decimalPad)
+                .textFieldStyle(.roundedBorder)
+            Text(L10n.format("Enter both values in {1}.", model.powerliftingWeightUnitLabel))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
+            Picker("Competition category", selection: $model.powerliftingCategoryChoice) {
+                ForEach(PowerliftingCategoryChoice.allCases, id: \.self) { choice in
+                    Text(choice.title).tag(choice)
+                }
+            }
+            .pickerStyle(.menu)
+            .frame(minHeight: 44)
+            Text("This category is used only to select the published source group and does not change your profile.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
+            Toggle(
+                "The meet had a drug-tested, unequipped category matching my selection.",
+                isOn: $model.confirmsPowerliftingMeetCategory
+            )
+            Toggle(
+                "This was the heaviest successful, judged single for this lift at that meet.",
+                isOn: $model.confirmsPowerliftingMeetAttempt
+            )
+
+            Button("Show reference range") { model.comparePowerliftingMeetResult() }
+                .buttonStyle(.borderedProminent)
+                .frame(minHeight: 44)
+
+            if let unavailable = model.powerliftingReferenceUnavailable {
+                Label(unavailable, systemImage: "info.circle")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            if let summary = model.powerliftingReferenceSummary {
+                referenceSummary(summary)
+            }
+            Button("Clear comparison") { model.clearPowerliftingMeetComparison() }
+                .frame(minHeight: 44)
+        }
+    }
+
+    private func referenceSummary(_ summary: PowerliftingReferenceSummary) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            Text(summary.result).font(.headline)
+            Text(summary.position).font(.subheadline)
+            Text(summary.range).font(.subheadline)
+            Text(summary.stratum).font(.footnote)
+            Text(summary.sample).font(.footnote)
+
+            DisclosureGroup("Source, method and limits") {
+                VStack(alignment: .leading, spacing: Spacing.small) {
+                    Text(summary.population)
+                    Text("Range endpoints are published P20 and P80 cut points as multiples of same-meet body mass.")
+                    Text(summary.p20Confidence)
+                    Text(summary.p80Confidence)
+                    ForEach(summary.limitations, id: \.self) { Text($0) }
+                    if let sourceURL = URL(string: summary.sourceURL) {
+                        Link(summary.sourceTitle, destination: sourceURL)
+                    }
+                    if let licenseURL = URL(string: summary.licenseURL) {
+                        Link(summary.licenseTitle, destination: licenseURL)
+                    }
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.top, Spacing.xSmall)
+            }
+            Text(summary.nextStep).font(.footnote).foregroundStyle(.secondary)
+            Text("These values are used only for this comparison and are not saved to your profile or backup.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, Spacing.small)
     }
 
     private func coverage(_ series: PerformanceSeries) -> some View {

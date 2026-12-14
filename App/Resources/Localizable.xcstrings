@@ -1004,6 +1004,23 @@
         }
       }
     },
+    "Above the reference range": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por encima del intervalo de referencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por riba do intervalo de referencia"
+          }
+        }
+      }
+    },
     "Above your baseline": {
       "extractionState": "manual",
       "localizations": {
@@ -1850,6 +1867,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tras a carreira, non subas a carga e queda como máximo en {1}."
+          }
+        }
+      }
+    },
+    "Age on meet date": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edad el día de la competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idade o día da competición"
+          }
+        }
+      }
+    },
+    "Age {1} · {2} · {3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edad {1} · {2} · {3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idade {1} · {2} · {3}"
           }
         }
       }
@@ -3324,6 +3375,23 @@
         }
       }
     },
+    "Below the reference range": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por debajo del intervalo de referencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por baixo do intervalo de referencia"
+          }
+        }
+      }
+    },
     "Below the short-sleep threshold.": {
       "extractionState": "manual",
       "localizations": {
@@ -3371,6 +3439,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Por debaixo do teu rango habitual."
+          }
+        }
+      }
+    },
+    "Bench press": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press de banca"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press de banca"
           }
         }
       }
@@ -4174,6 +4259,40 @@
         }
       }
     },
+    "Choose a category": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una categoría"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle unha categoría"
+          }
+        }
+      }
+    },
+    "Choose a competition lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un levantamiento de competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle un levantamento de competición"
+          }
+        }
+      }
+    },
     "Choose a completed run within the allowed dates.": {
       "extractionState": "manual",
       "localizations": {
@@ -4242,6 +4361,23 @@
         }
       }
     },
+    "Choose a logged single with a recorded load.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un single registrado con una carga anotada."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle un single rexistrado cunha carga anotada."
+          }
+        }
+      }
+    },
     "Choose a non-empty plan file smaller than 1 MB.": {
       "extractionState": "manual",
       "localizations": {
@@ -4272,6 +4408,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escolle un tempo dispoñible maior ca cero."
+          }
+        }
+      }
+    },
+    "Choose a source category for this comparison, or skip it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una categoría de la fuente para esta comparación o sáltala."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle unha categoría da fonte para esta comparación ou sáltaa."
           }
         }
       }
@@ -4548,6 +4701,23 @@
         }
       }
     },
+    "Choose the exact squat, bench press or deadlift. Variations are unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige la sentadilla, el press de banca o el peso muerto exactos. Las variantes no están disponibles."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle a sentadilla, o press de banca ou o peso morto exactos. As variantes non están dispoñibles."
+          }
+        }
+      }
+    },
     "Choose your next session": {
       "extractionState": "manual",
       "localizations": {
@@ -4578,6 +4748,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ao escoller unha opción, actualízanse as series de hoxe e gárdase o método para este exercicio."
+          }
+        }
+      }
+    },
+    "Clear comparison": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar comparación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar comparación"
           }
         }
       }
@@ -4956,6 +5143,74 @@
         }
       }
     },
+    "Comparison is off because you skipped the source category.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La comparación está desactivada porque has omitido la categoría de la fuente."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A comparación está desactivada porque omitiches a categoría da fonte."
+          }
+        }
+      }
+    },
+    "Competition category": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categoría de competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categoría de competición"
+          }
+        }
+      }
+    },
+    "Competition lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levantamiento de competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levantamento de competición"
+          }
+        }
+      }
+    },
+    "Competition single load": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga del single de competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga do single de competición"
+          }
+        }
+      }
+    },
     "Competition taper": {
       "extractionState": "manual",
       "localizations": {
@@ -5275,6 +5530,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirmar informe"
+          }
+        }
+      }
+    },
+    "Confirm the drug-tested unequipped category and the successful judged attempt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma que la categoría era sin equipamiento y con controles antidopaje, y que el intento fue válido y juzgado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma que a categoría era sen equipamento e con controis antidopaxe, e que o intento foi válido e xulgado."
           }
         }
       }
@@ -7115,6 +7387,23 @@
         }
       }
     },
+    "Creative Commons Attribution 4.0 (CC BY 4.0)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creative Commons Atribución 4.0 (CC BY 4.0)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creative Commons Recoñecemento 4.0 (CC BY 4.0)"
+          }
+        }
+      }
+    },
     "Current block": {
       "extractionState": "manual",
       "localizations": {
@@ -7400,6 +7689,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "VFC diúrna ({1})"
+          }
+        }
+      }
+    },
+    "Deadlift": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso muerto"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso morto"
           }
         }
       }
@@ -8407,6 +8713,23 @@
         }
       }
     },
+    "Drug-tested, unequipped powerlifting results (1968–2022), 15 federations, five world regions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultados de powerlifting sin equipamiento y con controles antidopaje (1968–2022), 15 federaciones, cinco regiones del mundo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultados de powerlifting sen equipamento e con controis antidopaxe (1968–2022), 15 federacións, cinco rexións do mundo."
+          }
+        }
+      }
+    },
     "Dull ache, like soreness": {
       "extractionState": "manual",
       "localizations": {
@@ -9257,6 +9580,57 @@
         }
       }
     },
+    "Enter a valid number using your locale's decimal separator.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce un número válido usando el separador decimal de tu región."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce un número válido usando o separador decimal da túa rexión."
+          }
+        }
+      }
+    },
+    "Enter age on the meet date.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce la edad en la fecha de la competición."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce a idade na data da competición."
+          }
+        }
+      }
+    },
+    "Enter both values in {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce ambos valores en {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce os dous valores en {1}."
+          }
+        }
+      }
+    },
     "Enter muscular effort for each set, not breathlessness or whole-session effort. Pairing alone does not change targets or add recovery days.": {
       "extractionState": "manual",
       "localizations": {
@@ -9287,6 +9661,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escribe repeticións de 1 a {1}, separadas por comas."
+          }
+        }
+      }
+    },
+    "Enter the body mass recorded at the same meet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce la masa corporal registrada en el pesaje de esa misma competición."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce a masa corporal rexistrada no pesaxe desa mesma competición."
+          }
+        }
+      }
+    },
+    "Enter the meet year.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce el año de la competición."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce o ano da competición."
+          }
+        }
+      }
+    },
+    "Enter the successful single load from that meet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce la carga del single válido de esa competición."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce a carga do single válido desa competición."
+          }
+        }
+      }
+    },
+    "Entries may include repeat competitors; rules and access vary.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede haber participaciones repetidas; las reglas y el acceso varían."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pode haber participacións repetidas; as regras e o acceso varían."
           }
         }
       }
@@ -9933,6 +10375,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muller"
+          }
+        }
+      }
+    },
+    "Female competition category": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categoría femenina de competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categoría feminina de competición"
           }
         }
       }
@@ -15870,6 +16329,23 @@
         }
       }
     },
+    "Male competition category": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categoría masculina de competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categoría masculina de competición"
+          }
+        }
+      }
+    },
     "Manual": {
       "extractionState": "manual",
       "localizations": {
@@ -16036,6 +16512,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A mediana do sono rexistrado foi de {1} na última semana e de {2} nas catro semanas anteriores."
+          }
+        }
+      }
+    },
+    "Meet year (1968–2022)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Año de la competición (1968–2022)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano da competición (1968–2022)"
           }
         }
       }
@@ -16801,6 +17294,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ciclo natural"
+          }
+        }
+      }
+    },
+    "Near the edge of the reference range": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca del límite del intervalo de referencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preto do límite do intervalo de referencia"
           }
         }
       }
@@ -18317,6 +18827,23 @@
         }
       }
     },
+    "No reference cell is available for this result.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay una celda de referencia disponible para este resultado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai unha cela de referencia dispoñible para este resultado."
+          }
+        }
+      }
+    },
     "No results in this period": {
       "extractionState": "manual",
       "localizations": {
@@ -19286,6 +19813,40 @@
         }
       }
     },
+    "Only a one-repetition meet result can be compared.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se puede comparar un resultado de competición de una repetición."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só se pode comparar un resultado de competición dunha repetición."
+          }
+        }
+      }
+    },
+    "Only exact competition lifts are supported. Variations stay personal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se admiten los levantamientos exactos de competición. Las variantes siguen siendo resultados personales."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só se admiten os levantamentos exactos de competición. As variantes seguen sendo resultados persoais."
+          }
+        }
+      }
+    },
     "Only light running recorded": {
       "extractionState": "manual",
       "localizations": {
@@ -19847,6 +20408,23 @@
         }
       }
     },
+    "Optional meet reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referencia opcional de competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referencia opcional de competición"
+          }
+        }
+      }
+    },
     "Optional run": {
       "extractionState": "manual",
       "localizations": {
@@ -20336,6 +20914,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overreach considera un sinal de fatiga que aumente o esforzo co mesmo peso e as mesmas repeticións."
+          }
+        }
+      }
+    },
+    "P20 {1} · 95 percent confidence interval {2}–{3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "P20 {1} · intervalo de confianza del 95 % {2}–{3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "P20 {1} · intervalo de confianza do 95 % {2}–{3}"
+          }
+        }
+      }
+    },
+    "P20–P80 range: {1}–{2} × same-meet body mass": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo P20–P80: {1}–{2} × masa corporal de la misma competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo P20–P80: {1}–{2} × masa corporal da mesma competición"
+          }
+        }
+      }
+    },
+    "P80 {1} · 95 percent confidence interval {2}–{3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "P80 {1} · intervalo de confianza del 95 % {2}–{3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "P80 {1} · intervalo de confianza do 95 % {2}–{3}"
           }
         }
       }
@@ -22614,6 +23243,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Corrín todo sen andar"
+          }
+        }
+      }
+    },
+    "Range endpoints are published P20 and P80 cut points as multiples of same-meet body mass.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los límites son los puntos de corte P20 y P80 publicados, expresados como múltiplos de la masa corporal del mismo encuentro."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os límites son os puntos de corte P20 e P80 publicados, expresados como múltiplos da masa corporal da mesma competición."
           }
         }
       }
@@ -26086,6 +26732,23 @@
         }
       }
     },
+    "Same-meet weigh-in body mass": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masa corporal del pesaje en la misma competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masa corporal do pesaxe na mesma competición"
+          }
+        }
+      }
+    },
     "Save": {
       "extractionState": "manual",
       "localizations": {
@@ -27344,6 +28007,23 @@
         }
       }
     },
+    "Show reference range": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar intervalo de referencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amosar intervalo de referencia"
+          }
+        }
+      }
+    },
     "Show reply ready banner when returning to Overreach": {
       "extractionState": "manual",
       "localizations": {
@@ -27578,6 +28258,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Omitir configuración"
+          }
+        }
+      }
+    },
+    "Skip this comparison": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir esta comparación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir esta comparación"
           }
         }
       }
@@ -28347,6 +29044,23 @@
         }
       }
     },
+    "Source, method and limits": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuente, método y límites"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonte, método e límites"
+          }
+        }
+      }
+    },
     "Sources": {
       "extractionState": "manual",
       "localizations": {
@@ -28394,6 +29108,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repartido polo músculo"
+          }
+        }
+      }
+    },
+    "Squat": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sentadilla"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sentadilla"
           }
         }
       }
@@ -30625,6 +31356,40 @@
         }
       }
     },
+    "The meet had a drug-tested, unequipped category matching my selection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La competición tenía una categoría sin equipamiento y con controles antidopaje que coincide con mi elección."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A competición tiña unha categoría sen equipamento e con controis antidopaxe que coincide coa miña elección."
+          }
+        }
+      }
+    },
+    "The meet result needs a positive load.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carga del resultado debe ser positiva."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A carga do resultado debe ser positiva."
+          }
+        }
+      }
+    },
     "The middle half of observed changes ranged from {1} to {2}.": {
       "extractionState": "manual",
       "localizations": {
@@ -30948,6 +31713,23 @@
         }
       }
     },
+    "The same-meet body mass needs to be a positive value.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La masa corporal de esa competición debe ser un valor positivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A masa corporal desa competición debe ser un valor positivo."
+          }
+        }
+      }
+    },
     "The selected file is not a readable Overreach plan.": {
       "extractionState": "manual",
       "localizations": {
@@ -31101,6 +31883,40 @@
         }
       }
     },
+    "These values are used only for this comparison and are not saved to your profile or backup.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estos valores se usan solo para esta comparación y no se guardan en tu perfil ni en la copia de seguridad."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estes valores úsanse só para esta comparación e non se gardan no teu perfil nin na copia de seguridade."
+          }
+        }
+      }
+    },
+    "These values cannot form a finite lift-to-body-mass ratio.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estos valores no pueden formar una proporción finita entre la carga y la masa corporal."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estes valores non poden formar unha proporción finita entre a carga e a masa corporal."
+          }
+        }
+      }
+    },
     "These walks can't be skipped": {
       "extractionState": "manual",
       "localizations": {
@@ -31203,6 +32019,40 @@
         }
       }
     },
+    "This category is used only to select the published source group and does not change your profile.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta categoría solo sirve para elegir el grupo publicado de la fuente y no modifica tu perfil."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta categoría só serve para escoller o grupo publicado da fonte e non modifica o teu perfil."
+          }
+        }
+      }
+    },
+    "This descriptive range gives no training target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este intervalo descriptivo no es un objetivo de entrenamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este intervalo descritivo non é un obxectivo de adestramento."
+          }
+        }
+      }
+    },
     "This file is missing these columns: {1}. Export it again from Strong.": {
       "extractionState": "manual",
       "localizations": {
@@ -31267,6 +32117,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Así queda un día libre para unha sesión clave."
+          }
+        }
+      }
+    },
+    "This is not a verified natural-athlete census or an average-gym sample.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es un censo verificado de atletas sin dopaje ni una muestra promedio de gimnasios."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non é un censo verificado de atletas sen dopaxe nin unha mostra media de ximnasios."
           }
         }
       }
@@ -31424,6 +32291,23 @@
         }
       }
     },
+    "This published source cell has invalid confidence interval bounds, so it is unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta celda publicada tiene límites de intervalo de confianza no válidos y no está disponible."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cela publicada ten límites do intervalo de confianza non válidos e non está dispoñible."
+          }
+        }
+      }
+    },
     "This recording does not show walk breaks, so your answer is used.": {
       "extractionState": "manual",
       "localizations": {
@@ -31437,6 +32321,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta gravación non mostra se camiñaches, así que se usa a túa resposta."
+          }
+        }
+      }
+    },
+    "This reference covers ages 18–79. Other ages are unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta referencia cubre edades de 18 a 79 años. Las demás no están disponibles."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta referencia abrangue idades de 18 a 79 anos. As demais non están dispoñibles."
+          }
+        }
+      }
+    },
+    "This reference covers meets from 1968 through 2022.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta referencia cubre competiciones de 1968 a 2022."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta referencia abrangue competicións de 1968 a 2022."
           }
         }
       }
@@ -31522,6 +32440,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Foi unha carreira suave repetida, non de intervalos"
+          }
+        }
+      }
+    },
+    "This was the heaviest successful, judged single for this lift at that meet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este fue el single válido y juzgado más pesado de este levantamiento en esa competición."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este foi o single válido e xulgado máis pesado deste levantamento nesa competición."
           }
         }
       }
@@ -33328,6 +34263,23 @@
         }
       }
     },
+    "Use a judged, successful, unequipped meet single from a matching drug-tested category.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa un single válido, juzgado y sin equipamiento de una categoría con controles antidopaje que coincida."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa un single válido, xulgado e sen equipamento dunha categoría con controis antidopaxe que coincida."
+          }
+        }
+      }
+    },
     "Use a lighter load or an easier version if you need it to keep the effort light.": {
       "extractionState": "manual",
       "localizations": {
@@ -35028,6 +35980,23 @@
         }
       }
     },
+    "Weight classes are pooled, and strength still varies by class.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se agrupan las categorías de peso, aunque la fuerza también varía según el peso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrúpanse as categorías de peso, aínda que a forza tamén varía segundo o peso."
+          }
+        }
+      }
+    },
     "Weight in kilograms": {
       "extractionState": "manual",
       "localizations": {
@@ -35704,6 +36673,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dentro da variabilidade habitual"
+          }
+        }
+      }
+    },
+    "Within the reference range": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro del intervalo de referencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro do intervalo de referencia"
           }
         }
       }
@@ -37289,6 +38275,23 @@
         }
       }
     },
+    "Your meet result: {1} × same-meet body mass": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu resultado de competición: {1} × masa corporal de la misma competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu resultado de competición: {1} × masa corporal da mesma competición"
+          }
+        }
+      }
+    },
     "Your movement was limited during warm-up.": {
       "extractionState": "manual",
       "localizations": {
@@ -37336,6 +38339,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A túa propia chave con subscrición a One Call. Precisa tarxeta."
+          }
+        }
+      }
+    },
+    "Your personal trend and next-session guidance remain the useful next step.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu tendencia personal y la orientación para la próxima sesión siguen siendo el siguiente paso útil."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa tendencia persoal e a orientación para a próxima sesión seguen sendo o seguinte paso útil."
           }
         }
       }
@@ -37765,6 +38785,23 @@
         }
       }
     },
+    "female competition category": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "categoría femenina de competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "categoría feminina de competición"
+          }
+        }
+      }
+    },
     "h": {
       "extractionState": "manual",
       "localizations": {
@@ -37948,6 +38985,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "exercicio principal"
+          }
+        }
+      }
+    },
+    "male competition category": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "categoría masculina de competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "categoría masculina de competición"
           }
         }
       }
@@ -38900,6 +39954,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} pode deberse a {2}."
+          }
+        }
+      }
+    },
+    "{1} meet entries": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} resultados de competición"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} resultados de competición"
           }
         }
       }
