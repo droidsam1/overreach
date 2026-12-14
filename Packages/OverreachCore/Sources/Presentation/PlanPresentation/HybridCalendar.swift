@@ -58,4 +58,18 @@ public enum HybridCalendarRow: Identifiable, Sendable {
         case let .strength(row): row.entry.day
         }
     }
+
+    public var title: String {
+        switch self {
+        case let .run(row): row.title
+        case let .strength(row): row.title
+        }
+    }
+
+    public var date: String {
+        switch self {
+        case let .run(row): row.date
+        case let .strength(row): row.date
+        }
+    }
 }
