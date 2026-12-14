@@ -120,9 +120,11 @@ struct RootView: View {
             progressSummary: planModel.progressSummary,
             onConnectGarmin: { garminModel.start() },
             progress: {
-                PlanProgressView(
-                    model: planModel, performance: recoveryModel, onOpenStrengthSession: openProgressSessionReport
-                )
+                PlanProgressView(model: planModel, performanceSummary: recoveryModel.progressSummary) {
+                    PerformanceProgressView(
+                        model: recoveryModel, onOpenStrengthSession: openProgressSessionReport, plan: EmptyView()
+                    )
+                }
             }
         )
         .navigationDestination(for: PerformanceSession.self) { session in

@@ -1,22 +1,18 @@
 import DesignSystem
 import PlanPresentation
 import SwiftUI
-import TrendsPresentation
 
 /// Progress in "Recovery & Progress": the last recovery periods, lifts that stopped progressing and the linked
 /// running results. Shown from the Recovery tab, from Plan's "View progress" and from Today's deload explanation.
-public struct PlanProgressView: View {
+public struct PlanProgressView<Performance: View>: View {
     private let model: PlanModel
-    private let performance: RecoveryProgressModel?
-    private let onOpenStrengthSession: (UUID) -> Void
+    private let performanceSummary: String?
+    private let performance: Performance
 
-    public init(
-        model: PlanModel, performance: RecoveryProgressModel? = nil,
-        onOpenStrengthSession: @escaping (UUID) -> Void = { _ in }
-    ) {
+    public init(model: PlanModel, performanceSummary: String? = nil, @ViewBuilder performance: () -> Performance) {
         self.model = model
-        self.performance = performance
-        self.onOpenStrengthSession = onOpenStrengthSession
+        self.performanceSummary = performanceSummary
+        self.performance = performance()
     }
 
     public var body: some View {
@@ -118,15 +114,13 @@ public struct PlanProgressView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                if let performance, performance.showsPerformance {
+                if Performance.self != EmptyView.self {
                     NavigationLink {
-                        PerformanceProgressView(
-                            model: performance, onOpenStrengthSession: onOpenStrengthSession, plan: EmptyView()
-                        )
+                        performance
                     } label: {
                         NavigationCardRow(
                             title: "Strength and running results", symbolName: "chart.line.uptrend.xyaxis",
-                            detail: performance.progressSummary
+                            detail: performanceSummary
                         )
                     }
                     .buttonStyle(.plain)
@@ -146,6 +140,12 @@ public struct PlanProgressView: View {
         if model.hasProgress {
             ProgressLeadCard(summary: model.progressSummary)
         }
+    }
+}
+
+extension PlanProgressView where Performance == EmptyView {
+    public init(model: PlanModel) {
+        self.init(model: model) { EmptyView() }
     }
 }
 

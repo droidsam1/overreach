@@ -4,7 +4,7 @@ import PresentationKit
 import SwiftUI
 import TrendsPresentation
 
-struct PerformanceProgressView<Plan: View>: View {
+public struct PerformanceProgressView<Plan: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Bindable var model: RecoveryProgressModel
     let onOpenStrengthSession: (UUID) -> Void
@@ -13,13 +13,13 @@ struct PerformanceProgressView<Plan: View>: View {
     @State private var liftID: String?
     @State private var strengthMetric: String?
 
-    init(model: RecoveryProgressModel, onOpenStrengthSession: @escaping (UUID) -> Void, plan: Plan) {
+    public init(model: RecoveryProgressModel, onOpenStrengthSession: @escaping (UUID) -> Void, plan: Plan) {
         self.model = model
         self.onOpenStrengthSession = onOpenStrengthSession
         self.plan = plan
     }
 
-    var body: some View {
+    public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.large) {
                 if let note = model.trainingReadNote {
