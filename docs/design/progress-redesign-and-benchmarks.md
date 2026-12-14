@@ -40,7 +40,7 @@ Source: [van den Hoek et al., Journal of Science and Medicine in Sport (2024), D
 
 ### Running
 
-Thuany et al. (2021) produced age- and sex-specific running-pace percentiles from **1,152 Brazilian non-professional runners**. The cohort used an online questionnaire and self-reported preferred running pace/distance. It is useful evidence that a specific recreational cohort can be described with age-specific percentile curves; it is not a worldwide standard, an all-runners average, or necessarily equivalent to a verified race result over a standardized course. Self-report, regional representation, distance/protocol differences and race-finisher selection limit generalization.
+Thuany et al. (2021) produced age- and sex-specific running-pace percentiles from **1,152 Brazilian non-professional runners**. The cohort used an online questionnaire and self-reported preferred running pace/distance. It is useful evidence that a specific recreational cohort can be described with age-specific percentile curves; it is not a worldwide standard, an all-runners average, or necessarily equivalent to a verified race result over a standardized course. Self-report, regional representation, distance/protocol differences and race-finisher selection limit generalization. A 2026 audit of redistributable race-result candidates found two CC BY 4.0 marathon datasets, but neither establishes recreational representativeness or comparable multi-distance race timing. #660 remains deferred; see the [road race benchmark dataset audit](running-benchmark-dataset-audit.md).
 
 A future in-app comparison should use a verified or explicitly linked result at a supported race distance and only source strata that can be audited. It must display cohort geography and measurement basis. If the study's measure cannot be mapped to a user's result, do not show a percentile. Do not derive a peer percentile from easy-run pace, watch VO₂max or an unrelated predicted race time.
 
@@ -102,7 +102,7 @@ Parent issue: [#656](https://github.com/droidsam1/overreach/issues/656).
 1. Verify complete source tables and whether published strata have enough observations for dependable display.
 2. Confirm licensing for embedding derived values or distributing source-derived static tables.
 3. Decide if gym-log estimated 1RM can be compared at all, or if the first version must require an explicit competition result/protocol confirmation.
-4. Find a more representative, standardized running-race dataset with clear reuse terms; otherwise defer the running benchmark UI.
+4. **Resolved for #706 (2026-12-14):** defer the requested recreational, multi-distance running benchmark UI. The [road race dataset audit](running-benchmark-dataset-audit.md) records two licensed marathon-only candidates and why neither qualifies for #660. A separately labeled marathon-finisher study remains possible after provenance, timing, course, repeated-finisher and clustered-uncertainty checks.
 5. Decide the least intrusive profile inputs and supported category language without inferring identity.
 6. Document benchmark refresh cadence and source-version attribution.
 
