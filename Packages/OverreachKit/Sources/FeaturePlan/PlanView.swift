@@ -17,6 +17,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
     @Binding private var showsWeekReplan: Bool
     private let assistant: Assistant
     private let progress: Progress
+    private var openCompletedTraining: (CompletedTrainingCalendarRow.Reference) -> Void = { _ in }
 
     /// - Parameters:
     ///   - assistant: the Ask AI screen, opened from a row on this screen and from the block toolbar. Wired by the app.
@@ -65,6 +66,14 @@ public struct PlanView<Assistant: View, Progress: View>: View {
             }
             .calendarEditors(model: model, run: $runEditor, strength: $strengthEditor)
         }
+    }
+
+    public func onOpenCompletedTraining(
+        _ action: @escaping (CompletedTrainingCalendarRow.Reference) -> Void
+    ) -> PlanView {
+        var copy = self
+        copy.openCompletedTraining = action
+        return copy
     }
 
     @ViewBuilder private var skillGoalCard: some View {
@@ -271,7 +280,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     }
                     if model.showsHybridCalendar {
                         NavigationLink {
-                            HybridCalendarView(model: model)
+                            HybridCalendarView(model: model, onOpenCompletedTraining: openCompletedTraining)
                         } label: {
                             Text("Calendar").frame(maxWidth: .infinity, minHeight: 44)
                         }
@@ -329,7 +338,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
         VStack(spacing: Spacing.small) {
             if model.showsHybridCalendar {
                 NavigationLink {
-                    HybridCalendarView(model: model)
+                    HybridCalendarView(model: model, onOpenCompletedTraining: openCompletedTraining)
                 } label: {
                     NavigationCardRow(title: "Calendar", symbolName: Symbols.history)
                 }
@@ -669,7 +678,9 @@ private struct GoalEditView: View {
                     }
                 }
                 if model.showsHybridCalendar {
-                    NavigationLink("Hybrid calendar") { HybridCalendarView(model: model) }
+                    NavigationLink("Hybrid calendar") {
+                        HybridCalendarView(model: model)
+                    }
                 }
             }
         }

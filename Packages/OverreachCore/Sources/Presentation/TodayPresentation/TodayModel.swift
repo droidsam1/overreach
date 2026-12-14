@@ -65,6 +65,8 @@ public final class TodayModel {
         return painGuidance.emphasis != .calm || symptomAdvice == nil ? painGuidance : nil
     }
     private var weekProgress: WeekProgress?
+    private var completedWeekSessions: [TodayCompletedSession] = []
+    private var plannedWeekOccurrences: [TodayPlannedOccurrence] = []
     private var strengthTargetMet = false
     private var calendarWeekStrengthTargetMet = false
     /// How long today's planned routine usually takes, from its last completed session.
@@ -902,6 +904,8 @@ public final class TodayModel {
                 runs: scheduledRunsToday, adjustedRun: runningOption?.adjustment,
                 runWindowDays: Set(runWindows.lazy.filter { $0.quality != .avoid }.map(\.day))
             ),
+            completedSessions: completedWeekSessions,
+            plannedOccurrences: plannedWeekOccurrences,
             calendar: calendar, format: format
         )
     }
@@ -1435,7 +1439,8 @@ public final class TodayModel {
         goal: TrainingGoal?, profile: AthleteProfile?, currentBlock: TrainingBlock?,
         snapshot: TrainingRecordLoader.Snapshot, now: Date
     ) -> StrengthPlanningAssessment.CalendarAnswer {
-        StrengthPlanningAssessment.calendar(
+        updateWeekReviewRows(goal: goal, snapshot: snapshot, now: now)
+        return StrengthPlanningAssessment.calendar(
             .init(
                 strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
                 sessions: snapshot.allSessions, recordedRuns: snapshot.record.runs,
@@ -1443,6 +1448,71 @@ public final class TodayModel {
                 currentBlock: currentBlock
             ), now: now, sessionsAvailable: !snapshot.sessionsFailed, calendar: calendar
         )
+    }
+
+    private func updateWeekReviewRows(
+        goal: TrainingGoal?, snapshot: TrainingRecordLoader.Snapshot, now: Date
+    ) {
+        let weekInterval = calendar.dateInterval(of: .weekOfYear, for: now)
+        let dateStyle = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
+            .weekday(.abbreviated).day().month(.abbreviated)
+        let completedStrength = snapshot.allSessions.filter { session in
+            guard session.isCompleted(through: now), let weekInterval else { return false }
+            return session.startedAt >= weekInterval.start && session.startedAt < weekInterval.end
+        }.map { session in
+            (session.startedAt, TodayCompletedSession(
+                id: "strength:\(session.id)", title: session.name,
+                date: session.startedAt.formatted(dateStyle), reference: .strength(session.id)
+            ))
+        }
+        let linkedCompletions = (goal?.scheduledRuns ?? []).compactMap(\.completion)
+        let missingRunSnapshots = linkedCompletions.filter { completion in
+            !snapshot.record.runs.contains(where: completion.matches)
+        }.map { completion in
+            RunActivity(
+                id: completion.activityID, source: completion.source, startedAt: completion.startedAt,
+                durationSeconds: completion.durationSeconds, distanceMeters: completion.distanceMeters ?? 0
+            )
+        }
+        let completedRuns = (snapshot.record.runs + missingRunSnapshots).filter { run in
+            guard let weekInterval, run.durationSeconds.isFinite, run.durationSeconds >= 0 else { return false }
+            let end = run.startedAt.addingTimeInterval(run.durationSeconds)
+            return run.startedAt >= weekInterval.start && run.startedAt < weekInterval.end && end <= now
+        }.map { run in
+            (run.startedAt, TodayCompletedSession(
+                id: "run:\(run.source.rawValue):\(run.id)", title: run.name ?? L10n.text("Run"),
+                date: run.startedAt.formatted(dateStyle), reference: .run(run)
+            ))
+        }
+        completedWeekSessions = (completedStrength + completedRuns).sorted { $0.0 > $1.0 }.map(\.1)
+        let strengthSchedule = goal?.scheduledStrength ?? []
+        let strengthOccurrences: [(CalendarDay, TodayPlannedOccurrence)] = strengthSchedule.compactMap { entry in
+            guard let weekInterval, entry.day.startDate(in: calendar) >= weekInterval.start,
+                  entry.day.startDate(in: calendar) < weekInterval.end, let routineID = entry.routineID else {
+                return nil
+            }
+            let completed = snapshot.allSessions.first { session in
+                session.routineID == routineID && CalendarDay(session.startedAt, calendar: calendar) == entry.day
+                    && session.isCompleted(through: now)
+            }
+            let title = entry.displayName(routineName: snapshot.record.routines.first { $0.id == routineID }?.name)
+            return (entry.day, TodayPlannedOccurrence(
+                id: entry.id, title: title, date: entry.day.startDate(in: calendar).formatted(dateStyle),
+                status: completed == nil ? nil : L10n.text("Completed"), reference: .strength(entry)
+            ))
+        }
+        let runOccurrences: [(CalendarDay, TodayPlannedOccurrence)] = (goal?.scheduledRuns ?? []).compactMap { entry in
+            guard let weekInterval, entry.day.startDate(in: calendar) >= weekInterval.start,
+                  entry.day.startDate(in: calendar) < weekInterval.end, entry.purpose != .rest,
+                  !entry.isPostponed else { return nil }
+            let title = entry.calendarTitle(format: format)
+            return (entry.day, TodayPlannedOccurrence(
+                id: entry.id, title: title, date: entry.day.startDate(in: calendar).formatted(dateStyle),
+                status: entry.completion == nil ? nil : L10n.text("Completed"), reference: .run(entry)
+            ))
+        }
+        plannedWeekOccurrences = (strengthOccurrences + runOccurrences)
+            .sorted(by: { left, right in left.0 < right.0 }).map { $0.1 }
     }
 
     private func strengthPlanningAnswers(
@@ -1641,7 +1711,8 @@ public final class TodayModel {
         }.max { $0.startedAt < $1.startedAt }
         recentRunPain = latestRun?.painDuring == true || latestRun?.painAfter == true
         runWindows = rotation?.runWindows(from: today, calendar: calendar) ?? []
-        scheduledRunsToday = schedule.filter { $0.day == today }.map { ScheduledTrainingRow.run($0, format: format) }
+        scheduledRunsToday = schedule.filter { $0.day == today }
+            .map { ScheduledTrainingRow.run($0, format: format, calendar: calendar) }
         runPainPrompt = running?.aimsForPainFree == true && !runReadFailed
             ? RunPainPrompt.next(runs: runs, reports: painReports(of: goal), now: now, calendar: calendar,
                                  format: format) : nil

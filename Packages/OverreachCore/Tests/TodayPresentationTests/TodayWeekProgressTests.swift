@@ -84,6 +84,23 @@ struct TodayWeekProgressTests {
         #expect(week.session?.tag == .today)
     }
 
+    @Test func weeklyReviewListsEachPlannedOccurrenceAndCompletedStrengthSession() async throws {
+        let upper = Routine(name: "Upper")
+        let session = finished(upper, on: 16)
+        let todayStrength = PlannedStrength(day: day(18), routineID: upper.id)
+        let todayRun = PlannedRun(day: day(18), purpose: .easy)
+        let laterRun = PlannedRun(day: day(20), purpose: .long)
+        let loaded = try await model(
+            strength: [todayStrength], runs: [todayRun, laterRun], routines: [upper], sessions: [session]
+        )
+        let week = try #require(loaded.yourWeek)
+
+        #expect(Set(week.plannedOccurrences.map(\.id)) == [todayStrength.id, todayRun.id, laterRun.id])
+        #expect(Set(week.otherPlannedOccurrences.map(\.id)) == [todayRun.id, laterRun.id])
+        #expect(week.completedSessions.map(\.id) == ["strength:\(session.id)"])
+        #expect(week.plannedOccurrences.first(where: { $0.id == todayStrength.id })?.status == nil)
+    }
+
     @Test func todaysSessionShowsItsUsualLength() async throws {
         let upper = Routine(name: "Upper")
         let loaded = try await model(

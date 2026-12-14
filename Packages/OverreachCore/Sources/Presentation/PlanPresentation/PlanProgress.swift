@@ -100,6 +100,16 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
         isToday = day.isToday
         accessibilityLabel = state.accessibilityLabel(weekday: weekday, isToday: day.isToday)
     }
+
+    public init(
+        id: CalendarDay, initial: String, state: WeekDayState, isToday: Bool, accessibilityLabel: String
+    ) {
+        self.id = id
+        self.initial = initial
+        self.state = state
+        self.isToday = isToday
+        self.accessibilityLabel = accessibilityLabel
+    }
 }
 
 extension PlanModel {
@@ -132,13 +142,13 @@ extension PlanModel {
         let strength = weekSessions.filter { $0.isCompleted(through: now) }.map { session in
             (session.startedAt, CompletedTrainingCalendarRow(
                 id: "strength:\(session.id)", title: session.name,
-                date: session.startedAt.formatted(style), isRun: false
+                date: session.startedAt.formatted(style), isRun: false, reference: .strength(session.id)
             ))
         }
         let running = runs.map { run in
             (run.startedAt, CompletedTrainingCalendarRow(
                 id: "run:\(run.source.rawValue):\(run.id)", title: run.name ?? L10n.text("Run"),
-                date: run.startedAt.formatted(style), isRun: true
+                date: run.startedAt.formatted(style), isRun: true, reference: .run(run)
             ))
         }
         return (strength + running)

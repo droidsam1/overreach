@@ -6,35 +6,70 @@ import SwiftUI
 
 struct HybridCalendarView: View {
     let model: PlanModel
+    var onOpenCompletedTraining: (CompletedTrainingCalendarRow.Reference) -> Void = { _ in }
+    @State private var selectedWeek: Date
     @State private var runEditor: RunningCalendarDraft?
     @State private var strengthEditor: StrengthCalendarDraft?
+    @State private var occurrenceReview: HybridCalendarRow?
+    @State private var editAfterReview: HybridCalendarRow?
 
-    init(model: PlanModel) { self.model = model }
+    init(
+        model: PlanModel,
+        onOpenCompletedTraining: @escaping (CompletedTrainingCalendarRow.Reference) -> Void = { _ in }
+    ) {
+        self.model = model
+        self.onOpenCompletedTraining = onOpenCompletedTraining
+        let calendar = Calendar.current
+        _selectedWeek = State(initialValue: calendar.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now)
+    }
 
     var body: some View {
-        let completedTraining = model.completedTrainingCalendarRows
+        let calendar = Calendar.current
+        let week = calendar.dateInterval(of: .weekOfYear, for: selectedWeek)
+        let start = week?.start ?? selectedWeek
+        let end = week?.end ?? calendar.date(byAdding: .day, value: 7, to: start) ?? start
+        let range = Date.FormatStyle(date: .abbreviated, time: .omitted, calendar: calendar)
+        let plannedRows = model.calendarRows(inWeekStarting: start)
+        let isCurrentWeek = model.isCurrentCalendarWeek(start)
+        let completedTraining = isCurrentWeek ? model.completedTrainingCalendarRows : []
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Spacing.medium) {
                 if let message = model.errorMessage {
                     InlineNotice(Text(message), tone: .critical)
                 }
-                if !model.weekDays.isEmpty {
-                    Card {
-                        VStack(alignment: .leading, spacing: Spacing.small) {
-                            SectionHeader(Text("Your week"))
-                            PlanWeekStrip(days: model.weekDays)
-                        }
-                    }
-                }
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.small) {
-                        SectionHeader(Text("Upcoming training"))
-                        if let pending = model.pendingBlockStrength {
-                            PendingBlockStrengthLabel(row: pending)
-                        } else if model.upcomingCalendarRows.isEmpty {
-                            Text("No upcoming training days.").foregroundStyle(.secondary)
+                        HStack {
+                            Button("Previous week", systemImage: "chevron.left") {
+                                selectedWeek = calendar.date(byAdding: .weekOfYear, value: -1, to: start) ?? start
+                            }
+                            .labelStyle(.iconOnly)
+                            .accessibilityLabel(Text("Previous week"))
+                            Spacer()
+                            Text("\(start.formatted(range)) – \(end.addingTimeInterval(-1).formatted(range))")
+                                .font(.headline).multilineTextAlignment(.center)
+                            Spacer()
+                            Button("Next week", systemImage: "chevron.right") {
+                                selectedWeek = calendar.date(byAdding: .weekOfYear, value: 1, to: start) ?? start
+                            }
+                            .labelStyle(.iconOnly)
+                            .accessibilityLabel(Text("Next week"))
                         }
-                        rows(model.upcomingCalendarRows)
+                        if calendar.compare(start, to: .now, toGranularity: .weekOfYear) != .orderedSame {
+                            Button("Current week") {
+                                selectedWeek = calendar.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
+                            }
+                        }
+                        SectionHeader(Text("Scheduled training"))
+                        PlanWeekStrip(days: model.calendarWeekDays(inWeekStarting: start))
+                        if isCurrentWeek, let pending = model.pendingBlockStrength {
+                            PendingBlockStrengthLabel(row: pending)
+                        }
+                        if plannedRows.isEmpty {
+                            Text("No scheduled training this week.").foregroundStyle(.secondary)
+                        } else {
+                            rows(plannedRows)
+                        }
                     }
                 }
                 if !completedTraining.isEmpty {
@@ -42,19 +77,15 @@ struct HybridCalendarView: View {
                         VStack(alignment: .leading, spacing: Spacing.small) {
                             SectionHeader(Text("Completed this week"))
                             ForEach(completedTraining) { session in
-                                CalendarRowLabel(
-                                    title: session.title, date: session.date, status: nil,
-                                    symbol: session.symbol, activity: session.isRun ? .run : .strength, isRest: false
-                                )
+                                Button { onOpenCompletedTraining(session.reference) } label: {
+                                    CalendarRowLabel(
+                                        title: session.title, date: session.date, status: nil,
+                                        symbol: session.symbol, activity: session.isRun ? .run : .strength,
+                                        isRest: false
+                                    )
+                                }
+                                .buttonStyle(.plain)
                             }
-                        }
-                    }
-                }
-                if !model.pastCalendarRows.isEmpty {
-                    Card {
-                        VStack(alignment: .leading, spacing: Spacing.small) {
-                            SectionHeader(Text("Past training days"))
-                            rows(model.pastCalendarRows)
                         }
                     }
                 }
@@ -81,11 +112,33 @@ struct HybridCalendarView: View {
         }
         .task { await model.loadCalendarRoutines() }
         .calendarEditors(model: model, run: $runEditor, strength: $strengthEditor)
+        .sheet(item: $occurrenceReview, onDismiss: openPendingEdit) { row in
+            NavigationStack {
+                PlannedOccurrenceDetail(title: row.title, date: row.date)
+                    .toolbar {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button("Edit scheduled workout") {
+                                editAfterReview = row
+                                occurrenceReview = nil
+                            }
+                        }
+                    }
+            }
+        }
     }
 
     private func rows(_ rows: [HybridCalendarRow]) -> some View {
-        CalendarRows(model: model, rows: rows, runEditor: $runEditor, strengthEditor: $strengthEditor)
+        CalendarRows(rows: rows, review: $occurrenceReview)
             .buttonStyle(.plain)
+    }
+
+    private func openPendingEdit() {
+        guard let row = editAfterReview else { return }
+        editAfterReview = nil
+        switch row {
+        case let .run(run): runEditor = model.editRunningEntry(run.entry)
+        case let .strength(strength): strengthEditor = model.editStrengthEntry(strength.entry)
+        }
     }
 }
 
@@ -103,23 +156,21 @@ struct PendingBlockStrengthLabel: View {
 /// Dated sessions and rest days, each opening its editor (where the date can be moved). Shared by Plan's next
 /// sessions and the full calendar.
 struct CalendarRows: View {
-    let model: PlanModel
     let rows: [HybridCalendarRow]
-    @Binding var runEditor: RunningCalendarDraft?
-    @Binding var strengthEditor: StrengthCalendarDraft?
+    @Binding var review: HybridCalendarRow?
 
     var body: some View {
         ForEach(rows) { row in
             switch row {
             case let .run(run):
-                Button { runEditor = model.editRunningEntry(run.entry) } label: {
+                Button { review = row } label: {
                     CalendarRowLabel(
                         title: run.title, date: run.date, status: run.status,
                         symbol: Symbols.run, activity: .run, isRest: row.isRest, warning: run.ceilingWarning
                     )
                 }
             case let .strength(strength):
-                Button { strengthEditor = model.editStrengthEntry(strength.entry) } label: {
+                Button { review = row } label: {
                     CalendarRowLabel(
                         title: strength.title, date: strength.date, status: nil,
                         symbol: Symbols.strength, activity: .strength, isRest: row.isRest

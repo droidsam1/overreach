@@ -34,6 +34,8 @@ public struct TodayView: View {
     private var onReviewWeekReplan: (() -> Void)?
     private var onReviewPostMarathon: (() -> Void)?
     private var onReviewRunMove: ((PlannedRun, CalendarDay) -> Void)?
+    private var onReviewCompletedSession: ((TodayCompletedSession.Reference) -> Void)?
+    private var onReviewPlannedOccurrence: ((TodayPlannedOccurrence) -> Void)?
 
     private let workoutContinuation: TodayModel.WorkoutContinuation?
     private let onOpenTrain: () -> Void
@@ -102,6 +104,20 @@ public struct TodayView: View {
         return copy
     }
 
+    public func reviewCompletedSession(
+        _ action: @escaping (TodayCompletedSession.Reference) -> Void
+    ) -> TodayView {
+        var copy = self
+        copy.onReviewCompletedSession = action
+        return copy
+    }
+
+    public func reviewPlannedOccurrence(_ action: @escaping (TodayPlannedOccurrence) -> Void) -> TodayView {
+        var copy = self
+        copy.onReviewPlannedOccurrence = action
+        return copy
+    }
+
     public func reviewWeekReplan(_ action: @escaping () -> Void) -> TodayView {
         var copy = self
         copy.onReviewWeekReplan = action
@@ -145,6 +161,8 @@ public struct TodayView: View {
                                 week: model.yourWeek, strength: model.scheduledStrengthToday,
                                 runs: model.scheduledRunsToday, extras: model.optionalRoutineExtras,
                                 openStrength: onOpenTrain, openRun: { showsRun = true },
+                                reviewCompleted: { onReviewCompletedSession?($0) },
+                                reviewPlanned: { onReviewPlannedOccurrence?($0) },
                                 startExtra: startOptionalRoutine
                             )
                         case .pendingPrompt:

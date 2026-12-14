@@ -1055,6 +1055,49 @@ extension PlanModel {
         calendarRows(runs: showsRunningCalendar ? pastRunningEntries : [], isPast: true)
     }
 
+    public func calendarRows(inWeekStarting start: Date) -> [HybridCalendarRow] {
+        let interval = calendar.dateInterval(of: .weekOfYear, for: start)
+        let weekStart = interval?.start ?? start
+        let weekEnd = interval?.end ?? calendar.date(byAdding: .day, value: 7, to: weekStart) ?? weekStart
+        return (upcomingCalendarRows + pastCalendarRows).filter { row in
+            let date = row.day.startDate(in: calendar)
+            return date >= weekStart && date < weekEnd
+        }
+    }
+
+    public func isCurrentCalendarWeek(_ start: Date) -> Bool {
+        calendar.compare(start, to: now, toGranularity: .weekOfYear) == .orderedSame
+    }
+
+    public func calendarWeekDays(inWeekStarting start: Date) -> [PlanWeekDay] {
+        let weekStart = calendar.dateInterval(of: .weekOfYear, for: start)?.start ?? start
+        let rows = calendarRows(inWeekStarting: weekStart)
+        let today = CalendarDay(now, calendar: calendar)
+        return (0..<7).compactMap { offset in
+            guard let date = calendar.date(byAdding: .day, value: offset, to: weekStart) else { return nil }
+            let day = CalendarDay(date, calendar: calendar)
+            let dayRows = rows.filter { $0.day == day && !$0.isRest }
+            let hasStrength = dayRows.contains { if case .strength = $0 { true } else { false } }
+            let hasRun = dayRows.contains { if case .run = $0 { true } else { false } }
+            let state: WeekDayState = if hasStrength {
+                .plannedStrength
+            } else if hasRun {
+                .plannedRun
+            } else if day < today {
+                .restImplied
+            } else {
+                .empty
+            }
+            let format = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
+            let initial = date.formatted(format.weekday(.narrow))
+            let weekday = date.formatted(format.weekday(.wide))
+            return PlanWeekDay(
+                id: day, initial: initial, state: state, isToday: day == today,
+                accessibilityLabel: state.accessibilityLabel(weekday: weekday, isToday: day == today)
+            )
+        }
+    }
+
     public func loadCalendarRoutines() async {
         do {
             availableRoutines = try await routines?.allRoutines() ?? []

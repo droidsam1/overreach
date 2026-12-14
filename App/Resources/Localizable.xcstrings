@@ -7132,6 +7132,23 @@
         }
       }
     },
+    "Current week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana actual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana actual"
+          }
+        }
+      }
+    },
     "Cycle through different rep targets with a load estimated for each.": {
       "extractionState": "manual",
       "localizations": {
@@ -8862,6 +8879,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Editar rutina"
+          }
+        }
+      }
+    },
+    "Edit scheduled workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar entrenamiento programado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar adestramento programado"
           }
         }
       }
@@ -17026,6 +17060,23 @@
         }
       }
     },
+    "Next week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana siguiente"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana seguinte"
+          }
+        }
+      }
+    },
     "Next: {1}. Pair rest and same-exercise recovery: {2}": {
       "extractionState": "manual",
       "localizations": {
@@ -18147,6 +18198,23 @@
         }
       }
     },
+    "No scheduled training this week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay entrenamientos programados esta semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai adestramentos programados esta semana."
+          }
+        }
+      }
+    },
     "No sessions": {
       "extractionState": "manual",
       "localizations": {
@@ -18296,23 +18364,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sen adestramentos rexistrados"
-          }
-        }
-      }
-    },
-    "No upcoming training days.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay próximos días de entrenamiento."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non hai días de adestramento próximos."
           }
         }
       }
@@ -19915,6 +19966,23 @@
         }
       }
     },
+    "Other planned workouts": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros entrenamientos programados"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros adestramentos programados"
+          }
+        }
+      }
+    },
     "Other readings": {
       "extractionState": "manual",
       "localizations": {
@@ -20489,23 +20557,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreiras pasadas"
-          }
-        }
-      }
-    },
-    "Past training days": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días de entrenamiento pasados"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días de adestramento pasados"
           }
         }
       }
@@ -21441,6 +21492,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mes anterior"
+          }
+        }
+      }
+    },
+    "Previous week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana anterior"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana anterior"
           }
         }
       }
@@ -25929,6 +25997,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rutina programada non dispoñible"
+          }
+        }
+      }
+    },
+    "Scheduled training": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenamiento programado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adestramento programado"
+          }
+        }
+      }
+    },
+    "Scheduled workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenamiento programado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adestramento programado"
           }
         }
       }
@@ -30846,6 +30948,23 @@
         }
       }
     },
+    "This is a planned workout. It has not been started.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este entrenamiento está programado y aún no ha comenzado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este adestramento está programado e aínda non comezou."
+          }
+        }
+      }
+    },
     "This is not an Overreach plan.": {
       "extractionState": "manual",
       "localizations": {
@@ -32797,23 +32916,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seguinte rutina do plan · {1}"
-          }
-        }
-      }
-    },
-    "Upcoming training": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Próximos entrenamientos"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Próximos adestramentos"
           }
         }
       }
@@ -35415,6 +35517,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adestramento"
+          }
+        }
+      }
+    },
+    "Workout details": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles del entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles do adestramento"
           }
         }
       }

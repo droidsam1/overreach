@@ -40,6 +40,37 @@ struct PlanOverviewTests {
         #expect(model.hasMoreSessions)
     }
 
+    @Test func calendarWeekNavigationFiltersOccurrencesByTheirScheduledDate() async throws {
+        let today = CalendarDay(now, calendar: calendar)
+        let thisWeekRun = PlannedRun(day: today.adding(days: 1), purpose: .easy)
+        let nextWeekRun = PlannedRun(day: today.adding(days: 8), purpose: .long)
+        let strength = PlannedStrength(day: today.adding(days: 9), routineID: UUID())
+        let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: thisWeekRun)
+        let (model, store) = try await model(goal: goal)
+        var profile = await store.profile()
+        profile.goal?.setRunningSchedule([thisWeekRun, nextWeekRun])
+        profile.goal?.setStrengthSchedule([strength])
+        try await store.save(profile)
+        await model.load()
+
+        let currentWeek = try #require(calendar.dateInterval(of: .weekOfYear, for: now)?.start)
+        let nextWeek = try #require(calendar.date(byAdding: .weekOfYear, value: 1, to: currentWeek))
+        #expect(model.calendarRows(inWeekStarting: currentWeek).map(\.id) == [.run(thisWeekRun.id)])
+        #expect(
+            model.calendarRows(inWeekStarting: nextWeek).map(\.id) == [.run(nextWeekRun.id), .strength(strength.id)]
+        )
+        #expect(model.isCurrentCalendarWeek(currentWeek))
+        #expect(!model.isCurrentCalendarWeek(nextWeek))
+        #expect(
+            model.calendarWeekDays(inWeekStarting: nextWeek)
+                .first { $0.id == nextWeekRun.day }?.state == .plannedRun
+        )
+        #expect(
+            model.calendarWeekDays(inWeekStarting: nextWeek)
+                .first { $0.id == strength.day }?.state == .plannedStrength
+        )
+    }
+
     @Test func anExplicitRestDayIsNotAnEmptySchedule() async throws {
         let today = CalendarDay(now, calendar: calendar)
         let rest = PlannedRun(day: today, purpose: .rest)

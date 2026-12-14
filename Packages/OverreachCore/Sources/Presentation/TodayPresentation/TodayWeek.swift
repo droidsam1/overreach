@@ -6,6 +6,18 @@ import TrainingServices
 /// Display values of the "Your week" card on Today (ADR-0042, `docs/design/today-visual.md`): seven days, the
 /// progress and its segments, one summary line and today's session. The counts come from `WeekProgress`, the answer
 /// Plan shares.
+public struct TodayCompletedSession: Identifiable, Hashable, Sendable {
+    public enum Reference: Hashable, Sendable {
+        case strength(UUID)
+        case run(RunActivity)
+    }
+
+    public let id: String
+    public let title: String
+    public let date: String
+    public let reference: Reference
+}
+
 public struct TodayWeek: Hashable, Sendable {
     public struct DayCell: Identifiable, Hashable, Sendable {
         public let id: CalendarDay
@@ -29,6 +41,7 @@ public struct TodayWeek: Hashable, Sendable {
         public let tag: SessionTag
         /// The planned run, struck through, when the advice changed it.
         public let originalTitle: String?
+        public let occurrence: TodayPlannedOccurrence?
     }
 
     public let days: [DayCell]
@@ -43,6 +56,13 @@ public struct TodayWeek: Hashable, Sendable {
     public let summary: String
     /// Today's session; `nil` when today is done, rest, or has nothing planned.
     public let session: Session?
+    public let completedSessions: [TodayCompletedSession]
+    public let plannedOccurrences: [TodayPlannedOccurrence]
+    public var otherPlannedOccurrences: [TodayPlannedOccurrence] {
+        plannedOccurrences.filter { occurrence in
+            occurrence.status == nil && occurrence.id != session?.occurrence?.id
+        }
+    }
 }
 
 extension TodayWeek {
@@ -56,7 +76,11 @@ extension TodayWeek {
         var runWindowDays: Set<CalendarDay> = []
     }
 
-    static func make(_ progress: WeekProgress?, today: Today, calendar: Calendar, format: Format) -> Self? {
+    static func make(
+        _ progress: WeekProgress?, today: Today, completedSessions: [TodayCompletedSession] = [],
+        plannedOccurrences: [TodayPlannedOccurrence] = [],
+        calendar: Calendar, format: Format
+    ) -> Self? {
         guard let progress else { return nil }
         let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
         let days = progress.days.map { day in
@@ -88,8 +112,8 @@ extension TodayWeek {
                     ?? L10n.format("{1} block · week {2} of {3}", block.focus.displayName, block.week, block.weeks)
             },
             fraction: fraction, strengthSegment: strengthSegment, runSegment: runSegment,
-            summary: summary(progress),
-            session: session(today, progress: progress, format: format)
+            summary: summary(progress), session: session(today, progress: progress, format: format),
+            completedSessions: completedSessions, plannedOccurrences: plannedOccurrences
         )
     }
 
@@ -117,16 +141,19 @@ extension TodayWeek {
             let detail = [today.strengthDetail.flatMap { $0.isEmpty ? nil : $0 }, minutes].compactMap { $0 }
             return Session(
                 kind: .strength, title: strength.title, detail: detail.isEmpty ? nil : detail.joined(separator: " · "),
-                tag: .today, originalTitle: nil
+                tag: .today, originalTitle: nil, occurrence: strength.occurrence
             )
         }
         guard let run = today.runs.first(where: { $0.status == nil }) else { return nil }
         guard let adjustment = today.adjustedRun else {
-            return Session(kind: .run, title: run.title, detail: nil, tag: .today, originalTitle: nil)
+            return Session(
+                kind: .run, title: run.title, detail: nil, tag: .today, originalTitle: nil,
+                occurrence: run.occurrence
+            )
         }
         return Session(
             kind: .run, title: L10n.format("Easy run · {1} min", adjustment.minutes), detail: nil, tag: .adjusted,
-            originalTitle: adjustment.original.calendarTitle(format: format)
+            originalTitle: adjustment.original.calendarTitle(format: format), occurrence: run.occurrence
         )
     }
 }

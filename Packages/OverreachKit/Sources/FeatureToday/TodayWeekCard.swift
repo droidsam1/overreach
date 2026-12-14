@@ -14,6 +14,8 @@ struct TodayWeekCard: View {
     var extras: [OptionalRoutineExtra] = []
     let openStrength: () -> Void
     let openRun: () -> Void
+    var reviewPlanned: (TodayPlannedOccurrence) -> Void = { _ in }
+    var reviewCompleted: (TodayCompletedSession.Reference) -> Void = { _ in }
     var startExtra: (Routine) -> Void = { _ in }
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -25,12 +27,32 @@ struct TodayWeekCard: View {
                     header(week)
                     WeekStrip(days: week.days.map(Self.day))
                     progress(week)
+                    ForEach(week.completedSessions) { session in
+                        Button { reviewCompleted(session.reference) } label: {
+                            completedSessionRow(session)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .combine)
+                    }
+                    if !week.otherPlannedOccurrences.isEmpty {
+                        SectionHeader(Text("Other planned workouts"))
+                        ForEach(week.otherPlannedOccurrences) { occurrence in
+                            Button { reviewPlanned(occurrence) } label: {
+                                plannedOccurrenceRow(occurrence)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
                     if let session = week.session {
                         Divider()
                         sessionRow(
                             Row(kind: session.kind, title: session.title, detail: session.detail,
-                                originalTitle: session.originalTitle, tag: session.tag),
-                            action: session.kind == .run ? openRun : openStrength
+                                originalTitle: session.originalTitle, tag: session.tag,
+                                occurrence: session.occurrence),
+                            action: reviewAction(
+                                for: session.occurrence, fallback: session.kind == .run ? openRun : openStrength
+                            )
                         )
                     }
                 } else {
@@ -42,6 +64,40 @@ struct TodayWeekCard: View {
                 }
             }
         }
+    }
+
+    private func completedSessionRow(_ session: TodayCompletedSession) -> some View {
+        HStack(spacing: Spacing.small + Spacing.xSmall) {
+            IconTile(
+                symbolName: session.reference.isRun ? Symbols.run : Symbols.strength,
+                color: session.reference.isRun ? ActivityPalette.run : ActivityPalette.strength
+            )
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: session.title).font(.headline)
+                Text(verbatim: session.date).font(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: Spacing.small)
+            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(.rect)
+    }
+
+    private func plannedOccurrenceRow(_ occurrence: TodayPlannedOccurrence) -> some View {
+        let isRun: Bool = if case .run = occurrence.reference { true } else { false }
+        let color = isRun ? ActivityPalette.run : ActivityPalette.strength
+        return HStack(spacing: Spacing.small + Spacing.xSmall) {
+            IconTile(symbolName: isRun ? Symbols.run : Symbols.strength, color: color)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: occurrence.title).font(.headline)
+                Text(verbatim: occurrence.date).font(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: Spacing.small)
+            Text("Planned").font(.caption.weight(.semibold)).foregroundStyle(color)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(.rect)
     }
 
     /// An optional extra of the block: secondary in look, never the day's main session.
@@ -67,10 +123,16 @@ struct TodayWeekCard: View {
     /// Today's rows without the week: the planned strength session and runs.
     @ViewBuilder private var plainRows: some View {
         if let strength {
-            sessionRow(Row(kind: .strength, title: strength.title, detail: strength.status), action: openStrength)
+            sessionRow(
+                Row(kind: .strength, title: strength.title, detail: strength.status, occurrence: strength.occurrence),
+                action: reviewAction(for: strength.occurrence, fallback: openStrength)
+            )
         }
         ForEach(runs) { run in
-            sessionRow(Row(kind: .run, title: run.title, detail: run.status), action: openRun)
+            sessionRow(
+                Row(kind: .run, title: run.title, detail: run.status, occurrence: run.occurrence),
+                action: reviewAction(for: run.occurrence, fallback: openRun)
+            )
         }
     }
 
@@ -104,6 +166,7 @@ struct TodayWeekCard: View {
         let detail: String?
         var originalTitle: String?
         var tag: TodayWeek.SessionTag = .today
+        var occurrence: TodayPlannedOccurrence?
     }
 
     private func sessionRow(_ row: Row, action: @escaping () -> Void) -> some View {
@@ -130,6 +193,13 @@ struct TodayWeekCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+    }
+
+    private func reviewAction(
+        for occurrence: TodayPlannedOccurrence?, fallback: @escaping () -> Void
+    ) -> () -> Void {
+        guard let occurrence else { return fallback }
+        return { reviewPlanned(occurrence) }
     }
 
     /// VoiceOver cannot hear the strikethrough, so the replaced session is read as "Planned: …".
@@ -167,5 +237,12 @@ struct TodayWeekCard: View {
             isToday: cell.isToday,
             marksRunWindow: cell.hasRunWindow
         )
+    }
+}
+
+private extension TodayCompletedSession.Reference {
+    var isRun: Bool {
+        if case .run = self { return true }
+        return false
     }
 }

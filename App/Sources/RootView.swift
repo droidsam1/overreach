@@ -1,5 +1,6 @@
 import AssistantPresentation
 import DesignSystem
+import Domain
 import ExercisesPresentation
 import FeatureAssistant
 import FeatureExercises
@@ -26,6 +27,14 @@ struct RootView: View {
         case today, train, history, plan, recovery
     }
 
+    private enum WorkoutReview: Hashable, Identifiable {
+        case strength(UUID)
+        case run(RunActivity)
+        case planned(TodayPlannedOccurrence)
+
+        var id: Self { self }
+    }
+
     @State private var todayModel: TodayModel
     @State private var forecastModel: TodayForecastModel?
     @State private var recoveryModel: RecoveryProgressModel
@@ -33,6 +42,7 @@ struct RootView: View {
     @State private var routinesModel: RoutinesModel
     @State private var historyModel: HistoryModel
     @State private var showsProgressSessionReport = false
+    @State private var workoutReview: WorkoutReview?
     @State private var planModel: PlanModel
     @State private var importModel: ImportModel
     @State private var backupModel: BackupModel
@@ -134,10 +144,34 @@ struct RootView: View {
         case let .run(run):
             HistoryRunDetail(run: historyModel.runDetail(for: run), history: historyModel)
         case let .strength(sessionID, setID):
-            if historyModel.isLoading && historyModel.session(id: sessionID) == nil {
-                ProgressView("Loading…")
-            } else {
-                SessionDetailView(model: historyModel, sessionID: sessionID, highlightedSetID: setID)
+            strengthSession(sessionID, highlightedSetID: setID)
+        }
+    }
+
+    @ViewBuilder private func strengthSession(_ id: UUID, highlightedSetID: UUID? = nil) -> some View {
+        if historyModel.isLoading && historyModel.session(id: id) == nil {
+            ProgressView("Loading…")
+        } else {
+            SessionDetailView(model: historyModel, sessionID: id, highlightedSetID: highlightedSetID)
+        }
+    }
+
+    private func workoutReviewDetail(_ workout: WorkoutReview) -> some View {
+        NavigationStack {
+            Group {
+                switch workout {
+                case let .strength(id):
+                    strengthSession(id).task { await historyModel.load() }
+                case let .run(run):
+                    performanceSession(.run(run)).task { await historyModel.load() }
+                case let .planned(occurrence):
+                    PlannedOccurrenceDetail(title: occurrence.title, date: occurrence.date)
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { workoutReview = nil }
+                }
             }
         }
     }
@@ -170,6 +204,13 @@ struct RootView: View {
                     selectedTab = .plan
                 }
                 .reviewPostMarathon { selectedTab = .plan }
+                .reviewCompletedSession { reference in
+                    switch reference {
+                    case let .strength(id): workoutReview = .strength(id)
+                    case let .run(run): workoutReview = .run(run)
+                    }
+                }
+                .reviewPlannedOccurrence { workoutReview = .planned($0) }
                 .reviewRunMove { entry, day in
                     suggestedRun = planModel.reviewRunMove(entry, to: day)
                     selectedTab = .plan
@@ -193,6 +234,12 @@ struct RootView: View {
                     assistant: { AskAIView(model: askAIModel, importer: planImportModel) },
                     progress: { recoveryProgress(section: .progress) }
                 )
+                .onOpenCompletedTraining { reference in
+                    switch reference {
+                    case let .strength(id): workoutReview = .strength(id)
+                    case let .run(run): workoutReview = .run(run)
+                    }
+                }
             }
             Tab("Recovery", systemImage: Symbols.recovery, value: AppTab.recovery) {
                 NavigationStack {
@@ -212,6 +259,7 @@ struct RootView: View {
     private var appContent: some View {
         tabs
         .preferredColorScheme(appearance.colorScheme)
+        .sheet(item: $workoutReview, content: workoutReviewDetail)
         .task { await container.refreshRunWeather() }
         .task {
             await backupModel.load()
