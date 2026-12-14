@@ -24,7 +24,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 9. [#509](https://github.com/droidsam1/overreach/issues/509) — Learn individual training and recovery responses.
 10. [#510](https://github.com/droidsam1/overreach/issues/510) — Research fuelling, energy availability and heat as recovery context.
 12. [#659](https://github.com/droidsam1/overreach/issues/659) — Add eligible drug-tested powerlifting reference bands.
-13. [#660](https://github.com/droidsam1/overreach/issues/660) — Add eligible recreational running reference bands.
 15. [#658](https://github.com/droidsam1/overreach/issues/658) — Connect personal lifting trends to next-session guidance.
 16. [#661](https://github.com/droidsam1/overreach/issues/661) — Connect running goal progress to a practical training pathway.
 17. [#587](https://github.com/droidsam1/overreach/issues/587) — Compare effort across athlete-confirmed repeat easy runs.
@@ -55,6 +54,7 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Deferred
 
+- [#660](https://github.com/droidsam1/overreach/issues/660) — Keep running reference bands deferred. The #706 audit found no source that clears population, timing, provenance and reuse requirements; reopen only after a source and supported cells are approved.
 - [#625](https://github.com/droidsam1/overreach/issues/625) — Evaluate lightweight agents for PR exceptions once
   enough sessions using the new merge procedure have been measured.
 

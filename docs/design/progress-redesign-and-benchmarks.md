@@ -33,7 +33,7 @@ The exact card order, chart choices and labels should be validated against the e
 The [athlete benchmark specification](athlete-benchmark-specification.md) clears a limited set of reference ranges
 for documented meet lifts and defers running comparisons pending an auditable race-finisher source.
 
-The 2026-12-14 [road race dataset audit](running-benchmark-dataset-audit.md) found two licensed marathon-only candidates, but neither establishes recreational representativeness or comparable multi-distance race timing. #660 remains deferred.
+The 2026-12-14 [road race dataset audit](running-benchmark-dataset-audit.md), completed for #706, found no source that clears the population, timing, provenance and reuse requirements. It approves no race or age/sex cells; #660 remains deferred until a source and supported cells are cleared.
 
 ## Evidence review: turning progress into guidance
 
@@ -71,7 +71,7 @@ These product choices also follow Overreach's existing progressive-disclosure an
 - [#658 — Turn personal strength trends into next-session guidance](https://github.com/droidsam1/overreach/issues/658)
 - [#662 — Research and specify safe, valid peer comparisons for strength and running](https://github.com/droidsam1/overreach/issues/662)
 - [#659 — Add optional drug-tested powerlifting reference bands](https://github.com/droidsam1/overreach/issues/659), after #662
-- [#660 — Add optional age-aware recreational running reference bands](https://github.com/droidsam1/overreach/issues/660), after #662
+- [#660 — Add optional age-aware recreational running reference bands](https://github.com/droidsam1/overreach/issues/660), deferred after #706 found no qualifying source; reopen after an eligible source and cells are cleared
 - [#661 — Connect running goal progress to a practical training pathway](https://github.com/droidsam1/overreach/issues/661), coordinated with [#508](https://github.com/droidsam1/overreach/issues/508)
 
 Parent issue: [#656](https://github.com/droidsam1/overreach/issues/656).
