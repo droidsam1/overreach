@@ -22,10 +22,6 @@ public struct PlannedOccurrenceDetail: View {
                     Text(verbatim: detail).foregroundStyle(.secondary)
                 }
             }
-            Section {
-                Text("This is a planned workout. It has not been started.")
-                    .foregroundStyle(.secondary)
-            }
         }
         .navigationTitle("Workout details")
         #if os(iOS)

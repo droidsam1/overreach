@@ -13,6 +13,8 @@ public struct PlanView<Assistant: View, Progress: View>: View {
     @State private var model: PlanModel
     @State private var runEditor: RunningCalendarDraft?
     @State private var strengthEditor: StrengthCalendarDraft?
+    @State private var occurrenceReview: HybridCalendarRow?
+    @State private var editAfterReview: HybridCalendarRow?
     @Binding private var suggestedRun: RunningCalendarDraft?
     @Binding private var showsWeekReplan: Bool
     private let assistant: Assistant
@@ -65,6 +67,21 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                 WeekReplanView(model: model)
             }
             .calendarEditors(model: model, run: $runEditor, strength: $strengthEditor)
+            .sheet(item: $occurrenceReview, onDismiss: openPendingOccurrenceEdit) { row in
+                NavigationStack {
+                    PlannedOccurrenceDetail(
+                        title: row.title, date: row.date, detail: model.occurrenceDetail(for: row)
+                    )
+                    .toolbar {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button("Edit scheduled workout") {
+                                editAfterReview = row
+                                occurrenceReview = nil
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -313,6 +330,28 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     SectionHeader(Text("Your week"))
                     PlanWeekStrip(days: days)
                     if let week = model.progress?.week { progressLine(week) }
+                    CalendarRows(
+                        rows: model.calendarRows(inWeekStarting: Date.now), review: $occurrenceReview
+                    )
+                    ForEach(model.completedTrainingCalendarRows) { session in
+                        Button { openCompletedTraining(session.reference) } label: {
+                            Label {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(session.title).foregroundStyle(.primary)
+                                    Text(session.date).font(.footnote).foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                IconTile(
+                                    symbolName: session.symbol,
+                                    color: session.isRun ? ActivityPalette.run : ActivityPalette.strength
+                                )
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .combine)
+                    }
                 }
             }
         }
@@ -332,6 +371,15 @@ public struct PlanView<Assistant: View, Progress: View>: View {
     private func reload() async {
         await model.load()
         await model.loadCalendarRoutines()
+    }
+
+    private func openPendingOccurrenceEdit() {
+        guard let row = editAfterReview else { return }
+        editAfterReview = nil
+        switch row {
+        case let .run(run): runEditor = model.editRunningEntry(run.entry)
+        case let .strength(strength): strengthEditor = model.editStrengthEntry(strength.entry)
+        }
     }
 
     private var links: some View {

@@ -165,7 +165,11 @@ struct RootView: View {
                 case let .run(run):
                     performanceSession(.run(run)).task { await historyModel.load() }
                 case let .planned(occurrence):
-                    PlannedOccurrenceDetail(title: occurrence.title, date: occurrence.date)
+                    PlannedOccurrenceDetail(
+                        title: occurrence.title, date: occurrence.date,
+                        detail: plannedOccurrenceDetail(occurrence)
+                    )
+                    .task { await planModel.load() }
                 }
             }
             .toolbar {
@@ -174,6 +178,12 @@ struct RootView: View {
                 }
             }
         }
+    }
+
+    private func plannedOccurrenceDetail(_ occurrence: TodayPlannedOccurrence) -> String? {
+        if let detail = occurrence.detail { return detail }
+        guard case let .strength(entry) = occurrence.reference else { return nil }
+        return planModel.occurrenceDetail(for: entry)
     }
 
     private var tabs: some View {

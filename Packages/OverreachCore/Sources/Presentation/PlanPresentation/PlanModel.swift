@@ -1069,6 +1069,19 @@ extension PlanModel {
         calendar.compare(start, to: now, toGranularity: .weekOfYear) == .orderedSame
     }
 
+    public func occurrenceDetail(for row: HybridCalendarRow) -> String? {
+        guard case let .strength(strength) = row else { return nil }
+        return occurrenceDetail(for: strength.entry)
+    }
+
+    public func occurrenceDetail(for strength: PlannedStrength) -> String? {
+        guard let routineID = strength.routineID,
+              let routine = availableRoutines.first(where: { $0.id == routineID }) else { return nil }
+        let names = routine.exerciseIDs.compactMap { exerciseNames[$0] }
+        guard !names.isEmpty else { return nil }
+        return L10n.format("Exercises: {1}", names.joined(separator: " · "))
+    }
+
     public func calendarWeekDays(inWeekStarting start: Date) -> [PlanWeekDay] {
         let weekStart = calendar.dateInterval(of: .weekOfYear, for: start)?.start ?? start
         let rows = calendarRows(inWeekStarting: weekStart)
@@ -1076,7 +1089,7 @@ extension PlanModel {
         return (0..<7).compactMap { offset in
             guard let date = calendar.date(byAdding: .day, value: offset, to: weekStart) else { return nil }
             let day = CalendarDay(date, calendar: calendar)
-            let dayRows = rows.filter { $0.day == day && !$0.isRest }
+            let dayRows = rows.filter { $0.day == day && !$0.isRest && !$0.isPostponed }
             let hasStrength = dayRows.contains { if case .strength = $0 { true } else { false } }
             let hasRun = dayRows.contains { if case .run = $0 { true } else { false } }
             let state: WeekDayState = if hasStrength {

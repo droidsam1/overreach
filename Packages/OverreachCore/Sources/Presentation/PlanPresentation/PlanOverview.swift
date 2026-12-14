@@ -13,6 +13,11 @@ extension HybridCalendarRow {
         case let .strength(row): row.entry.routineID == nil
         }
     }
+
+    public var isPostponed: Bool {
+        if case let .run(row) = self { return row.entry.isPostponed }
+        return false
+    }
 }
 
 extension PlanModel {

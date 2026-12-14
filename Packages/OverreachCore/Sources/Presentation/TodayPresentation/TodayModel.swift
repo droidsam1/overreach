@@ -1486,6 +1486,7 @@ public final class TodayModel {
         }
         completedWeekSessions = (completedStrength + completedRuns).sorted { $0.0 > $1.0 }.map(\.1)
         let strengthSchedule = goal?.scheduledStrength ?? []
+        let exerciseNames = Exercise.displayNames(snapshot.record.exercises)
         let strengthOccurrences: [(CalendarDay, TodayPlannedOccurrence)] = strengthSchedule.compactMap { entry in
             guard let weekInterval, entry.day.startDate(in: calendar) >= weekInterval.start,
                   entry.day.startDate(in: calendar) < weekInterval.end, let routineID = entry.routineID else {
@@ -1495,10 +1496,13 @@ public final class TodayModel {
                 session.routineID == routineID && CalendarDay(session.startedAt, calendar: calendar) == entry.day
                     && session.isCompleted(through: now)
             }
-            let title = entry.displayName(routineName: snapshot.record.routines.first { $0.id == routineID }?.name)
+            let routine = snapshot.record.routines.first { $0.id == routineID }
+            let title = entry.displayName(routineName: routine?.name)
+            let names = routine?.exerciseIDs.compactMap { exerciseNames[$0] } ?? []
+            let detail = names.isEmpty ? nil : L10n.format("Exercises: {1}", names.joined(separator: " · "))
             return (entry.day, TodayPlannedOccurrence(
                 id: entry.id, title: title, date: entry.day.startDate(in: calendar).formatted(dateStyle),
-                status: completed == nil ? nil : L10n.text("Completed"), reference: .strength(entry)
+                status: completed == nil ? nil : L10n.text("Completed"), detail: detail, reference: .strength(entry)
             ))
         }
         let runOccurrences: [(CalendarDay, TodayPlannedOccurrence)] = (goal?.scheduledRuns ?? []).compactMap { entry in

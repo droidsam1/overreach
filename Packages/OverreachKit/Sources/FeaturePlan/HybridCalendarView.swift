@@ -114,7 +114,7 @@ struct HybridCalendarView: View {
         .calendarEditors(model: model, run: $runEditor, strength: $strengthEditor)
         .sheet(item: $occurrenceReview, onDismiss: openPendingEdit) { row in
             NavigationStack {
-                PlannedOccurrenceDetail(title: row.title, date: row.date)
+                PlannedOccurrenceDetail(title: row.title, date: row.date, detail: model.occurrenceDetail(for: row))
                     .toolbar {
                         ToolbarItem(placement: .primaryAction) {
                             Button("Edit scheduled workout") {

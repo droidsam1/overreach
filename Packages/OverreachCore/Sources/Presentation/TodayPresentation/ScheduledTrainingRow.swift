@@ -69,13 +69,18 @@ public struct TodayPlannedOccurrence: Identifiable, Hashable, Sendable {
     public let title: String
     public let date: String
     public let status: String?
+    public let detail: String?
     public let reference: Reference
 
-    public init(id: UUID, title: String, date: String, status: String? = nil, reference: Reference) {
+    public init(
+        id: UUID, title: String, date: String, status: String? = nil, detail: String? = nil,
+        reference: Reference
+    ) {
         self.id = id
         self.title = title
         self.date = date
         self.status = status
+        self.detail = detail
         self.reference = reference
     }
 }
