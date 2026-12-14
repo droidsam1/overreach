@@ -39,7 +39,24 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 24. [#11](https://github.com/droidsam1/overreach/issues/11) — Verify data persistence across re-signing and reinstall.
 25. [#22](https://github.com/droidsam1/overreach/issues/22) — Prepare the v0.1.0 release and beta guide.
 
+30. [#725](https://github.com/droidsam1/overreach/issues/725) — Define and persist the local diagnostic journal.
+31. [#726](https://github.com/droidsam1/overreach/issues/726) — Preview and share diagnostics from Settings.
+32. [#727](https://github.com/droidsam1/overreach/issues/727) — Explain weather forecast and setup failures.
+33. [#728](https://github.com/droidsam1/overreach/issues/728) — Trace Garmin sync and credential failures.
+34. [#729](https://github.com/droidsam1/overreach/issues/729) — Trace Apple Health reads, writes and permissions.
+35. [#730](https://github.com/droidsam1/overreach/issues/730) — Explain Today and training assessment failures.
+36. [#731](https://github.com/droidsam1/overreach/issues/731) — Trace workout drafts, completion and rest alerts.
+37. [#732](https://github.com/droidsam1/overreach/issues/732) — Trace plan and routine operations.
+38. [#733](https://github.com/droidsam1/overreach/issues/733) — Trace History, Exercises and Trends failures.
+39. [#734](https://github.com/droidsam1/overreach/issues/734) — Trace imports, backup and restore.
+40. [#735](https://github.com/droidsam1/overreach/issues/735) — Trace Assistant, onboarding and settings failures.
+41. [#736](https://github.com/droidsam1/overreach/issues/736) — Trace startup, store recovery and background work.
+42. [#737](https://github.com/droidsam1/overreach/issues/737) — Collect safe crash and hang diagnostics with MetricKit.
+43. [#738](https://github.com/droidsam1/overreach/issues/738) — Audit diagnostic coverage and validate a signed IPA.
+
 ## Tracking
+
+- [#724](https://github.com/droidsam1/overreach/issues/724) — Local diagnostics across Overreach.
 
 - [#576](https://github.com/droidsam1/overreach/issues/576) — Strength and recovery evidence follow-ups.
 - [#656](https://github.com/droidsam1/overreach/issues/656) — Progress redesign, personal coaching and evidence-based athlete benchmarks.
