@@ -186,51 +186,69 @@ struct RootView: View {
         return planModel.occurrenceDetail(for: entry)
     }
 
+    private var todayTab: some View {
+        TodayView(
+            model: todayModel, workoutContinuation: workoutContinuation,
+            onOpenTrain: openWorkout, onOpenHistory: { selectedTab = .history },
+            onOpenRecovery: { selectedTab = .recovery },
+            onConnectGarmin: { garminModel.start() },
+            recoveryHistory: { PlanProgressView(model: planModel) }
+        )
+        .weatherForecast(forecastModel) {
+            if let weatherSettings = container.makeWeatherSettingsModel() {
+                WeatherSettingsView(model: weatherSettings)
+            }
+        }
+        .startStrength { routine, rotationCap, startsFromRotationHistory in
+            selectedTab = .train
+            Task {
+                await workoutModel.start(
+                    routine, startsFromRotationHistory: startsFromRotationHistory, rotationCap: rotationCap
+                )
+            }
+        }
+        .reviewWeekReplan {
+            showsWeekReplan = true
+            selectedTab = .plan
+        }
+        .reviewPostMarathon { selectedTab = .plan }
+        .reviewCompletedSession { reference in
+            switch reference {
+            case let .strength(id): workoutReview = .strength(id)
+            case let .run(run): workoutReview = .run(run)
+            }
+        }
+        .reviewPlannedOccurrence { workoutReview = .planned($0) }
+        .reviewRunMove { entry, day in
+            suggestedRun = planModel.reviewRunMove(entry, to: day)
+            selectedTab = .plan
+        }
+        .settingsButton(
+            isPresented: $showsSettings,
+            badgeCount: exercisesModel.needsMappingCount + backupModel.badgeCount + garminModel.badgeCount
+        ) {
+            settings
+        }
+    }
+
+    private var planTab: some View {
+        PlanView(
+            model: planModel, suggestedRun: $suggestedRun, showsWeekReplan: $showsWeekReplan,
+            assistant: { AskAIView(model: askAIModel, importer: planImportModel) },
+            progress: { recoveryProgress(section: .progress) }
+        )
+        .onOpenCompletedTraining { reference in
+            switch reference {
+            case let .strength(id): workoutReview = .strength(id)
+            case let .run(run): workoutReview = .run(run)
+            }
+        }
+    }
+
     private var tabs: some View {
         TabView(selection: $selectedTab) {
             Tab("Today", systemImage: "gauge.with.needle", value: AppTab.today) {
-                TodayView(
-                    model: todayModel, workoutContinuation: workoutContinuation,
-                    onOpenTrain: openWorkout, onOpenHistory: { selectedTab = .history },
-                    onOpenRecovery: { selectedTab = .recovery },
-                    onConnectGarmin: { garminModel.start() },
-                    recoveryHistory: { PlanProgressView(model: planModel) }
-                )
-                .weatherForecast(forecastModel) {
-                    if let weatherSettings = container.makeWeatherSettingsModel() {
-                        WeatherSettingsView(model: weatherSettings)
-                    }
-                }
-                .startStrength { routine, rotationCap, startsFromRotationHistory in
-                    selectedTab = .train
-                    Task {
-                        await workoutModel.start(
-                            routine, startsFromRotationHistory: startsFromRotationHistory, rotationCap: rotationCap
-                        )
-                    }
-                }
-                .reviewWeekReplan {
-                    showsWeekReplan = true
-                    selectedTab = .plan
-                }
-                .reviewPostMarathon { selectedTab = .plan }
-                .reviewCompletedSession { reference in
-                    switch reference {
-                    case let .strength(id): workoutReview = .strength(id)
-                    case let .run(run): workoutReview = .run(run)
-                    }
-                }
-                .reviewPlannedOccurrence { workoutReview = .planned($0) }
-                .reviewRunMove { entry, day in
-                    suggestedRun = planModel.reviewRunMove(entry, to: day)
-                    selectedTab = .plan
-                }
-                .settingsButton(
-                    isPresented: $showsSettings,
-                    badgeCount: exercisesModel.needsMappingCount + backupModel.badgeCount + garminModel.badgeCount
-                ) {
-                    settings
-                }
+                todayTab
             }
             Tab("Train", systemImage: Symbols.strength, value: AppTab.train) {
                 WorkoutView(model: workoutModel, routines: routinesModel)
@@ -239,17 +257,7 @@ struct RootView: View {
                 HistoryView(model: historyModel, onOpenTrain: openWorkout)
             }
             Tab("Plan", systemImage: Symbols.plan, value: AppTab.plan) {
-                PlanView(
-                    model: planModel, suggestedRun: $suggestedRun, showsWeekReplan: $showsWeekReplan,
-                    assistant: { AskAIView(model: askAIModel, importer: planImportModel) },
-                    progress: { recoveryProgress(section: .progress) }
-                )
-                .onOpenCompletedTraining { reference in
-                    switch reference {
-                    case let .strength(id): workoutReview = .strength(id)
-                    case let .run(run): workoutReview = .run(run)
-                    }
-                }
+                planTab
             }
             Tab("Recovery", systemImage: Symbols.recovery, value: AppTab.recovery) {
                 NavigationStack {

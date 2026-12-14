@@ -134,45 +134,8 @@ public struct TodayView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.large) {
-                    if let effortContext = model.easyRunEffortContext {
-                        Card(radius: Radius.tile) {
-                            VStack(alignment: .leading, spacing: Spacing.small) {
-                                Text("A familiar easy run felt harder").font(.subheadline.weight(.semibold))
-                                Text(verbatim: effortContext).font(.footnote).foregroundStyle(.secondary)
-                                Text("Review route, weather and how you feel. Keep it conversational if useful.")
-                                    .font(.footnote)
-                            }
-                        }
-                    }
-                    ForEach(model.visibleBlocks(continuing: workoutContinuation), id: \.self) { block in
-                        switch block {
-                        case .hero:
-                            header
-                            primaryDecision
-                            runLinkSuggestions
-                                .onAppear {
-                                    if let kind = heroFeedbackKind { model.recordRotationFeedbackShown(kind) }
-                                }
-                                .onChange(of: heroFeedbackKind) { _, kind in
-                                    if let kind { model.recordRotationFeedbackShown(kind) }
-                                }
-                        case .scheduledPlan:
-                            TodayWeekCard(
-                                week: model.yourWeek, strength: model.scheduledStrengthToday,
-                                runs: model.scheduledRunsToday, extras: model.optionalRoutineExtras,
-                                openStrength: onOpenTrain, openRun: { showsRun = true },
-                                reviewCompleted: { onReviewCompletedSession?($0) },
-                                reviewPlanned: { onReviewPlannedOccurrence?($0) },
-                                startExtra: startOptionalRoutine
-                            )
-                        case .pendingPrompt:
-                            if let prompt = model.pendingPrompt(continuing: workoutContinuation) {
-                                pendingPrompt(prompt)
-                            }
-                        case .linkRow:
-                            linkRow
-                        }
-                    }
+                    effortContextCard
+                    visibleBlocks
                 }
                 .padding(Spacing.medium)
             }
@@ -246,6 +209,59 @@ public struct TodayView: View {
             .task { await forecastModel?.load() }
             .refreshable { await reload() }
         }
+    }
+
+    @ViewBuilder private var effortContextCard: some View {
+        if let effortContext = model.easyRunEffortContext {
+            Card(radius: Radius.tile) {
+                VStack(alignment: .leading, spacing: Spacing.small) {
+                    Text("A familiar easy run felt harder").font(.subheadline.weight(.semibold))
+                    Text(verbatim: effortContext).font(.footnote).foregroundStyle(.secondary)
+                    Text("Review route, weather and how you feel. Keep it conversational if useful.")
+                        .font(.footnote)
+                }
+            }
+        }
+    }
+
+    private var visibleBlocks: some View {
+        ForEach(model.visibleBlocks(continuing: workoutContinuation), id: \.self) { block in
+            visibleBlock(block)
+        }
+    }
+
+    @ViewBuilder private func visibleBlock(_ block: TodayModel.Block) -> some View {
+        switch block {
+        case .hero:
+            header
+            primaryDecision
+            runLinkSuggestions
+                .onAppear {
+                    if let kind = heroFeedbackKind { model.recordRotationFeedbackShown(kind) }
+                }
+                .onChange(of: heroFeedbackKind) { _, kind in
+                    if let kind { model.recordRotationFeedbackShown(kind) }
+                }
+        case .scheduledPlan:
+            todayWeekCard
+        case .pendingPrompt:
+            if let prompt = model.pendingPrompt(continuing: workoutContinuation) {
+                pendingPrompt(prompt)
+            }
+        case .linkRow:
+            linkRow
+        }
+    }
+
+    private var todayWeekCard: some View {
+        TodayWeekCard(
+            week: model.yourWeek, strength: model.scheduledStrengthToday,
+            runs: model.scheduledRunsToday, extras: model.optionalRoutineExtras,
+            openStrength: onOpenTrain, openRun: { showsRun = true },
+            reviewCompleted: { onReviewCompletedSession?($0) },
+            reviewPlanned: { onReviewPlannedOccurrence?($0) },
+            startExtra: startOptionalRoutine
+        )
     }
 
     /// The large date above the hero; "Today" is the navigation title.
