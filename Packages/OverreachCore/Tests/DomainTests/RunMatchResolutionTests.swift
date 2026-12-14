@@ -22,11 +22,19 @@ struct RunMatchResolutionTests {
         #expect(forward.runs.count == 3)
         #expect(forward.candidates.count == 2)
         #expect(forward.candidates.map(\.pair) == reverse.candidates.map(\.pair))
+        #expect(forward.activities(for: .history).count == 3)
+        #expect(forward.activities(for: .derivedContribution).isEmpty)
+        #expect(forward.activities(for: .planCompletion).isEmpty)
 
         let confirmed = RunDeduplication.resolve([watch, copy, other], choices: [pair: .linked])
         #expect(confirmed.runs.count == 2)
         #expect(confirmed.runs.first?.match == pair)
         #expect(confirmed.runs.first?.sources == [.garmin, .appleHealth])
+        #expect(confirmed.activities(for: .derivedContribution).count == 2)
+        #expect(confirmed.activities(for: .planCompletion).count == 2)
+        let undone = RunDeduplication.resolve([watch, copy, other], choices: [:])
+        #expect(undone.activities(for: .history).count == 3)
+        #expect(undone.candidates.count == 2)
 
         let missingCopy = RunDeduplication.resolve([watch, other], choices: [pair: .linked])
         #expect(missingCopy.runs.count == 2)
@@ -40,6 +48,8 @@ struct RunMatchResolutionTests {
         let separated = RunDeduplication.resolve([watch, copy], choices: [pair: .separate])
         #expect(separated.runs.count == 2)
         #expect(separated.candidates.first?.isSeparate == true)
+        #expect(separated.activities(for: .derivedContribution).count == 2)
+        #expect(separated.activities(for: .planCompletion).count == 2)
         #expect(RunDeduplication.resolve([watch, copy], choices: [:]).runs.first?.match == pair)
     }
 }

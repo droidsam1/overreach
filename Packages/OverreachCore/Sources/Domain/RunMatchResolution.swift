@@ -15,6 +15,16 @@ public enum RunMatchChoice: String, Codable, Sendable {
     case linked, separate
 }
 
+/// How an unresolved cross-source pair may be used by an application operation.
+public enum RunMatchPolicy: Sendable {
+    /// Keep every original visible so the athlete can review, confirm, separate, or undo a choice.
+    case history
+    /// Avoid adding a possibly duplicated recording to a derived load or performance contribution.
+    case derivedContribution
+    /// Avoid completing a dated plan entry from an uncertain recording.
+    case planCompletion
+}
+
 public struct RunMatchCandidate: Sendable {
     public let pair: RunMatchPair
     public let garmin: RunActivity
@@ -26,8 +36,10 @@ public struct RunMatchResolution: Sendable {
     public let runs: [RunDeduplication.CombinedRun]
     public let candidates: [RunMatchCandidate]
 
-    /// Runs suitable for totals. Ambiguous pairs may contain duplicate recordings until reviewed.
-    public var unambiguousRuns: [RunActivity] {
+    /// Source activities selected for an operation. Unresolved pairs remain visible in history,
+    /// but are withheld from analytics and automatic plan completion until reviewed.
+    public func activities(for policy: RunMatchPolicy) -> [RunActivity] {
+        if case .history = policy { return runs.map(\.activity) }
         let ambiguous = candidates.filter { !$0.isSeparate }
         let garmin = Set(ambiguous.map(\.pair.garminID))
         let health = Set(ambiguous.map(\.pair.appleHealthID))
@@ -38,6 +50,11 @@ public struct RunMatchResolution: Sendable {
             default: return true
             }
         }
+    }
+
+    /// Runs suitable for totals. Ambiguous pairs may contain duplicate recordings until reviewed.
+    public var unambiguousRuns: [RunActivity] {
+        activities(for: .derivedContribution)
     }
 }
 

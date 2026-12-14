@@ -313,7 +313,7 @@ public final class RecoveryProgressModel {
         guard activeLoad == loadID else { return }
         let record = snapshot.record
         let runResolution = RunDeduplication.resolve(snapshot.runOriginals, choices: runChoices())
-        let runs = runResolution.unambiguousRuns.filter { $0.startedAt <= now }
+        let runs = runResolution.activities(for: .derivedContribution).filter { $0.startedAt <= now }
         if !snapshot.localReadFailed {
             let findings = record.muscleBalance(profile: profile, resolvedRuns: runs, now: now, calendar: calendar)
             muscleBalanceRows = balanceDismissals.visible(

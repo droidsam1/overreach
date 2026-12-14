@@ -187,7 +187,11 @@ public final class AskAIModel {
         let first = today.adding(days: 1 - period.weeks * 7, calendar: calendar)
         let start = first.startDate(in: calendar)
         let profile = try? await profiles.profile()
-        let snapshot = await recordLoader.load(now: now, profile: profile, exportFrom: first, calendar: calendar)
+        let choices = activityMatchChoices()
+        let snapshot = await recordLoader.load(
+            now: now, profile: profile, exportFrom: first,
+            activityMatchChoices: choices, calendar: calendar
+        )
         let fuelling = await snapshot.fuellingAssessment(
             profile: profile, source: bodyMass, now: now, calendar: calendar
         )
@@ -202,7 +206,6 @@ public final class AskAIModel {
         }
         let assessment = snapshot.assessment(profile: profile, now: now, calendar: calendar)
         let record = snapshot.record
-        let choices = activityMatchChoices()
         let runResolution = RunDeduplication.resolve(snapshot.runOriginals, choices: choices.runs)
         let runs = runResolution.runs
         let strength = StrengthActivityMatching.resolve(
@@ -229,10 +232,12 @@ public final class AskAIModel {
         )
         setRecordedActivities(snapshot, strength: strength, dates: start...now)
         context?.muscleBalance = muscleBalance(
-            record: record, profile: profile, runs: runResolution.unambiguousRuns, now: now
+            record: record, profile: profile, runs: runResolution.activities(for: .derivedContribution), now: now
         )
         context?.sleepTrainingTiming = ContextPack.SleepTrainingTimingSummary(
-            snapshot.sleepTrainingTiming(resolvedRuns: runResolution.unambiguousRuns, now: now, calendar: calendar)
+            snapshot.sleepTrainingTiming(
+                resolvedRuns: runResolution.activities(for: .derivedContribution), now: now, calendar: calendar
+            )
         )
         exportSelection()
     }

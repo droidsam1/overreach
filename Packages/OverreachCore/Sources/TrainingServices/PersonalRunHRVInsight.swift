@@ -15,7 +15,7 @@ extension TrainingRecordLoader.Snapshot {
             runOriginals.filter { $0.source == .garmin }.map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first }
         )
-        let runs = runResolution.unambiguousRuns.map { run in
+        let runs = runResolution.activities(for: .derivedContribution).map { run in
             run.source == .garmin ? originals[run.id] ?? run : run
         }
         var blocked: Set<CalendarDay> = []

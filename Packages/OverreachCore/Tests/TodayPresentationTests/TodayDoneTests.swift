@@ -126,6 +126,34 @@ struct TodayDoneTests {
         #expect(schedule.first { $0.id == early.id }?.completion?.matches(run) == true)
     }
 
+    @Test func ambiguousSourcePairCannotAutomaticallyCompleteAPlanEntry() async throws {
+        let planned = PlannedRun(day: today, purpose: .easy, durationMinutes: 30)
+        let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: planned)
+        let garmin = RunActivity(
+            id: "watch", source: .garmin, startedAt: morning, durationSeconds: 1_800, distanceMeters: 5_000
+        )
+        let firstCopy = RunActivity(
+            id: "health-a", source: .appleHealth, startedAt: morning, durationSeconds: 1_200, distanceMeters: 3_200
+        )
+        let secondCopy = RunActivity(
+            id: "health-b", source: .appleHealth, startedAt: morning.addingTimeInterval(30),
+            durationSeconds: 1_200, distanceMeters: 3_200
+        )
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let model = TodayModel(
+            sources: [DoneSource(day: today, runs: [garmin, firstCopy, secondCopy])],
+            profiles: store, calendar: calendar
+        )
+
+        await model.load(now: now)
+        let firstSync = try await store.profile()
+        #expect(firstSync.goal?.scheduledRuns.first?.completion == nil)
+        await model.load(now: now)
+        let secondSync = try await store.profile()
+        #expect(secondSync.goal?.scheduledRuns.first?.completion == nil)
+    }
+
     @Test func loggedRestShowsTomorrowAndUndoClearsTheSummary() async throws {
         let tomorrow = today.adding(days: 1, calendar: calendar)
         let run = PlannedRun(day: tomorrow, purpose: .easy, distanceMeters: 5_000)

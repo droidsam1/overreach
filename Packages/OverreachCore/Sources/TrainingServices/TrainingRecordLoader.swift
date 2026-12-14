@@ -103,7 +103,8 @@ public struct TrainingRecordLoader: Sendable {
 
     public func load(
         now: Date, profile: AthleteProfile?, exportFrom: CalendarDay? = nil,
-        settings: ReadinessRules.Settings = .init(), calendar: Calendar = .current
+        settings: ReadinessRules.Settings = .init(), activityMatchChoices: ActivityMatchChoices = .init(),
+        calendar: Calendar = .current
     ) async -> Snapshot {
         let today = CalendarDay(now, calendar: calendar)
         let stressStart = today.adding(days: -(RecoveryTrend.stressWindowDays - 1), calendar: calendar)
@@ -157,7 +158,8 @@ public struct TrainingRecordLoader: Sendable {
         let record = TrainingRecord(
             sessions: (sessions ?? []).filter { $0.isCompleted(through: now) },
             exercises: exercises ?? [], settings: progression ?? [:], routines: routines ?? [],
-            runs: RunDeduplication.removingDuplicates(runReading.value.filter { $0.startedAt >= recoveryStart }),
+            runs: RunDeduplication.resolve(runReading.value, choices: activityMatchChoices.runs)
+                .activities(for: .derivedContribution).filter { $0.startedAt >= recoveryStart },
             runReadFailed: runReading.failed,
             recordings: StrengthActivityMatching.removingDuplicates(
                 (strength ?? []).filter { $0.startedAt >= recoveryStart }

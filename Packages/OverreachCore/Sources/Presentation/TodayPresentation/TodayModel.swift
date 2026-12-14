@@ -1143,15 +1143,17 @@ public final class TodayModel {
         if optionalStrengthDay != today { optionalStrengthDay = nil }
         let storedProfile = try? await profiles?.profile()
         async let garminConnection = garmin?.connection()
+        let matchChoices = activityMatchChoices()
         let snapshot = await recordLoader.load(
-            now: now, profile: storedProfile, settings: readinessSettings, calendar: calendar
+            now: now, profile: storedProfile, settings: readinessSettings,
+            activityMatchChoices: matchChoices, calendar: calendar
         )
         guard activeLoad == loadID else { return }
         let profile: AthleteProfile?
         var linkSuggestions: [RunLinkSuggestion] = []
         if let storedProfile, let profiles, !snapshot.runOriginals.isEmpty {
-            let runs = RunDeduplication.resolve(snapshot.runOriginals, choices: activityMatchChoices().runs)
-                .runs.map(\.activity)
+            let resolution = RunDeduplication.resolve(snapshot.runOriginals, choices: matchChoices.runs)
+            let runs = resolution.activities(for: .planCompletion)
             profile = await RunCompletionSync.reconcile(
                 storedProfile, runs: runs, repository: profiles, now: now, calendar: calendar
             )
