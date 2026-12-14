@@ -169,6 +169,16 @@ extension PlanModel {
         return weekProgress(through: now, runs: completedCalendarRuns(through: now))
     }
 
+    /// Required strength from the block fallback that has no dated strength entries in this calendar week.
+    /// Keep this separate from the block's next rotation slot: that slot follows block-week and window rules.
+    public var undatedStrengthRemainingCount: Int? {
+        guard let progress = weekProgress,
+              pendingBlockStrength == nil,
+              !progress.days.contains(where: \.plannedStrength),
+              progress.strengthPlanned > progress.strengthDone else { return nil }
+        return progress.strengthPlanned - progress.strengthDone
+    }
+
     private func weekProgress(through now: Date, runs: [RunActivity]) -> WeekProgress? {
         let goal = profile.goal.flatMap { $0.kind == .hybrid ? $0 : nil }
         return WeekProgress.make(

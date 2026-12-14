@@ -107,6 +107,46 @@ struct PlanOverviewTests {
         #expect(model.upcomingCalendarRows.map(\.id) == [.run(run.id)])
     }
 
+    @Test func calendarWeekStillShowsUndatedRequiredStrengthAfterTheBlockWeekTargetCloses() async throws {
+        let calendarToday = CalendarDay(year: 2026, month: 9, day: 14) // Monday after the Wed–Tue block week.
+        let fixedNow = calendarToday.startDate(in: calendar).addingTimeInterval(12 * 60 * 60)
+        let first = Routine(name: "Routine A")
+        let second = Routine(name: "Routine B")
+        let block = TrainingBlock(
+            focus: .strength, start: CalendarDay(year: 2026, month: 9, day: 9), plannedWeeks: 4,
+            isDeclared: true, routineIDs: [first.id, second.id], sessionsPerWeek: 2
+        )
+        let run = PlannedRun(day: calendarToday.adding(days: 2, calendar: calendar), purpose: .easy, isOptional: true)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: run)
+        let futureDay = calendarToday.adding(days: 3, calendar: calendar)
+        let futureStrength = PlannedStrength(day: futureDay, routineID: first.id)
+        let store = TestStore(exercises: [], routines: [first, second])
+        let model = PlanModel(
+            profiles: store, workouts: store, exercises: store, progression: store, routines: store,
+            clock: { fixedNow }, calendar: calendar
+        )
+        let wed = CalendarDay(year: 2026, month: 9, day: 9).startDate(in: calendar).addingTimeInterval(10 * 60 * 60)
+        let fri = CalendarDay(year: 2026, month: 9, day: 11).startDate(in: calendar).addingTimeInterval(10 * 60 * 60)
+        try await store.save(StrengthSession(
+            name: first.name, startedAt: wed, endedAt: wed.addingTimeInterval(3_600), routineID: first.id
+        ))
+        try await store.save(StrengthSession(
+            name: second.name, startedAt: fri, endedAt: fri.addingTimeInterval(3_600), routineID: second.id
+        ))
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
+        await model.load()
+
+        #expect(model.pendingBlockStrength == nil) // The block week already reached its target.
+        #expect(model.undatedStrengthRemainingCount == 2) // The calendar week starts a fresh count.
+        #expect(model.nextSessionRows.map(\.id) == [.run(run.id)])
+
+        goal.setStrengthSchedule([futureStrength])
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
+        await model.load()
+        #expect(model.undatedStrengthRemainingCount == nil)
+        #expect(model.upcomingCalendarRows.map(\.id) == [.run(run.id), .strength(futureStrength.id)])
+    }
+
     @Test func importedBlockShowsProgressBeforeTheFirstWorkout() async throws {
         let (model, store) = try await model()
         let day = CalendarDay(now, calendar: calendar)

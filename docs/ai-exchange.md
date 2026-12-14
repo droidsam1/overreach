@@ -345,7 +345,11 @@ on `startDate` (`YYYY-MM-DD`), or on the day of the import.
   plan back rather than skipping a session. Sessions not started from one of its routines do not move it.
 - **Pending strength.** Each block week is seven days counted from the block's start. While the strength target
   is open, Today can offer the next undated routine and Plan shows it with the block week's date range. In the
-  hybrid calendar it stays in the upcoming list until a matching strength day is confirmed for that week.
+  hybrid calendar it stays in the upcoming list until a matching strength day is confirmed for that week. Plan
+  also counts required undated strength against the Monday-to-Sunday calendar week. If block-week progress has
+  already closed the rotation while the calendar week still has required strength remaining, Plan says how many
+  sessions still need dates and links to the hybrid calendar; it does not invent a routine or a date. A dated
+  required strength entry suppresses this undated count, and optional sessions never count as owed.
 - **Follow-up.** Train shows this week's planned and completed sessions, and proposes changes (ADR-0019,
   `docs/evidence.md`): rest while ill, ease back in after a break of 14 days or more, and after two weeks below
   two thirds of the planned sessions, fewer sessions a week and a longer block. The user accepts or ignores each.

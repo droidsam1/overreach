@@ -89,12 +89,23 @@ public struct PlanView<Assistant: View, Progress: View>: View {
         let hasPrompts = model.pendingBlockStrength != nil || model.postMarathonReturnReview != nil
             || model.canUndoPostMarathonReturn || model.weekReplanDetails != nil || model.canUndoWeekReplan
             || model.maintenanceEditor() != nil || !model.pendingDeloadRows.isEmpty
+            || model.undatedStrengthRemainingCount != nil
         if hasPrompts {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.medium) {
                     SectionHeader(Text("Planning"))
                     if let pending = model.pendingBlockStrength {
                         PendingBlockStrengthLabel(row: pending)
+                    }
+                    if let count = model.undatedStrengthRemainingCount {
+                        Text(L10n.format("{1} required strength sessions still need dates", count))
+                            .font(.subheadline)
+                        NavigationLink {
+                            HybridCalendarView(model: model)
+                        } label: {
+                            NavigationCardRow(title: "Assign strength dates", symbolName: Symbols.strength)
+                        }
+                        .buttonStyle(.plain)
                     }
                     postMarathonReturnCard
                     postMarathonReturnUndo

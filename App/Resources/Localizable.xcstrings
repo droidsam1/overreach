@@ -2721,6 +2721,23 @@
         }
       }
     },
+    "Assign strength dates": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asignar fechas de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asignar datas de forza"
+          }
+        }
+      }
+    },
     "Assisted bodyweight": {
       "extractionState": "manual",
       "localizations": {
@@ -38697,6 +38714,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} rep. con {2}"
+          }
+        }
+      }
+    },
+    "{1} required strength sessions still need dates": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan {1} sesiones obligatorias de fuerza sin fecha"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan {1} sesións obrigatorias de forza sen data"
           }
         }
       }
