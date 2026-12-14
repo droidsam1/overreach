@@ -258,8 +258,8 @@ public struct TodayView: View {
             week: model.yourWeek, strength: model.scheduledStrengthToday,
             runs: model.scheduledRunsToday, extras: model.optionalRoutineExtras,
             openStrength: onOpenTrain, openRun: { showsRun = true },
-            reviewCompleted: { onReviewCompletedSession?($0) },
             reviewPlanned: { onReviewPlannedOccurrence?($0) },
+            reviewCompleted: { onReviewCompletedSession?($0) },
             startExtra: startOptionalRoutine
         )
     }
