@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Runs the OverreachCore tests (domain, analytics, import, presentation) in the same Linux image as CI.
+# Runs the OverreachCore tests (domain, analytics, import, presentation) with the CI Swift 6.0 toolchain.
 # Works on macOS, Linux and Git Bash on Windows. Extra arguments go to `swift test` (e.g. --filter Exercises).
 # Set OVERREACH_SWIFT_BUILD_VOLUME to isolate build products for a checkout.
 set -eu
