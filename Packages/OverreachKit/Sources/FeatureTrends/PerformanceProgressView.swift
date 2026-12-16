@@ -3,7 +3,9 @@ import DesignSystem
 import PresentationKit
 import SwiftUI
 import TrendsPresentation
+#if canImport(UIKit)
 import UIKit
+#endif
 
 public struct PerformanceProgressView<Plan: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -216,19 +218,19 @@ public struct PerformanceProgressView<Plan: View>: View {
             .frame(minHeight: 44)
 
             TextField("Meet year (1968–2022)", text: $model.powerliftingMeetYearText)
-                .keyboardType(.numberPad)
+                .overreachNumberPad()
                 .textFieldStyle(.roundedBorder)
 
             TextField("Competition single load", text: $model.powerliftingLoadText)
-                .keyboardType(.decimalPad)
+                .overreachDecimalPad()
                 .textFieldStyle(.roundedBorder)
 
             TextField("Age on meet date", text: $model.powerliftingAgeText)
-                .keyboardType(.numberPad)
+                .overreachNumberPad()
                 .textFieldStyle(.roundedBorder)
 
             TextField("Same-meet weigh-in body mass", text: $model.powerliftingBodyMassText)
-                .keyboardType(.decimalPad)
+                .overreachDecimalPad()
                 .textFieldStyle(.roundedBorder)
             Text(L10n.format("Enter both values in {1}.", model.powerliftingWeightUnitLabel))
                 .font(.footnote)
@@ -341,6 +343,26 @@ public struct PerformanceProgressView<Plan: View>: View {
 
     private func selection(_ binding: Binding<String?>, default fallback: String) -> Binding<String> {
         Binding(get: { fallback }, set: { binding.wrappedValue = $0 })
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func overreachNumberPad() -> some View {
+        #if canImport(UIKit)
+        keyboardType(.numberPad)
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func overreachDecimalPad() -> some View {
+        #if canImport(UIKit)
+        keyboardType(.decimalPad)
+        #else
+        self
+        #endif
     }
 }
 
