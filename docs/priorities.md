@@ -23,7 +23,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 8. [#508](https://github.com/droidsam1/overreach/issues/508) — Prescribe running intensities and evaluate plans for performance goals.
 9. [#509](https://github.com/droidsam1/overreach/issues/509) — Learn individual training and recovery responses.
 10. [#510](https://github.com/droidsam1/overreach/issues/510) — Research fuelling, energy availability and heat as recovery context.
-12. [#659](https://github.com/droidsam1/overreach/issues/659) — Add eligible drug-tested powerlifting reference bands.
 15. [#658](https://github.com/droidsam1/overreach/issues/658) — Connect personal lifting trends to next-session guidance.
 16. [#661](https://github.com/droidsam1/overreach/issues/661) — Connect running goal progress to a practical training pathway.
 17. [#587](https://github.com/droidsam1/overreach/issues/587) — Compare effort across athlete-confirmed repeat easy runs.
