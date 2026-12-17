@@ -25,8 +25,7 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 45. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
 46. [#789](https://github.com/droidsam1/overreach/issues/789) — Define the in-app coaching tool workflow and consent in an ADR.
 47. [#773](https://github.com/droidsam1/overreach/issues/773) — Protect the coaching benchmark manifest in Claude Code.
-48. [#774](https://github.com/droidsam1/overreach/issues/774) — Run fast repository checks when Claude Code stops.
-49. [#775](https://github.com/droidsam1/overreach/issues/775) — Check the staged repository before committing.
+48. [#775](https://github.com/droidsam1/overreach/issues/775) — Check the staged repository before committing.
 
 ## Tracking
 
