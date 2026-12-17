@@ -20,6 +20,11 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 8. [#508](https://github.com/droidsam1/overreach/issues/508) — Prescribe running intensities and evaluate plans for performance goals.
 15. [#658](https://github.com/droidsam1/overreach/issues/658) — Connect personal lifting trends to next-session guidance.
 16. [#661](https://github.com/droidsam1/overreach/issues/661) — Connect running goal progress to a practical training pathway.
+17. [#759](https://github.com/droidsam1/overreach/issues/759) — Validate coaching plans against weekly availability.
+18. [#760](https://github.com/droidsam1/overreach/issues/760) — Add three synthetic coaching contexts and benchmark checks.
+19. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
+20. [#762](https://github.com/droidsam1/overreach/issues/762) — Add seven synthetic coaching benchmark scenarios.
+21. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
 
 ## Tracking
 
