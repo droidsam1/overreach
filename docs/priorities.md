@@ -21,6 +21,13 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 15. [#658](https://github.com/droidsam1/overreach/issues/658) — Connect personal lifting trends to next-session guidance.
 16. [#661](https://github.com/droidsam1/overreach/issues/661) — Connect running goal progress to a practical training pathway.
 
+44. [#769](https://github.com/droidsam1/overreach/issues/769) — Measure delivery and first-pass CI outcomes for merged PRs.
+45. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
+46. [#789](https://github.com/droidsam1/overreach/issues/789) — Define the in-app coaching tool workflow and consent in an ADR.
+47. [#773](https://github.com/droidsam1/overreach/issues/773) — Protect the coaching benchmark manifest in Claude Code.
+48. [#774](https://github.com/droidsam1/overreach/issues/774) — Run fast repository checks when Claude Code stops.
+49. [#775](https://github.com/droidsam1/overreach/issues/775) — Check the staged repository before committing.
+
 ## Tracking
 
 - [#40](https://github.com/droidsam1/overreach/issues/40) — Unified activity log shipped. Device checks moved to #21.
@@ -42,6 +49,11 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 - [#542](https://github.com/droidsam1/overreach/issues/542) — Closed by PR #683, plan validation and packaging CLI.
 - [#662](https://github.com/droidsam1/overreach/issues/662) — Research specification shipped by PR #705; child implementation
   issues are queued above.
+
+- [#765](https://github.com/droidsam1/overreach/issues/765) — Agent delivery metrics and repository guardrails.
+- [#766](https://github.com/droidsam1/overreach/issues/766) — Review skill benchmark and case approval.
+- [#767](https://github.com/droidsam1/overreach/issues/767) — Coaching eval CI and evidence-based model selection.
+- [#768](https://github.com/droidsam1/overreach/issues/768) — In-app coaching tools, consent and offline replay.
 
 ## Deferred
 
