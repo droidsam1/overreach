@@ -88,16 +88,14 @@ def gh_write(method, path, fields):
 def next_task(owner, repo, priorities, skip):
     """Return the first available issue and the reasons earlier rows were skipped."""
     claimed = {}
-    for pull in sorted(task_pulls(owner, repo), key=claims.claim_order):
+    for pull in sorted(open_pulls(owner, repo), key=claims.claim_order):
         claimed.setdefault(claims.task_key(pull.get("body")), pull)
 
     skipped = []
     for task in priorities:
         key = f"#{task.number}"
         if key in claimed:
-            pull = claimed[key]
-            status = "implemented by merged" if pull.get("merged_at") else "claimed by"
-            reason = f"{status} PR #{pull['number']}"
+            reason = f"claimed by PR #{claimed[key]['number']}"
         elif key in skip:
             reason = "already attempted this run"
         else:
@@ -124,12 +122,6 @@ def slugify(text):
 
 def open_pulls(owner, repo):
     return claims.gh(f"repos/{owner}/{repo}/pulls?state=open&per_page=100", paginate=True)
-
-
-def task_pulls(owner, repo):
-    """Include merged implementations even when their issues remain open; ignore abandoned PRs."""
-    closed = claims.gh(f"repos/{owner}/{repo}/pulls?state=closed&per_page=100", paginate=True)
-    return open_pulls(owner, repo) + [pull for pull in closed if pull.get("merged_at")]
 
 
 def claim(owner, repo, link, args, slug):
@@ -161,28 +153,26 @@ def claim(owner, repo, link, args, slug):
 
 
 def first_claim(owner, repo, pull, key):
-    """An older open claim or any merged implementation of the task, if present."""
-    mine = (pull["created_at"], pull["number"])
-    candidates = [other for other in task_pulls(owner, repo)
-                  if other["number"] != pull["number"] and claims.task_key(other.get("body")) == key
-                  and (other.get("merged_at") or (other["created_at"], other["number"]) < mine)]
-    return min(candidates, key=lambda other: (not other.get("merged_at"), *claims.claim_order(other)),
-               default=None)
+    """Return the oldest open claim that predates this one."""
+    mine = claims.claim_order(pull)
+    candidates = [
+        other for other in open_pulls(owner, repo)
+        if claims.task_key(other.get("body")) == key and claims.claim_order(other) < mine
+    ]
+    return min(candidates, key=claims.claim_order, default=None)
 
 
 def claim_conflict(owner, repo, pull, key):
     """Explain why a newly opened claim must be withdrawn, if any."""
     if re.fullmatch(r"#\d+", key):
         issue = claims.gh(f"repos/{owner}/{repo}/issues/{key[1:]}")
-    else:
-        issue = None
+        if issue["state"] != "open":
+            return f"Issue {key} is closed."
+        if issue.get("sub_issues_summary", {}).get("total", 0):
+            return f"Issue {key} is an umbrella issue with sub-issues."
     winner = first_claim(owner, repo, pull, key)
     if winner:
-        if winner.get("merged_at"):
-            return f"Merged PR #{winner['number']} already implements {key}."
         return f"PR #{winner['number']} claimed {key} first."
-    if issue is not None and issue["state"] != "open":
-        return f"Issue {key} is closed."
     return None
 
 

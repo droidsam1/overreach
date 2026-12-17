@@ -13,7 +13,9 @@ description: Claim and implement the next available Overreach priority in an iso
    any worktree or PR it created.
    The selector revalidates draft claims, closes obsolete claims it opened, and tries the next priority.
 2. Read the current claimed issue and the [repository guide](../../../AGENTS.md) in the task worktree.
-   Implement the issue against its acceptance criteria.
+   Read prior merged PRs for the issue when present. An open issue can still have work after a partial merge.
+   Implement the remaining acceptance criteria. If the claim is a tracker or requires a device or release
+   operation, close the empty draft you opened and report the queue entry that needs correction.
 3. Run the required checks and finish the claimed draft PR using the repository guide. Before merging, remove the
    completed row from `docs/priorities.md` and close the issue in the same PR, as required by that guide. Report the
    issue, PR and check status. This invocation covers one task.
