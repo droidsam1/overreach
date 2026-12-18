@@ -14,6 +14,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from pr_checks import CI_JOBS
+from review_record import render_review
 
 
 def load(name):
@@ -30,6 +31,8 @@ merger = load("merge-pr")
 fix_tests = load("check-fix-tests")
 claim_task = load("claim-task")
 local_checks = load("check-local")
+post_review = load("post-review")
+review_tier = load("review-tier")
 EXAMPLES = Path(__file__).with_name("fixtures") / "run-walk"
 NOW = "2026-11-25T12:00:00Z"
 
@@ -394,6 +397,111 @@ class FixTestsTests(unittest.TestCase):
         self.assertFalse(fix_tests.is_test("Packages/OverreachCore/Sources/Domain/A.swift"))
         self.assertTrue(fix_tests.WAIVER.search("Body\nNo regression test: VoiceOver label only"))
         self.assertIsNone(fix_tests.WAIVER.search("No regression test:"))
+
+
+class IndependentReviewTests(unittest.TestCase):
+    def setUp(self):
+        self.fixture_dir = Path(__file__).with_name("fixtures") / "review"
+        self.record = json.loads((self.fixture_dir / "pass.json").read_text(encoding="utf-8"))
+
+    def test_posts_markdown_and_round_trippable_marker(self):
+        self.record["findings"][0]["fix"] = "Handle --> and <!-- overreach-review text."
+        calls = []
+
+        def run(args, **kwargs):
+            calls.append((args, kwargs))
+            return SimpleNamespace(stdout=json.dumps({"headRefOid": self.record["headSha"]}))
+
+        post_review.post_review("123", self.record, run)
+        self.assertEqual(calls[0][0], ["gh", "pr", "view", "123", "--json", "headRefOid"])
+        self.assertEqual(calls[1][0], ["gh", "pr", "comment", "123", "--body-file", "-"])
+        body = calls[1][1]["input"]
+        self.assertIn("scripts/example.py:12", body)
+        self.assertEqual(body.count("<!-- overreach-review "), 1)
+        self.assertEqual(body.count("-->"), 1)
+        marker = body.splitlines()[-1]
+        self.assertEqual(json.loads(marker.removeprefix("<!-- overreach-review ").removesuffix(" -->")), self.record)
+
+    def test_valid_changes_verdict_can_be_posted(self):
+        self.record["findings"][0]["severity"] = "blocking"
+        self.record["verdict"] = "changes"
+        self.assertIn("Independent review: changes", render_review(self.record))
+
+    def test_rejects_bad_record_before_looking_up_head(self):
+        invalid = json.loads((self.fixture_dir / "invalid-verdict.json").read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(ValueError, "verdict must be changes"):
+            post_review.post_review("123", invalid, lambda *args, **kwargs: self.fail("unexpected gh call"))
+
+    def test_rejects_stale_head_without_posting(self):
+        calls = []
+
+        def run(args, **kwargs):
+            calls.append(args)
+            return SimpleNamespace(stdout=json.dumps({"headRefOid": "f" * 40}))
+
+        with self.assertRaisesRegex(ValueError, "current PR head"):
+            post_review.post_review("123", self.record, run)
+        self.assertEqual(len(calls), 1)
+
+    def test_validates_field_types(self):
+        for field, value in (("version", True), ("headSha", "abc"), ("reviewer", ""), ("findings", {})):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                render_review({**self.record, field: value})
+        self.record["findings"][0]["line"] = True
+        with self.assertRaisesRegex(ValueError, "positive line"):
+            render_review(self.record)
+
+
+class ReviewTierTests(unittest.TestCase):
+    def test_every_registered_pattern_covers_an_existing_path(self):
+        root = Path(__file__).resolve().parents[1]
+        for group, patterns in review_tier.OWNER_RULES.items():
+            for pattern in patterns:
+                with self.subTest(group=group, pattern=pattern):
+                    self.assertTrue(any(root.glob(pattern)), pattern)
+                    candidate = next(root.glob(pattern)).relative_to(root).as_posix()
+                    with patch.object(review_tier, "git", side_effect=["base\n", candidate + "\0", ""]):
+                        self.assertEqual(review_tier.review_tier("main"), ("owner", [candidate]))
+
+    def test_committed_diff_classifies_rules_and_ignores_base_only_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, encoding="utf-8")
+
+            def write(path, content):
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding="utf-8")
+
+            git("init", "--initial-branch=main")
+            git("config", "user.name", "Overreach test")
+            git("config", "user.email", "test@example.com")
+            git("config", "commit.gpgsign", "false")
+            write("Rule.swift", 'let source = EvidenceReference(\n    key: "before", level: .limited)\n')
+            write("Advice.swift", 'let text = "Go for a walk."\n')
+            write("docs/evidence.md", "Register\n")
+            git("add", ".")
+            git("commit", "-m", "base")
+            git("switch", "-c", "change")
+            write("Notes.md", "Routine notes\n")
+            git("add", ".")
+            git("commit", "-m", "routine change")
+            with patch.object(review_tier, "git", git):
+                self.assertEqual(review_tier.review_tier("main"), ("agent", []))
+                write("Rule.swift", 'let source = EvidenceReference(\n    key: "after", level: .limited)\n')
+                write("Advice.swift", 'let text = "See a clinician."\n')
+                git("rm", "docs/evidence.md")
+                git("add", ".")
+                git("commit", "-m", "owner changes")
+                expected = ["Advice.swift", "Rule.swift", "docs/evidence.md"]
+                self.assertEqual(review_tier.review_tier("main"), ("owner", expected))
+                git("switch", "main")
+                write(".github/workflows/base-only.yml", "name: Main\n")
+                git("add", ".")
+                git("commit", "-m", "unrelated main change")
+                self.assertEqual(review_tier.review_tier("main", "change"), ("owner", expected))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+{
+  "format": "overreach.review",
+  "version": 1,
+  "headSha": "0123456789abcdef0123456789abcdef01234567",
+  "reviewer": "Codex / review model",
+  "verdict": "pass",
+  "findings": [
+    {
+      "severity": "blocking",
+      "file": "scripts/example.py",
+      "line": 12,
+      "rule": "Handle failures",
+      "fix": "Return an error when the command fails."
+    }
+  ]
+}

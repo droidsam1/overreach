@@ -1,0 +1,16 @@
+{
+  "format": "overreach.review",
+  "version": 1,
+  "headSha": "0123456789abcdef0123456789abcdef01234567",
+  "reviewer": "Codex / review model",
+  "verdict": "pass",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "scripts/example.py",
+      "line": 12,
+      "rule": "Use a clear name",
+      "fix": "Rename the result variable."
+    }
+  ]
+}

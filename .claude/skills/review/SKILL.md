@@ -5,7 +5,11 @@ description: Review an Overreach diff or pull request against CODING_STANDARDS.m
 
 # Review
 
-1. Get the diff: `git diff $(git merge-base origin/main HEAD)` for a branch, or `gh pr diff <number>` for a PR.
+Start in a fresh context. Use the fixed-head diff, the issue and repository docs as the handoff.
+Read the code and run checks at that head. Keep the implementer's conversation out of the reviewer context.
+
+1. For a PR, verify the checked-out SHA against `gh pr view <number> --json headRefOid`.
+   Diff that commit from its merge base with the target branch. Use `origin/main` for a local branch.
    Done when you have the list of changed files.
 2. Run `python3 scripts/check-local.py` (Windows: `py -3 scripts/check-local.py`). Report its failures as they
    are; skip the rules it covers in the next step.
@@ -23,5 +27,19 @@ When the diff adds or changes a recommendation rule or health wording ([ADR-0052
 2. Check that a threshold with no evidence behind it is labelled a heuristic in code and in `docs/evidence.md`.
 3. Check that red flags escalate to "see a clinician" and that nothing diagnoses.
 4. Check that the card shows `HealthAdviceText.disclaimer`.
-5. Report the sources checked, what you would change and the residual uncertainty. Done when each rule and wording has
-   a verdict.
+5. Record the sources checked, proposed changes and residual uncertainty in the PR and evidence entry.
+   Done when each rule and wording has a verdict.
+
+## Review record
+
+End the review with one JSON block. Use the full reviewed commit SHA from `git rev-parse HEAD`:
+
+```json
+{"format":"overreach.review","version":1,"headSha":"<full sha>","reviewer":"<harness and model>",
+ "verdict":"changes","findings":[{"severity":"blocking","file":"path/to/file","line":1,"rule":"…","fix":"…"}]}
+```
+
+Use a repository-relative path and a one-based line for each finding. Use `blocking` for a finding that
+must be fixed before merge and `minor` for other findings. Use `pass` exactly when no finding is
+`blocking`. Use an empty findings array if there are none. Save the JSON object as a file for
+`python3 scripts/post-review.py PR FILE`.
