@@ -5,6 +5,19 @@ description: Claim and implement the next available Overreach priority in an iso
 
 # Implement the next Overreach priority
 
+Before claiming, create a tracked plan (use a checklist if no plan tool is available) with these milestones:
+
+- Claim recorded with issue, draft PR and task worktree.
+- Acceptance criteria implemented and the draft PR description completed.
+- Required local checks passed and the checked commit pushed.
+- Independent review passed and posted for the pushed commit.
+- CI green for that commit, and merge confirmed when authorized.
+
+Update the plan with evidence as each milestone completes. After `CLAIMED`, continue directly to implementation
+in the same turn. Before sending a final response, check every milestone. If work remains, continue from the
+first incomplete milestone. End early only for an explicit stop, an ineligible claim, a concrete blocker you
+cannot resolve, or a required authorization. Report the first incomplete milestone and why it cannot proceed.
+
 1. Fetch `origin/main`, then run `python3 scripts/claim-task.py --next --worktree` (`py -3` on Windows) from a
    checkout whose selector files match `origin/main`. The script checks this and exits `STALE` before creating a
    worktree or PR when run from old code. If stale, create a temporary detached worktree at `origin/main`, run the
@@ -24,6 +37,12 @@ description: Claim and implement the next available Overreach priority in an iso
    [review](../review/SKILL.md) in a fresh subagent at that SHA. Hand over the diff, issue and repository docs
    in an isolated checkout. Prefer GPT-6 Luna for bounded agent-tier diffs. Use a stronger available model
    for owner-tier, complex or uncertain reviews, and a different model from the implementer when practical.
+   Pass the reviewer the absolute checkout path and full pushed SHA. Set the working directory explicitly for
+   every repository command. Before reading the diff or running checks, run
+   `python3 scripts/verify-review-checkout.py ASSIGNED_PATH EXPECTED_SHA` from the assigned checkout
+   (`py -3` on Windows), and confirm the PR head is the same SHA. On a mismatch, correct the checkout and repeat
+   verification. Include the verified path and SHA in the handoff so the coordinator can check both before
+   posting the review record.
    Fix blocking findings, rerun checks, and repeat the fresh review on the new SHA. Post the final record with
    `python3 scripts/post-review.py PR FILE`. A posted pass finishes this step.
 
