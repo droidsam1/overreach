@@ -1,7 +1,7 @@
 import Domain
 import Fixtures
 import Foundation
-import PlanPresentation
+@testable import PlanPresentation
 import Testing
 
 @MainActor
@@ -28,6 +28,67 @@ struct RunningGoalProgressTests {
                               clock: { fixedNow }, calendar: calendar)
         await model.load()
         return (model, store)
+    }
+
+    @Test func noRunningGoalHasNoPathway() async {
+        let store = TestStore()
+        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: store)
+        await model.load()
+        #expect(model.runningGoalPathway == nil)
+    }
+
+    @Test func completionPathwayUsesCurrentSchedule() throws {
+        let running = RunningGoal(distanceMeters: 10_000)
+        var goal = TrainingGoal(kind: .hybrid, running: running)
+        let today = CalendarDay(now, calendar: calendar)
+        let next = today.adding(days: 3, calendar: calendar)
+        let later = next.adding(days: 2, calendar: calendar)
+        let linked = linkedRun()
+        goal.setRunningSchedule([linked, PlannedRun(day: today, purpose: .rest), PlannedRun(day: next, purpose: .easy)])
+        let progress = RunningGoalProgress(goal: running, schedule: goal.scheduledRuns, calendar: calendar)
+        let pathway = RunningGoalPathway(goal: goal, running: running, progress: progress,
+                                         runs: [], now: now, calendar: calendar)
+        #expect(pathway.latestResult?.contains("5 km") == true)
+        #expect(pathway.comparison == "1 linked run with distance recorded")
+        #expect(pathway.nextScheduledDay == next)
+
+        goal.setRunningSchedule([linked, PlannedRun(day: later, purpose: .easy)])
+        let updated = RunningGoalPathway(goal: goal, running: running, progress: progress,
+                                         runs: [], now: now, calendar: calendar)
+        #expect(updated.nextScheduledDay == later)
+        #expect(updated.nextAction != pathway.nextAction)
+    }
+
+    @Test func timePathwayComparesOnlyMeasuredSameSourceRaces() {
+        let running = RunningGoal(distanceMeters: 5_000, targetSeconds: 1_200)
+        var goal = TrainingGoal(kind: .hybrid, running: running)
+        let progress = RunningGoalProgress(goal: running, schedule: [], calendar: calendar)
+
+        func race(
+            _ id: String, daysAgo: Int, elapsed: Double, meters: Double = 5_000, source: DataSourceKind = .garmin
+        ) -> RunActivity {
+            RunActivity(id: id, source: source, startedAt: now.addingTimeInterval(-Double(daysAgo) * 86_400),
+                        durationSeconds: elapsed, distanceMeters: meters, elapsedSeconds: elapsed, kind: .race)
+        }
+
+        func pathway(_ runs: [RunActivity], goal: TrainingGoal) -> RunningGoalPathway {
+            RunningGoalPathway(goal: goal, running: running, progress: progress, runs: runs,
+                               now: now, calendar: calendar)
+        }
+
+        let first = race("first", daysAgo: 12, elapsed: 1_260)
+        let latest = race("latest", daysAgo: 2, elapsed: 1_200)
+        let longer = race("longer", daysAgo: 1, elapsed: 1_700, meters: 7_000)
+        #expect(pathway([longer], goal: goal).latestResult == "No comparable race result yet.")
+        #expect(pathway([first, latest], goal: goal).comparison == "2 comparable races from this source")
+        goal.targetDate = CalendarDay(now, calendar: calendar).adding(days: 14, calendar: calendar)
+        let otherSource = race("different-source", daysAgo: 4, elapsed: 1_320, source: .appleHealth)
+        let improving = pathway([first, latest, longer, otherSource], goal: goal)
+        #expect(improving.latestResult?.contains("20:00") == true)
+        #expect(improving.comparison == "Latest two of 2 comparable races: 1:00 faster.")
+        let same = race("repeat", daysAgo: 1, elapsed: 1_200)
+        let stable = pathway([latest, same], goal: goal)
+        #expect(stable.comparison == "Latest two of 2 comparable races: same recorded time.")
     }
 
     @Test func usesTheSameMeasuredRunForDistanceTimeAndPain() async throws {

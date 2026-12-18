@@ -35,7 +35,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 16. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
 17. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
 18. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
-19. [#661](https://github.com/droidsam1/overreach/issues/661) — Connect running goal progress to a practical training pathway.
 20. [#658](https://github.com/droidsam1/overreach/issues/658) — Connect personal lifting trends to next-session guidance.
 
 ## Tracking

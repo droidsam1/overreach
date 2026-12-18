@@ -35,6 +35,25 @@ public struct PlanProgressView<Performance: View>: View {
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
+                if let progress = model.runningGoalProgress, let pathway = model.runningGoalPathway {
+                    NavigationLink {
+                        RunningGoalProgressView(model: model)
+                    } label: {
+                        Card {
+                            VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                                SectionHeader(Text("Running goal"))
+                                Text(progress.goal).font(.headline)
+                                Text(progress.status).font(.subheadline).foregroundStyle(.secondary)
+                                if let date = pathway.targetDate { Text(date).font(.subheadline) }
+                                if let result = pathway.latestResult { Text(result).font(.subheadline) }
+                                if let comparison = pathway.comparison { Text(comparison).font(.footnote) }
+                                Text(pathway.nextAction).font(.subheadline)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
                 if !model.importedPlanProgress.isEmpty {
                     Card {
                         VStack(alignment: .leading, spacing: Spacing.small) {
@@ -98,21 +117,6 @@ public struct PlanProgressView<Performance: View>: View {
                     }
                     .padding(Spacing.medium)
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
-                }
-                if let progress = model.runningGoalProgress {
-                    NavigationLink {
-                        RunningGoalProgressView(model: model)
-                    } label: {
-                        Card {
-                            VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                                SectionHeader(Text("Running goal"))
-                                Text(progress.goal).font(.headline)
-                                Text(progress.status).font(.subheadline).foregroundStyle(.secondary)
-                            }
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
-                    .buttonStyle(.plain)
                 }
                 if Performance.self != EmptyView.self {
                     NavigationLink {

@@ -17,6 +17,21 @@ struct RunningGoalProgressView: View {
                         VStack(alignment: .leading, spacing: Spacing.small) {
                             Text(progress.goal).font(.title2.bold())
                             Text(progress.status).foregroundStyle(.secondary)
+                            if let pathway = model.runningGoalPathway {
+                                if let date = pathway.targetDate { Text(date) }
+                                if let latest = pathway.latestResult { Text(latest) }
+                                if let comparison = pathway.comparison { Text(comparison) }
+                                Text(pathway.nextAction).font(.subheadline)
+                                if model.runningGoalPace != nil {
+                                    Text("Race comparisons use whole elapsed times at the goal distance.")
+                                        .font(.footnote).foregroundStyle(.secondary)
+                                }
+                                Text("Progress can vary from run to run.").font(.footnote).foregroundStyle(.secondary)
+                                NavigationLink("Open training calendar") {
+                                    HybridCalendarView(model: model, initialDay: pathway.nextScheduledDay)
+                                }
+                                .frame(minHeight: 44)
+                            }
                         }
                     }
                     if let intensity = model.runningIntensity {

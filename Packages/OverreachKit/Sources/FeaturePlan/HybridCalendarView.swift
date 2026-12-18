@@ -15,12 +15,14 @@ struct HybridCalendarView: View {
 
     init(
         model: PlanModel,
+        initialDay: CalendarDay? = nil,
         onOpenCompletedTraining: @escaping (CompletedTrainingCalendarRow.Reference) -> Void = { _ in }
     ) {
         self.model = model
         self.onOpenCompletedTraining = onOpenCompletedTraining
         let calendar = Calendar.current
-        _selectedWeek = State(initialValue: calendar.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now)
+        let date = initialDay?.startDate(in: calendar) ?? .now
+        _selectedWeek = State(initialValue: calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? date)
     }
 
     var body: some View {

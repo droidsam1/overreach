@@ -42,6 +42,17 @@ public enum RunningPerformance {
             }
     }
 
+    /// A measured, whole-activity elapsed time at the requested distance, without recorded walk breaks.
+    public static func wholeActivityTime(at meters: Int, in run: RunActivity) -> Double? {
+        guard let elapsed = run.elapsedSeconds,
+              validElapsed(elapsed, timer: run.durationSeconds),
+              plausiblePace(distance: run.distanceMeters, timer: run.durationSeconds),
+              (run.runWalk?.walking?.distanceMeters ?? 0) == 0,
+              (run.runWalk?.walking?.durationSeconds ?? 0) == 0,
+              isExactDistance(run.distanceMeters, target: Double(meters)) else { return nil }
+        return elapsed
+    }
+
     private static let distanceRoundingMeters = 0.01
     private static let totalDistanceToleranceMeters = 1.0
     private static let timeRoundingSeconds = 0.05
@@ -55,7 +66,7 @@ public enum RunningPerformance {
             (run.runWalk?.walking?.durationSeconds ?? 0) == 0
         else { return nil }
 
-        if isExactDistance(run.distanceMeters, target: target) {
+        if let elapsed = wholeActivityTime(at: distance.rawValue, in: run) {
             return BestTime(
                 run: run, distance: distance, elapsedSeconds: elapsed, coverage: .wholeActivity,
                 observedDistanceMeters: run.distanceMeters
