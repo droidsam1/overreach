@@ -72,9 +72,9 @@ class FileSizeBudgetTests(unittest.TestCase):
         self.budget({SOURCE: 510, APP_SOURCE: 501})
         self.assertIn("budget increased from 500 to 501", self.run_script(expected=1))
 
-    def test_shrink_prints_command_and_regenerating_lowers_budget(self):
+    def test_shrink_fails_with_command_and_regenerating_lowers_budget(self):
         self.source(SOURCE, 505)
-        self.assertIn("python3 scripts/file-size-budget.py --write", self.run_script())
+        self.assertIn("python3 scripts/file-size-budget.py --write", self.run_script(expected=1))
         self.run_script("--write")
         self.assertEqual(json.loads((self.root / BUDGET).read_bytes()), {SOURCE: 505})
         self.assertEqual(self.run_script(), "")
@@ -88,7 +88,7 @@ class FileSizeBudgetTests(unittest.TestCase):
         self.run_script()
         (self.root / SOURCE).unlink()
         self.budget({SOURCE: 510})
-        self.assertIn("deleted files", self.run_script())
+        self.assertIn("python3 scripts/file-size-budget.py --write", self.run_script(expected=1))
         self.run_script("--write")
         self.assertEqual(json.loads((self.root / BUDGET).read_bytes()), {})
 

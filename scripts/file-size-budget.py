@@ -72,8 +72,11 @@ def check(root, base):
         if size > limit:
             errors.append(f"{path}: {size} lines exceeds the {limit}-line limit")
 
-    if any(sizes.get(path, 0) < limit for path, limit in budget.items()):
+    undersized = [path for path, limit in budget.items() if sizes.get(path, 0) < limit]
+    if undersized:
         print(f"Lower or remove budgets for smaller or deleted files with `{WRITE_COMMAND}`.")
+        errors.extend(f"{path}: budget exceeds current file size ({sizes.get(path, 0)} lines, budget {budget[path]})"
+                      for path in sorted(undersized))
     for error in errors:
         print(error, file=sys.stderr)
     return bool(errors)
