@@ -28,6 +28,44 @@ def queue(*rows):
 
 
 class PriorityQueueTests(unittest.TestCase):
+    def test_named_task_rejects_an_existing_open_claim(self):
+        body = "Task: https://github.com/droidsam1/overreach/issues/808"
+        with contextlib.redirect_stdout(io.StringIO()) as output, patch.object(
+            sys, "argv", ["claim-task.py", "#808", "--here"]
+        ), patch.object(selector.claims, "repository", return_value=("droidsam1", "overreach")), patch.object(
+            selector, "git"
+        ), patch.object(selector.claims, "gh", return_value=[{"number": 822, "body": body}]) as gh, patch.object(
+            selector, "claim"
+        ) as claim:
+            self.assertEqual(selector.main(), 1)
+        gh.assert_called_once_with("repos/droidsam1/overreach/pulls?state=open&per_page=100", paginate=True)
+        claim.assert_not_called()
+        self.assertIn("TAKEN - #822 already claims #808", output.getvalue())
+
+    def test_named_task_can_be_claimed_after_a_partial_merge(self):
+        body = "Task: https://github.com/droidsam1/overreach/issues/808"
+        merged = {"number": 822, "body": body, "merged_at": "2026-12-17T00:00:00Z"}
+        new = {"number": 823, "body": body, "branch": "codex/808", "created_at": "2026-12-18T00:00:00Z"}
+
+        def github(path, **kwargs):
+            return {
+                f"{ISSUES}/808": {"state": "open"},
+                "repos/droidsam1/overreach/pulls?state=closed&per_page=100": [merged],
+                "repos/droidsam1/overreach/pulls?state=open&per_page=100": [],
+            }[path]
+
+        with contextlib.redirect_stdout(io.StringIO()) as output, patch.object(
+            sys, "argv", ["claim-task.py", "https://github.com/droidsam1/overreach/issues/808", "--here", "--wait", "0"]
+        ), patch.object(selector.claims, "repository", return_value=("droidsam1", "overreach")), patch.object(
+            selector, "git"
+        ), patch.object(selector.claims, "gh", side_effect=github) as gh, patch.object(
+            selector, "claim", return_value=new
+        ) as claim:
+            self.assertEqual(selector.main(), 0)
+        claim.assert_called_once()
+        self.assertNotIn("state=closed", " ".join(call.args[0] for call in gh.call_args_list))
+        self.assertIn("CLAIMED #808 #823 codex/808", output.getvalue())
+
     def test_next_refuses_to_run_from_a_stale_selector_checkout(self):
         with contextlib.redirect_stdout(io.StringIO()) as output, patch.object(
             sys, "argv", ["claim-task.py", "--next", "--dry-run"]

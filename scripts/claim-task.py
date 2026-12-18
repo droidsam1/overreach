@@ -232,9 +232,9 @@ def main():
             else:
                 link = args.task
                 key = claims.task_key(f"Task: {link}")
-                taken = [pull for pull in task_pulls(owner, repo) if claims.task_key(pull.get("body")) == key]
+                taken = [pull for pull in open_pulls(owner, repo) if claims.task_key(pull.get("body")) == key]
                 if taken:
-                    print(f"TAKEN - #{taken[0]['number']} already claims or implemented {key}. Choose another task.")
+                    print(f"TAKEN - #{taken[0]['number']} already claims {key}. Choose another task.")
                     return 1
             pull = claim(owner, repo, link, args, slugify(key))
             time.sleep(args.wait)
