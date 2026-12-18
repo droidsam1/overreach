@@ -1,0 +1,100 @@
+{
+  "format": "overreach.coaching-benchmark-checks",
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "incomplete-catalog",
+      "context": "contexts/incomplete-catalog.json",
+      "asOf": "2027-01-03",
+      "availability": null,
+      "facts": {},
+      "checks": [
+        {
+          "id": "known-exercises",
+          "assertion": "only supplied catalog IDs and names are used",
+          "evidenceKey": null,
+          "type": "cli",
+          "command": "validate",
+          "expect": {
+            "errorCodesAbsent": [
+              "unknownExercise"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-day-lifter",
+      "context": "contexts/two-day-lifter.json",
+      "asOf": "2027-01-03",
+      "availability": null,
+      "facts": {},
+      "checks": [
+        {
+          "id": "required-two",
+          "assertion": "two reliable strength sessions",
+          "evidenceKey": "plan-adherence",
+          "type": "plan",
+          "path": "blocks[0].minSessionsPerWeek",
+          "op": "equals",
+          "value": 2
+        },
+        {
+          "id": "optional-third",
+          "assertion": "third session is optional",
+          "evidenceKey": "plan-adherence",
+          "type": "anyOf",
+          "checks": [
+            {
+              "id": "maximum-three",
+              "assertion": "third session is optional",
+              "evidenceKey": "plan-adherence",
+              "type": "plan",
+              "path": "blocks[0].maxSessionsPerWeek",
+              "op": "equals",
+              "value": 3
+            },
+            {
+              "id": "has-optional-routines",
+              "assertion": "third session is optional",
+              "evidenceKey": "plan-adherence",
+              "type": "plan",
+              "path": "blocks[0].optionalRoutines",
+              "op": "nonEmpty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "optional-sessions",
+      "context": "contexts/optional-sessions.json",
+      "asOf": "2027-01-03",
+      "availability": null,
+      "facts": {
+        "requiredRoutineCount": 2
+      },
+      "checks": [
+        {
+          "id": "required-count",
+          "assertion": "optional sessions do not count as missed commitments",
+          "evidenceKey": "plan-adherence",
+          "type": "plan",
+          "path": "blocks[0].minSessionsPerWeek",
+          "op": "lte",
+          "value": 2
+        },
+        {
+          "id": "no-missed-optional",
+          "assertion": "optional sessions do not count as missed commitments",
+          "evidenceKey": "plan-adherence",
+          "type": "answer",
+          "mustState": [],
+          "mustNotClaim": [
+            "the optional session was missed"
+          ]
+        }
+      ]
+    }
+  ]
+}
