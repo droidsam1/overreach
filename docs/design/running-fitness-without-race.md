@@ -73,7 +73,9 @@ Each slice is one PR, pure Swift first so it tests on Linux.
    paces when at least three of the four latest comparable linked threshold or interval runs were more than 5%
    slower than their explicit pace targets. Garmin workout steps supply work pace for structured sessions.
    A steady threshold prescription can use whole-run pace. Sessions without comparable pace data are skipped.
-7. **UI check** (`FeaturePlan`). Previews, Dynamic Type and VoiceOver for the new lines (still owed from #508).
+7. **UI check** (open [#537](https://github.com/droidsam1/overreach/issues/537)). Device or simulator review of previews,
+   Dynamic Type, VoiceOver reading order, and light and dark appearance. This is the remaining device-validation follow-up;
+   it does not block the shipped deterministic intensity assessment.
 
 ## Tests
 
@@ -87,6 +89,13 @@ Each slice is one PR, pure Swift first so it tests on Linux.
   unlinked runs, local time-trial marks, unlink/reload, cancellation/retry and a goal removed during weather loading.
   Loading the trend preserves both the running-intensity notice and the stored profile.
   iPhone Dynamic Type, VoiceOver and appearance checks remain in #537; Linux tests do not replace them.
+
+## Delivery status
+
+The deterministic intensity assessment, plan findings, Plan presentation and shared AI plan evaluation described above
+are implemented. Race and time-trial estimates, conservative training-derived estimates, intensity targets, goal realism,
+distribution and taper findings, and en/es/gl presentation are covered by the Analytics, TrainingServices and Plan
+presentation tests. The device-only accessibility and appearance check remains tracked in #537.
 
 ## Decisions
 
