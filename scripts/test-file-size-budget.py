@@ -74,10 +74,18 @@ class FileSizeBudgetTests(unittest.TestCase):
 
     def test_shrink_fails_with_command_and_regenerating_lowers_budget(self):
         self.source(SOURCE, 505)
-        self.assertIn("python3 scripts/file-size-budget.py --write", self.run_script(expected=1))
+        output = self.run_script(expected=1)
+        self.assertIn(f"{SOURCE}: budget exceeds current file size (505 lines, budget 510)", output)
+        self.assertIn("python3 scripts/file-size-budget.py --write", output)
         self.run_script("--write")
         self.assertEqual(json.loads((self.root / BUDGET).read_bytes()), {SOURCE: 505})
         self.assertEqual(self.run_script(), "")
+
+    def test_deleted_budgeted_file_fails_with_command(self):
+        (self.root / SOURCE).unlink()
+        output = self.run_script(expected=1)
+        self.assertIn(f"{SOURCE}: budget exceeds current file size (0 lines, budget 510)", output)
+        self.assertIn("python3 scripts/file-size-budget.py --write", output)
 
     def test_write_removes_deleted_and_under_limit_entries_and_ignores_tests(self):
         self.source(SOURCE, 500)
