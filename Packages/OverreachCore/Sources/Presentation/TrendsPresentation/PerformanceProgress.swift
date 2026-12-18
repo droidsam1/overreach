@@ -283,8 +283,11 @@ struct PerformanceProgress {
         estimated.context = L10n.format("{1} · {2}", range, estimateLimit)
         let exclusions = estimatedOneRepMaxExclusions
         let method = L10n.text("Trend method: heuristic comparison of comparable session medians.")
+        let minimumCoverage = L10n.text(
+            "The comparison needs three separate training days in each 28-day window and at least six weeks of history."
+        )
         estimated.trendAccessibilitySummary = [
-            estimated.trend, estimated.context, exclusions, method, option.progressionStatus
+            estimated.trend, estimated.context, exclusions, method, minimumCoverage, option.progressionStatus
         ].compactMap { $0 }.joined(separator: " ")
         if visible.contains(where: { $0.source == .app }), StrengthPerformance.equationVersion(for: exercise) != nil {
             series.append(estimated)

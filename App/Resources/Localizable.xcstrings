@@ -3324,6 +3324,23 @@
         }
       }
     },
+    "Baseline progression prescription: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prescripción base de progresión: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prescrición base de progresión: {1}"
+          }
+        }
+      }
+    },
     "Before": {
       "extractionState": "manual",
       "localizations": {
@@ -10205,23 +10222,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esgotado"
-          }
-        }
-      }
-    },
-    "Existing next-session target: {1}": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objetivo existente para la próxima sesión: {1}"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Obxectivo existente para a próxima sesión: {1}"
           }
         }
       }
@@ -31084,6 +31084,23 @@
         }
       }
     },
+    "The baseline uses the last logged routine when available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prescripción base usa la última rutina registrada cuando está disponible."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A prescrición base usa a última rutina rexistrada cando está dispoñible."
+          }
+        }
+      }
+    },
     "The blocks after it move back by the same time.": {
       "extractionState": "manual",
       "localizations": {
@@ -31097,6 +31114,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os bloques seguintes atrásanse o mesmo."
+          }
+        }
+      }
+    },
+    "The comparison needs three separate training days in each 28-day window and at least six weeks of history.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La comparación requiere tres días de entrenamiento distintos en cada período de 28 días y al menos seis semanas de historial."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A comparación require tres días de adestramento distintos en cada período de 28 días e polo menos seis semanas de historial."
           }
         }
       }
@@ -31760,6 +31794,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A sesión completa, incluído o que camiñes, non supera en máis dun {1} a túa carreira máis longa dos últimos {2} días."
+          }
+        }
+      }
+    },
+    "The workout can adjust this prescription for the selected routine, training plan, or recovery.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión puede ajustar esta prescripción según la rutina elegida, el plan o la recuperación."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sesión pode axustar esta prescrición segundo a rutina escollida, o plan ou a recuperación."
           }
         }
       }
@@ -33511,6 +33562,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tendencias"
+          }
+        }
+      }
+    },
+    "Trends need comparable sets with effort ratings logged in Overreach on a supported lift.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tendencia de fuerza requiere series comparables de un ejercicio compatible, con valoraciones del esfuerzo registradas en Overreach."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tendencia de forza require series comparables dun exercicio compatible, con valoracións do esforzo rexistradas en Overreach."
           }
         }
       }

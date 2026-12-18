@@ -12,7 +12,7 @@ extension StrengthPerformanceOption {
         }
     }
 
-    public func nextSessionGuidance(format: Format) -> String? {
+    public func baselinePrescription(format: Format) -> String? {
         guard !target.reasons.contains(.noHistory), !target.sets.isEmpty,
               target.sets.allSatisfy({ set in
                   guard let weight = set.weightKg else { return false }
@@ -21,7 +21,7 @@ extension StrengthPerformanceOption {
         let prescription = target.sets.compactMap { set in
             set.weightKg.map { L10n.format("{1} × {2}", format.weight($0), String(set.reps)) }
         }.joined(separator: ", ")
-        return L10n.format("Existing next-session target: {1}", prescription)
+        return L10n.format("Baseline progression prescription: {1}", prescription)
     }
 
     public var targetEvidence: String? {

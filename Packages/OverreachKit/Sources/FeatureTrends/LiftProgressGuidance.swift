@@ -23,10 +23,18 @@ struct LiftProgressGuidance: View {
                     Text(trend).font(.subheadline)
                 }
             } else {
-                Text("Insufficient evidence for a trend").font(.subheadline)
+                Text("Trends need comparable sets with effort ratings logged in Overreach on a supported lift.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
-            if let target = lift.nextSessionGuidance(format: format) {
+            if let target = lift.baselinePrescription(format: format) {
                 Text(target).font(.subheadline)
+                Text("The baseline uses the last logged routine when available.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Text("The workout can adjust this prescription for the selected routine, training plan, or recovery.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 if let evidence = lift.targetEvidence {
                     Text(evidence).font(.footnote).foregroundStyle(.secondary)
                 }

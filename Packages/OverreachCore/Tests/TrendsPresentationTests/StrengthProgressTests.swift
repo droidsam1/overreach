@@ -90,6 +90,12 @@ struct StrengthProgressTests {
         let estimated = try #require(progress.strengthSeries(lift, profile: nil, now: now, calendar: calendar)
             .first { $0.id == "estimated" })
 
+        let sharedTarget = RoutineExerciseTargets.resolve(
+            bench, sessions: workouts, stored: nil, context: .init(routine: nil)
+        ).target
+        #expect(lift.target == sharedTarget)
+        #expect(lift.baselinePrescription(format: estimated.format) != nil)
+
         #expect(estimated.context?.contains("Estimated 1RM is a heuristic") == true)
         #expect(estimated.trendAccessibilitySummary?.contains("Comparable sessions") == true)
         #expect(estimated.trendAccessibilitySummary?.contains("Trend method: heuristic") == true)
@@ -120,8 +126,8 @@ struct StrengthProgressTests {
         func check(weight: Double, reps: Int, reason: ProgressionReason, status: ExerciseStatus) {
             let option = liftOption(weight: weight, reps: reps, reason: reason, status: status)
             let dose = L10n.format("{1} × {2}", format.weight(weight), String(reps))
-            let expected = L10n.format("Existing next-session target: {1}", dose)
-            #expect(option.nextSessionGuidance(format: format) == expected)
+            let expected = L10n.format("Baseline progression prescription: {1}", dose)
+            #expect(option.baselinePrescription(format: format) == expected)
             #expect(option.targetEvidence?.contains(reason.evidence.level.displayName) == true)
             #expect(option.exerciseID == exercise.id)
         }
@@ -139,7 +145,7 @@ struct StrengthProgressTests {
         let cases: [(Double?, ProgressionReason)] = [(nil, .noHistory), (100, .noHistory), (nil, .repeatBaseline)]
         for (load, reason) in cases {
             let option = liftOption(weight: load, reps: 5, reason: reason, status: .notEnoughData)
-            #expect(option.nextSessionGuidance(format: format) == nil)
+            #expect(option.baselinePrescription(format: format) == nil)
             #expect(option.progressionStatus == L10n.text("Progression status: insufficient comparable history"))
         }
     }
