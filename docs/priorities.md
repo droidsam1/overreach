@@ -17,8 +17,7 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-1. [#824](https://github.com/droidsam1/overreach/issues/824) — Fail the size budget check when a budgeted file shrinks or is deleted.
-2. [#808](https://github.com/droidsam1/overreach/issues/808) — Extract Today readiness, recovery and movement presentation.
+1. [#808](https://github.com/droidsam1/overreach/issues/808) — Extract Today readiness, recovery and movement presentation.
 3. [#809](https://github.com/droidsam1/overreach/issues/809) — Extract Today rotation and strength choices.
 4. [#810](https://github.com/droidsam1/overreach/issues/810) — Extract Today week review, running plan and deload actions.
 5. [#811](https://github.com/droidsam1/overreach/issues/811) — Extract Today dashboard decisions and check-in presentation.
