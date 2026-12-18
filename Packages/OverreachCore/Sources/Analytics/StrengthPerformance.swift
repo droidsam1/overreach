@@ -13,6 +13,7 @@ public enum StrengthPerformance {
         public let weightKg: Double
         public let reps: Int
         public let rpe: Double?
+        let isComparableForProgression: Bool
     }
 
     public enum Record: Hashable, Sendable {
@@ -57,7 +58,9 @@ public enum StrengthPerformance {
                           let reps = set.reps, reps > 0 else { return nil }
                     return RecordedSet(
                         sessionID: session.id, exerciseID: entry.exerciseID, setID: set.id, date: session.startedAt,
-                        source: session.source, kind: set.kind, weightKg: weight, reps: reps, rpe: set.rpe
+                        source: session.source, kind: set.kind, weightKg: weight, reps: reps, rpe: set.rpe,
+                        isComparableForProgression: entry.countsForProgression
+                            && entry.targetForReview?.differentEquipment != true
                     )
                 }
             }
@@ -86,7 +89,9 @@ public enum StrengthPerformance {
     /// back squat, the two lifts with the smallest reported Epley bias in LeSuer et al. (1997).
     public static func estimatedOneRepMax(in sets: [RecordedSet], exercise: Exercise) -> [Estimate] {
         guard let version = equationVersion(for: exercise) else { return [] }
-        let candidates = sets.filter { $0.exerciseID == exercise.id && $0.source == .app }
+        let candidates = sets.filter {
+            $0.exerciseID == exercise.id && $0.source == .app && $0.isComparableForProgression
+        }
         let observations = bestInEachSession(candidates, tolerance: 0, value: estimate)
         return observations.compactMap { set in
             estimate(set).map { Estimate(set: set, weightKg: $0, equationVersion: version) }

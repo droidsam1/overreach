@@ -4,7 +4,7 @@ import Foundation
 import PresentationKit
 
 private let estimatedOneRepMaxExclusions = L10n.text(
-    "Estimated 1RM excludes warm-ups, drop sets, incomplete work, and excluded exercises."
+    "Estimated 1RM excludes warm-ups, drop sets, unfinished exercises, and sets with different equipment."
 )
 
 public enum PerformanceDistance: Int, CaseIterable, Identifiable, Sendable {
@@ -88,7 +88,7 @@ public struct PerformanceSeries: Identifiable, Sendable {
     let sources: Set<DataSourceKind>
 
     public var hasMultipleSources: Bool { sources.count > 1 }
-    let format: Format
+    public let format: Format
 
     public func axisLabel(_ value: Double) -> String {
         switch unit {
@@ -103,10 +103,9 @@ public struct PerformanceSeries: Identifiable, Sendable {
 public struct StrengthPerformanceOption: Identifiable, Sendable {
     public let id: String
     public let title: String
+    public var exerciseID: UUID { exercise.id }
     let exercise: Exercise
     let sets: [StrengthPerformance.RecordedSet]
-    let history: [ExerciseExposure]
-    let settings: ProgressionSettings
     let target: ExerciseTarget
     let status: ExerciseStatus
 }
@@ -209,11 +208,9 @@ struct PerformanceProgress {
                 Set(recorded.map(\.sessionID)).count
             }
             let history = ExerciseExposure.history(of: exercise.id, in: sessions)
-            let settings = resolvedSettings(
-                exercise: exercise, sessions: sessions, stored: storedSettings[exercise.id],
-                routines: routines, weightUnit: weightUnit
-            )
-            let last = sessions.filter { $0.entries.contains(where: { $0.exerciseID == exercise.id }) }
+            let last = sessions.filter { session in
+                session.isCompleted(through: now) && session.entries.contains { $0.exerciseID == exercise.id }
+            }
                 .max { $0.startedAt < $1.startedAt }
             let routine = last?.routineID.flatMap { id in routines.first { $0.id == id } }
             let resolved = RoutineExerciseTargets.resolve(
@@ -223,7 +220,7 @@ struct PerformanceProgress {
             let option = StrengthPerformanceOption(
                 id: exercise.id.uuidString, title: names[exercise.id] ?? exercise.name,
                 exercise: exercise, sets: exerciseSets,
-                history: history, settings: resolved.settings, target: resolved.target,
+                target: resolved.target,
                 status: LiftStatus.assess(
                     exerciseID: exercise.id, history: history, settings: resolved.settings, now: now
                 ).status
@@ -268,7 +265,10 @@ struct PerformanceProgress {
             observations, context: .init(through: now, profile: profile, calendar: calendar)
         )
         estimated.trend = trendText(trend)
-        let comparable = estimates.filter { window.contains($0.set.date) }
+        let trendWindow = PerformanceComparison(
+            through: CalendarDay(now, calendar: calendar), days: PerformanceTrend.strengthWindowDays, calendar: calendar
+        )
+        let comparable = estimates.filter { trendWindow.contains($0.set.date) }
         let dates = comparable.map { $0.set.date }
         let range: String
         if let first = dates.min(), let last = dates.max() {
@@ -279,30 +279,16 @@ struct PerformanceProgress {
         } else {
             range = L10n.text("No comparable sessions in this period")
         }
-        let targetLine = option.target.sets.compactMap { set -> String? in
-            guard let weight = set.weightKg else { return nil }
-            return L10n.format("{1} × {2}", format.weight(weight), String(set.reps))
-        }.first
-        let state: String
-        switch option.status {
-        case .notEnoughData: state = L10n.text("Progression status: insufficient comparable history")
-        case .progressing: state = L10n.text("Progression status: progressing")
-        case .holding: state = L10n.text("Progression status: holding")
-        case let .stalled(_): state = L10n.text("Progression status: stall finding")
-        }
         let estimateLimit = L10n.text("Estimated 1RM is a heuristic, not a measured max.")
         estimated.context = L10n.format("{1} · {2}", range, estimateLimit)
-        let exclusions = L10n.text(estimatedOneRepMaxExclusions)
+        let exclusions = estimatedOneRepMaxExclusions
         let method = L10n.text("Trend method: heuristic comparison of comparable session medians.")
-        let nextTarget = option.history.isEmpty ? nil : L10n.format(
-            "Existing next-session target: {1}", targetLine ?? L10n.text("Repeat the current prescription")
+        let minimumCoverage = L10n.text(
+            "The comparison needs three separate training days in each 28-day window and at least six weeks of history."
         )
-        estimated.trendAccessibilitySummary = [estimated.trend, range, exclusions, method, state, nextTarget]
-            .compactMap { $0 }
-            .joined(separator: " ")
-        if case .stalled = option.status {
-            estimated.trend = L10n.format("{1} · {2}", estimated.trend ?? "", L10n.text("Existing stall finding"))
-        }
+        estimated.trendAccessibilitySummary = [
+            estimated.trend, estimated.context, exclusions, method, minimumCoverage, option.progressionStatus
+        ].compactMap { $0 }.joined(separator: " ")
         if visible.contains(where: { $0.source == .app }), StrengthPerformance.equationVersion(for: exercise) != nil {
             series.append(estimated)
         }
@@ -320,19 +306,6 @@ struct PerformanceProgress {
             ))
         }
         return series.filter { !$0.points.isEmpty || $0.resultKind == .estimated }
-    }
-
-    private func resolvedSettings(
-        exercise: Exercise, sessions: [StrengthSession], stored: ProgressionSettings?, routines: [Routine],
-        weightUnit: WeightUnit
-    ) -> ProgressionSettings {
-        let last = sessions.filter { $0.entries.contains(where: { $0.exerciseID == exercise.id }) }
-            .max { $0.startedAt < $1.startedAt }
-        let routine = last?.routineID.flatMap { id in routines.first { $0.id == id } }
-        return ProgressionTargets.settings(
-            for: exercise, stored: stored, focus: stored?.focus ?? last?.focus ?? routine?.focus,
-            prescription: routine?.prescription(for: exercise.id), weightUnit: weightUnit
-        )
     }
 
     private func record(

@@ -181,7 +181,7 @@ public struct PerformanceProgressView<Plan: View>: View {
                         .accessibilityLabel(Text("Lift"))
                         .accessibilityValue(Text(lift.title))
                         .onChange(of: liftID) { strengthMetric = nil }
-
+                        LiftProgressGuidance(lift: lift, series: series, format: result.format)
                         metricPicker("Record", options: series, selected: result, binding: $strengthMetric)
                         Text(result.comparison).font(.subheadline)
                         coverage(result)
