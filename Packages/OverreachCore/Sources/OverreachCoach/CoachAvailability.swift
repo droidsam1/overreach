@@ -10,7 +10,7 @@ enum CoachAvailability {
         guard path != "-" else { throw CoachFailure.input }
         let data = try CoachInput.read(path, limit: CoachInput.planLimit)
         // Skip quoted strings when looking for trailing commas and non-integer number tokens.
-        let tokens = #/"(?:[^"\\]|\\.)*"|(,[ \t\r\n]*[}\]]|[0-9][.eE])/#
+        let tokens = #/"(?:[^"\\]|\\.)*"|(,[ \t\r\n]*[}\]]|[0-9][.eE])/#.matchingSemantics(.unicodeScalar)
         guard let text = String(data: data, encoding: .utf8),
               !text.matches(of: tokens).contains(where: { $0.output.1 != nil }),
               let document = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
