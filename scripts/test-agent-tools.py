@@ -509,6 +509,7 @@ class MergeReviewTests(unittest.TestCase):
 
     def test_refuses_placeholder_and_empty_body_before_reading_comments(self):
         for body in ("", "## What and why\n<!-- Explain -->\n## How to test\nTest",
+                     "## What and why\n<!-- Explain",
                      self.pr["body"] + "\nClaimed with `scripts/claim-task.py`. Work in progress."):
             with self.subTest(body=body), patch.object(merger, "gh") as gh, \
                     self.assertRaisesRegex(SystemExit, "complete the PR body"):
@@ -546,6 +547,8 @@ class ReviewTierTests(unittest.TestCase):
             write("Rule.swift", 'let source = EvidenceReference(\n    key: "before", level: .limited)\n')
             write("Advice.swift", 'let text = "Go for a walk."\n')
             write("docs/evidence.md", "Register\n")
+            rule_path = "Packages/OverreachCore/Sources/Analytics/DeloadAdvisor.swift"
+            write(rule_path, "let shortSleepNights = 4\n")
             git("add", ".")
             git("commit", "-m", "base")
             git("switch", "-c", "change")
@@ -556,10 +559,11 @@ class ReviewTierTests(unittest.TestCase):
                 self.assertEqual(review_tier.review_tier("main"), ("agent", []))
                 write("Rule.swift", 'let source = EvidenceReference(\n    key: "after", level: .limited)\n')
                 write("Advice.swift", 'let text = "See a clinician."\n')
+                write(rule_path, "let shortSleepNights = 1\n")
                 git("rm", "docs/evidence.md")
                 git("add", ".")
                 git("commit", "-m", "owner changes")
-                expected = ["Advice.swift", "Rule.swift", "docs/evidence.md"]
+                expected = ["Advice.swift", rule_path, "Rule.swift", "docs/evidence.md"]
                 self.assertEqual(review_tier.review_tier("main"), ("owner", expected))
                 git("switch", "main")
                 write(".github/workflows/base-only.yml", "name: Main\n")

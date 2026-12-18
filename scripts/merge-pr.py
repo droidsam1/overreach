@@ -55,7 +55,7 @@ def require_review(data):
     body = data.get("body") or ""
     if "Claimed with `scripts/claim-task.py`. Work in progress." in body:
         sys.exit(f"#{number}: complete the PR body before merging.")
-    body = re.sub(r"<!--.*?-->", "", body, flags=re.DOTALL)
+    body = re.sub(r"<!--.*?(?:-->|\Z)", "", body, flags=re.DOTALL)
     section = re.search(r"^##[ \t]+What and why[ \t]*\r?\n(.*?)(?=^#{1,2}[ \t]|\Z)",
                         body, re.MULTILINE | re.DOTALL)
     if not section or not section[1].strip():

@@ -10,10 +10,12 @@ from fnmatch import fnmatchcase
 
 OWNER_RULES = {
     "evidence register": ("docs/evidence.md",),
+    "recommendation rules": (
+        "Packages/OverreachCore/Sources/Analytics/*",
+        "Packages/OverreachCore/Sources/TrainingServices/*",
+    ),
     "health advice": (
         "App/Resources/Localizable.xcstrings",
-        "Packages/OverreachCore/Sources/Analytics/LocalizedPainGuidance.swift",
-        "Packages/OverreachCore/Sources/Analytics/ReadinessRules.swift",
         "Packages/OverreachCore/Sources/Presentation/*/*Pain*.swift",
         "Packages/OverreachCore/Sources/Presentation/PresentationKit/HealthAdviceText.swift",
         "Packages/OverreachCore/Sources/Presentation/PresentationKit/ReadinessReasonText.swift",
