@@ -1,0 +1,19 @@
+{
+  "App/Sources/AppContainer.swift": 517,
+  "App/Sources/RootView.swift": 530,
+  "Packages/OverreachCore/Sources/AIExchange/PlanHybrid.swift": 507,
+  "Packages/OverreachCore/Sources/AIExchange/PlanImporter.swift": 578,
+  "Packages/OverreachCore/Sources/AIExchange/PlanSchemaV2.swift": 952,
+  "Packages/OverreachCore/Sources/Analytics/ReadinessRules.swift": 651,
+  "Packages/OverreachCore/Sources/GarminImport/GarminService.swift": 516,
+  "Packages/OverreachCore/Sources/Presentation/AssistantPresentation/PlanImportModel.swift": 537,
+  "Packages/OverreachCore/Sources/Presentation/HistoryPresentation/HistoryModel.swift": 679,
+  "Packages/OverreachCore/Sources/Presentation/PlanPresentation/PlanModel.swift": 1167,
+  "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayModel.swift": 2271,
+  "Packages/OverreachCore/Sources/Presentation/TrendsPresentation/RecoveryProgressModel.swift": 616,
+  "Packages/OverreachCore/Sources/Presentation/WorkoutPresentation/WorkoutModel.swift": 1721,
+  "Packages/OverreachKit/Sources/FeaturePlan/PlanView.swift": 799,
+  "Packages/OverreachKit/Sources/FeatureToday/TodayView.swift": 1159,
+  "Packages/OverreachKit/Sources/FeatureTrends/PerformanceProgressView.swift": 525,
+  "Packages/OverreachKit/Sources/FeatureWorkout/WorkoutView.swift": 783
+}

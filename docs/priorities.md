@@ -20,6 +20,17 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 8. [#508](https://github.com/droidsam1/overreach/issues/508) — Prescribe running intensities and evaluate plans for performance goals.
 15. [#658](https://github.com/droidsam1/overreach/issues/658) — Connect personal lifting trends to next-session guidance.
 16. [#661](https://github.com/droidsam1/overreach/issues/661) — Connect running goal progress to a practical training pathway.
+17. [#808](https://github.com/droidsam1/overreach/issues/808) — Extract Today readiness, recovery and movement presentation.
+18. [#809](https://github.com/droidsam1/overreach/issues/809) — Extract Today rotation and strength choices.
+19. [#810](https://github.com/droidsam1/overreach/issues/810) — Extract Today week review, running plan and deload actions.
+20. [#811](https://github.com/droidsam1/overreach/issues/811) — Extract Today dashboard decisions and check-in presentation.
+21. [#812](https://github.com/droidsam1/overreach/issues/812) — Extract workout draft data and set editing.
+22. [#813](https://github.com/droidsam1/overreach/issues/813) — Extract workout setup, progression choice and exercise preparation.
+23. [#814](https://github.com/droidsam1/overreach/issues/814) — Extract workout equipment editing and draft recovery.
+24. [#815](https://github.com/droidsam1/overreach/issues/815) — Extract Plan running and hybrid calendar extensions.
+25. [#816](https://github.com/droidsam1/overreach/issues/816) — Extract Plan display rows, recovery and replanning.
+26. [#817](https://github.com/droidsam1/overreach/issues/817) — Extract Today view prompts and deload sections.
+27. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
 
 ## Tracking
 

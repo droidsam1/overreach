@@ -15,8 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # compare source budgets with origin/main
       - name: Check repository rules
         run: python3 scripts/check-repo.py
+      - name: Check Swift source file budgets
+        run: python3 scripts/file-size-budget.py --check
+      - name: Test Swift source file budgets
+        run: python3 scripts/test-file-size-budget.py
       - name: Test priority selection
         run: python3 scripts/test-priority-queue.py
       - name: Test agent tools

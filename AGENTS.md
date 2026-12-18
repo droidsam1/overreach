@@ -78,6 +78,8 @@ Stored data and Localization cost the most rework when missed. iPhone flows and 
 [iPhone UX guide](docs/design/iphone-ux.md). Changing the Today recommendation: start from
 [how Today decides](docs/design/today-flow.md).
 
+When a change would grow a [budgeted Swift file](scripts/file-size-budget.json), put the new behavior in a new type or file.
+
 ## Working in parallel
 
 - Group dependent changes with one owner. Start with at most two subagents for independent workstreams.
