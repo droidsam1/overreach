@@ -118,11 +118,13 @@ enum CoachInput {
         return day
     }
 
-    func snapshot(day: CalendarDay, calendar: Calendar) throws -> PlanEvaluationSnapshot {
+    func snapshot(
+        day: CalendarDay, calendar: Calendar, availability: [CalendarDay: PlanEvaluationSnapshot.Availability]
+    ) throws -> PlanEvaluationSnapshot {
         switch self {
         case let .context(pack):
             do {
-                return try ContextPlanSnapshot.make(pack, today: day, calendar: calendar)
+                return try ContextPlanSnapshot.make(pack, today: day, calendar: calendar, availability: availability)
             } catch ContextPlanSnapshot.Failure.missingCatalog {
                 throw CoachFailure.missingCatalog
             } catch {
@@ -131,7 +133,7 @@ enum CoachInput {
         case let .backup(backup):
             return .init(today: day, calendar: calendar, exercises: Self.exercises(backup),
                          routines: backup.routines, settings: Self.settings(backup), profile: backup.profile,
-                         runs: backup.garmin?.runs, strengthSessions: backup.sessions)
+                         runs: backup.garmin?.runs, availability: availability, strengthSessions: backup.sessions)
         }
     }
 

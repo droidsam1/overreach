@@ -73,7 +73,8 @@ enum OverreachCoach {
             try emit(ResultDocument(source: source.fidelity, result: source.report(day: day, calendar: calendar)))
             return 0
         }
-        let snapshot = try source.snapshot(day: day, calendar: calendar)
+        let availability = try options.availability.map { try CoachAvailability.load($0, calendar: calendar) } ?? [:]
+        let snapshot = try source.snapshot(day: day, calendar: calendar, availability: availability)
         try checkProjectionLimits(snapshot)
         if command == "current" {
             try emit(ResultDocument(source: source.fidelity, result: PlanImporter.currentPlan(snapshot: snapshot)))

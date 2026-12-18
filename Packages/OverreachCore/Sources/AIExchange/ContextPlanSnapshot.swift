@@ -9,7 +9,8 @@ public enum ContextPlanSnapshot {
     }
 
     public static func make(
-        _ pack: ContextPack, today: CalendarDay, calendar: Calendar
+        _ pack: ContextPack, today: CalendarDay, calendar: Calendar,
+        availability: [CalendarDay: PlanEvaluationSnapshot.Availability] = [:]
     ) throws -> PlanEvaluationSnapshot {
         guard !pack.catalog.isEmpty else { throw Failure.missingCatalog }
         let records = AthleteAnalysisRecords(pack, calendar: calendar)
@@ -41,7 +42,8 @@ public enum ContextPlanSnapshot {
             today: today, calendar: calendar, exercises: exercises, routines: routines,
             settings: Dictionary(settings, uniquingKeysWith: { first, _ in first }), profile: profile,
             runs: records.runs.isEmpty ? nil : records.runs.map(\.value),
-            strengthSessions: records.sessions.map(\.value), coversPreviousRunningWeek: coversPreviousWeek
+            availability: availability, strengthSessions: records.sessions.map(\.value),
+            coversPreviousRunningWeek: coversPreviousWeek
         )
     }
 

@@ -18,6 +18,12 @@ struct ContextPlanSnapshotTests {
                                                calendar: calendar)
         let pack = try ContextMessage.decode(ContextMessage.json(context))
         let snapshot = try ContextPlanSnapshot.make(pack, today: day, calendar: calendar)
+        #expect(snapshot.availability.isEmpty)
+        let availability: [CalendarDay: PlanEvaluationSnapshot.Availability] = [
+            day: .init(strengthSlots: 1, runSlots: 0)
+        ]
+        let constrained = try ContextPlanSnapshot.make(pack, today: day, calendar: calendar, availability: availability)
+        #expect(constrained.availability == availability)
         #expect(snapshot.routines.map(\.id) == [routine.id])
         #expect(snapshot.routines.first?.skillGoal?.measure == .reps)
         #expect(snapshot.routines.first?.skillGoal?.target == 8)

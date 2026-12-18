@@ -40,6 +40,19 @@ a Linux Swift environment, such as WSL or the repository's `swift:6.0` Docker en
   The defaults are the context's last day or the backup creation day, UTC, and Monday. Weekday numbers run from
   1 (Sunday) to 7 (Saturday). Set the date and calendar to those of the target install for the closest match.
 
+## Weekly availability
+
+Pass `--availability FILE` to `simulate`, `compare`, `validate` or `export` with either source.
+
+```json
+{"format":"overreach.availability","version":1,"weeks":[{"weekStart":"2027-01-04","strengthSlots":1,"runSlots":0}]}
+```
+
+Weeks are keyed by block week start. Each `weekStart` is a unique calendar date in `YYYY-MM-DD` form.
+Both slot counts are integers from 0 to 14. Missing weeks have no availability limit. A malformed
+file returns exit 3. Evaluation warnings use `strengthAvailability` and `runAvailability` when the
+plan calls for more sessions than the supplied slots.
+
 ## Run a dry run and export
 
 ```sh

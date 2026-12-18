@@ -109,11 +109,14 @@ def load_snapshot(path):
 
 
 class Coach:
-    def __init__(self, executable, snapshot):
+    def __init__(self, executable, snapshot, availability=None):
         self.executable = executable
         self.snapshot = snapshot
+        self.availability = availability
 
     def run(self, command, *args):
+        if self.availability is not None and command in {"simulate", "compare", "validate", "export"}:
+            args = (*args, "--availability", self.availability)
         process = subprocess.run(
             [self.executable, command, *args], input=self.snapshot if command != "schema" else b"",
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env={"LC_ALL": "C"},
@@ -254,12 +257,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--coach", required=True, help="Absolute path to the trusted overreach-coach executable")
     parser.add_argument("--snapshot", required=True, help="Absolute path to one Assistant context export")
+    parser.add_argument("--availability", type=Path, help="Path to weekly availability JSON")
     args = parser.parse_args()
     try:
         executable = Path(args.coach)
         if not executable.is_absolute() or not executable.is_file() or not os.access(executable, os.X_OK):
             raise ValueError()
-        coach = Coach(str(executable), load_snapshot(args.snapshot))
+        coach = Coach(str(executable), load_snapshot(args.snapshot),
+                      str(args.availability.absolute()) if args.availability is not None else None)
     except (ValueError, AttributeError, TypeError, RecursionError, OSError):
         print("Could not open the configured executable or context.", file=sys.stderr)
         return 2

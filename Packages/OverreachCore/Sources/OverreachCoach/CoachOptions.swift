@@ -10,10 +10,11 @@ struct CoachOptions {
         "catalog --input FILE [--source context|backup]",
         "current --input FILE [source and calendar options]",
         "report --input FILE [source and calendar options]",
-        "simulate --input FILE --candidate FILE [source and calendar options]",
-        "compare --input FILE --candidate FILE [source and calendar options]",
-        "validate --input FILE --candidate FILE [--plan-version N] [source and calendar options]",
-        "export --input FILE --candidate FILE --output FILE --plan-version N [source and calendar options]"
+        "simulate --input FILE --candidate FILE [--availability FILE] [source and calendar options]",
+        "compare --input FILE --candidate FILE [--availability FILE] [source and calendar options]",
+        "validate --input FILE --candidate FILE [--plan-version N] [--availability FILE] [source and calendar options]",
+        "export --input FILE --candidate FILE --output FILE --plan-version N " +
+            "[--availability FILE] [source and calendar options]"
     ]
 
     private let values: [String: String]
@@ -21,6 +22,7 @@ struct CoachOptions {
     let planVersion: Int?
 
     var input: String? { values["--input"] }
+    var availability: String? { values["--availability"] }
     var candidate: String? { values["--candidate"] }
     var output: String? { values["--output"] }
     var source: String { values["--source"] ?? "context" }
@@ -65,7 +67,7 @@ struct CoachOptions {
     private static func allowedOptions(for command: String) throws -> Set<String> {
         let source: Set<String> = ["--input", "--source"]
         let calendar = source.union(["--as-of", "--time-zone", "--week-start"])
-        let evaluation = calendar.union(["--candidate"])
+        let evaluation = calendar.union(["--candidate", "--availability"])
         switch command {
         case "schema": return ["--plan-version"]
         case "catalog": return source

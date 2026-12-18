@@ -29,15 +29,14 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 10. [#816](https://github.com/droidsam1/overreach/issues/816) — Extract Plan display rows, recovery and replanning.
 11. [#817](https://github.com/droidsam1/overreach/issues/817) — Extract Today view prompts and deload sections.
 12. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
-13. [#759](https://github.com/droidsam1/overreach/issues/759) — Validate coaching plans against weekly availability.
-14. [#760](https://github.com/droidsam1/overreach/issues/760) — Add three synthetic coaching contexts and benchmark checks.
-15. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
-16. [#762](https://github.com/droidsam1/overreach/issues/762) — Add seven synthetic coaching benchmark scenarios.
-17. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
-18. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
-19. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
-20. [#661](https://github.com/droidsam1/overreach/issues/661) — Connect running goal progress to a practical training pathway.
-21. [#658](https://github.com/droidsam1/overreach/issues/658) — Connect personal lifting trends to next-session guidance.
+13. [#760](https://github.com/droidsam1/overreach/issues/760) — Add three synthetic coaching contexts and benchmark checks.
+14. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
+15. [#762](https://github.com/droidsam1/overreach/issues/762) — Add seven synthetic coaching benchmark scenarios.
+16. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
+17. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
+18. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
+19. [#661](https://github.com/droidsam1/overreach/issues/661) — Connect running goal progress to a practical training pathway.
+20. [#658](https://github.com/droidsam1/overreach/issues/658) — Connect personal lifting trends to next-session guidance.
 
 ## Tracking
 

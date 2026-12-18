@@ -102,6 +102,7 @@ def main():
         assert not artifact.exists()
 
         plan["routines"][0]["exercises"] = ["Synthetic Press"]
+        plan["blocks"][0]["sessionsPerWeek"] = 2
         plan["blocks"][0]["weekAdjustments"] = [{"week": 1, "routineVariants": [{
             "routine": "test-day", "reason": "returnAfterBreak", "exercises": [{
                 "exercise": "Synthetic Press", "workingSets": 2, "reps": 5, "targetRPE": 6,
@@ -112,9 +113,24 @@ def main():
         accepted = run("compare", *evaluation)["result"]
         assert accepted["canImport"] and accepted["proposed"]["blocks"][0]["id"] == "test-block"
         assert run("validate", *evaluation)["result"] == accepted
+        availability = folder / "availability.json"
+        week = {"weekStart": plan["startDate"], "strengthSlots": 1, "runSlots": 0}
+        document = {"format": "overreach.availability", "version": 1, "weeks": [week]}
+        write_json(availability, document)
+        assert "strengthAvailability" not in {warning["code"] for warning in accepted["warnings"]}
+        for command in ("simulate", "compare", "validate"):
+            constrained = run(command, *evaluation, "--availability", availability)["result"]
+            assert "strengthAvailability" in {warning["code"] for warning in constrained["warnings"]}
+        run("current", *options, "--availability", availability, status=2)
+        for weeks in ([week, week], [dict(week, weekStart="2027-02-29")],
+                      [dict(week, runSlots=True)], [dict(week, strengthSlots=15)],
+                      [dict(week, strengthSlots=1.5)], [dict(week, extra=0)]):
+            write_json(availability, dict(document, weeks=weeks))
+            run("validate", *evaluation, "--availability", availability, status=3)
+        write_json(availability, document)
         run("export", *evaluation, "--output", artifact, "--plan-version", 1, status=3)
         assert not artifact.exists()
-        assert run("export", *export)["result"]["planVersion"] == 2
+        assert run("export", *export, "--availability", availability)["result"]["planVersion"] == 2
         assert artifact.read_bytes() == candidate.read_bytes()
         assert json.loads(artifact.read_bytes()) == plan
         check_mcp(root / "scripts" / "overreach-mcp.py", executable, context_file, dict(context), plan, run)
@@ -140,6 +156,12 @@ def main():
         write_json(context_file, backup)
         assert run("catalog", *options, "--source", "backup")["result"]
         assert run("report", *options, "--source", "backup")["source"] == "backupWithBundledCatalog"
+        backup_plan = dict(plan, routines=[dict(plan["routines"][0], exercises=["Bench Press (Barbell)"])],
+                           blocks=[dict(plan["blocks"][0], weekAdjustments=[])])
+        write_json(candidate, backup_plan)
+        result = run("validate", *evaluation, "--source", "backup", "--as-of", plan["startDate"],
+                     "--availability", availability)["result"]
+        assert "strengthAvailability" in {warning["code"] for warning in result["warnings"]}
         run("catalog", *options, status=3)
 
 
@@ -160,6 +182,8 @@ def check_mcp(script, executable, context_file, context, plan, run):
         return request("tools/call", {"name": name, "arguments": args})["result"]
 
     launch = [sys.executable, str(script), "--coach", executable, "--snapshot", str(context_file)]
+    availability = context_file.with_name("availability.json")
+    availability_args = ("--availability", str(availability))
     options = ("--input", context_file)
     candidate_file = context_file.with_name("candidate.json")
     context["sessions"] = [{
@@ -176,9 +200,9 @@ def check_mcp(script, executable, context_file, context, plan, run):
         "get_current_plan": run("current", *options),
         "get_exercise_catalog": run("catalog", *options),
         "get_plan_schema": run("schema", "--plan-version", 2),
-        "evaluate_plan": run("validate", *options, "--plan-version", 2, "--candidate", candidate_file),
+        "evaluate_plan": run("validate", *options, "--plan-version", 2, "--candidate", candidate_file, *availability_args),
     }
-    with subprocess.Popen(launch, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+    with subprocess.Popen([*launch, *availability_args], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
         try:
             assert request("tools/list")["error"]["code"] == -32002
             assert request("ping", request_id="ping")["result"] == {}

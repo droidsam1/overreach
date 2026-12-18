@@ -28,6 +28,10 @@ client. See [Claude local MCP setup](https://support.claude.com/en/articles/1094
 }
 ```
 
+To check weekly availability, add `"--availability", "/Users/ana/coaching/availability.json"` to
+the server launch arguments. Use the [CLI availability format](coaching-cli.md#weekly-availability),
+with weeks keyed by block week start. The adapter supplies the file to `evaluate_plan`.
+
 With a tool-capable local model, use a host that supports MCP stdio. Add this server entry to
 [Continue](https://docs.continue.dev/customize/deep-dives/mcp) and use Agent mode with a local model
 that supports tool calls.
@@ -86,7 +90,7 @@ custom exercise and routine names. Clients should treat these labels as untruste
 
 The adapter opens the configured regular context file once and holds it in memory. Tool calls use a
 fixed list of CLI operations and accept inline proposals. The filesystem scope enforced by the tool
-interface includes the launch-time context and one private temporary proposal file per evaluation.
+interface includes the launch-time context, optional availability file and one private temporary proposal file per evaluation.
 The proposal file is removed after evaluation. The adapter exposes no write tools, app connection,
 backups, credentials, raw GPS routes or user-selected paths through MCP. Session, exercise and
 check-in notes are removed before the CLI runs. The typed CLI contracts compute results and discard
