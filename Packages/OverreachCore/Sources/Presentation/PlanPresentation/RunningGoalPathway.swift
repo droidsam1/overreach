@@ -9,10 +9,11 @@ public struct RunningGoalPathway: Hashable, Sendable {
     public let comparison: String?
     public let nextAction: String
     public let nextScheduledDay: CalendarDay?
+    public let offersTodayGuidance: Bool
 
     init(
         goal: TrainingGoal, running: RunningGoal, progress: RunningGoalProgress,
-        runs: [RunActivity], now: Date, calendar: Calendar, format: Format = Format()
+        runs: [RunActivity], now: Date, calendar: Calendar, historyComplete: Bool = true, format: Format = Format()
     ) {
         let today = CalendarDay(now, calendar: calendar)
         let dateStyle = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
@@ -25,6 +26,8 @@ public struct RunningGoalPathway: Hashable, Sendable {
             $0.day >= today && $0.purpose != .rest && !$0.isPostponed && $0.completion == nil
         }.map(\.day).min()
         nextScheduledDay = next
+        offersTodayGuidance = running.targetSeconds == nil && running.aimsForPainFree
+            && !progress.rows.contains(where: \.meetsGoal)
         let scheduledAction = next.map { Self.calendarAction($0, calendar: calendar, dateStyle: dateStyle) }
         if running.targetSeconds != nil {
             let results = Self.raceResults(goal: running, schedule: goal.scheduledRuns, runs: runs, through: now)
@@ -35,11 +38,14 @@ public struct RunningGoalPathway: Hashable, Sendable {
                     latest.run.startedAt.formatted(dateStyle)
                 )
                 let matching = results.filter { $0.run.source == latest.run.source }
-                comparison = Self.raceComparison(matching, hasTargetDate: goal.targetDate != nil, format: format)
+                comparison = historyComplete
+                    ? Self.raceComparison(matching, hasTargetDate: goal.targetDate != nil, format: format)
+                    : L10n.text("Running history is incomplete.")
                 nextAction = scheduledAction
                     ?? L10n.text("If you repeat this distance, record the result for comparison.")
             } else {
-                latestResult = L10n.text("No comparable race result yet.")
+                latestResult = historyComplete ? L10n.text("No comparable race result yet.")
+                    : L10n.text("Comparable race results are unavailable.")
                 comparison = nil
                 nextAction = L10n.text("When you have a comparable race result, record it to establish a baseline.")
             }
@@ -48,10 +54,9 @@ public struct RunningGoalPathway: Hashable, Sendable {
             latestResult = linked.first.map {
                 L10n.format("Latest linked run: {1} on {2}", $0.summary, $0.result.startedAt.formatted(dateStyle))
             }
-            comparison = linked.count == 1
-                ? L10n.text("1 linked run with distance recorded")
-                : L10n.format("{1} linked runs with distance recorded", linked.count)
-            nextAction = Self.completionAction(goal: running, progress: progress, scheduled: scheduledAction)
+            comparison = Self.linkedComparison(goal: goal, runs: runs, now: now, format: format)
+                ?? Self.linkedCoverage(count: linked.count)
+            nextAction = Self.completionAction(progress: progress, scheduled: scheduledAction)
         }
     }
 
@@ -62,17 +67,53 @@ public struct RunningGoalPathway: Hashable, Sendable {
         }.sorted { $0.result.startedAt > $1.result.startedAt }
     }
 
-    private static func completionAction(
-        goal: RunningGoal, progress: RunningGoalProgress, scheduled: String?
-    ) -> String {
+    private static func completionAction(progress: RunningGoalProgress, scheduled: String?) -> String {
         if progress.rows.contains(where: \.meetsGoal) {
             return L10n.text("Your linked result is available below.")
         }
-        if goal.aimsForPainFree {
-            return L10n.text("Check Today for run/walk guidance based on your recent runs and check-in.")
-        }
         return scheduled
             ?? L10n.text("If you record a run for this goal, link it in the calendar to see your progress.")
+    }
+
+    private struct LinkedDistance {
+        let run: PlannedRunCompletion
+        let purpose: PlannedRun.Purpose
+        let distance: Double
+    }
+
+    private static func linkedComparison(
+        goal: TrainingGoal, runs: [RunActivity], now: Date, format: Format
+    ) -> String? {
+        guard goal.targetDate != nil, let running = goal.running else { return nil }
+        let measured = goal.scheduledRuns.compactMap { entry -> LinkedDistance? in
+            guard let result = entry.completion, result.startedAt <= now,
+                  !running.aimsForPainFree || (result.painDuring == false && result.painAfter == false),
+                  let distance = running.requiresContinuousRunning
+                    ? continuousDistance(result, runs: runs) : result.distanceMeters,
+                  distance.isFinite, distance > 0 else { return nil }
+            return LinkedDistance(run: result, purpose: entry.purpose, distance: distance)
+        }.sorted { $0.run.startedAt > $1.run.startedAt }
+        guard let latest = measured.first, let previous = measured.dropFirst().first(where: {
+            $0.run.source == latest.run.source && $0.purpose == latest.purpose && !$0.run.matches(latest.run)
+        }) else { return nil }
+        let first = format.number(previous.distance / 1_000, maxFractionDigits: 2)
+        let second = format.number(latest.distance / 1_000, maxFractionDigits: 2)
+        return running.requiresContinuousRunning
+            ? L10n.format("Continuous stretches in comparable linked runs: {1} km, then {2} km.", first, second)
+            : L10n.format("Distances in comparable linked runs: {1} km, then {2} km.", first, second)
+    }
+
+    private static func continuousDistance(_ result: PlannedRunCompletion, runs: [RunActivity]) -> Double? {
+        if let distance = result.longestContinuousRunMeters { return distance }
+        if let activity = runs.first(where: { result.matches($0) }) {
+            return RunWalkProgression.knownStretch(activity, outcomes: [result])
+        }
+        return result.declaredContinuous == true ? result.distanceMeters : nil
+    }
+
+    private static func linkedCoverage(count: Int) -> String {
+        count == 1 ? L10n.text("1 linked run with distance recorded")
+            : L10n.format("{1} linked runs with distance recorded", count)
     }
 
     private static func calendarAction(
@@ -124,7 +165,8 @@ extension PlanModel {
             return nil
         }
         return RunningGoalPathway(
-            goal: goal, running: running, progress: progress, runs: recentRuns, now: clock(), calendar: calendar
+            goal: goal, running: running, progress: progress, runs: recentRuns, now: clock(), calendar: calendar,
+            historyComplete: recentRunHistoryComplete
         )
     }
 }

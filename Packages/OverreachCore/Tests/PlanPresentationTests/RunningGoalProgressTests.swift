@@ -10,8 +10,10 @@ struct RunningGoalProgressTests {
     private let now = Date(timeIntervalSince1970: 1_790_000_000)
     private let calendar = Calendar(identifier: .gregorian)
 
-    private func linkedRun(id: String = "watch", distance: Double = 5_000, duration: Double = 900) -> PlannedRun {
-        let start = now.addingTimeInterval(-86_400)
+    private func linkedRun(
+        id: String = "watch", distance: Double = 5_000, duration: Double = 900, daysAgo: Int = 1
+    ) -> PlannedRun {
+        let start = now.addingTimeInterval(-Double(daysAgo) * 86_400)
         let activity = RunActivity(id: id, source: .garmin, startedAt: start, durationSeconds: duration,
                                    distanceMeters: distance)
         return PlannedRun(day: CalendarDay(start, calendar: calendar), purpose: .race,
@@ -59,6 +61,27 @@ struct RunningGoalProgressTests {
         #expect(updated.nextAction != pathway.nextAction)
     }
 
+    @Test func completionComparisonUsesGoalRelevantMeasurements() {
+        let report = linkedRun(id: "first", distance: 4_000, daysAgo: 12)
+        let latest = linkedRun(id: "second", distance: 5_000)
+        let target = CalendarDay(now, calendar: calendar).adding(days: 14, calendar: calendar)
+
+        func comparison(for running: RunningGoal) -> String? {
+            var goal = TrainingGoal(kind: .hybrid, targetDate: target, running: running)
+            goal.setRunningSchedule([report, latest])
+            let progress = RunningGoalProgress(goal: running, schedule: goal.scheduledRuns, calendar: calendar)
+            return RunningGoalPathway(goal: goal, running: running, progress: progress,
+                                      runs: [], now: now, calendar: calendar).comparison
+        }
+
+        #expect(comparison(for: RunningGoal(distanceMeters: 10_000))
+            == "Distances in comparable linked runs: 4 km, then 5 km.")
+        #expect(comparison(for: RunningGoal(distanceMeters: 10_000, requiresContinuousRunning: true))
+            == "2 linked runs with distance recorded")
+        #expect(comparison(for: RunningGoal(distanceMeters: 10_000, aimsForPainFree: true))
+            == "2 linked runs with distance recorded")
+    }
+
     @Test func timePathwayComparesOnlyMeasuredSameSourceRaces() {
         let running = RunningGoal(distanceMeters: 5_000, targetSeconds: 1_200)
         var goal = TrainingGoal(kind: .hybrid, running: running)
@@ -71,9 +94,9 @@ struct RunningGoalProgressTests {
                         durationSeconds: elapsed, distanceMeters: meters, elapsedSeconds: elapsed, kind: .race)
         }
 
-        func pathway(_ runs: [RunActivity], goal: TrainingGoal) -> RunningGoalPathway {
+        func pathway(_ runs: [RunActivity], goal: TrainingGoal, historyComplete: Bool = true) -> RunningGoalPathway {
             RunningGoalPathway(goal: goal, running: running, progress: progress, runs: runs,
-                               now: now, calendar: calendar)
+                               now: now, calendar: calendar, historyComplete: historyComplete)
         }
 
         let first = race("first", daysAgo: 12, elapsed: 1_260)
@@ -89,6 +112,11 @@ struct RunningGoalProgressTests {
         let same = race("repeat", daysAgo: 1, elapsed: 1_200)
         let stable = pathway([latest, same], goal: goal)
         #expect(stable.comparison == "Latest two of 2 comparable races: same recorded time.")
+        let unavailable = pathway([], goal: goal, historyComplete: false)
+        #expect(unavailable.latestResult == "Comparable race results are unavailable.")
+        let partial = pathway([latest, same], goal: goal, historyComplete: false)
+        #expect(partial.latestResult?.contains("20:00") == true)
+        #expect(partial.comparison == "Running history is incomplete.")
     }
 
     @Test func usesTheSameMeasuredRunForDistanceTimeAndPain() async throws {

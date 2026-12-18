@@ -7,11 +7,16 @@ import SwiftUI
 public struct PlanProgressView<Performance: View>: View {
     private let model: PlanModel
     private let performanceSummary: String?
+    private let onOpenToday: (() -> Void)?
     private let performance: Performance
 
-    public init(model: PlanModel, performanceSummary: String? = nil, @ViewBuilder performance: () -> Performance) {
+    public init(
+        model: PlanModel, performanceSummary: String? = nil, onOpenToday: (() -> Void)? = nil,
+        @ViewBuilder performance: () -> Performance
+    ) {
         self.model = model
         self.performanceSummary = performanceSummary
+        self.onOpenToday = onOpenToday
         self.performance = performance()
     }
 
@@ -37,7 +42,7 @@ public struct PlanProgressView<Performance: View>: View {
                 }
                 if let progress = model.runningGoalProgress, let pathway = model.runningGoalPathway {
                     NavigationLink {
-                        RunningGoalProgressView(model: model)
+                        RunningGoalProgressView(model: model, onOpenToday: onOpenToday)
                     } label: {
                         Card {
                             VStack(alignment: .leading, spacing: Spacing.xSmall) {

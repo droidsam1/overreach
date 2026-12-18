@@ -4106,23 +4106,6 @@
         }
       }
     },
-    "Check Today for run/walk guidance based on your recent runs and check-in.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consulta Hoy para ver la guía de correr y caminar según tus últimas carreras y tu evaluación."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consulta Hoxe para ver a guía de correr e camiñar segundo as túas últimas carreiras e a túa avaliación."
-          }
-        }
-      }
-    },
     "Check and save": {
       "extractionState": "manual",
       "localizations": {
@@ -5003,6 +4986,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Próximo bloque: {1}"
+          }
+        }
+      }
+    },
+    "Comparable race results are unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los resultados de competiciones comparables no están disponibles."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os resultados de competicións comparables non están dispoñibles."
           }
         }
       }
@@ -6057,6 +6057,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreira continua non rexistrada"
+          }
+        }
+      }
+    },
+    "Continuous stretches in comparable linked runs: {1} km, then {2} km.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tramos continuos en carreras comparables vinculadas: {1} km, luego {2} km."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tramos continuos en carreiras comparables ligadas: {1} km, logo {2} km."
           }
         }
       }
@@ -8403,6 +8420,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Distancia non dispoñible"
+          }
+        }
+      }
+    },
+    "Distances in comparable linked runs: {1} km, then {2} km.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancias en carreras comparables vinculadas: {1} km, luego {2} km."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancias en carreiras comparables ligadas: {1} km, logo {2} km."
           }
         }
       }
@@ -20170,6 +20204,23 @@
         }
       }
     },
+    "Open Today": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Hoy"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Hoxe"
+          }
+        }
+      }
+    },
     "Open Train": {
       "extractionState": "manual",
       "localizations": {
@@ -26609,6 +26660,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Progreso do obxectivo de carreira"
+          }
+        }
+      }
+    },
+    "Running history is incomplete.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El historial de carreras está incompleto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O historial de carreiras está incompleto."
           }
         }
       }

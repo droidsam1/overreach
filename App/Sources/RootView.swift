@@ -118,9 +118,9 @@ struct RootView: View {
         TrendsView(
             model: recoveryModel, section: section, onOpenStrengthSession: openProgressSessionReport,
             progressSummary: planModel.progressSummary,
-            onConnectGarmin: { garminModel.start() },
-            progress: {
-                PlanProgressView(model: planModel, performanceSummary: recoveryModel.progressSummary) {
+            onConnectGarmin: { garminModel.start() }, progress: {
+                PlanProgressView(model: planModel, performanceSummary: recoveryModel.progressSummary,
+                                 onOpenToday: todayModel.hasRunWalkGuidance ? { selectedTab = .today } : nil) {
                     PerformanceProgressView(
                         model: recoveryModel, onOpenStrengthSession: openProgressSessionReport, plan: EmptyView()
                     )

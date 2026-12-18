@@ -5,9 +5,13 @@ import SwiftUI
 
 struct RunningGoalProgressView: View {
     let model: PlanModel
+    let onOpenToday: (() -> Void)?
     @State private var selected: RunningGoalResultRow?
 
-    init(model: PlanModel) { self.model = model }
+    init(model: PlanModel, onOpenToday: (() -> Void)? = nil) {
+        self.model = model
+        self.onOpenToday = onOpenToday
+    }
 
     var body: some View {
         ScrollView {
@@ -27,6 +31,10 @@ struct RunningGoalProgressView: View {
                                         .font(.footnote).foregroundStyle(.secondary)
                                 }
                                 Text("Progress can vary from run to run.").font(.footnote).foregroundStyle(.secondary)
+                                if pathway.offersTodayGuidance, let onOpenToday {
+                                    Button("Open Today", action: onOpenToday)
+                                        .frame(minHeight: 44)
+                                }
                                 NavigationLink("Open training calendar") {
                                     HybridCalendarView(model: model, initialDay: pathway.nextScheduledDay)
                                 }

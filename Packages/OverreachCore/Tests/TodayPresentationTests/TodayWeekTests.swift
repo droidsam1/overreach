@@ -637,7 +637,7 @@ struct TodayWeekTests {
 
     @Test func aPainFreeGoalShowsTheRunWalkExampleInOneLine() async throws {
         let store = TestStore()
-        let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000, aimsForPainFree: true))
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000, aimsForPainFree: true))
         try await store.save(AthleteProfile(goal: goal))
         let source = WeekSource(days: [day(0, sleepHours: 5, hrv: nil, steps: nil)], activities: [RunActivity(
             id: "past-run", source: .appleHealth, startedAt: now.addingTimeInterval(-2 * 86_400),
@@ -650,5 +650,11 @@ struct TodayWeekTests {
         #expect(model.runningOption?.advice
             == "If you want to run today, try 2 × (0.5 km easy · walk 0.25 km) · 0.5 km easy.")
         #expect(model.runningOption?.evidence == EvidenceLevel.heuristic.displayName)
+        #expect(model.hasRunWalkGuidance)
+
+        goal.setRunningSchedule([PlannedRun(day: CalendarDay(now, calendar: calendar), purpose: .rest)])
+        try await store.save(AthleteProfile(goal: goal))
+        await model.load(now: now)
+        #expect(!model.hasRunWalkGuidance)
     }
 }

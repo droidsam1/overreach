@@ -14,6 +14,7 @@ public struct RunningOption: Hashable, Sendable {
     public let adjustment: Adjustment?
     public let isOptional: Bool
     let offersEasyRun: Bool
+    let includesRunWalkExample: Bool
     let suggestedMinutes: Int?
 
     public struct Adjustment: Hashable, Sendable {
@@ -29,7 +30,8 @@ public struct RunningOption: Hashable, Sendable {
     private init(
         goal: String, advice: String, plan: String? = nil, context: String? = nil, evidence: EvidenceReference? = nil,
         source: String? = nil, explanation: String? = nil, adjustment: Adjustment? = nil,
-        isOptional: Bool = false, offersEasyRun: Bool = false, suggestedMinutes: Int? = nil
+        isOptional: Bool = false, offersEasyRun: Bool = false, suggestedMinutes: Int? = nil,
+        includesRunWalkExample: Bool = false
     ) {
         self.goal = goal
         self.plan = plan
@@ -41,6 +43,7 @@ public struct RunningOption: Hashable, Sendable {
         self.adjustment = adjustment
         self.isOptional = isOptional
         self.offersEasyRun = offersEasyRun
+        self.includesRunWalkExample = includesRunWalkExample
         self.suggestedMinutes = suggestedMinutes
     }
 
@@ -157,7 +160,7 @@ public struct RunningOption: Hashable, Sendable {
             source: "https://doi.org/10.1136/bjsports-2024-109380",
             explanation: progressionExplanation(progression, format: format), adjustment: option.adjustment,
             isOptional: option.isOptional,
-            offersEasyRun: option.offersEasyRun, suggestedMinutes: nil
+            offersEasyRun: option.offersEasyRun, suggestedMinutes: nil, includesRunWalkExample: true
         )
     }
 
@@ -278,5 +281,11 @@ public struct RunningOption: Hashable, Sendable {
         goal?.aimsForPainFree == true
             ? text + " " + L10n.text("For your pain-free goal, stop if you notice pain.")
             : text
+    }
+}
+
+extension TodayModel {
+    public var hasRunWalkGuidance: Bool {
+        showsTrainingGuidance && runningOption?.includesRunWalkExample == true
     }
 }
