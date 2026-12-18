@@ -247,9 +247,11 @@ class QueueTests(unittest.TestCase):
         behind = self.pr | dict(mergeStateStatus="BEHIND")
         with patch.object(merger, "view", side_effect=[behind, behind, new | dict(statusCheckRollup=[]), new]), \
                 patch.object(merger, "rebase", return_value="b" * 40) as update, patch("time.sleep"), \
-                patch.object(merger, "gh", return_value=(0, "", "")) as gh, patch("builtins.print"):
+                patch.object(merger, "gh", return_value=(0, "", "")) as gh, patch("builtins.print"), \
+                patch.object(merger, "require_review") as review:
             merger.merge("7", 1, 10, "a" * 40, True)
         update.assert_called_once_with(behind)
+        review.assert_called_once_with(new)
         gh.assert_called_once_with("pr", "merge", "7", "--squash", "--match-head-commit", "b" * 40, check=False)
 
     def test_rebase_keeps_owner_checkout_and_checks_before_push(self):
@@ -450,6 +452,57 @@ class IndependentReviewTests(unittest.TestCase):
         self.record["findings"][0]["line"] = True
         with self.assertRaisesRegex(ValueError, "positive line"):
             render_review(self.record)
+
+
+class MergeReviewTests(unittest.TestCase):
+    def setUp(self):
+        fixture = Path(__file__).with_name("fixtures") / "review" / "pass.json"
+        self.record = json.loads(fixture.read_text(encoding="utf-8"))
+        self.pr = dict(number=7, state="OPEN", title="test", isDraft=False, isCrossRepository=False,
+                       headRefName="feature", headRefOid=self.record["headSha"], baseRefName="main",
+                       mergeStateStatus="CLEAN", mergeable="MERGEABLE",
+                       body="## What and why\nExplain the change.\n## How to test\nRun the test.",
+                       statusCheckRollup=[dict(name=job, state="SUCCESS") for job in CI_JOBS])
+
+    def comment(self, number=1, association="OWNER", record=None):
+        return dict(id=number, author_association=association, body=render_review(record or self.record))
+
+    def test_merge_requires_passing_review_in_both_modes(self):
+        comment_pages = json.dumps([[], [self.comment()]])
+        for expected in (None, self.pr["headRefOid"]):
+            with self.subTest(queue=bool(expected)), patch.object(merger, "view", return_value=self.pr), \
+                    patch.object(merger, "gh", side_effect=[(0, comment_pages, ""), (0, "", "")]) as gh, \
+                    patch.object(merger, "clean_up"), patch("builtins.print"):
+                merger.merge("7", 1, 10, expected)
+                self.assertEqual(gh.call_args_list[0].args, (
+                    "api", "--paginate", "--slurp", "repos/{owner}/{repo}/issues/7/comments",
+                ))
+                self.assertEqual(gh.call_args.args,
+                                 ("pr", "merge", "7", "--squash", "--match-head-commit", self.pr["headRefOid"]))
+
+    def test_refuses_missing_stale_untrusted_or_superseded_pass(self):
+        stale = self.record | {"headSha": "f" * 40}
+        changes = self.record | {
+            "verdict": "changes",
+            "findings": [self.record["findings"][0] | {"severity": "blocking"}],
+        }
+        for comments in ([], [self.comment(record=stale)], [self.comment(association="CONTRIBUTOR")],
+                         [self.comment(2, record=changes), self.comment()]):
+            for expected in (None, self.pr["headRefOid"]):
+                with self.subTest(comments=comments, queue=bool(expected)), \
+                        patch.object(merger, "view", return_value=self.pr), patch("builtins.print"), \
+                        patch.object(merger, "gh", return_value=(0, json.dumps([comments]), "")) as gh, \
+                        self.assertRaisesRegex(SystemExit, "passing independent review"):
+                    merger.merge("7", 1, 10, expected)
+                gh.assert_called_once()
+
+    def test_refuses_placeholder_and_empty_body_before_reading_comments(self):
+        for body in ("", "## What and why\n<!-- Explain -->\n## How to test\nTest",
+                     self.pr["body"] + "\nClaimed with `scripts/claim-task.py`. Work in progress."):
+            with self.subTest(body=body), patch.object(merger, "gh") as gh, \
+                    self.assertRaisesRegex(SystemExit, "complete the PR body"):
+                merger.require_review(self.pr | {"body": body})
+            gh.assert_not_called()
 
 
 class ReviewTierTests(unittest.TestCase):

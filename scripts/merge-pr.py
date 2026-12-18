@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Merge a PR once its checks pass, then delete its branches.
+"""Merge a PR after independent review and CI pass for its head, then delete its branches.
 
 Replaces `gh pr merge --delete-branch`, which fails after merging when `main` is checked out in another worktree.
-Steps: wait for the checks on the PR head, squash-merge, delete the remote branch, delete the local branch when no
+Steps: wait for CI, verify the review for that head, squash-merge, delete the remote branch, delete the local branch when no
 worktree has it checked out, and print the command that removes the PR's worktree.
 
 Usage: scripts/merge-pr.py [PR number | URL | branch]   (default: the current branch's PR)
@@ -21,6 +21,7 @@ import time
 from pathlib import Path
 
 from pr_checks import latest_checks, missing_jobs
+from review_record import latest_review
 
 ROOT = Path(__file__).resolve().parent.parent
 FAILED = {"FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"}
@@ -44,10 +45,26 @@ def gh(*args, check=True):
 
 def view(pr):
     fields = ("number,state,headRefName,headRefOid,title,url,mergeable,statusCheckRollup,"
-              "baseRefName,isDraft,isCrossRepository,mergeStateStatus")
+              "baseRefName,isDraft,isCrossRepository,mergeStateStatus,body")
     args = ["pr", "view", "--json", fields] + ([pr] if pr else [])
     return json.loads(gh(*args)[1])
 
+
+def require_review(data):
+    number = data["number"]
+    body = data.get("body") or ""
+    if "Claimed with `scripts/claim-task.py`. Work in progress." in body:
+        sys.exit(f"#{number}: complete the PR body before merging.")
+    body = re.sub(r"<!--.*?-->", "", body, flags=re.DOTALL)
+    section = re.search(r"^##[ \t]+What and why[ \t]*\r?\n(.*?)(?=^#{1,2}[ \t]|\Z)",
+                        body, re.MULTILINE | re.DOTALL)
+    if not section or not section[1].strip():
+        sys.exit(f"#{number}: complete the PR body before merging.")
+    _, output, _ = gh("api", "--paginate", "--slurp", f"repos/{{owner}}/{{repo}}/issues/{number}/comments")
+    comments = [comment for page in json.loads(output) for comment in page]
+    review = latest_review(comments, data["headRefOid"])
+    if review is None or review["verdict"] != "pass":
+        sys.exit(f"#{number}: a passing independent review is required for the current head.")
 
 def check_state(rollup):
     """Return (state, failed names) where state is passed, failed or pending."""
@@ -193,6 +210,7 @@ def merge(pr, interval, timeout, expected=None, update=False):
     if data["state"] == "CLOSED":
         sys.exit(f"#{number} is closed without merging.")
     if data["state"] == "OPEN":
+        require_review(data)
         code, out, err = gh("pr", "merge", number, "--squash", "--match-head-commit",
                             data["headRefOid"], check=False)
         if code != 0 and view(number)["state"] != "MERGED":

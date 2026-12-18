@@ -20,18 +20,26 @@ description: Claim and implement the next available Overreach priority in an iso
 3. Run the required checks and finish the claimed draft PR using the repository guide. Before merging, remove the
    completed row from `docs/priorities.md` and close the issue in the same PR, as required by that guide. Report the
    issue, PR and check status. This invocation covers one task.
+4. Push the checked commit and classify it with `python3 scripts/review-tier.py --base origin/main`. Run
+   [review](../review/SKILL.md) in a fresh subagent at that SHA. Hand over the diff, issue and repository docs
+   in an isolated checkout. Prefer GPT-6 Luna for bounded agent-tier diffs. Use a stronger available model
+   for owner-tier, complex or uncertain reviews, and a different model from the implementer when practical.
+   Fix blocking findings, rerun checks, and repeat the fresh review on the new SHA. Post the final record with
+   `python3 scripts/post-review.py PR FILE`. A posted pass finishes this step.
 
 ## CI and merge
 
 - **Checks only.** Run `python3 scripts/watch-prs.py 123 124` once for the batch. Report green and stop.
-- **Authorized merge.** Run `python3 scripts/merge-pr.py 123` once. It waits for CI, squash-merges, and deletes the
+- **Authorized merge.** Mark the PR ready and run `python3 scripts/merge-pr.py 123`. The passing review
+  and green CI must match the head for either risk tier. It squash-merges and deletes the
   remote branch and its clean local task worktree/branch. If the worktree has uncommitted changes, it keeps the
   worktree and local branch and reports the path.
 - **Authorized batch.** Collect trusted owners’ explicit handoffs. Run one coordinator from a trusted checkout
   with `python3 scripts/merge-pr.py --queue 123@<full-sha> 124@<full-sha>` in dependency order. Replace the
   placeholders. Each PR waits its turn before updating. Owners leave the branches idle and handle cleanup.
   Add `--rebase-behind` only with permission to rewrite those branches and run their code. It tries one clean
-  rebase per outdated PR in a temporary clone, runs local checks, pushes with a lease and awaits fresh CI.
+  rebase per outdated PR in a temporary clone and pushes with a lease. Review and post against the new head
+  before resuming the queue.
 - **Wait.** Keep the process running. Use the longest blocking wait available. In Codex, loop over
   `tools.write_stdin` with empty input and a long timeout inside one `functions.exec` call until exit.
   Let the script poll GitHub. Skip parallel status queries, log reads and short sleep loops.

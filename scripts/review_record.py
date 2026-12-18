@@ -53,3 +53,21 @@ def render_review(record):
 def markdown_text(value):
     value = escape(" ".join(value.splitlines()), quote=False)
     return re.sub(r"([\\`*_{}\[\]@])", r"\\\1", value)
+
+
+def latest_review(comments, head):
+    """Return the newest valid owner-posted record for the given commit."""
+    for comment in sorted(comments, key=lambda item: item["id"], reverse=True):
+        if comment.get("author_association") != "OWNER":
+            continue
+        markers = re.findall(r"^<!-- overreach-review (.+) -->$", comment.get("body") or "", re.MULTILINE)
+        if len(markers) != 1:
+            continue
+        try:
+            record = json.loads(markers[0])
+            validate_review(record)
+        except ValueError:
+            continue
+        if record["headSha"] == head:
+            return record
+    return None

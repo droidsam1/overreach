@@ -110,6 +110,7 @@ Several agents work at once, each in its own branch or worktree.
 - Commits and PR titles use Conventional Commits with a scope, as in `feat(plan): …` or `fix(history): …`.
 - For implementation requests, open a PR and merge it with `scripts/merge-pr.py` when the user asked for the merge
   or the session allows it; otherwise report the green PR and wait.
+- Every PR needs a fresh adversarial review with no blocking findings and green CI for the exact merged head.
 - One task per session: once its PR merges, end with the summary and leave the next task to a new session. Every
   call re-reads the whole conversation, so a long one makes each step dearer; for the same reason, send long output
   (full test runs, builds, logs) to a file and read only the failures.
