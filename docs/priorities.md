@@ -18,23 +18,34 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 ## Ready to implement
 
 1. [#808](https://github.com/droidsam1/overreach/issues/808) — Extract Today readiness, recovery and movement presentation.
-3. [#809](https://github.com/droidsam1/overreach/issues/809) — Extract Today rotation and strength choices.
-4. [#810](https://github.com/droidsam1/overreach/issues/810) — Extract Today week review, running plan and deload actions.
-5. [#811](https://github.com/droidsam1/overreach/issues/811) — Extract Today dashboard decisions and check-in presentation.
-6. [#812](https://github.com/droidsam1/overreach/issues/812) — Extract workout draft data and set editing.
-7. [#813](https://github.com/droidsam1/overreach/issues/813) — Extract workout setup, progression choice and exercise preparation.
-8. [#814](https://github.com/droidsam1/overreach/issues/814) — Extract workout equipment editing and draft recovery.
-9. [#815](https://github.com/droidsam1/overreach/issues/815) — Extract Plan running and hybrid calendar extensions.
-10. [#816](https://github.com/droidsam1/overreach/issues/816) — Extract Plan display rows, recovery and replanning.
-11. [#817](https://github.com/droidsam1/overreach/issues/817) — Extract Today view prompts and deload sections.
-12. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
-14. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
-15. [#762](https://github.com/droidsam1/overreach/issues/762) — Add seven synthetic coaching benchmark scenarios.
-16. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
-17. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
-18. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
+2. [#809](https://github.com/droidsam1/overreach/issues/809) — Extract Today rotation and strength choices.
+3. [#810](https://github.com/droidsam1/overreach/issues/810) — Extract Today week review, running plan and deload actions.
+4. [#811](https://github.com/droidsam1/overreach/issues/811) — Extract Today dashboard decisions and check-in presentation.
+5. [#812](https://github.com/droidsam1/overreach/issues/812) — Extract workout draft data and set editing.
+6. [#813](https://github.com/droidsam1/overreach/issues/813) — Extract workout setup, progression choice and exercise preparation.
+7. [#814](https://github.com/droidsam1/overreach/issues/814) — Extract workout equipment editing and draft recovery.
+8. [#815](https://github.com/droidsam1/overreach/issues/815) — Extract Plan running and hybrid calendar extensions.
+9. [#816](https://github.com/droidsam1/overreach/issues/816) — Extract Plan display rows, recovery and replanning.
+10. [#817](https://github.com/droidsam1/overreach/issues/817) — Extract Today view prompts and deload sections.
+11. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
+12. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
+13. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
+14. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
+15. [#840](https://github.com/droidsam1/overreach/issues/840) — Restore the frozen v1 backup into SwiftData.
+16. [#841](https://github.com/droidsam1/overreach/issues/841) — Generate a short iPhone device checklist.
+17. [#842](https://github.com/droidsam1/overreach/issues/842) — Add an iPhone device check report form.
+18. [#843](https://github.com/droidsam1/overreach/issues/843) — Design backup records for recommendation outcomes.
+19. [#844](https://github.com/droidsam1/overreach/issues/844) — Persist next-set recommendation outcomes.
+20. [#845](https://github.com/droidsam1/overreach/issues/845) — Report aggregate next-set pilot outcomes locally.
+21. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
+22. [#762](https://github.com/droidsam1/overreach/issues/762) — Add seven synthetic coaching benchmark scenarios.
+23. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
+24. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
+25. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
 
 ## Tracking
+
+- [#836](https://github.com/droidsam1/overreach/issues/836) — Product validation through CI, local replay and iPhone checks.
 
 - [#40](https://github.com/droidsam1/overreach/issues/40) — Unified activity log shipped. Device checks moved to #21.
 - [#672](https://github.com/droidsam1/overreach/issues/672) — Layout fix shipped in #714. Device validation remains.
