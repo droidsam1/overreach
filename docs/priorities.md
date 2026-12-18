@@ -8,7 +8,7 @@ Use one issue link and a short summary per row. Record prerequisites as GitHub i
 finishes a task, close the issue and update this list in the same PR. Link any remaining work to its own issue.
 Keep delivery history in the relevant design document or ADR.
 
-Reviewed 2026-12-13 against open GitHub issues and current `origin/main`. The ready queue includes implementation and
+Reviewed 2026-12-18 against open GitHub issues and current `origin/main`. The ready queue includes implementation and
 research issues with a single PR deliverable. The selector skips closed issues, GitHub umbrella issues, open blockers,
 and active PR claims. Keep umbrella trackers, release operations and device validation outside the automated queue.
 A merged partial PR leaves the issue eligible while it remains open.
@@ -17,19 +17,27 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-15. [#658](https://github.com/droidsam1/overreach/issues/658) — Connect personal lifting trends to next-session guidance.
-16. [#661](https://github.com/droidsam1/overreach/issues/661) — Connect running goal progress to a practical training pathway.
-17. [#808](https://github.com/droidsam1/overreach/issues/808) — Extract Today readiness, recovery and movement presentation.
-18. [#809](https://github.com/droidsam1/overreach/issues/809) — Extract Today rotation and strength choices.
-19. [#810](https://github.com/droidsam1/overreach/issues/810) — Extract Today week review, running plan and deload actions.
-20. [#811](https://github.com/droidsam1/overreach/issues/811) — Extract Today dashboard decisions and check-in presentation.
-21. [#812](https://github.com/droidsam1/overreach/issues/812) — Extract workout draft data and set editing.
-22. [#813](https://github.com/droidsam1/overreach/issues/813) — Extract workout setup, progression choice and exercise preparation.
-23. [#814](https://github.com/droidsam1/overreach/issues/814) — Extract workout equipment editing and draft recovery.
-24. [#815](https://github.com/droidsam1/overreach/issues/815) — Extract Plan running and hybrid calendar extensions.
-25. [#816](https://github.com/droidsam1/overreach/issues/816) — Extract Plan display rows, recovery and replanning.
-26. [#817](https://github.com/droidsam1/overreach/issues/817) — Extract Today view prompts and deload sections.
-27. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
+1. [#824](https://github.com/droidsam1/overreach/issues/824) — Fail the size budget check when a budgeted file shrinks or is deleted.
+2. [#808](https://github.com/droidsam1/overreach/issues/808) — Extract Today readiness, recovery and movement presentation.
+3. [#809](https://github.com/droidsam1/overreach/issues/809) — Extract Today rotation and strength choices.
+4. [#810](https://github.com/droidsam1/overreach/issues/810) — Extract Today week review, running plan and deload actions.
+5. [#811](https://github.com/droidsam1/overreach/issues/811) — Extract Today dashboard decisions and check-in presentation.
+6. [#812](https://github.com/droidsam1/overreach/issues/812) — Extract workout draft data and set editing.
+7. [#813](https://github.com/droidsam1/overreach/issues/813) — Extract workout setup, progression choice and exercise preparation.
+8. [#814](https://github.com/droidsam1/overreach/issues/814) — Extract workout equipment editing and draft recovery.
+9. [#815](https://github.com/droidsam1/overreach/issues/815) — Extract Plan running and hybrid calendar extensions.
+10. [#816](https://github.com/droidsam1/overreach/issues/816) — Extract Plan display rows, recovery and replanning.
+11. [#817](https://github.com/droidsam1/overreach/issues/817) — Extract Today view prompts and deload sections.
+12. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
+13. [#759](https://github.com/droidsam1/overreach/issues/759) — Validate coaching plans against weekly availability.
+14. [#760](https://github.com/droidsam1/overreach/issues/760) — Add three synthetic coaching contexts and benchmark checks.
+15. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
+16. [#762](https://github.com/droidsam1/overreach/issues/762) — Add seven synthetic coaching benchmark scenarios.
+17. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
+18. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
+19. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
+20. [#661](https://github.com/droidsam1/overreach/issues/661) — Connect running goal progress to a practical training pathway.
+21. [#658](https://github.com/droidsam1/overreach/issues/658) — Connect personal lifting trends to next-session guidance.
 
 ## Tracking
 
@@ -38,8 +46,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 - [#587](https://github.com/droidsam1/overreach/issues/587) — Repeat easy run comparison shipped in #627.
 - [#380](https://github.com/droidsam1/overreach/issues/380) — Muscle balance alerts shipped in #388.
 
-- [#576](https://github.com/droidsam1/overreach/issues/576) — Strength and recovery evidence follow-ups.
-- [#656](https://github.com/droidsam1/overreach/issues/656) — Progress redesign, personal coaching and evidence-based athlete benchmarks.
 - [#472](https://github.com/droidsam1/overreach/issues/472) — Model-independent coaching epic.
 - [#90](https://github.com/droidsam1/overreach/issues/90) — UX design reference. Device follow-up is listed below.
 - [#506](https://github.com/droidsam1/overreach/issues/506) — Week re-planning delivery tracker. Planner, Today and Plan
@@ -53,8 +59,37 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 - [#662](https://github.com/droidsam1/overreach/issues/662) — Research specification shipped by PR #705; child implementation
   issues are queued above.
 
+- [#798](https://github.com/droidsam1/overreach/issues/798) — Track the automated review gate in PR #807.
+- [#805](https://github.com/droidsam1/overreach/issues/805) — Track the Swift presentation and view splits.
+- [#765](https://github.com/droidsam1/overreach/issues/765) — Track agent delivery metrics and repository guardrails.
+- [#766](https://github.com/droidsam1/overreach/issues/766) — Track the review benchmark and case approval.
+- [#767](https://github.com/droidsam1/overreach/issues/767) — Track coaching evaluation and model selection.
+- [#768](https://github.com/droidsam1/overreach/issues/768) — Track in-app coaching tools, consent and offline replay.
+
 ## Deferred
 
+- [#724](https://github.com/droidsam1/overreach/issues/724) — Waiting for the owner to decide whether to start diagnostics now.
+- [#768](https://github.com/droidsam1/overreach/issues/768) — In-app coaching waits for coaching benchmark results (#763).
+- [#789](https://github.com/droidsam1/overreach/issues/789) — In-app coaching waits for coaching benchmark results (#763).
+- [#790](https://github.com/droidsam1/overreach/issues/790) — In-app coaching waits for coaching benchmark results (#763).
+- [#791](https://github.com/droidsam1/overreach/issues/791) — In-app coaching waits for coaching benchmark results (#763).
+- [#792](https://github.com/droidsam1/overreach/issues/792) — In-app coaching waits for coaching benchmark results (#763).
+- [#793](https://github.com/droidsam1/overreach/issues/793) — In-app coaching waits for coaching benchmark results (#763).
+- [#794](https://github.com/droidsam1/overreach/issues/794) — In-app coaching waits for coaching benchmark results (#763).
+- [#785](https://github.com/droidsam1/overreach/issues/785) — Model comparison and routing wait for benchmark scores (#763 and #781).
+- [#786](https://github.com/droidsam1/overreach/issues/786) — Model comparison and routing wait for benchmark scores (#763 and #781).
+- [#787](https://github.com/droidsam1/overreach/issues/787) — Model comparison and routing wait for benchmark scores (#763 and #781).
+- [#788](https://github.com/droidsam1/overreach/issues/788) — Model comparison and routing wait for benchmark scores (#763 and #781).
+- [#773](https://github.com/droidsam1/overreach/issues/773) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
+- [#774](https://github.com/droidsam1/overreach/issues/774) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
+- [#775](https://github.com/droidsam1/overreach/issues/775) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
+- [#776](https://github.com/droidsam1/overreach/issues/776) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
+- [#777](https://github.com/droidsam1/overreach/issues/777) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
+- [#778](https://github.com/droidsam1/overreach/issues/778) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
+- [#769](https://github.com/droidsam1/overreach/issues/769) — Delivery metrics and README work wait for the owner decision in #770.
+- [#770](https://github.com/droidsam1/overreach/issues/770) — Delivery metrics and README work wait for the owner decision in #770.
+- [#771](https://github.com/droidsam1/overreach/issues/771) — Delivery metrics and README work wait for the owner decision in #770.
+- [#772](https://github.com/droidsam1/overreach/issues/772) — Delivery metrics and README work wait for the owner decision in #770.
 - [#660](https://github.com/droidsam1/overreach/issues/660) — Keep running reference bands deferred. The #706 audit found no source that clears population, timing, provenance and reuse requirements; reopen only after a source and supported cells are approved.
 - [#625](https://github.com/droidsam1/overreach/issues/625) — Evaluate lightweight agents for PR exceptions once
   enough sessions using the new merge procedure have been measured.
