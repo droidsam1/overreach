@@ -91,8 +91,12 @@ public enum PerformanceTrend {
         return .withinVariability
     }
 
+    public static let strengthWindowDays = 28
+
     public static func strength(_ observations: [Observation], context: StrengthContext) -> Label {
-        guard let windows = windows(observations, through: context.through, days: 28, calendar: context.calendar),
+        guard let windows = windows(
+            observations, through: context.through, days: strengthWindowDays, calendar: context.calendar
+        ),
               let first = windows.points.map(\.date).min(), let last = windows.points.map(\.date).max(),
               context.calendar.date(byAdding: .day, value: 42, to: first).map({ last >= $0 }) == true,
               !context.isDisrupted(since: first), windows.variability > 0 else {

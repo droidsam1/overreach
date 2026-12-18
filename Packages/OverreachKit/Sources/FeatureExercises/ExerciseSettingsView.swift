@@ -7,14 +7,18 @@ import SwiftUI
 // (ADR-0014).
 
 /// Holds the settings form for as long as the screen is shown.
-struct ExerciseSettingsScreen: View {
+public struct ExerciseSettingsScreen: View {
     @State private var settings: ExerciseSettingsModel?
 
     init(editor: ExerciseEditorModel) {
         _settings = State(initialValue: editor.settingsEditor())
     }
 
-    var body: some View {
+    public init(settings: ExerciseSettingsModel?) {
+        _settings = State(initialValue: settings)
+    }
+
+    public var body: some View {
         if let settings {
             ExerciseSettingsView(model: settings)
         } else {

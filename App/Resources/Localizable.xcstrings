@@ -9801,19 +9801,19 @@
         }
       }
     },
-    "Estimated 1RM excludes warm-ups, drop sets, incomplete work, and excluded exercises.": {
+    "Estimated 1RM excludes warm-ups, drop sets, unfinished exercises, and sets with different equipment.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El 1RM estimado excluye calentamientos, series descendentes, trabajo incompleto y ejercicios excluidos."
+            "value": "La 1RM estimada excluye las series de calentamiento y descendentes, los ejercicios sin terminar y las series realizadas con otro material."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "O 1RM estimado exclúe quecementos, series descendentes, traballo incompleto e exercicios excluídos."
+            "value": "A 1RM estimada exclúe as series de quecemento e descendentes, os exercicios sen rematar e as series realizadas con outro material."
           }
         }
       }
@@ -10222,23 +10222,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Obxectivo existente para a próxima sesión: {1}"
-          }
-        }
-      }
-    },
-    "Existing stall finding": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hallazgo de estancamiento existente"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Achado de estancamento existente"
           }
         }
       }
@@ -24246,23 +24229,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ruta suave habitual"
-          }
-        }
-      }
-    },
-    "Repeat the current prescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repetir la prescripción actual"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repetir a prescrición actual"
           }
         }
       }
