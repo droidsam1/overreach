@@ -243,7 +243,7 @@ def main():
     agent_tool_paths = {
         "scripts/check-local.py", "scripts/pr_checks.py", "scripts/session-usage.py", "scripts/watch-prs.py",
         "scripts/test-agent-tools.py", "scripts/fit-run-walk.py", "scripts/merge-pr.py",
-        "scripts/check-fix-tests.py",
+        "scripts/check-fix-tests.py", "scripts/eval-swift-batch.py", "scripts/fixtures/swift-batch.json",
     }
     if paths & agent_tool_paths or any(
             p.startswith("scripts/fixtures/run-walk/") for p in paths):

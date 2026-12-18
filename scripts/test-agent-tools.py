@@ -44,6 +44,51 @@ def token_stats(total, cached, output):
     }})
 
 
+class SwiftBatchTests(unittest.TestCase):
+    def test_local_repair_then_one_escalation_and_package_gate(self):
+        batch = load("eval-swift-batch")
+        tasks = json.loads(batch.FIXTURE.read_bytes())
+        first, second = list(tasks)[:2]
+        names = list(tasks)
+        args = SimpleNamespace(ollama="test-model")
+        answers = dict.fromkeys(names, "correct")
+        initial = answers | {first: "wrong", second: "wrong"}
+        repair = {first: "correct", second: "wrong"}
+        audit = dict.fromkeys(names, "ACCEPT")
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(batch, "local", side_effect=[(initial, 100), (repair, 30)]),
+            patch.object(batch, "evaluate", side_effect=lambda task, code: "" if code == "correct" else "failed"),
+            patch.object(batch, "luna", side_effect=[({second: "correct"}, 50), (audit, 20)]) as luna,
+            patch.object(batch, "package_check", return_value=False),
+            redirect_stdout(io.StringIO()),
+        ):
+            result = batch.replay(args, Path(directory))
+        self.assertEqual(luna.call_count, 2)
+        self.assertEqual(result["attempts"][2]["tasks"], [second])
+        self.assertEqual(result["uncached"], 70)
+        self.assertEqual(result["local"], 130)
+        self.assertEqual(result["accepted"], [])
+        self.assertIsNone(result["per_accepted"])
+
+    def test_batch_fixture_matches_the_current_package(self):
+        batch = load("eval-swift-batch")
+        tasks = json.loads(batch.FIXTURE.read_bytes())
+        for name, task in tasks.items():
+            with self.subTest(name=name):
+                source = (batch.ROOT / "Packages/OverreachCore/Sources" / task["file"]).read_text(encoding="utf-8")
+                stub = task["sig"] + ' { fatalError() }'
+                changed = batch.replace_function(source, task["sig"], stub)
+                self.assertIn(stub, changed)
+                self.assertEqual(source.count("{") - source.count("}"), changed.count("{") - changed.count("}"))
+                self.assertTrue(task["tests"] and task["guard"])
+
+    def test_swift_response_wrapper_keeps_function(self):
+        batch = load("eval-swift-batch")
+        code = "func example() -> Int { 42 }"
+        self.assertEqual(batch.normalize("```swift\nimport Foundation\n" + code + "\n```"), code)
+
+
 class ClaimWorktreeTests(unittest.TestCase):
     def test_isolated_claim_preserves_checkout_and_pushes_from_main(self):
         with tempfile.TemporaryDirectory() as directory:

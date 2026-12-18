@@ -1,0 +1,178 @@
+{
+  "validPrecipitation": {
+    "sig": "func validPrecipitation(_ value: Double?) -> Double?",
+    "brief": "Return precipitation probability unchanged if finite in [0,1], else nil.",
+    "file": "Analytics/RunWindowAdvice.swift",
+    "pr": 699,
+    "tests": [
+      "precondition(validPrecipitation(nil) == nil)",
+      "precondition(validPrecipitation(-0.1) == nil)",
+      "precondition(validPrecipitation(1.1) == nil)",
+      "precondition(validPrecipitation(Double.nan) == nil)",
+      "precondition(validPrecipitation(Double.infinity) == nil)",
+      "precondition(validPrecipitation(0) == 0)",
+      "precondition(validPrecipitation(1) == 1)",
+      "precondition(validPrecipitation(0.35) == 0.35)"
+    ],
+    "guard": [
+      "precondition(validPrecipitation(0.999) == 0.999)"
+    ]
+  },
+  "withinTolerance": {
+    "sig": "func withinTolerance(_ actual: Double, target: Double) -> Bool",
+    "brief": "Finite actual within inclusive 25% of positive finite target.",
+    "file": "Analytics/NearbyRunMatching.swift",
+    "pr": 630,
+    "tests": [
+      "precondition(withinTolerance(75, target: 100))",
+      "precondition(withinTolerance(125, target: 100))",
+      "precondition(!withinTolerance(74.999, target: 100))",
+      "precondition(!withinTolerance(125.001, target: 100))",
+      "precondition(!withinTolerance(Double.nan, target: 100))"
+    ],
+    "guard": [
+      "precondition(!withinTolerance(.infinity, target: Double.greatestFiniteMagnitude))"
+    ]
+  },
+  "median": {
+    "sig": "func median(_ values: [Double]) -> Double",
+    "brief": "Median of nonempty unsorted finite numbers.",
+    "file": "Analytics/EasyRunEffortComparison.swift",
+    "pr": 627,
+    "tests": [
+      "precondition(abs(median([3, 1, 2]) - 2) < 1e-12)",
+      "precondition(abs(median([4, 1, 3, 2]) - 2.5) < 1e-12)",
+      "precondition(abs(median([-5, -1, -3]) - -3) < 1e-12)",
+      "precondition(abs(median([Double.leastNonzeroMagnitude]) - Double.leastNonzeroMagnitude) < 1e-300)"
+    ],
+    "guard": [
+      "precondition(median([Double.greatestFiniteMagnitude, Double.greatestFiniteMagnitude]) == Double.greatestFiniteMagnitude)"
+    ]
+  },
+  "halfSets": {
+    "sig": "func halfSets(_ sets: Int) -> Int",
+    "brief": "Half a nonnegative set count rounded up, minimum 1, safe through Int.max.",
+    "file": "Analytics/StrengthMaintenance.swift",
+    "pr": 620,
+    "tests": [
+      "precondition(halfSets(0) == 1)",
+      "precondition(halfSets(1) == 1)",
+      "precondition(halfSets(2) == 1)",
+      "precondition(halfSets(3) == 2)",
+      "precondition(halfSets(Int.max) == Int.max / 2 + 1)"
+    ],
+    "guard": [
+      "precondition(halfSets(999) == 500)"
+    ]
+  },
+  "estimatedMinutes": {
+    "sig": "func estimatedMinutes(_ seconds: Double) -> Int",
+    "brief": "Ceil seconds to minutes. Clamp [0,Int32.max], NaN maps to 0, infinities saturate.",
+    "file": "Presentation/WorkoutPresentation/ShorterSessionPreview.swift",
+    "pr": 619,
+    "tests": [
+      "precondition(estimatedMinutes(0) == 0)",
+      "precondition(estimatedMinutes(-60) == 0)",
+      "precondition(estimatedMinutes(Double.nan) == 0)",
+      "precondition(estimatedMinutes(Double.infinity) == Int(Int32.max))",
+      "precondition(estimatedMinutes(-Double.infinity) == 0)",
+      "precondition(estimatedMinutes(1) == 1)",
+      "precondition(estimatedMinutes(60) == 1)",
+      "precondition(estimatedMinutes(61) == 2)",
+      "precondition(estimatedMinutes(Double(Int32.max) * 60) == Int(Int32.max))"
+    ],
+    "guard": [
+      "precondition(estimatedMinutes(1e40) == Int(Int32.max))"
+    ]
+  },
+  "dewPointCelsius": {
+    "sig": "func dewPointCelsius(temperature: Double, humidityPercent: Double?) -> Double?",
+    "brief": "Magnus dew point Celsius constants 17.625 and 243.04. Only finite temperature [-80,60] and humidity (0,100] percent, else nil.",
+    "file": "Analytics/RunHeatContext.swift",
+    "pr": 575,
+    "tests": [
+      "precondition(dewPointCelsius(temperature: 20, humidityPercent: nil) == nil)",
+      "precondition(dewPointCelsius(temperature: -80, humidityPercent: 50) != nil)",
+      "precondition(dewPointCelsius(temperature: 60, humidityPercent: 100) != nil)",
+      "precondition(dewPointCelsius(temperature: -80.001, humidityPercent: 50) == nil)",
+      "precondition(dewPointCelsius(temperature: 60.001, humidityPercent: 50) == nil)",
+      "precondition(dewPointCelsius(temperature: 20, humidityPercent: 0) == nil)",
+      "precondition(dewPointCelsius(temperature: 20, humidityPercent: 100.001) == nil)",
+      "precondition(dewPointCelsius(temperature: .nan, humidityPercent: 50) == nil)",
+      "precondition(abs(dewPointCelsius(temperature: 20, humidityPercent: 100)! - 20) < 1e-10)"
+    ],
+    "guard": [
+      "precondition(abs(dewPointCelsius(temperature: 20, humidityPercent: 50)! - 9.261106630534236) < 1e-8)"
+    ]
+  },
+  "quantile": {
+    "sig": "func quantile(_ probability: Double, sorted: [Double]) -> Double",
+    "brief": "Linear quantile at probability [0,1] times (n-1), sorted nonempty values.",
+    "file": "Analytics/PersonalRunHRVResponse.swift",
+    "pr": 524,
+    "tests": [
+      "precondition(abs(quantile(0, sorted: [1, 3, 5]) - 1) < 1e-12)",
+      "precondition(abs(quantile(1, sorted: [1, 3, 5]) - 5) < 1e-12)",
+      "precondition(abs(quantile(0.5, sorted: [1, 3, 5]) - 3) < 1e-12)",
+      "precondition(abs(quantile(0.25, sorted: [1, 3, 5]) - 2) < 1e-12)",
+      "precondition(abs(quantile(0.5, sorted: [2, 6]) - 4) < 1e-12)",
+      "precondition(abs(quantile(0.7, sorted: [4]) - 4) < 1e-12)"
+    ],
+    "guard": [
+      "precondition(abs(quantile(0.75, sorted: [0, 3, 11]) - 7) < 1e-8)"
+    ]
+  },
+  "predictedMaximum": {
+    "sig": "func predictedMaximum(age: Int) -> Double?",
+    "brief": "Ages 12...100 inclusive predict 208 - 0.7 times age, else nil.",
+    "file": "Analytics/WeeklyTrainingLoad.swift",
+    "pr": 514,
+    "tests": [
+      "precondition(abs(predictedMaximum(age: 12)! - 199.6) < 1e-12)",
+      "precondition(abs(predictedMaximum(age: 100)! - 138) < 1e-12)",
+      "precondition(predictedMaximum(age: 11) == nil)",
+      "precondition(predictedMaximum(age: 101) == nil)",
+      "precondition(predictedMaximum(age: Int.min) == nil)",
+      "precondition(predictedMaximum(age: Int.max) == nil)"
+    ],
+    "guard": [
+      "precondition(predictedMaximum(age: 40) == 180)"
+    ]
+  },
+  "clockTime": {
+    "sig": "func clockTime(_ minutes: Double) -> String",
+    "brief": "Round minutes to nearest (ties away), wrap midnight, HH:mm padded. Outside [0,1440] including NaN return en dash U+2013.",
+    "file": "Reports/SleepTrainingTimingSection.swift",
+    "pr": 395,
+    "tests": [
+      "precondition(clockTime(0) == \"00:00\")",
+      "precondition(clockTime(1440) == \"00:00\")",
+      "precondition(clockTime(60) == \"01:00\")",
+      "precondition(clockTime(1439.5) == \"00:00\")",
+      "precondition(clockTime(1.5) == \"00:02\")",
+      "precondition(clockTime(0.5) == \"00:01\")",
+      "precondition(clockTime(-0.1) == \"\u2013\")",
+      "precondition(clockTime(1440.1) == \"\u2013\")",
+      "precondition(clockTime(Double.nan) == \"\u2013\")",
+      "precondition(clockTime(Double.infinity) == \"\u2013\")"
+    ],
+    "guard": [
+      "precondition(clockTime(0.5.nextDown) == \"00:00\")"
+    ]
+  },
+  "circularMean": {
+    "sig": "func circularMean(_ minutes: [Double]) -> Double?",
+    "brief": "Circular mean on 1440 minute day via sine and cosine, wrap negatives, nil for empty. Avoid antipodal inputs.",
+    "file": "Analytics/CircadianTiming.swift",
+    "pr": 350,
+    "tests": [
+      "precondition(circularMean([]) == nil)",
+      "precondition(abs(circularMean([0])! - 0) < 1e-10)",
+      "precondition(abs(circularMean([1430, 10])!) < 1e-9 || abs(circularMean([1430, 10])! - 1440) < 1e-9)",
+      "precondition(abs(circularMean([300, 300])! - 300) < 1e-9)"
+    ],
+    "guard": [
+      "precondition(abs(circularMean([900, 1100])! - 1000) < 1e-8)"
+    ]
+  }
+}

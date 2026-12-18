@@ -80,10 +80,10 @@ Stored data and Localization cost the most rework when missed. iPhone flows and 
 
 ## Working in parallel
 
-- Group dependent changes with one owner. Start with at most two subagents for independent workstreams.
-- Give each subagent a fresh context and the smallest capable model available. Include the issue, worktree, owned
-  files, interface, checks and handoff. Use a lightweight model for bounded edits and checks when the runner
-  supports model selection. Escalate for harder work or failed acceptance checks.
+- Batch related implementation steps with [Luna](.agents/skills/implement-batch/SKILL.md) when available
+  ([ADR-0071](docs/adr/0071-batch-implementation.md)). Start with at most two subagents for independent workstreams.
+- Give each subagent a fresh context and the model selected for its role. Include the issue, worktree, owned
+  files, interface, checks and handoff. Escalate for harder work or failed acceptance checks.
 - Subagents hand off the PR, SHA, checks and blockers, then stop polling. One coordinator follows the
   [CI and merge procedure](.agents/skills/ship-next/SKILL.md#ci-and-merge) for the batch.
 
