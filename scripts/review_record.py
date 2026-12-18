@@ -60,7 +60,8 @@ def latest_review(comments, head):
     for comment in sorted(comments, key=lambda item: item["id"], reverse=True):
         if comment.get("author_association") != "OWNER":
             continue
-        markers = re.findall(r"^<!-- overreach-review (.+) -->$", comment.get("body") or "", re.MULTILINE)
+        body = (comment.get("body") or "").replace("\r\n", "\n")
+        markers = re.findall(r"^<!-- overreach-review (.+) -->$", body, re.MULTILINE)
         if len(markers) != 1:
             continue
         try:

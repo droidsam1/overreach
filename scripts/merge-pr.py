@@ -20,7 +20,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from pr_checks import latest_checks, missing_jobs
+from pr_checks import CI_JOBS, latest_checks, missing_jobs
 from review_record import latest_review
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -79,7 +79,7 @@ def check_state(rollup):
             outcome = {"PENDING": None, "EXPECTED": None}.get(check.get("state"), check.get("state"))
         if outcome is None:
             pending = True
-        elif outcome in FAILED:
+        elif outcome in FAILED or (check.get("name") in CI_JOBS and outcome in PASSED - {"SUCCESS"}):
             failed.append(name)
         elif outcome not in PASSED:
             pending = True

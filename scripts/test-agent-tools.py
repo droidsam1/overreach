@@ -486,8 +486,10 @@ class MergeReviewTests(unittest.TestCase):
             "verdict": "changes",
             "findings": [self.record["findings"][0] | {"severity": "blocking"}],
         }
+        crlf_changes = self.comment(2, record=changes)
+        crlf_changes["body"] = crlf_changes["body"].replace("\n", "\r\n")
         for comments in ([], [self.comment(record=stale)], [self.comment(association="CONTRIBUTOR")],
-                         [self.comment(2, record=changes), self.comment()]):
+                         [self.comment(2, record=changes), self.comment()], [crlf_changes, self.comment()]):
             for expected in (None, self.pr["headRefOid"]):
                 with self.subTest(comments=comments, queue=bool(expected)), \
                         patch.object(merger, "view", return_value=self.pr), patch("builtins.print"), \
@@ -495,6 +497,15 @@ class MergeReviewTests(unittest.TestCase):
                         self.assertRaisesRegex(SystemExit, "passing independent review"):
                     merger.merge("7", 1, 10, expected)
                 gh.assert_called_once()
+
+    def test_required_jobs_must_succeed_before_merge(self):
+        for conclusion in ("SKIPPED", "NEUTRAL"):
+            checks = [dict(name=job, status="COMPLETED", conclusion=conclusion) for job in CI_JOBS]
+            with self.subTest(conclusion=conclusion), patch("builtins.print"), \
+                    patch.object(merger, "view", return_value=self.pr | {"statusCheckRollup": checks}), \
+                    patch.object(merger, "gh") as gh, self.assertRaisesRegex(SystemExit, "failed checks"):
+                merger.merge("7", 1, 10)
+            gh.assert_not_called()
 
     def test_refuses_placeholder_and_empty_body_before_reading_comments(self):
         for body in ("", "## What and why\n<!-- Explain -->\n## How to test\nTest",
