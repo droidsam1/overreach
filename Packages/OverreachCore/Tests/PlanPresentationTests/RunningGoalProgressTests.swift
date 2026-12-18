@@ -109,6 +109,9 @@ struct RunningGoalProgressTests {
         let improving = pathway([first, latest, longer, otherSource], goal: goal)
         #expect(improving.latestResult?.contains("20:00") == true)
         #expect(improving.comparison == "Latest two of 2 comparable races: 1:00 faster.")
+        #expect(improving.raceEvidence.count == 2)
+        #expect(improving.raceEvidence.first?.contains("20:00 · Garmin") == true)
+        #expect(improving.raceEvidence.last?.contains("21:00 · Garmin") == true)
         let same = race("repeat", daysAgo: 1, elapsed: 1_200)
         let stable = pathway([latest, same], goal: goal)
         #expect(stable.comparison == "Latest two of 2 comparable races: same recorded time.")
@@ -117,6 +120,13 @@ struct RunningGoalProgressTests {
         let partial = pathway([latest, same], goal: goal, historyComplete: false)
         #expect(partial.latestResult?.contains("20:00") == true)
         #expect(partial.comparison == "Running history is incomplete.")
+        #expect(partial.raceEvidence.count == 1)
+
+        let next = CalendarDay(now, calendar: calendar).adding(days: 2, calendar: calendar)
+        goal.setRunningSchedule([PlannedRun(day: next, purpose: .easy)])
+        let plannedWithoutBaseline = pathway([], goal: goal)
+        #expect(plannedWithoutBaseline.nextScheduledDay == next)
+        #expect(plannedWithoutBaseline.nextAction.hasPrefix("You can review your next planned run"))
     }
 
     @Test func usesTheSameMeasuredRunForDistanceTimeAndPain() async throws {

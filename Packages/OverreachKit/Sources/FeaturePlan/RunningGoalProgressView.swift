@@ -26,9 +26,14 @@ struct RunningGoalProgressView: View {
                                 if let latest = pathway.latestResult { Text(latest) }
                                 if let comparison = pathway.comparison { Text(comparison) }
                                 Text(pathway.nextAction).font(.subheadline)
-                                if model.runningGoalPace != nil {
-                                    Text("Race comparisons use whole elapsed times at the goal distance.")
-                                        .font(.footnote).foregroundStyle(.secondary)
+                                if !pathway.raceEvidence.isEmpty {
+                                    DisclosureGroup("Race results used") {
+                                        ForEach(pathway.raceEvidence.indices, id: \.self) { index in
+                                            Text(pathway.raceEvidence[index])
+                                        }
+                                        Text("Race comparisons use whole elapsed times at the goal distance.")
+                                    }
+                                    .font(.footnote).foregroundStyle(.secondary)
                                 }
                                 Text("Progress can vary from run to run.").font(.footnote).foregroundStyle(.secondary)
                                 if pathway.offersTodayGuidance, let onOpenToday {

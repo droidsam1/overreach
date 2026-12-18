@@ -7,6 +7,7 @@ public struct RunningGoalPathway: Hashable, Sendable {
     public let targetDate: String?
     public let latestResult: String?
     public let comparison: String?
+    public let raceEvidence: [String]
     public let nextAction: String
     public let nextScheduledDay: CalendarDay?
     public let offersTodayGuidance: Bool
@@ -38,6 +39,10 @@ public struct RunningGoalPathway: Hashable, Sendable {
                     latest.run.startedAt.formatted(dateStyle)
                 )
                 let matching = results.filter { $0.run.source == latest.run.source }
+                let showsComparison = historyComplete && goal.targetDate != nil
+                raceEvidence = matching.prefix(showsComparison ? 2 : 1).map {
+                    $0.detail(dateStyle: dateStyle, format: format)
+                }
                 comparison = historyComplete
                     ? Self.raceComparison(matching, hasTargetDate: goal.targetDate != nil, format: format)
                     : L10n.text("Running history is incomplete.")
@@ -47,9 +52,12 @@ public struct RunningGoalPathway: Hashable, Sendable {
                 latestResult = historyComplete ? L10n.text("No comparable race result yet.")
                     : L10n.text("Comparable race results are unavailable.")
                 comparison = nil
-                nextAction = L10n.text("When you have a comparable race result, record it to establish a baseline.")
+                raceEvidence = []
+                nextAction = scheduledAction
+                    ?? L10n.text("When you have a comparable race result, record it to establish a baseline.")
             }
         } else {
+            raceEvidence = []
             let linked = Self.measuredRuns(progress.rows, through: now)
             latestResult = linked.first.map {
                 L10n.format("Latest linked run: {1} on {2}", $0.summary, $0.result.startedAt.formatted(dateStyle))
@@ -125,6 +133,13 @@ public struct RunningGoalPathway: Hashable, Sendable {
     private struct RaceResult {
         let run: RunActivity
         let elapsedSeconds: Double
+
+        func detail(dateStyle: Date.FormatStyle, format: Format) -> String {
+            L10n.format(
+                "Race on {1}: {2} · {3}", run.startedAt.formatted(dateStyle),
+                format.minutesAndSeconds(Int(elapsedSeconds.rounded(.up))), run.source.displayName
+            )
+        }
     }
 
     private static func raceResults(

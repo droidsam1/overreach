@@ -23434,6 +23434,23 @@
         }
       }
     },
+    "Race on {1}: {2} · {3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Competición del {1}: {2} · {3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Competición do {1}: {2} · {3}"
+          }
+        }
+      }
+    },
     "Race priority": {
       "extractionState": "manual",
       "localizations": {
@@ -23447,6 +23464,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prioridade da competición"
+          }
+        }
+      }
+    },
+    "Race results used": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultados de competición utilizados"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultados de competición usados"
           }
         }
       }
