@@ -83,6 +83,7 @@ class BenchmarkChecks(unittest.TestCase):
     def test_check_definitions(self):
         self.assertEqual(set(self.catalog), {"format", "version", "scenarios"})
         self.assertEqual(self.catalog["format"], "overreach.coaching-benchmark-checks")
+        self.assertIs(type(self.catalog["version"]), int)
         self.assertEqual(self.catalog["version"], 1)
         self.assertEqual(set(self.scenarios), SCENARIOS)
         self.assertEqual(len(self.catalog["scenarios"]), len(SCENARIOS))
