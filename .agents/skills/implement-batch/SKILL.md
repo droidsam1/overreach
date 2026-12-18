@@ -5,6 +5,9 @@ description: Prepare, implement and verify several related edits within one Over
 
 # Implement a bounded batch
 
+Use the coordinating model for planning, architectural decisions and final review. When model
+selection is available, prefer a stronger GPT-6.X coordinator for these steps.
+
 1. **Prepare once.** Read the issue and owning modules. Group edits with the same owner and shared context.
    For each behavior record its file and symbol, inputs, observable output, valid domain, one boundary
    and the focused test command. Resolve product decisions before handoff.

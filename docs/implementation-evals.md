@@ -45,6 +45,41 @@ false objections including requests to support empty inputs outside a nonempty c
 Each comparison used a small selected sample, a single run and uneven cache hits. The Python and Swift
 workloads differ. These figures cannot isolate a causal batching effect or predict full-feature quality.
 
+## Package replay on 2026-12-18
+
+We replayed all 20 saved Swift answers with the stronger checks. They reproduced precisely the
+three known hybrid failures. We then used the same prepared contracts and examples for two fresh
+implementation runs. Each worker saw the examples. The runner checked the additional guards before
+repair. The full package ran with all ten replacement functions in their owning modules.
+
+| Route | First pass | Recovered locally | Escalated | Package and audit | Uncached Codex | Per accepted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Luna | 10/10 | n/a | 0 | 10/10 | 15,751 | 1,575.1 |
+| Gemma 4 12B IT QAT then Luna | 3/10 | 0 | 7 | 10/10 | 15,270 | 1,527.0 |
+
+Gemma used Ollama with an 8,192-token context and 3,500 generated tokens per attempt. It ran fully
+on the GPU. Five first attempts returned empty answers. Only precipitation validation, run tolerance
+and maximum heart rate passed locally. One Luna batch solved the remaining seven. Local work took
+roughly 14 minutes and 54,111 local tokens to save 481 uncached Codex tokens (3.1%). Each route reused
+11,136 cached input tokens, at different stages. The small saving is sensitive to cache variation.
+
+The initial package runs failed six checks because the temporary checkout omitted documentation and
+recorded-run fixtures. With the mounts corrected, both sets of byte-identical candidate files passed
+all 2,074 OverreachCore tests. We kept both the failed and corrected records. This comparison excludes
+the cost of preparing the frozen examples. Compare runs using the same fixture and accounting boundary.
+
+### Hardware limits for future trials
+
+These are size estimates from the listed artifacts, not Overreach scores. The test machine had
+16 GB VRAM, 32 GB RAM and about 14.2 GiB free GPU memory before inference. Allow room for the context
+cache and runtime buffers. Measure actual placement and elapsed time alongside a Swift build.
+
+- [Devstral Small 2 24B IQ4_XS](https://huggingface.co/unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF/blob/main/Devstral-Small-2-24B-Instruct-2512-IQ4_XS.gguf)
+  was 12.8 GB. Try a short context first if evaluating another local model.
+- [Qwen 3.6 35B](https://ollama.com/library/qwen3.6/tags) was 23 GB. Expect partial CPU offload.
+- [Qwen 4 35B-A3B](https://ollama.com/library/qwen4/tags) was 37 GB. Its weights alone exceed
+  available GPU memory and put substantial pressure on system RAM alongside Docker.
+
 ## Repeat the package benchmark
 
 Run `python3 scripts/eval-swift-batch.py` from the repository with an authenticated Codex CLI and Docker
