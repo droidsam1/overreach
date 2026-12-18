@@ -8,6 +8,7 @@ public struct RunningGoalPathway: Hashable, Sendable {
     public let latestResult: String?
     public let comparison: String?
     public let raceEvidence: [String]
+    public let linkedEvidence: [String]
     public let nextAction: String
     public let nextScheduledDay: CalendarDay?
     public let offersTodayGuidance: Bool
@@ -31,6 +32,7 @@ public struct RunningGoalPathway: Hashable, Sendable {
             && !progress.rows.contains(where: \.meetsGoal)
         let scheduledAction = next.map { Self.calendarAction($0, calendar: calendar, dateStyle: dateStyle) }
         if running.targetSeconds != nil {
+            linkedEvidence = []
             let results = Self.raceResults(goal: running, schedule: goal.scheduledRuns, runs: runs, through: now)
             if let latest = results.first {
                 latestResult = L10n.format(
@@ -39,8 +41,7 @@ public struct RunningGoalPathway: Hashable, Sendable {
                     latest.run.startedAt.formatted(dateStyle)
                 )
                 let matching = results.filter { $0.run.source == latest.run.source }
-                let showsComparison = historyComplete && goal.targetDate != nil
-                raceEvidence = matching.prefix(showsComparison ? 2 : 1).map {
+                raceEvidence = matching.prefix(historyComplete && goal.targetDate != nil ? 2 : 1).map {
                     $0.detail(dateStyle: dateStyle, format: format)
                 }
                 comparison = historyComplete
@@ -62,8 +63,9 @@ public struct RunningGoalPathway: Hashable, Sendable {
             latestResult = linked.first.map {
                 L10n.format("Latest linked run: {1} on {2}", $0.summary, $0.result.startedAt.formatted(dateStyle))
             }
-            comparison = Self.linkedComparison(goal: goal, runs: runs, now: now, format: format)
-                ?? Self.linkedCoverage(count: linked.count)
+            let evidence = Self.linkedComparison(goal: goal, runs: runs, now: now, dateStyle: dateStyle, format: format)
+            comparison = evidence?.summary ?? Self.linkedCoverage(count: linked.count)
+            linkedEvidence = evidence?.records ?? []
             nextAction = Self.completionAction(progress: progress, scheduled: scheduledAction)
         }
     }
@@ -83,15 +85,32 @@ public struct RunningGoalPathway: Hashable, Sendable {
             ?? L10n.text("If you record a run for this goal, link it in the calendar to see your progress.")
     }
 
+    private struct LinkedRunContext: Hashable {
+        let source: DataSourceKind
+        let purpose: PlannedRun.Purpose
+    }
+
     private struct LinkedDistance {
         let run: PlannedRunCompletion
         let purpose: PlannedRun.Purpose
         let distance: Double
+
+        var context: LinkedRunContext { LinkedRunContext(source: run.source, purpose: purpose) }
+        var order: (Date, String) {
+            (run.startedAt, "\(run.source.rawValue)/\(purpose.rawValue)/\(run.activityID)")
+        }
+
+        func detail(distance: String, dateStyle: Date.FormatStyle) -> String {
+            L10n.format(
+                "{1} on {2}: {3} km · {4}", purpose.displayName, run.startedAt.formatted(dateStyle),
+                distance, run.source.displayName
+            )
+        }
     }
 
     private static func linkedComparison(
-        goal: TrainingGoal, runs: [RunActivity], now: Date, format: Format
-    ) -> String? {
+        goal: TrainingGoal, runs: [RunActivity], now: Date, dateStyle: Date.FormatStyle, format: Format
+    ) -> (summary: String, records: [String])? {
         guard goal.targetDate != nil, let running = goal.running else { return nil }
         let measured = goal.scheduledRuns.compactMap { entry -> LinkedDistance? in
             guard let result = entry.completion, result.startedAt <= now,
@@ -100,15 +119,24 @@ public struct RunningGoalPathway: Hashable, Sendable {
                     ? continuousDistance(result, runs: runs) : result.distanceMeters,
                   distance.isFinite, distance > 0 else { return nil }
             return LinkedDistance(run: result, purpose: entry.purpose, distance: distance)
-        }.sorted { $0.run.startedAt > $1.run.startedAt }
-        guard let latest = measured.first, let previous = measured.dropFirst().first(where: {
-            $0.run.source == latest.run.source && $0.purpose == latest.purpose && !$0.run.matches(latest.run)
-        }) else { return nil }
-        let first = format.number(previous.distance / 1_000, maxFractionDigits: 2)
-        let second = format.number(latest.distance / 1_000, maxFractionDigits: 2)
-        return running.requiresContinuousRunning
+        }.sorted { $0.order > $1.order }
+        let groups = Dictionary(grouping: measured, by: \.context)
+        let pairs: [(latest: LinkedDistance, previous: LinkedDistance)] = groups.values.compactMap { observations in
+            guard let latest = observations.first, let previous = observations.dropFirst().first(where: {
+                $0.run.startedAt < latest.run.startedAt && !$0.run.matches(latest.run)
+            }) else { return nil }
+            return (latest, previous)
+        }
+        guard let pair = pairs.max(by: { $0.latest.order < $1.latest.order }) else { return nil }
+        let first = format.number(pair.previous.distance / 1_000, maxFractionDigits: 2)
+        let second = format.number(pair.latest.distance / 1_000, maxFractionDigits: 2)
+        let summary = running.requiresContinuousRunning
             ? L10n.format("Continuous stretches in comparable linked runs: {1} km, then {2} km.", first, second)
             : L10n.format("Distances in comparable linked runs: {1} km, then {2} km.", first, second)
+        return (summary, [
+            pair.latest.detail(distance: second, dateStyle: dateStyle),
+            pair.previous.detail(distance: first, dateStyle: dateStyle)
+        ])
     }
 
     private static func continuousDistance(_ result: PlannedRunCompletion, runs: [RunActivity]) -> Double? {

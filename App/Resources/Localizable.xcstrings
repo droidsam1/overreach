@@ -15802,6 +15802,23 @@
         }
       }
     },
+    "Linked runs used": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras vinculadas utilizadas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras ligadas usadas"
+          }
+        }
+      }
+    },
     "List": {
       "extractionState": "manual",
       "localizations": {
@@ -40651,6 +40668,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} o {2}"
+          }
+        }
+      }
+    },
+    "{1} on {2}: {3} km · {4}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} del {2}: {3} km · {4}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} do {2}: {3} km · {4}"
           }
         }
       }

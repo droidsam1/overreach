@@ -11,12 +11,13 @@ struct RunningGoalProgressTests {
     private let calendar = Calendar(identifier: .gregorian)
 
     private func linkedRun(
-        id: String = "watch", distance: Double = 5_000, duration: Double = 900, daysAgo: Int = 1
+        id: String = "watch", distance: Double = 5_000, duration: Double = 900, daysAgo: Int = 1,
+        purpose: PlannedRun.Purpose = .race
     ) -> PlannedRun {
         let start = now.addingTimeInterval(-Double(daysAgo) * 86_400)
         let activity = RunActivity(id: id, source: .garmin, startedAt: start, durationSeconds: duration,
                                    distanceMeters: distance)
-        return PlannedRun(day: CalendarDay(start, calendar: calendar), purpose: .race,
+        return PlannedRun(day: CalendarDay(start, calendar: calendar), purpose: purpose,
                           completion: PlannedRunCompletion(activity))
     }
 
@@ -63,23 +64,29 @@ struct RunningGoalProgressTests {
 
     @Test func completionComparisonUsesGoalRelevantMeasurements() {
         let report = linkedRun(id: "first", distance: 4_000, daysAgo: 12)
-        let latest = linkedRun(id: "second", distance: 5_000)
+        let latest = linkedRun(id: "second", distance: 5_000, daysAgo: 3)
+        let incomparable = linkedRun(id: "third", distance: 8_000, purpose: .easy)
         let target = CalendarDay(now, calendar: calendar).adding(days: 14, calendar: calendar)
 
-        func comparison(for running: RunningGoal) -> String? {
+        func pathway(for running: RunningGoal) -> RunningGoalPathway {
             var goal = TrainingGoal(kind: .hybrid, targetDate: target, running: running)
-            goal.setRunningSchedule([report, latest])
+            goal.setRunningSchedule([report, latest, incomparable])
             let progress = RunningGoalProgress(goal: running, schedule: goal.scheduledRuns, calendar: calendar)
             return RunningGoalPathway(goal: goal, running: running, progress: progress,
-                                      runs: [], now: now, calendar: calendar).comparison
+                                      runs: [], now: now, calendar: calendar)
         }
 
-        #expect(comparison(for: RunningGoal(distanceMeters: 10_000))
-            == "Distances in comparable linked runs: 4 km, then 5 km.")
-        #expect(comparison(for: RunningGoal(distanceMeters: 10_000, requiresContinuousRunning: true))
-            == "2 linked runs with distance recorded")
-        #expect(comparison(for: RunningGoal(distanceMeters: 10_000, aimsForPainFree: true))
-            == "2 linked runs with distance recorded")
+        let comparable = pathway(for: RunningGoal(distanceMeters: 10_000))
+        #expect(comparable.comparison == "Distances in comparable linked runs: 4 km, then 5 km.")
+        #expect(comparable.linkedEvidence.count == 2)
+        #expect(comparable.linkedEvidence.first?.contains("5 km · Garmin") == true)
+        #expect(comparable.linkedEvidence.last?.contains("4 km · Garmin") == true)
+        let noContinuity = pathway(for: RunningGoal(distanceMeters: 10_000, requiresContinuousRunning: true))
+        #expect(noContinuity.comparison == "3 linked runs with distance recorded")
+        #expect(noContinuity.linkedEvidence.isEmpty)
+        let noPainReport = pathway(for: RunningGoal(distanceMeters: 10_000, aimsForPainFree: true))
+        #expect(noPainReport.comparison == "3 linked runs with distance recorded")
+        #expect(noPainReport.linkedEvidence.isEmpty)
     }
 
     @Test func timePathwayComparesOnlyMeasuredSameSourceRaces() {

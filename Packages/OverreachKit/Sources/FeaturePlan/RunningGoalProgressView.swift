@@ -34,6 +34,13 @@ struct RunningGoalProgressView: View {
                                         Text("Race comparisons use whole elapsed times at the goal distance.")
                                     }
                                     .font(.footnote).foregroundStyle(.secondary)
+                                } else if !pathway.linkedEvidence.isEmpty {
+                                    DisclosureGroup("Linked runs used") {
+                                        ForEach(pathway.linkedEvidence.indices, id: \.self) { index in
+                                            Text(pathway.linkedEvidence[index])
+                                        }
+                                    }
+                                    .font(.footnote).foregroundStyle(.secondary)
                                 }
                                 Text("Progress can vary from run to run.").font(.footnote).foregroundStyle(.secondary)
                                 if pathway.offersTodayGuidance, let onOpenToday {
