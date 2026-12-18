@@ -127,6 +127,10 @@ def main():
                       [dict(week, strengthSlots=1.5)], [dict(week, extra=0)]):
             write_json(availability, dict(document, weeks=weeks))
             run("validate", *evaluation, "--availability", availability, status=3)
+        encoded = json.dumps(document)
+        for malformed in (encoded[:-1] + ",}", encoded.replace('"runSlots": 0', '"runSlots": 14.00000000000000001')):
+            availability.write_text(malformed, encoding="utf-8")
+            run("validate", *evaluation, "--availability", availability, status=3)
         write_json(availability, document)
         run("export", *evaluation, "--output", artifact, "--plan-version", 1, status=3)
         assert not artifact.exists()

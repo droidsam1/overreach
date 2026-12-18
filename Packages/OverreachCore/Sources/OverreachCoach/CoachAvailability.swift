@@ -9,7 +9,10 @@ enum CoachAvailability {
     ) throws -> [CalendarDay: PlanEvaluationSnapshot.Availability] {
         guard path != "-" else { throw CoachFailure.input }
         let data = try CoachInput.read(path, limit: CoachInput.planLimit)
-        guard String(data: data, encoding: .utf8) != nil,
+        // Skip quoted strings when looking for trailing commas and non-integer number tokens.
+        let tokens = #/"(?:[^"\\]|\\.)*"|(,[ \t\r\n]*[}\]]|[0-9][.eE])/#
+        guard let text = String(data: data, encoding: .utf8),
+              !text.matches(of: tokens).contains(where: { $0.output.1 != nil }),
               let document = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               Set(document.keys) == ["format", "version", "weeks"],
               document["format"] as? String == "overreach.availability",
