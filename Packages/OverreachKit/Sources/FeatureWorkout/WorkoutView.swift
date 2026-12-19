@@ -459,7 +459,7 @@ private struct SessionList: View {
                             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                                 Label("Choose progression", systemImage: "chart.line.uptrend.xyaxis")
                                 Text(offer.lastSession)
-                                    .font(.caption.monospacedDigit())
+                                    .font(.subheadline.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -616,13 +616,16 @@ private struct ProgressionPicker: View {
                 }
             }
             .navigationTitle("Choose progression")
+            .toolbarTitleDisplayMode(.inline)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .inlineTitle(true)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }.disabled(model.isSavingProgression)
+                    Button("Close") { dismiss() }
+                        .frame(minWidth: 44, minHeight: 44)
+                        .disabled(model.isSavingProgression)
                 }
             }
         }

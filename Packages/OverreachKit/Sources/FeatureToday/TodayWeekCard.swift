@@ -107,7 +107,7 @@ struct TodayWeekCard: View {
                 IconTile(symbolName: Symbols.rest, color: .secondary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: extra.title).font(.subheadline.weight(.semibold))
-                    Text(verbatim: extra.detail).font(.footnote).foregroundStyle(.secondary)
+                    Text(verbatim: extra.detail).font(.subheadline).foregroundStyle(.primary)
                 }
                 Spacer(minLength: Spacing.small)
                 Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
@@ -208,7 +208,7 @@ struct TodayWeekCard: View {
     private func sessionText(title: String, detail: String?, originalTitle: String?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if let originalTitle {
-                Text(verbatim: originalTitle).font(.caption).foregroundStyle(.secondary).strikethrough()
+                Text(verbatim: originalTitle).font(.subheadline).foregroundStyle(.primary).strikethrough()
                     .accessibilityLabel(L10n.format("Planned: {1}", originalTitle))
             }
             Text(verbatim: title).font(.headline)

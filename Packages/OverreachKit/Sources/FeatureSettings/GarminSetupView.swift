@@ -57,6 +57,7 @@ public struct GarminSetupView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     if model.step != .syncing {
                         Button("Close") { model.finish() }
+                            .frame(minWidth: 44, minHeight: 44)
                     }
                 }
             }
@@ -270,9 +271,11 @@ public struct GarminSetupView: View {
             VStack(spacing: Spacing.small) {
                 primaryButton("Open Garmin Connect", systemImage: "arrow.up.forward.app") { openGarmin() }
                     .frame(maxWidth: .infinity, minHeight: 52)
+                    .accessibilityElement(children: .combine)
                 Button("I already have a key") { model.next() }
                     .buttonStyle(SecondaryButtonStyle())
                     .frame(maxWidth: .infinity, minHeight: 52)
+                    .accessibilityElement(children: .combine)
             }
         case .pasteKey:
             Button("Open Garmin Connect again", systemImage: "arrow.up.forward.app") { openGarmin() }
@@ -340,7 +343,7 @@ public struct GarminSetupView: View {
             "Your key stays on your iPhone, in the Keychain, and only syncs through your own iCloud Keychain.",
             systemImage: "lock.shield.fill"
         )
-        .font(.footnote)
+        .font(.subheadline)
         .foregroundStyle(.primary)
     }
 

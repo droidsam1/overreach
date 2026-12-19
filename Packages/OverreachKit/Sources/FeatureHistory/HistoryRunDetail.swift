@@ -77,8 +77,8 @@ public struct HistoryRunDetail: View {
                 Section {
                     ForEach(weather) { metric in
                         VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                            Text(metric.label).font(.subheadline).foregroundStyle(.secondary)
-                            Text(metric.value)
+                            Text(metric.label).font(.subheadline).foregroundStyle(.primary)
+                            Text(metric.value).font(.subheadline).foregroundStyle(.primary)
                         }
                     }
                 } header: {

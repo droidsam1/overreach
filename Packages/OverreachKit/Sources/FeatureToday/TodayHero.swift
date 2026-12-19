@@ -50,7 +50,7 @@ struct TodayHero<Action: View>: View {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 summary
                 if let notice = model.symptomAdviceNotice {
-                    Text(verbatim: notice).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: notice).font(.subheadline).foregroundStyle(.primary)
                 }
                 if let done {
                     TodayDoneSummary(done: done, tone: tone)

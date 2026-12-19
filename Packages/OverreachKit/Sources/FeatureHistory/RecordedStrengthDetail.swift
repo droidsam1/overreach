@@ -53,7 +53,8 @@ struct RecordedStrengthDetail: View {
             RecordedStrengthMetrics(recording: recording)
             Section {
                 Text(recording.subtitle)
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
             }
         }
         .navigationTitle(recording.title)

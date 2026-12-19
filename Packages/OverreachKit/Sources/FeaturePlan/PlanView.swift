@@ -102,7 +102,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                         VStack(alignment: .leading, spacing: Spacing.xSmall) {
                             Text(row.title).font(.headline)
                             Text(row.goal).font(.subheadline)
-                            Text(row.progress).font(.footnote).foregroundStyle(.secondary)
+                            Text(row.progress).font(.subheadline).foregroundStyle(.primary)
                         }
                         .accessibilityElement(children: .combine)
                     }

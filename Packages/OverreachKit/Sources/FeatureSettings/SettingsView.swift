@@ -230,7 +230,11 @@ public struct SettingsView<Library: View>: View {
                     isConfirmingDisconnect = true
                 }
             } else {
-                StatusBadge(title: L10n.text("Not connected"), tone: .neutral)
+                HStack {
+                    StatusLabel(title: L10n.text("Not connected"), tone: .neutral)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 44, alignment: .leading)
                 Button {
                     garminModel.start()
                 } label: {
@@ -296,7 +300,9 @@ public struct SettingsView<Library: View>: View {
             Text("Backup")
         } footer: {
             Text("Backs up after every session and when you leave the app. Keeps the last 14 days of copies.")
+                .font(.subheadline).foregroundStyle(.primary)
             Text("Backups include imported Garmin activities and daily health metrics when available.")
+                .font(.subheadline).foregroundStyle(.primary)
         }
     }
 

@@ -92,10 +92,11 @@ private struct DayCell: View {
         VStack(spacing: Spacing.xSmall) {
             Text(verbatim: day.initial)
                 .font(.subheadline.weight(.semibold))
+                .accessibilityHidden(true)
                 .foregroundColor(colorScheme == .dark ? .white : .black)
             // Shrinks to the cell's width so seven days still fit at accessibility text sizes.
             circle
-                .frame(maxWidth: min(diameter, 60), maxHeight: min(diameter, 60))
+                .frame(maxWidth: min(diameter, 34), maxHeight: min(diameter, 34))
                 .aspectRatio(1, contentMode: .fit)
             Circle()
                 .fill(day.marksRunWindow ? ActivityPalette.run : Color.clear)
