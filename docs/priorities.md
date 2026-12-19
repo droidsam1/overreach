@@ -29,7 +29,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 10. [#817](https://github.com/droidsam1/overreach/issues/817) — Extract Today view prompts and deload sections.
 11. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
 12. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
-13. [#762](https://github.com/droidsam1/overreach/issues/762) — Add seven synthetic coaching benchmark scenarios.
 14. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
 15. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
 16. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
