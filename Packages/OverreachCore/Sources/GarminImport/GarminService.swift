@@ -24,141 +24,6 @@ public protocol GarminSecretStore: Sendable {
     func deleteAll() async
 }
 
-/// What was imported, kept on the device between launches so the app does not ask Garmin every time.
-public struct GarminCache: Codable, Hashable, Sendable {
-    public var lastSync: Date?
-    public var lastSyncedDay: CalendarDay?
-    public var metrics: [DailyMetrics]
-    public var runs: [RunActivity]
-    public var strength: [RecordedStrengthActivity]
-    /// Walking and hiking activities (ADR-0010). `nil` in a cache written before walks were imported: the next sync
-    /// then fetches the activities of the whole first-sync window again, so the walking baseline has its history.
-    public var walks: [GarminWalk]?
-    /// Absent in caches that still need the elapsed-time metadata from the bounded first-sync activity window.
-    public var refreshedRunPerformanceMetadata: Bool?
-    /// Nil in caches saved before original activity tracks were downloaded.
-    var runningTracks: [String: GarminTrackCache]?
-
-    public init(
-        lastSync: Date? = nil, lastSyncedDay: CalendarDay? = nil, metrics: [DailyMetrics] = [],
-        runs: [RunActivity] = [], strength: [RecordedStrengthActivity] = [], walks: [GarminWalk]? = [],
-        refreshedRunPerformanceMetadata: Bool? = nil
-    ) {
-        self.lastSync = lastSync
-        self.lastSyncedDay = lastSyncedDay
-        self.metrics = metrics
-        self.runs = runs
-        self.strength = strength
-        self.walks = walks
-        self.refreshedRunPerformanceMetadata = refreshedRunPerformanceMetadata
-        runningTracks = nil
-    }
-
-    /// Days older than this are dropped: enough for the readiness baselines and a year of trends.
-    public static let retentionDays = 400
-
-    private enum CodingKeys: String, CodingKey {
-        case lastSync, lastSyncedDay, metrics, runs, strength, walks, refreshedRunPerformanceMetadata, runningTracks
-    }
-
-    /// The HRV fields of a cache written before ADR-0025, which kept one value per night in `hrvNightlyAverageMs`,
-    /// labelled `hrvMetric` since ADR-0024 and unlabelled before it.
-    private struct LegacyHRV: Decodable {
-        var hrvNightlyAverageMs: Double?
-        var hrvMetric: HRVMetric?
-    }
-
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        lastSync = try container.decodeIfPresent(Date.self, forKey: .lastSync)
-        lastSyncedDay = try container.decodeIfPresent(CalendarDay.self, forKey: .lastSyncedDay)
-        runs = try container.decodeIfPresent([RunActivity].self, forKey: .runs) ?? []
-        strength = try container.decodeIfPresent([RecordedStrengthActivity].self, forKey: .strength) ?? []
-        walks = try container.decodeIfPresent([GarminWalk].self, forKey: .walks)
-        refreshedRunPerformanceMetadata = try container.decodeIfPresent(
-            Bool.self, forKey: .refreshedRunPerformanceMetadata
-        )
-        runningTracks = try? container.decodeIfPresent([String: GarminTrackCache].self, forKey: .runningTracks)
-        var metrics = try container.decodeIfPresent([DailyMetrics].self, forKey: .metrics) ?? []
-        let legacy = (try? container.decodeIfPresent([LegacyHRV].self, forKey: .metrics)) ?? []
-        // Only Garmin fills this cache, and Garmin only ever reported RMSSD, labelled or not.
-        for index in metrics.indices where index < legacy.count && metrics[index].hrv(.rmssd) == nil {
-            guard let value = legacy[index].hrvNightlyAverageMs, (legacy[index].hrvMetric ?? .rmssd) == .rmssd
-            else { continue }
-            metrics[index].setHRV(value, .rmssd)
-        }
-        self.metrics = metrics
-    }
-
-    /// Merge the records returned by a sync. Fresh records win and days with no response keep their cached values.
-    func merging(
-        _ metrics: [DailyMetrics], runs: [RunActivity], strength: [RecordedStrengthActivity], walks: [GarminWalk] = [],
-        range: ClosedRange<CalendarDay>, at date: Date, calendar: Calendar
-    ) -> GarminCache {
-        let oldest = range.upperBound.adding(days: -Self.retentionDays, calendar: calendar)
-        let oldestDate = oldest.startDate(in: calendar)
-        var merged = self
-        merged.metrics = Self.merge(self.metrics, metrics, id: \.day)
-            .filter { $0.day >= oldest }
-            .sorted { $0.day < $1.day }
-        merged.runs = Self.mergeRuns(self.runs, runs).filter { $0.startedAt >= oldestDate }
-        merged.strength = Self.merge(self.strength, strength, id: \.id).filter { $0.startedAt >= oldestDate }
-        merged.walks = Self.merge(self.walks ?? [], walks, id: \.id).filter { $0.walk.start >= oldestDate }
-        merged.refreshedRunPerformanceMetadata = true
-        merged.lastSync = date
-        merged.lastSyncedDay = max(range.upperBound, lastSyncedDay ?? range.upperBound)
-        return merged
-    }
-
-    var backup: GarminBackup {
-        GarminBackup(metrics: metrics, runs: runs, strength: strength, walks: walks ?? [])
-    }
-
-    func restoring(_ backup: GarminBackup) -> GarminCache {
-        var merged = self
-        // The current cache can contain more recent sync results than the backup.
-        merged.metrics = Self.merge(backup.metrics, metrics, id: \.day).sorted { $0.day < $1.day }
-        merged.runs = Self.mergeRuns(backup.runs.filter { $0.source == .garmin }, runs)
-        merged.strength = Self.merge(backup.strength.filter { $0.source == .garmin }, strength, id: \.id)
-        if !backup.walks.isEmpty {
-            merged.walks = Self.merge(backup.walks.filter { $0.walk.source == .garmin }, walks ?? [], id: \.id)
-        }
-        return merged
-    }
-
-    private static func mergeRuns(_ previous: [RunActivity], _ latest: [RunActivity]) -> [RunActivity] {
-        // A fresh list has no laps. Keep the ones already fetched for the activity.
-        let knownLaps = Dictionary(previous.compactMap { run in run.laps.map { (run.id, $0) } }) { first, _ in first }
-        let enriched = latest.map { run in
-            var run = run
-            if run.laps == nil { run.laps = knownLaps[run.id] }
-            return run
-        }
-        return Self.merge(previous, enriched, id: \.id)
-    }
-
-    private static func merge<T, ID: Hashable>(_ old: [T], _ new: [T], id: KeyPath<T, ID>) -> [T] {
-        unique(old + new, id: id)
-    }
-
-    /// Older caches may already contain repeated activity IDs from overlapping pages.
-    mutating func removeDuplicateActivities() {
-        runs = Self.unique(runs, id: \.id)
-        strength = Self.unique(strength, id: \.id)
-        walks = walks.map { Self.unique($0, id: \.id) }
-    }
-
-    private static func unique<T, ID: Hashable>(_ records: [T], id: KeyPath<T, ID>) -> [T] {
-        var seen: Set<ID> = []
-        return Array(records.reversed().filter { seen.insert($0[keyPath: id]).inserted }.reversed())
-    }
-}
-
-public protocol GarminCacheStore: Sendable {
-    func load() async -> GarminCache?
-    func save(_ cache: GarminCache) async throws
-}
-
 /// The Garmin account and the Garmin metrics source in one place (ADR-0022). Pure Swift: the iPhone supplies the
 /// Keychain, URLSession and a file; tests supply fakes.
 public actor GarminService: GarminAccount, MetricsSource, ActivitySource, RecordedStrengthSource, RunningTrackSource,
@@ -264,6 +129,13 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
         return runs
     }
 
+    public func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity] {
+        let failure = await syncIfDue()
+        let cached = await loadCache().cardio
+        if cached == nil, let failure { throw failure }
+        return (cached ?? []).filter { $0.startedAt >= start && $0.startedAt <= end }
+    }
+
     /// The existing FIT cache is read locally. Sync and activity-list reads own downloads.
     public func runningTrack(for run: RunActivity) async -> RunningTrack? {
         guard run.source == .garmin else { return nil }
@@ -350,7 +222,8 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
         let today = CalendarDay(clock(), calendar: calendar)
         let range = GarminSyncPlan.range(lastSynced: cache.lastSyncedDay, today: today, calendar: calendar)
         // Fetch the bounded activity history once more when an older cache lacks newly imported fields.
-        let needsHistory = cache.walks == nil || cache.refreshedRunPerformanceMetadata != true
+        let needsHistory = cache.walks == nil || cache.refreshedCardioHistory != true
+            || cache.refreshedRunPerformanceMetadata != true
         let activityDays = needsHistory ? GarminSyncPlan.firstSyncDays : GarminSyncPlan.activityRefetchDays
         var requests = GarminSyncPlan.requests(for: range, activityDays: activityDays, calendar: calendar)
         var done = 0
@@ -413,9 +286,11 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
         let walks = GarminMapping.walks(activities)
         let enrichment = try await withLaps(runs, cached: cache.runs, key: key.value)
         runs = enrichment.runs
-        var updated = cache.merging(
-            metrics, runs: runs, strength: strength, walks: walks, range: range, at: clock(), calendar: calendar
+        let imported = GarminBackup(
+            metrics: metrics, runs: runs, strength: strength, walks: walks,
+            cardio: GarminMapping.cardioActivities(activities)
         )
+        var updated = cache.merging(imported, range: range, at: clock(), calendar: calendar)
         if !enrichment.reachedRateLimit {
             updated.runningTracks = await withRunningTracks(updated, today: today, key: key.value)
         }

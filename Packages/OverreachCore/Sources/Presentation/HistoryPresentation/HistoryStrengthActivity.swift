@@ -4,7 +4,7 @@ import PresentationKit
 
 /// The activity filter used by the unified list.
 public enum HistoryActivityFilter: String, CaseIterable, Identifiable, Sendable {
-    case all, strength, running, walking
+    case all, strength, running, walking, cycling, swimming
 
     public var id: Self { self }
     public var title: String {
@@ -13,6 +13,8 @@ public enum HistoryActivityFilter: String, CaseIterable, Identifiable, Sendable 
         case .strength: L10n.text("Strength")
         case .running: L10n.text("Runs")
         case .walking: L10n.text("Walking")
+        case .cycling: L10n.text("Cycling")
+        case .swimming: L10n.text("Swimming")
         }
     }
 }
@@ -24,12 +26,14 @@ public enum HistoryRow: Identifiable, Sendable {
         case recording(StrengthRecordingID)
         case run(String)
         case walk(WalkKey)
+        case cardio(DataSourceKind, String)
     }
 
     case session(SessionSummary)
     case recording(HistoryStrengthActivity)
     case run(HistoryRunActivity)
     case walk(HistoryWalk)
+    case cardio(HistoryCardioActivity)
 
     public var id: Identifier {
         switch self {
@@ -37,6 +41,7 @@ public enum HistoryRow: Identifiable, Sendable {
         case let .recording(activity): .recording(activity.recordingID)
         case let .run(activity): .run(activity.id)
         case let .walk(activity): .walk(activity.id)
+        case let .cardio(activity): .cardio(activity.source, activity.id)
         }
     }
 
@@ -46,6 +51,7 @@ public enum HistoryRow: Identifiable, Sendable {
         case let .recording(activity): activity.startedAt
         case let .run(activity): activity.startedAt
         case let .walk(activity): activity.walk.start
+        case let .cardio(activity): activity.startedAt
         }
     }
 
@@ -54,6 +60,7 @@ public enum HistoryRow: Identifiable, Sendable {
         case .session, .recording: .strength
         case .run: .running
         case .walk: .walking
+        case let .cardio(activity): activity.filter
         }
     }
 
@@ -63,6 +70,7 @@ public enum HistoryRow: Identifiable, Sendable {
         case let .recording(activity): activity.sources
         case let .run(activity): activity.sources
         case let .walk(activity): activity.sources
+        case let .cardio(activity): [activity.source]
         }
     }
 
@@ -72,6 +80,7 @@ public enum HistoryRow: Identifiable, Sendable {
         case let .recording(id): "recording:\(id.source.rawValue):\(id.id)"
         case let .run(id): "run:" + id
         case let .walk(id): "walk:\(id.source.rawValue):\(id.startSeconds)"
+        case let .cardio(source, id): "cardio:\(source.rawValue):\(id)"
         }
     }
 }

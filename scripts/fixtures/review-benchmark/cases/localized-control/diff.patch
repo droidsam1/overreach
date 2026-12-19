@@ -1,0 +1,12 @@
+diff --git a/Packages/OverreachKit/Sources/FeatureToday/BenchmarkLocalizedView.swift b/Packages/OverreachKit/Sources/FeatureToday/BenchmarkLocalizedView.swift
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/Packages/OverreachKit/Sources/FeatureToday/BenchmarkLocalizedView.swift
+@@ -0,0 +1,6 @@
++import PresentationKit
++import SwiftUI
++
++struct BenchmarkLocalizedView: View {
++    var body: some View { Text(L10n.text("All activities")) }
++}

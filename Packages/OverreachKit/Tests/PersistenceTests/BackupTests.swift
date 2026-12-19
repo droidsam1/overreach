@@ -66,6 +66,28 @@ struct BackupServiceTests {
         return store
     }
 
+    @Test func restoresFrozenV1BackupIntoFreshSwiftDataAndExportsSameSnapshot() async throws {
+        let fixtureURL = try #require(
+            Bundle.module.url(forResource: "frozen-backup-v1", withExtension: "json", subdirectory: "Fixtures")
+        )
+        let frozenData = try Data(contentsOf: fixtureURL)
+        let expected = try BackupCodec.decode(frozenData)
+        let store = SwiftDataStore.make(container: try PersistenceContainer.make(inMemory: true))
+        let destination = MemoryDestination()
+        let service = RepositoryBackupService(
+            workouts: store, exercises: store, checkIns: store, profiles: store, progression: store, routines: store,
+            destination: destination, appVersion: expected.appVersion
+        )
+
+        #expect(try await service.hasUserData() == false)
+        let summary = try await service.restore(from: frozenData)
+        #expect(summary == expected.summary)
+        #expect(try await service.hasUserData())
+
+        let exported = try BackupCodec.decode(await service.exportData(now: expected.createdAt))
+        #expect(exported == expected)
+    }
+
     @Test func backUpThenRestoreIntoAFreshStore() async throws {
         let source = await populatedStore()
         let destination = MemoryDestination()

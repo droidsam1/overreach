@@ -190,6 +190,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   for exercises without matching artwork. Custom exercises can use any bundled illustration, with suggestions
   based on their names and aliases.
 - Backups include imported Garmin activities and daily metrics for offline restore (#324).
+- Garmin cycling, indoor rides and swims appear in History and in the weekly activity totals in Trends (#860).
 - Ask AI lets you select health metric groups and preview and confirm the report before sharing (#324).
 - AI context exports include usual sleep and training times, timing variations and evidence-linked observations
   when health data sharing is enabled (#348).

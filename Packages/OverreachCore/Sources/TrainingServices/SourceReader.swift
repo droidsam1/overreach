@@ -89,6 +89,16 @@ public struct SourceReader: Sendable {
         )
     }
 
+    public func readCardioActivities(from start: Date, to end: Date) async -> SourceReading<[CardioActivity]> {
+        let results = await read { try await $0.cardioActivities(from: start, to: end) }
+        let activities = results.value.flatMap { $0 }.filter {
+            (start...end).contains($0.startedAt) && $0.durationSeconds.isFinite && $0.durationSeconds > 0
+        }
+        return SourceReading(
+            value: activities, readSources: results.readSources, failures: results.failures
+        )
+    }
+
     /// Reads every available source in parallel and returns the answers in source order.
     private func read<Value: Sendable>(
         _ request: @escaping @Sendable (any MetricsSource) async throws -> Value

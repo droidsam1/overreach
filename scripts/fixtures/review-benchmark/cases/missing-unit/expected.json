@@ -1,0 +1,6 @@
+{
+  "baseCommit": "4fa829a2981c7f258f72c81cebf4167e72fc2df6",
+  "defects": [
+    { "rule": "AI Exchange wire fields document units", "file": "Packages/OverreachCore/Sources/AIExchange/BenchmarkWireValue.swift", "startLine": 4, "endLine": 4 }
+  ]
+}

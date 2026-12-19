@@ -1,0 +1,7 @@
+{
+  "baseCommit": "4fa829a2981c7f258f72c81cebf4167e72fc2df6",
+  "defects": [
+    { "rule": "A fix PR adds a regression test", "file": "Packages/OverreachCore/Sources/Analytics/BenchmarkCorrection.swift", "startLine": 3, "endLine": 3 }
+  ],
+  "pullRequest": { "title": "fix(analytics): correct the benchmark value", "body": "Correct the calculation." }
+}

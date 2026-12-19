@@ -103,7 +103,7 @@ let package = Package(
         ]),
         .testTarget(name: "PersistenceTests", dependencies: [
             "Persistence", .product(name: "Domain", package: core), .product(name: "Fixtures", package: core),
-        ]),
+        ], resources: [.copy("Fixtures")]),
         // Backup model against the real backup service (Persistence); the rest of Settings is tested in Core.
         .testTarget(name: "SettingsIntegrationTests", dependencies: [
             "Persistence", .product(name: "Domain", package: core),

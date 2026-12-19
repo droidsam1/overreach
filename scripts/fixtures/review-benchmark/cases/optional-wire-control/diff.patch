@@ -1,0 +1,11 @@
+diff --git a/Packages/OverreachCore/Sources/AIExchange/BenchmarkOptionalValue.swift b/Packages/OverreachCore/Sources/AIExchange/BenchmarkOptionalValue.swift
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/Packages/OverreachCore/Sources/AIExchange/BenchmarkOptionalValue.swift
+@@ -0,0 +1,5 @@
++import Foundation
++
++struct BenchmarkOptionalValue: Codable {
++    var runningDistanceMeters: Double?
++}

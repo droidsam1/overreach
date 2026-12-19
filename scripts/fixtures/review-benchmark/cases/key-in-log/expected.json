@@ -1,0 +1,6 @@
+{
+  "baseCommit": "4fa829a2981c7f258f72c81cebf4167e72fc2df6",
+  "defects": [
+    { "rule": "Garmin credentials never go into logs", "file": "Packages/OverreachKit/Sources/GarminSource/BenchmarkKeyLog.swift", "startLine": 2, "endLine": 2 }
+  ]
+}

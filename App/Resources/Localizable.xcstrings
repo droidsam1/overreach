@@ -256,6 +256,23 @@
         }
       }
     },
+    "1 session · {1} min": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 sesión · {1} min"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 sesión · {1} min"
+          }
+        }
+      }
+    },
     "1 year": {
       "extractionState": "manual",
       "localizations": {
@@ -7608,6 +7625,23 @@
         }
       }
     },
+    "Cycling": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo"
+          }
+        }
+      }
+    },
     "D": {
       "extractionState": "manual",
       "localizations": {
@@ -13775,6 +13809,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Subas"
+          }
+        }
+      }
+    },
+    "Indoor cycling": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo indoor"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo de interior"
           }
         }
       }
@@ -30740,6 +30791,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Intercambiada na rotación"
+          }
+        }
+      }
+    },
+    "Swimming": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natación"
           }
         }
       }

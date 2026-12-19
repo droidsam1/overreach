@@ -36,6 +36,8 @@ struct GarminBackupTests {
         #expect(Set(strength) == Set(snapshot.strength))
         let walks = try await relaunched.dailyActivity(in: day.adding(days: -60, calendar: utcCalendar)...day)
         #expect(Set(walks.flatMap(\.walks)) == Set(snapshot.walks.map(\.walk)))
+        let cardio = try await relaunched.cardioActivities(from: .distantPast, to: .distantFuture)
+        #expect(cardio == snapshot.cardio)
         #expect(await transport.requests.isEmpty)
 
         try await relaunched.connect(key: key, lifetime: .recommended)
@@ -46,6 +48,7 @@ struct GarminBackupTests {
         #expect(synced.runs.count == snapshot.runs.count)
         #expect(synced.strength.count == snapshot.strength.count)
         #expect(synced.walks.count == snapshot.walks.count)
+        #expect(synced.cardio == snapshot.cardio)
     }
 
     private func makeFixture(key: String) async throws -> (GarminBackup, DailyMetrics) {
@@ -59,6 +62,9 @@ struct GarminBackupTests {
             GarminWalk(id: "42", walk: WalkBout(
                 start: fixtureNow, durationSeconds: 1_200, distanceMeters: 1_500, source: .garmin
             ))
+        ]
+        snapshot.cardio = [
+            CardioActivity(id: "43", source: .garmin, kind: .swimming, startedAt: fixtureNow, durationSeconds: 1_200)
         ]
         let day = CalendarDay(fixtureNow, calendar: utcCalendar)
         // Garmin can return a shorter window than requested. Choose a day the fixture did not report.
