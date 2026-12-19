@@ -32,6 +32,13 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 14. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
 15. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
 16. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
+17. [#769](https://github.com/droidsam1/overreach/issues/769) — Collect merged PR delivery metrics.
+18. [#773](https://github.com/droidsam1/overreach/issues/773) — Protect the coaching manifest in Claude Code.
+19. [#775](https://github.com/droidsam1/overreach/issues/775) — Check repository rules against staged changes before committing.
+20. [#774](https://github.com/droidsam1/overreach/issues/774) — Run fast local checks when Claude Code stops.
+21. [#776](https://github.com/droidsam1/overreach/issues/776) — Wire repository guardrails into Codex hooks.
+22. [#777](https://github.com/droidsam1/overreach/issues/777) — Protect generated coaching fixtures from direct edits.
+23. [#778](https://github.com/droidsam1/overreach/issues/778) — Document the repository agent hooks.
 
 ## Tracking
 
@@ -69,27 +76,13 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 - [#791](https://github.com/droidsam1/overreach/issues/791) — In-app coaching waits for coaching benchmark results (#763).
 - [#792](https://github.com/droidsam1/overreach/issues/792) — In-app coaching waits for coaching benchmark results (#763).
 - [#793](https://github.com/droidsam1/overreach/issues/793) — In-app coaching waits for coaching benchmark results (#763).
-- [#794](https://github.com/droidsam1/overreach/issues/794) — In-app coaching waits for coaching benchmark results (#763).
+- [#850](https://github.com/droidsam1/overreach/issues/850) — The paired coaching workflow experiment waits for the scoring rubric (#763).
 - [#785](https://github.com/droidsam1/overreach/issues/785) — Model comparison and routing wait for benchmark scores (#763 and #781).
 - [#786](https://github.com/droidsam1/overreach/issues/786) — Model comparison and routing wait for benchmark scores (#763 and #781).
 - [#787](https://github.com/droidsam1/overreach/issues/787) — Model comparison and routing wait for benchmark scores (#763 and #781).
 - [#788](https://github.com/droidsam1/overreach/issues/788) — Model comparison and routing wait for benchmark scores (#763 and #781).
-- [#773](https://github.com/droidsam1/overreach/issues/773) — CI, `check-local.py` and the review gate already cover these rules.
-  Revisit agent hooks after PR #807 has merged and the review gate has been used.
-- [#774](https://github.com/droidsam1/overreach/issues/774) — CI, `check-local.py` and the review gate already cover these rules.
-  Revisit agent hooks after PR #807 has merged and the review gate has been used.
-- [#775](https://github.com/droidsam1/overreach/issues/775) — CI, `check-local.py` and the review gate already cover these rules.
-  Revisit agent hooks after PR #807 has merged and the review gate has been used.
-- [#776](https://github.com/droidsam1/overreach/issues/776) — CI, `check-local.py` and the review gate already cover these rules.
-  Revisit agent hooks after PR #807 has merged and the review gate has been used.
-- [#777](https://github.com/droidsam1/overreach/issues/777) — CI, `check-local.py` and the review gate already cover these rules.
-  Revisit agent hooks after PR #807 has merged and the review gate has been used.
-- [#778](https://github.com/droidsam1/overreach/issues/778) — CI, `check-local.py` and the review gate already cover these rules.
-  Revisit agent hooks after PR #807 has merged and the review gate has been used.
-- [#769](https://github.com/droidsam1/overreach/issues/769) — Delivery metrics and README work wait for the owner decision in #770.
-- [#770](https://github.com/droidsam1/overreach/issues/770) — Delivery metrics and README work wait for the owner decision in #770.
-- [#771](https://github.com/droidsam1/overreach/issues/771) — Delivery metrics and README work wait for the owner decision in #770.
-- [#772](https://github.com/droidsam1/overreach/issues/772) — Delivery metrics and README work wait for the owner decision in #770.
+- [#771](https://github.com/droidsam1/overreach/issues/771) — Joining usage to PRs waits for delivery metrics (#769) and the attribution decision (#770).
+- [#772](https://github.com/droidsam1/overreach/issues/772) — README delivery metrics wait for the usage and PR join (#771).
 - [#660](https://github.com/droidsam1/overreach/issues/660) — Keep running reference bands deferred. The #706 audit found no source that clears population, timing, provenance and reuse requirements; reopen only after a source and supported cells are approved.
 - [#625](https://github.com/droidsam1/overreach/issues/625) — Evaluate lightweight agents for PR exceptions once
   enough sessions using the new merge procedure have been measured.
@@ -105,6 +98,9 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 ## Needs a person or an iPhone
 
 Agents can prepare these but not finish them.
+
+- Approve the budget for the first coaching benchmark report before #763 — [#794](https://github.com/droidsam1/overreach/issues/794).
+- Choose how to attribute agent sessions to PRs before #771 — [#770](https://github.com/droidsam1/overreach/issues/770).
 
 - Validate fuelling-pattern thresholds on real histories before release — [#592](https://github.com/droidsam1/overreach/issues/592).
   Analytics shipped in #588; histories containing body mass were unavailable for replay.
