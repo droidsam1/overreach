@@ -20,16 +20,22 @@ private actor StepsSource: ActivitySource {
 private actor RunsSource: MetricsSource {
     nonisolated let kind: DataSourceKind
     let all: [RunActivity]
+    let cardio: [CardioActivity]
 
-    init(_ runs: [RunActivity], kind: DataSourceKind = .appleHealth) {
+    init(_ runs: [RunActivity], kind: DataSourceKind = .appleHealth, cardio: [CardioActivity] = []) {
         self.kind = kind
         all = runs
+        self.cardio = cardio
     }
 
     func isAvailable() async -> Bool { true }
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
         all.filter { $0.startedAt >= start && $0.startedAt < end }
+    }
+
+    func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity] {
+        cardio.filter { $0.startedAt >= start && $0.startedAt <= end }
     }
 }
 
@@ -102,6 +108,28 @@ struct HistoryCalendarTests {
 
     private func cell(_ day: CalendarDay, in calendar: HistoryCalendarModel) throws -> CalendarDayCell {
         try #require(calendar.cells.first { $0.day == day })
+    }
+
+    @Test func aCardioOnlyDayShowsTheSameRideInTheListAndCalendar() async throws {
+        let rideDay = day(18)
+        let ride = CardioActivity(
+            id: "1", source: .garmin, kind: .indoorCycling, name: "Evening spin",
+            startedAt: date(rideDay), durationSeconds: 2_400, averageHeartRate: 139
+        )
+        let history = await model(runSources: [RunsSource([], kind: .garmin, cardio: [ride])])
+        let first = try #require(history.rows.first)
+        guard case let .cardio(listed) = first else {
+            Issue.record("Expected a cycling row in History")
+            return
+        }
+        let cell = try #require(history.calendar.agendaDays.first { $0.day == rideDay })
+        #expect(cell.hasCardio && !cell.hasRun && !cell.hasStrength)
+        #expect(cell.accessibilityLabel.contains("Cycling and swimming: 1"))
+        history.calendar.select(rideDay)
+        let detail = try #require(history.calendar.selectedDetail)
+        #expect(!detail.isEmpty)
+        #expect(detail.cardio == [listed])
+        #expect(listed.kind == .indoorCycling && listed.title == "Evening spin")
     }
 
     @Test func restDaysGetASubtleMarkAndNoActivity() async throws {

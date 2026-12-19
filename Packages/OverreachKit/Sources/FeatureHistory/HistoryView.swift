@@ -1,5 +1,6 @@
 import DesignSystem
 import Domain
+import DomainDisplay
 import HistoryPresentation
 import PresentationKit
 import SwiftUI
@@ -125,7 +126,7 @@ public struct HistoryView: View {
                         model.answerWalk(walk.id, withDog: $0)
                     }
                 case let .cardio(activity):
-                    HistoryCardioRow(activity: activity)
+                    CardioActivityRow(activity: activity)
                 }
             }
             if model.isLoading && model.rows.isEmpty {

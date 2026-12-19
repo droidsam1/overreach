@@ -315,8 +315,9 @@ Cycling (including indoor and virtual rides) and swimming (pool and open water) 
 request. The cache and portable backup preserve Garmin activity IDs, starts, durations and available distance
 and average heart rate. The next sync after upgrading an older cache revisits the usual 60-day first-sync window.
 
-History shows these activities in the list. Trends compares their session counts and minutes over the last seven
-days with the preceding three weeks. How to use those sessions for recovery and recommendations is tracked in
+History shows these activities in the list and calendar. Today shows them among the recorded activities for the
+current week. Trends compares session counts and minutes over the last seven days with the preceding three weeks.
+How to use those sessions for recovery and recommendations is tracked in
 [#862](https://github.com/droidsam1/overreach/issues/862).
 
 ### Strength workouts recorded on the watch

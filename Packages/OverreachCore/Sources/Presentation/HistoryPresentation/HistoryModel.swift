@@ -53,7 +53,7 @@ public final class HistoryModel {
     private var walkingRoutine = WalkingRoutine()
     private var walks: [WalkBout] = []
     private var walkLines: [HistoryWalk] = []
-    private var cardioLines: [HistoryCardioActivity] = []
+    private var cardioLines: [CardioActivitySummary] = []
     private let runSources: [any MetricsSource]
     private let runWeather: @Sendable (RunActivity) async -> WeatherHour?
     private let weatherProvider: @Sendable () async -> WeatherProvider
@@ -186,7 +186,7 @@ public final class HistoryModel {
                                calendar: calendar.calendar, format: format)
         }
         let cardioReading = await loadedCardio
-        cardioLines = cardioReading.value.map { HistoryCardioActivity($0, format: format) }
+        cardioLines = cardioReading.value.map { CardioActivitySummary($0, format: format) }
         failed = failed || cardioReading.failed
         recordings = await loadedRecordings ?? []
         let runReadings = await loadedRuns

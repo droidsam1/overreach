@@ -256,7 +256,7 @@ public struct TodayView: View {
     private var todayWeekCard: some View {
         TodayWeekCard(
             week: model.yourWeek, strength: model.scheduledStrengthToday,
-            runs: model.scheduledRunsToday, extras: model.optionalRoutineExtras,
+            runs: model.scheduledRunsToday, extras: model.optionalRoutineExtras, cardio: model.recordedCardioThisWeek,
             openStrength: onOpenTrain, openRun: { showsRun = true },
             reviewPlanned: { onReviewPlannedOccurrence?($0) },
             reviewCompleted: { onReviewCompletedSession?($0) },

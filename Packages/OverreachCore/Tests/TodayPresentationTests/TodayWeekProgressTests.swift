@@ -6,10 +6,12 @@ import Testing
 import TodayPresentation
 
 private struct QuietSource: MetricsSource {
-    let kind = DataSourceKind.appleHealth
+    var kind = DataSourceKind.appleHealth
+    var cardio: [CardioActivity] = []
     func isAvailable() async -> Bool { true }
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
+    func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity] { cardio }
 }
 
 /// The "Your week" card of Today (ADR-0042).
@@ -58,6 +60,24 @@ struct TodayWeekProgressTests {
 
     @Test func withoutAPlanOrTrainingThereIsNoCard() async throws {
         #expect(try await model().yourWeek == nil)
+    }
+
+    @Test func aWeekWithOnlyCardioShowsRecordedActivitiesOnToday() async {
+        let ride = CardioActivity(
+            id: "1", source: .garmin, kind: .indoorCycling, name: "Evening spin",
+            startedAt: now.addingTimeInterval(-3_600), durationSeconds: 2_400
+        )
+        let previousWeekSwim = CardioActivity(
+            id: "2", source: .garmin, kind: .swimming,
+            startedAt: day(15).startDate(in: calendar), durationSeconds: 1_800
+        )
+        let model = TodayModel(
+            sources: [QuietSource(kind: .garmin, cardio: [ride, previousWeekSwim])], calendar: calendar, format: format
+        )
+        await model.load(now: now)
+        #expect(model.recordedCardioThisWeek == [CardioActivitySummary(ride, format: format)])
+        #expect(model.visibleBlocks.contains(.scheduledPlan))
+        #expect(model.links.contains(.history))
     }
 
     @Test func aPlannedWeekShowsDaysProgressAndTodaysSession() async throws {
