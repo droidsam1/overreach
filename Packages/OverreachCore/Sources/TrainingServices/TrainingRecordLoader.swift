@@ -127,6 +127,7 @@ public struct TrainingRecordLoader: Sendable {
         // Read across midnight before matching. The assessment keeps its original input window.
         let activityStart = calendar.date(byAdding: .day, value: -1, to: recoveryStart) ?? recoveryStart
         async let runs = sources.runOriginals(from: activityStart, to: now)
+        async let cardio = sources.readCardioActivities(from: historyStart, to: now)
         async let recordings = recordedStrength?.strengthActivities(from: activityStart, to: now)
         let metricsStart = min(metricsRange.lowerBound, exportFrom ?? today)
         async let allMetrics = sources.dailyMetricsBySource(in: metricsStart...today)
@@ -165,7 +166,7 @@ public struct TrainingRecordLoader: Sendable {
                 (strength ?? []).filter { $0.startedAt >= recoveryStart }
             ),
             metrics: historyMetrics, checkIns: recent, activity: movement,
-            cycle: await cycleContext
+            cycle: await cycleContext, cardio: await cardio.value
         )
         let sessionsFailed = workouts != nil && sessions == nil
         let settingsFailed = self.progression != nil && progression == nil

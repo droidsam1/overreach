@@ -7,7 +7,7 @@ import TrainingServices
 /// One discipline's training in the last 7 days next to the person's usual week.
 public struct RecentLoadRow: Identifiable, Hashable, Sendable {
     public enum Kind: String, Hashable, Sendable {
-        case strength, running, movement, garminEstimate
+        case strength, running, cycling, swimming, movement, garminEstimate
     }
 
     public let kind: Kind
@@ -116,6 +116,12 @@ struct RecentLoad {
         }
         return [
             strength(record, window), running(record, window),
+            cardio(
+                record.cardio.filter { $0.kind != .swimming }, kind: .cycling, title: L10n.text("Cycling"), window
+            ),
+            cardio(
+                record.cardio.filter { $0.kind == .swimming }, kind: .swimming, title: L10n.text("Swimming"), window
+            ),
             movement(record, today: today), garmin(record, today: today),
         ].compactMap { $0 }
     }
@@ -166,6 +172,35 @@ struct RecentLoad {
                 frequency: Double(usual.runs) / 3, noun: L10n.text("runs"), amount: usual.km / 3, unit: "km"
             ),
             details: [L10n.text("Each run counts once, even when several sources recorded it.")]
+        )
+    }
+
+    private func cardio(
+        _ activities: [CardioActivity], kind: RecentLoadRow.Kind, title: String, _ window: (Date) -> Window?
+    ) -> RecentLoadRow? {
+        var last = (sessions: 0, minutes: 0.0), usual = (sessions: 0, minutes: 0.0)
+        for activity in activities {
+            let minutes = activity.durationSeconds / 60
+            switch window(activity.startedAt) {
+            case .last: last = (last.sessions + 1, last.minutes + minutes)
+            case .usual: usual = (usual.sessions + 1, usual.minutes + minutes)
+            case nil: break
+            }
+        }
+        guard last.sessions > 0 || usual.sessions > 0 else { return nil }
+        let minutes = format.number(last.minutes, maxFractionDigits: 0)
+        let value = switch last.sessions {
+        case 0: L10n.text("No sessions")
+        case 1: L10n.format("1 session · {1} min", minutes)
+        default: L10n.format("{1} sessions · {2} min", String(last.sessions), minutes)
+        }
+        return RecentLoadRow(
+            kind: kind, title: title, value: value,
+            comparison: usualText(
+                frequency: Double(usual.sessions) / 3, noun: L10n.text("sessions"),
+                amount: usual.minutes / 3, unit: "min"
+            ),
+            details: []
         )
     }
 

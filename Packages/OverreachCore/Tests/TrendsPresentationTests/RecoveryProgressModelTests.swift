@@ -9,14 +9,17 @@ private actor DaysSource: MetricsSource {
     let days: [DailyMetrics]
     let fails: Bool
     let runList: [RunActivity]
+    let cardio: [CardioActivity]
 
     init(
-        kind: DataSourceKind = .appleHealth, days: [DailyMetrics] = [], fails: Bool = false, runs: [RunActivity] = []
+        kind: DataSourceKind = .appleHealth, days: [DailyMetrics] = [], fails: Bool = false,
+        runs: [RunActivity] = [], cardio: [CardioActivity] = []
     ) {
         self.kind = kind
         self.days = days
         self.fails = fails
         runList = runs
+        self.cardio = cardio
     }
 
     func isAvailable() async -> Bool { true }
@@ -25,6 +28,7 @@ private actor DaysSource: MetricsSource {
         return days.filter { range.contains($0.day) }
     }
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] { runList }
+    func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity] { cardio }
 }
 
 private struct RunHRVProfile: ProfileRepository {
@@ -227,6 +231,28 @@ struct RecoveryProgressModelTests {
         #expect(running?.value == "2 runs · 10 km")
         #expect(running?.comparison?.hasPrefix("Usual week: 1 runs") == true)
         #expect(model.recentLoadSummary == "Running: 2 runs · 10 km")
+    }
+
+    @Test func recentLoadCountsCardioWithoutTreatingItAsRunning() async {
+        func activity(_ id: String, _ kind: CardioActivity.Kind, daysAgo: Int, minutes: Double) -> CardioActivity {
+            CardioActivity(
+                id: id, source: .garmin, kind: kind, startedAt: now.addingTimeInterval(-Double(daysAgo) * 86_400),
+                durationSeconds: minutes * 60
+            )
+        }
+        let source = DaysSource(kind: .garmin, cardio: [
+            activity("ride", .cycling, daysAgo: 1, minutes: 45),
+            activity("spin", .indoorCycling, daysAgo: 3, minutes: 30),
+            activity("swim", .swimming, daysAgo: 2, minutes: 25),
+            activity("usual", .cycling, daysAgo: 14, minutes: 60)
+        ])
+        let model = RecoveryProgressModel(sources: [source], calendar: calendar)
+        await model.load(now: now)
+        let cycling = model.loadRows.first { $0.kind == .cycling }
+        #expect(cycling?.value == "2 sessions · 75 min")
+        #expect(cycling?.comparison?.hasSuffix(" · 20 min") == true)
+        #expect(model.loadRows.first { $0.kind == .swimming }?.value == "1 session · 25 min")
+        #expect(model.loadRows.allSatisfy { $0.kind != .running })
     }
 
     @Test func recentLoadShowsWalkingEvenWithoutSteps() async {

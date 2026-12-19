@@ -124,6 +124,8 @@ public struct HistoryView: View {
                     HistoryWalkRow(walk: walk, companion: companions[walk.id]) {
                         model.answerWalk(walk.id, withDog: $0)
                     }
+                case let .cardio(activity):
+                    HistoryCardioRow(activity: activity)
                 }
             }
             if model.isLoading && model.rows.isEmpty {

@@ -81,6 +81,7 @@ public struct TrainingRecord: Sendable {
     public var routines: [Routine]
     public var runs: [RunActivity]
     public var runReadFailed: Bool
+    public var cardio: [CardioActivity]
     public var recordings: [RecordedStrengthActivity]
     /// Merged daily metrics covering `ReadinessAssessment.historyRange`.
     public var metrics: [DailyMetrics]
@@ -117,7 +118,7 @@ public struct TrainingRecord: Sendable {
         sessions: [StrengthSession], exercises: [Exercise], settings: [UUID: ProgressionSettings],
         routines: [Routine] = [], runs: [RunActivity] = [], runReadFailed: Bool = false,
         recordings: [RecordedStrengthActivity] = [], metrics: [DailyMetrics] = [], checkIns: [CheckIn] = [],
-        activity: [DailyActivity] = [], cycle: CycleContext? = nil
+        activity: [DailyActivity] = [], cycle: CycleContext? = nil, cardio: [CardioActivity] = []
     ) {
         self.sessions = sessions
         self.exercises = exercises
@@ -130,6 +131,7 @@ public struct TrainingRecord: Sendable {
         self.checkIns = checkIns
         self.activity = activity
         self.cycle = cycle
+        self.cardio = cardio
     }
 }
 

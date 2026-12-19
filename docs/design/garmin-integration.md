@@ -309,6 +309,16 @@ values win where both have them (HRV, sleep stages), and Health fills the rest.
   backup omits credentials, API payloads, precise GPS tracks and sync state. See [#324](https://github.com/droidsam1/overreach/issues/324).
 - **Provenance.** `DailyMetrics.sources` already records Garmin; reasons on Today can say "HRV from Garmin".
 
+### Cycling and swimming
+
+Cycling (including indoor and virtual rides) and swimming (pool and open water) use the existing activity-list
+request. The cache and portable backup preserve Garmin activity IDs, starts, durations and available distance
+and average heart rate. The next sync after upgrading an older cache revisits the usual 60-day first-sync window.
+
+History shows these activities in the list. Trends compares their session counts and minutes over the last seven
+days with the preceding three weeks. How to use those sessions for recovery and recommendations is tracked in
+[#862](https://github.com/droidsam1/overreach/issues/862).
+
 ### Strength workouts recorded on the watch
 
 Garmin returns strength workouts started on the watch as `strength_training` activities, with heart rate,

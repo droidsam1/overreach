@@ -144,6 +144,31 @@ public enum GarminMapping {
         .sorted { ($0.walk.start, $0.id) < ($1.walk.start, $1.id) }
     }
 
+    public static func cardioActivities(_ activities: [GarminActivity]) -> [CardioActivity] {
+        activities.compactMap { activity -> CardioActivity? in
+            guard let duration = activity.durationSeconds, duration.isFinite, duration > 0 else { return nil }
+            let kind: CardioActivity.Kind
+            switch activity.typeKey {
+            case "indoor_cycling", "indoor_handcycling", "virtual_ride", "virtual_cycling", "spinning":
+                kind = .indoorCycling
+            case "cycling", "road_biking", "mountain_biking", "gravel_cycling", "gravel_unpaved_cycling",
+                 "track_cycling", "cyclocross", "downhill_biking", "recumbent_cycling", "bmx", "handcycling",
+                 "e_bike_fitness", "e_bike_mountain":
+                kind = .cycling
+            case "swimming", "lap_swimming", "pool_swimming", "open_water_swimming":
+                kind = .swimming
+            default:
+                return nil
+            }
+            return CardioActivity(
+                id: activity.id, source: .garmin, kind: kind, name: activity.name, startedAt: activity.startedAt,
+                durationSeconds: duration, distanceMeters: activity.distanceMeters,
+                averageHeartRate: activity.averageHeartRate
+            )
+        }
+        .sorted { ($0.startedAt, $0.id) < ($1.startedAt, $1.id) }
+    }
+
     private static func hasValues(_ metrics: DailyMetrics) -> Bool {
         var empty = DailyMetrics(day: metrics.day)
         empty.sources = metrics.sources

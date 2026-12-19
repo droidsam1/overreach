@@ -65,10 +65,12 @@ public protocol MetricsSource: Sendable {
     func requestAccess() async throws
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics]
     func runs(from start: Date, to end: Date) async throws -> [RunActivity]
+    func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity]
 }
 
 extension MetricsSource {
     public func requestAccess() async {}
+    public func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity] { [] }
 }
 
 /// Strength workouts recorded outside the app, available to match with logged sessions.

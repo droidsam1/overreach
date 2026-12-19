@@ -76,6 +76,9 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Deferred
 
+- [#862](https://github.com/droidsam1/overreach/issues/862) — Design recovery and training effects of cycling and
+  swimming after the Garmin import ships (#860).
+
 - [#844](https://github.com/droidsam1/overreach/issues/844) — Persist next-set outcomes after the owner chooses the recording default in #836.
 - [#724](https://github.com/droidsam1/overreach/issues/724) — Waiting for the owner to decide whether to start diagnostics now.
 - [#768](https://github.com/droidsam1/overreach/issues/768) — In-app coaching waits for coaching benchmark results (#763).
