@@ -13,8 +13,8 @@ Keep one row per task with issue, PR, worktree, checked head, review and CI stat
    for three tasks or pass `--batch 2` for two. Use the fresh-checkout procedure from
    [ship-next](../ship-next/SKILL.md) if the selector reports `STALE`. Pair each `CLAIMED` line
    with its preceding `WORKTREE` line. Continue with confirmed claims on a partial batch and report
-   any incomplete reservations. Use priority order and stagger claims with overlapping implementation
-   files. Confirm the affected modules from the issues before starting workers.
+   any incomplete reservations. Confirm the affected modules from the issues before starting workers.
+   Dispatch in priority order and run overlapping implementations sequentially.
 2. **Implement.** Start at most two workers with fresh contexts and explicit `gpt-6-luna` selection.
    Record the effective model from the harness when available. Resolve a mismatch before dispatching more work.
    Pass each its issue, draft PR, absolute worktree, acceptance criteria and relevant checks.

@@ -51,9 +51,12 @@ def finish(pr, sha, directory):
         print(f"PASS #{pr} {sha}", flush=True)
     else:
         print(json.dumps(record, ensure_ascii=True), flush=True)
-    run("git", "worktree", "remove", str(checkout))
-    record_path.unlink()
-    checkout.parent.rmdir()
+    try:
+        run("git", "worktree", "remove", str(checkout))
+        record_path.unlink()
+        checkout.parent.rmdir()
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"Review complete. Cleanup pending at {checkout.parent}: {error}", file=sys.stderr)
     return 0 if record["verdict"] == "pass" else 3
 
 
