@@ -268,7 +268,7 @@ public struct TodayView: View {
     private var header: some View {
         Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
             .font(.title3.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.primary)
             .accessibilityAddTraits(.isHeader)
     }
 

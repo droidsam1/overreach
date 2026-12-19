@@ -30,7 +30,7 @@ public struct GarminSetupView: View {
                     VStack(spacing: Spacing.small) {
                         PageDots(count: 3, index: model.step.rawValue)
                             .accessibilityHidden(true)
-                        Text(counter).font(.caption).foregroundStyle(.secondary)
+                        Text(counter).font(.subheadline).foregroundStyle(.primary)
                     }
                 }
                 ScrollView {
@@ -91,7 +91,7 @@ public struct GarminSetupView: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text("Bring in what Apple Health doesn't get from your watch, so Today can judge your recovery better.")
-                .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(.title3).foregroundStyle(.primary).multilineTextAlignment(.center)
             card {
                 FeatureHighlightRow(
                     symbol: "waveform.path.ecg", title: Text("Nightly HRV"),
@@ -118,7 +118,7 @@ public struct GarminSetupView: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text("Garmin gives each person a personal key to their own data. It takes a minute in Garmin Connect.")
-                .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(.title3).foregroundStyle(.primary).multilineTextAlignment(.center)
             card {
                 instruction(1, "Sign in to Garmin Connect if it asks.")
                 instruction(2, "Tap **Create Key** and accept the terms.")
@@ -126,7 +126,7 @@ public struct GarminSetupView: View {
                 instruction(4, "Tap **Copy**, then **Done** to come back here.")
             }
             Label("The key is shown only once. Copy it before closing the page.", systemImage: "info.circle")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(.primary)
         }
     }
 
@@ -138,7 +138,7 @@ public struct GarminSetupView: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text("The app checks it with Garmin, saves it in your Keychain and imports your last 60 days.")
-                .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(.title3).foregroundStyle(.primary).multilineTextAlignment(.center)
             VStack(alignment: .leading, spacing: Spacing.small) {
                 if typeSize.isAccessibilitySize {
                     lifetimePicker.pickerStyle(.menu)
@@ -147,7 +147,7 @@ public struct GarminSetupView: View {
                     lifetimePicker.pickerStyle(.segmented)
                 }
                 Text("Used only to remind you before the key expires.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(.primary)
             }
             if model.isChecking {
                 ProgressView("Checking with Garmin…")
@@ -271,6 +271,7 @@ public struct GarminSetupView: View {
                 primaryButton("Open Garmin Connect", systemImage: "arrow.up.forward.app") { openGarmin() }
                     .frame(maxWidth: .infinity, minHeight: 52)
                 Button("I already have a key") { model.next() }
+                    .buttonStyle(SecondaryButtonStyle())
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
         case .pasteKey:
@@ -323,7 +324,7 @@ public struct GarminSetupView: View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.medium) {
             Text(verbatim: "\(number)")
                 .font(.headline.monospacedDigit())
-                .foregroundStyle(StatusTone.done.onAccent)
+                .foregroundColor(StatusTone.done.onAccent)
                 .frame(width: instructionBadgeSize, height: instructionBadgeSize)
                 .background(Circle().fill(StatusTone.done.accent))
                 .accessibilityHidden(true)
@@ -340,7 +341,7 @@ public struct GarminSetupView: View {
             systemImage: "lock.shield.fill"
         )
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.primary)
     }
 
     private func primaryButton(

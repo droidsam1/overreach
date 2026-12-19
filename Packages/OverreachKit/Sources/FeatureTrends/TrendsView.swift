@@ -90,7 +90,7 @@ public struct TrendsView<Progress: View>: View {
         .onChange(of: model.sectionHintCandidates) { updateSectionHints() }
         .navigationTitle("Recovery & Progress")
         #if os(iOS)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         #endif
     }
 }
@@ -369,9 +369,9 @@ private struct WeeklyLoadCard: View {
                 )
                 .accessibilityHidden(true)
                 Text(load.status).font(.subheadline)
-                Text(load.usualRange).font(.footnote).foregroundStyle(.secondary)
+                Text(load.usualRange).font(.subheadline).foregroundStyle(.primary)
                 ForEach(load.details, id: \.self) {
-                    Text($0).font(.footnote).foregroundStyle(.secondary)
+                    Text($0).font(.subheadline).foregroundStyle(.primary)
                 }
             }
         }
@@ -388,10 +388,10 @@ private struct LoadCard: View {
                 Text(row.title).font(.headline).accessibilityAddTraits(.isHeader)
                 Text(row.value).font(.title3.weight(.heavy))
                 if let comparison = row.comparison {
-                    Text(comparison).font(.subheadline).foregroundStyle(.secondary)
+                    Text(comparison).font(.subheadline).foregroundStyle(.primary)
                 }
                 ForEach(row.details, id: \.self) {
-                    Text($0).font(.footnote).foregroundStyle(.secondary)
+                    Text($0).font(.subheadline).foregroundStyle(.primary)
                 }
             }
         }

@@ -151,7 +151,7 @@ public struct HistoryView: View {
         .searchable(
             text: $model.searchText,
             placement: searchPlacement,
-            prompt: "Search history"
+            prompt: "Search"
         )
     }
 
@@ -195,8 +195,9 @@ public struct HistoryView: View {
             }
         } label: {
             VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                Label("Filters", systemImage: "line.3.horizontal.decrease.circle")
-                    .fixedSize(horizontal: false, vertical: true)
+                    Label("Filters", systemImage: "line.3.horizontal.decrease.circle")
+                        .labelStyle(.iconOnly)
+                        .accessibilityLabel(Text("Filters"))
                 if model.hasFilters {
                     Text(model.filterSummary)
                         .font(.subheadline)
@@ -242,20 +243,20 @@ struct SessionRow: View {
             if showsSources {
                 Text(summary.date, format: .dateTime.day().month().year())
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
             }
             Text(summary.exerciseList)
                 .font(.subheadline)
             Text(summary.statsLine())
                 .font(.subheadline.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
             if showsSources {
                 ForEach(summary.rotationLabels, id: \.self) { rotation in
-                    Text(rotation).font(.caption).foregroundStyle(.secondary)
+                    Text(rotation).font(.subheadline).foregroundStyle(.primary)
                 }
                 Text(summary.sourceText)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
             }
         }
         .accessibilityElement(children: .combine)

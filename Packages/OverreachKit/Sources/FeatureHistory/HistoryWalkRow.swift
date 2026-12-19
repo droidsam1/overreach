@@ -15,8 +15,8 @@ struct HistoryWalkRow: View {
             } label: {
                 VStack(alignment: .leading, spacing: Spacing.xSmall) {
                     Label(walk.title, systemImage: Symbols.walk).font(.headline)
-                    Text(walk.detail).font(.subheadline).foregroundStyle(.secondary)
-                    Text(walk.sourceText).font(.caption).foregroundStyle(.secondary)
+                    Text(walk.detail).font(.subheadline).foregroundStyle(.primary)
+                    Text(walk.sourceText).font(.subheadline).foregroundStyle(.primary)
                 }
                 .accessibilityElement(children: .combine)
             }

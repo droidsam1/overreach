@@ -31,8 +31,8 @@ struct TargetSummaryView: View {
                                 .font(.caption.weight(.semibold))
                         } else {
                             Text(status)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
                         }
                     }
                 }

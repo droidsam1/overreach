@@ -139,7 +139,7 @@ struct TodayWeekCard: View {
     private func header(_ week: TodayWeek) -> some View {
         SectionHeader(Text("Your week"), font: .title3.weight(.semibold)) {
             if let block = week.blockTitle {
-                Text(verbatim: block).font(.footnote).foregroundStyle(.secondary)
+                Text(verbatim: block).font(.subheadline).foregroundStyle(.primary)
             }
         }
     }

@@ -27310,19 +27310,19 @@
         }
       }
     },
-    "Search history": {
+    "Search": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar en el historial"
+            "value": "Buscar"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar no historial"
+            "value": "Procurar"
           }
         }
       }

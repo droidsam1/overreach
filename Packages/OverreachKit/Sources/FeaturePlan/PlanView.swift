@@ -486,7 +486,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: Spacing.xSmall) {
                             Text(line.text)
-                            Text(line.evidence).font(.caption).foregroundStyle(.secondary)
+                        Text(line.evidence).font(.subheadline).foregroundStyle(.primary)
                             ReadingLinks(items: line.readings.map(ReadingLinkItem.init))
                         }
                         .fixedSize(horizontal: false, vertical: true)
@@ -625,10 +625,10 @@ public struct PlanView<Assistant: View, Progress: View>: View {
             ForEach(model.planRows) { row in
                 AdaptiveStack {
                     Text(row.title)
-                        .foregroundStyle(row.isDeload ? .secondary : .primary)
+                        .foregroundStyle(.primary)
                     Spacer()
                     Text(row.start.formatted(.dateTime.day().month()))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                     Text("\(row.weeks) wk").monospacedDigit()
                 }
                 .accessibilityElement(children: .combine)
@@ -721,7 +721,7 @@ struct ExplainedLines: View {
         ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                 Text(line.text)
-                Text(line.evidence).font(.caption).foregroundStyle(.secondary)
+                Text(line.evidence).font(.subheadline).foregroundStyle(.primary)
                 ReadingLinks(items: line.readings.map(ReadingLinkItem.init))
             }
         }

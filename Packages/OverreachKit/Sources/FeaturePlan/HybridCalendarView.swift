@@ -196,9 +196,9 @@ private struct CalendarRowLabel: View {
         Label {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).foregroundStyle(.primary)
-                Text(date).font(.footnote).foregroundStyle(.secondary)
-                if isRest { Text("Planned rest").font(.footnote).foregroundStyle(.secondary) }
-                if let status { Text(status).font(.footnote).foregroundStyle(.secondary) }
+                Text(date).font(.subheadline).foregroundStyle(.primary)
+                if isRest { Text("Planned rest").font(.subheadline).foregroundStyle(.primary) }
+                if let status { Text(status).font(.subheadline).foregroundStyle(.primary) }
                 if let warning {
                     InlineNotice(Text(warning), tone: .caution)
                 }

@@ -59,7 +59,7 @@ public struct FeatureHighlightRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 title.font(.headline)
                 if let detail {
-                    detail.font(.subheadline).foregroundStyle(.secondary)
+                    detail.font(.subheadline).foregroundStyle(.primary)
                 }
             }
             Spacer(minLength: 0)

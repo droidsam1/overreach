@@ -84,14 +84,15 @@ public struct WeekStrip: View {
 
 private struct DayCell: View {
     let day: WeekDay
+    @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = 34
 
     var body: some View {
         let kind = day.kind
         VStack(spacing: Spacing.xSmall) {
             Text(verbatim: day.initial)
-                .font(.caption.weight(day.isToday ? .heavy : .regular))
-                .foregroundStyle(Color.primary)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(colorScheme == .dark ? .white : .black)
             // Shrinks to the cell's width so seven days still fit at accessibility text sizes.
             circle
                 .frame(maxWidth: min(diameter, 60), maxHeight: min(diameter, 60))

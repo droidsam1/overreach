@@ -115,7 +115,7 @@ struct TodayHero<Action: View>: View {
                     if let pain = model.visiblePainGuidance { painLink(pain) }
                 }
                 if let pending = model.pendingRotationSummary {
-                    Text(verbatim: pending).font(.subheadline).foregroundStyle(.secondary)
+                    Text(verbatim: pending).font(.subheadline).foregroundStyle(.primary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

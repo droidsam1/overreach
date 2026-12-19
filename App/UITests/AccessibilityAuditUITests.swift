@@ -81,13 +81,22 @@ final class AccessibilityAuditUITests: XCTestCase {
 
         app.terminate()
         app.launch()
-        app.tabBars.buttons["Today"].tap()
-        app.buttons["Settings"].tap()
+        let today = app.tabBars.buttons["Today"]
+        XCTAssertTrue(today.waitForExistence(timeout: 10), app.debugDescription)
+        today.tap()
+        let settings = app.buttons["Settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 5), app.debugDescription)
+        settings.tap()
         audit(app, screen: "Settings", config: config, exceptions: exceptions)
 
         app.terminate()
         app.launch()
-        app.buttons["Settings"].tap()
+        let todayForGarmin = app.tabBars.buttons["Today"]
+        XCTAssertTrue(todayForGarmin.waitForExistence(timeout: 10), app.debugDescription)
+        todayForGarmin.tap()
+        let settingsForGarmin = app.buttons["Settings"]
+        XCTAssertTrue(settingsForGarmin.waitForExistence(timeout: 5), app.debugDescription)
+        settingsForGarmin.tap()
         let garmin = app.buttons.matching(NSPredicate(format: "label CONTAINS[cd] %@", "Garmin")).firstMatch
         if garmin.waitForExistence(timeout: 5) {
             garmin.tap()
