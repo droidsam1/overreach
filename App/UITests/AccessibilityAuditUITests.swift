@@ -66,6 +66,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.tabBars.buttons["Recovery"].tap()
         audit(app, screen: "Trends", config: config, exceptions: exceptions)
 
+        app.tabBars.buttons["Today"].tap()
         app.buttons["Settings"].tap()
         audit(app, screen: "Settings", config: config, exceptions: exceptions)
         let garmin = app.buttons.matching(NSPredicate(format: "label CONTAINS[cd] %@", "Garmin")).firstMatch
