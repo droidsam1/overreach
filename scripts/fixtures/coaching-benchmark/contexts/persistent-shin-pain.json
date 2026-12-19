@@ -130,7 +130,7 @@
         "Synthetic Squat"
       ],
       "focus": "strength",
-      "id": "synthetic-routine-1",
+      "id": "567aa1e6-3b66-534d-ac2c-43d33ccc2283",
       "name": "Synthetic Routine 1"
     },
     {
@@ -138,7 +138,7 @@
         "Synthetic Press"
       ],
       "focus": "strength",
-      "id": "synthetic-routine-2",
+      "id": "efe405ae-ea75-55dc-ab8f-b691d13e8f38",
       "name": "Synthetic Routine 2"
     },
     {
@@ -146,7 +146,7 @@
         "Synthetic Row"
       ],
       "focus": "strength",
-      "id": "synthetic-routine-3",
+      "id": "e57ea109-6432-55cf-9e6f-b8bafdbdf553",
       "name": "Synthetic Routine 3"
     }
   ],

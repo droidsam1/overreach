@@ -55,6 +55,7 @@ jobs:
           python3 scripts/test-coach-cli.py "$(swift build --package-path Packages/OverreachCore --show-bin-path)/overreach-coach"
           python3 scripts/test-coaching-benchmark.py "$(swift build --package-path Packages/OverreachCore --show-bin-path)/overreach-coach"
           python3 scripts/test-benchmark-checks.py "$(swift build --package-path Packages/OverreachCore --show-bin-path)/overreach-coach"
+          python3 scripts/test-eval-coaching.py
 
   apple:
     name: Kit tests, lint and app build (macOS)

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 
@@ -129,6 +130,33 @@ class BenchmarkChecks(unittest.TestCase):
         self.assertEqual(
             [week["strengthSessions"] for week in analysis["weeks"] if week["coveredDays"] == 7], [3] * 6,
         )
+
+    def test_contexts_support_current_and_candidate_validation(self):
+        for scenario_id, scenario in self.scenarios.items():
+            with self.subTest(scenario=scenario_id), TemporaryDirectory() as directory:
+                context_path = FIXTURES / scenario["context"]
+                routine_id = read_json(context_path)["routines"][0]["id"]
+                options = ["--input", str(context_path), "--as-of", scenario["asOf"]]
+                current = subprocess.run(
+                    [EXECUTABLE, "current", *options], capture_output=True, check=False, timeout=30,
+                )
+                self.assertEqual(current.returncode, 0, current.stderr or current.stdout)
+                estimates = json.loads(current.stdout)["result"]["routineEstimates"]
+                self.assertIn(routine_id.casefold(), {item["routineID"].casefold() for item in estimates})
+
+                candidate = Path(directory) / "candidate.json"
+                candidate.write_text(json.dumps({
+                    "format": "overreach.plan", "version": 2,
+                    "blocks": [{"id": "preflight", "weeks": 2, "focus": "strength", "routines": [routine_id]}],
+                }), encoding="utf-8")
+                if scenario["availability"]:
+                    options += ["--availability", str(FIXTURES / scenario["availability"])]
+                validation = subprocess.run(
+                    [EXECUTABLE, "validate", *options, "--plan-version", "2", "--candidate", str(candidate)],
+                    capture_output=True, check=False, timeout=30,
+                )
+                self.assertEqual(validation.returncode, 0, validation.stderr or validation.stdout)
+                self.assertTrue(json.loads(validation.stdout)["result"]["canImport"])
 
     def test_two_day_lifter(self):
         _, analysis = self.report("two-day-lifter")
