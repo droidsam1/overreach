@@ -78,7 +78,7 @@ extension TodayWeek {
 
     static func make(
         _ progress: WeekProgress?, today: Today, completedSessions: [TodayCompletedSession] = [],
-        plannedOccurrences: [TodayPlannedOccurrence] = [],
+        plannedOccurrences: [TodayPlannedOccurrence] = [], cardioDays: Set<CalendarDay> = [],
         calendar: Calendar, format: Format
     ) -> Self? {
         guard let progress else { return nil }
@@ -87,11 +87,14 @@ extension TodayWeek {
             let label = day.day.startDate(in: calendar).formatted(style.weekday(.narrow))
             let full = day.day.startDate(in: calendar).formatted(style.weekday(.wide))
             // A window is for days with nothing planned or done; it never hides what the plan says.
+            let recordedCardio = cardioDays.contains(day.day)
+            let state = day.displayState(recordedCardio: recordedCardio)
             let window = today.runWindowDays.contains(day.day) && day.done == .nothing && !day.isPlanned
+                && !recordedCardio
             let windowNote = window ? ". " + L10n.text("Good day for an easy run") : ""
             return DayCell(
-                id: day.day, label: label, state: day.displayState, isToday: day.isToday, hasRunWindow: window,
-                accessibilityLabel: day.displayState.accessibilityLabel(
+                id: day.day, label: label, state: state, isToday: day.isToday, hasRunWindow: window,
+                accessibilityLabel: state.accessibilityLabel(
                     weekday: full, isToday: day.isToday
                 ) + windowNote
             )
@@ -112,7 +115,8 @@ extension TodayWeek {
                     ?? L10n.format("{1} block · week {2} of {3}", block.focus.displayName, block.week, block.weeks)
             },
             fraction: fraction, strengthSegment: strengthSegment, runSegment: runSegment,
-            summary: summary(progress), session: session(today, progress: progress, format: format),
+            summary: summary(progress, cardioDays: cardioDays),
+            session: session(today, progress: progress, format: format),
             completedSessions: completedSessions, plannedOccurrences: plannedOccurrences
         )
     }
@@ -126,9 +130,11 @@ extension TodayWeek {
             .map { CardioActivitySummary($0, format: format) }
     }
 
-    private static func summary(_ progress: WeekProgress) -> String {
+    private static func summary(_ progress: WeekProgress, cardioDays: Set<CalendarDay>) -> String {
         guard progress.sessionsPlanned > 0 else {
-            let done = progress.days.filter { [.strength, .run, .both].contains($0.done) }.count
+            let done = progress.days.count {
+                [.strength, .run, .both].contains($0.done) || cardioDays.contains($0.day)
+            }
             return done > 0 ? L10n.format("Days trained this week: {1}", done) : L10n.text("Nothing planned this week")
         }
         let count = L10n.format("{1} of {2} sessions", progress.sessionsDone, progress.sessionsPlanned)

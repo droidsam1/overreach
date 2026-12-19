@@ -4,7 +4,7 @@
 /// `TrainingServices` decides the state (`WeekProgress.Day.state`), `PresentationKit` words it and `DesignSystem`
 /// draws it: filled = done, outline = planned, symbol and colour = the activity (`docs/design/today-visual.md`).
 public enum WeekDayState: Hashable, Sendable, CaseIterable {
-    case strengthDone, runDone, bothDone, restLogged, restImplied, missed
+    case strengthDone, runDone, bothDone, cardioDone, restLogged, restImplied, missed
     /// Required work that is planned and not done. A strength session wins when a run is planned too.
     case plannedStrength, plannedRun, plannedOptionalStrength, plannedOptionalRun
     /// Nothing done, nothing planned.
@@ -14,7 +14,7 @@ public enum WeekDayState: Hashable, Sendable, CaseIterable {
     public var isOpen: Bool {
         switch self {
         case .plannedStrength, .plannedRun, .plannedOptionalStrength, .plannedOptionalRun, .empty: true
-        case .strengthDone, .runDone, .bothDone, .restLogged, .restImplied, .missed: false
+        case .strengthDone, .runDone, .bothDone, .cardioDone, .restLogged, .restImplied, .missed: false
         }
     }
 }

@@ -71,7 +71,7 @@ public struct CalendarDayView: View {
                     .frame(width: marker, height: marker)
                     .opacity(showsRun ? 1 : 0)
                 if showsCardio {
-                    Image(systemName: "diamond.fill").font(.system(size: marker)).foregroundStyle(.secondary)
+                    Image(systemName: Symbols.cardio).font(.system(size: marker)).foregroundStyle(.secondary)
                 }
                 if isRest {
                     Image(systemName: "moon.fill").font(.system(size: marker)).foregroundStyle(.secondary)
@@ -112,7 +112,7 @@ public struct CalendarLegendItem: View {
             case .dot(let color):
                 Circle().fill(color).frame(width: 8, height: 8)
             case .diamond(let color):
-                Image(systemName: "diamond.fill").font(.system(size: 8)).foregroundStyle(color)
+                Image(systemName: Symbols.cardio).font(.system(size: 8)).foregroundStyle(color)
             case .ring(let color):
                 Circle().trim(from: 0, to: 0.7)
                     .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round))

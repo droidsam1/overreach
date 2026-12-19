@@ -9,6 +9,7 @@ extension WeekDayKind {
         self = switch state {
         case .strengthDone, .bothDone: .strengthDone
         case .runDone: .runDone
+        case .cardioDone: .cardioDone
         case .restLogged: .restLogged
         case .restImplied: .restImplied
         case .missed: .missed

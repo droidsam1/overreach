@@ -9,6 +9,7 @@ import SwiftUI
 struct HistoryCalendarView: View {
     @Bindable var history: HistoryModel
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var fitsGrid = true
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
@@ -50,7 +51,7 @@ struct HistoryCalendarView: View {
                 Task { await calendar.showToday() }
             }
         }
-        .task { await calendar.load() }
+        .task(id: scenePhase) { if scenePhase == .active { await calendar.load() } }
         .refreshable { await calendar.load() }
     }
 

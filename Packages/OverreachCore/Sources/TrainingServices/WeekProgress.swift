@@ -59,6 +59,12 @@ public struct WeekProgress: Hashable, Sendable {
             }
             return state
         }
+
+        /// Include recorded cardio in the display without crediting it to a strength or running assignment.
+        public func displayState(recordedCardio: Bool) -> WeekDayState {
+            let state = displayState
+            return recordedCardio && (state == .restImplied || state == .empty) ? .cardioDone : state
+        }
     }
 
     /// The week of the declared block that contains today.

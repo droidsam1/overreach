@@ -7676,6 +7676,23 @@
         }
       }
     },
+    "Cycling or swimming recorded": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo o natación registrados"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo ou natación rexistrados"
+          }
+        }
+      }
+    },
     "D": {
       "extractionState": "manual",
       "localizations": {
