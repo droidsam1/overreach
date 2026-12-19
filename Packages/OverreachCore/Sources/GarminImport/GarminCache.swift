@@ -11,8 +11,9 @@ public struct GarminCache: Codable, Hashable, Sendable {
     /// Walking and hiking activities (ADR-0010). `nil` in a cache written before walks were imported: the next sync
     /// then fetches the activities of the whole first-sync window again, so the walking baseline has its history.
     public var walks: [GarminWalk]?
-    /// Absent in older caches that still need the bounded activity backfill.
     public var cardio: [CardioActivity]?
+    /// Whether this cache has synced the bounded cardio history from Garmin. A backup can contain only part of it.
+    var refreshedCardioHistory: Bool?
     /// Absent in caches that still need the elapsed-time metadata from the bounded first-sync activity window.
     public var refreshedRunPerformanceMetadata: Bool?
     /// Nil in caches saved before original activity tracks were downloaded.
@@ -39,7 +40,7 @@ public struct GarminCache: Codable, Hashable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case lastSync, lastSyncedDay, metrics, runs, strength, walks, cardio
-        case refreshedRunPerformanceMetadata, runningTracks
+        case refreshedCardioHistory, refreshedRunPerformanceMetadata, runningTracks
     }
 
     /// The HRV fields of a cache written before ADR-0025, which kept one value per night in `hrvNightlyAverageMs`,
@@ -57,6 +58,7 @@ public struct GarminCache: Codable, Hashable, Sendable {
         strength = try container.decodeIfPresent([RecordedStrengthActivity].self, forKey: .strength) ?? []
         walks = try container.decodeIfPresent([GarminWalk].self, forKey: .walks)
         cardio = try container.decodeIfPresent([CardioActivity].self, forKey: .cardio)
+        refreshedCardioHistory = try container.decodeIfPresent(Bool.self, forKey: .refreshedCardioHistory)
         refreshedRunPerformanceMetadata = try container.decodeIfPresent(
             Bool.self, forKey: .refreshedRunPerformanceMetadata
         )
@@ -87,6 +89,7 @@ public struct GarminCache: Codable, Hashable, Sendable {
         merged.walks = Self.merge(walks ?? [], imported.walks, id: \.id).filter { $0.walk.start >= oldestDate }
         merged.cardio = Self.merge(cardio ?? [], imported.cardio ?? [], id: \.id)
             .filter { $0.startedAt >= oldestDate }
+        merged.refreshedCardioHistory = true
         merged.refreshedRunPerformanceMetadata = true
         merged.lastSync = date
         merged.lastSyncedDay = max(range.upperBound, lastSyncedDay ?? range.upperBound)

@@ -8,7 +8,8 @@ import Testing
 @Suite("Garmin cycling and swimming")
 struct GarminCardioTests {
     @MainActor
-    @Test func legacyCacheBackfillsAndHistoryShowsEachSportOnce() async throws {
+    @Test(arguments: [false, true])
+    func legacyCacheBackfillsAndHistoryShowsEachSportOnce(afterPartialRestore: Bool) async throws {
         let garmin = FakeGarmin()
         let cache = MemoryCache()
         let key = GarminStoredKey(value: "valid-key-0123456789", lifetime: .oneYear, savedAt: fixtureNow)
@@ -28,6 +29,14 @@ struct GarminCardioTests {
             activity(id: 7, type: "swimming", duration: 0)
         ]
         await garmin.setActivityPage(start: 0, body: try JSONSerialization.data(withJSONObject: page))
+        if afterPartialRestore {
+            let restorer = makeService(garmin: garmin, cache: cache)
+            let ride = CardioActivity(
+                id: "1", source: .garmin, kind: .cycling, startedAt: fixtureNow, durationSeconds: 2_400
+            )
+            try await restorer.restoreBackup(GarminBackup(cardio: [ride]))
+            #expect(try await restorer.cardioActivities(from: .distantPast, to: fixtureNow) == [ride])
+        }
         let service = makeService(garmin: garmin, secrets: MemorySecrets(key: key), cache: cache)
         _ = try await service.sync { _ in }
         _ = try await service.sync { _ in }

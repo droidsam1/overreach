@@ -222,7 +222,8 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
         let today = CalendarDay(clock(), calendar: calendar)
         let range = GarminSyncPlan.range(lastSynced: cache.lastSyncedDay, today: today, calendar: calendar)
         // Fetch the bounded activity history once more when an older cache lacks newly imported fields.
-        let needsHistory = cache.walks == nil || cache.cardio == nil || cache.refreshedRunPerformanceMetadata != true
+        let needsHistory = cache.walks == nil || cache.refreshedCardioHistory != true
+            || cache.refreshedRunPerformanceMetadata != true
         let activityDays = needsHistory ? GarminSyncPlan.firstSyncDays : GarminSyncPlan.activityRefetchDays
         var requests = GarminSyncPlan.requests(for: range, activityDays: activityDays, calendar: calendar)
         var done = 0
