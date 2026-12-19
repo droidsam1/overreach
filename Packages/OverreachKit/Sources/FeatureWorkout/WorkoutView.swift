@@ -354,7 +354,7 @@ private struct SessionList: View {
                         Text(next.title).font(.headline)
                         let exercise = model.exercises[next.exerciseIndex]
                         Text(model.targetSummary(for: exercise).targetLine).font(.subheadline)
-                        Text(model.targetSummary(for: exercise).lastTimeLine).font(.footnote)
+                        Text(model.targetSummary(for: exercise).lastTimeLine).font(.subheadline)
                         SetRow(
                             number: next.number, set: $model.exercises[next.exerciseIndex].sets[next.setIndex],
                             showsRepsInReserve: model.showsRepsInReserve, weightUnit: model.weightUnit,
@@ -647,8 +647,8 @@ private struct TargetSummaryView: View {
                 }
                 ReadingLinks(items: summary.readings.map(ReadingLinkItem.init))
             }
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            .font(.subheadline)
+            .foregroundStyle(.primary)
         } label: {
             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                 AdaptiveStack {
@@ -665,16 +665,19 @@ private struct TargetSummaryView: View {
                     }
                 }
                 Label(summary.lastTimeLine, systemImage: "clock.arrow.circlepath")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(summary.focusLine)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
                 // A stall is shown with its reason without opening the details.
                 if summary.isStalled, let explanation = summary.statusExplanation {
                     Text(explanation)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.subheadline)
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

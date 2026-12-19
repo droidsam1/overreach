@@ -27310,19 +27310,19 @@
         }
       }
     },
-    "Search exercises, runs, sources": {
+    "Search history": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar ejercicios, carreras, fuentes"
+            "value": "Buscar en el historial"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar exercicios, carreiras, fontes"
+            "value": "Buscar no historial"
           }
         }
       }

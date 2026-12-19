@@ -91,7 +91,7 @@ private struct DayCell: View {
         VStack(spacing: Spacing.xSmall) {
             Text(verbatim: day.initial)
                 .font(.caption.weight(day.isToday ? .heavy : .regular))
-                .foregroundStyle(day.isToday ? Color.primary : Color.secondary)
+                .foregroundStyle(Color.primary)
             // Shrinks to the cell's width so seven days still fit at accessibility text sizes.
             circle
                 .frame(maxWidth: min(diameter, 60), maxHeight: min(diameter, 60))

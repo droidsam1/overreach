@@ -151,7 +151,7 @@ public struct HistoryView: View {
         .searchable(
             text: $model.searchText,
             placement: searchPlacement,
-            prompt: "Search exercises, runs, sources"
+            prompt: "Search history"
         )
     }
 
@@ -196,6 +196,7 @@ public struct HistoryView: View {
         } label: {
             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                 Label("Filters", systemImage: "line.3.horizontal.decrease.circle")
+                    .fixedSize(horizontal: false, vertical: true)
                 if model.hasFilters {
                     Text(model.filterSummary)
                         .font(.subheadline)

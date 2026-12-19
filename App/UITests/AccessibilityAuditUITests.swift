@@ -26,12 +26,19 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.launch()
         audit(app, screen: "Today", config: config, exceptions: exceptions)
 
+        app.terminate()
+        app.launch()
         let train = app.tabBars.buttons["Train"]
         XCTAssertTrue(train.waitForExistence(timeout: 10), config)
         train.tap()
         app.buttons["Start empty session"].tap()
         app.buttons["Add exercise"].tap()
-        let benchPress = app.buttons.matching(NSPredicate(format: "label == %@", "Bench Press (Barbell)")).firstMatch
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5), app.debugDescription)
+        search.tap()
+        search.typeText("Bench Press (Barbell)")
+        let benchPress = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Bench Press (Barbell)"))
+            .firstMatch
         XCTAssertTrue(benchPress.waitForExistence(timeout: 5), app.debugDescription)
         benchPress.tap()
         audit(app, screen: "Train active set", config: config, exceptions: exceptions)
@@ -45,14 +52,18 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.tabBars.buttons["History"].tap()
         audit(app, screen: "History", config: config, exceptions: exceptions)
 
+        app.terminate()
+        app.launch()
         app.tabBars.buttons["Plan"].tap()
         audit(app, screen: "Plan", config: config, exceptions: exceptions)
         let planDetail = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Current block")).firstMatch
         if planDetail.waitForExistence(timeout: 3) {
             planDetail.tap()
             audit(app, screen: "Plan current block", config: config, exceptions: exceptions)
-            app.navigationBars.buttons.firstMatch.tap()
         }
+        app.terminate()
+        app.launch()
+        app.tabBars.buttons["Plan"].tap()
         let runningGoal = app.buttons["Goal"]
         if runningGoal.waitForExistence(timeout: 3) {
             runningGoal.tap()
@@ -60,17 +71,23 @@ final class AccessibilityAuditUITests: XCTestCase {
             if progress.waitForExistence(timeout: 5) {
                 progress.tap()
                 audit(app, screen: "Running intensity", config: config, exceptions: exceptions)
-                app.navigationBars.buttons.firstMatch.tap()
             }
-            app.navigationBars.buttons.firstMatch.tap()
         }
 
+        app.terminate()
+        app.launch()
         app.tabBars.buttons["Recovery"].tap()
         audit(app, screen: "Trends", config: config, exceptions: exceptions)
 
+        app.terminate()
+        app.launch()
         app.tabBars.buttons["Today"].tap()
         app.buttons["Settings"].tap()
         audit(app, screen: "Settings", config: config, exceptions: exceptions)
+
+        app.terminate()
+        app.launch()
+        app.buttons["Settings"].tap()
         let garmin = app.buttons.matching(NSPredicate(format: "label CONTAINS[cd] %@", "Garmin")).firstMatch
         if garmin.waitForExistence(timeout: 5) {
             garmin.tap()

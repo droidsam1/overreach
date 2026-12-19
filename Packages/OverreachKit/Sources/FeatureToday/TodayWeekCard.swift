@@ -74,7 +74,7 @@ struct TodayWeekCard: View {
             )
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: session.title).font(.headline)
-                Text(verbatim: session.date).font(.footnote).foregroundStyle(.secondary)
+                Text(verbatim: session.date).font(.subheadline).foregroundStyle(.primary)
             }
             Spacer(minLength: Spacing.small)
             Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
@@ -91,7 +91,7 @@ struct TodayWeekCard: View {
             IconTile(symbolName: isRun ? Symbols.run : Symbols.strength, color: color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: occurrence.title).font(.headline)
-                Text(verbatim: occurrence.date).font(.footnote).foregroundStyle(.secondary)
+                Text(verbatim: occurrence.date).font(.subheadline).foregroundStyle(.primary)
             }
             Spacer(minLength: Spacing.small)
             Text("Planned").font(.caption.weight(.semibold)).foregroundStyle(color)
@@ -155,7 +155,10 @@ struct TodayWeekCard: View {
                 accessibilityLabel: week.summary, accessibilityValue: ""
             )
             .accessibilityHidden(true)
-            Text(verbatim: week.summary).font(.footnote).foregroundStyle(.secondary)
+            Text(verbatim: week.summary)
+                .font(.subheadline)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
@@ -202,7 +205,6 @@ struct TodayWeekCard: View {
         return { reviewPlanned(occurrence) }
     }
 
-    /// VoiceOver cannot hear the strikethrough, so the replaced session is read as "Planned: …".
     private func sessionText(title: String, detail: String?, originalTitle: String?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if let originalTitle {
@@ -211,11 +213,15 @@ struct TodayWeekCard: View {
             }
             Text(verbatim: title).font(.headline)
             if let detail {
-                Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary)
+                Text(verbatim: detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
+    /// VoiceOver cannot hear the strikethrough, so the replaced session is read as "Planned: …".
     @ViewBuilder private func tagLabel(_ tag: TodayWeek.SessionTag, color: Color) -> some View {
         Group {
             switch tag {

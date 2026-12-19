@@ -34,17 +34,17 @@ public struct SignalTile<Accessory: View>: View {
     public var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                Text(verbatim: title).font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: title).font(.subheadline).foregroundStyle(.primary)
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text(verbatim: value).font(.title3.weight(.heavy))
                     if let unit {
-                        Text(verbatim: unit).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: unit).font(.subheadline).foregroundStyle(.primary)
                     }
                 }
                 accessory.accessibilityHidden(true)
                 Text(verbatim: status)
-                    .font(.caption)
-                    .foregroundStyle(emphasized ? tone.accent : Color.secondary)
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Spacing.small + Spacing.xSmall)
