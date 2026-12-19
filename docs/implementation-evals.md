@@ -99,3 +99,27 @@ location. Use `--list` to compare completed runs in history.sqlite. Each run als
 review. Check endpoint model tags, wall time and cache counts before comparing runs. Keep generated
 code and logs outside the source tree. The runner mounts a disposable package copy read-only in a
 network-disabled container. The candidates replace the named functions in that copy.
+
+## Two-task workflow comparison
+
+Compare one fresh Luna-coordinated [batch](../.agents/skills/ship-next-batch/SKILL.md) of two tasks
+with two fresh Luna [ship-next](../.agents/skills/ship-next/SKILL.md) sessions, one per task. Stop
+both routes at reviewed green PRs. Use the same acceptance criteria, reasoning effort for implementers,
+local checks, CI jobs and independent review model for each task's risk tier. Count all repairs and
+escalations. If the task pairs differ, match scope, modules and risk and report the result as an
+observational comparison. For a matched replay, freeze the same issues and base SHAs and run both
+routes in isolated evaluation repositories to avoid duplicate live claims.
+
+For each route record issue and base SHAs, root session IDs, actual models by role, PRs accepted,
+review findings, failures, retries, escalations and elapsed wall time. Record cached input, new
+input and output separately. After sessions finish, run `python3 scripts/session-usage.py --phases
+--thread BATCH_ID` and `python3 scripts/session-usage.py --phases --thread FIRST_ID --thread SECOND_ID`.
+Add a `--thread` for each separately launched review or escalation conversation. Include the
+launcher if it used another model. The report already includes descendant agents. Mark missing
+logs as incomplete.
+
+When the target is subscription usage, capture the account's five-hour and weekly used percentages
+and reset times immediately before and after each route. Use an otherwise idle account and compare
+only deltas within the same quota window per route. Mark resets, concurrent usage and deltas below
+the meter's resolution. Compare quota percentage points and tokens per accepted PR alongside
+quality and elapsed time. Token totals alone do not measure quota when models or cache usage differ.

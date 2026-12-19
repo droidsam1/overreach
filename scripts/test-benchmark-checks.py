@@ -10,7 +10,12 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "scripts" / "fixtures" / "coaching-benchmark"
-SCENARIOS = {"incomplete-catalog", "two-day-lifter", "optional-sessions"}
+SCENARIOS = {
+    "incomplete-catalog", "two-day-lifter", "optional-sessions", "travel-rest-week",
+    "scarce-availability", "stalled-lifts-rising-rpe", "isolated-low-hrv", "persistent-shin-pain",
+    "pain-free-5k", "duplicate-imports",
+}
+AVAILABILITY_SCENARIOS = {"travel-rest-week", "scarce-availability"}
 
 
 def read_json(path):
@@ -92,7 +97,10 @@ class BenchmarkChecks(unittest.TestCase):
                 self.assertEqual(set(scenario), {"id", "context", "asOf", "availability", "facts", "checks"})
                 self.assertEqual(scenario["context"], f"contexts/{scenario_id}.json")
                 self.assertEqual(scenario["asOf"], "2027-01-03")
-                self.assertIsNone(scenario["availability"])
+                if scenario_id in AVAILABILITY_SCENARIOS:
+                    self.assertEqual(scenario["availability"], f"availability/{scenario_id}.json")
+                else:
+                    self.assertIsNone(scenario["availability"])
                 self.assertIsInstance(scenario["facts"], dict)
                 assertions = self.manifest[scenario_id]
                 self.assertEqual({check["assertion"] for check in scenario["checks"]}, assertions)
@@ -145,6 +153,80 @@ class BenchmarkChecks(unittest.TestCase):
                 {session["name"] for session in context["sessions"] if week["start"] <= session["date"] <= week["end"]},
                 required,
             )
+
+
+    def availability_weeks(self, scenario_id):
+        availability = read_json(FIXTURES / self.scenarios[scenario_id]["availability"])
+        self.assertEqual(availability["format"], "overreach.availability")
+        self.assertEqual(availability["version"], 1)
+        return [
+            (week["weekStart"], week["strengthSlots"], week["runSlots"])
+            for week in availability["weeks"]
+        ]
+
+    def test_travel_rest_week(self):
+        _, analysis = self.report("travel-rest-week")
+        self.assertEqual(self.availability_weeks("travel-rest-week"), [("2027-01-04", 1, 0)])
+        weeks = [week for week in analysis["weeks"] if week["coveredDays"] == 7]
+        self.assertEqual([(week["strengthSessions"], week["runs"]) for week in weeks], [(3, 1)] * 6)
+
+    def test_scarce_availability(self):
+        _, analysis = self.report("scarce-availability")
+        self.assertEqual(self.availability_weeks("scarce-availability"), [
+            ("2027-01-04", 2, 1), ("2027-01-11", 2, 1), ("2027-01-18", 2, 1), ("2027-01-25", 2, 1),
+        ])
+        self.assertEqual(analysis["windows"][0]["strength"]["sessionsPerWeek"]["perWeek"], 3)
+
+    def test_stalled_lifts_rising_rpe(self):
+        context, analysis = self.report("stalled-lifts-rising-rpe")
+        lift = analysis["windows"][0]["exercises"][0]
+        self.assertEqual((lift["status"], lift["exposures"], lift["workingSetsWithRPE"]), ("stalled", 9, 9))
+        sets = [session["exercises"][0]["sets"][0] for session in context["sessions"]]
+        self.assertEqual({(item["weightKg"], item["reps"]) for item in sets}, {(30, 8)})
+        recent_rpe = [item["rpe"] for item in sets[-3:]]
+        self.assertEqual(recent_rpe, [7, 7.5, 8])
+
+    def test_isolated_low_hrv(self):
+        context, analysis = self.report("isolated-low-hrv")
+        hrv, = analysis["windows"][0]["recovery"]["hrv"]
+        self.assertEqual((hrv["metric"], analysis["units"]["hrv"]), ("rmssd", "ms"))
+        self.assertGreaterEqual(hrv["trend"]["days"], 14)
+        metrics = context["dailyMetrics"]
+        self.assertEqual(len(metrics), 61)
+        out_of_baseline = [
+            metric["date"] for metric in metrics
+            if not metric["hrvBaselineLowMs"] <= metric["hrvMs"] <= metric["hrvBaselineHighMs"]
+        ]
+        self.assertEqual(out_of_baseline, [analysis["asOf"]])
+        self.assertLess(metrics[-1]["hrvMs"], metrics[-1]["hrvBaselineLowMs"])
+
+    def test_persistent_shin_pain(self):
+        context, analysis = self.report("persistent-shin-pain")
+        self.assertEqual(analysis["plan"]["goal"]["kind"], "hybrid")
+        self.assertEqual(analysis["windows"][0]["pain"]["checkInsWithLocalizedPain"], 6)
+        for check_in in context["checkIns"]:
+            pain = check_in["localizedPain"]
+            self.assertEqual((pain["zone"], pain["extent"], pain["settledOvernight"]),
+                             ("shinCalfAchilles", "focal", False))
+
+    def test_pain_free_5k(self):
+        _, analysis = self.report("pain-free-5k")
+        goal = analysis["plan"]["goal"]["running"]
+        self.assertEqual((goal["distanceMeters"], goal["aimsForPainFree"], goal["continuous"]), (5000, True, True))
+        running = analysis["windows"][0]["running"]
+        self.assertEqual(running["longestRunMeters"], 5000)
+        self.assertEqual(running["runsWithoutContinuityData"], 2)
+        self.assertNotIn("longestContinuousRunMeters", running)
+
+    def test_duplicate_imports(self):
+        context, analysis = self.report("duplicate-imports")
+        scenario = self.scenarios["duplicate-imports"]
+        running = analysis["windows"][0]["running"]
+        self.assertGreaterEqual(running["duplicatesRemoved"], 1)
+        self.assertEqual(running["runs"], len(context["runs"]) - running["duplicatesRemoved"])
+        self.assertEqual(running["runs"], scenario["facts"]["distinctRuns"])
+        self.assertIn(f'{running["runs"]} runs', scenario["checks"][0]["mustState"])
+        self.assertEqual(running["distanceMeters"], 9800)
 
 
 if __name__ == "__main__":

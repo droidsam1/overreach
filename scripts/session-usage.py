@@ -5,13 +5,12 @@ Shows where each session's tokens went: re-reading the cached context, writing t
 before and after a change to how agents work, and in a retro (.agents/skills/retro).
 
 Usage:
-  scripts/session-usage.py [--days N] [--match TEXT] [--thread ID] [--claude-dir DIR] [--codex-dir DIR]
+  scripts/session-usage.py [--days N] [--match TEXT] [--thread ID ...] [--claude-dir DIR] [--codex-dir DIR]
   Defaults: the last 14 days, sessions whose folder or working directory contains "overreach".
 
 Claude Code logs: ~/.claude/projects/<project>/*.jsonl (subagents in <session>/subagents/). Codex logs:
 ~/.codex/sessions/**/rollout-*.jsonl; Codex groups root and child rollouts by conversation and reports recorded tokens, without a cost. Cloud sessions keep their logs in
-their own container, so run this on each machine where sessions ran. Cost uses API list prices: on a subscription,
-read it as a share of the usage limit.
+their own container, so run this on each machine where sessions ran. Claude cost uses API list prices.
 """
 import argparse
 import json
@@ -235,7 +234,7 @@ def codex_sessions(root, match, since, thread=None):
     return [s for s in sessions.values() if s.thread in matched and (not thread or s.thread == thread)]
 
 
-def print_codex(sessions, phases=False):
+def print_codex(sessions, phases=False, combined=False):
     print("\nCodex: recorded tokens, grouped by conversation. CI counts explicit tool commands.")
     print(f"{'agent':24} {'hours':>6} {'calls':>5} {'peak':>7} {'cached in':>12} {'new in':>10} "
           f"{'output':>9} {'CI':>5}  models")
@@ -243,6 +242,7 @@ def print_codex(sessions, phases=False):
         print("Estimated from commands: work includes other calls, repair starts at CI diagnosis/rebase,"
               " waiting includes monitoring and merge commands. Sleep and process reads inherit the last phase.")
     groups = defaultdict(list)
+    combined_tokens = defaultdict(int)
     for session in sessions:
         groups[session.thread].append(session)
     for thread, agents in groups.items():
@@ -251,6 +251,7 @@ def print_codex(sessions, phases=False):
         for s in agents:
             for key in ("read", "input", "output"):
                 totals[key] += s.tokens[key]
+                combined_tokens[key] += s.tokens[key]
             models = ", ".join(sorted(s.models)) or "unknown"
             print(f"{s.agent:24} {hours(s):6.1f} {s.requests:5} {s.peak_context // 1000:6}k "
                   f"{s.tokens['read']:12,} {s.tokens['input']:10,} {s.tokens['output']:9,} {s.ci_calls:5}  {models}")
@@ -260,6 +261,9 @@ def print_codex(sessions, phases=False):
                           f"{counts['read']:12,} {counts['input']:10,} {counts['output']:9,}")
         print(f"{'Total':45}{totals['read']:12,} {totals['input']:10,} {totals['output']:9,} "
               f"{sum(s.ci_calls for s in agents):5}")
+    if combined:
+        print(f"{'Combined':45}{combined_tokens['read']:12,} {combined_tokens['input']:10,} "
+              f"{combined_tokens['output']:9,} {sum(s.ci_calls for s in sessions):5}")
 
 
 def share(part, total):
@@ -275,7 +279,7 @@ def main():
     parser.add_argument("--days", type=int, default=14)
     parser.add_argument("--match", default="overreach")
     parser.add_argument("--phases", action="store_true", help="estimate Codex usage by work, repair and waiting")
-    parser.add_argument("--thread", help="show one Codex conversation ID and its subagents")
+    parser.add_argument("--thread", action="append", default=[], help="Codex root conversation ID (repeat to sum)")
     parser.add_argument("--claude-dir", type=Path, default=Path.home() / ".claude" / "projects")
     parser.add_argument("--codex-dir", type=Path, default=Path.home() / ".codex" / "sessions")
     args = parser.parse_args()
@@ -283,7 +287,13 @@ def main():
     match = args.match.lower()
 
     claude = [] if args.thread else sorted(claude_sessions(args.claude_dir, match, since), key=lambda s: s.start or since)
-    codex = sorted(codex_sessions(args.codex_dir, match, since, args.thread), key=lambda s: s.start or since)
+    codex = sorted(codex_sessions(args.codex_dir, "" if args.thread else match, since), key=lambda s: s.start or since)
+    selected = set(args.thread)
+    if selected:
+        codex = [session for session in codex if session.thread in selected]
+        missing = selected - {session.key for session in codex if session.key == session.thread}
+        if missing:
+            parser.exit(1, "No recorded Codex tokens for: " + ", ".join(sorted(missing)) + "\n")
 
     if claude:
         print("Claude Code: estimated cost at API list prices; shares of each session's cost")
@@ -307,7 +317,7 @@ def main():
             print(f"{len(large)} sessions passed {LARGE_CONTEXT // 1000}k tokens of context and cost "
                   f"{share(cost, total).strip()} of the total.")
     if codex:
-        print_codex(codex, args.phases)
+        print_codex(codex, args.phases, combined=len(selected) > 1)
     if not claude and not codex:
         print(f"No sessions matching '{args.match}' in the last {args.days} days under {args.claude_dir} "
               f"or {args.codex_dir}.")

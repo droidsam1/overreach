@@ -38,10 +38,9 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 19. [#844](https://github.com/droidsam1/overreach/issues/844) — Persist next-set recommendation outcomes.
 20. [#845](https://github.com/droidsam1/overreach/issues/845) — Report aggregate next-set pilot outcomes locally.
 21. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
-22. [#762](https://github.com/droidsam1/overreach/issues/762) — Add seven synthetic coaching benchmark scenarios.
-23. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
-24. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
-25. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
+22. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
+23. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
+24. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
 
 ## Tracking
 
@@ -86,12 +85,18 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 - [#786](https://github.com/droidsam1/overreach/issues/786) — Model comparison and routing wait for benchmark scores (#763 and #781).
 - [#787](https://github.com/droidsam1/overreach/issues/787) — Model comparison and routing wait for benchmark scores (#763 and #781).
 - [#788](https://github.com/droidsam1/overreach/issues/788) — Model comparison and routing wait for benchmark scores (#763 and #781).
-- [#773](https://github.com/droidsam1/overreach/issues/773) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
-- [#774](https://github.com/droidsam1/overreach/issues/774) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
-- [#775](https://github.com/droidsam1/overreach/issues/775) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
-- [#776](https://github.com/droidsam1/overreach/issues/776) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
-- [#777](https://github.com/droidsam1/overreach/issues/777) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
-- [#778](https://github.com/droidsam1/overreach/issues/778) — Revisit agent hooks after the review gate in PR #807 has shipped and been used.
+- [#773](https://github.com/droidsam1/overreach/issues/773) — CI, `check-local.py` and the review gate already cover these rules.
+  Revisit agent hooks after PR #807 has merged and the review gate has been used.
+- [#774](https://github.com/droidsam1/overreach/issues/774) — CI, `check-local.py` and the review gate already cover these rules.
+  Revisit agent hooks after PR #807 has merged and the review gate has been used.
+- [#775](https://github.com/droidsam1/overreach/issues/775) — CI, `check-local.py` and the review gate already cover these rules.
+  Revisit agent hooks after PR #807 has merged and the review gate has been used.
+- [#776](https://github.com/droidsam1/overreach/issues/776) — CI, `check-local.py` and the review gate already cover these rules.
+  Revisit agent hooks after PR #807 has merged and the review gate has been used.
+- [#777](https://github.com/droidsam1/overreach/issues/777) — CI, `check-local.py` and the review gate already cover these rules.
+  Revisit agent hooks after PR #807 has merged and the review gate has been used.
+- [#778](https://github.com/droidsam1/overreach/issues/778) — CI, `check-local.py` and the review gate already cover these rules.
+  Revisit agent hooks after PR #807 has merged and the review gate has been used.
 - [#769](https://github.com/droidsam1/overreach/issues/769) — Delivery metrics and README work wait for the owner decision in #770.
 - [#770](https://github.com/droidsam1/overreach/issues/770) — Delivery metrics and README work wait for the owner decision in #770.
 - [#771](https://github.com/droidsam1/overreach/issues/771) — Delivery metrics and README work wait for the owner decision in #770.

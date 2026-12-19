@@ -32,6 +32,7 @@ fix_tests = load("check-fix-tests")
 claim_task = load("claim-task")
 local_checks = load("check-local")
 post_review = load("post-review")
+ship_review = load("ship-review")
 review_tier = load("review-tier")
 EXAMPLES = Path(__file__).with_name("fixtures") / "run-walk"
 NOW = "2026-11-25T12:00:00Z"
@@ -93,6 +94,27 @@ class SwiftBatchTests(unittest.TestCase):
 
 
 class ClaimWorktreeTests(unittest.TestCase):
+    def test_batch_keeps_confirmed_claims_after_a_race_and_an_empty_queue(self):
+        tasks = [SimpleNamespace(number=n, url=f"issue-{n}", row=f"row-{n}") for n in (41, 42, 43)]
+        pulls = [{"number": n, "branch": f"branch-{n}"} for n in (101, 102, 103)]
+        with (
+            patch.object(sys, "argv", ["claim-task.py", "--next", "--worktree", "--batch", "3", "--wait", "0"]),
+            patch.object(claim_task.claims, "repository", return_value=("owner", "repo")),
+            patch.object(claim_task, "git"),
+            patch.object(claim_task, "stale_selector_files", return_value=[]),
+            patch.object(claim_task, "ready_issues", return_value=tasks),
+            patch.object(claim_task, "next_task", side_effect=[(task, []) for task in tasks] + [(None, [])]),
+            patch.object(claim_task, "claim", side_effect=pulls),
+            patch.object(claim_task, "claim_conflict", side_effect=[None, "older claim", None]),
+            patch.object(claim_task, "withdraw") as withdraw,
+            redirect_stdout(io.StringIO()) as output,
+        ):
+            self.assertEqual(claim_task.main(), 0)
+        withdraw.assert_called_once_with("owner", "repo", pulls[1], "older claim")
+        self.assertIn("CLAIMED #41 #101 branch-101", output.getvalue())
+        self.assertIn("CLAIMED #43 #103 branch-103", output.getvalue())
+        self.assertNotIn("CLAIMED #42", output.getvalue())
+
     def test_isolated_claim_preserves_checkout_and_pushes_from_main(self):
         with tempfile.TemporaryDirectory() as directory:
             directory = Path(directory)
@@ -178,6 +200,30 @@ class LocalCheckProgressTests(unittest.TestCase):
 
 
 class SessionUsageTests(unittest.TestCase):
+    def test_explicit_threads_sum_only_selected_conversations_and_reject_missing_logs(self):
+        sessions = []
+        for thread, cached in [("first", 3), ("second", 6), ("other", 100)]:
+            session = usage.Session("codex", thread)
+            session.thread = thread
+            session.tokens.update(read=cached, input=2, output=1)
+            sessions.append(session)
+        orphan = usage.Session("codex", "child")
+        orphan.thread = "missing"
+        orphan.tokens.update(read=5, input=4, output=3)
+        sessions.append(orphan)
+        args = ["session-usage.py", "--thread", "first", "--thread", "second", "--thread", "first"]
+        with patch.object(usage, "codex_sessions", return_value=sessions), patch.object(sys, "argv", args):
+            with redirect_stdout(io.StringIO()) as output:
+                usage.main()
+            report = output.getvalue()
+            self.assertNotIn("other", report)
+            combined = next(line for line in report.splitlines() if line.startswith("Combined"))
+            self.assertEqual(combined.split(), ["Combined", "9", "4", "2", "0"])
+            with patch.object(sys, "argv", args + ["--thread", "missing"]), patch("sys.stderr", io.StringIO()):
+                with self.assertRaises(SystemExit) as failure:
+                    usage.main()
+            self.assertEqual(failure.exception.code, 1)
+
     def test_grouping_excludes_copied_history_with_rewritten_timestamps(self):
         root = record("session_meta", id="chat", cwd="/overreach", timestamp=NOW)
         child = record("session_meta", id="child", cwd="/elsewhere", timestamp=NOW, source={
@@ -298,7 +344,43 @@ class QueueTests(unittest.TestCase):
             self.assertEqual(git("--git-dir", str(remote), "rev-parse", "feature^"), git("rev-parse", "main"))
 
 
+class ShipReviewTests(unittest.TestCase):
+    def test_finish_posts_only_a_passing_record_for_the_assigned_sha(self):
+        sha = "a" * 40
+        finding = dict(severity="blocking", file="file.py", line=1, rule="rule", fix="fix")
+        scenarios = [("pass", sha, [], 0), ("changes", sha, [finding], 3), ("pass", "b" * 40, [], None)]
+        for verdict, head, findings, result in scenarios:
+            with self.subTest(verdict=verdict, head=head), tempfile.TemporaryDirectory() as temp:
+                folder = Path(temp) / "overreach-review-1-aaaaaaa-test"
+                checkout = folder / "checkout"
+                checkout.mkdir(parents=True)
+                record = dict(format="overreach.review", version=1, headSha=head, reviewer="test",
+                              verdict=verdict, findings=findings)
+                (folder / "review.json").write_text(json.dumps(record), encoding="utf-8")
+                with patch.object(ship_review, "run") as run, redirect_stdout(io.StringIO()):
+                    if result is None:
+                        with self.assertRaisesRegex(ValueError, "assigned SHA"):
+                            ship_review.finish("1", sha, checkout)
+                    else:
+                        def remove_checkout(*args, **_):
+                            if args[:3] == ("git", "worktree", "remove"):
+                                checkout.rmdir()
+
+                        run.side_effect = remove_checkout
+                        self.assertEqual(ship_review.finish("1", sha, checkout), result)
+                posts = [call for call in run.call_args_list if any("post-review.py" in arg for arg in call.args)]
+                self.assertEqual(len(posts), int(result == 0))
+
+
 class WatchTests(unittest.TestCase):
+    def test_pinned_watch_rejects_replaced_head(self):
+        data = dict(state="OPEN", number=1, headRefOid="b" * 40, statusCheckRollup=[])
+        response = SimpleNamespace(returncode=0, stdout=json.dumps(data))
+        with patch.object(subprocess, "run", return_value=response) as run:
+            state, message = watcher.snapshot("1@" + "a" * 40, None, 10)
+        self.assertEqual(run.call_args.args[0][:4], ["gh", "pr", "view", "1"])
+        self.assertEqual(state, "failed")
+        self.assertIn("head moved", message)
     def test_job_names_follow_ci_workflow(self):
         workflow = Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml"
         jobs = {line.strip()[6:] for line in workflow.read_text(encoding="utf-8").splitlines()
