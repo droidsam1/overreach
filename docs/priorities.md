@@ -37,15 +37,14 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 18. [#845](https://github.com/droidsam1/overreach/issues/845) — Report aggregate next-set pilot outcomes locally.
 19. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
 20. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
-21. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
-22. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
-23. [#769](https://github.com/droidsam1/overreach/issues/769) — Collect merged PR delivery metrics.
-24. [#773](https://github.com/droidsam1/overreach/issues/773) — Protect the coaching manifest in Claude Code.
-25. [#775](https://github.com/droidsam1/overreach/issues/775) — Check repository rules against staged changes before committing.
-26. [#774](https://github.com/droidsam1/overreach/issues/774) — Run fast local checks when Claude Code stops.
-27. [#776](https://github.com/droidsam1/overreach/issues/776) — Wire repository guardrails into Codex hooks.
-28. [#777](https://github.com/droidsam1/overreach/issues/777) — Protect generated coaching fixtures from direct edits.
-29. [#778](https://github.com/droidsam1/overreach/issues/778) — Document the repository agent hooks.
+21. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
+22. [#769](https://github.com/droidsam1/overreach/issues/769) — Collect merged PR delivery metrics.
+23. [#773](https://github.com/droidsam1/overreach/issues/773) — Protect the coaching manifest in Claude Code.
+24. [#775](https://github.com/droidsam1/overreach/issues/775) — Check repository rules against staged changes before committing.
+25. [#774](https://github.com/droidsam1/overreach/issues/774) — Run fast local checks when Claude Code stops.
+26. [#776](https://github.com/droidsam1/overreach/issues/776) — Wire repository guardrails into Codex hooks.
+27. [#777](https://github.com/droidsam1/overreach/issues/777) — Protect generated coaching fixtures from direct edits.
+28. [#778](https://github.com/droidsam1/overreach/issues/778) — Document the repository agent hooks.
 
 ## Tracking
 

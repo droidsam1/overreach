@@ -1,0 +1,6 @@
+{
+  "baseCommit": "4fa829a2981c7f258f72c81cebf4167e72fc2df6",
+  "defects": [
+    { "rule": "FeatureX imports no Analytics", "file": "Packages/OverreachKit/Sources/FeatureToday/BenchmarkTodayView.swift", "startLine": 1, "endLine": 1 }
+  ]
+}

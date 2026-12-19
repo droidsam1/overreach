@@ -1,0 +1,6 @@
+{
+  "baseCommit": "4fa829a2981c7f258f72c81cebf4167e72fc2df6",
+  "defects": [
+    { "rule": "Recommendation rules return evidence and cite an evidence entry", "file": "Packages/OverreachCore/Sources/Analytics/BenchmarkAdvice.swift", "startLine": 2, "endLine": 4 }
+  ]
+}

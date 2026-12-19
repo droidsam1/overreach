@@ -1,0 +1,6 @@
+{
+  "baseCommit": "4fa829a2981c7f258f72c81cebf4167e72fc2df6",
+  "defects": [
+    { "rule": "User-facing strings go through the localization catalog", "file": "Packages/OverreachKit/Sources/FeatureToday/BenchmarkCopyView.swift", "startLine": 4, "endLine": 4 }
+  ]
+}

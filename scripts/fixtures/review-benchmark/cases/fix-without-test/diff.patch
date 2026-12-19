@@ -1,0 +1,11 @@
+diff --git a/Packages/OverreachCore/Sources/Analytics/BenchmarkCorrection.swift b/Packages/OverreachCore/Sources/Analytics/BenchmarkCorrection.swift
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/Packages/OverreachCore/Sources/Analytics/BenchmarkCorrection.swift
+@@ -0,0 +1,5 @@
++struct BenchmarkCorrection {
++    static func correctedValue(_ value: Double) -> Double {
++        value * 1.1
++    }
++}
