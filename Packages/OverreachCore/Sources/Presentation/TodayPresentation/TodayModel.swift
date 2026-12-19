@@ -720,7 +720,7 @@ public final class TodayModel {
             ),
             completedSessions: completedWeekSessions,
             plannedOccurrences: plannedWeekOccurrences,
-            cardioDays: Set(recordedCardioThisWeek.map { CalendarDay($0.startedAt, calendar: calendar) }),
+            recordedCardio: recordedCardioThisWeek, referenceDay: loadedDay,
             calendar: calendar, format: format
         )
     }

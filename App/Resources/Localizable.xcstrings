@@ -7642,40 +7642,6 @@
         }
       }
     },
-    "Cycling and swimming": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ciclismo y natación"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ciclismo e natación"
-          }
-        }
-      }
-    },
-    "Cycling and swimming: {1}": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ciclismo y natación: {1}"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ciclismo e natación: {1}"
-          }
-        }
-      }
-    },
     "Cycling or swimming recorded": {
       "extractionState": "manual",
       "localizations": {
@@ -7689,6 +7655,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ciclismo ou natación rexistrados"
+          }
+        }
+      }
+    },
+    "Cycling: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo: {1}"
           }
         }
       }
@@ -24097,6 +24080,23 @@
         }
       }
     },
+    "Recorded: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrado: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistrado: {1}"
+          }
+        }
+      }
+    },
     "Records and next targets": {
       "extractionState": "manual",
       "localizations": {
@@ -30859,6 +30859,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Natación"
+          }
+        }
+      }
+    },
+    "Swimming: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natación: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natación: {1}"
           }
         }
       }

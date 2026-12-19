@@ -54,16 +54,18 @@ public struct WeekDay: Identifiable, Sendable {
     public let accessibilityLabel: String
     /// A small dot under the circle: a day that suits an easy run. It adds no block and no new circle kind.
     public let marksRunWindow: Bool
+    public let recordedActivitySymbols: [String]
 
     public init(
         id: Int, initial: String, kind: WeekDayKind, accessibilityLabel: String, isToday: Bool = false,
-        marksRunWindow: Bool = false
+        marksRunWindow: Bool = false, recordedActivitySymbols: [String] = []
     ) {
         self.id = id
         self.initial = initial
         self.kind = kind
         self.isToday = isToday
         self.marksRunWindow = marksRunWindow
+        self.recordedActivitySymbols = recordedActivitySymbols
         self.accessibilityLabel = accessibilityLabel
     }
 }
@@ -126,13 +128,39 @@ private struct DayCell: View {
             } else {
                 Circle().strokeBorder(kind.color, lineWidth: 2)
             }
+            activityIcons
+        }
+    }
+
+    @ViewBuilder private var activityIcons: some View {
+        let kind = day.kind
+        let symbols = day.recordedActivitySymbols
+        let color = kind.isFilled || symbols.isEmpty ? symbolColor(kind) : Color.primary
+        switch symbols.count {
+        case 0:
             if let symbol = kind.symbolName {
-                Image(systemName: symbol)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(symbolColor(kind))
-                    .accessibilityHidden(true)
+                icons([symbol], size: 14).foregroundStyle(color)
+            }
+        case 1:
+            icons(symbols, size: 14).foregroundStyle(color)
+        case 2:
+            icons(symbols, size: 10).foregroundStyle(color)
+        default:
+            VStack(spacing: 1) {
+                icons(Array(symbols.prefix(2)), size: 8)
+                icons(Array(symbols.dropFirst(2)), size: 8)
+            }
+            .foregroundStyle(color)
+        }
+    }
+
+    private func icons(_ symbols: [String], size: CGFloat) -> some View {
+        HStack(spacing: 1) {
+            ForEach(symbols, id: \.self) { symbol in
+                Image(systemName: symbol).font(.system(size: size, weight: .semibold))
             }
         }
+        .accessibilityHidden(true)
     }
 
     private func symbolColor(_ kind: WeekDayKind) -> Color {

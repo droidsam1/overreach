@@ -124,12 +124,37 @@ struct HistoryCalendarTests {
         }
         let cell = try #require(history.calendar.agendaDays.first { $0.day == rideDay })
         #expect(cell.hasCardio && !cell.hasRun && !cell.hasStrength)
-        #expect(cell.accessibilityLabel.contains("Cycling and swimming: 1"))
+        #expect(cell.recordedSports == [.cycling])
+        #expect(cell.accessibilityLabel.contains("Cycling: 1"))
         history.calendar.select(rideDay)
         let detail = try #require(history.calendar.selectedDetail)
         #expect(!detail.isEmpty)
         #expect(detail.cardio == [listed])
         #expect(listed.kind == .indoorCycling && listed.title == "Evening spin")
+    }
+
+    @Test func calendarKeepsEveryRecordedSportAndStepsWhenTheyShareADay() async throws {
+        let trainingDay = day(18)
+        let cardio = [CardioActivity.Kind.cycling, .indoorCycling, .swimming].enumerated().map { index, kind in
+            CardioActivity(
+                id: String(index), source: .garmin, kind: kind, startedAt: date(trainingDay),
+                durationSeconds: 1_800
+            )
+        }
+        let history = await model(
+            sessions: [session(on: trainingDay)],
+            activitySources: [StepsSource([DailyActivity(day: trainingDay, steps: 4_000)])],
+            runSources: [
+                RunsSource([run(on: trainingDay, kilometres: 4, minutes: 25)]),
+                RunsSource([], kind: .garmin, cardio: cardio)
+            ]
+        )
+        let cell = try #require(history.calendar.cells.first { $0.day == trainingDay })
+        #expect(cell.recordedSports == [.strength, .running, .cycling, .swimming])
+        #expect(cell.cardioSports == [.cycling, .swimming])
+        #expect(cell.stepsFraction != nil)
+        #expect(cell.accessibilityLabel.contains("Cycling: 2"))
+        #expect(cell.accessibilityLabel.contains("Swimming: 1"))
     }
 
     @Test func restDaysGetASubtleMarkAndNoActivity() async throws {

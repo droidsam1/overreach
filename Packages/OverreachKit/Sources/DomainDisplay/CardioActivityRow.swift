@@ -1,4 +1,5 @@
 import DesignSystem
+import Domain
 import PresentationKit
 import SwiftUI
 
@@ -32,7 +33,7 @@ public struct CardioActivityRow: View {
             .navigationTitle(activity.title)
         } label: {
             HStack(spacing: Spacing.small) {
-                IconTile(symbolName: activity.kind == .swimming ? Symbols.swimming : Symbols.cycling, color: .secondary)
+                IconTile(symbolName: activity.kind.recordedSport.symbolName, color: .secondary)
                 VStack(alignment: .leading, spacing: Spacing.xSmall) {
                     Text(activity.title).font(.headline)
                     if activity.title != activity.sport {

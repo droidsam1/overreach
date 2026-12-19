@@ -14,7 +14,7 @@ public struct CalendarDayCell: Identifiable, Hashable, Sendable {
     public let number: String
     public let strengthSessions: Int
     public let runs: Int
-    public let cardioActivities: Int
+    public let cardioSports: [RecordedSport]
     /// Steps against the average day of the shown month, from 0 to 1. `nil` without step data: no ring.
     public let stepsFraction: Double?
     public let isToday: Bool
@@ -28,7 +28,12 @@ public struct CalendarDayCell: Identifiable, Hashable, Sendable {
     public var isBlank: Bool { day == nil }
     public var hasStrength: Bool { strengthSessions > 0 }
     public var hasRun: Bool { runs > 0 }
-    public var hasCardio: Bool { cardioActivities > 0 }
+    public var hasCardio: Bool { !cardioSports.isEmpty }
+    public var recordedSports: [RecordedSport] {
+        let strength: [RecordedSport] = hasStrength ? [.strength] : []
+        let running: [RecordedSport] = hasRun ? [.running] : []
+        return strength + running + cardioSports
+    }
 }
 
 /// A weekday heading of the grid ("M", "T", …), Monday first.
@@ -178,7 +183,7 @@ public final class HistoryCalendarModel {
         let blanks = { (prefix: String, count: Int) in
             (0..<count).map { index in
                 CalendarDayCell(
-                    id: "\(prefix)-\(index)", day: nil, number: "", strengthSessions: 0, runs: 0, cardioActivities: 0,
+                    id: "\(prefix)-\(index)", day: nil, number: "", strengthSessions: 0, runs: 0, cardioSports: [],
                     stepsFraction: nil,
                     isToday: false, isFuture: false, isSelected: false, isRest: false, accessibilityLabel: ""
                 )
@@ -187,7 +192,7 @@ public final class HistoryCalendarModel {
         let dayCells = days.map { day in
             let strength = (sessionsByDay[day]?.count ?? 0) + (recordingsByDay[day]?.count ?? 0)
             let runCount = runsByDay[day]?.count ?? 0
-            let cardioCount = cardioByDay[day]?.count ?? 0
+            let cardioSports = Set((cardioByDay[day] ?? []).map(\.kind.recordedSport))
             let daySteps = steps[day]
             return CalendarDayCell(
                 id: day.description,
@@ -195,7 +200,7 @@ public final class HistoryCalendarModel {
                 number: String(day.day),
                 strengthSessions: strength,
                 runs: runCount,
-                cardioActivities: cardioCount,
+                cardioSports: RecordedSport.allCases.filter(cardioSports.contains),
                 stepsFraction: daySteps.map { Self.fraction(steps: $0, average: average) },
                 isToday: day == today,
                 isFuture: day > today,
@@ -209,7 +214,9 @@ public final class HistoryCalendarModel {
         return blanks("leading", leading) + dayCells + blanks("trailing", trailing)
     }
 
-    public var hasCardio: Bool { !cardioByDay.isEmpty }
+    public var cardioSports: Set<RecordedSport> {
+        Set(cardioByDay.values.flatMap { $0.map(\.kind.recordedSport) })
+    }
 
     /// The most recent recorded days first. Keep the selected day visible even when it has no activity.
     public var agendaDays: [CalendarDayCell] {
@@ -450,9 +457,9 @@ public final class HistoryCalendarModel {
         var parts = [day.startDate(in: calendar).formatted(style.weekday(.wide).day().month(.wide))]
         if strength > 0 { parts.append(L10n.format("Strength: {1}", strength)) }
         if runs > 0 { parts.append(L10n.format("Runs: {1}", runs)) }
-        if let activities = cardioByDay[day], !activities.isEmpty {
-            parts.append(L10n.format("Cycling and swimming: {1}", activities.count))
-        }
+        let cardio = Dictionary(grouping: cardioByDay[day] ?? [], by: \.kind.recordedSport)
+        if let rides = cardio[.cycling] { parts.append(L10n.format("Cycling: {1}", rides.count)) }
+        if let swims = cardio[.swimming] { parts.append(L10n.format("Swimming: {1}", swims.count)) }
         if let steps { parts.append(L10n.format("{1} steps", format.number(Double(steps), maxFractionDigits: 0))) }
         if rest { parts.append(L10n.text("Rest day")) }
         return parts.joined(separator: ". ")
