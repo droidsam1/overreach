@@ -3,7 +3,7 @@ import SwiftUI
 import WorkoutPresentation
 
 /// The engine's target and status for one exercise, with reasons and their evidence level.
-private struct TargetSummaryView: View {
+struct TargetSummaryView: View {
     let summary: TargetSummary
 
     var body: some View {

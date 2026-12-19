@@ -3,7 +3,7 @@ import PlanPresentation
 import SwiftUI
 
 /// Goal, target date, priorities, running goal and the calendar: everything that changes what the plan aims at.
-private struct PlanBlockSummaryCard: View {
+struct PlanBlockSummaryCard: View {
     let summary: PlanBlockSummary
 
     var body: some View {
