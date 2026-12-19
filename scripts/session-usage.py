@@ -291,7 +291,7 @@ def main():
     selected = set(args.thread)
     if selected:
         codex = [session for session in codex if session.thread in selected]
-        missing = selected - {session.thread for session in codex}
+        missing = selected - {session.key for session in codex if session.key == session.thread}
         if missing:
             parser.exit(1, "No recorded Codex tokens for: " + ", ".join(sorted(missing)) + "\n")
 

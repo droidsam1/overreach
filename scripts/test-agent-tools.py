@@ -207,6 +207,10 @@ class SessionUsageTests(unittest.TestCase):
             session.thread = thread
             session.tokens.update(read=cached, input=2, output=1)
             sessions.append(session)
+        orphan = usage.Session("codex", "child")
+        orphan.thread = "missing"
+        orphan.tokens.update(read=5, input=4, output=3)
+        sessions.append(orphan)
         args = ["session-usage.py", "--thread", "first", "--thread", "second", "--thread", "first"]
         with patch.object(usage, "codex_sessions", return_value=sessions), patch.object(sys, "argv", args):
             with redirect_stdout(io.StringIO()) as output:
