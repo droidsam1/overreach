@@ -6,6 +6,7 @@ import TodayPresentation
 
 /// "How should I train today?" — readiness, key recovery metrics and (phase 3) today's proposed session.
 public struct TodayView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model: TodayModel
     @State private var savedCheckInCount = 0
@@ -205,7 +206,7 @@ public struct TodayView: View {
                 }
             }
             .onChange(of: model.sectionHintCandidates) { model.updateSectionHints() }
-            .task { await reload() }
+            .task(id: scenePhase) { if scenePhase == .active { await reload() } }
             .task { await forecastModel?.load() }
             .refreshable { await reload() }
         }
@@ -256,7 +257,7 @@ public struct TodayView: View {
     private var todayWeekCard: some View {
         TodayWeekCard(
             week: model.yourWeek, strength: model.scheduledStrengthToday,
-            runs: model.scheduledRunsToday, extras: model.optionalRoutineExtras,
+            runs: model.scheduledRunsToday, extras: model.optionalRoutineExtras, cardio: model.recordedCardioThisWeek,
             openStrength: onOpenTrain, openRun: { showsRun = true },
             reviewPlanned: { onReviewPlannedOccurrence?($0) },
             reviewCompleted: { onReviewCompletedSession?($0) },
@@ -264,7 +265,6 @@ public struct TodayView: View {
         )
     }
 
-    /// The large date above the hero; "Today" is the navigation title.
     private var header: some View {
         Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
             .font(.title3.weight(.semibold))

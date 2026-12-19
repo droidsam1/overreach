@@ -4,6 +4,7 @@ import SwiftUI
 public enum WeekDayKind: Sendable, CaseIterable {
     case strengthDone
     case runDone
+    case cardioDone
     case restLogged
     case restImplied
     case missed
@@ -19,6 +20,7 @@ public enum WeekDayKind: Sendable, CaseIterable {
         case .strengthDone, .plannedStrength, .plannedOptionalStrength: ActivityPalette.strength
         case .runDone, .plannedRun, .plannedOptionalRun: ActivityPalette.run
         case .restLogged: ActivityPalette.rest
+        case .cardioDone: Color.primary
         case .restImplied, .missed: Color.secondary
         case .empty: Color.secondary
         }
@@ -30,12 +32,13 @@ public enum WeekDayKind: Sendable, CaseIterable {
         case .strengthDone, .plannedStrength, .plannedOptionalStrength: Symbols.strength
         case .runDone, .plannedRun, .plannedOptionalRun: Symbols.run
         case .restLogged: Symbols.rest
+        case .cardioDone: Symbols.cardio
         case .restImplied, .missed: nil
         case .empty: nil
         }
     }
 
-    var isFilled: Bool { self == .strengthDone || self == .runDone }
+    var isFilled: Bool { self == .strengthDone || self == .runDone || self == .cardioDone }
     var isOptional: Bool { self == .plannedOptionalStrength || self == .plannedOptionalRun }
     var isMissed: Bool { self == .missed }
     var isImpliedRest: Bool { self == .restImplied }

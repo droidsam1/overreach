@@ -322,11 +322,11 @@ struct RootView: View {
         // The Garmin setup from Settings or Today. One model, shown over whatever is on screen.
         .sheet(isPresented: garminSetupInApp) { GarminSetupView(model: garminModel) }
         .onChange(of: garminModel.connection?.lastSync) {
+            Task { await todayModel.load() }
             if recoveryModel.hasLoaded { Task { await recoveryModel.load() } }
             Task { await container.refreshRunWeather() }
         }
         .onChange(of: garminModel.isConnected) {
-            // New Garmin data: Today shows it at once.
             Task { await todayModel.load() }
             Task { await recoveryModel.load() }
         }

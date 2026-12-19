@@ -2,6 +2,9 @@
 public enum Symbols {
     public static let strength = "dumbbell.fill"
     public static let run = "figure.run"
+    public static let cycling = "bicycle"
+    public static let swimming = "figure.pool.swim"
+    public static let cardio = "diamond.fill"
     public static let walk = "figure.walk"
     public static let rest = "figure.mind.and.body"
     public static let sleep = "bed.double.fill"

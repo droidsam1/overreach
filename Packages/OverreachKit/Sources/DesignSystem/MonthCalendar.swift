@@ -11,6 +11,7 @@ public struct CalendarDayView: View {
     private let isFuture: Bool
     private let isSelected: Bool
     private let isRest: Bool
+    private let showsCardio: Bool
 
     @ScaledMetric(relativeTo: .body) private var ringSize: CGFloat = 34
     @ScaledMetric(relativeTo: .caption2) private var markerSize: CGFloat = 7
@@ -18,7 +19,7 @@ public struct CalendarDayView: View {
     /// - Parameter ringFraction: 0…1, or `nil` for no ring.
     public init(
         number: String, ringFraction: Double?, showsStrength: Bool, showsRun: Bool,
-        isToday: Bool, isFuture: Bool, isSelected: Bool, isRest: Bool = false
+        isToday: Bool, isFuture: Bool, isSelected: Bool, isRest: Bool = false, showsCardio: Bool = false
     ) {
         self.number = number
         self.ringFraction = ringFraction
@@ -28,6 +29,7 @@ public struct CalendarDayView: View {
         self.isFuture = isFuture
         self.isSelected = isSelected
         self.isRest = isRest
+        self.showsCardio = showsCardio
     }
 
     public var body: some View {
@@ -68,6 +70,9 @@ public struct CalendarDayView: View {
                 Circle().fill(ActivityPalette.run)
                     .frame(width: marker, height: marker)
                     .opacity(showsRun ? 1 : 0)
+                if showsCardio {
+                    Image(systemName: Symbols.cardio).font(.system(size: marker)).foregroundStyle(.secondary)
+                }
                 if isRest {
                     Image(systemName: "moon.fill").font(.system(size: marker)).foregroundStyle(.secondary)
                 }
@@ -85,6 +90,7 @@ public struct CalendarLegendItem: View {
     public enum Marker {
         case square(Color)
         case dot(Color)
+        case diamond(Color)
         case ring(Color)
     }
 
@@ -105,6 +111,8 @@ public struct CalendarLegendItem: View {
                 RoundedRectangle(cornerRadius: 1).fill(color).frame(width: 8, height: 8)
             case .dot(let color):
                 Circle().fill(color).frame(width: 8, height: 8)
+            case .diamond(let color):
+                Image(systemName: Symbols.cardio).font(.system(size: 8)).foregroundStyle(color)
             case .ring(let color):
                 Circle().trim(from: 0, to: 0.7)
                     .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round))

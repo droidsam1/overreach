@@ -8,6 +8,7 @@ extension WeekDayState {
         case .strengthDone: L10n.text("Strength done")
         case .runDone: L10n.text("Run done")
         case .bothDone: L10n.text("Strength and run done")
+        case .cardioDone: L10n.text("Cycling or swimming recorded")
         case .restLogged: L10n.text("Rest logged")
         case .restImplied: L10n.text("Rest, not logged")
         case .missed: L10n.text("Missed")

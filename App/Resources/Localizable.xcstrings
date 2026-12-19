@@ -7642,6 +7642,57 @@
         }
       }
     },
+    "Cycling and swimming": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo y natación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo e natación"
+          }
+        }
+      }
+    },
+    "Cycling and swimming: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo y natación: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo e natación: {1}"
+          }
+        }
+      }
+    },
+    "Cycling or swimming recorded": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo o natación registrados"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclismo ou natación rexistrados"
+          }
+        }
+      }
+    },
     "D": {
       "extractionState": "manual",
       "localizations": {

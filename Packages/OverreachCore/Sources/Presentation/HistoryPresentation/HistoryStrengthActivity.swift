@@ -33,7 +33,7 @@ public enum HistoryRow: Identifiable, Sendable {
     case recording(HistoryStrengthActivity)
     case run(HistoryRunActivity)
     case walk(HistoryWalk)
-    case cardio(HistoryCardioActivity)
+    case cardio(CardioActivitySummary)
 
     public var id: Identifier {
         switch self {
@@ -41,7 +41,7 @@ public enum HistoryRow: Identifiable, Sendable {
         case let .recording(activity): .recording(activity.recordingID)
         case let .run(activity): .run(activity.id)
         case let .walk(activity): .walk(activity.id)
-        case let .cardio(activity): .cardio(activity.source, activity.id)
+        case let .cardio(activity): .cardio(activity.id.source, activity.id.activityID)
         }
     }
 
@@ -60,7 +60,7 @@ public enum HistoryRow: Identifiable, Sendable {
         case .session, .recording: .strength
         case .run: .running
         case .walk: .walking
-        case let .cardio(activity): activity.filter
+        case let .cardio(activity): activity.kind == .swimming ? .swimming : .cycling
         }
     }
 
@@ -70,7 +70,7 @@ public enum HistoryRow: Identifiable, Sendable {
         case let .recording(activity): activity.sources
         case let .run(activity): activity.sources
         case let .walk(activity): activity.sources
-        case let .cardio(activity): [activity.source]
+        case let .cardio(activity): [activity.id.source]
         }
     }
 

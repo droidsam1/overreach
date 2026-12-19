@@ -12,6 +12,7 @@ struct TodayWeekCard: View {
     let strength: ScheduledTrainingRow?
     let runs: [ScheduledTrainingRow]
     var extras: [OptionalRoutineExtra] = []
+    var cardio: [CardioActivitySummary] = []
     let openStrength: () -> Void
     let openRun: () -> Void
     var reviewPlanned: (TodayPlannedOccurrence) -> Void = { _ in }
@@ -58,8 +59,19 @@ struct TodayWeekCard: View {
                 } else {
                     plainRows
                 }
+                if !cardio.isEmpty {
+                    if week == nil {
+                        SectionHeader(Text("Your week"), font: .title3.weight(.semibold))
+                    } else {
+                        Divider()
+                    }
+                    ForEach(cardio) { activity in
+                        CardioActivityRow(activity: activity, showsDisclosureIndicator: true)
+                            .buttonStyle(.plain)
+                    }
+                }
                 if !extras.isEmpty {
-                    if week != nil || strength != nil || !runs.isEmpty { Divider() }
+                    if week != nil || strength != nil || !runs.isEmpty || !cardio.isEmpty { Divider() }
                     ForEach(extras) { extra in extraRow(extra) }
                 }
             }

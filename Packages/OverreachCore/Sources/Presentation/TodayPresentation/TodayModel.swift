@@ -56,6 +56,7 @@ public final class TodayModel {
     }
     private var weekProgress: WeekProgress?
     private var completedWeekSessions: [TodayCompletedSession] = []
+    public private(set) var recordedCardioThisWeek: [CardioActivitySummary] = []
     private var plannedWeekOccurrences: [TodayPlannedOccurrence] = []
     private var strengthTargetMet = false
     private var calendarWeekStrengthTargetMet = false
@@ -555,26 +556,6 @@ public final class TodayModel {
         return facts
     }
 
-    /// The blocks Today may stack (ADR-0041, rule 3). Everything else lives on a pushed screen.
-    public enum Block: Hashable, Sendable { case hero, scheduledPlan, pendingPrompt, linkRow }
-
-    /// The most blocks Today shows at once.
-    public static let blockBudget = 4
-
-    public var visibleBlocks: [Block] { visibleBlocks(continuing: nil) }
-
-    public func visibleBlocks(continuing workout: WorkoutContinuation?) -> [Block] {
-        guard showsTrainingGuidance else { return [.hero, .linkRow] }
-        var blocks: [Block] = [.hero]
-        if yourWeek != nil || scheduledStrengthToday != nil || !scheduledRunsToday.isEmpty
-            || !optionalRoutineExtras.isEmpty {
-            blocks.append(.scheduledPlan)
-        }
-        if pendingPrompt(continuing: workout) != nil { blocks.append(.pendingPrompt) }
-        if !links.isEmpty { blocks.append(.linkRow) }
-        return blocks
-    }
-
     /// The routes from Today to level 2, in order: Why · Other options · Recovery · History. Recovery and
     /// History appear when there is data behind them; with none, there are no links.
     public enum Link: Equatable, Sendable { case why, otherOptions, recovery, history }
@@ -739,6 +720,7 @@ public final class TodayModel {
             ),
             completedSessions: completedWeekSessions,
             plannedOccurrences: plannedWeekOccurrences,
+            cardioDays: Set(recordedCardioThisWeek.map { CalendarDay($0.startedAt, calendar: calendar) }),
             calendar: calendar, format: format
         )
     }
@@ -897,8 +879,7 @@ public final class TodayModel {
         recoveryReadingCount = history.filter {
             $0.sleepSeconds != nil || $0.restingHeartRate != nil || $0.hrvNightlyAverageMs != nil
         }.count
-        loggedSessionCount = snapshot.record.sessions.count + snapshot.strengthOriginals.count
-        loggedRunCount = snapshot.runOriginals.count
+        updateRecordedHistory(snapshot, now: now)
         week = history.filter { $0.day >= weekStart }
         recentNights = history.filter { $0.day >= weekStart.adding(days: -7, calendar: calendar) }
         metrics = history.last { $0.day == today }
@@ -928,6 +909,15 @@ public final class TodayModel {
         loadRecentTraining(
             in: weekStart...today, now: now, profile: profile, snapshot: snapshot, runningBreak: assessment.runningBreak
         )
+    }
+
+    private func updateRecordedHistory(_ snapshot: TrainingRecordLoader.Snapshot, now: Date) {
+        loggedSessionCount = snapshot.record.sessions.count + snapshot.strengthOriginals.count
+            + snapshot.record.cardio.count
+        recordedCardioThisWeek = TodayWeek.recordedCardio(
+            snapshot.record.cardio, now: now, calendar: calendar, format: format
+        )
+        loggedRunCount = snapshot.runOriginals.count
     }
 
     private func easyRunEffortText(_ comparison: EasyRunEffortComparison.Result) -> String {

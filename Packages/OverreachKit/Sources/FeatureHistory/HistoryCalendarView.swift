@@ -1,13 +1,15 @@
 import DesignSystem
+import DomainDisplay
 import HistoryPresentation
 import SwiftUI
 
 // Views only: the grid, totals, texts and selection come from `HistoryCalendarModel` (ADR-0014).
 
-/// History as a month calendar: strength days, runs and steps, with the selected day below.
+/// History as a month calendar, with recorded training and steps for the selected day.
 struct HistoryCalendarView: View {
     @Bindable var history: HistoryModel
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var fitsGrid = true
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
@@ -49,7 +51,7 @@ struct HistoryCalendarView: View {
                 Task { await calendar.showToday() }
             }
         }
-        .task { await calendar.load() }
+        .task(id: scenePhase) { if scenePhase == .active { await calendar.load() } }
         .refreshable { await calendar.load() }
     }
 
@@ -134,6 +136,9 @@ struct HistoryCalendarView: View {
     @ViewBuilder private var legendItems: some View {
         CalendarLegendItem("Strength", marker: .square(ActivityPalette.strength))
         CalendarLegendItem("Run", marker: .dot(ActivityPalette.run))
+        if calendar.hasCardio {
+            CalendarLegendItem("Cycling and swimming", marker: .diamond(.secondary))
+        }
         CalendarLegendItem("Steps vs your average", marker: .ring(ActivityPalette.walk))
     }
 
@@ -210,12 +215,12 @@ private struct DayCellButton: View {
         CalendarDayView(
             number: cell.number, ringFraction: cell.stepsFraction, showsStrength: cell.hasStrength,
             showsRun: cell.hasRun, isToday: cell.isToday, isFuture: cell.isFuture, isSelected: cell.isSelected,
-            isRest: cell.isRest
+            isRest: cell.isRest, showsCardio: cell.hasCardio
         )
     }
 }
 
-/// The selected day: sessions (linking to their detail), runs and steps.
+/// Recorded training links to its detail view.
 private struct DayDetailRows: View {
     @Bindable var history: HistoryModel
     let detail: CalendarDayDetail
@@ -250,6 +255,9 @@ private struct DayDetailRows: View {
             } label: {
                 HistoryRunRow(run: run, showsDate: false)
             }
+        }
+        ForEach(detail.cardio) { activity in
+            CardioActivityRow(activity: activity, showsDate: false)
         }
         if let steps = detail.steps {
             Label(steps, systemImage: Symbols.walk)

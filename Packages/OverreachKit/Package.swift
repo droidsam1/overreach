@@ -65,7 +65,9 @@ let package = Package(
         // Generic components that take display values: no domain types (ADR-0014).
         .target(name: "DesignSystem"),
         // The only place domain states become DesignSystem display values, so screens cannot map them differently.
-        .target(name: "DomainDisplay", dependencies: [.product(name: "Domain", package: core), "DesignSystem"]),
+        .target(name: "DomainDisplay", dependencies: [
+            .product(name: "Domain", package: core), .product(name: "PresentationKit", package: core), "DesignSystem",
+        ]),
 
         // MARK: Features (UI only; logic comes from the presentation modules)
         .target(name: "FeatureToday", dependencies: uiDependencies + [

@@ -1,5 +1,6 @@
 import DesignSystem
 import Domain
+import DomainDisplay
 import HistoryPresentation
 import PresentationKit
 import SwiftUI
@@ -16,6 +17,7 @@ private enum HistoryLayout: String {
 public struct HistoryView: View {
     @State private var deletionCount = 0
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
     @State private var model: HistoryModel
     @AppStorage("history.layout") private var layout = HistoryLayout.list
 
@@ -62,7 +64,7 @@ public struct HistoryView: View {
             .navigationBarTitleDisplayMode(.large)
             #endif
             .haptic(.completed, trigger: deletionCount)
-            .task { await model.load() }
+            .task(id: scenePhase) { if scenePhase == .active { await model.load() } }
         }
     }
 
@@ -125,7 +127,7 @@ public struct HistoryView: View {
                         model.answerWalk(walk.id, withDog: $0)
                     }
                 case let .cardio(activity):
-                    HistoryCardioRow(activity: activity)
+                    CardioActivityRow(activity: activity)
                 }
             }
             if model.isLoading && model.rows.isEmpty {
