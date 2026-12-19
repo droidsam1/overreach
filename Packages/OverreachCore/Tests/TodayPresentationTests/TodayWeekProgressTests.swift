@@ -8,9 +8,10 @@ import TodayPresentation
 private struct QuietSource: MetricsSource {
     var kind = DataSourceKind.appleHealth
     var cardio: [CardioActivity] = []
+    var recordedRuns: [RunActivity] = []
     func isAvailable() async -> Bool { true }
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
-    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { recordedRuns }
     func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity] { cardio }
 }
 
@@ -63,7 +64,7 @@ struct TodayWeekProgressTests {
         #expect(try await model().yourWeek == nil)
     }
 
-    @Test func aWeekWithOnlyCardioShowsRecordedActivitiesOnToday() async {
+    @Test func aWeekWithOnlyCardioShowsRecordedActivitiesOnToday() async throws {
         let ride = CardioActivity(
             id: "1", source: .garmin, kind: .indoorCycling, name: "Evening spin",
             startedAt: now.addingTimeInterval(-3_600), durationSeconds: 2_400
@@ -77,6 +78,9 @@ struct TodayWeekProgressTests {
         )
         await model.load(now: now)
         #expect(model.recordedCardioThisWeek == [CardioActivitySummary(ride, format: format)])
+        let week = try #require(model.yourWeek)
+        let today = try #require(week.days.first { $0.isToday })
+        #expect(today.state == .cardioDone && today.recordedSports == [.cycling])
         #expect(model.visibleBlocks.contains(.scheduledPlan))
         #expect(model.links.contains(.history))
     }
@@ -95,7 +99,8 @@ struct TodayWeekProgressTests {
         let week = try #require(loaded.yourWeek)
         let rideDay = try #require(week.days.first { $0.id == day(17) })
         #expect(rideDay.state == .cardioDone)
-        #expect(rideDay.accessibilityLabel.contains("Cycling or swimming recorded"))
+        #expect(rideDay.recordedSports == [.cycling])
+        #expect(rideDay.accessibilityLabel.contains("Recorded: Cycling"))
         #expect(week.summary == "Days trained this week: 2")
 
         let plannedRideDay = try await model(
@@ -104,6 +109,44 @@ struct TodayWeekProgressTests {
         let scheduledWeek = try #require(plannedRideDay.yourWeek)
         #expect(scheduledWeek.days.first { $0.id == day(17) }?.state == .missed)
         #expect(scheduledWeek.fraction == 0)
+    }
+
+    @Test func theWeekCircleKeepsAllRecordedSportsOnAMixedDay() async throws {
+        let upper = Routine(name: "Upper")
+        let start = day(17).startDate(in: calendar).addingTimeInterval(6 * 3_600)
+        let cardio = [CardioActivity.Kind.indoorCycling, .cycling, .swimming].enumerated().map { index, kind in
+            CardioActivity(
+                id: String(index), source: .garmin, kind: kind, startedAt: start, durationSeconds: 1_800
+            )
+        }
+        let run = RunActivity(
+            id: "run", source: .garmin, startedAt: start, durationSeconds: 1_500, distanceMeters: 4_000
+        )
+        let source = QuietSource(kind: .garmin, cardio: cardio, recordedRuns: [run])
+        let loaded = try await model(sessions: [finished(upper, on: 17)], sources: [source])
+        let week = try #require(loaded.yourWeek)
+        let mixedDay = try #require(week.days.first { $0.id == day(17) })
+        #expect(mixedDay.state == .bothDone)
+        #expect(mixedDay.recordedSports == [.strength, .running, .cycling, .swimming])
+        #expect(mixedDay.accessibilityLabel.contains("Strength and run done"))
+        #expect(mixedDay.accessibilityLabel.contains("Cycling"))
+        #expect(mixedDay.accessibilityLabel.contains("Swimming"))
+        #expect(week.summary == "Days trained this week: 1")
+    }
+
+    @Test func anOptionalRunStaysVisibleInAWeekWithOnlyARideRecorded() async throws {
+        let ride = CardioActivity(
+            id: "ride", source: .garmin, kind: .indoorCycling,
+            startedAt: now.addingTimeInterval(-3_600), durationSeconds: 1_800
+        )
+        let loaded = try await model(
+            runs: [PlannedRun(day: day(20), purpose: .easy, durationMinutes: 20, isOptional: true)],
+            sources: [QuietSource(kind: .garmin, cardio: [ride])]
+        )
+        let week = try #require(loaded.yourWeek)
+        #expect(week.days.first { $0.id == day(20) }?.state == .plannedOptionalRun)
+        #expect(week.days.first { $0.id == day(18) }?.recordedSports == [.cycling])
+        #expect(week.summary == "Days trained this week: 1")
     }
 
     @Test func aPlannedWeekShowsDaysProgressAndTodaysSession() async throws {

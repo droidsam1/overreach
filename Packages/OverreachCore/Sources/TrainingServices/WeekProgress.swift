@@ -82,6 +82,7 @@ public struct WeekProgress: Hashable, Sendable {
         public var sessions: [StrengthSession]
         /// Recorded runs, planned or not.
         public var recordedRuns: [RunActivity]
+        public var recordedCardioDays: Set<CalendarDay>
         public var restDays: [CalendarDay]
         public var deloadDays: Set<CalendarDay>
         /// The block's weekly target and sessions done, used when no entry is dated this week.
@@ -91,12 +92,14 @@ public struct WeekProgress: Hashable, Sendable {
         public init(
             strength: [PlannedStrength] = [], runs: [PlannedRun] = [], sessions: [StrengthSession] = [],
             recordedRuns: [RunActivity] = [], restDays: [CalendarDay] = [], deloadDays: Set<CalendarDay> = [],
-            blockWeek: (planned: Int, done: Int)? = nil, currentBlock: TrainingBlock? = nil
+            blockWeek: (planned: Int, done: Int)? = nil, currentBlock: TrainingBlock? = nil,
+            recordedCardioDays: Set<CalendarDay> = []
         ) {
             self.strength = strength
             self.runs = runs
             self.sessions = sessions
             self.recordedRuns = recordedRuns
+            self.recordedCardioDays = recordedCardioDays
             self.restDays = restDays
             self.deloadDays = deloadDays
             self.blockWeek = blockWeek
@@ -190,6 +193,7 @@ public struct WeekProgress: Hashable, Sendable {
             runsPlanned: plannedRuns.count, runsDone: runsDone,
             block: blockWeek,
             hasEntries: planned > 0 || blockWeek != nil
+                || !inWeek.isDisjoint(with: inputs.recordedCardioDays)
                 || weekDays.contains { sessionDays.contains($0) || runDays.contains($0) || rests.contains($0) }
                 || days.contains(where: \.isPlanned)
         )

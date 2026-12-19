@@ -6,12 +6,12 @@ recommendations. It is a personal, open-source project; anyone can install it wi
 
 ## Goals
 
-- One place for strength sessions, runs and recovery metrics (HRV, sleep, resting HR, Body Battery, load…).
+- One place for strength sessions, runs, Garmin rides and swims, and recovery metrics (HRV, sleep, resting HR, Body Battery, load…).
 - Concrete daily recommendations (weights, reps, run type, distance, intensity) based on recovery,
   per-muscle-group load, progression and the user's plan.
-- AI assistance: in the prototype, a Markdown report shared to the ChatGPT/Claude app; later, an in-app
-  chat through any LLM provider (OpenAI by default).
-- Credentials and data never leave the device unless the user shares a report.
+- AI assistance through [user-selected exports and plan imports](coaching-workflow.md).
+- Local storage and on-device recommendations. Garmin sync authenticates directly with Garmin. Users
+  control where they save backups and which training context they share.
 
 Non-goals: medical diagnosis, App Store publication (for now), sharing data between people. Nutrition comes later.
 
@@ -48,8 +48,9 @@ Non-goals: medical diagnosis, App Store publication (for now), sharing data betw
 
 Today · Train · History · Trends · Exercises · Plan · Assistant · Settings (+ Onboarding).
 
-## Phases
+## Roadmap phases
 
+These phases describe the original plan. See the [changelog](../CHANGELOG.md) for release contents.
 [Priorities](priorities.md) orders the open work across phases. The [readiness and hybrid planning backlog](design/readiness-and-hybrid-planning.md#continue-from-here) records shipped work in that area.
 
 0. Foundation — repo, modules, CI, design system, domain model (incl. athlete profile, cycle and daily-activity types), docs.

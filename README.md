@@ -2,45 +2,44 @@
 
 **Push smart, recover smarter.**
 
-Overreach is an open-source iOS app for hybrid athletes — people who lift *and* run. It logs your strength
-sessions, reads your recovery data (HRV, sleep, resting heart rate, Body Battery, training load…) from
-Apple Health and Garmin Connect, and answers the questions you ask every morning:
+Overreach helps people who lift and run decide what to train today. Log your sets, follow a plan and see
+how yesterday's training and last night's recovery affect today's session. Today explains why it suggests
+pushing ahead, adjusting the session or taking it easy.
 
-- Should I train today? How hard?
-- Run or lift? How many kilometres, at what intensity?
-- How did yesterday's leg day affect today's run?
-- Am I actually progressing, or have I stalled?
+**Development status.** The features below describe `main`. See the [changelog](CHANGELOG.md) for what
+shipped in 0.1.0 and what has changed since. To try a published build, follow the
+[installation guide](docs/install-without-mac.md). For upcoming work, see [priorities](docs/priorities.md).
 
-Every recommendation comes with the reasons behind it. When you want to dig deeper, Overreach packs your
-metrics into a report you can hand to ChatGPT or Claude.
+## What you can do
 
-> **Status:** early development (phase 0 — foundation). Not usable yet.
+- **Log a workout.** Start a routine, record sets, reps, weight and effort, and use the rest timer between sets.
+  Bring your previous sessions across with the [Strong CSV importer](docs/import.md).
+- **Plan a week.** Schedule runs and lifts together. Check how a hard leg session fits around a run and
+  review suggested weights and reps for your next lift.
+- **Check readiness.** Start with a daily check-in. Connect Apple Health or Garmin Connect for more context
+  such as sleep, resting heart rate and HRV. Both connections are optional.
+- **Review progress.** Browse past sessions and compare weekly activity in Trends, including Garmin rides
+  and swims. Save a JSON backup to restore your training data later.
+- **Work with an AI assistant.** Choose what to share with ChatGPT or Claude, then preview a returned plan
+  before importing it. See the [coaching walkthrough](docs/coaching-workflow.md).
 
-## Principles
+## Privacy and recommendations
 
-- **Local-first and private.** No backend, no accounts, no telemetry. Your data, credentials and API keys
-  never leave your iPhone unless you share a report.
-- **Explainable.** Numbers are computed by a deterministic engine; AI only interprets them.
-- **Every source is optional.** No Garmin? Overreach works with Apple Health and a daily check-in.
-- **Not medical advice.** Overreach is a training tool, not a medical device.
+Overreach has no backend, account requirement or telemetry of its own. Training rules run on your iPhone
+and explain their results without AI. See [how Today decides](docs/design/today-flow.md).
 
-## Features (planned)
+Garmin sync connects directly to Garmin. The app stores your Personal API key in Keychain and sends it
+only to Garmin's token endpoint. Data requests use the resulting access token. Backups and shared reports
+exclude the key. Choose where to save backups and review exports before sharing them with another service.
 
-| Area | What it does |
-| --- | --- |
-| Workout logger | Routines, live sessions (sets, reps, kg, RPE, rest timer), history, PRs, estimated 1RM, Strong CSV import |
-| Progression | Next-session targets per exercise (double progression, linear, rep cycles, RPE-based), stall alerts with suggestions, deload proposals from training and recovery signals |
-| Recovery | Apple Health + Garmin Connect sync, personal HRV baseline, daily check-in, readiness traffic light |
-| Load & progression | Effective sets per muscle group, tonnage, acute:chronic workload, muscle fatigue, progressive-overload tracking, run/lift interference |
-| Recommendations | Today's session: weights and reps, or run type, distance and HR zone, adjusted to your plan and recovery |
-| AI | Shareable Markdown report for ChatGPT/Claude; later an in-app chat with any LLM provider |
+Overreach is a training tool, not a medical device.
 
 ## Architecture
 
 A modular Swift Package Manager setup with strict dependency rules:
 
-- `Packages/OverreachCore` — pure Swift (domain, analytics, Strong import, reports and each screen's state and
-  logic). Builds and tests on Linux.
+- `Packages/OverreachCore` — pure Swift domain types, analytics, Strong and Garmin import, reports,
+  [AI Exchange](docs/ai-exchange.md) and screen models. TrainingServices provides shared assessments. Builds and tests on Linux.
 - `Packages/OverreachKit` — Apple frameworks: persistence, HealthKit, Garmin, AI providers, design system,
   and one UI-only module per feature, so screens can be redesigned without touching the logic.
 - `App` — the composition root, generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen).
@@ -75,7 +74,7 @@ Contributions are welcome — read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
 
 Overreach is an independent project. It is not affiliated with, endorsed by or sponsored by Garmin, Strong
 or Apple. The Garmin integration uses Garmin's official Connect Personal API with each person's own key, for their
-own data (Garmin's Personal API terms); the key never leaves their iPhone.
+own data under Garmin's Personal API terms.
 
 ## License
 

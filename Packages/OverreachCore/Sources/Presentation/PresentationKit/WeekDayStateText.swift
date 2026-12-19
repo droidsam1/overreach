@@ -20,7 +20,10 @@ extension WeekDayState {
     }
 
     /// "Wednesday, today: Planned" or "Tuesday: Run done".
-    public func accessibilityLabel(weekday: String, isToday: Bool) -> String {
-        isToday ? L10n.format("{1}, today: {2}", weekday, text) : L10n.format("{1}: {2}", weekday, text)
+    public func accessibilityLabel(weekday: String, isToday: Bool, overridingText: String? = nil) -> String {
+        let description = overridingText ?? text
+        return isToday
+            ? L10n.format("{1}, today: {2}", weekday, description)
+            : L10n.format("{1}: {2}", weekday, description)
     }
 }

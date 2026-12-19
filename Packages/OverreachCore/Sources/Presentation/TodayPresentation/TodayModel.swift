@@ -720,7 +720,7 @@ public final class TodayModel {
             ),
             completedSessions: completedWeekSessions,
             plannedOccurrences: plannedWeekOccurrences,
-            cardioDays: Set(recordedCardioThisWeek.map { CalendarDay($0.startedAt, calendar: calendar) }),
+            recordedCardio: recordedCardioThisWeek,
             calendar: calendar, format: format
         )
     }
@@ -1130,22 +1130,17 @@ public final class TodayModel {
         goal: TrainingGoal?, profile: AthleteProfile?, currentBlock: TrainingBlock?,
         snapshot: TrainingRecordLoader.Snapshot, now: Date
     ) -> StrengthPlanningAssessment.CalendarAnswer {
-        updateWeekReviewRows(goal: goal, snapshot: snapshot, now: now)
+        completedWeekSessions = completedWeekReviewRows(goal: goal, snapshot: snapshot, now: now)
+        plannedWeekOccurrences = plannedWeekReviewRows(goal: goal, snapshot: snapshot, now: now)
+        let cardioDays = Set(recordedCardioThisWeek.map { CalendarDay($0.startedAt, calendar: calendar) })
         return StrengthPlanningAssessment.calendar(
             .init(
                 strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
                 sessions: snapshot.allSessions, recordedRuns: snapshot.record.runs,
                 restDays: profile?.restDays ?? [], deloadDays: deloadDays(from: CalendarDay(now, calendar: calendar)),
-                currentBlock: currentBlock
+                currentBlock: currentBlock, recordedCardioDays: cardioDays
             ), now: now, sessionsAvailable: !snapshot.sessionsFailed, calendar: calendar
         )
-    }
-
-    private func updateWeekReviewRows(
-        goal: TrainingGoal?, snapshot: TrainingRecordLoader.Snapshot, now: Date
-    ) {
-        completedWeekSessions = completedWeekReviewRows(goal: goal, snapshot: snapshot, now: now)
-        plannedWeekOccurrences = plannedWeekReviewRows(goal: goal, snapshot: snapshot, now: now)
     }
 
     private func completedWeekReviewRows(

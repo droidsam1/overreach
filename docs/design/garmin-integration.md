@@ -168,8 +168,8 @@ What this means for Overreach:
 
 - **Allowed as designed.** Each person runs their own copy (built or sideloaded, ADR-0021) and uses it for their own
   data: a tool "that you operate for your own use". The project never receives, sees or proxies anyone's key.
-- **The key never leaves the device.** It is stored in the Keychain and sent only to Garmin's token endpoint. It must
-  not appear in backups (ADR-0018), AI reports or exchange messages (ADR-0017), logs, crash reports or analytics. A
+- **The app sends the key only to Garmin's token endpoint.** It stores the key in Keychain and uses the
+  resulting access token for data requests. Keep the key out of backups (ADR-0018), AI reports or exchange messages (ADR-0017), logs, crash reports or analytics. A
   test in `GarminImport`/`GarminSource` should guard the export paths.
 - **Rate limits are unpublished and can change.** The client throttles itself (a small per-sync request budget and
   spacing between calls), backs off on 429/427/5xx with jitter, honours `Retry-After`, and never retries in a loop.

@@ -22,11 +22,8 @@ public struct CardioActivitySummary: Identifiable, Hashable, Sendable {
     public init(_ activity: CardioActivity, format: Format) {
         id = Identifier(source: activity.source, activityID: activity.id)
         kind = activity.kind
-        sport = switch activity.kind {
-        case .cycling: L10n.text("Cycling")
-        case .indoorCycling: L10n.text("Indoor cycling")
-        case .swimming: L10n.text("Swimming")
-        }
+        sport = activity.kind == .indoorCycling
+            ? L10n.text("Indoor cycling") : activity.kind.recordedSport.displayName
         let name = activity.name?.trimmingCharacters(in: .whitespacesAndNewlines)
         title = name.flatMap { $0.isEmpty ? nil : $0 } ?? sport
         startedAt = activity.startedAt

@@ -253,7 +253,8 @@ struct TodayWeekCard: View {
         return WeekDay(
             id: cell.id.hashValue, initial: cell.label, kind: kind, accessibilityLabel: cell.accessibilityLabel,
             isToday: cell.isToday,
-            marksRunWindow: cell.hasRunWindow
+            marksRunWindow: cell.hasRunWindow,
+            recordedActivitySymbols: cell.recordedSports.map(\.symbolName)
         )
     }
 }

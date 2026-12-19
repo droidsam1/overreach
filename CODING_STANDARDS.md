@@ -23,12 +23,19 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
 - Presentation tests are the feature's contract: a redesign is safe when they pass.
 - Interface changes follow the [iPhone UX guide](docs/design/iphone-ux.md): action hierarchy, progressive
   disclosure, before/after usability checks.
+- If a change would grow a [budgeted Swift file](scripts/file-size-budget.json), put the new behavior
+  in a separate type or file.
 
 ## Data
 
 - Daily data is keyed by `CalendarDay` (year/month/day in the user's calendar), never by a raw `Date`.
 - Store SI units (kg, meters, seconds, ms for HRV); convert only for display.
 - Every metric is optional. Missing data degrades gracefully: no crash, no blocked screen.
+
+When sources overlap, document which observation wins and how duplicates are identified. Test a repeated
+sync, a missing source and the same activity arriving from two sources. Keep credentials out of logs,
+backups and AI exports. Follow the [Garmin integration guide](docs/design/garmin-integration.md) for
+request limits and retries.
 
 ## Recommendations (ADR-0012)
 
@@ -42,11 +49,15 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
   `check-repo.py` fails on a key with no entry.
 - Health-facing advice ships with the evidence disclaimer and after an adversarial evidence review
   ([ADR-0052](docs/adr/0052-evidence-review-instead-of-clinical-sign-off.md)); no human sign-off gate.
+- For a changed decision, test a realistic scenario on each side of the boundary. Check the recommendation
+  and its reasons, including what happens when an input is missing.
 
 ## Stored data (ADR-0018)
 
 - A new field in a persisted type is optional or decoded with a default.
 - A change to existing stored data bumps the backup format and adds a migration step in `BackupCodec.migrate`.
+- Test restoring an older backup through the repository and verify the restored values. Keep the frozen v1
+  fixture unchanged. Add a separate fixture when the affected data first appeared in a later version.
 
 ## AI Exchange (ADR-0017)
 
@@ -66,7 +77,8 @@ the diff. Rules a tool can decide are listed at the end and are not repeated her
   translations. Models use `L10n.text` or `L10n.format("Step {1} of {2}", …)`.
 - Review ambiguous labels in their screen context. Use distinct keys when identical English labels have
   different meanings.
-- Code, comments and docs are in English. Spanish and Galician appear only in translations and quoted examples.
+- Write code, comments and project documentation in English. Localized user guides such as the
+  [Spanish tester guide](docs/beta-guide.es.md), translations and quoted examples can use other languages.
 
 ## Tests
 

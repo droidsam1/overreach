@@ -24,6 +24,7 @@ public struct TodayWeek: Hashable, Sendable {
         /// Narrow weekday: "M", "T", "W"…
         public let label: String
         public let state: WeekDayState
+        public let recordedSports: [RecordedSport]
         public let isToday: Bool
         /// A small dot: a rest day of the strength rotation that suits an easy run. Nothing is planned for it.
         public let hasRunWindow: Bool
@@ -78,25 +79,32 @@ extension TodayWeek {
 
     static func make(
         _ progress: WeekProgress?, today: Today, completedSessions: [TodayCompletedSession] = [],
-        plannedOccurrences: [TodayPlannedOccurrence] = [], cardioDays: Set<CalendarDay> = [],
+        plannedOccurrences: [TodayPlannedOccurrence] = [], recordedCardio: [CardioActivitySummary] = [],
         calendar: Calendar, format: Format
     ) -> Self? {
         guard let progress else { return nil }
+        let cardioByDay = Dictionary(grouping: recordedCardio) { CalendarDay($0.startedAt, calendar: calendar) }
+        let cardioDays = Set(cardioByDay.keys)
         let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
         let days = progress.days.map { day in
             let label = day.day.startDate(in: calendar).formatted(style.weekday(.narrow))
             let full = day.day.startDate(in: calendar).formatted(style.weekday(.wide))
             // A window is for days with nothing planned or done; it never hides what the plan says.
-            let recordedCardio = cardioDays.contains(day.day)
-            let state = day.displayState(recordedCardio: recordedCardio)
+            let cardio = Set((cardioByDay[day.day] ?? []).map(\.kind.recordedSport))
+            let sports = Self.recordedSports(day.done, cardio: cardio)
+            let state = day.displayState(recordedCardio: !cardio.isEmpty)
             let window = today.runWindowDays.contains(day.day) && day.done == .nothing && !day.isPlanned
-                && !recordedCardio
+                && cardio.isEmpty
+            let cardioNote = state != .cardioDone && !cardio.isEmpty
+                ? ". " + recordedLabel(sports.filter(cardio.contains)) : ""
             let windowNote = window ? ". " + L10n.text("Good day for an easy run") : ""
             return DayCell(
-                id: day.day, label: label, state: state, isToday: day.isToday, hasRunWindow: window,
+                id: day.day, label: label, state: state, recordedSports: sports,
+                isToday: day.isToday, hasRunWindow: window,
                 accessibilityLabel: state.accessibilityLabel(
-                    weekday: full, isToday: day.isToday
-                ) + windowNote
+                    weekday: full, isToday: day.isToday,
+                    overridingText: state == .cardioDone ? recordedLabel(sports) : nil
+                ) + cardioNote + windowNote
             )
         }
         let planned = progress.sessionsPlanned
@@ -119,6 +127,17 @@ extension TodayWeek {
             session: session(today, progress: progress, format: format),
             completedSessions: completedSessions, plannedOccurrences: plannedOccurrences
         )
+    }
+
+    private static func recordedSports(_ done: WeekProgress.Done, cardio: Set<RecordedSport>) -> [RecordedSport] {
+        var sports = cardio
+        if done == .strength || done == .both { sports.insert(.strength) }
+        if done == .run || done == .both { sports.insert(.running) }
+        return RecordedSport.allCases.filter(sports.contains)
+    }
+
+    private static func recordedLabel(_ sports: [RecordedSport]) -> String {
+        L10n.format("Recorded: {1}", sports.map(\.displayName).formatted(.list(type: .and)))
     }
 
     static func recordedCardio(

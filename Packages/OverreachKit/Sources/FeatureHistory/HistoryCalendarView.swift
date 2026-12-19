@@ -136,8 +136,11 @@ struct HistoryCalendarView: View {
     @ViewBuilder private var legendItems: some View {
         CalendarLegendItem("Strength", marker: .square(ActivityPalette.strength))
         CalendarLegendItem("Run", marker: .dot(ActivityPalette.run))
-        if calendar.hasCardio {
-            CalendarLegendItem("Cycling and swimming", marker: .diamond(.secondary))
+        if calendar.cardioSports.contains(.cycling) {
+            CalendarLegendItem("Cycling", marker: .symbol(Symbols.cycling))
+        }
+        if calendar.cardioSports.contains(.swimming) {
+            CalendarLegendItem("Swimming", marker: .symbol(Symbols.swimming))
         }
         CalendarLegendItem("Steps vs your average", marker: .ring(ActivityPalette.walk))
     }
@@ -215,7 +218,7 @@ private struct DayCellButton: View {
         CalendarDayView(
             number: cell.number, ringFraction: cell.stepsFraction, showsStrength: cell.hasStrength,
             showsRun: cell.hasRun, isToday: cell.isToday, isFuture: cell.isFuture, isSelected: cell.isSelected,
-            isRest: cell.isRest, showsCardio: cell.hasCardio
+            isRest: cell.isRest, cardioSymbols: cell.cardioSports.map(\.symbolName)
         )
     }
 }
