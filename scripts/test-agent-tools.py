@@ -200,6 +200,26 @@ class LocalCheckProgressTests(unittest.TestCase):
 
 
 class SessionUsageTests(unittest.TestCase):
+    def test_explicit_threads_sum_only_selected_conversations_and_reject_missing_logs(self):
+        sessions = []
+        for thread, cached in [("first", 3), ("second", 6), ("other", 100)]:
+            session = usage.Session("codex", thread)
+            session.thread = thread
+            session.tokens.update(read=cached, input=2, output=1)
+            sessions.append(session)
+        args = ["session-usage.py", "--thread", "first", "--thread", "second", "--thread", "first"]
+        with patch.object(usage, "codex_sessions", return_value=sessions), patch.object(sys, "argv", args):
+            with redirect_stdout(io.StringIO()) as output:
+                usage.main()
+            report = output.getvalue()
+            self.assertNotIn("other", report)
+            combined = next(line for line in report.splitlines() if line.startswith("Combined"))
+            self.assertEqual(combined.split(), ["Combined", "9", "4", "2", "0"])
+            with patch.object(sys, "argv", args + ["--thread", "missing"]), patch("sys.stderr", io.StringIO()):
+                with self.assertRaises(SystemExit) as failure:
+                    usage.main()
+            self.assertEqual(failure.exception.code, 1)
+
     def test_grouping_excludes_copied_history_with_rewritten_timestamps(self):
         root = record("session_meta", id="chat", cwd="/overreach", timestamp=NOW)
         child = record("session_meta", id="child", cwd="/elsewhere", timestamp=NOW, source={

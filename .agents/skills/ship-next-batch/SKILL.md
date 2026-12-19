@@ -1,12 +1,15 @@
 ---
 name: ship-next-batch
-description: Reserve and ship up to three independent Overreach priorities with explicit GPT-6 Luna workers. Use for a parallel batch of next priorities.
+description: Coordinate and implement two or three ready Overreach priorities with GPT-6 Luna and measure cost against separate runs.
 ---
 
 # Ship the next Overreach priorities in parallel
 
 Run from the coordinator checkout. Use `py -3` on Windows and `python3` elsewhere.
 Keep one row per task with issue, PR, worktree, checked head, review and CI status.
+Start the coordinator session on `gpt-6-luna`. If invoked from another model, use a fresh Luna coordinator
+when the harness lets it launch its own workers. Otherwise start this skill in a new Luna session.
+Use [the comparison procedure](../../../docs/implementation-evals.md#two-task-workflow-comparison) for measured runs.
 
 1. **Reserve before delegating.** Check that the harness can select `gpt-6-luna` explicitly. If unavailable,
    report the limit before reserving. Run `python3 scripts/claim-task.py --next --worktree --batch 3`
@@ -23,6 +26,10 @@ Keep one row per task with issue, PR, worktree, checked head, review and CI stat
    results. The worker stops at handoff. Keep orchestration, review and CI with the coordinator.
    Dispatch the third reserved task when an implementation slot is free. Reuse its original worker
    for repairs when possible. Each worker implements its claimed task directly in one context.
+   Keep routine decisions, repairs and follow-up with Luna. For an unresolved product or architectural
+   tradeoff, or a correctness blocker after one focused repair, ask `gpt-6.2-sol` one bounded question in
+   a fresh context. Send the competing options, relevant evidence and smallest reproducer in one handoff.
+   Apply the decision with Luna and record the reason for escalation.
 3. **Review fixed heads.** For each checked handoff run `python3 scripts/ship-review.py prepare PR SHA`.
    Give a fresh independent reviewer the issue, PR, returned checkout, SHA and record path.
    Use [review](../review/SKILL.md) and the model routing in [ship-next](../ship-next/SKILL.md).
@@ -34,4 +41,5 @@ Keep one row per task with issue, PR, worktree, checked head, review and CI stat
    `python3 scripts/watch-prs.py` process. Use the waiting and failure procedure in
    [ship-next](../ship-next/SKILL.md#ci-and-merge). Send CI failures to the owning worker and repeat
    review and CI for any replacement head. Follow the same merge procedure if authorized.
-   Report each issue, PR, model, reviewed SHA, CI state and any unresolved blocker.
+   Report each issue, PR, model, reviewed SHA, CI state, unresolved blocker and the root session ID
+   for usage reporting. Include any separate escalation or review session IDs.
