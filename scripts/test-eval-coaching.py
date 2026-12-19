@@ -95,11 +95,17 @@ class EvaluationTests(unittest.TestCase):
                 messages = kwargs["messages"]
                 usage = SimpleNamespace(input_tokens=10, output_tokens=20)
                 if len(messages) == 1:
-                    tool = SimpleNamespace(type="tool_use", name="get_training_summary", id="tool-1", input={})
-                    return SimpleNamespace(model="test-v1", usage=usage, stop_reason="tool_use", content=[tool])
-                result = messages[-1]["content"][0]
+                    names = ("get_current_plan", "get_training_summary")
+                    tools = [
+                        SimpleNamespace(type="tool_use", name=name, id=f"tool-{index}", input={})
+                        for index, name in enumerate(names, 1)
+                    ]
+                    return SimpleNamespace(model="test-v1", usage=usage, stop_reason="tool_use", content=tools)
+                unavailable, summary = messages[-1]["content"]
+                self_outer.assertEqual(unavailable["tool_use_id"], "tool-1")
+                self_outer.assertIs(json.loads(unavailable["content"])["available"], False)
                 self_outer.assertEqual(
-                    result, {"type": "tool_result", "tool_use_id": "tool-1", "content": '{"summary": true}'},
+                    summary, {"type": "tool_result", "tool_use_id": "tool-2", "content": '{"summary": true}'},
                 )
                 final = SimpleNamespace(type="text", text=block('{"version": 2}'))
                 return SimpleNamespace(model="test-v1", usage=usage, stop_reason="end_turn", content=[final])
@@ -115,6 +121,11 @@ class EvaluationTests(unittest.TestCase):
             self.assertEqual(args[0], "coach")
             self.assertEqual(args[args.index("--as-of") + 1], "2027-01-03")
             self.assertTrue(args[args.index("--input") + 1].endswith("two-day-lifter.json"))
+            if args[1] == "current":
+                return SimpleNamespace(
+                    returncode=3, stdout="",
+                    stderr="The source plan cannot be reconstructed or exceeds projection limits.\n",
+                )
             if args[1] == "report":
                 return SimpleNamespace(returncode=0, stdout='{"result":{"summary":true}}')
             self.assertEqual(args[1], "validate")
@@ -135,6 +146,14 @@ class EvaluationTests(unittest.TestCase):
         self.assertIsNone(record["cost"])
         self.assertFalse(record["availabilityChecked"])
         json.dumps(record)
+
+    def test_current_input_failure_is_still_a_harness_error(self):
+        scenario = {"context": "context.json", "asOf": "2027-01-03", "availability": None}
+        failure = SimpleNamespace(returncode=3, stdout="", stderr="Could not read the input.\n")
+        with TemporaryDirectory() as directory, patch.object(benchmark, "cli_process", return_value=failure):
+            coach = benchmark.Coach("coach", scenario, Path(directory))
+            with self.assertRaisesRegex(benchmark.HarnessError, "coach current exited 3"):
+                coach.call("current", {})
 
     def test_availability_is_passed_only_for_capable_cli(self):
         availability = {"weeks": [{"weekStart": "2027-01-04", "strengthSlots": 1, "runSlots": 0}]}

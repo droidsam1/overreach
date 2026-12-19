@@ -98,6 +98,11 @@ class Coach:
                 args += ["--availability", str(self.availability_path)]
 
         process = cli_process(args)
+        if (
+            command == "current" and process.returncode == 3
+            and process.stderr.strip() == "The source plan cannot be reconstructed or exceeds projection limits."
+        ):
+            return {"available": False, "reason": "The current plan cannot be reconstructed from the supplied data."}
         if process.returncode not in ({0, 4} if command == "validate" else {0}):
             raise HarnessError(f"coach {command} exited {process.returncode}")
         try:
