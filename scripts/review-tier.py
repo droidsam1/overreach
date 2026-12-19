@@ -32,7 +32,7 @@ OWNER_RULES = {
     "CI workflows": (".github/workflows/*",),
     "merge and claim": ("scripts/merge-pr.py", "scripts/claim-task.py", "scripts/check-task-claim.py"),
     "review gate inputs": ("scripts/review-tier.py", "scripts/review_record.py", "scripts/post-review.py",
-                           "scripts/pr_checks.py"),
+                           "scripts/pr_checks.py", "scripts/ship-review.py"),
 }
 EVIDENCE_KEY = re.compile(r'EvidenceReference\(\s*key:\s*"([^"]+)"')
 HEALTH_WORDING = r"[Cc]linician|[Mm]edical advice|[Dd]iagnos|[Rr]ed flags?|[Ss]ymptoms?|[Ii]llness|[Pp]ain|[Ss]oreness"

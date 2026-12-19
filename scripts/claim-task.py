@@ -17,6 +17,7 @@ Options:
   --trailer TEXT    line appended to the claim commit message (repeatable), e.g. a Co-Authored-By line
   --wait SECONDS    pause before the final check, so a PR opened at the same moment is visible (default 20)
   --dry-run         show the task --next would claim and why earlier tasks were skipped
+  --batch COUNT     reserve up to 2 or 3 ready tasks with --next --worktree
 
 Prints `CLAIMED <task> #<PR> <branch>`, the worktree path when requested, and the priorities item.
 Exits 1 when nothing could be claimed.
@@ -197,9 +198,12 @@ def main():
     parser.add_argument("--trailer", action="append", default=[])
     parser.add_argument("--wait", type=float, default=20)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--batch", type=int, choices=(2, 3))
     args = parser.parse_args()
     if args.dry_run and not args.next:
         parser.error("--dry-run requires --next")
+    if args.batch and not (args.next and args.worktree and not args.dry_run and not args.branch):
+        parser.error("--batch requires --next --worktree and cannot be used with --dry-run or --branch")
 
     try:
         owner, repo = claims.repository()
@@ -216,7 +220,9 @@ def main():
             return 0
         priorities = ready_issues(git("show", "origin/main:docs/priorities.md")) if args.next else []
         skip = set()
-        for _ in range(MAX_ATTEMPTS):
+        remaining = args.batch or 1
+        races = 0
+        while races < MAX_ATTEMPTS:
             item = ""
             if args.next:
                 task, skipped = next_task(owner, repo, priorities, skip)
@@ -227,7 +233,7 @@ def main():
                         print(f"NEXT #{task.number}\n{task.row}")
                     for reason in skipped:
                         print(reason)
-                    return 0 if task is not None else 1
+                    return 0 if task is not None or remaining < (args.batch or 1) else 1
                 link, key, item = task.url, f"#{task.number}", task.row
             else:
                 link = args.task
@@ -243,12 +249,18 @@ def main():
                 print(f"CLAIMED {key} #{pull['number']} {pull['branch']}")
                 if item:
                     print(item)
-                return 0
+                remaining -= 1
+                if remaining == 0:
+                    return 0
+                skip.add(key)
+                races = 0
+                continue
             withdraw(owner, repo, pull, reason)
             print(f"LOST - {reason} Claim PR #{pull['number']} is closed.")
             if not args.next or args.here or (args.worktree and args.branch):
                 return 1
             skip.add(key)
+            races += 1
         print("NONE - too many races in a row. Ask the user.")
         return 1
     except (RuntimeError, OSError, ValueError) as error:

@@ -3,6 +3,7 @@
 import argparse
 import concurrent.futures
 import json
+import re
 import subprocess
 import time
 
@@ -36,6 +37,9 @@ def summarize(pr):
 
 
 def snapshot(pr, repository, timeout):
+    pinned = re.fullmatch(r"([0-9]+)@([a-f0-9]{40})", pr)
+    if pinned:
+        pr, expected = pinned.groups()
     command = ["gh", "pr", "view", pr, "--json", "number,headRefOid,state,statusCheckRollup"]
     if repository:
         command.extend(("--repo", repository))
@@ -43,6 +47,8 @@ def snapshot(pr, repository, timeout):
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or "gh pr view failed")
     data = json.loads(result.stdout)
+    if pinned and data["headRefOid"] != expected:
+        return "failed", f"#{data['number']} head moved: expected {expected}, found {data['headRefOid']}"
     state, summary = summarize(data)
     if not repository and data["state"] == "OPEN" and state == "passed":
         missing = missing_jobs(data["statusCheckRollup"])
@@ -77,7 +83,7 @@ def watch(prs, repository, interval, timeout):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("prs", nargs="+", help="PR numbers, branches or URLs")
+    parser.add_argument("prs", nargs="+", help="PR numbers, branches, URLs or number@full-sha to pin a head")
     parser.add_argument("--repo", help="GitHub owner/repo when running outside the checkout")
     parser.add_argument("--interval", type=int, default=30, help="seconds between checks")
     parser.add_argument("--timeout", type=int, default=1800, help="maximum seconds to wait")

@@ -1,9 +1,11 @@
 ---
 name: ship-next
-description: Claim and implement the next available Overreach priority in an isolated worktree. Use for /ship-next or a request to implement the next Overreach task.
+description: Claim and implement the next available Overreach priority in an isolated worktree. Use for /ship-next. For multiple priorities use ship-next-batch.
 ---
 
 # Implement the next Overreach priority
+
+For two or three independent priorities, follow [ship-next-batch](../ship-next-batch/SKILL.md).
 
 Before claiming, create a tracked plan (use a checklist if no plan tool is available) with these milestones:
 
