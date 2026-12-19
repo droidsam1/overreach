@@ -31,7 +31,9 @@ final class AccessibilityAuditUITests: XCTestCase {
         train.tap()
         app.buttons["Start empty session"].tap()
         app.buttons["Add exercise"].tap()
-        app.buttons["Bench Press (Barbell)"].tap()
+        let benchPress = app.buttons.matching(NSPredicate(format: "label == %@", "Bench Press (Barbell)")).firstMatch
+        XCTAssertTrue(benchPress.waitForExistence(timeout: 5), app.debugDescription)
+        benchPress.tap()
         audit(app, screen: "Train active set", config: config, exceptions: exceptions)
 
         app.terminate()
@@ -84,7 +86,9 @@ final class AccessibilityAuditUITests: XCTestCase {
         var findings: [String] = []
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
-                let signature = "\(identifier)|\(issue.auditType)|\(issue.element?.identifier ?? issue.element?.label ?? "")"
+                let element = issue.element
+                let elementName = element?.identifier.isEmpty == false ? element?.identifier : element?.label
+                let signature = "\(identifier)|\(issue.auditType.rawValue)|\(elementName ?? "")"
                 let detail = "\(signature) — \(issue)"
                 findings.append(detail)
                 print("ACCESSIBILITY_FINDING: \(detail)")
