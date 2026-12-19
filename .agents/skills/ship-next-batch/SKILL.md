@@ -9,7 +9,8 @@ Run from the coordinator checkout. Use `py -3` on Windows and `python3` elsewher
 Keep one row per task with issue, PR, worktree, checked head, review and CI status.
 Start the coordinator session on `gpt-6-luna`. If invoked from another model, use a fresh Luna coordinator
 when the harness lets it launch its own workers. Otherwise start this skill in a new Luna session.
-Use [the comparison procedure](../../../docs/implementation-evals.md#two-task-workflow-comparison) for measured runs.
+Track every run with the [comparison procedure](../../../docs/implementation-evals.md#two-task-workflow-comparison).
+When the harness exposes quota, snapshot both usage windows before reservation and after the batch.
 
 1. **Reserve before delegating.** Check that the harness can select `gpt-6-luna` explicitly. If unavailable,
    report the limit before reserving. Run `python3 scripts/claim-task.py --next --worktree --batch 3`
