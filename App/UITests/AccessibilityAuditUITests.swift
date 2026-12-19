@@ -63,7 +63,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             app.navigationBars.buttons.firstMatch.tap()
         }
 
-        app.tabBars.buttons["Trends"].tap()
+        app.tabBars.buttons["Recovery"].tap()
         audit(app, screen: "Trends", config: config, exceptions: exceptions)
 
         app.buttons["Settings"].tap()
@@ -80,12 +80,18 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     private func audit(_ app: XCUIApplication, screen: String, config: String, exceptions: [String]) {
         let identifier = "\(screen)|\(config)"
+        var findings: [String] = []
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
                 let signature = "\(identifier)|\(issue.auditType)|\(issue.element?.identifier ?? issue.element?.label ?? "")"
+                findings.append("\(signature) — \(issue)")
                 return exceptions.contains(signature)
             }
         } catch {
+            let attachment = XCTAttachment(string: findings.joined(separator: "\n"))
+            attachment.name = "Accessibility findings — \(identifier)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
             XCTFail("Accessibility audit failed for \(identifier): \(error)")
         }
     }
