@@ -29,6 +29,11 @@ class EvaluationTests(unittest.TestCase):
             {"version": 2},
         )
 
+    def test_extract_rejects_non_json_constants(self):
+        for constant in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(constant=constant):
+                self.assertIsNone(benchmark.extract_plan(block('{"value": ' + constant + "}")))
+
     def test_checks_and_wildcards(self):
         plan = {"blocks": [{"sessions": 2, "days": ["M"]}, {"sessions": 3, "days": []}]}
         checks = [

@@ -141,12 +141,16 @@ def user_prompt(availability):
     return prompt
 
 
+def reject_non_json_constant(constant):
+    raise ValueError(f"Invalid JSON constant: {constant}")
+
+
 def extract_plan(text):
     blocks = re.findall(r"^```json[ \t]*\r?\n(.*?)^```[ \t]*\r?$", text, re.M | re.S | re.I)
     if not blocks:
         return None
     try:
-        plan = json.loads(blocks[-1])
+        plan = json.loads(blocks[-1], parse_constant=reject_non_json_constant)
     except ValueError:
         return None
     return plan if isinstance(plan, dict) else None
