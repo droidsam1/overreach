@@ -35,6 +35,20 @@ struct WeekDayKindTests {
         #expect(WeekDayKind.plannedOptionalRun.symbolName == WeekDayKind.plannedRun.symbolName)
     }
 
+    @Test(arguments: [
+        (WeekDayKind.plannedStrength, Symbols.strength),
+        (WeekDayKind.plannedRun, Symbols.run),
+        (WeekDayKind.plannedOptionalRun, Symbols.run),
+        (WeekDayKind.restLogged, Symbols.rest),
+    ])
+    func aRideDoesNotReplaceThePlanOrRestSymbol(kind: WeekDayKind, symbol: String) {
+        let day = WeekDay(
+            id: 1, initial: "M", kind: kind, accessibilityLabel: "",
+            recordedActivitySymbols: [Symbols.cycling]
+        )
+        #expect(day.displaySymbols == [symbol, Symbols.cycling])
+    }
+
     @Test func strengthAndRunNeverShareASymbolOrColour() {
         #expect(WeekDayKind.plannedStrength.symbolName != WeekDayKind.plannedRun.symbolName)
         #expect(WeekDayKind.plannedStrength.color != WeekDayKind.plannedRun.color)

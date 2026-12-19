@@ -80,13 +80,11 @@ extension TodayWeek {
     static func make(
         _ progress: WeekProgress?, today: Today, completedSessions: [TodayCompletedSession] = [],
         plannedOccurrences: [TodayPlannedOccurrence] = [], recordedCardio: [CardioActivitySummary] = [],
-        referenceDay: CalendarDay? = nil,
         calendar: Calendar, format: Format
     ) -> Self? {
+        guard let progress else { return nil }
         let cardioByDay = Dictionary(grouping: recordedCardio) { CalendarDay($0.startedAt, calendar: calendar) }
         let cardioDays = Set(cardioByDay.keys)
-        guard let progress = progress ?? unplannedCardioWeek(cardioDays, on: referenceDay, calendar: calendar)
-        else { return nil }
         let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
         let days = progress.days.map { day in
             let label = day.day.startDate(in: calendar).formatted(style.weekday(.narrow))
@@ -128,15 +126,6 @@ extension TodayWeek {
             summary: summary(progress, cardioDays: cardioDays),
             session: session(today, progress: progress, format: format),
             completedSessions: completedSessions, plannedOccurrences: plannedOccurrences
-        )
-    }
-
-    private static func unplannedCardioWeek(
-        _ days: Set<CalendarDay>, on referenceDay: CalendarDay?, calendar: Calendar
-    ) -> WeekProgress? {
-        guard !days.isEmpty, let referenceDay else { return nil }
-        return WeekProgress.make(
-            .init(recordedCardioDays: days), now: referenceDay.startDate(in: calendar), calendar: calendar
         )
     }
 

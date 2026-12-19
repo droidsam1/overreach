@@ -134,6 +134,21 @@ struct TodayWeekProgressTests {
         #expect(week.summary == "Days trained this week: 1")
     }
 
+    @Test func anOptionalRunStaysVisibleInAWeekWithOnlyARideRecorded() async throws {
+        let ride = CardioActivity(
+            id: "ride", source: .garmin, kind: .indoorCycling,
+            startedAt: now.addingTimeInterval(-3_600), durationSeconds: 1_800
+        )
+        let loaded = try await model(
+            runs: [PlannedRun(day: day(20), purpose: .easy, durationMinutes: 20, isOptional: true)],
+            sources: [QuietSource(kind: .garmin, cardio: [ride])]
+        )
+        let week = try #require(loaded.yourWeek)
+        #expect(week.days.first { $0.id == day(20) }?.state == .plannedOptionalRun)
+        #expect(week.days.first { $0.id == day(18) }?.recordedSports == [.cycling])
+        #expect(week.summary == "Days trained this week: 1")
+    }
+
     @Test func aPlannedWeekShowsDaysProgressAndTodaysSession() async throws {
         let upper = Routine(name: "Upper")
         let lower = Routine(name: "Lower")

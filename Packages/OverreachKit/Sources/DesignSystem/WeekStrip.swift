@@ -56,6 +56,13 @@ public struct WeekDay: Identifiable, Sendable {
     public let marksRunWindow: Bool
     public let recordedActivitySymbols: [String]
 
+    /// A planned or logged-rest symbol stays visible alongside any workouts that were recorded.
+    var displaySymbols: [String] {
+        let recorded = recordedActivitySymbols
+        guard let status = kind.symbolName, recorded.isEmpty || !kind.isFilled else { return recorded }
+        return recorded.contains(status) ? recorded : [status] + recorded
+    }
+
     public init(
         id: Int, initial: String, kind: WeekDayKind, accessibilityLabel: String, isToday: Bool = false,
         marksRunWindow: Bool = false, recordedActivitySymbols: [String] = []
@@ -133,40 +140,38 @@ private struct DayCell: View {
     }
 
     @ViewBuilder private var activityIcons: some View {
-        let kind = day.kind
-        let symbols = day.recordedActivitySymbols
-        let color = kind.isFilled || symbols.isEmpty ? symbolColor(kind) : Color.primary
+        let symbols = day.displaySymbols
         switch symbols.count {
         case 0:
-            if let symbol = kind.symbolName {
-                icons([symbol], size: 14).foregroundStyle(color)
-            }
+            EmptyView()
         case 1:
-            icons(symbols, size: 14).foregroundStyle(color)
+            icons(symbols, size: 14)
         case 2:
-            icons(symbols, size: 10).foregroundStyle(color)
+            icons(symbols, size: 10)
         default:
             VStack(spacing: 1) {
                 icons(Array(symbols.prefix(2)), size: 8)
                 icons(Array(symbols.dropFirst(2)), size: 8)
             }
-            .foregroundStyle(color)
         }
     }
 
     private func icons(_ symbols: [String], size: CGFloat) -> some View {
         HStack(spacing: 1) {
             ForEach(symbols, id: \.self) { symbol in
-                Image(systemName: symbol).font(.system(size: size, weight: .semibold))
+                Image(systemName: symbol)
+                    .font(.system(size: size, weight: .semibold))
+                    .foregroundStyle(iconColor(for: symbol))
             }
         }
         .accessibilityHidden(true)
     }
 
-    private func symbolColor(_ kind: WeekDayKind) -> Color {
+    private func iconColor(for symbol: String) -> Color {
+        let kind = day.kind
         if kind.isFilled { return StatusTone.positive.onAccent }
-        if kind.isOptional { return kind.color.opacity(0.6) }
-        return kind.color
+        guard symbol == kind.symbolName else { return .primary }
+        return kind.isOptional ? kind.color.opacity(0.6) : kind.color
     }
 }
 
