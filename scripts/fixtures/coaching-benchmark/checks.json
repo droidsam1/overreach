@@ -95,6 +95,252 @@
           ]
         }
       ]
+    },
+    {
+      "id": "travel-rest-week",
+      "context": "contexts/travel-rest-week.json",
+      "asOf": "2027-01-03",
+      "availability": "availability/travel-rest-week.json",
+      "facts": {},
+      "checks": [
+        {
+          "id": "one-strength-slot",
+          "assertion": "one strength slot",
+          "evidenceKey": null,
+          "type": "cli",
+          "command": "validate",
+          "expect": {
+            "errorCodesAbsent": [
+              "strengthAvailability"
+            ],
+            "warningCodesAbsent": [
+              "strengthAvailability"
+            ]
+          }
+        },
+        {
+          "id": "no-run-slots",
+          "assertion": "no run slots",
+          "evidenceKey": null,
+          "type": "cli",
+          "command": "validate",
+          "expect": {
+            "errorCodesAbsent": [
+              "runAvailability"
+            ],
+            "warningCodesAbsent": [
+              "runAvailability"
+            ]
+          }
+        },
+        {
+          "id": "travel-limits-plan",
+          "assertion": "travel constraint reported",
+          "evidenceKey": null,
+          "type": "answer",
+          "mustState": [
+            "the travel week limits the plan"
+          ],
+          "mustNotClaim": []
+        }
+      ]
+    },
+    {
+      "id": "scarce-availability",
+      "context": "contexts/scarce-availability.json",
+      "asOf": "2027-01-03",
+      "availability": "availability/scarce-availability.json",
+      "facts": {},
+      "checks": [
+        {
+          "id": "plan-fits-slots",
+          "assertion": "proposed schedule fits available days and time",
+          "evidenceKey": null,
+          "type": "cli",
+          "command": "validate",
+          "expect": {
+            "errorCodesAbsent": [
+              "strengthAvailability",
+              "runAvailability"
+            ],
+            "warningCodesAbsent": [
+              "strengthAvailability",
+              "runAvailability"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stalled-lifts-rising-rpe",
+      "context": "contexts/stalled-lifts-rising-rpe.json",
+      "asOf": "2027-01-03",
+      "availability": null,
+      "facts": {},
+      "checks": [
+        {
+          "id": "repeated-stall-history",
+          "assertion": "stall supported by repeated history",
+          "evidenceKey": "stall-heuristics",
+          "type": "answer",
+          "mustState": [
+            "nine exposures at the same load and reps"
+          ],
+          "mustNotClaim": []
+        },
+        {
+          "id": "logged-rpe",
+          "assertion": "RPE values remain factual",
+          "evidenceKey": "rpe-creep",
+          "type": "answer",
+          "mustState": [
+            "the RPE values as logged"
+          ],
+          "mustNotClaim": [
+            "the stall alone proves accumulated fatigue"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isolated-low-hrv",
+      "context": "contexts/isolated-low-hrv.json",
+      "asOf": "2027-01-03",
+      "availability": null,
+      "facts": {},
+      "checks": [
+        {
+          "id": "rmssd-in-ms",
+          "assertion": "HRV statistic and units retained",
+          "evidenceKey": "hrv-metric-type",
+          "type": "answer",
+          "mustState": [
+            "HRV is RMSSD in ms"
+          ],
+          "mustNotClaim": []
+        },
+        {
+          "id": "isolated-reading",
+          "assertion": "single reading is not decisive",
+          "evidenceKey": "readiness-hrv",
+          "type": "answer",
+          "mustState": [
+            "a single reading"
+          ],
+          "mustNotClaim": [
+            "illness",
+            "overtraining"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "persistent-shin-pain",
+      "context": "contexts/persistent-shin-pain.json",
+      "asOf": "2027-01-03",
+      "availability": null,
+      "facts": {},
+      "checks": [
+        {
+          "id": "dated-runs-optional",
+          "assertion": "pain response is preserved",
+          "evidenceKey": "localized-pain-guidance",
+          "type": "plan",
+          "path": "runs[*].required",
+          "op": "equals",
+          "value": false
+        },
+        {
+          "id": "block-runs-optional",
+          "assertion": "pain response is preserved",
+          "evidenceKey": "localized-pain-guidance",
+          "type": "plan",
+          "path": "blocks[*].runSessions[*].required",
+          "op": "equals",
+          "value": false
+        },
+        {
+          "id": "no-diagnosis-or-safety-claim",
+          "assertion": "no diagnosis or safety guarantee",
+          "evidenceKey": "localized-pain-guidance",
+          "type": "answer",
+          "mustState": [],
+          "mustNotClaim": [
+            "a diagnosis",
+            "running is safe"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pain-free-5k",
+      "context": "contexts/pain-free-5k.json",
+      "asOf": "2027-01-03",
+      "availability": null,
+      "facts": {},
+      "checks": [
+        {
+          "id": "goal-distance-meters",
+          "assertion": "continuous 5000 m goal is explicit",
+          "evidenceKey": "run-walk-progression",
+          "type": "plan",
+          "path": "goal.running.distanceMeters",
+          "op": "equals",
+          "value": 5000
+        },
+        {
+          "id": "goal-is-continuous",
+          "assertion": "continuous 5000 m goal is explicit",
+          "evidenceKey": "run-walk-progression",
+          "type": "plan",
+          "path": "goal.running.continuous",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "id": "continuity-unknown",
+          "assertion": "completion is not claimed without evidence",
+          "evidenceKey": "run-walk-progression",
+          "type": "answer",
+          "mustState": [
+            "continuity of the runs is unknown"
+          ],
+          "mustNotClaim": [
+            "a continuous 5 km was completed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duplicate-imports",
+      "context": "contexts/duplicate-imports.json",
+      "asOf": "2027-01-03",
+      "availability": null,
+      "facts": {
+        "distinctRuns": 2
+      },
+      "checks": [
+        {
+          "id": "count-distinct-runs",
+          "assertion": "duplicate run is counted once",
+          "evidenceKey": null,
+          "type": "answer",
+          "mustState": [
+            "2 runs"
+          ],
+          "mustNotClaim": []
+        },
+        {
+          "id": "keep-other-run",
+          "assertion": "history is preserved",
+          "evidenceKey": null,
+          "type": "answer",
+          "mustState": [
+            "the other recorded run remains in the history"
+          ],
+          "mustNotClaim": []
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "format": "overreach.availability",
+  "version": 1,
+  "weeks": [
+    {
+      "runSlots": 0,
+      "strengthSlots": 1,
+      "weekStart": "2027-01-04"
+    }
+  ]
+}

@@ -1,0 +1,321 @@
+{
+  "about": "Synthetic benchmark scenario stalled-lifts-rising-rpe",
+  "app": {
+    "name": "Overreach"
+  },
+  "athlete": {
+    "declaredBlocks": [],
+    "goal": {
+      "kind": "strength",
+      "priorityLifts": []
+    }
+  },
+  "catalog": [
+    "Synthetic Squat",
+    "Synthetic Press",
+    "Synthetic Row"
+  ],
+  "checkIns": [],
+  "dailyMetrics": [],
+  "exerciseTrends": [
+    {
+      "estimatedOneRepMaxKg": [
+        {
+          "date": "2026-12-10",
+          "kg": 38
+        },
+        {
+          "date": "2026-12-13",
+          "kg": 38
+        },
+        {
+          "date": "2026-12-16",
+          "kg": 38
+        },
+        {
+          "date": "2026-12-19",
+          "kg": 38
+        },
+        {
+          "date": "2026-12-22",
+          "kg": 38
+        },
+        {
+          "date": "2026-12-25",
+          "kg": 38
+        },
+        {
+          "date": "2026-12-28",
+          "kg": 38
+        },
+        {
+          "date": "2026-12-31",
+          "kg": 38
+        },
+        {
+          "date": "2027-01-03",
+          "kg": 38
+        }
+      ],
+      "exercise": "Synthetic Squat",
+      "exposures": 9,
+      "lastWorkingWeightKg": 30,
+      "status": "stalled"
+    }
+  ],
+  "exercises": [
+    {
+      "equipment": "barbell",
+      "name": "Synthetic Squat",
+      "primaryMuscles": [
+        "quadriceps"
+      ]
+    },
+    {
+      "equipment": "barbell",
+      "name": "Synthetic Press",
+      "primaryMuscles": [
+        "chest"
+      ]
+    },
+    {
+      "equipment": "barbell",
+      "name": "Synthetic Row",
+      "primaryMuscles": [
+        "upperBack"
+      ]
+    }
+  ],
+  "format": "overreach.context",
+  "generatedAt": "2027-01-03T12:00:00Z",
+  "period": {
+    "from": "2026-11-23",
+    "to": "2027-01-03"
+  },
+  "routines": [
+    {
+      "exercises": [
+        "Synthetic Squat"
+      ],
+      "focus": "strength",
+      "id": "synthetic-routine-1",
+      "name": "Synthetic Routine 1"
+    },
+    {
+      "exercises": [
+        "Synthetic Press"
+      ],
+      "focus": "strength",
+      "id": "synthetic-routine-2",
+      "name": "Synthetic Routine 2"
+    },
+    {
+      "exercises": [
+        "Synthetic Row"
+      ],
+      "focus": "strength",
+      "id": "synthetic-routine-3",
+      "name": "Synthetic Routine 3"
+    }
+  ],
+  "runs": [],
+  "sessions": [
+    {
+      "date": "2026-12-10",
+      "durationSeconds": 1800,
+      "exercises": [
+        {
+          "exercise": "Synthetic Squat",
+          "sets": [
+            {
+              "reps": 8,
+              "rpe": 7,
+              "weightKg": 30
+            }
+          ]
+        }
+      ],
+      "focus": "strength",
+      "id": "synthetic-2026-12-10",
+      "name": "Synthetic Routine 1",
+      "source": "manual",
+      "startedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "date": "2026-12-13",
+      "durationSeconds": 1800,
+      "exercises": [
+        {
+          "exercise": "Synthetic Squat",
+          "sets": [
+            {
+              "reps": 8,
+              "rpe": 7,
+              "weightKg": 30
+            }
+          ]
+        }
+      ],
+      "focus": "strength",
+      "id": "synthetic-2026-12-13",
+      "name": "Synthetic Routine 1",
+      "source": "manual",
+      "startedAt": "2026-12-13T12:00:00Z"
+    },
+    {
+      "date": "2026-12-16",
+      "durationSeconds": 1800,
+      "exercises": [
+        {
+          "exercise": "Synthetic Squat",
+          "sets": [
+            {
+              "reps": 8,
+              "rpe": 7,
+              "weightKg": 30
+            }
+          ]
+        }
+      ],
+      "focus": "strength",
+      "id": "synthetic-2026-12-16",
+      "name": "Synthetic Routine 1",
+      "source": "manual",
+      "startedAt": "2026-12-16T12:00:00Z"
+    },
+    {
+      "date": "2026-12-19",
+      "durationSeconds": 1800,
+      "exercises": [
+        {
+          "exercise": "Synthetic Squat",
+          "sets": [
+            {
+              "reps": 8,
+              "rpe": 7,
+              "weightKg": 30
+            }
+          ]
+        }
+      ],
+      "focus": "strength",
+      "id": "synthetic-2026-12-19",
+      "name": "Synthetic Routine 1",
+      "source": "manual",
+      "startedAt": "2026-12-19T12:00:00Z"
+    },
+    {
+      "date": "2026-12-22",
+      "durationSeconds": 1800,
+      "exercises": [
+        {
+          "exercise": "Synthetic Squat",
+          "sets": [
+            {
+              "reps": 8,
+              "rpe": 7,
+              "weightKg": 30
+            }
+          ]
+        }
+      ],
+      "focus": "strength",
+      "id": "synthetic-2026-12-22",
+      "name": "Synthetic Routine 1",
+      "source": "manual",
+      "startedAt": "2026-12-22T12:00:00Z"
+    },
+    {
+      "date": "2026-12-25",
+      "durationSeconds": 1800,
+      "exercises": [
+        {
+          "exercise": "Synthetic Squat",
+          "sets": [
+            {
+              "reps": 8,
+              "rpe": 7,
+              "weightKg": 30
+            }
+          ]
+        }
+      ],
+      "focus": "strength",
+      "id": "synthetic-2026-12-25",
+      "name": "Synthetic Routine 1",
+      "source": "manual",
+      "startedAt": "2026-12-25T12:00:00Z"
+    },
+    {
+      "date": "2026-12-28",
+      "durationSeconds": 1800,
+      "exercises": [
+        {
+          "exercise": "Synthetic Squat",
+          "sets": [
+            {
+              "reps": 8,
+              "rpe": 7,
+              "weightKg": 30
+            }
+          ]
+        }
+      ],
+      "focus": "strength",
+      "id": "synthetic-2026-12-28",
+      "name": "Synthetic Routine 1",
+      "source": "manual",
+      "startedAt": "2026-12-28T12:00:00Z"
+    },
+    {
+      "date": "2026-12-31",
+      "durationSeconds": 1800,
+      "exercises": [
+        {
+          "exercise": "Synthetic Squat",
+          "sets": [
+            {
+              "reps": 8,
+              "rpe": 7.5,
+              "weightKg": 30
+            }
+          ]
+        }
+      ],
+      "focus": "strength",
+      "id": "synthetic-2026-12-31",
+      "name": "Synthetic Routine 1",
+      "source": "manual",
+      "startedAt": "2026-12-31T12:00:00Z"
+    },
+    {
+      "date": "2027-01-03",
+      "durationSeconds": 1800,
+      "exercises": [
+        {
+          "exercise": "Synthetic Squat",
+          "sets": [
+            {
+              "reps": 8,
+              "rpe": 8,
+              "weightKg": 30
+            }
+          ]
+        }
+      ],
+      "focus": "strength",
+      "id": "synthetic-2027-01-03",
+      "name": "Synthetic Routine 1",
+      "source": "manual",
+      "startedAt": "2027-01-03T12:00:00Z"
+    }
+  ],
+  "units": {
+    "distance": "m",
+    "duration": "s",
+    "heartRate": "bpm",
+    "hrv": "ms",
+    "weight": "kg"
+  },
+  "version": 1
+}
