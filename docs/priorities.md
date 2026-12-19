@@ -35,12 +35,11 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 16. [#841](https://github.com/droidsam1/overreach/issues/841) — Generate a short iPhone device checklist.
 17. [#842](https://github.com/droidsam1/overreach/issues/842) — Add an iPhone device check report form.
 18. [#843](https://github.com/droidsam1/overreach/issues/843) — Design backup records for recommendation outcomes.
-19. [#844](https://github.com/droidsam1/overreach/issues/844) — Persist next-set recommendation outcomes.
-20. [#845](https://github.com/droidsam1/overreach/issues/845) — Report aggregate next-set pilot outcomes locally.
-21. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
-22. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
-23. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
-24. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
+19. [#845](https://github.com/droidsam1/overreach/issues/845) — Report aggregate next-set pilot outcomes locally.
+20. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
+21. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
+22. [#779](https://github.com/droidsam1/overreach/issues/779) — Build synthetic cases and clean controls for the review benchmark.
+23. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
 
 ## Tracking
 
@@ -73,6 +72,7 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Deferred
 
+- [#844](https://github.com/droidsam1/overreach/issues/844) — Persist next-set outcomes after the owner chooses the recording default in #836.
 - [#724](https://github.com/droidsam1/overreach/issues/724) — Waiting for the owner to decide whether to start diagnostics now.
 - [#768](https://github.com/droidsam1/overreach/issues/768) — In-app coaching waits for coaching benchmark results (#763).
 - [#789](https://github.com/droidsam1/overreach/issues/789) — In-app coaching waits for coaching benchmark results (#763).
