@@ -364,7 +364,8 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                 accessibilityLabel: line.accessibilityLabel, accessibilityValue: ""
             )
             .accessibilityHidden(true)
-            Text(line.title).font(.subheadline).accessibilityLabel(Text(line.accessibilityLabel))
+            Text(line.title).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(Text(line.accessibilityLabel))
         }
     }
 

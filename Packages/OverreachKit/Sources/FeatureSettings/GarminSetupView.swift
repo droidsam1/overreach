@@ -320,7 +320,7 @@ public struct GarminSetupView: View {
         VStack(alignment: .leading, spacing: Spacing.medium, content: content)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Spacing.medium)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func instruction(_ number: Int, _ text: LocalizedStringKey) -> some View {
@@ -332,6 +332,8 @@ public struct GarminSetupView: View {
                 .background(Circle().fill(StatusTone.done.accent))
                 .accessibilityHidden(true)
             Text(text)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Step \(number)"))
@@ -345,6 +347,7 @@ public struct GarminSetupView: View {
         )
         .font(.subheadline)
         .foregroundStyle(.primary)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func primaryButton(

@@ -55,12 +55,14 @@ public struct SettingsView<Library: View>: View {
             Section("Library") { library }
             trainingSection
             garminSection
-            Section("Appearance") {
+            Section {
                 Picker("Appearance", selection: $appearance) {
                     ForEach(AppAppearance.allCases) { option in
                         Text(option.title).tag(option)
                     }
                 }
+            } header: {
+                Text("Appearance").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
             }
             backupSection
             Section {
@@ -136,9 +138,10 @@ public struct SettingsView<Library: View>: View {
                 InlineNotice(Text(error), tone: .critical)
             }
         } header: {
-            Text(trainingModel.sectionTitle)
+            Text(trainingModel.sectionTitle).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
         } footer: {
             Text(trainingModel.breaksDetail)
+                .font(.body).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -251,8 +254,7 @@ public struct SettingsView<Library: View>: View {
             Text("Garmin")
         } footer: {
             Text("Uses Garmin's official Personal API with your own key. Not affiliated with Garmin.")
-                .font(.subheadline)
-                .foregroundStyle(.primary)
+                .font(.body).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -297,12 +299,12 @@ public struct SettingsView<Library: View>: View {
                     .font(.footnote)
             }
         } header: {
-            Text("Backup")
+            Text("Backup").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
         } footer: {
             Text("Backs up after every session and when you leave the app. Keeps the last 14 days of copies.")
-                .font(.subheadline).foregroundStyle(.primary)
+                .font(.body).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
             Text("Backups include imported Garmin activities and daily health metrics when available.")
-                .font(.subheadline).foregroundStyle(.primary)
+                .font(.body).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
         }
     }
 

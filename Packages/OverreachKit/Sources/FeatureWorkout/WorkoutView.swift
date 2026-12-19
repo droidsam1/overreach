@@ -444,6 +444,7 @@ private struct SessionList: View {
                             onAdjustLoad(exercise)
                         } label: {
                             Label("Load unavailable", systemImage: "slider.horizontal.3")
+                                .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                 .contentShape(Rectangle())
                         }
@@ -458,9 +459,11 @@ private struct SessionList: View {
                         } label: {
                             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                                 Label("Choose progression", systemImage: "chart.line.uptrend.xyaxis")
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(offer.lastSession)
                                     .font(.subheadline.monospacedDigit())
                                     .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         .listRowBackground(middle)
