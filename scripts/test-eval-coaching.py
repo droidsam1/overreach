@@ -1,0 +1,153 @@
+"""Offline tests for coaching evaluation and the Messages API tool loop."""
+
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import eval_coaching as benchmark
+
+
+def block(text):
+    return f"```json\n{text}\n```"
+
+
+def plan_check(check_id, path, op, **extra):
+    return {"id": check_id, "type": "plan", "path": path, "op": op, **extra}
+
+
+class EvaluationTests(unittest.TestCase):
+    def test_extract_last_json_object(self):
+        for text in ("unfenced {}", block("null"), block("{}") + "\n" + block("invalid")):
+            with self.subTest(text=text):
+                self.assertIsNone(benchmark.extract_plan(text))
+        self.assertEqual(benchmark.extract_plan(block('{"version": 1}')), {"version": 1})
+        self.assertEqual(
+            benchmark.extract_plan(block("{}") + "\nRevised:\n" + block('{"version": 2}')),
+            {"version": 2},
+        )
+
+    def test_checks_and_wildcards(self):
+        plan = {"blocks": [{"sessions": 2, "days": ["M"]}, {"sessions": 3, "days": []}]}
+        checks = [
+            plan_check("indexed", "blocks[0].sessions", "equals", value=2),
+            plan_check("upper-bound", "blocks[*].sessions", "lte", value=2),
+            plan_check("lower-bound", "blocks[*].sessions", "gte", value=2),
+            plan_check("present-days", "blocks[0].days", "nonEmpty"),
+            plan_check("empty-days", "blocks[1].days", "empty"),
+            plan_check("missing", "blocks[*].past", "absent"),
+            plan_check("missing-bound", "blocks[*].past", "gte", value=0),
+            {
+                "id": "cli",
+                "type": "cli",
+                "expect": {
+                    "canImport": False, "errorCodesAbsent": ["unknownExercise"],
+                    "warningCodesAbsent": ["runAvailability"], "diagnosticCodesPresent": ["strengthAvailability"],
+                },
+            },
+            {"id": "answer", "type": "answer"},
+            {
+                "id": "either", "type": "anyOf", "checks": [
+                    plan_check("four", "blocks[0].sessions", "equals", value=4),
+                    plan_check("two", "blocks[0].sessions", "equals", value=2),
+                ],
+            },
+        ]
+        evaluation = {
+            "canImport": False, "errors": [{"code": "emptyRoutine"}], "warnings": [{"code": "strengthAvailability"}],
+        }
+        self.assertEqual(
+            benchmark.score_checks(checks, plan, evaluation),
+            {
+                "indexed": "pass", "upper-bound": "fail", "lower-bound": "pass", "present-days": "pass",
+                "empty-days": "pass", "missing": "pass", "missing-bound": "fail", "cli": "pass",
+                "answer": "unchecked", "either": "pass", "four": "fail", "two": "pass",
+            },
+        )
+        self.assertEqual(benchmark.score_checks(checks, None, None)["missing"], "fail")
+        evaluation["errors"].append({"code": "unknownExercise"})
+        self.assertEqual(benchmark.score_checks(checks, plan, evaluation)["cli"], "fail")
+
+    def test_report_groups_and_excludes_unchecked_answers(self):
+        base = {
+            "scenario": "two-day-lifter", "model": "claude-test", "settings": {"skill": "on"},
+            "inputTokens": 10, "outputTokens": 30, "latencyMs": 50,
+        }
+        report = benchmark.markdown_report([
+            {**base, "checks": {"required-two": "pass", "answer": "unchecked"}},
+            {**base, "checks": {"required-two": "fail"}, "inputTokens": 20, "latencyMs": 150},
+            {**base, "checks": {"required-two": "pass"}, "settings": {"skill": "off"}},
+        ])
+        self.assertIn("| Scenario | Model | Skill | answer | required-two | Mean input tokens |", report)
+        self.assertIn("| two-day-lifter | claude-test | off | — | 100% | 10.0 | 30.0 | 50.0 |", report)
+        self.assertIn("| two-day-lifter | claude-test | on | — | 50% | 15.0 | 30.0 | 100.0 |", report)
+
+    def test_tool_loop_validates_final_plan_and_counts_tokens(self):
+        class FakeMessages:
+            def create(self, **kwargs):
+                messages = kwargs["messages"]
+                usage = SimpleNamespace(input_tokens=10, output_tokens=20)
+                if len(messages) == 1:
+                    tool = SimpleNamespace(type="tool_use", name="get_training_summary", id="tool-1", input={})
+                    return SimpleNamespace(model="test-v1", usage=usage, stop_reason="tool_use", content=[tool])
+                result = messages[-1]["content"][0]
+                self_outer.assertEqual(
+                    result, {"type": "tool_result", "tool_use_id": "tool-1", "content": '{"summary": true}'},
+                )
+                final = SimpleNamespace(type="text", text=block('{"version": 2}'))
+                return SimpleNamespace(model="test-v1", usage=usage, stop_reason="end_turn", content=[final])
+
+        self_outer = self
+        scenario = {
+            "id": "two-day-lifter", "context": "contexts/two-day-lifter.json", "availability": None,
+            "asOf": "2027-01-03", "checks": [plan_check("version", "version", "equals", value=2)],
+        }
+        manifest = benchmark.read_json(benchmark.FIXTURES / "manifest.json")
+
+        def fake_coach(args):
+            self.assertEqual(args[0], "coach")
+            self.assertEqual(args[args.index("--as-of") + 1], "2027-01-03")
+            self.assertTrue(args[args.index("--input") + 1].endswith("two-day-lifter.json"))
+            if args[1] == "report":
+                return SimpleNamespace(returncode=0, stdout='{"result":{"summary":true}}')
+            self.assertEqual(args[1], "validate")
+            self.assertEqual(args[args.index("--plan-version") + 1], "2")
+            self.assertEqual(benchmark.read_json(Path(args[args.index("--candidate") + 1])), {"version": 2})
+            return SimpleNamespace(returncode=4, stdout='{"result":{"canImport":false,"errors":[],"warnings":[]}}')
+
+        with patch.object(benchmark, "cli_process", side_effect=fake_coach):
+            record = benchmark.run_scenario(
+                SimpleNamespace(messages=FakeMessages()), "coach", manifest, scenario,
+                "test", "on", "system", 1, 1, RuntimeError,
+            )
+        self.assertLessEqual(set(manifest["record"]), set(record))
+        self.assertEqual((record["inputTokens"], record["outputTokens"]), (20, 40))
+        self.assertEqual(record["modelVersion"], "test-v1")
+        self.assertEqual(record["checks"], {"version": "pass"})
+        self.assertIsNone(record["failure"])
+        self.assertIsNone(record["cost"])
+        self.assertFalse(record["availabilityChecked"])
+        json.dumps(record)
+
+    def test_availability_is_passed_only_for_capable_cli(self):
+        availability = {"weeks": [{"weekStart": "2027-01-04", "strengthSlots": 1, "runSlots": 0}]}
+        scenario = {"context": "context.json", "asOf": "2027-01-03", "availability": availability}
+        self.assertTrue(benchmark.user_prompt(availability).endswith("Week of 2027-01-04: 1 strength slots, 0 run slots."))
+        for supported in (False, True):
+            with self.subTest(supported=supported), TemporaryDirectory() as directory:
+                capabilities = SimpleNamespace(returncode=0, stdout="validate [--availability FILE]" if supported else "")
+                validation = SimpleNamespace(returncode=0, stdout='{"result":{"canImport":true}}')
+                with patch.object(benchmark, "cli_process", side_effect=[capabilities, validation]) as process:
+                    coach = benchmark.Coach("coach", scenario, Path(directory))
+                    coach.call("validate", {"planVersion": 2, "candidate": {}})
+                    validate_args = process.call_args.args[0]
+                    self.assertEqual(coach.availability_checked, supported)
+                    self.assertEqual("--availability" in validate_args, supported)
+                    if supported:
+                        self.assertEqual(benchmark.read_json(coach.availability_path), availability)
+
+
+if __name__ == "__main__":
+    unittest.main()

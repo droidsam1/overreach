@@ -27,6 +27,7 @@ strong*.csv
 # Python
 __pycache__/
 *.pyc
+eval-results/
 
 # Agent-local settings (shared agent guidance lives in AGENTS.md, .agents/ and .claude/skills/)
 .claude/settings.local.json
