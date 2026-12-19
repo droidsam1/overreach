@@ -239,6 +239,8 @@ def score_checks(definitions, plan, evaluation, *, validation_unavailable=False)
 
 def run_scenario(client, executable, manifest, scenario, model, skill, system, skill_version, run, api_error):
     started = perf_counter()
+    if isinstance(scenario["availability"], str):
+        scenario = {**scenario, "availability": read_json(FIXTURES / scenario["availability"])}
     record = dict.fromkeys(manifest["record"])
     record.update(
         run=run, scenario=scenario["id"], provider="anthropic", model=model,

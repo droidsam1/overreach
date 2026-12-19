@@ -106,6 +106,7 @@ class EvaluationTests(unittest.TestCase):
                 messages = kwargs["messages"]
                 usage = SimpleNamespace(input_tokens=10, output_tokens=20)
                 if len(messages) == 1:
+                    self_outer.assertIn("Week of 2027-01-04: 2 strength slots, 0 run slots.", messages[0]["content"])
                     names = ("get_current_plan", "get_training_summary")
                     tools = [
                         SimpleNamespace(type="tool_use", name=name, id=f"tool-{index}", input={})
@@ -124,7 +125,7 @@ class EvaluationTests(unittest.TestCase):
 
         self_outer = self
         scenario = {
-            "id": "two-day-lifter", "context": "contexts/two-day-lifter.json", "availability": None,
+            "id": "two-day-lifter", "context": "contexts/two-day-lifter.json", "availability": "weekly-slots.json",
             "asOf": "2027-01-03", "checks": [
                 plan_check("version", "version", "equals", value=2),
                 {"id": "cli", "type": "cli", "expect": {"canImport": True}},
@@ -138,6 +139,8 @@ class EvaluationTests(unittest.TestCase):
 
         def fake_coach(args):
             self.assertEqual(args[0], "coach")
+            if args[1] == "capabilities":
+                return SimpleNamespace(returncode=0, stdout="validate [--availability FILE]")
             self.assertEqual(args[args.index("--as-of") + 1], "2027-01-03")
             self.assertTrue(args[args.index("--input") + 1].endswith("two-day-lifter.json"))
             if args[1] == "current":
@@ -147,17 +150,24 @@ class EvaluationTests(unittest.TestCase):
             self.assertEqual(args[1], "validate")
             self.assertEqual(args[args.index("--plan-version") + 1], "2")
             self.assertEqual(benchmark.read_json(Path(args[args.index("--candidate") + 1])), {"version": 2})
+            self.assertEqual(benchmark.read_json(Path(args[args.index("--availability") + 1])), availability)
             if validation_unavailable:
                 return incomplete
             return SimpleNamespace(returncode=4, stdout='{"result":{"canImport":false,"errors":[],"warnings":[]}}')
 
+        availability = {"weeks": [{"weekStart": "2027-01-04", "strengthSlots": 2, "runSlots": 0}]}
         for validation_unavailable in (False, True):
             with self.subTest(unavailable=validation_unavailable):
-                with patch.object(benchmark, "cli_process", side_effect=fake_coach):
-                    record = benchmark.run_scenario(
-                        SimpleNamespace(messages=FakeMessages()), "coach", manifest, scenario,
-                        "test", "on", "system", 1, 1, RuntimeError,
-                    )
+                with TemporaryDirectory() as directory:
+                    fixtures = Path(directory)
+                    (fixtures / scenario["availability"]).write_text(json.dumps(availability), encoding="utf-8")
+                    with patch.object(benchmark, "FIXTURES", fixtures), patch.object(
+                        benchmark, "cli_process", side_effect=fake_coach,
+                    ):
+                        record = benchmark.run_scenario(
+                            SimpleNamespace(messages=FakeMessages()), "coach", manifest, scenario,
+                            "test", "on", "system", 1, 1, RuntimeError,
+                        )
                 self.assertEqual(
                     record["checks"], {"version": "pass", "cli": "unchecked" if validation_unavailable else "fail"},
                 )
@@ -166,7 +176,7 @@ class EvaluationTests(unittest.TestCase):
                 self.assertEqual((record["inputTokens"], record["outputTokens"]), (20, 40))
                 self.assertEqual(record["modelVersion"], "test-v1")
                 self.assertIsNone(record["cost"])
-                self.assertFalse(record["availabilityChecked"])
+                self.assertEqual(record["availabilityChecked"], not validation_unavailable)
                 json.dumps(record)
 
     def test_current_input_failure_is_still_a_harness_error(self):
