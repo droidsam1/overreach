@@ -85,7 +85,9 @@ final class AccessibilityAuditUITests: XCTestCase {
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
                 let signature = "\(identifier)|\(issue.auditType)|\(issue.element?.identifier ?? issue.element?.label ?? "")"
-                findings.append("\(signature) — \(issue)")
+                let detail = "\(signature) — \(issue)"
+                findings.append(detail)
+                print("ACCESSIBILITY_FINDING: \(detail)")
                 return exceptions.contains(signature)
             }
         } catch {
