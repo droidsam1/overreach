@@ -44,6 +44,9 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 26. [#776](https://github.com/droidsam1/overreach/issues/776) — Wire repository guardrails into Codex hooks.
 27. [#777](https://github.com/droidsam1/overreach/issues/777) — Protect generated coaching fixtures from direct edits.
 28. [#778](https://github.com/droidsam1/overreach/issues/778) — Document the repository agent hooks.
+29. [#855](https://github.com/droidsam1/overreach/issues/855) — Audit and replay strength and hypertrophy recommendations.
+30. [#856](https://github.com/droidsam1/overreach/issues/856) — Audit and replay running progression and plan adjustments.
+31. [#857](https://github.com/droidsam1/overreach/issues/857) — Test recovery signals and strength and running explanations.
 
 ## Tracking
 
@@ -60,8 +63,8 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
   integration, and residual-fatigue placement have shipped.
 - [#656](https://github.com/droidsam1/overreach/issues/656) — Progress redesign and benchmark epic; implementation
   is queued through its child issues.
-- [#576](https://github.com/droidsam1/overreach/issues/576) — Strength and recovery evidence follow-ups; implementation
-  tasks are queued through its child issues.
+- [#576](https://github.com/droidsam1/overreach/issues/576) — Strength, running and recovery evidence follow-ups. See the
+  [recommendation review plan](coaching-evals.md#recommendation-quality-reviews) for the comparison experiments.
 - [#507](https://github.com/droidsam1/overreach/issues/507) — Closed; its concurrent-training model shipped.
 - [#542](https://github.com/droidsam1/overreach/issues/542) — Closed by PR #683, plan validation and packaging CLI.
 - [#662](https://github.com/droidsam1/overreach/issues/662) — Research specification shipped by PR #705; child implementation
@@ -76,6 +79,7 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Deferred
 
+- [#858](https://github.com/droidsam1/overreach/issues/858) — Publish recommendation quality and evidence findings after #855, #856 and #857.
 - [#844](https://github.com/droidsam1/overreach/issues/844) — Persist next-set outcomes after the owner chooses the recording default in #836.
 - [#724](https://github.com/droidsam1/overreach/issues/724) — Waiting for the owner to decide whether to start diagnostics now.
 - [#768](https://github.com/droidsam1/overreach/issues/768) — In-app coaching waits for coaching benchmark results (#763).
