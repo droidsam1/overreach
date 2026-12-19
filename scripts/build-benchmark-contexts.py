@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 import json
 from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
 
 
 AS_OF = "2027-01-03"
@@ -42,7 +43,8 @@ def context(scenario):
     catalog_size = 2 if scenario == "two-day-lifter" else 3
     exercises = EXERCISES[:catalog_size]
     routines = [
-        {"id": f"synthetic-routine-{index}", "name": f"Synthetic Routine {index}",
+        {"id": str(uuid5(NAMESPACE_URL, f"overreach/coaching-benchmark/{scenario}/routine/{index}")),
+         "name": f"Synthetic Routine {index}",
          "focus": "strength", "exercises": [name]}
         for index, (name, _) in enumerate(exercises, start=1)
     ]
