@@ -89,6 +89,17 @@ class EvaluationTests(unittest.TestCase):
         self.assertIn("| two-day-lifter | claude-test | off | — | 100% | 10.0 | 30.0 | 50.0 |", report)
         self.assertIn("| two-day-lifter | claude-test | on | — | 50% | 15.0 | 30.0 | 100.0 |", report)
 
+    def test_wildcard_requires_every_field_to_match(self):
+        definitions = [
+            plan_check("optional", "runs[*].required", "equals", value=False),
+            plan_check("absent", "runs[*].required", "absent"),
+        ]
+        mixed = {"runs": [{"required": False}, {}]}
+        self.assertEqual(benchmark.score_checks(definitions, mixed, None), {"optional": "fail", "absent": "fail"})
+        self.assertEqual(
+            benchmark.score_checks(definitions, {"runs": [{}]}, None), {"optional": "fail", "absent": "pass"},
+        )
+
     def test_tool_loop_validates_final_plan_and_counts_tokens(self):
         class FakeMessages:
             def create(self, **kwargs):
@@ -103,7 +114,8 @@ class EvaluationTests(unittest.TestCase):
                     return SimpleNamespace(model="test-v1", usage=usage, stop_reason="tool_use", content=tools)
                 unavailable, summary = messages[-1]["content"]
                 self_outer.assertEqual(unavailable["tool_use_id"], "tool-1")
-                self_outer.assertIs(json.loads(unavailable["content"])["available"], False)
+                self_outer.assertTrue(unavailable["is_error"])
+                self_outer.assertIn("cannot be reconstructed", unavailable["content"])
                 self_outer.assertEqual(
                     summary, {"type": "tool_result", "tool_use_id": "tool-2", "content": '{"summary": true}'},
                 )
@@ -113,39 +125,49 @@ class EvaluationTests(unittest.TestCase):
         self_outer = self
         scenario = {
             "id": "two-day-lifter", "context": "contexts/two-day-lifter.json", "availability": None,
-            "asOf": "2027-01-03", "checks": [plan_check("version", "version", "equals", value=2)],
+            "asOf": "2027-01-03", "checks": [
+                plan_check("version", "version", "equals", value=2),
+                {"id": "cli", "type": "cli", "expect": {"canImport": True}},
+            ],
         }
         manifest = benchmark.read_json(benchmark.FIXTURES / "manifest.json")
+        incomplete = SimpleNamespace(
+            returncode=3, stdout="",
+            stderr="The source plan cannot be reconstructed or exceeds projection limits.\n",
+        )
 
         def fake_coach(args):
             self.assertEqual(args[0], "coach")
             self.assertEqual(args[args.index("--as-of") + 1], "2027-01-03")
             self.assertTrue(args[args.index("--input") + 1].endswith("two-day-lifter.json"))
             if args[1] == "current":
-                return SimpleNamespace(
-                    returncode=3, stdout="",
-                    stderr="The source plan cannot be reconstructed or exceeds projection limits.\n",
-                )
+                return incomplete
             if args[1] == "report":
                 return SimpleNamespace(returncode=0, stdout='{"result":{"summary":true}}')
             self.assertEqual(args[1], "validate")
             self.assertEqual(args[args.index("--plan-version") + 1], "2")
             self.assertEqual(benchmark.read_json(Path(args[args.index("--candidate") + 1])), {"version": 2})
+            if validation_unavailable:
+                return incomplete
             return SimpleNamespace(returncode=4, stdout='{"result":{"canImport":false,"errors":[],"warnings":[]}}')
 
-        with patch.object(benchmark, "cli_process", side_effect=fake_coach):
-            record = benchmark.run_scenario(
-                SimpleNamespace(messages=FakeMessages()), "coach", manifest, scenario,
-                "test", "on", "system", 1, 1, RuntimeError,
-            )
-        self.assertLessEqual(set(manifest["record"]), set(record))
-        self.assertEqual((record["inputTokens"], record["outputTokens"]), (20, 40))
-        self.assertEqual(record["modelVersion"], "test-v1")
-        self.assertEqual(record["checks"], {"version": "pass"})
-        self.assertIsNone(record["failure"])
-        self.assertIsNone(record["cost"])
-        self.assertFalse(record["availabilityChecked"])
-        json.dumps(record)
+        for validation_unavailable in (False, True):
+            with self.subTest(unavailable=validation_unavailable):
+                with patch.object(benchmark, "cli_process", side_effect=fake_coach):
+                    record = benchmark.run_scenario(
+                        SimpleNamespace(messages=FakeMessages()), "coach", manifest, scenario,
+                        "test", "on", "system", 1, 1, RuntimeError,
+                    )
+                self.assertEqual(
+                    record["checks"], {"version": "pass", "cli": "unchecked" if validation_unavailable else "fail"},
+                )
+                self.assertEqual(record["failure"], "validation_unavailable" if validation_unavailable else None)
+                self.assertLessEqual(set(manifest["record"]), set(record))
+                self.assertEqual((record["inputTokens"], record["outputTokens"]), (20, 40))
+                self.assertEqual(record["modelVersion"], "test-v1")
+                self.assertIsNone(record["cost"])
+                self.assertFalse(record["availabilityChecked"])
+                json.dumps(record)
 
     def test_current_input_failure_is_still_a_harness_error(self):
         scenario = {"context": "context.json", "asOf": "2027-01-03", "availability": None}

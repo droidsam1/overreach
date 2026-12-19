@@ -14,6 +14,7 @@ from time import perf_counter
 
 
 PRICES = {}  # Model -> (input USD per million tokens, output USD per million tokens).
+MISSING = object()
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "scripts" / "fixtures" / "coaching-benchmark"
 COACHING = ROOT / "docs" / "coaching"
@@ -51,6 +52,10 @@ TOOLS = [
 
 class HarnessError(Exception):
     """The CLI could not provide a usable result."""
+
+
+class SourcePlanUnavailable(HarnessError):
+    """The CLI could not reconstruct or project the source plan."""
 
 
 def read_json(path):
@@ -99,10 +104,10 @@ class Coach:
 
         process = cli_process(args)
         if (
-            command == "current" and process.returncode == 3
+            command in {"current", "validate"} and process.returncode == 3
             and process.stderr.strip() == "The source plan cannot be reconstructed or exceeds projection limits."
         ):
-            return {"available": False, "reason": "The current plan cannot be reconstructed from the supplied data."}
+            raise SourcePlanUnavailable(process.stderr.strip())
         if process.returncode not in ({0, 4} if command == "validate" else {0}):
             raise HarnessError(f"coach {command} exited {process.returncode}")
         try:
@@ -129,7 +134,10 @@ class Coach:
             return {**result, "content": "planVersion must be 1 or 2.", "is_error": True}
         if command == "validate" and not isinstance(arguments.get("candidate"), dict):
             return {**result, "content": "candidate must be a JSON object.", "is_error": True}
-        return {**result, "content": json.dumps(self.call(command, arguments))}
+        try:
+            return {**result, "content": json.dumps(self.call(command, arguments))}
+        except SourcePlanUnavailable as error:
+            return {**result, "content": str(error), "is_error": True}
 
 
 def user_prompt(availability):
@@ -165,12 +173,14 @@ def plan_values(plan, path):
     values = [plan]
     for key, index in re.findall(r"(?:^|\.)(\w+)|\[(\d+|\*)\]", path):
         if key:
-            values = [value[key] for value in values if isinstance(value, dict) and key in value]
+            values = [value.get(key, MISSING) if isinstance(value, dict) else MISSING for value in values]
         elif index == "*":
-            values = [entry for value in values if isinstance(value, list) for entry in value]
+            values = [entry for value in values for entry in (value if isinstance(value, list) else [MISSING])]
         else:
             offset = int(index)
-            values = [value[offset] for value in values if isinstance(value, list) and offset < len(value)]
+            values = [
+                value[offset] if isinstance(value, list) and offset < len(value) else MISSING for value in values
+            ]
     return values
 
 
@@ -195,7 +205,7 @@ def cli_check(expect, result):
     )
 
 
-def score_checks(definitions, plan, evaluation):
+def score_checks(definitions, plan, evaluation, *, validation_unavailable=False):
     scores = {}
 
     def score(check):
@@ -208,12 +218,15 @@ def score_checks(definitions, plan, evaluation):
         elif kind == "plan":
             values = plan_values(plan, check["path"])
             op = check["op"]
-            passed = not values if op == "absent" else (
-                bool(values) and all(compare(value, op, check.get("value")) for value in values)
+            passed = all(value is MISSING for value in values) if op == "absent" else (
+                bool(values) and all(value is not MISSING and compare(value, op, check.get("value")) for value in values)
             )
             status = "pass" if plan is not None and passed else "fail"
         elif kind == "cli":
-            status = "pass" if evaluation is not None and cli_check(check["expect"], evaluation) else "fail"
+            if validation_unavailable:
+                status = "unchecked"
+            else:
+                status = "pass" if evaluation is not None and cli_check(check["expect"], evaluation) else "fail"
         else:
             raise ValueError(f"Unknown check type: {kind}")
         scores[check["id"]] = status
@@ -262,13 +275,17 @@ def run_scenario(client, executable, manifest, scenario, model, skill, system, s
                     {"role": "assistant", "content": response.content},
                     {"role": "user", "content": tool_results},
                 ])
+        except SourcePlanUnavailable:
+            record["failure"] = "validation_unavailable"
         except HarnessError:
             record["failure"] = "harness_error"
         except api_error:
             record["failure"] = "api_error"
         if coach is not None:
             record["availabilityChecked"] = coach.availability_checked
-    record["checks"] = score_checks(scenario["checks"], plan, evaluation)
+    record["checks"] = score_checks(
+        scenario["checks"], plan, evaluation, validation_unavailable=record["failure"] == "validation_unavailable",
+    )
     rates = PRICES.get(record["modelVersion"], PRICES.get(model))
     if rates is not None:
         record["cost"] = (rates[0] * record["inputTokens"] + rates[1] * record["outputTokens"]) / 1_000_000
