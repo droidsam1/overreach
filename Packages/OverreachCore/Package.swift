@@ -118,6 +118,10 @@ let package = Package(
             dependencies: ["GarminImport", "Domain", "HistoryPresentation", "Fixtures"],
             resources: [.copy("Fixtures")]
         ),
+        .testTarget(
+            name: "RecordedActivityIntegrationTests",
+            dependencies: ["HistoryPresentation", "TodayPresentation", "PresentationKit", "Domain", "Fixtures"]
+        ),
         .testTarget(name: "PresentationKitTests", dependencies: ["PresentationKit", "Domain"]),
         .testTarget(
             name: "ExercisesPresentationTests",
