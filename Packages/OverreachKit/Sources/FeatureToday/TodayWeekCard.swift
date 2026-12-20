@@ -154,6 +154,7 @@ struct TodayWeekCard: View {
                 Text(verbatim: block).font(.subheadline).foregroundStyle(.primary)
             }
         }
+        .accessibilityIdentifier("today.week.header")
     }
 
     /// The bar and its summary are read once, as the summary; the days follow one by one.
