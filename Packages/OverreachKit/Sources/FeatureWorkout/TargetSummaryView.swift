@@ -41,7 +41,7 @@ struct TargetSummaryView: View {
                         .foregroundStyle(Color.primary)
                         .accessibilityHidden(true)
                     Text(summary.lastTimeLine)
-                        .font(.title3.monospacedDigit())
+                        .font(.title2.bold().monospacedDigit())
                         .foregroundStyle(Color.primary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
