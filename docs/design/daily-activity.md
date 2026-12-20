@@ -30,7 +30,10 @@ Walking is the user's background activity. Habitual walking is part of their bas
 spikes above it add a small load; walking is also the default recovery tool. The user's routine (a dog,
 a commute) is a constraint the engine adapts to, never something it removes.
 
-## Domain (phase 0 – planned)
+## Domain
+
+`WalkBout`, `DailyActivity`, `WalkingRoutine` and `ActivitySource` are implemented in
+[Domain](../../Packages/OverreachCore/Sources/Domain). The sketch below describes the design.
 
 ```swift
 public struct WalkBout: Codable, Sendable {
