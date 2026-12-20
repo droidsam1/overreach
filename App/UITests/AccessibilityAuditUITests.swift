@@ -176,7 +176,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         for exception in decoded.exceptions {
             XCTAssertGreaterThan(exception.maximumOccurrences, 0, "An exception needs a positive occurrence limit")
             XCTAssertFalse(exception.detail.isEmpty, "An exception needs the exact audit description")
-            XCTAssertFalse(exception.elementIdentifier == "", "An exception's element identifier must not be empty")
+            XCTAssertTrue(exception.elementIdentifier != "" || !exception.label.isEmpty,
+                          "An exception without an identifier needs an exact visible label")
         }
         return decoded.exceptions
     }

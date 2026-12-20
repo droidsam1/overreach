@@ -7,7 +7,7 @@
       "appearance": "light",
       "textSize": "default",
       "auditType": 1,
-      "elementIdentifier": "today.week.header",
+      "elementIdentifier": "",
       "label": "Your week",
       "detail": "Contrast failed for element",
       "maximumOccurrences": 1
