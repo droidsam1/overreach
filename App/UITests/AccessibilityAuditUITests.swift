@@ -7,6 +7,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         .deletingLastPathComponent().appendingPathComponent("AccessibilityAuditAllowlist.json")
 
     func testSeededScreensAcrossAppearanceAndTextSizes() throws {
+        continueAfterFailure = false
         let exceptions = try loadExceptions()
         for appearance in ["light", "dark"] {
             for textSize in ["default", "accessibility"] {
@@ -15,111 +16,145 @@ final class AccessibilityAuditUITests: XCTestCase {
         }
     }
 
-    private func audit(appearance: String, textSize: String, exceptions: [String]) {
+    private func audit(appearance: String, textSize: String, exceptions: [Exception]) {
         let app = XCUIApplication()
         let category = textSize == "accessibility" ? "UICTContentSizeCategoryAccessibilityXXXL" : "UICTContentSizeCategoryL"
-        let config = "\(ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? "simulator")/\(appearance)/\(textSize)"
-        app.launchArguments = [
-            "-ui-testing", "-ui-testing-baseline", "-ui-testing-plan", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-            "-settings.appearance", appearance, "-UIPreferredContentSizeCategoryName", category,
-        ]
-        app.launch()
+        let device = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? "simulator"
+        let config = "\(device)/\(appearance)/\(textSize)"
+        launch(app, appearance: appearance, category: category, plan: true)
+        require(app.staticTexts["today.verdict"], "Today recommendation", app)
         audit(app, screen: "Today", config: config, exceptions: exceptions)
 
         app.terminate()
-        app.launch()
-        let train = app.tabBars.buttons["Train"]
-        XCTAssertTrue(train.waitForExistence(timeout: 10), config)
-        train.tap()
-        app.buttons["Start empty session"].tap()
-        app.buttons["Add exercise"].tap()
+        launch(app, appearance: appearance, category: category, plan: true)
+        tap(app.tabBars.buttons["Train"], app)
+        tap(app.buttons["Start empty session"], app)
+        tap(app.buttons["Add exercise"], app)
         let search = app.searchFields.firstMatch
-        XCTAssertTrue(search.waitForExistence(timeout: 5), app.debugDescription)
+        require(search, "Exercise search", app)
         search.tap()
         search.typeText("Bench Press (Barbell)")
-        let benchPress = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Bench Press (Barbell)"))
-            .firstMatch
-        XCTAssertTrue(benchPress.waitForExistence(timeout: 5), app.debugDescription)
+        let benchPress = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Bench Press (Barbell)")).firstMatch
+        require(benchPress, "Seeded bench press result", app)
         benchPress.tap()
+        require(app.buttons["Finish"], "Active workout set", app)
         audit(app, screen: "Train active set", config: config, exceptions: exceptions)
 
         app.terminate()
+        launch(app, appearance: appearance, category: category, plan: true)
+        tap(app.tabBars.buttons["History"], app)
+        require(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Baseline strength")).firstMatch,
+                "Seeded History session", app)
+        audit(app, screen: "History", config: config, exceptions: exceptions)
+
+        app.terminate()
+        launch(app, appearance: appearance, category: category, plan: true)
+        tap(app.tabBars.buttons["Plan"], app)
+        let currentBlock = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Current block")).firstMatch
+        reveal(currentBlock, in: app)
+        audit(app, screen: "Plan", config: config, exceptions: exceptions)
+        currentBlock.tap()
+        require(app.navigationBars["Current block"], "Current block detail", app)
+        let finding = "No upper-body strength sets."
+        let dismiss = app.buttons["Dismiss finding: \(finding)"]
+        reveal(dismiss, in: app)
+        require(app.descendants(matching: .any).matching(NSPredicate(
+            format: "label CONTAINS %@ AND label CONTAINS %@", finding, "Evidence: coaching heuristic"
+        )).firstMatch, "Current block finding and evidence", app)
+        audit(app, screen: "Plan current block", config: config, exceptions: exceptions)
+
+        app.terminate()
+        launch(app, appearance: appearance, category: category, plan: true)
+        tap(app.tabBars.buttons["Plan"], app)
+        tap(app.buttons["Goal"], app)
+        let runningGoal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Running goal")).firstMatch
+        reveal(runningGoal, in: app)
+        runningGoal.tap()
+        require(app.navigationBars["Running goal"], "Running goal editor", app)
+        let progress = app.buttons["Running goal progress"]
+        reveal(progress, in: app)
+        progress.tap()
+        require(app.navigationBars["Running goal progress"], "Running goal progress detail", app)
+        let intensity = app.staticTexts["Training intensity"]
+        reveal(intensity, in: app)
+        audit(app, screen: "Running intensity", config: config, exceptions: exceptions)
+
+        app.terminate()
+        launch(app, appearance: appearance, category: category, plan: true)
+        tap(app.tabBars.buttons["Recovery"], app)
+        require(app.scrollViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Recovery")).firstMatch,
+                "Loaded recovery summary", app)
+        audit(app, screen: "Trends", config: config, exceptions: exceptions)
+
+        app.terminate()
+        launch(app, appearance: appearance, category: category, plan: true)
+        tap(app.buttons["Settings"], app)
+        require(app.navigationBars["Settings"], "Settings screen", app)
+        audit(app, screen: "Settings", config: config, exceptions: exceptions)
+
+        let garmin = app.buttons.matching(NSPredicate(format: "label CONTAINS[cd] %@", "Garmin")).firstMatch
+        reveal(garmin, in: app)
+        garmin.tap()
+        tap(app.buttons["Get started"], app)
+        require(app.descendants(matching: .any)["Step 1"], "Garmin setup instructions", app)
+        audit(app, screen: "Garmin setup", config: config, exceptions: exceptions)
+        app.terminate()
+    }
+
+    private func launch(_ app: XCUIApplication, appearance: String, category: String, plan: Bool) {
         app.launchArguments = [
             "-ui-testing", "-ui-testing-baseline", "-ui-testing-plan", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
             "-settings.appearance", appearance, "-UIPreferredContentSizeCategoryName", category,
         ]
         app.launch()
-        app.tabBars.buttons["History"].tap()
-        audit(app, screen: "History", config: config, exceptions: exceptions)
-
-        app.terminate()
-        app.launch()
-        app.tabBars.buttons["Plan"].tap()
-        audit(app, screen: "Plan", config: config, exceptions: exceptions)
-        let planDetail = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Current block")).firstMatch
-        if planDetail.waitForExistence(timeout: 3) {
-            planDetail.tap()
-            audit(app, screen: "Plan current block", config: config, exceptions: exceptions)
-        }
-        app.terminate()
-        app.launch()
-        app.tabBars.buttons["Plan"].tap()
-        let runningGoal = app.buttons["Goal"]
-        if runningGoal.waitForExistence(timeout: 3) {
-            runningGoal.tap()
-            let progress = app.buttons["Running goal progress"]
-            if progress.waitForExistence(timeout: 5) {
-                progress.tap()
-                audit(app, screen: "Running intensity", config: config, exceptions: exceptions)
-            }
-        }
-
-        app.terminate()
-        app.launch()
-        app.tabBars.buttons["Recovery"].tap()
-        audit(app, screen: "Trends", config: config, exceptions: exceptions)
-
-        app.terminate()
-        app.launch()
-        let today = app.tabBars.buttons["Today"]
-        XCTAssertTrue(today.waitForExistence(timeout: 10), app.debugDescription)
-        today.tap()
-        let settings = app.buttons["Settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 5), app.debugDescription)
-        settings.tap()
-        audit(app, screen: "Settings", config: config, exceptions: exceptions)
-
-        app.terminate()
-        app.launch()
-        let todayForGarmin = app.tabBars.buttons["Today"]
-        XCTAssertTrue(todayForGarmin.waitForExistence(timeout: 10), app.debugDescription)
-        todayForGarmin.tap()
-        let settingsForGarmin = app.buttons["Settings"]
-        XCTAssertTrue(settingsForGarmin.waitForExistence(timeout: 5), app.debugDescription)
-        settingsForGarmin.tap()
-        let garmin = app.buttons.matching(NSPredicate(format: "label CONTAINS[cd] %@", "Garmin")).firstMatch
-        if garmin.waitForExistence(timeout: 5) {
-            garmin.tap()
-            if app.buttons["Get started"].waitForExistence(timeout: 5) { app.buttons["Get started"].tap() }
-            audit(app, screen: "Garmin setup", config: config, exceptions: exceptions)
-        }
-
-        app.terminate()
     }
 
-    private func audit(_ app: XCUIApplication, screen: String, config: String, exceptions: [String]) {
+    private func tap(_ element: XCUIElement, _ app: XCUIApplication, _ message: String = "Required control is reachable") {
+        require(element, message, app)
+        element.tap()
+    }
+
+    private func require(_ element: XCUIElement, _ message: String, _ app: XCUIApplication) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10), "\(message)\n\(app.debugDescription)")
+        XCTAssertTrue(element.isHittable, "\(message) must be visible and reachable\n\(app.debugDescription)")
+    }
+
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<12 where !element.isHittable { app.swipeUp() }
+        require(element, "Required control is reachable after scrolling", app)
+    }
+
+    private func audit(_ app: XCUIApplication, screen: String, config: String, exceptions: [Exception]) {
         let identifier = "\(screen)|\(config)"
         var findings: [String] = []
+        var usedExceptions = Set<Int>()
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
                 let element = issue.element
-                let elementName = element?.identifier.isEmpty == false ? element?.identifier : element?.label
-                let signature = "\(identifier)|\(issue.auditType.rawValue)|\(elementName ?? "")"
-                let detail = "\(signature) — \(issue)"
+                let identity = element?.identifier ?? ""
+                let label = element?.label ?? ""
+                let parts = config.split(separator: "/").map(String.init)
+                let match = exceptions.indices.first { index in
+                    let exception = exceptions[index]
+                    !usedExceptions.contains(index)
+                        && exception.screen == screen
+                        && parts.count == 3 && exception.device == parts[0]
+                        && exception.appearance == parts[1] && exception.textSize == parts[2]
+                        && exception.auditType == issue.auditType.rawValue
+                        && !identity.isEmpty && exception.elementIdentifier == identity
+                        && (exception.label == nil || exception.label == label)
+                }
+                let detail = "\(identifier)|\(issue.auditType.rawValue)|\(identity)|\(label) — \(issue)"
                 findings.append(detail)
                 print("ACCESSIBILITY_FINDING: \(detail)")
-                return exceptions.contains(signature)
+                if let match {
+                    usedExceptions.insert(match)
+                    return true
+                }
+                return false
             }
+            XCTAssertEqual(usedExceptions.count, exceptions.filter { $0.matches(screen: screen, config: config) }.count,
+                           "Every exception must match exactly one finding on \(identifier)")
         } catch {
             let attachment = XCTAttachment(string: findings.joined(separator: "\n"))
             attachment.name = "Accessibility findings — \(identifier)"
@@ -129,15 +164,32 @@ final class AccessibilityAuditUITests: XCTestCase {
         }
     }
 
-    private func loadExceptions() throws -> [String] {
+    private func loadExceptions() throws -> [Exception] {
         let data = try Data(contentsOf: exceptionsURL)
         let decoded = try JSONDecoder().decode(Allowlist.self, from: data)
         XCTAssertEqual(decoded.issue, "https://github.com/droidsam1/overreach/issues/837")
+        XCTAssertEqual(Set(decoded.exceptions).count, decoded.exceptions.count, "Duplicate audit exceptions are ambiguous")
+        for exception in decoded.exceptions {
+            XCTAssertFalse(exception.elementIdentifier.isEmpty, "An exception needs a stable element identifier")
+        }
         return decoded.exceptions
     }
 
-    private struct Allowlist: Decodable {
-        let issue: String
-        let exceptions: [String]
+    private struct Allowlist: Decodable { let issue: String; let exceptions: [Exception] }
+
+    private struct Exception: Decodable, Hashable {
+        let screen: String
+        let device: String
+        let appearance: String
+        let textSize: String
+        let auditType: Int
+        let elementIdentifier: String
+        let label: String?
+
+        func matches(screen: String, config: String) -> Bool {
+            let parts = config.split(separator: "/").map(String.init)
+            return self.screen == screen && parts.count == 3 && device == parts[0]
+                && appearance == parts[1] && textSize == parts[2]
+        }
     }
 }

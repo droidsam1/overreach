@@ -91,7 +91,13 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
       - name: UI tests (simulator)
         id: ui-tests
+        env:
+          UI_SIMULATOR_NAME: iPhone 16
         run: bash scripts/test-ui.sh
+      - name: Accessibility audit (large iPhone)
+        env:
+          UI_SIMULATOR_NAME: iPhone 16 Plus
+        run: bash scripts/test-ui.sh OverreachUITests/AccessibilityAuditUITests
       - name: Upload UI test results
         if: failure() && steps.ui-tests.outcome == 'failure'
         uses: actions/upload-artifact@v4

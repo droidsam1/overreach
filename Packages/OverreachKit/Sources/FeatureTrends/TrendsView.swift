@@ -90,7 +90,7 @@ public struct TrendsView<Progress: View>: View {
         .onChange(of: model.sectionHintCandidates) { updateSectionHints() }
         .navigationTitle("Recovery & Progress")
         #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(section == nil ? .large : .inline)
         #endif
     }
 }

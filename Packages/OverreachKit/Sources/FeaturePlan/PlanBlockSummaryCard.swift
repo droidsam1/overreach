@@ -15,6 +15,12 @@ struct PlanBlockSummaryCard: View {
                 if let line = summary.blockLine {
                     Text(verbatim: line).font(.subheadline).fixedSize(horizontal: false, vertical: true)
                 }
+                if let since = summary.since {
+                    Text(verbatim: since)
+                        .font(.subheadline)
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if summary.hasBar {
                     ProgressBar(
                         segments: [
