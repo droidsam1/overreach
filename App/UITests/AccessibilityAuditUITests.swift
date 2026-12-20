@@ -76,7 +76,12 @@ final class AccessibilityAuditUITests: XCTestCase {
         progress.tap()
         require(app.navigationBars["Running goal progress"], "Running goal progress detail", app)
         let intensity = app.staticTexts["Training intensity"]
-        reveal(intensity, in: app)
+        XCTAssertTrue(
+            intensity.waitForExistence(timeout: 10), "Training intensity section must exist\n\(app.debugDescription)"
+        )
+        XCTAssertTrue(
+            app.frame.intersects(intensity.frame), "Training intensity section must be visible\n\(app.debugDescription)"
+        )
         audit(app, screen: "Running intensity", config: config, exceptions: exceptions)
 
         app.terminate()
