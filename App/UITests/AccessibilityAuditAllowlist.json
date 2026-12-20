@@ -31,6 +31,18 @@
       ],
       "detail": "The size of this element is too small for user to interact.",
       "maximumOccurrences": 2
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        { "elementIdentifier": null, "label": "" }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1
     }
   ]
 }

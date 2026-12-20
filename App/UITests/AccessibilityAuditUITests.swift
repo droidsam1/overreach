@@ -155,7 +155,6 @@ final class AccessibilityAuditUITests: XCTestCase {
                 let finding = "\(identifier)|\(issue.auditType.rawValue)|\(identity)|\(label)|\(detail)"
                 findings.append(finding)
                 print("ACCESSIBILITY_FINDING: \(finding)")
-                print("ACCESSIBILITY_ELEMENT_DEBUG: \(element?.debugDescription ?? "nil")")
                 if let match {
                     usedExceptions[match, default: 0] += 1
                     return true
