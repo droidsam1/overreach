@@ -30,7 +30,7 @@
         { "elementIdentifier": null, "label": "" }
       ],
       "detail": "The size of this element is too small for user to interact.",
-      "maximumOccurrences": 1
+      "maximumOccurrences": 2
     }
   ]
 }
