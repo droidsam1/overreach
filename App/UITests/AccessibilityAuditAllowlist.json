@@ -15,7 +15,6 @@
         { "elementIdentifier": "", "label": "S" },
         { "elementIdentifier": "", "label": "T" },
         { "elementIdentifier": "", "label": "W" },
-        { "elementIdentifier": "", "label": "" },
         { "elementIdentifier": null, "label": "" }
       ],
       "detail": "Contrast failed for element",
