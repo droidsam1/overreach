@@ -104,7 +104,7 @@ struct TodayHero<Action: View>: View {
                         painLink(pain)
                     }
                 } else {
-                    StatusBadge(title: model.readinessTitle, tone: tone).accessibilitySortPriority(1)
+                    StatusBadge(title: model.readinessTitle, tone: tone, font: .title3).accessibilitySortPriority(1)
                     Text(model.heroTitle)
                         .accessibilityIdentifier("today.verdict")
                         .font(.title2.weight(.heavy))

@@ -88,7 +88,7 @@ public enum StatusTone: Sendable, CaseIterable {
     var accentHex: (light: UInt32, dark: UInt32) {
         if let activity { return activity.accentHex }
         return switch self {
-        case .positive: (0x0F7134, 0x4ADE80)
+        case .positive: (0x15803D, 0x4ADE80)
         case .caution: (0xB45309, 0xF5A524)
         case .critical: (0xB91C1C, 0xF87171)
         case .done, .doneStrength, .doneRun, .doneWalk, .doneRest: (0x111827, 0xF3F4F6)

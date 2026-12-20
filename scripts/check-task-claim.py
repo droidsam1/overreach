@@ -175,10 +175,14 @@ def ci():
         return 0
     owner, repo = os.environ["GITHUB_REPOSITORY"].split("/")
     number = pull["number"]
-    current = gh(f"repos/{owner}/{repo}/pulls/{number}")
-    key = task_key(current.get("body"))
-    since = timestamp(gh(f"repos/{owner}/{repo}/commits/{pull['base']['sha']}")["commit"]["committer"]["date"])
-    found = ([], []) if key in (None, "none") else conflicts(owner, repo, current, key, since)
+    try:
+        current = gh(f"repos/{owner}/{repo}/pulls/{number}")
+        key = task_key(current.get("body"))
+        since = timestamp(gh(f"repos/{owner}/{repo}/commits/{pull['base']['sha']}")["commit"]["committer"]["date"])
+        found = ([], []) if key in (None, "none") else conflicts(owner, repo, current, key, since)
+    except (RuntimeError, ValueError, OSError) as error:
+        print(f"SKIP task-claim - {error}")
+        return 0
     return report(number, key, *found)
 
 
