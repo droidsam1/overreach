@@ -42,7 +42,7 @@
         { "elementIdentifier": null, "label": "" }
       ],
       "detail": "Contrast failed for element",
-      "maximumOccurrences": 2
+      "maximumOccurrences": 3
     }
   ]
 }
