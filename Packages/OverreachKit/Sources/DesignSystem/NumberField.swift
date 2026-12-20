@@ -22,7 +22,9 @@ struct NumberField: View {
 
     var body: some View {
         HStack(spacing: Spacing.xSmall) {
-            TextField(placeholder, text: input, selection: $selection)
+            TextField(
+                placeholder, text: input, selection: $selection, prompt: Text(placeholder).foregroundColor(.secondary)
+            )
                 .focused($isFocused)
                 .numericKeyboard(decimal: allowsDecimals)
                 .multilineTextAlignment(.trailing)
