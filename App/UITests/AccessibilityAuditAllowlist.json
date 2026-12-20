@@ -43,6 +43,18 @@
       ],
       "detail": "Contrast failed for element",
       "maximumOccurrences": 3
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        { "elementIdentifier": null, "label": "" }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1
     }
   ]
 }
