@@ -17,38 +17,51 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-2. [#809](https://github.com/droidsam1/overreach/issues/809) — Extract Today rotation and strength choices.
-3. [#810](https://github.com/droidsam1/overreach/issues/810) — Extract Today week review, running plan and deload actions.
-4. [#811](https://github.com/droidsam1/overreach/issues/811) — Extract Today dashboard decisions and check-in presentation.
-5. [#812](https://github.com/droidsam1/overreach/issues/812) — Extract workout draft data and set editing.
-6. [#813](https://github.com/droidsam1/overreach/issues/813) — Extract workout setup, progression choice and exercise preparation.
-7. [#814](https://github.com/droidsam1/overreach/issues/814) — Extract workout equipment editing and draft recovery.
-8. [#815](https://github.com/droidsam1/overreach/issues/815) — Extract Plan running and hybrid calendar extensions.
-9. [#816](https://github.com/droidsam1/overreach/issues/816) — Extract Plan display rows, recovery and replanning.
-10. [#817](https://github.com/droidsam1/overreach/issues/817) — Extract Today view prompts and deload sections.
-11. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
-12. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
-13. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
-14. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
-15. [#841](https://github.com/droidsam1/overreach/issues/841) — Generate a short iPhone device checklist.
-16. [#842](https://github.com/droidsam1/overreach/issues/842) — Add an iPhone device check report form.
-17. [#843](https://github.com/droidsam1/overreach/issues/843) — Design backup records for recommendation outcomes.
-18. [#845](https://github.com/droidsam1/overreach/issues/845) — Report aggregate next-set pilot outcomes locally.
-19. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
-20. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
-21. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
-22. [#769](https://github.com/droidsam1/overreach/issues/769) — Collect merged PR delivery metrics.
-23. [#773](https://github.com/droidsam1/overreach/issues/773) — Protect the coaching manifest in Claude Code.
-24. [#775](https://github.com/droidsam1/overreach/issues/775) — Check repository rules against staged changes before committing.
-25. [#774](https://github.com/droidsam1/overreach/issues/774) — Run fast local checks when Claude Code stops.
-26. [#776](https://github.com/droidsam1/overreach/issues/776) — Wire repository guardrails into Codex hooks.
-27. [#777](https://github.com/droidsam1/overreach/issues/777) — Protect generated coaching fixtures from direct edits.
-28. [#778](https://github.com/droidsam1/overreach/issues/778) — Document the repository agent hooks.
-29. [#855](https://github.com/droidsam1/overreach/issues/855) — Audit and replay strength and hypertrophy recommendations.
-30. [#856](https://github.com/droidsam1/overreach/issues/856) — Audit and replay running progression and plan adjustments.
-31. [#857](https://github.com/droidsam1/overreach/issues/857) — Test recovery signals and strength and running explanations.
+1. [#871](https://github.com/droidsam1/overreach/issues/871) — Define the shared recorded-day contract in an ADR.
+2. [#872](https://github.com/droidsam1/overreach/issues/872) — Check user intent across screens during implementation and review.
+3. [#873](https://github.com/droidsam1/overreach/issues/873) — Test a Garmin indoor ride across History and Today.
+4. [#874](https://github.com/droidsam1/overreach/issues/874) — Make recorded sport classification exhaustive.
+5. [#875](https://github.com/droidsam1/overreach/issues/875) — Project recorded sessions into shared days.
+6. [#876](https://github.com/droidsam1/overreach/issues/876) — Share activity summaries and day markers.
+7. [#877](https://github.com/droidsam1/overreach/issues/877) — Use shared days in the History list and calendar.
+8. [#878](https://github.com/droidsam1/overreach/issues/878) — Use shared days in Today and its weekly review.
+9. [#879](https://github.com/droidsam1/overreach/issues/879) — Test cross-screen parity for mixed days and future sports.
+10. [#880](https://github.com/droidsam1/overreach/issues/880) — Guard sport classification and markers in CI.
+11. [#881](https://github.com/droidsam1/overreach/issues/881) — Audit remaining training questions for screen drift.
+12. [#809](https://github.com/droidsam1/overreach/issues/809) — Extract Today rotation and strength choices.
+13. [#810](https://github.com/droidsam1/overreach/issues/810) — Extract Today week review, running plan and deload actions.
+14. [#811](https://github.com/droidsam1/overreach/issues/811) — Extract Today dashboard decisions and check-in presentation.
+15. [#812](https://github.com/droidsam1/overreach/issues/812) — Extract workout draft data and set editing.
+16. [#813](https://github.com/droidsam1/overreach/issues/813) — Extract workout setup, progression choice and exercise preparation.
+17. [#814](https://github.com/droidsam1/overreach/issues/814) — Extract workout equipment editing and draft recovery.
+18. [#815](https://github.com/droidsam1/overreach/issues/815) — Extract Plan running and hybrid calendar extensions.
+19. [#816](https://github.com/droidsam1/overreach/issues/816) — Extract Plan display rows, recovery and replanning.
+20. [#817](https://github.com/droidsam1/overreach/issues/817) — Extract Today view prompts and deload sections.
+21. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
+22. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
+23. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
+24. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
+25. [#841](https://github.com/droidsam1/overreach/issues/841) — Generate a short iPhone device checklist.
+26. [#842](https://github.com/droidsam1/overreach/issues/842) — Add an iPhone device check report form.
+27. [#843](https://github.com/droidsam1/overreach/issues/843) — Design backup records for recommendation outcomes.
+28. [#845](https://github.com/droidsam1/overreach/issues/845) — Report aggregate next-set pilot outcomes locally.
+29. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
+30. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
+31. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
+32. [#769](https://github.com/droidsam1/overreach/issues/769) — Collect merged PR delivery metrics.
+33. [#773](https://github.com/droidsam1/overreach/issues/773) — Protect the coaching manifest in Claude Code.
+34. [#775](https://github.com/droidsam1/overreach/issues/775) — Check repository rules against staged changes before committing.
+35. [#774](https://github.com/droidsam1/overreach/issues/774) — Run fast local checks when Claude Code stops.
+36. [#776](https://github.com/droidsam1/overreach/issues/776) — Wire repository guardrails into Codex hooks.
+37. [#777](https://github.com/droidsam1/overreach/issues/777) — Protect generated coaching fixtures from direct edits.
+38. [#778](https://github.com/droidsam1/overreach/issues/778) — Document the repository agent hooks.
+39. [#855](https://github.com/droidsam1/overreach/issues/855) — Audit and replay strength and hypertrophy recommendations.
+40. [#856](https://github.com/droidsam1/overreach/issues/856) — Audit and replay running progression and plan adjustments.
+41. [#857](https://github.com/droidsam1/overreach/issues/857) — Test recovery signals and strength and running explanations.
 
 ## Tracking
+
+- [#869](https://github.com/droidsam1/overreach/issues/869) — Cross-screen consistency for training facts and markers.
 
 - [#836](https://github.com/droidsam1/overreach/issues/836) — Product validation through CI, local replay and iPhone checks.
 
