@@ -37,7 +37,7 @@ struct TargetSummaryView: View {
                     }
                 }
                 Label(summary.lastTimeLine, systemImage: "clock.arrow.circlepath")
-                    .font(.body.monospacedDigit())
+                    .font(.title3.monospacedDigit())
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(summary.focusLine)
