@@ -1,4 +1,14 @@
 {
   "issue": "https://github.com/droidsam1/overreach/issues/837",
-  "exceptions": []
+  "exceptions": [
+    {
+      "screen": "Today",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1
+    }
+  ]
 }

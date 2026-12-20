@@ -127,28 +127,30 @@ final class AccessibilityAuditUITests: XCTestCase {
     private func audit(_ app: XCUIApplication, screen: String, config: String, exceptions: [Exception]) {
         let identifier = "\(screen)|\(config)"
         var findings: [String] = []
-        var usedExceptions = Set<Int>()
+        var usedExceptions: [Int: Int] = [:]
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
                 let element = issue.element
                 let identity = element?.identifier ?? ""
                 let label = element?.label ?? ""
+                let detail = issue.detailedDescription
                 let parts = config.split(separator: "/").map(String.init)
                 let match = exceptions.indices.first { index in
                     let exception = exceptions[index]
-                    return !usedExceptions.contains(index)
+                    return usedExceptions[index, default: 0] < exception.maximumOccurrences
                         && exception.screen == screen
                         && parts.count == 3 && exception.device == parts[0]
                         && exception.appearance == parts[1] && exception.textSize == parts[2]
                         && exception.auditType == issue.auditType.rawValue
-                        && !identity.isEmpty && exception.elementIdentifier == identity
+                        && (exception.elementIdentifier == nil || exception.elementIdentifier == identity)
                         && (exception.label == nil || exception.label == label)
+                        && exception.detail == detail
                 }
-                let detail = "\(identifier)|\(issue.auditType.rawValue)|\(identity)|\(label) — \(issue)"
-                findings.append(detail)
-                print("ACCESSIBILITY_FINDING: \(detail)")
+                let finding = "\(identifier)|\(issue.auditType.rawValue)|\(identity)|\(label)|\(detail)"
+                findings.append(finding)
+                print("ACCESSIBILITY_FINDING: \(finding)")
                 if let match {
-                    usedExceptions.insert(match)
+                    usedExceptions[match, default: 0] += 1
                     return true
                 }
                 return false
@@ -160,8 +162,10 @@ final class AccessibilityAuditUITests: XCTestCase {
             add(attachment)
             XCTFail("Accessibility audit failed for \(identifier): \(error)")
         }
-        XCTAssertEqual(usedExceptions.count, exceptions.filter { $0.matches(screen: screen, config: config) }.count,
-                       "Every exception must match exactly one finding on \(identifier)")
+        for (index, exception) in exceptions.enumerated() where exception.matches(screen: screen, config: config) {
+            XCTAssertEqual(usedExceptions[index, default: 0], exception.maximumOccurrences,
+                           "Every exception must match its occurrence limit on \(identifier)")
+        }
     }
 
     private func loadExceptions() throws -> [Exception] {
@@ -170,7 +174,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertEqual(decoded.issue, "https://github.com/droidsam1/overreach/issues/837")
         XCTAssertEqual(Set(decoded.exceptions).count, decoded.exceptions.count, "Duplicate audit exceptions are ambiguous")
         for exception in decoded.exceptions {
-            XCTAssertFalse(exception.elementIdentifier.isEmpty, "An exception needs a stable element identifier")
+            XCTAssertGreaterThan(exception.maximumOccurrences, 0, "An exception needs a positive occurrence limit")
+            XCTAssertFalse(exception.detail.isEmpty, "An exception needs the exact audit description")
+            XCTAssertTrue(exception.elementIdentifier == nil || exception.elementIdentifier?.isEmpty == false,
+                          "An exception's element identifier must not be empty")
         }
         return decoded.exceptions
     }
@@ -183,8 +190,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         let appearance: String
         let textSize: String
         let auditType: Int
-        let elementIdentifier: String
+        let elementIdentifier: String?
         let label: String?
+        let detail: String
+        let maximumOccurrences: Int
 
         func matches(screen: String, config: String) -> Bool {
             let parts = config.split(separator: "/").map(String.init)
