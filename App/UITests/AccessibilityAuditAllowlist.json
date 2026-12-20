@@ -13,6 +13,18 @@
       ],
       "detail": "Contrast failed for element",
       "maximumOccurrences": 1
+    },
+    {
+      "screen": "Today",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        { "elementIdentifier": "", "label": "Strength block · week 1 of 6" }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1
     }
   ]
 }
