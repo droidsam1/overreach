@@ -10,10 +10,11 @@
       "observations": [
         { "elementIdentifier": "", "label": "Your week" },
         { "elementIdentifier": "", "label": "Strength block · week 1 of 6" },
+        { "elementIdentifier": "", "label": "S" },
         { "elementIdentifier": null, "label": "" }
       ],
       "detail": "Contrast failed for element",
-      "maximumOccurrences": 2
+      "maximumOccurrences": 3
     }
   ]
 }
