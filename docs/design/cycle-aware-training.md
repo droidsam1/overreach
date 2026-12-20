@@ -1,13 +1,17 @@
 # Cycle-aware training
 
-Status: design, spread over phases 0–3 (nutrition later). Decision and evidence: ADR-0009.
+The app includes cycle tracking, phase estimation and phase-aware baselines. This design also records
+proposals for later work. See ADR-0009 for the decision and evidence.
 
 ## Principle
 
 The menstrual cycle is one more input to the same explainable engine. It corrects baselines, adds context
 and enables personal pattern detection. It never changes loads, volume or rest by calendar alone.
 
-## Domain (phase 0 – planned)
+## Domain
+
+The cycle types and source protocol live in [Domain](../../Packages/OverreachCore/Sources/Domain).
+The sketch below describes the design.
 
 ```swift
 public enum BiologicalSex: String, Codable, Sendable { case female, male, unspecified }
@@ -155,5 +159,7 @@ those days use RPE."* Otherwise nothing is shown.
 
 ## Privacy
 
-Reproductive data never leaves the device. It is excluded from the shareable report unless the user turns on
-"Include cycle context" in Settings.
+In Ask AI, the cycle tracking option is off by default. When cycle tracking is configured and the option
+is off, the export omits the tracking setting and the daily assessment, which can include cycle-adjusted
+baselines and reasons. The user can opt in and review the export before sharing. Manually entered training
+notes can contain details the user typed. See [AI Exchange](../ai-exchange.md) for what the export includes.
