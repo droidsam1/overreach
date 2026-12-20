@@ -142,8 +142,9 @@ final class AccessibilityAuditUITests: XCTestCase {
                         && parts.count == 3 && exception.device == parts[0]
                         && exception.appearance == parts[1] && exception.textSize == parts[2]
                         && exception.auditType == issue.auditType.rawValue
-                        && exception.elementIdentifier == element?.identifier
-                        && exception.label == label
+                        && exception.observations.contains {
+                            $0.elementIdentifier == element?.identifier && $0.label == label
+                        }
                         && exception.detail == detail
                 }
                 let finding = "\(identifier)|\(issue.auditType.rawValue)|\(identity)|\(label)|\(detail)"
@@ -176,8 +177,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         for exception in decoded.exceptions {
             XCTAssertGreaterThan(exception.maximumOccurrences, 0, "An exception needs a positive occurrence limit")
             XCTAssertFalse(exception.detail.isEmpty, "An exception needs the exact audit description")
-            XCTAssertTrue(exception.elementIdentifier != "" || !exception.label.isEmpty,
-                          "An exception without an identifier needs an exact visible label")
+            XCTAssertFalse(exception.observations.isEmpty, "An exception needs exact element observations")
+            for observation in exception.observations where observation.elementIdentifier == "" {
+                XCTAssertFalse(observation.label.isEmpty, "An empty identifier needs an exact visible label")
+            }
         }
         return decoded.exceptions
     }
@@ -190,8 +193,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         let appearance: String
         let textSize: String
         let auditType: Int
-        let elementIdentifier: String?
-        let label: String
+        let observations: [Observation]
         let detail: String
         let maximumOccurrences: Int
 
@@ -200,5 +202,10 @@ final class AccessibilityAuditUITests: XCTestCase {
             return self.screen == screen && parts.count == 3 && device == parts[0]
                 && appearance == parts[1] && textSize == parts[2]
         }
+    }
+
+    private struct Observation: Decodable, Hashable {
+        let elementIdentifier: String?
+        let label: String
     }
 }

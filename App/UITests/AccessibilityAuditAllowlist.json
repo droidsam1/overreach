@@ -7,8 +7,10 @@
       "appearance": "light",
       "textSize": "default",
       "auditType": 1,
-      "elementIdentifier": "",
-      "label": "Your week",
+      "observations": [
+        { "elementIdentifier": "", "label": "Your week" },
+        { "elementIdentifier": null, "label": "" }
+      ],
       "detail": "Contrast failed for element",
       "maximumOccurrences": 1
     }
