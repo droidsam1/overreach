@@ -52,7 +52,8 @@
       "auditType": 65536,
       "observations": [
         { "elementIdentifier": null, "label": "" },
-        { "elementIdentifier": "", "label": "Finish" }
+        { "elementIdentifier": "", "label": "Finish" },
+        { "elementIdentifier": "", "label": "Choose progression" }
       ],
       "detail": "User will not be able to change the font size of this element",
       "maximumOccurrences": 2
