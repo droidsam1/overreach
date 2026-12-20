@@ -153,8 +153,6 @@ final class AccessibilityAuditUITests: XCTestCase {
                 }
                 return false
             }
-            XCTAssertEqual(usedExceptions.count, exceptions.filter { $0.matches(screen: screen, config: config) }.count,
-                           "Every exception must match exactly one finding on \(identifier)")
         } catch {
             let attachment = XCTAttachment(string: findings.joined(separator: "\n"))
             attachment.name = "Accessibility findings — \(identifier)"
@@ -162,6 +160,8 @@ final class AccessibilityAuditUITests: XCTestCase {
             add(attachment)
             XCTFail("Accessibility audit failed for \(identifier): \(error)")
         }
+        XCTAssertEqual(usedExceptions.count, exceptions.filter { $0.matches(screen: screen, config: config) }.count,
+                       "Every exception must match exactly one finding on \(identifier)")
     }
 
     private func loadExceptions() throws -> [Exception] {
