@@ -461,8 +461,8 @@ private struct SessionList: View {
                                 Label("Choose progression", systemImage: "chart.line.uptrend.xyaxis")
                                     .fixedSize(horizontal: false, vertical: true)
                                 Text(offer.lastSession)
-                                    .font(.subheadline.monospacedDigit())
-                                    .foregroundStyle(.secondary)
+                                    .font(.title2.bold().monospacedDigit())
+                                    .foregroundStyle(.primary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }

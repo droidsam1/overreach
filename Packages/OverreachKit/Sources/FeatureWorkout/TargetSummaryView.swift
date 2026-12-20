@@ -36,15 +36,10 @@ struct TargetSummaryView: View {
                         }
                     }
                 }
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.xSmall) {
-                    Image(systemName: "clock.arrow.circlepath")
-                        .foregroundStyle(Color.primary)
-                        .accessibilityHidden(true)
-                    Text(summary.lastTimeLine)
-                        .font(.title2.bold().monospacedDigit())
-                        .foregroundStyle(Color.primary)
-                }
-                .fixedSize(horizontal: false, vertical: true)
+                Label(summary.lastTimeLine, systemImage: "clock.arrow.circlepath")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(summary.focusLine)
                     .font(.subheadline)
                     .foregroundStyle(.primary)
