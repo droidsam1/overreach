@@ -17,7 +17,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-1. [#871](https://github.com/droidsam1/overreach/issues/871) — Define the shared recorded-day contract in an ADR.
 2. [#872](https://github.com/droidsam1/overreach/issues/872) — Check user intent across screens during implementation and review.
 3. [#873](https://github.com/droidsam1/overreach/issues/873) — Test a Garmin indoor ride across History and Today.
 4. [#874](https://github.com/droidsam1/overreach/issues/874) — Make recorded sport classification exhaustive.
