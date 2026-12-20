@@ -142,8 +142,8 @@ final class AccessibilityAuditUITests: XCTestCase {
                         && parts.count == 3 && exception.device == parts[0]
                         && exception.appearance == parts[1] && exception.textSize == parts[2]
                         && exception.auditType == issue.auditType.rawValue
-                        && (exception.elementIdentifier == nil || exception.elementIdentifier == identity)
-                        && (exception.label == nil || exception.label == label)
+                        && exception.elementIdentifier == element?.identifier
+                        && exception.label == label
                         && exception.detail == detail
                 }
                 let finding = "\(identifier)|\(issue.auditType.rawValue)|\(identity)|\(label)|\(detail)"
@@ -176,8 +176,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         for exception in decoded.exceptions {
             XCTAssertGreaterThan(exception.maximumOccurrences, 0, "An exception needs a positive occurrence limit")
             XCTAssertFalse(exception.detail.isEmpty, "An exception needs the exact audit description")
-            XCTAssertTrue(exception.elementIdentifier == nil || exception.elementIdentifier?.isEmpty == false,
-                          "An exception's element identifier must not be empty")
+            XCTAssertFalse(exception.elementIdentifier == "", "An exception's element identifier must not be empty")
         }
         return decoded.exceptions
     }
@@ -191,7 +190,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         let textSize: String
         let auditType: Int
         let elementIdentifier: String?
-        let label: String?
+        let label: String
         let detail: String
         let maximumOccurrences: Int
 
