@@ -136,7 +136,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                 let parts = config.split(separator: "/").map(String.init)
                 let match = exceptions.indices.first { index in
                     let exception = exceptions[index]
-                    !usedExceptions.contains(index)
+                    return !usedExceptions.contains(index)
                         && exception.screen == screen
                         && parts.count == 3 && exception.device == parts[0]
                         && exception.appearance == parts[1] && exception.textSize == parts[2]
