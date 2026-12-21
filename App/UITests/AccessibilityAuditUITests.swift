@@ -184,10 +184,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                         && exception.appearance == parts[1] && exception.textSize == parts[2]
                         && exception.auditType == issue.auditType.rawValue
                         && exception.observations.contains {
-                            $0.label == label
-                                && ($0.elementIdentifier == element?.identifier
-                                    || (label.isEmpty && ($0.elementIdentifier ?? "").isEmpty
-                                        && (element?.identifier ?? "").isEmpty))
+                            $0.label == label && $0.elementIdentifier == element?.identifier
                         }
                         && exception.detail == detail
                 }
@@ -198,6 +195,12 @@ final class AccessibilityAuditUITests: XCTestCase {
                     + "\(identity)|\(label)|\(detail)"
                 findings.append(finding)
                 print("ACCESSIBILITY_FINDING: \(finding)")
+                if element == nil {
+                    let hierarchy = XCTAttachment(string: app.debugDescription)
+                    hierarchy.name = "Accessibility hierarchy — \(identifier)"
+                    hierarchy.lifetime = .keepAlways
+                    add(hierarchy)
+                }
                 if let match {
                     usedExceptions[match, default: 0] += 1
                     return true
@@ -226,8 +229,11 @@ final class AccessibilityAuditUITests: XCTestCase {
             XCTAssertGreaterThan(exception.maximumOccurrences, 0, "An exception needs a positive occurrence limit")
             XCTAssertFalse(exception.detail.isEmpty, "An exception needs the exact audit description")
             XCTAssertFalse(exception.observations.isEmpty, "An exception needs exact element observations")
-            for observation in exception.observations where observation.elementIdentifier == "" {
-                XCTAssertFalse(observation.label.isEmpty, "An empty identifier needs an exact visible label")
+            XCTAssertEqual(exception.maximumOccurrences, 1, "Each exact observation must be consumed once")
+            for observation in exception.observations {
+                XCTAssertFalse(observation.elementIdentifier?.isEmpty ?? true,
+                               "Exceptions require a nonempty stable element identifier")
+                XCTAssertFalse(observation.label.isEmpty, "Exceptions require an exact visible label")
             }
         }
         return decoded.exceptions

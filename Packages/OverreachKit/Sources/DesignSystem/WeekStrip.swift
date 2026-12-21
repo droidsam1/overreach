@@ -116,7 +116,7 @@ private struct DayCell: View {
                 .frame(width: 5, height: 5)
                 .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, minHeight: 44)
+        .frame(maxWidth: .infinity, minHeight: 48)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.accessibilityLabel)
         .accessibilityIdentifier(["week.strip.day", String(day.id)].joined(separator: "."))
