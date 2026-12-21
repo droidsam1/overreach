@@ -53,10 +53,14 @@
       "observations": [
         { "elementIdentifier": null, "label": "" },
         { "elementIdentifier": "", "label": "Finish" },
-        { "elementIdentifier": "", "label": "Choose progression" }
+        { "elementIdentifier": "", "label": "Choose progression" },
+        {
+          "elementIdentifier": "",
+          "label": "Last session · 1 × 8 at 50 kg"
+        }
       ],
       "detail": "User will not be able to change the font size of this element",
-      "maximumOccurrences": 3
+      "maximumOccurrences": 4
     },
     {
       "screen": "Train active set",
