@@ -54,28 +54,17 @@
         { "elementIdentifier": null, "label": "" },
         { "elementIdentifier": "", "label": "Finish" },
         { "elementIdentifier": "", "label": "Choose progression" },
-        { "elementIdentifier": "", "label": "Last session · 1 × 8 at 50 kg" }
-      ],
-      "detail": "User will not be able to change the font size of this element",
-      "maximumOccurrences": 4
-    },
-    {
-      "screen": "Train active set",
-      "device": "iPhone17,3",
-      "appearance": "light",
-      "textSize": "accessibility",
-      "auditType": 65536,
-      "observations": [
+        { "elementIdentifier": "", "label": "Last session · 1 × 8 at 50 kg" },
         { "elementIdentifier": "", "label": "Load unavailable" }
       ],
       "detail": "User will not be able to change the font size of this element",
-      "maximumOccurrences": 1
+      "maximumOccurrences": 5
     },
     {
       "screen": "Train active set",
       "device": "iPhone17,3",
       "appearance": "light",
-      "textSize": "accessibility",
+      "textSize": "default",
       "auditType": 131072,
       "observations": [
         { "elementIdentifier": null, "label": "" }
