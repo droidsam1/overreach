@@ -56,6 +56,7 @@ public final class TodayModel {
     }
     private var weekProgress: WeekProgress?
     private var completedWeekSessions: [TodayCompletedSession] = []
+    private var recordedDaysThisWeek: [RecordedDay] = []
     public private(set) var recordedCardioThisWeek: [CardioActivitySummary] = []
     private var plannedWeekOccurrences: [TodayPlannedOccurrence] = []
     private var strengthTargetMet = false
@@ -720,7 +721,7 @@ public final class TodayModel {
             ),
             completedSessions: completedWeekSessions,
             plannedOccurrences: plannedWeekOccurrences,
-            recordedCardio: recordedCardioThisWeek,
+            recordedDays: recordedDaysThisWeek,
             calendar: calendar, format: format
         )
     }
@@ -879,7 +880,7 @@ public final class TodayModel {
         recoveryReadingCount = history.filter {
             $0.sleepSeconds != nil || $0.restingHeartRate != nil || $0.hrvNightlyAverageMs != nil
         }.count
-        updateRecordedHistory(snapshot, now: now)
+        updateRecordedHistory(snapshot, goal: goal, now: now)
         week = history.filter { $0.day >= weekStart }
         recentNights = history.filter { $0.day >= weekStart.adding(days: -7, calendar: calendar) }
         metrics = history.last { $0.day == today }
@@ -911,12 +912,20 @@ public final class TodayModel {
         )
     }
 
-    private func updateRecordedHistory(_ snapshot: TrainingRecordLoader.Snapshot, now: Date) {
+    private func updateRecordedHistory(_ snapshot: TrainingRecordLoader.Snapshot, goal: TrainingGoal?, now: Date) {
         loggedSessionCount = snapshot.record.sessions.count + snapshot.strengthOriginals.count
             + snapshot.record.cardio.count
         recordedCardioThisWeek = TodayWeek.recordedCardio(
             snapshot.record.cardio, now: now, calendar: calendar, format: format
         )
+        if let interval = calendar.dateInterval(of: .weekOfYear, for: now) {
+            recordedDaysThisWeek = TodayWeekCompletedSessions.recordedDays(
+                record: snapshot.record, goal: goal,
+                from: CalendarDay(interval.start, calendar: calendar), through: now, calendar: calendar
+            )
+        } else {
+            recordedDaysThisWeek = []
+        }
         loggedRunCount = snapshot.runOriginals.count
     }
 
@@ -1146,38 +1155,7 @@ public final class TodayModel {
     private func completedWeekReviewRows(
         goal: TrainingGoal?, snapshot: TrainingRecordLoader.Snapshot, now: Date
     ) -> [TodayCompletedSession] {
-        let weekInterval = calendar.dateInterval(of: .weekOfYear, for: now)
-        let dateStyle = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
-            .weekday(.abbreviated).day().month(.abbreviated)
-        let completedStrength = snapshot.allSessions.filter { session in
-            guard session.isCompleted(through: now), let weekInterval else { return false }
-            return session.startedAt >= weekInterval.start && session.startedAt < weekInterval.end
-        }.map { session in
-            (session.startedAt, TodayCompletedSession(
-                id: "strength:\(session.id)", title: session.name,
-                date: session.startedAt.formatted(dateStyle), reference: .strength(session.id)
-            ))
-        }
-        let linkedCompletions = (goal?.scheduledRuns ?? []).compactMap(\.completion)
-        let missingRunSnapshots = linkedCompletions.filter { completion in
-            !snapshot.record.runs.contains(where: completion.matches)
-        }.map { completion in
-            RunActivity(
-                id: completion.activityID, source: completion.source, startedAt: completion.startedAt,
-                durationSeconds: completion.durationSeconds, distanceMeters: completion.distanceMeters ?? 0
-            )
-        }
-        let completedRuns = (snapshot.record.runs + missingRunSnapshots).filter { run in
-            guard let weekInterval, run.durationSeconds.isFinite, run.durationSeconds >= 0 else { return false }
-            let end = run.startedAt.addingTimeInterval(run.durationSeconds)
-            return run.startedAt >= weekInterval.start && run.startedAt < weekInterval.end && end <= now
-        }.map { run in
-            (run.startedAt, TodayCompletedSession(
-                id: "run:\(run.source.rawValue):\(run.id)", title: run.name ?? L10n.text("Run"),
-                date: run.startedAt.formatted(dateStyle), reference: .run(run)
-            ))
-        }
-        return (completedStrength + completedRuns).sorted { $0.0 > $1.0 }.map(\.1)
+        TodayWeekCompletedSessions.make(goal: goal, snapshot: snapshot, now: now, calendar: calendar)
     }
 
     private func plannedWeekReviewRows(
