@@ -17,7 +17,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-1. [#875](https://github.com/droidsam1/overreach/issues/875) — Project recorded sessions into shared days.
 2. [#876](https://github.com/droidsam1/overreach/issues/876) — Share activity summaries and day markers.
 3. [#877](https://github.com/droidsam1/overreach/issues/877) — Use shared days in the History list and calendar.
 4. [#878](https://github.com/droidsam1/overreach/issues/878) — Use shared days in Today and its weekly review.
