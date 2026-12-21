@@ -9,4 +9,6 @@ extension RecordedSport {
         case .swimming: L10n.text("Swimming")
         }
     }
+
+    public var accessibilityName: String { displayName }
 }
