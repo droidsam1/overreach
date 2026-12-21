@@ -46,7 +46,9 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.terminate()
         launch(app, appearance: appearance, category: category, plan: true)
         tap(app.tabBars.buttons["Train"], app)
-        tap(app.buttons["Start empty session"], app)
+        let startSession = app.buttons["Start empty session"]
+        reveal(startSession, in: app)
+        tap(startSession, app)
         tap(app.buttons["Add exercise"], app)
         let search = app.searchFields.firstMatch
         require(search, "Exercise search", app)

@@ -127,13 +127,13 @@ private struct DayCell: View {
             if kind.isFilled {
                 Circle().fill(kind.color)
             } else if kind == .empty {
-                Circle().fill(kind.color.opacity(0.28)).frame(width: 4, height: 4)
+                Circle().fill(kind.color).frame(width: 4, height: 4)
             } else if kind.isOptional {
-                Circle().strokeBorder(kind.color.opacity(0.65), style: StrokeStyle(lineWidth: 2, dash: [3, 2]))
+                Circle().strokeBorder(kind.color, style: StrokeStyle(lineWidth: 2, dash: [3, 2]))
             } else if kind.isMissed {
-                Circle().strokeBorder(kind.color.opacity(0.65), lineWidth: 1.5)
+                Circle().strokeBorder(kind.color, lineWidth: 1.5)
             } else if kind.isImpliedRest {
-                Circle().strokeBorder(kind.color.opacity(0.3), lineWidth: 1)
+                Circle().strokeBorder(kind.color, lineWidth: 1)
             } else {
                 Circle().strokeBorder(kind.color, lineWidth: 2)
             }
@@ -173,7 +173,7 @@ private struct DayCell: View {
         let kind = day.kind
         if kind.isFilled { return StatusTone.positive.onAccent }
         guard symbol == kind.symbolName else { return .primary }
-        return kind.isOptional ? kind.color.opacity(0.6) : kind.color
+        return kind.color
     }
 }
 
