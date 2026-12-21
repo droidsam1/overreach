@@ -81,6 +81,17 @@ public struct SourceReader: Sendable {
         )
     }
 
+    /// Keep unresolved copies visible to the calendar but out of automatic plan completion.
+    public func readPlanRuns(
+        from start: Date, to end: Date, choices: [RunMatchPair: RunMatchChoice]
+    ) async -> (reading: SourceReading<[RunDeduplication.CombinedRun]>, eligible: [RunActivity]) {
+        let originals = await runOriginals(from: start, to: end)
+        let resolution = RunDeduplication.resolve(originals.value, choices: choices)
+        let reading = SourceReading(value: resolution.runs, readSources: originals.readSources,
+                                    failures: originals.failures)
+        return (reading, resolution.activities(for: .planCompletion))
+    }
+
     public func runOriginals(from start: Date, to end: Date) async -> SourceReading<[RunActivity]> {
         let results = await read { try await $0.runs(from: start, to: end) }
         return SourceReading(

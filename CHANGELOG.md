@@ -63,6 +63,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Today and Plan recognize matching runs and routine-based lifts completed up to two days early. Moving a run
+  onto its recording date also resolves nearby alternatives (#901).
 - Today and Plan recognize a compatible easy run on a nearby date, including optional runs done a day early (#629).
 - Train previews the actual weekly target and muscle work before reducing strength sessions, labels lost sets
   explicitly and reports unknown inputs instead of promising equal gains. Routines stay unchanged (#579).

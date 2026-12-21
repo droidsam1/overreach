@@ -603,17 +603,15 @@ public final class PlanModel {
         let exercises = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let calendar = calendar
         let routines = (try? await routines?.allRoutines()) ?? []
-        let runReading = await SourceReader(sources: runSources).readRuns(
+        let (runReading, eligibleRuns) = await SourceReader(sources: runSources).readPlanRuns(
             from: start, to: now, choices: activityMatchChoices().runs
         )
         guard activeLoad == load else { return }
-        if !runReading.activities.isEmpty {
-            let updated = await RunCompletionSync.reconcile(
-                profile, runs: runReading.activities, repository: profiles, now: now, calendar: calendar
-            )
-            guard activeLoad == load else { return }
-            profile = updated
-        }
+        let updated = await RunCompletionSync.reconcile(
+            profile, runs: eligibleRuns, sessions: sessions, repository: profiles, now: now, calendar: calendar
+        )
+        guard activeLoad == load else { return }
+        profile = updated
         let profile = profile
         let review = await weekReplanLoader?.weekReplan(
             profile: profile, now: now, sessions: sessions, runReading: runReading, calendar: calendar
@@ -858,10 +856,12 @@ extension PlanModel {
 
     public func saveRunningEntry(_ draft: RunningCalendarDraft) async -> Bool {
         guard draft.canSave else { return false }
-        return await updateRunningCalendar(
-            id: draft.id, entry: draft.entry(calendar: calendar), isNew: draft.isNew,
-            moveOriginal: draft.moveOriginal
+        let entry = draft.scheduledEntry(calendar: calendar)
+        let saved = await updateRunningCalendar(
+            id: draft.id, entry: entry, isNew: draft.isNew, moveOriginal: draft.moveOriginal
         )
+        if saved, entry.day == CalendarDay(clock(), calendar: calendar) { await load() }
+        return saved
     }
 
     public func removeRunningEntry(_ id: UUID) async -> Bool {
@@ -871,7 +871,7 @@ extension PlanModel {
     public func runningCompletionChoices(for draft: RunningCalendarDraft) async -> [RunningCompletionChoice] {
         let selectedDay = CalendarDay(draft.date, calendar: calendar)
         let now = clock()
-        let start = selectedDay.adding(days: -1, calendar: calendar).startDate(in: calendar)
+        let start = selectedDay.adding(days: -2, calendar: calendar).startDate(in: calendar)
         let end = min(now, selectedDay.adding(days: 2, calendar: calendar).startDate(in: calendar))
         let saved = draft.completion.map {
             RunningCompletionChoice(completion: $0, title: L10n.text("Linked run"))
@@ -1131,10 +1131,10 @@ extension PlanModel {
     public func saveStrengthEntry(_ draft: StrengthCalendarDraft) async -> Bool {
         guard canSaveStrengthEntry(draft) else { return false }
         let day = CalendarDay(draft.date, calendar: calendar)
-        let entry = PlannedStrength(id: draft.id, day: day, routineID: draft.routineID)
         return await updateCalendar { goal in
             var schedule = goal.scheduledStrength
-            let index = schedule.firstIndex { $0.id == entry.id }
+            let index = schedule.firstIndex { $0.id == draft.id }
+            let entry = assignment(draft, on: day, replacing: index.map { schedule[$0] })
             guard draft.isNew == (index == nil) else { return false }
             guard !schedule.contains(where: { $0.day == day && $0.id != entry.id }) else {
                 errorMessage = L10n.text("There is already a strength entry on this date.")

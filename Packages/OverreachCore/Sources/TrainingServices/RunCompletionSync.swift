@@ -5,28 +5,46 @@ import Foundation
 public enum RunCompletionSync {
     private enum SyncError: Error { case unchanged }
 
-    /// Merge links into the latest schedule so a refresh cannot overwrite user edits.
+    private static func reconciled(
+        _ profile: AthleteProfile, runs: [RunActivity], sessions: [StrengthSession], now: Date, calendar: Calendar
+    ) -> TrainingGoal? {
+        guard var goal = profile.goal, goal.kind == .hybrid else { return nil }
+        let strength = EarlyCompletion.strength(
+            goal.scheduledStrength, sessions: sessions, now: now, calendar: calendar
+        )
+        if strength != goal.scheduledStrength { goal.setStrengthSchedule(strength) }
+        if !runs.isEmpty {
+            let candidates = runs.map { $0.applying(profile.timeTrialRuns ?? []) }
+            let links = NearbyRunMatching.find(
+                schedule: goal.scheduledRuns, runs: candidates, now: now, calendar: calendar
+            )
+            if !links.automatic.isEmpty {
+                goal.setRunningSchedule(goal.scheduledRuns.map { entry in
+                    guard let completion = links.automatic[entry.id] else { return entry }
+                    // Preserve the existing late-sync link on its scheduled day for yesterday's recording.
+                    guard calendar.isDate(completion.startedAt, inSameDayAs: now) else {
+                        return entry.updatingCompletion(completion)
+                    }
+                    return EarlyCompletion.run(entry, completion: completion, calendar: calendar)
+                })
+            }
+        }
+        return goal == profile.goal ? nil : goal
+    }
+
+    /// Check again against the latest schedule so a refresh cannot overwrite user edits.
     public static func reconcile(
-        _ profile: AthleteProfile, runs: [RunActivity], repository: any ProfileRepository,
-        now: Date, calendar: Calendar
+        _ profile: AthleteProfile, runs: [RunActivity], sessions: [StrengthSession] = [],
+        repository: any ProfileRepository, now: Date, calendar: Calendar
     ) async -> AthleteProfile {
-        guard let goal = profile.goal, goal.kind == .hybrid else { return profile }
-        let candidates = runs.map { $0.applying(profile.timeTrialRuns ?? []) }
-        let links = NearbyRunMatching.find(schedule: goal.scheduledRuns, runs: candidates, now: now, calendar: calendar)
-        guard !links.automatic.isEmpty else { return profile }
+        guard reconciled(profile, runs: runs, sessions: sessions, now: now, calendar: calendar) != nil else {
+            return profile
+        }
         do {
             try await repository.updateProfile { latest in
-                guard var current = latest.goal, current.kind == .hybrid else { throw SyncError.unchanged }
-                let schedule = current.scheduledRuns
-                let candidates = runs.map { $0.applying(latest.timeTrialRuns ?? []) }
-                let matches = NearbyRunMatching.find(
-                    schedule: schedule, runs: candidates, now: now, calendar: calendar
-                )
-                guard !matches.automatic.isEmpty else { throw SyncError.unchanged }
-                current.setRunningSchedule(schedule.map { entry in
-                    matches.automatic[entry.id].map { entry.updatingCompletion($0) } ?? entry
-                })
-                latest.goal = current
+                guard let goal = reconciled(latest, runs: runs, sessions: sessions, now: now, calendar: calendar)
+                else { throw SyncError.unchanged }
+                latest.goal = goal
             }
         } catch is SyncError {
             // Another refresh or a user edit already resolved the candidates.
@@ -49,7 +67,11 @@ public enum RunCompletionSync {
                       !schedule.compactMap(\.completion).contains(where: { $0.matches(match.activity) }) else {
                     throw SyncError.unchanged
                 }
-                schedule[index] = schedule[index].updatingCompletion(match.completion)
+                let linked = EarlyCompletion.run(schedule[index], completion: match.completion, calendar: calendar)
+                guard !schedule.contains(where: { $0.day == linked.day && $0.purpose == .rest }) else {
+                    throw SyncError.unchanged
+                }
+                schedule[index] = linked
                 goal.setRunningSchedule(schedule)
                 profile.goal = goal
             }

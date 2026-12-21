@@ -40162,6 +40162,23 @@
         }
       }
     },
+    "{1} completed early": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión adelantada y completada · {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión adiantada e completada · {1}"
+          }
+        }
+      }
+    },
     "{1} could not ask for permission: {2}": {
       "extractionState": "manual",
       "localizations": {

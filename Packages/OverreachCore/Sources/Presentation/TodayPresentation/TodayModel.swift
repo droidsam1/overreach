@@ -835,13 +835,14 @@ public final class TodayModel {
             activityMatchChoices: matchChoices, calendar: calendar
         )
         guard activeLoad == loadID else { return }
-        let profile: AthleteProfile?
+        var profile = storedProfile
         var linkSuggestions: [RunLinkSuggestion] = []
-        if let storedProfile, let profiles, !snapshot.runOriginals.isEmpty {
-            let resolution = RunDeduplication.resolve(snapshot.runOriginals, choices: matchChoices.runs)
-            let runs = resolution.activities(for: .planCompletion)
+        if let storedProfile, let profiles {
+            let runs = RunDeduplication.resolve(snapshot.runOriginals, choices: matchChoices.runs)
+                .activities(for: .planCompletion)
             profile = await RunCompletionSync.reconcile(
-                storedProfile, runs: runs, repository: profiles, now: now, calendar: calendar
+                storedProfile, runs: runs, sessions: snapshot.sessionsFailed ? [] : snapshot.record.sessions,
+                repository: profiles, now: now, calendar: calendar
             )
             if let goal = profile?.goal, goal.kind == .hybrid {
                 let candidates = runs.map { $0.applying(profile?.timeTrialRuns ?? []) }
@@ -849,8 +850,6 @@ public final class TodayModel {
                     schedule: goal.scheduledRuns, runs: candidates, now: now, calendar: calendar
                 ).suggested.map { RunLinkSuggestion($0, calendar: calendar) }
             }
-        } else {
-            profile = storedProfile
         }
         let fuelling = await snapshot.fuellingAssessment(
             profile: profile, source: bodyMass, now: now, calendar: calendar
@@ -1068,7 +1067,7 @@ public final class TodayModel {
                 liftRunContext = liftRun(runs, record: record, profile: profile, now: now)
             }
         }
-        updateCompletedSessions(record: record, runs: activeRuns, profile: profile, now: now)
+        updateCompletedSessions(record: record, runs: activeRuns, lift: assignment, profile: profile, now: now)
         updateMovement(
             snapshot, today: today, now: now, profile: profile,
             schedule: .init(strength: assignment,
@@ -1218,10 +1217,10 @@ public final class TodayModel {
     }
 
     private func updateCompletedSessions(
-        record: TrainingRecord, runs: [PlannedRun], profile: AthleteProfile?, now: Date
+        record: TrainingRecord, runs: [PlannedRun], lift: PlannedStrength?, profile: AthleteProfile?, now: Date
     ) {
         completedSessions = heroTrainingAction == .trainedToday ? TodayDone.completedSessions(
-            record, plannedRuns: runs, effortScale: profile?.effortScale ?? .rpe,
+            record, plannedRuns: runs, strengthPlan: lift, effortScale: profile?.effortScale ?? .rpe,
             today: calendar.startOfDay(for: now)...now, format: format
         ) : []
     }

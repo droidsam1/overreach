@@ -73,3 +73,27 @@ public enum HybridCalendarRow: Identifiable, Sendable {
         }
     }
 }
+
+extension PlanModel {
+    func assignment(
+        _ draft: StrengthCalendarDraft, on day: CalendarDay, replacing previous: PlannedStrength?
+    ) -> PlannedStrength {
+        let fresh = PlannedStrength(id: draft.id, day: day, routineID: draft.routineID)
+        guard let previous, let routine = draft.routineID, previous.routineID == routine else { return fresh }
+        if previous.day == day { return previous }
+        let now = clock()
+        let today = CalendarDay(now, calendar: calendar)
+        let completed = weekSessionsAvailable && weekSessions.contains {
+            $0.routineID == routine && $0.isCompleted(through: now)
+                && CalendarDay($0.startedAt, calendar: calendar) == today
+        }
+        if day > today {
+            let reversed = previous.day == today && (completed || previous.originalDay != nil)
+            return PlannedStrength(id: draft.id, day: day, routineID: routine,
+                                   excludedCompletionDay: reversed ? today : previous.excludedCompletionDay)
+        }
+        guard day == today, day < previous.day, completed else { return fresh }
+        return PlannedStrength(id: draft.id, day: day, routineID: routine,
+                               originalDay: previous.originalDay ?? previous.day)
+    }
+}

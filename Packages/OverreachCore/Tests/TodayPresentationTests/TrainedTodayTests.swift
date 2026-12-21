@@ -42,6 +42,67 @@ struct TrainedTodayTests {
         return model
     }
 
+    @Test(arguments: [0, 1, 2])
+    func recognizesRunWalkDespiteAnOlderOptionalRun(offset: Int) async throws {
+        let tomorrow = today.adding(days: 1, calendar: calendar)
+        func planned(_ day: CalendarDay, work: Int) -> PlannedRun {
+            PlannedRun(
+                day: day, purpose: .easy, durationMinutes: 16 + work * 3,
+                prescription: .init(repetitions: 3, recoverySeconds: 120, intensityBasis: nil, intensityTarget: nil,
+                                    structure: .init(warmUpMinutes: 5, coolDownMinutes: 5,
+                                                     workSeconds: work * 60, recovery: .walk)),
+                originalDay: day == today ? tomorrow : nil, isOptional: true
+            )
+        }
+        let older = planned(today.adding(days: -1, calendar: calendar), work: 4)
+        let target = planned(today.adding(days: offset, calendar: calendar), work: 2)
+        var goal = TrainingGoal(kind: .hybrid)
+        goal.setRunningSchedule([older, target])
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let activity = RunActivity(
+            id: "run", source: .garmin, startedAt: morning, durationSeconds: 1_502, distanceMeters: 3_495,
+            movingDurationSeconds: 1_403, runWalk: .init(
+                running: .init(distanceMeters: 2_725, durationSeconds: 899, segments: 6),
+                walking: .init(distanceMeters: 748, durationSeconds: 524, segments: 10)
+            )
+        )
+        let model = TodayModel(sources: [RestedSource(day: today, runs: [activity])], profiles: store,
+                               workouts: store, exercises: store, calendar: calendar, format: format)
+        for _ in 0..<2 {
+            await model.load(now: now)
+            let entries = try #require(try await store.profile().goal?.scheduledRuns)
+            #expect(entries.first == older)
+            #expect(entries.last?.day == today)
+            #expect(entries.last?.completion?.matches(activity) == true)
+            #expect(model.nextAction == .trainedToday)
+            #expect(model.doneToday?.sessions.count == 1)
+            #expect(model.doneToday?.title == "Run completed early")
+        }
+    }
+
+    @Test func recognizesAnEarlyLiftWithoutAnyRuns() async throws {
+        var session = lift
+        session.routineID = UUID()
+        let entry = PlannedStrength(day: today.adding(days: 2, calendar: calendar), routineID: session.routineID)
+        var goal = TrainingGoal(kind: .hybrid)
+        goal.setStrengthSchedule([entry])
+        let store = TestStore(exercises: [squat], sessions: [session])
+        try await store.save(AthleteProfile(goal: goal))
+        let model = TodayModel(sources: [RestedSource(day: today, runs: [])], profiles: store,
+                               workouts: store, exercises: store, calendar: calendar, format: format)
+        await model.load(now: now)
+        #expect(try await store.profile().goal?.scheduledStrength.first?.day == today)
+        #expect(model.doneToday?.title.hasSuffix("completed early") == true)
+        let restored = PlannedStrength(id: entry.id, day: entry.day, routineID: entry.routineID,
+                                       excludedCompletionDay: today)
+        goal.setStrengthSchedule([restored])
+        try await store.save(AthleteProfile(goal: goal))
+        await model.load(now: now)
+        #expect(try await store.profile().goal?.scheduledStrength == [restored])
+        #expect(model.nextAction == .trainedToday)
+    }
+
     @Test func aLiftTodayMeansNoSecondRecommendation() async {
         let model = await model(sessions: [lift])
         #expect(model.readinessLevel == .green)

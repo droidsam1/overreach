@@ -41,6 +41,21 @@ private func makeService(
 struct BackupServiceTests {
     private let custom = Exercise(name: "Zercher Squat", primaryMuscles: [.quadriceps], equipment: .barbell, isCustom: true)
 
+    @Test func restoresStrengthAssignmentFromVersionNine() async throws {
+        let data = Data("""
+        {"formatVersion":9,"createdAt":0,"profile":{"goal":{"kind":"hybrid","priorityLifts":[],
+        "strengthSchedule":[{"id":"10000000-0000-0000-0000-000000000001","day":{"year":2026,"month":12,"day":22},
+        "routineID":"20000000-0000-0000-0000-000000000002"}]}}}
+        """.utf8)
+        let store = InMemoryStore(exercises: [])
+        _ = try await makeService(store: store, destination: MemoryDestination()).restore(from: data)
+        let profile = await store.profile()
+        let entry = try #require(profile.goal?.scheduledStrength.first)
+        #expect(entry.day == CalendarDay(year: 2026, month: 12, day: 22))
+        #expect(entry.routineID == UUID(uuidString: "20000000-0000-0000-0000-000000000002"))
+        #expect(entry.originalDay == nil)
+    }
+
     @Test func routinesAreBackedUpAndRestored() async throws {
         let source = InMemoryStore(exercises: ExerciseCatalog.builtIn + [custom])
         let routine = Routine(name: "Legs", focus: .strength, exerciseIDs: [custom.id])
