@@ -69,6 +69,18 @@
       ],
       "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
       "maximumOccurrences": 2
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        { "elementIdentifier": null, "label": "" }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1
     }
   ]
 }
