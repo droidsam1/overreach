@@ -21,6 +21,32 @@ struct PresentationKitTests {
         #expect(Equipment.allCases.allSatisfy { !$0.displayName.isEmpty })
     }
 
+    @Test func cardioKindsMapToRecordedSportsAndSummaryText() {
+        let cases: [CardioActivity.Kind: (RecordedSport, String)] = [
+            .cycling: (.cycling, "Cycling"),
+            .indoorCycling: (.cycling, "Indoor cycling"),
+            .swimming: (.swimming, "Swimming")
+        ]
+        for (kind, (marker, label)) in cases {
+            let activity = CardioActivity(
+                id: kind.rawValue, source: .garmin, kind: kind,
+                startedAt: Date(timeIntervalSince1970: 0), durationSeconds: 60
+            )
+            let summary = CardioActivitySummary(activity, format: .init())
+            #expect(kind.recordedSport == marker)
+            #expect(summary.sport == label)
+        }
+    }
+
+    @Test func recordedSportMarkerLabels() {
+        let labels: [RecordedSport: String] = [
+            .strength: "Strength", .running: "Running", .cycling: "Cycling", .swimming: "Swimming"
+        ]
+        for sport in RecordedSport.allCases {
+            #expect(sport.displayName == labels[sport])
+        }
+    }
+
     // MARK: Exercise names (ADR-0031)
 
     private func builtIn(_ name: String) -> Exercise {
