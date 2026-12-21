@@ -191,7 +191,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                 }
                 let frame = element?.frame ?? .zero
                 let location = "\(Int(frame.minX)),\(Int(frame.minY)),\(Int(frame.width)),\(Int(frame.height))"
-                let type = element?.elementType.rawValue ?? -1
+                let type = element.map { String(describing: $0.elementType) } ?? "unknown"
                 let finding = "\(identifier)|\(issue.auditType.rawValue)|type:\(type)|frame:\(location)|"
                     + "\(identity)|\(label)|\(detail)"
                 findings.append(finding)
