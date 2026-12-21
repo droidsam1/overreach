@@ -149,6 +149,46 @@ def week_day_vocabulary():
     return problems
 
 
+RECORDED_SPORT_FEATURES = {
+    "Packages/OverreachKit/Sources/FeatureToday",
+    "Packages/OverreachKit/Sources/FeatureHistory",
+}
+
+
+def recorded_sport_boundary_source(source, relative):
+    """Keep recorded-day assembly and compact sport symbols in their shared presentation APIs."""
+    problems = []
+    assembly_patterns = (
+        (r"\bRecordedSport\s*\.\s*orderedUnique\s*\(", "use RecordedDayPresentation for recorded-day assembly"),
+        (r"\bSet\s*<\s*RecordedSport\s*>\s*\(", "use RecordedDayPresentation for recorded-day assembly"),
+        (r"\.\s*recordedSport\b", "use RecordedDayPresentation for recorded-day assembly"),
+    )
+    for pattern, message in assembly_patterns:
+        for match in re.finditer(pattern, source):
+            line = source.count("\n", 0, match.start()) + 1
+            problems.append(f"{relative}:{line}: {message}.")
+
+    # Match enum-to-symbol switches, while leaving ordinary sport switches and view rendering alone.
+    symbol_switch = re.compile(
+        r"switch\s+(?:self|sport)\s*\{(?:(?!\n\s*\}).)*"
+        r"case\s+\.\s*(?:strength|running|cycling|swimming)(?:(?!\n\s*\}).)*Symbols\.", re.S
+    )
+    for match in symbol_switch.finditer(source):
+        line = source.count("\n", 0, match.start()) + 1
+        problems.append(
+            f"{relative}:{line}: use RecordedSport.symbolName for recorded sport markers."
+        )
+    return problems
+
+
+def recorded_sport_boundary():
+    problems = []
+    for directory in RECORDED_SPORT_FEATURES:
+        for path in sorted((ROOT / directory).rglob("*.swift")):
+            problems += recorded_sport_boundary_source(text(path), path.relative_to(ROOT).as_posix())
+    return problems
+
+
 def evidence_keys():
     registered = set(re.findall(r"^###\s+`([^`]+)`", text(ROOT / "docs/evidence.md"), re.M))
     problems = []
@@ -221,7 +261,8 @@ def coaching_package():
 
 def main():
     problems = adrs() + backup_fixture() + release_notes() + skills() + links() + bytecode()
-    problems += training_services_boundary() + week_day_vocabulary() + evidence_keys() + priorities() + coaching_package()
+    problems += training_services_boundary() + week_day_vocabulary() + recorded_sport_boundary()
+    problems += evidence_keys() + priorities() + coaching_package()
     print("\n".join(problems) or "Repository rules hold.")
     return 1 if problems else 0
 
