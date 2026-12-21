@@ -55,6 +55,19 @@ struct NearbyRunMatchingTests {
         }
     }
 
+    @Test func midnightDoesNotResolveCompetingPlans() {
+        let first = PlannedRun(day: sunday, purpose: .easy, durationMinutes: 30)
+        let second = PlannedRun(day: sunday.adding(days: 1, calendar: calendar), purpose: .easy, durationMinutes: 30)
+        let tomorrow = sunday.startDate(in: calendar)
+        for date in [now, tomorrow] {
+            let links = NearbyRunMatching.find(schedule: [first, second], runs: [run()], now: date, calendar: calendar)
+            #expect(links.automatic.isEmpty)
+            #expect(links.suggested.count == 2)
+        }
+        let unique = NearbyRunMatching.find(schedule: [first], runs: [run()], now: tomorrow, calendar: calendar)
+        #expect(unique.automatic[first.id] != nil)
+    }
+
     @Test func alternativesOnEitherSideOfTheMatchRequireConfirmation() {
         let sundayRun = PlannedRun(day: sunday, purpose: .easy, durationMinutes: 28)
         let saturdayRun = PlannedRun(day: saturday, purpose: .easy, durationMinutes: 30)

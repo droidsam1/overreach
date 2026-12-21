@@ -42,8 +42,7 @@ public enum NearbyRunMatching {
         let byActivity = completed.map { run in
             let recorded = CalendarDay(run.startedAt, calendar: calendar)
             let entries = pending.filter { entry in
-                (recorded == today || entry.day <= today)
-                    && acceptsDate(run.startedAt, for: entry.day, purpose: entry.purpose, calendar: calendar)
+                acceptsDate(run.startedAt, for: entry.day, purpose: entry.purpose, calendar: calendar)
                     && (entry.day == recorded || fits(run, entry))
             }
             return (run, preferred(entries, for: run, calendar: calendar))
@@ -56,6 +55,10 @@ public enum NearbyRunMatching {
             for entry in entries where isCompatible(run, with: entry, calendar: calendar) {
                 let candidate = Candidate(entry: entry, activity: run)
                 if entries.count == 1, counts[entry.id] == 1 {
+                    // Count all alternatives before applying the late-sync cut-off.
+                    guard entry.day <= today || CalendarDay(run.startedAt, calendar: calendar) == today else {
+                        continue
+                    }
                     result.automatic[entry.id] = candidate.completion
                 } else {
                     result.suggested.append(candidate)

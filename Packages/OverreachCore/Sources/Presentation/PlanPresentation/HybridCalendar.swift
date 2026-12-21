@@ -7,6 +7,12 @@ public struct StrengthCalendarDraft: Identifiable, Sendable {
     public var date: Date
     public var routineID: UUID?
 
+    func assignment(on day: CalendarDay, replacing previous: PlannedStrength?) -> PlannedStrength {
+        let unchanged = previous?.routineID == routineID && previous?.day == day
+        return PlannedStrength(id: id, day: day, routineID: routineID,
+                               originalDay: unchanged ? previous?.originalDay : nil)
+    }
+
     init(entry: PlannedStrength?, today: Date, calendar: Calendar) {
         id = entry?.id ?? UUID()
         isNew = entry == nil

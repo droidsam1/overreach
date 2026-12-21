@@ -418,6 +418,21 @@ struct PlanModelTests {
         #expect(model.errorMessage == "That run is already linked to another entry.")
     }
 
+    @Test func savingAnEarlyLiftKeepsItsOriginalDate() async throws {
+        let (model, store) = await model()
+        let routine = Routine(name: "Lower", exerciseIDs: [squat.id])
+        try await store.save(routine)
+        let day = CalendarDay(now, calendar: calendar)
+        let tomorrow = day.adding(days: 1, calendar: calendar)
+        let entry = PlannedStrength(day: day, routineID: routine.id, originalDay: tomorrow)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setStrengthSchedule([entry])
+        try await store.save(AthleteProfile(goal: goal))
+        await model.load()
+        #expect(await model.saveStrengthEntry(model.editStrengthEntry(entry)))
+        #expect(try await store.profile().goal?.scheduledStrength == [entry])
+    }
+
     @Test func strengthAssignmentsShareTheCalendarAndKeepTheirIdentityWhenMoved() async throws {
         let (model, store) = await model()
         let routine = Routine(name: "Lower", exerciseIDs: [squat.id])

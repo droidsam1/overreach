@@ -1131,10 +1131,10 @@ extension PlanModel {
     public func saveStrengthEntry(_ draft: StrengthCalendarDraft) async -> Bool {
         guard canSaveStrengthEntry(draft) else { return false }
         let day = CalendarDay(draft.date, calendar: calendar)
-        let entry = PlannedStrength(id: draft.id, day: day, routineID: draft.routineID)
         return await updateCalendar { goal in
             var schedule = goal.scheduledStrength
-            let index = schedule.firstIndex { $0.id == entry.id }
+            let index = schedule.firstIndex { $0.id == draft.id }
+            let entry = draft.assignment(on: day, replacing: index.map { schedule[$0] })
             guard draft.isNew == (index == nil) else { return false }
             guard !schedule.contains(where: { $0.day == day && $0.id != entry.id }) else {
                 errorMessage = L10n.text("There is already a strength entry on this date.")
