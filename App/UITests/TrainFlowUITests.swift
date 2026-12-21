@@ -19,10 +19,17 @@ final class TrainFlowUITests: XCTestCase {
         train.tap()
     }
 
+    private func startEmptySession() {
+        launchTrain()
+        let start = app.buttons["Start empty session"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5), "Train shows Start empty session")
+        XCTAssertTrue(start.wait(for: \.isHittable, toEqual: true, timeout: 5), "Start empty session becomes tappable")
+        start.tap()
+    }
+
     /// Regression: with no exercise yet, "Add exercise" did nothing.
     func testAddExerciseToAnEmptySession() {
-        launchTrain()
-        app.buttons["Start empty session"].tap()
+        startEmptySession()
 
         let addExercise = app.buttons["Add exercise"]
         XCTAssertTrue(addExercise.waitForExistence(timeout: 5), "An empty session offers Add exercise")
@@ -41,8 +48,7 @@ final class TrainFlowUITests: XCTestCase {
 
     /// Adding a second exercise works the same once the session has sets.
     func testAddASecondExercise() {
-        launchTrain()
-        app.buttons["Start empty session"].tap()
+        startEmptySession()
         for name in ["Bench Press (Barbell)", "Bent Over Row (Barbell)"] {
             let addExercise = app.buttons["Add exercise"]
             for _ in 0..<6 where !addExercise.isHittable { app.swipeUp() }

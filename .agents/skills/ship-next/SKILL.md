@@ -29,6 +29,9 @@ cannot resolve, or a required authorization. Report the first incomplete milesto
    The selector revalidates draft claims, closes obsolete claims it opened, and tries the next priority.
 2. Read the current claimed issue and the [repository guide](../../../AGENTS.md) in the task worktree.
    Read prior merged PRs for the issue when present. An open issue can still have work after a partial merge.
+   Before implementation, capture the original user outcome, search for the concept's consumers, and map affected
+   surfaces, shared owners, intentional differences, deferrals and evidence in the PR. If context is missing, use
+   linked reports and state assumptions. Follow [task intent and surface coverage](../../../CODING_STANDARDS.md#task-intent-and-surface-coverage).
    For related implementation steps follow [implement-batch](../implement-batch/SKILL.md).
    Implement the remaining acceptance criteria. If the claim is a tracker or requires a device or release
    operation, close the empty draft you opened and report the queue entry that needs correction.

@@ -131,6 +131,10 @@ struct TodayWeekProgressTests {
         #expect(mixedDay.accessibilityLabel.contains("Strength and run done"))
         #expect(mixedDay.accessibilityLabel.contains("Cycling"))
         #expect(mixedDay.accessibilityLabel.contains("Swimming"))
+        #expect(week.completedSessions.count == 2)
+        #expect(week.completedSessions.allSatisfy {
+            $0.recordedSports == [.strength, .running, .cycling, .swimming]
+        })
         #expect(week.summary == "Days trained this week: 1")
     }
 

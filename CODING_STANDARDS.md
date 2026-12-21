@@ -3,6 +3,23 @@
 Judgment rules for writing and reviewing Overreach code. A reviewer applies the sections that match the files in
 the diff. Rules a tool can decide are listed at the end and are not repeated here.
 
+## Task intent and surface coverage
+
+- Start from the user's original outcome, not only the issue's implementation wording. Record the outcome and
+  acceptance criteria before changing code. When the original context is missing, use linked reports and issues,
+  and call out assumptions in the PR.
+- Search the repository for the concept and trace each affected consumer end to end. Name the screens, shared
+  services, imports, exports and stored data that consume or show it, as applicable. Identify shared owners,
+  intentional differences and explicit deferrals; do not infer that a screen is unaffected just because its code
+  is outside the first search result.
+- Map every affected surface to evidence in the PR: a test, a check, a documented manual observation, or a clear
+  reason it is deferred. Keep unrelated surfaces lightweight. See the [ship-next](.agents/skills/ship-next/SKILL.md)
+  and [review](.agents/skills/review/SKILL.md) workflows for the author and reviewer steps.
+- Reviewers independently derive the affected surface list from the original outcome, linked reports and code
+  search, then compare it with the author's map and evidence. A list-only implementation is not proof of parity:
+  for example, #861's Garmin activity work could look complete in History while calendar and Today consumers were
+  still missing; coaching effects were explicitly deferred to #862.
+
 ## Swift and concurrency
 
 - Swift 6 with strict concurrency. Domain types are `Sendable` value types; repositories are actors or `Sendable`

@@ -80,10 +80,16 @@ struct TodayWeekCard: View {
 
     private func completedSessionRow(_ session: TodayCompletedSession) -> some View {
         HStack(spacing: Spacing.small + Spacing.xSmall) {
-            IconTile(
-                symbolName: session.reference.isRun ? Symbols.run : Symbols.strength,
-                color: session.reference.isRun ? ActivityPalette.run : ActivityPalette.strength
-            )
+            HStack(spacing: 2) {
+                ForEach(session.recordedSports, id: \.self) { sport in
+                    Image(systemName: sport.symbolName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(sport == .running ? ActivityPalette.run : ActivityPalette.strength)
+                }
+            }
+            .frame(minWidth: 36, minHeight: 36)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(session.recordedSports.map(\.accessibilityName).formatted(.list(type: .and)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: session.title).font(.headline)
                 Text(verbatim: session.date).font(.subheadline).foregroundStyle(.primary)
@@ -256,12 +262,5 @@ struct TodayWeekCard: View {
             marksRunWindow: cell.hasRunWindow,
             recordedActivitySymbols: cell.recordedSports.map(\.symbolName)
         )
-    }
-}
-
-private extension TodayCompletedSession.Reference {
-    var isRun: Bool {
-        if case .run = self { return true }
-        return false
     }
 }
