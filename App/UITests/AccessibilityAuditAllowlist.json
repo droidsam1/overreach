@@ -51,6 +51,7 @@
       "textSize": "default",
       "auditType": 65536,
       "observations": [
+        { "elementIdentifier": null, "label": "" },
         { "elementIdentifier": "", "label": "Choose progression" },
         { "elementIdentifier": "", "label": "Last session · 1 × 8 at 50 kg" },
         { "elementIdentifier": "", "label": "Load unavailable" }
