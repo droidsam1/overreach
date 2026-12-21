@@ -133,7 +133,7 @@ extension TodayWeek {
         var sports = cardio
         if done == .strength || done == .both { sports.insert(.strength) }
         if done == .run || done == .both { sports.insert(.running) }
-        return RecordedSport.allCases.filter(sports.contains)
+        return RecordedSport.orderedUnique(sports)
     }
 
     private static func recordedLabel(_ sports: [RecordedSport]) -> String {

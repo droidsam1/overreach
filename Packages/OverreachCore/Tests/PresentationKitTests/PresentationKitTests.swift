@@ -47,6 +47,43 @@ struct PresentationKitTests {
         }
     }
 
+    @Test func recordedDayPresentationKeepsUniqueOrderedMarkersAndEveryActivity() {
+        let date = Date(timeIntervalSince1970: 0)
+        let firstRide = CardioActivity(id: "ride-1", source: .garmin, kind: .indoorCycling,
+                                       startedAt: date, durationSeconds: 600)
+        let secondRide = CardioActivity(id: "ride-2", source: .garmin, kind: .cycling,
+                                        startedAt: date.addingTimeInterval(1), durationSeconds: 900)
+        let swim = CardioActivity(id: "swim", source: .appleHealth, kind: .swimming,
+                                  startedAt: date.addingTimeInterval(2), durationSeconds: 1_200)
+        let format = Format()
+        let empty = RecordedDayPresentation(sports: [])
+        #expect(empty.sports.isEmpty)
+        #expect(empty.cardioActivities.isEmpty)
+        #expect(!empty.accessibilityLabel.isEmpty)
+
+        let repeated = RecordedDayPresentation(
+            sports: [.cycling, .cycling],
+            cardioActivities: [
+                CardioActivitySummary(firstRide, format: format), CardioActivitySummary(secondRide, format: format),
+            ]
+        )
+        #expect(repeated.sports == [.cycling])
+        #expect(repeated.cardioActivities.map(\.id.activityID) == ["ride-1", "ride-2"])
+        #expect(repeated.cardioActivities.map(\.sport) == ["Indoor cycling", "Cycling"])
+
+        let mixed = RecordedDayPresentation(
+            sports: [.swimming, .strength, .cycling, .running, .cycling],
+            cardioActivities: [
+                CardioActivitySummary(firstRide, format: format), CardioActivitySummary(swim, format: format),
+            ]
+        )
+        #expect(mixed.sports == [.strength, .running, .cycling, .swimming])
+        #expect(mixed.accessibilityLabel.contains("Strength"))
+        #expect(mixed.accessibilityLabel.contains("Running"))
+        #expect(mixed.accessibilityLabel.contains("Cycling"))
+        #expect(mixed.accessibilityLabel.contains("Swimming"))
+    }
+
     // MARK: Exercise names (ADR-0031)
 
     private func builtIn(_ name: String) -> Exercise {

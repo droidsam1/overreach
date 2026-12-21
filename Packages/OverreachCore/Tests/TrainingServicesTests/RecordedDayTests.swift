@@ -48,6 +48,13 @@ struct RecordedDayTests {
         ) == 1)
     }
 
+    @Test func sharedSportOrderingDeduplicatesAndKeepsCatalogOrder() {
+        #expect(
+            RecordedSport.orderedUnique([.swimming, .cycling, .cycling, .running]) == [.running, .cycling, .swimming]
+        )
+        #expect(RecordedSport.orderedUnique([]).isEmpty)
+    }
+
     @Test func strengthSessionsAndResolvedStrengthRecordingsShareOneMarkerAndKeepIdentity() {
         let session = StrengthSession(name: "Lift", startedAt: start.addingTimeInterval(3_600),
                                       endedAt: start.addingTimeInterval(7_200))

@@ -31,7 +31,7 @@ public struct RecordedDay: Hashable, Sendable {
             case let .cardio(_, _, sport): sports.insert(sport)
             }
         }
-        recordedSports = RecordedSport.allCases.filter { sports.contains($0) }
+        recordedSports = RecordedSport.orderedUnique(sports)
     }
 }
 
