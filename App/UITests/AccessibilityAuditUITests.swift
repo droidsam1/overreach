@@ -6,14 +6,32 @@ final class AccessibilityAuditUITests: XCTestCase {
     private let exceptionsURL = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().appendingPathComponent("AccessibilityAuditAllowlist.json")
 
-    func testSeededScreensAcrossAppearanceAndTextSizes() throws {
+    func testSeededScreensLightDefault() throws {
+        auditSeededScreens(appearance: "light", textSize: "default")
+    }
+
+    func testSeededScreensDarkDefault() throws {
+        auditSeededScreens(appearance: "dark", textSize: "default")
+    }
+
+    func testSeededScreensLightAccessibilityText() throws {
+        auditSeededScreens(appearance: "light", textSize: "accessibility")
+    }
+
+    func testSeededScreensDarkAccessibilityText() throws {
+        auditSeededScreens(appearance: "dark", textSize: "accessibility")
+    }
+
+    private func auditSeededScreens(appearance: String, textSize: String) {
         continueAfterFailure = false
-        let exceptions = try loadExceptions()
-        for appearance in ["light", "dark"] {
-            for textSize in ["default", "accessibility"] {
-                audit(appearance: appearance, textSize: textSize, exceptions: exceptions)
-            }
+        let exceptions: [Exception]
+        do {
+            exceptions = try loadExceptions()
+        } catch {
+            XCTFail("Unable to load accessibility exceptions: \(error)")
+            return
         }
+        audit(appearance: appearance, textSize: textSize, exceptions: exceptions)
     }
 
     private func audit(appearance: String, textSize: String, exceptions: [Exception]) {
