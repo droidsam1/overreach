@@ -170,6 +170,7 @@ def recorded_sport_boundary_source(source, relative):
         assembly_patterns.append(r"\bfunc\s+recordedSports\s*\(")
         assembly_patterns.append(
             r"Set\s*\(\s*\(\s*cardioByDay\s*\[\s*day\.day\s*\]\s*\?\?\s*\[\s*\]\s*\)"
+            r"\s*\.map\(\s*\\\.kind\.recordedSport\s*\)\s*\)"
         )
     if relative.endswith("/HistoryCalendarModel.swift"):
         # This was the computed CalendarDayCell property that rebuilt recorded sports from counts.
@@ -178,7 +179,8 @@ def recorded_sport_boundary_source(source, relative):
             r"public\s+var\s+recordedSports\s*:\s*\[\s*RecordedSport\s*\]\s*\{"
         )
         assembly_patterns.extend((
-            r"Set\s*\(\s*\(\s*cardioByDay\s*\[\s*day\s*\]\s*\?\?\s*\[\s*\]\s*\)",
+            r"Set\s*\(\s*\(\s*cardioByDay\s*\[\s*day\s*\]\s*\?\?\s*\[\s*\]\s*\)"
+            r"\s*\.map\(\s*\\\.kind\.recordedSport\s*\)\s*\)",
             r"\bRecordedSport\s*\.\s*allCases\s*\.\s*filter\s*\(\s*cardioSports\.contains",
         ))
     for pattern in assembly_patterns:

@@ -40,6 +40,8 @@ def main():
     check("let cardio = Set((cardioByDay[day.day] ?? []).map(\\.kind.recordedSport))",
           ["use RecordedDayPresentation for recorded-day assembly."],
           "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayWeek.swift")
+    check("let ids = Set((cardioByDay[day] ?? []).map(\\.id))",
+          relative="Packages/OverreachCore/Sources/Presentation/HistoryPresentation/HistoryCalendarModel.swift")
     check("""var symbol: String {
         switch sport {
         case .strength: Symbols.strength
