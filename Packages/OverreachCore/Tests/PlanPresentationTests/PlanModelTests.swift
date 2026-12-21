@@ -342,6 +342,25 @@ struct PlanModelTests {
         #expect(model.progress?.week?.title == "This week: 1 of 1 sessions")
     }
 
+    @Test func unresolvedSourceCopiesCannotAdvanceAnEasyRun() async throws {
+        let start = now.addingTimeInterval(-3_600)
+        let runs = [
+            RunActivity(id: "watch", source: .garmin, startedAt: start, durationSeconds: 1_800, distanceMeters: 5_000),
+            RunActivity(id: "a", source: .appleHealth, startedAt: start, durationSeconds: 1_200, distanceMeters: 3_200),
+            RunActivity(id: "b", source: .appleHealth, startedAt: start.addingTimeInterval(30),
+                        durationSeconds: 1_200, distanceMeters: 3_200),
+        ]
+        let (model, store) = await model(runSources: runs.map { CalendarRunSource(run: $0) })
+        let day = CalendarDay(now, calendar: calendar).adding(days: 2, calendar: calendar)
+        let entry = PlannedRun(day: day, purpose: .easy, durationMinutes: 30)
+        let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: entry)
+        try await store.save(AthleteProfile(goal: goal))
+        for _ in 0..<2 {
+            await model.load()
+            #expect(try await store.profile().goal == goal)
+        }
+    }
+
     @Test func movingAnAmbiguousRunToTodayLinksItOnSave() async throws {
         let day = CalendarDay(now, calendar: calendar)
         let older = PlannedRun(day: day.adding(days: -1, calendar: calendar), purpose: .easy, durationMinutes: 28)

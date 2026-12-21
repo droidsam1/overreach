@@ -603,12 +603,12 @@ public final class PlanModel {
         let exercises = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let calendar = calendar
         let routines = (try? await routines?.allRoutines()) ?? []
-        let runReading = await SourceReader(sources: runSources).readRuns(
+        let (runReading, eligibleRuns) = await SourceReader(sources: runSources).readPlanRuns(
             from: start, to: now, choices: activityMatchChoices().runs
         )
         guard activeLoad == load else { return }
         let updated = await RunCompletionSync.reconcile(
-            profile, runs: runReading.activities, sessions: sessions, repository: profiles, now: now, calendar: calendar
+            profile, runs: eligibleRuns, sessions: sessions, repository: profiles, now: now, calendar: calendar
         )
         guard activeLoad == load else { return }
         profile = updated
