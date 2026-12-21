@@ -67,10 +67,11 @@
       "auditType": 131072,
       "observations": [
         { "elementIdentifier": null, "label": "" },
-        { "elementIdentifier": "", "label": "Choose progression" }
+        { "elementIdentifier": "", "label": "Choose progression" },
+        { "elementIdentifier": "", "label": "Last time (Dec 20): 50 kg × 8 @ RPE 7" }
       ],
       "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
-      "maximumOccurrences": 2
+      "maximumOccurrences": 3
     },
     {
       "screen": "History",
