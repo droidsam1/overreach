@@ -168,12 +168,19 @@ def recorded_sport_boundary_source(source, relative):
     ]
     if relative.endswith("/TodayWeek.swift"):
         assembly_patterns.append(r"\bfunc\s+recordedSports\s*\(")
+        assembly_patterns.append(
+            r"Set\s*\(\s*\(\s*cardioByDay\s*\[\s*day\.day\s*\]\s*\?\?\s*\[\s*\]\s*\)"
+        )
     if relative.endswith("/HistoryCalendarModel.swift"):
         # This was the computed CalendarDayCell property that rebuilt recorded sports from counts.
         assembly_patterns.append(
             r"(?s)public\s+struct\s+CalendarDayCell\b.*?"
             r"public\s+var\s+recordedSports\s*:\s*\[\s*RecordedSport\s*\]\s*\{"
         )
+        assembly_patterns.extend((
+            r"Set\s*\(\s*\(\s*cardioByDay\s*\[\s*day\s*\]\s*\?\?\s*\[\s*\]\s*\)",
+            r"\bRecordedSport\s*\.\s*allCases\s*\.\s*filter\s*\(\s*cardioSports\.contains",
+        ))
     for pattern in assembly_patterns:
         for match in re.finditer(pattern, source):
             line = source.count("\n", 0, match.start()) + 1
@@ -181,13 +188,25 @@ def recorded_sport_boundary_source(source, relative):
 
     # Distinctive recorded-sport cases catch remapping; plan enums such as .strength/.run remain valid.
     for match in re.finditer(r"\bswitch\b", source):
-        switch_source = source[match.start():match.start() + 800]
-        recorded_case = re.search(r"\.\s*(?:running|cycling|swimming)\b", switch_source)
-        before = source[max(0, match.start() - 160):match.start()]
-        recorded_context = re.search(r"recordedSports\s*\.\s*map\s*\{[^}]*$", before, re.S)
-        if not recorded_case and not recorded_context:
+        opening = source.find("{", match.end())
+        if opening < 0:
             continue
-        if not re.search(r"case\s+\.\s*(?:strength|running|cycling|swimming)\b", switch_source):
+        depth = 0
+        closing = None
+        for index in range(opening, len(source)):
+            if source[index] == "{":
+                depth += 1
+            elif source[index] == "}":
+                depth -= 1
+                if depth == 0:
+                    closing = index
+                    break
+        if closing is None:
+            continue
+        switch_source = source[match.start():closing + 1]
+        if not re.search(r"case\s+\.\s*(?:running|cycling|swimming)\b", switch_source):
+            continue
+        if not re.search(r"\bSymbols\.", switch_source):
             continue
         line = source.count("\n", 0, match.start()) + 1
         problems.append(

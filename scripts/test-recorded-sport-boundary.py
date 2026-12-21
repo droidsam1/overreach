@@ -31,6 +31,15 @@ def main():
         }
     }""", ["use RecordedDayPresentation for recorded-day assembly."],
           "Packages/OverreachCore/Sources/Presentation/HistoryPresentation/HistoryCalendarModel.swift")
+    check("let cardioSports = Set((cardioByDay[day] ?? []).map(\\.kind.recordedSport))",
+          ["use RecordedDayPresentation for recorded-day assembly."],
+          "Packages/OverreachCore/Sources/Presentation/HistoryPresentation/HistoryCalendarModel.swift")
+    check("let sports = RecordedSport.allCases.filter(cardioSports.contains)",
+          ["use RecordedDayPresentation for recorded-day assembly."],
+          "Packages/OverreachCore/Sources/Presentation/HistoryPresentation/HistoryCalendarModel.swift")
+    check("let cardio = Set((cardioByDay[day.day] ?? []).map(\\.kind.recordedSport))",
+          ["use RecordedDayPresentation for recorded-day assembly."],
+          "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayWeek.swift")
     check("""var symbol: String {
         switch sport {
         case .strength: Symbols.strength
@@ -60,7 +69,15 @@ def main():
         case .strength: Symbols.strength
         case .run: Symbols.run
         }
+        let hasRide = cell.recordedSports.contains(.cycling)
     }""", relative="Packages/OverreachKit/Sources/FeatureToday/TodayWeekCard.swift")
+    check("""let selected = sports.filter { sport in
+        switch sport {
+        case .strength, .running: true
+        case .cycling, .swimming: false
+        }
+    }""", relative="Packages/OverreachKit/Sources/FeatureHistory/HistoryCalendarView.swift")
+    check("let ride = activity.kind.recordedSport == .cycling")
     print("Recorded sport boundary fixtures pass.")
 
 
