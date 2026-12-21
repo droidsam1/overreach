@@ -57,6 +57,18 @@
       ],
       "detail": "User will not be able to change the font size of this element",
       "maximumOccurrences": 3
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        { "elementIdentifier": "", "label": "Load unavailable" }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1
     }
   ]
 }
