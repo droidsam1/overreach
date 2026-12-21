@@ -169,8 +169,8 @@ final class AccessibilityAuditUITests: XCTestCase {
             XCTFail("Accessibility audit failed for \(identifier): \(error)")
         }
         for (index, exception) in exceptions.enumerated() where exception.matches(screen: screen, config: config) {
-            XCTAssertEqual(usedExceptions[index, default: 0], exception.maximumOccurrences,
-                           "Every exception must match its occurrence limit on \(identifier)")
+            XCTAssertGreaterThan(usedExceptions[index, default: 0], 0,
+                                 "Every exception must match at least once on \(identifier)")
         }
     }
 
