@@ -151,22 +151,22 @@ private struct DayCell: View {
         case 0:
             EmptyView()
         case 1:
-            icons(symbols, size: 14)
+            icons(symbols, font: .caption.weight(.semibold))
         case 2:
-            icons(symbols, size: 10)
+            icons(symbols, font: .caption2.weight(.semibold))
         default:
             VStack(spacing: 1) {
-                icons(Array(symbols.prefix(2)), size: 8)
-                icons(Array(symbols.dropFirst(2)), size: 8)
+                icons(Array(symbols.prefix(2)), font: .caption2.weight(.semibold))
+                icons(Array(symbols.dropFirst(2)), font: .caption2.weight(.semibold))
             }
         }
     }
 
-    private func icons(_ symbols: [String], size: CGFloat) -> some View {
+    private func icons(_ symbols: [String], font: Font) -> some View {
         HStack(spacing: 1) {
             ForEach(symbols, id: \.self) { symbol in
                 Image(systemName: symbol)
-                    .font(.system(size: size, weight: .semibold))
+                    .font(font)
                     .foregroundStyle(iconColor(for: symbol))
             }
         }
