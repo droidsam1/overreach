@@ -41,6 +41,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         let config = "\(device)/\(appearance)/\(textSize)"
         launch(app, appearance: appearance, category: category, plan: true)
         require(app.staticTexts["today.verdict"], "Today recommendation", app)
+        let weekSummary = app.descendants(matching: .any)["today.week.progress.summary"]
+        reveal(weekSummary, in: app)
         audit(app, screen: "Today", config: config, exceptions: exceptions)
 
         app.terminate()
@@ -60,9 +62,9 @@ final class AccessibilityAuditUITests: XCTestCase {
         let benchPress = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Bench Press (Barbell)")).firstMatch
         require(benchPress, "Seeded bench press result", app)
         benchPress.tap()
-        let repetitions = app.textFields["Repetitions"]
-        reveal(repetitions, in: app)
-        require(repetitions, "Active workout set repetitions", app)
+        let activeSet = app.descendants(matching: .any)["workout.set.done.working.1"]
+        reveal(activeSet, in: app)
+        require(activeSet, "Active workout set", app)
         audit(app, screen: "Train active set", config: config, exceptions: exceptions)
 
         app.terminate()

@@ -184,9 +184,9 @@ struct TodayWeekCard: View {
                 .font(.subheadline)
                 .foregroundStyle(Color.primary)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("today.week.progress.summary")
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("today.week.progress.summary")
     }
 
     private struct Row {
