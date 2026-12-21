@@ -162,7 +162,7 @@ public enum BackupCodec {
     /// Version 7 adds explicit routine/session pairs; absent fields remain serial.
     /// Version 8 preserves explicit unlinks for nearby planned run matching.
     /// Version 9 can preserve cycling and swimming from Garmin.
-    /// Version 10 remembers the scheduled date of an early lift. Older assignments have no original date.
+    /// Version 10 remembers early lift dates and explicit reversals. Older assignments have neither.
     static func migrate(_ data: Data, from version: Int) throws -> Data {
         guard version >= 1 else { throw BackupError.notABackup }
         var current = data

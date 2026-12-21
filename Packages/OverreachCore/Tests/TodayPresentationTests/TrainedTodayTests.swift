@@ -94,6 +94,12 @@ struct TrainedTodayTests {
         await model.load(now: now)
         #expect(try await store.profile().goal?.scheduledStrength.first?.day == today)
         #expect(model.doneToday?.title.hasSuffix("completed early") == true)
+        let restored = PlannedStrength(id: entry.id, day: entry.day, routineID: entry.routineID,
+                                       excludedCompletionDay: today)
+        goal.setStrengthSchedule([restored])
+        try await store.save(AthleteProfile(goal: goal))
+        await model.load(now: now)
+        #expect(try await store.profile().goal?.scheduledStrength == [restored])
         #expect(model.nextAction == .trainedToday)
     }
 

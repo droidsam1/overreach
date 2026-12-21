@@ -31,6 +31,9 @@ links for that entry.
 An early completion retains the original date and moves the assignment to the actual day, including across a
 week boundary. This also applies to completed lifts with a unique matching routine assignment in the next two
 days and no existing strength assignment on the actual day. Strength and running keep separate rest rules.
+Moving a credited lift back to a future date excludes that recording day from further automatic matching.
+Automatic date moves require a refresh on the recording day. For a run first seen the following day,
+a unique match due that day retains its scheduled date and a still-future match requires confirmation.
 The recording stays unchanged. Today labels early completions and the future assignment disappears.
 
 ## Consequences

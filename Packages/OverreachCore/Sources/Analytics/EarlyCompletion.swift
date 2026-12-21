@@ -15,7 +15,7 @@ public enum EarlyCompletion {
         let matches = candidates.compactMap { routine, day -> (UUID, CalendarDay)? in
             let latest = day.adding(days: 2, calendar: calendar)
             let entries = schedule.filter { $0.routineID == routine && $0.day > day && $0.day <= latest }
-            guard entries.count == 1, let entry = entries.first,
+            guard entries.count == 1, let entry = entries.first, entry.excludedCompletionDay != day,
                   !sessions.contains(where: {
                       $0.routineID == routine && CalendarDay($0.startedAt, calendar: calendar) == entry.day
                   }) else { return nil }

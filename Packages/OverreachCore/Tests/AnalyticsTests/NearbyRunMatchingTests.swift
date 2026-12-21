@@ -72,6 +72,9 @@ struct NearbyRunMatchingTests {
         }
         let unique = NearbyRunMatching.find(schedule: [first], runs: [run()], now: tomorrow, calendar: calendar)
         #expect(unique.automatic[first.id] != nil)
+        let delayed = NearbyRunMatching.find(schedule: [second], runs: [run()], now: tomorrow, calendar: calendar)
+        #expect(delayed.automatic.isEmpty)
+        #expect(delayed.suggested.first?.entry.id == second.id)
     }
 
     @Test func alternativesOnEitherSideOfTheMatchRequireConfirmation() {

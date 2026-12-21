@@ -58,6 +58,7 @@ public enum NearbyRunMatching {
                 if entries.count == 1, counts[entry.id] == 1 {
                     // Count all alternatives before applying the late-sync cut-off.
                     guard entry.day <= today || CalendarDay(run.startedAt, calendar: calendar) == today else {
+                        result.suggested.append(candidate)
                         continue
                     }
                     result.automatic[entry.id] = candidate.completion

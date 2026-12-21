@@ -8,7 +8,14 @@ public struct PlannedStrength: Identifiable, Hashable, Codable, Sendable {
 
     public let originalDay: CalendarDay?
 
-    public init(id: UUID = UUID(), day: CalendarDay, routineID: UUID? = nil, originalDay: CalendarDay? = nil) {
+    /// The athlete explicitly moved this assignment away from a completed lift on this date.
+    public let excludedCompletionDay: CalendarDay?
+
+    public init(
+        id: UUID = UUID(), day: CalendarDay, routineID: UUID? = nil, originalDay: CalendarDay? = nil,
+        excludedCompletionDay: CalendarDay? = nil
+    ) {
+        self.excludedCompletionDay = excludedCompletionDay
         self.originalDay = originalDay
         self.id = id
         self.day = day
