@@ -153,27 +153,42 @@ RECORDED_SPORT_FEATURES = {
     "Packages/OverreachKit/Sources/FeatureToday",
     "Packages/OverreachKit/Sources/FeatureHistory",
 }
+RECORDED_SPORT_PRESENTATION_FILES = {
+    "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayWeek.swift",
+    "Packages/OverreachCore/Sources/Presentation/HistoryPresentation/HistoryCalendarModel.swift",
+}
 
 
 def recorded_sport_boundary_source(source, relative):
     """Keep recorded-day assembly and compact sport symbols in their shared presentation APIs."""
     problems = []
-    assembly_patterns = (
-        (r"\bRecordedSport\s*\.\s*orderedUnique\s*\(", "use RecordedDayPresentation for recorded-day assembly"),
-        (r"\bSet\s*<\s*RecordedSport\s*>\s*\(", "use RecordedDayPresentation for recorded-day assembly"),
-        (r"\.\s*recordedSport\b", "use RecordedDayPresentation for recorded-day assembly"),
-    )
-    for pattern, message in assembly_patterns:
+    assembly_patterns = [
+        r"\bRecordedSport\s*\.\s*orderedUnique\s*\(",
+        r"\bSet\s*<\s*RecordedSport\s*>\s*\(",
+    ]
+    if relative.endswith("/TodayWeek.swift"):
+        assembly_patterns.append(r"\bfunc\s+recordedSports\s*\(")
+    if relative.endswith("/HistoryCalendarModel.swift"):
+        # This was the computed CalendarDayCell property that rebuilt recorded sports from counts.
+        assembly_patterns.append(
+            r"(?s)public\s+struct\s+CalendarDayCell\b.*?"
+            r"public\s+var\s+recordedSports\s*:\s*\[\s*RecordedSport\s*\]\s*\{"
+        )
+    for pattern in assembly_patterns:
         for match in re.finditer(pattern, source):
             line = source.count("\n", 0, match.start()) + 1
-            problems.append(f"{relative}:{line}: {message}.")
+            problems.append(f"{relative}:{line}: use RecordedDayPresentation for recorded-day assembly.")
 
-    # Match enum-to-symbol switches, while leaving ordinary sport switches and view rendering alone.
-    symbol_switch = re.compile(
-        r"switch\s+(?:self|sport)\s*\{(?:(?!\n\s*\}).)*"
-        r"case\s+\.\s*(?:strength|running|cycling|swimming)(?:(?!\n\s*\}).)*Symbols\.", re.S
-    )
-    for match in symbol_switch.finditer(source):
+    # Distinctive recorded-sport cases catch remapping; plan enums such as .strength/.run remain valid.
+    for match in re.finditer(r"\bswitch\b", source):
+        switch_source = source[match.start():match.start() + 800]
+        recorded_case = re.search(r"\.\s*(?:running|cycling|swimming)\b", switch_source)
+        before = source[max(0, match.start() - 160):match.start()]
+        recorded_context = re.search(r"recordedSports\s*\.\s*map\s*\{[^}]*$", before, re.S)
+        if not recorded_case and not recorded_context:
+            continue
+        if not re.search(r"case\s+\.\s*(?:strength|running|cycling|swimming)\b", switch_source):
+            continue
         line = source.count("\n", 0, match.start()) + 1
         problems.append(
             f"{relative}:{line}: use RecordedSport.symbolName for recorded sport markers."
@@ -186,6 +201,8 @@ def recorded_sport_boundary():
     for directory in RECORDED_SPORT_FEATURES:
         for path in sorted((ROOT / directory).rglob("*.swift")):
             problems += recorded_sport_boundary_source(text(path), path.relative_to(ROOT).as_posix())
+    for relative in sorted(RECORDED_SPORT_PRESENTATION_FILES):
+        problems += recorded_sport_boundary_source(text(ROOT / relative), relative)
     return problems
 
 
