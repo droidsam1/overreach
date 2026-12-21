@@ -67,10 +67,11 @@
       "textSize": "default",
       "auditType": 131072,
       "observations": [
-        { "elementIdentifier": null, "label": "" }
+        { "elementIdentifier": null, "label": "" },
+        { "elementIdentifier": "", "label": "Choose progression" }
       ],
       "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
-      "maximumOccurrences": 1
+      "maximumOccurrences": 2
     }
   ]
 }
