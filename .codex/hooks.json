@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/hooks/codex-hooks.py\"",
+            "commandWindows": "py -3 \"$(git rev-parse --show-toplevel)/scripts/hooks/codex-hooks.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/hooks/codex-hooks.py\"",
+            "commandWindows": "py -3 \"$(git rev-parse --show-toplevel)/scripts/hooks/codex-hooks.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

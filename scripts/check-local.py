@@ -213,7 +213,13 @@ def main():
     parser.add_argument("--lint-image", default=LINT_IMAGE, help="Docker image to use when SwiftLint is unavailable locally")
     parser.add_argument("--fix-eol", action="store_true", help="Rewrite CRLF working copies of tracked files with LF")
     parser.add_argument("--clean-core", action="store_true", help="Run Core tests with temporary build products")
+    parser.add_argument("--fast", action="store_true", help="Only check line endings and repository rules offline")
     args = parser.parse_args()
+    if args.fast:
+        endings = line_endings(args.fix_eol)
+        rules = subprocess.run([sys.executable, "scripts/check-repo.py"], cwd=ROOT)
+        return endings or rules.returncode
+
     configure_merge_drivers()
 
     base = args.base

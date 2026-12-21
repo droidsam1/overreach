@@ -77,6 +77,16 @@ public struct BackupDocument: Hashable, Codable, Sendable {
         )
     }
 
+    /// A backup can contain personal data before the first workout is recorded.
+    public var hasUserData: Bool {
+        hasRecords || profile != AthleteProfile()
+    }
+
+    public var hasRecords: Bool {
+        !sessions.isEmpty || garmin?.isEmpty == false || !routines.isEmpty || !exercises.isEmpty
+            || !checkIns.isEmpty || !progressionSettings.isEmpty
+    }
+
     public var summary: BackupSummary {
         BackupSummary(
             createdAt: createdAt,
@@ -124,8 +134,12 @@ public enum BackupError: Error, Equatable, Sendable {
     case notConfigured
     /// The chosen folder can no longer be accessed (moved, deleted or permission lost).
     case folderUnavailable
-    /// The folder holds sessions or Garmin data absent from this device, typically after a reinstall.
+    /// The folder holds data absent from this device, typically after a reinstall.
     case wouldOverwriteWithEmpty
+    /// A profile-only restore cannot replace a different profile already on the device.
+    case profileConflict
+    /// One restore must finish before the next can merge into the same repositories.
+    case restoreInProgress
 }
 
 /// Encoding, decoding and selection rules for backups. Pure, so it is tested on Linux.
@@ -203,10 +217,14 @@ public protocol BackupDestination: Sendable {
     func write(_ data: Data, at date: Date) async throws
     /// The latest backup, if any.
     func latest() async throws -> Data?
+    /// Read a candidate folder without enabling automatic writes to it.
+    func latest(in folder: URL) async throws -> Data?
 }
 
 /// Backs up and restores everything the user created. Implemented in `Persistence`.
 public protocol BackupService: Sendable {
+    /// Only a manual export is safe when the app could not open its persistent store.
+    var isExportOnly: Bool { get }
     func isConfigured() async -> Bool
     func folderName() async -> String?
     func configure(folder: URL) async throws
@@ -219,8 +237,19 @@ public protocol BackupService: Sendable {
     func exportData(now: Date) async throws -> Data
     /// The latest backup at the destination, if any.
     func latestBackup() async throws -> BackupDocument?
+    /// Inspect a folder before making it the active backup destination.
+    func previewBackup(in folder: URL) async throws -> BackupDocument?
     /// Merges a backup into the store by id: nothing is duplicated, existing items are replaced by the backup's.
     func restore(from data: Data) async throws -> BackupSummary
     /// Whether the store has any user data (used to offer a restore on a fresh install).
     func hasUserData() async throws -> Bool
+}
+
+extension BackupService {
+    public var isExportOnly: Bool { false }
+
+    /// Services without folder browsing must never treat an unknown folder as empty.
+    public func previewBackup(in folder: URL) async throws -> BackupDocument? {
+        throw BackupError.folderUnavailable
+    }
 }

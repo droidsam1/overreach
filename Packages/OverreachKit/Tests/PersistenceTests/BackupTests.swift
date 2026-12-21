@@ -17,6 +17,7 @@ private actor MemoryDestination: BackupDestination {
     func configure(folder: URL) { configured = true }
     func write(_ data: Data, at date: Date) { files[date] = data }
     func latest() -> Data? { files.max { $0.key < $1.key }?.value }
+    func latest(in folder: URL) -> Data? { latest() }
 }
 
 private actor MemoryGarminBackup: GarminBackupStore {
@@ -132,6 +133,40 @@ struct BackupServiceTests {
         #expect(try await empty.latestBackup()?.sessions.count == 1)
     }
 
+    @Test func emptyStoreCannotReplaceARoutineOnlyBackup() async throws {
+        let destination = MemoryDestination()
+        let source = InMemoryStore()
+        let routine = Routine(name: "Mobility", kind: .mobility)
+        await source.save(routine)
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        _ = try await makeService(store: source, destination: destination).backUp(now: now)
+
+        let fresh = makeService(store: InMemoryStore(exercises: ExerciseCatalog.builtIn), destination: destination)
+        #expect(await fresh.backUpIfConfigured(now: now.addingTimeInterval(1)) == false)
+        #expect(try await fresh.latestBackup()?.routines == [routine])
+    }
+
+    @Test func unreadableBackupsSurviveManualAndAutomaticWrites() async throws {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        let newer = BackupDocument(formatVersion: BackupDocument.currentFormatVersion + 1, createdAt: now)
+        let invalid = Data("{".utf8)
+        let cases: [(Data, BackupError)] = [
+            (try BackupCodec.encode(newer), .newerFormat(newer.formatVersion)),
+            (invalid, .notABackup),
+        ]
+        for (original, error) in cases {
+            let destination = MemoryDestination()
+            await destination.write(original, at: now)
+            let service = makeService(store: await populatedStore(), destination: destination)
+
+            await #expect(throws: error) {
+                try await service.backUp(now: now.addingTimeInterval(1))
+            }
+            #expect(await service.backUpIfConfigured(now: now.addingTimeInterval(2)) == false)
+            #expect(await destination.files == [now: original])
+        }
+    }
+
     @Test func garminOnlyBackupIsExportedAndProtectedUntilRestore() async throws {
         let day = CalendarDay(year: 2026, month: 11, day: 27)
         var metrics = DailyMetrics(day: day, sources: [.garmin])
@@ -164,6 +199,45 @@ struct BackupServiceTests {
 
 @Suite("Folder backup destination")
 struct FolderBackupDestinationTests {
+    @Test func failedRestoreSurvivesRelaunchUntilTheSameFileIsRestored() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let suite = "restore-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let date = Date(timeIntervalSince1970: 1_790_000_000)
+        let original = BackupDocument(createdAt: date, profile: AthleteProfile(birthYear: 1985))
+        // The confirmation flow re-encodes the source, so its bytes can differ from the file.
+        let confirmed = try BackupCodec.encode(original)
+        let bytes = confirmed + Data("\n".utf8)
+        let destination = FolderBackupDestination(defaultsSuite: suite)
+        try await destination.configure(folder: folder)
+        try await destination.write(bytes, at: date)
+        let store = InMemoryStore(profile: AthleteProfile(birthYear: 1990))
+        let first = makeService(store: store, destination: destination)
+        await #expect(throws: BackupError.profileConflict) { try await first.restore(from: confirmed) }
+
+        let reopened = FolderBackupDestination(defaultsSuite: suite)
+        let second = makeService(store: store, destination: reopened)
+        let later = date.addingTimeInterval(60)
+        #expect(await second.backUpIfConfigured(now: later) == false)
+        await #expect(throws: BackupError.wouldOverwriteWithEmpty) { try await second.backUp(now: later) }
+        #expect(try await reopened.latest() == bytes)
+
+        // A successful import from another file must not unlock this backup.
+        let other = BackupDocument(createdAt: date, profile: AthleteProfile(birthYear: 1990))
+        _ = try await second.restore(from: BackupCodec.encode(other))
+        #expect(await second.backUpIfConfigured(now: later) == false)
+        await store.save(AthleteProfile())
+        _ = try await second.restore(from: confirmed)
+        #expect(await store.profile() == original.profile)
+        let third = makeService(store: store, destination: FolderBackupDestination(defaultsSuite: suite))
+        #expect(await third.backUpIfConfigured(now: later))
+        #expect(try await third.latestBackup()?.createdAt == later)
+    }
+
     @Test func writesLatestAndKeepsALimitedHistory() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -174,8 +248,11 @@ struct FolderBackupDestinationTests {
 
         let destination = FolderBackupDestination(defaultsSuite: suite, datedCopiesToKeep: 2)
         #expect(await destination.isConfigured() == false)
+        #expect(try await destination.latest(in: folder) == nil)
+        #expect(await destination.isConfigured() == false)
         try await destination.configure(folder: folder)
         #expect(await destination.isConfigured())
+        #expect(try await destination.latest() == nil)
 
         for day in 0..<4 {
             try await destination.write(Data("backup \(day)".utf8), at: Date(timeIntervalSince1970: 1_790_000_000 + Double(day) * 86_400))

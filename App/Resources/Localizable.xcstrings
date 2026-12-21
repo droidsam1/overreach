@@ -511,6 +511,23 @@
         }
       }
     },
+    "A backup from {1} was found in your backup folder.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se encontró una copia de seguridad del {1} en tu carpeta de copias de seguridad."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atopouse unha copia de seguranza do {1} no teu cartafol de copias de seguranza."
+          }
+        }
+      }
+    },
     "A backup with {1} sessions from {2} was found in your backup folder.": {
       "extractionState": "manual",
       "localizations": {
@@ -3252,6 +3269,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avisos de copia, restaurar ao configurar e datos que seguirán léndose en futuras versións."
+          }
+        }
+      }
+    },
+    "Backup restored.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia de seguridad restaurada."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia de seguranza restaurada."
+          }
+        }
+      }
+    },
+    "Backup restored. Choose a folder to enable automatic backups.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia restaurada. Elige una carpeta para activar las copias automáticas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia restaurada. Escolle un cartafol para activar as copias automáticas."
           }
         }
       }
@@ -16023,6 +16074,23 @@
         }
       }
     },
+    "Local storage could not open. Changes are temporary. Export them before closing the app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir el almacenamiento local. Los cambios son temporales. Expórtalos antes de cerrar la app."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido abrir o almacenamento local. Os cambios son temporais. Expórtaos antes de pechar a app."
+          }
+        }
+      }
+    },
     "Location unavailable. Check location access in iPhone Settings and try again.": {
       "extractionState": "manual",
       "localizations": {
@@ -18297,6 +18365,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ningún día dispoñible deixa tempo suficiente para recuperarte."
+          }
+        }
+      }
+    },
+    "No backup found. Choose the folder containing your backup.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró ninguna copia de seguridad. Elige la carpeta que contiene tu copia."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se atopou ningunha copia de seguranza. Escolle o cartafol que contén a túa copia."
           }
         }
       }
@@ -32491,6 +32576,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Coxa"
+          }
+        }
+      }
+    },
+    "This backup contains only a different profile. Your profile and the backup are unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta copia solo contiene un perfil diferente. Tu perfil y la copia no se han modificado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta copia só contén un perfil diferente. O teu perfil e a copia non se modificaron."
           }
         }
       }

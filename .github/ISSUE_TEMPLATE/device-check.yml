@@ -1,0 +1,133 @@
+name: iPhone device check
+description: Report short, privacy safe observations from an iPhone checklist.
+title: "[Device check] "
+labels: ["device-check"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Share observations only. Do not include names, screenshots, workout details,
+        Health data, backups, logs, or other personal or health records.
+  - type: input
+    id: originating_issue
+    attributes:
+      label: Originating issue
+      description: Issue number or URL for the checklist; enter "none" if not applicable.
+      placeholder: "#11 or https://github.com/droidsam1/overreach/issues/11"
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: App build
+      placeholder: Version, commit, or build identifier
+    validations:
+      required: true
+  - type: input
+    id: iphone
+    attributes:
+      label: iPhone model
+      placeholder: e.g. iPhone 15
+    validations:
+      required: true
+  - type: input
+    id: ios
+    attributes:
+      label: iOS version
+      placeholder: e.g. iOS 18.5
+    validations:
+      required: true
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Configuration
+      description: Add relevant language, appearance, text size, accessibility settings, and sample setup. Do not include personal data.
+      placeholder: English; dark appearance; default text size; synthetic sample data
+    validations:
+      required: true
+  - type: dropdown
+    id: backup_result
+    attributes:
+      label: External synthetic backup verification before deletion (#11, step 1)
+      description: Save to Files outside the app and verify readable. If failed, stop all later retention steps.
+      options:
+        - Pass
+        - Fail
+        - Unsure / not run
+    validations:
+      required: true
+  - type: textarea
+    id: backup_note
+    attributes:
+      label: Backup verification note
+      description: State whether you stopped; no personal or health records.
+  - type: dropdown
+    id: resign_result
+    attributes:
+      label: Renew over existing copy with Sideloadly (#11, step 2)
+      description: Use the same Apple ID and bundle ID. Did the synthetic workout remain?
+      options:
+        - Pass
+        - Fail
+        - Unsure / not run
+    validations:
+      required: true
+  - type: textarea
+    id: resign_note
+    attributes:
+      label: Renewal note
+      description: Brief observation; exclude personal and health records.
+  - type: dropdown
+    id: reinstall_result
+    attributes:
+      label: Delete, reinstall, and restore synthetic backup (#11, step 3)
+      description: Disposable synthetic install only; Settings > Backup > Restore backup…, after verification.
+      options:
+        - Pass
+        - Fail
+        - Unsure / not run
+    validations:
+      required: true
+  - type: textarea
+    id: reinstall_note
+    attributes:
+      label: Reinstall and restore note
+      description: Brief observation; exclude personal and health records.
+  - type: dropdown
+    id: health_signing_result
+    attributes:
+      label: Mac Personal Team and Health access (#11, step 4)
+      description: Mark Unsure / not run if a Mac is unavailable or using Windows Sideloadly without HealthKit.
+      options:
+        - Pass
+        - Fail
+        - Unsure / not run
+    validations:
+      required: true
+  - type: textarea
+    id: health_signing_note
+    attributes:
+      label: Signing and Health access note
+      description: Brief observation; exclude personal and health records.
+  - type: dropdown
+    id: first_set_result
+    attributes:
+      label: One-handed first set during rest (#21, step 5)
+      description: With numeric keyboard open, was the value retained and intended set marked complete?
+      options:
+        - Pass
+        - Fail
+        - Unsure / not run
+    validations:
+      required: true
+  - type: textarea
+    id: first_set_note
+    attributes:
+      label: First set note
+      description: Optionally record elapsed time, taps, wrong turns, or hesitation. No workout or health details.
+  - type: textarea
+    id: additional_steps
+    attributes:
+      label: Additional checklist steps
+      description: Any number of extra steps, one per line. Include origin, status and a short privacy safe note.
+      placeholder: "Origin: #90 | Step: Find the latest recovery period | Status: Pass | Note: Completed without a wrong turn."

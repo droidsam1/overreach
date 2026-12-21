@@ -33,13 +33,15 @@ Then, on the iPhone: **Settings → General → VPN & Device Management →** tr
 
 ## Renew the signature or reinstall
 
-Before renewing with Sideloadly, make a backup in **Settings → Backup** and save it outside the app.
+Before renewing with Sideloadly, open **Settings → Backup**, save a backup to Files outside the app,
+and verify that the file is readable. If verification fails, stop and do not delete or reinstall.
 Use the same Apple ID and bundle identifier, and install over the existing copy. In one reported iPhone
 test, renewing with Sideloadly preserved the previous Overreach history. Open the app after renewing
 and check that your history is still there.
 
-Deleting Overreach removes its local data. Before deleting it, keep a backup in Files or on another
-device. After reinstalling, use **Settings → Backup → Restore from file** and check your history.
+Deleting Overreach removes its local data. Only test deletion and restore with a disposable synthetic
+install and a verified external backup. After reinstalling, use **Settings → Backup → Restore backup…**
+and check that the synthetic data returns.
 The [renewal and reinstall check](https://github.com/droidsam1/overreach/issues/11) still needs an
 end-to-end test of deletion, reinstall and restore.
 
@@ -48,7 +50,7 @@ end-to-end test of deletion, reinstall and restore.
 - The app stops opening after **7 days** and must be refreshed (AltStore can automate it).
 - At most 3 sideloaded apps at a time.
 - iCloud/CloudKit and TestFlight are not available (ADR-0004).
-- **Apple Health does not work.** Verified with Sideloadly on Windows: the app shows "Missing
+- **Apple Health does not work with the Windows Sideloadly profile.** Verified with Sideloadly on Windows: the app shows "Missing
   com.apple.developer.healthkit entitlement". The IPA carries the entitlement, but the provisioning profile the
   tool gets from Apple does not enable HealthKit, so the re-signed app loses it (ADR-0021). For Health,
   install from a Mac (below) or use the paid account.

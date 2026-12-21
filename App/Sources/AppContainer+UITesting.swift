@@ -101,6 +101,7 @@ private struct UITestingSystemServices: HealthWorkoutWriter, RestAlertScheduler,
     func configure(folder: URL) async throws {}
     func write(_ data: Data, at date: Date) async throws {}
     func latest() async throws -> Data? { nil }
+    func latest(in folder: URL) async throws -> Data? { nil }
 }
 
 /// Synthetic values only. Relative calendar days keep the real app's current-day queries populated on every run.

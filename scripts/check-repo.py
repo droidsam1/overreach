@@ -27,7 +27,7 @@ from priority_queue import ready_issues
 
 ROOT = Path(__file__).resolve().parent.parent
 ADR_DIR = ROOT / "docs/adr"
-BACKUP_V1_TESTS = ROOT / "Packages/OverreachCore/Tests/DomainTests/BackupFormatV1Tests.swift"
+BACKUP_V1_FIXTURE = ROOT / "Packages/OverreachCore/Sources/Fixtures/FrozenBackupV1.swift"
 BACKUP_V1_SHA256 = "011b6d69cad5b15ffff4dd7d71851d8016950a4cf8fa785ec4e89674cb83afb6"
 RELEASE_NOTES = ROOT / "Packages/OverreachCore/Sources/Presentation/OnboardingPresentation/WhatsNewModel.swift"
 SKILL_MIRRORS = (ROOT / ".agents/skills", ROOT / ".claude/skills")
@@ -59,9 +59,9 @@ def adrs():
 
 
 def backup_fixture():
-    match = re.search(r'static let fixture = #"""\n(.*?)\n\s*"""#', text(BACKUP_V1_TESTS), re.S)
+    match = re.search(r'static let fixture = #"""\n(.*?)\n\s*"""#', text(BACKUP_V1_FIXTURE), re.S)
     if not match:
-        return [f"Frozen v1 backup fixture not found in {BACKUP_V1_TESTS.relative_to(ROOT)}"]
+        return [f"Frozen v1 backup fixture not found in {BACKUP_V1_FIXTURE.relative_to(ROOT)}"]
     digest = hashlib.sha256(match.group(1).encode()).hexdigest()
     if digest != BACKUP_V1_SHA256:
         return ["The frozen v1 backup fixture changed (ADR-0018). Restore it: make new fields optional or "

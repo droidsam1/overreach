@@ -35,6 +35,18 @@ struct BackupCodecTests {
         #expect(decoded.summary.sessions == 1)
     }
 
+    @Test func backupContentIncludesDataCreatedBeforeTheFirstWorkout() {
+        let sample = sampleDocument()
+        let date = sample.createdAt
+        #expect(!BackupDocument(createdAt: date).hasUserData)
+        #expect(!BackupDocument(createdAt: date, garmin: GarminBackup()).hasUserData)
+        #expect(BackupDocument(createdAt: date, exercises: sample.exercises).hasUserData)
+        #expect(BackupDocument(createdAt: date, checkIns: sample.checkIns).hasUserData)
+        #expect(BackupDocument(createdAt: date, profile: sample.profile).hasUserData)
+        #expect(BackupDocument(createdAt: date, progressionSettings: sample.progressionSettings).hasUserData)
+        #expect(BackupDocument(createdAt: date, routines: sample.routines).hasUserData)
+    }
+
     @Test func strengthMaintenanceRoundTripsAndOldBackupsHaveNoIntent() throws {
         var document = sampleDocument()
         let routine = try #require(document.routines.first)

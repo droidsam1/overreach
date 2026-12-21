@@ -9,6 +9,26 @@ Audit for [#247](https://github.com/droidsam1/overreach/issues/247). Reference: 
 contrast and VoiceOver checks below are **pending** and need a Mac or simulator (see [Not covered](#not-covered)).
 Severity: **High** = visible on a daily path or hides state; **Medium** = looks like another app; **Low** = polish.
 
+## Repeatable capture review for #839
+
+The [manual device checks](../../.github/workflows/device-checks.yml) run the visual baseline and
+accessibility suites on iPhone SE (3rd generation) and iPhone 16. Each suite requests English,
+light and dark appearance, default text and Accessibility XXXL. The first dispatch is pending.
+Keep this review separate from the historical findings below.
+
+1. Link the run and commit. Record the runtime from `ui-environment.txt` and the outcome from
+   `device-manifest.json`. Check the labeled attachments against the requested combinations.
+   Record missing captures and failed navigation as gaps in coverage.
+2. Compare the same state across configurations against Today and the iPhone UX guide. Check
+   hierarchy, contrast, clipping, reading order, actionable error text and reachable controls.
+   Check the Plan finding (#384), running intensity (#537) and Garmin setup (#672) explicitly.
+3. For each confirmed gap, link the synthetic capture, configuration, expected behavior and
+   one follow-up issue per screen. Link results back to #21, #247 and the affected issues.
+   Only add an exception in `AccessibilityAuditUITests` with a tracking issue, screen, element
+   identifier and audit type. The initial list is empty.
+4. Leave the parent checks open for actual VoiceOver navigation, one-handed use, timing and live
+   sign-in. Simulator screenshots alone cannot establish those outcomes.
+
 ## Cross-cutting gaps
 
 | # | Gap | Evidence | Sev. | Proposed change |

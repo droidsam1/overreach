@@ -115,6 +115,13 @@ Several agents work at once, each in its own branch or worktree.
   call re-reads the whole conversation, so a long one makes each step dearer; for the same reason, send long output
   (full test runs, builds, logs) to a file and read only the failures.
 
+## Local hooks
+
+- Opt in to [Git pre-commit](scripts/hooks/README.md) to check repository rules on staged files.
+- In trusted projects, [Codex](.codex/hooks.json) checks patch and Bash targets and runs fast checks on Stop.
+- With [Claude Code hooks](.claude/settings.json) enabled, edits and Bash share the same protections and Stop check.
+- Both protect the coaching manifest and [generated contexts](scripts/hooks/README.md#agent-checks).
+
 ## Commands
 
 Before opening or updating a PR, run `python3 scripts/check-local.py` (Windows: `py -3 scripts/check-local.py`). It

@@ -73,6 +73,7 @@ final class AppContainer {
         routines: any RoutineRepository,
         importer: any TrainingHistoryImporter = StrongHistoryImporter(),
         backupDestination: any BackupDestination = FolderBackupDestination(),
+        isTemporaryStore: Bool = false,
         workoutDraftStore: (any WorkoutDraftStore)? = nil,
         restAlerts: any RestAlertScheduler = LocalRestAlerts(),
         health: any HealthWorkoutWriter = HealthKitWorkoutWriter(),
@@ -99,11 +100,12 @@ final class AppContainer {
         self.restAlerts = restAlerts
         self.health = health
         self.onboardingStatus = onboardingStatus
-        self.backup = RepositoryBackupService(
-            workouts: workouts, exercises: exercises, checkIns: checkIns, profiles: profiles, progression: progression,
-            routines: routines, destination: backupDestination, appVersion: Self.appVersion,
-            garmin: garmin as? any GarminBackupStore
+        let service = RepositoryBackupService(
+            workouts: workouts, exercises: exercises, checkIns: checkIns, profiles: profiles,
+            progression: progression, routines: routines, destination: backupDestination,
+            appVersion: Self.appVersion, garmin: garmin as? any GarminBackupStore
         )
+        self.backup = isTemporaryStore ? UnavailableStorageBackupService(exportService: service) : service
         self.metricsSources = metricsSources
         self.activitySources = activitySources
         self.cycleSource = cycleSource
@@ -116,15 +118,13 @@ final class AppContainer {
         self.historyRecordedStrength = historyRecordedStrength ?? recordedStrength
     }
 
-    /// Production wiring: SwiftData on disk (ADR-0004). If the store cannot be opened, the app still runs on an
-    /// in-memory store instead of crashing, and nothing is saved.
+    /// If SwiftData fails to open, allow export from memory and keep the backup folder untouched.
     static func live() -> AppContainer {
         let healthKit = HealthKitMetricsSource()
         let garmin = GarminConnect.makeService()
         let weather = WeatherSetup.make()
         let sources: [any MetricsSource] = [garmin, healthKit]
-        // Garmin's strength records plus other apps' strength workouts in Apple Health (e.g. the Apple Watch), each
-        // workout once.
+        // Count each strength workout once across Garmin and Apple Health.
         let strengthSources: [any RecordedStrengthSource] = [garmin, HealthKitWorkoutWriter()]
         let recordedStrength = CombinedRecordedStrengthSource(strengthSources)
         let historyRecordedStrength = CombinedRecordedStrengthSource(strengthSources, preserveOriginals: true)
@@ -142,7 +142,7 @@ final class AppContainer {
             let store = InMemoryStore(exercises: ExerciseCatalog.builtIn)
             return AppContainer(
                 workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
-                routines: store,
+                routines: store, isTemporaryStore: true,
                 metricsSources: sources, activitySources: [garmin, healthKit],
                 cycleSource: healthKit, bodyMassSource: healthKit, garmin: garmin, weather: weather.source,
                 weatherCredentials: weather.credentials, weatherSelection: weather.selection,
