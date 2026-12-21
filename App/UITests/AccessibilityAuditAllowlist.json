@@ -52,10 +52,11 @@
       "auditType": 65536,
       "observations": [
         { "elementIdentifier": "", "label": "Choose progression" },
-        { "elementIdentifier": "", "label": "Last session · 1 × 8 at 50 kg" }
+        { "elementIdentifier": "", "label": "Last session · 1 × 8 at 50 kg" },
+        { "elementIdentifier": "", "label": "Load unavailable" }
       ],
       "detail": "User will not be able to change the font size of this element",
-      "maximumOccurrences": 2
+      "maximumOccurrences": 3
     },
     {
       "screen": "Train active set",
