@@ -97,25 +97,38 @@ struct RecordedDayParityTests {
 
     @Test(arguments: RecordedSport.allCases)
     func everyRecordedSportHasAnEndToEndFixture(_ sport: RecordedSport) async throws {
-        let fixtures: [RecordedSport: SportFixture] = [
-            .strength: SportFixture(sessions: [session(on: target)], runs: [], cardio: []),
-            .running: SportFixture(sessions: [], runs: [run("fixture-run", on: target)], cardio: []),
-            .cycling: SportFixture(
-                sessions: [], runs: [], cardio: [ride("fixture-cycle", kind: .indoorCycling, on: target)]
-            ),
-            .swimming: SportFixture(
+        let fixtures: [(sport: RecordedSport, value: SportFixture)] = [
+            (.strength, SportFixture(sessions: [session(on: target)], runs: [], cardio: [])),
+            (.running, SportFixture(sessions: [], runs: [run("fixture-run", on: target)], cardio: [])),
+            (.cycling, SportFixture(
+                sessions: [], runs: [], cardio: [ride("fixture-cycle", kind: .cycling, on: target)]
+            )),
+            (.cycling, SportFixture(
+                sessions: [], runs: [], cardio: [ride("fixture-indoor-cycle", kind: .indoorCycling, on: target)]
+            )),
+            (.swimming, SportFixture(
                 sessions: [], runs: [], cardio: [ride("fixture-swim", kind: .swimming, on: target)]
-            ),
+            )),
         ]
-        #expect(Set(fixtures.keys) == Set(RecordedSport.allCases), "Add an end-to-end fixture for each new sport")
-        let fixture = try #require(fixtures[sport])
-        let (history, today) = await launch(sessions: fixture.sessions, runs: fixture.runs, cardio: fixture.cardio)
-        let expected = [sport]
-        let cell = try #require(history.calendar.cells.first { $0.day == target })
-        #expect(cell.recordedSports == expected)
-        let weekDay = try #require(today.yourWeek?.days.first { $0.id == target })
-        #expect(weekDay.recordedSports == expected)
-        #expect(history.recordedDays(calendar: calendar).first { $0.day == target }?.recordedSports == expected)
+        #expect(
+            Set(fixtures.map(\.sport)) == Set(RecordedSport.allCases),
+            "Add an end-to-end fixture for each new sport"
+        )
+        #expect(fixtures.count == 5, "Keep separate end-to-end fixtures for outdoor and indoor cycling")
+        let cardioKinds = Set(fixtures.flatMap { $0.value.cardio.map(\.kind) })
+        #expect(cardioKinds == Set([.cycling, .indoorCycling, .swimming]))
+
+        for fixture in fixtures where fixture.sport == sport {
+            let (history, today) = await launch(
+                sessions: fixture.value.sessions, runs: fixture.value.runs, cardio: fixture.value.cardio
+            )
+            let expected = [sport]
+            let cell = try #require(history.calendar.cells.first { $0.day == target })
+            #expect(cell.recordedSports == expected)
+            let weekDay = try #require(today.yourWeek?.days.first { $0.id == target })
+            #expect(weekDay.recordedSports == expected)
+            #expect(history.recordedDays(calendar: calendar).first { $0.day == target }?.recordedSports == expected)
+        }
     }
 
     @Test func mixedDayPreservesActivitiesIdentityCountsAndOrderedMarkers() async throws {
