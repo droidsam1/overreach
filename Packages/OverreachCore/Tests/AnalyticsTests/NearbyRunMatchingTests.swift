@@ -38,6 +38,12 @@ struct NearbyRunMatchingTests {
         var activity = run()
         activity.laps = [300, 240, 60, 240, 60, 240, 300].map { RunLap(distanceMeters: 500, durationSeconds: $0) }
         #expect(find([target], runs: [activity]).automatic[target.id] != nil)
+        let other = PlannedRun(
+            day: sunday, purpose: .intervals, durationMinutes: 30,
+            prescription: .init(repetitions: 3, recoverySeconds: 120, intensityBasis: nil, intensityTarget: nil,
+                                structure: .init(workSeconds: 240))
+        )
+        #expect(find([other, target], runs: [activity]).automatic[target.id] != nil)
         activity.laps?[2].durationSeconds = 120
         #expect(find([target], runs: [activity]).automatic.isEmpty)
     }

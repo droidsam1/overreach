@@ -43,7 +43,8 @@ public enum NearbyRunMatching {
             let recorded = CalendarDay(run.startedAt, calendar: calendar)
             let entries = pending.filter { entry in
                 acceptsDate(run.startedAt, for: entry.day, purpose: entry.purpose, calendar: calendar)
-                    && (entry.day == recorded || fits(run, entry))
+                    && (entry.day == recorded || (fits(run, entry)
+                        && (entry.purpose != .intervals || matchesStructure(run, entry))))
             }
             return (run, preferred(entries, for: run, calendar: calendar))
         }

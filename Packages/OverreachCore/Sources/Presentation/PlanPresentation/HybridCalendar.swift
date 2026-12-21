@@ -7,12 +7,6 @@ public struct StrengthCalendarDraft: Identifiable, Sendable {
     public var date: Date
     public var routineID: UUID?
 
-    func assignment(on day: CalendarDay, replacing previous: PlannedStrength?) -> PlannedStrength {
-        let unchanged = previous?.routineID == routineID && previous?.day == day
-        return PlannedStrength(id: id, day: day, routineID: routineID,
-                               originalDay: unchanged ? previous?.originalDay : nil)
-    }
-
     init(entry: PlannedStrength?, today: Date, calendar: Calendar) {
         id = entry?.id ?? UUID()
         isNew = entry == nil
@@ -77,5 +71,22 @@ public enum HybridCalendarRow: Identifiable, Sendable {
         case let .run(row): row.date
         case let .strength(row): row.date
         }
+    }
+}
+
+extension PlanModel {
+    func assignment(
+        _ draft: StrengthCalendarDraft, on day: CalendarDay, replacing previous: PlannedStrength?
+    ) -> PlannedStrength {
+        let fresh = PlannedStrength(id: draft.id, day: day, routineID: draft.routineID)
+        guard let previous, let routine = draft.routineID, previous.routineID == routine else { return fresh }
+        if previous.day == day { return previous }
+        let now = clock()
+        guard day < previous.day, weekSessionsAvailable, weekSessions.contains(where: {
+            $0.routineID == routine && $0.isCompleted(through: now)
+                && CalendarDay($0.startedAt, calendar: calendar) == day
+        }) else { return fresh }
+        return PlannedStrength(id: draft.id, day: day, routineID: routine,
+                               originalDay: previous.originalDay ?? previous.day)
     }
 }
