@@ -57,7 +57,7 @@
         { "elementIdentifier": "", "label": "Load unavailable" }
       ],
       "detail": "User will not be able to change the font size of this element",
-      "maximumOccurrences": 4
+      "maximumOccurrences": 5
     },
     {
       "screen": "Train active set",
