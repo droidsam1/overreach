@@ -90,6 +90,7 @@ public struct WeekStrip: View {
             ForEach(days) { day in
                 DayCell(day: day)
                     .frame(width: 44, height: 48)
+                    .contentShape(Rectangle())
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(day.accessibilityLabel)
                     .accessibilityIdentifier(["week.strip.day", String(day.id)].joined(separator: "."))
