@@ -148,7 +148,10 @@ final class AccessibilityAuditUITests: XCTestCase {
                         && exception.appearance == parts[1] && exception.textSize == parts[2]
                         && exception.auditType == issue.auditType.rawValue
                         && exception.observations.contains {
-                            $0.elementIdentifier == element?.identifier && $0.label == label
+                            $0.label == label
+                                && ($0.elementIdentifier == element?.identifier
+                                    || (label.isEmpty && ($0.elementIdentifier ?? "").isEmpty
+                                        && (element?.identifier ?? "").isEmpty))
                         }
                         && exception.detail == detail
                 }
