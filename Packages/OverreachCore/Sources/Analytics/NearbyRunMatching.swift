@@ -84,7 +84,7 @@ public enum NearbyRunMatching {
         let sameDay = entries.filter { $0.day == day }
         if !sameDay.isEmpty {
             // Moving a compatible workout onto the recording date resolves nearby alternatives.
-            if sameDay.count == 1, let entry = sameDay.first, entry.isAdjusted,
+            if sameDay.count == 1, let entry = sameDay.first, entry.originalDay != nil,
                isCompatible(run, with: entry, calendar: calendar) { return sameDay }
             return entries
         }

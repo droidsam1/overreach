@@ -361,10 +361,12 @@ struct PlanModelTests {
         }
     }
 
-    @Test func movingAnAmbiguousRunToTodayLinksItOnSave() async throws {
+    @Test(arguments: [false, true])
+    func movingAnAmbiguousRunToTodayLinksItOnSave(returningToOriginalDay: Bool) async throws {
         let day = CalendarDay(now, calendar: calendar)
         let older = PlannedRun(day: day.adding(days: -1, calendar: calendar), purpose: .easy, durationMinutes: 28)
-        let target = PlannedRun(day: day.adding(days: 1, calendar: calendar), purpose: .easy, durationMinutes: 22)
+        let target = PlannedRun(day: day.adding(days: 1, calendar: calendar), purpose: .easy, durationMinutes: 22,
+                                originalDay: returningToOriginalDay ? day : nil)
         var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
         goal.setRunningSchedule([older, target])
         let run = RunActivity(id: "watch", source: .garmin, startedAt: now.addingTimeInterval(-3_600),
@@ -376,6 +378,8 @@ struct PlanModelTests {
         var draft = model.editRunningEntry(target)
         draft.date = now
         #expect(await model.saveRunningEntry(draft))
+        #expect(model.profile.goal?.scheduledRuns.last?.completion?.matches(run) == true)
+        await model.load()
         #expect(model.profile.goal?.scheduledRuns.last?.completion?.matches(run) == true)
         #expect(model.profile.goal?.scheduledRuns.first == older)
     }
