@@ -856,11 +856,11 @@ extension PlanModel {
 
     public func saveRunningEntry(_ draft: RunningCalendarDraft) async -> Bool {
         guard draft.canSave else { return false }
+        let entry = draft.scheduledEntry(calendar: calendar)
         let saved = await updateRunningCalendar(
-            id: draft.id, entry: draft.entry(calendar: calendar), isNew: draft.isNew,
-            moveOriginal: draft.moveOriginal
+            id: draft.id, entry: entry, isNew: draft.isNew, moveOriginal: draft.moveOriginal
         )
-        if saved, calendar.isDate(draft.date, inSameDayAs: clock()) { await load() }
+        if saved, entry.day == CalendarDay(clock(), calendar: calendar) { await load() }
         return saved
     }
 

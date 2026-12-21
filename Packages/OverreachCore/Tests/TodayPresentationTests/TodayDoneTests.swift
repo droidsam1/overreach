@@ -126,6 +126,25 @@ struct TodayDoneTests {
         #expect(schedule.first { $0.id == early.id }?.completion?.matches(run) == true)
     }
 
+    @Test func staleSuggestionCannotMoveARunOntoNewRest() async throws {
+        let tomorrow = today.adding(days: 1, calendar: calendar)
+        let first = PlannedRun(day: tomorrow, purpose: .easy, durationMinutes: 30)
+        let next = PlannedRun(day: tomorrow.adding(days: 1, calendar: calendar), purpose: .easy, durationMinutes: 30)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([first, next])
+        let run = RunActivity(id: "watch", source: .garmin, startedAt: morning,
+                              durationSeconds: 1_800, distanceMeters: 4_570)
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let model = TodayModel(sources: [DoneSource(day: today, runs: [run])], profiles: store, calendar: calendar)
+        await model.load(now: now)
+        let suggestion = try #require(model.runLinkSuggestions.first)
+        goal.setRunningSchedule([PlannedRun(day: today, purpose: .rest), first, next])
+        try await store.save(AthleteProfile(goal: goal))
+        #expect(!(await model.confirmRunLink(suggestion, now: now)))
+        #expect(try await store.profile().goal == goal)
+    }
+
     @Test func ambiguousSourcePairCannotAutomaticallyCompleteAPlanEntry() async throws {
         let planned = PlannedRun(day: today, purpose: .easy, durationMinutes: 30)
         let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: planned)

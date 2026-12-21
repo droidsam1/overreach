@@ -315,6 +315,33 @@ struct PlanModelTests {
         #expect(model.upcomingRunningEntries.allSatisfy { $0.ceilingWarning == nil })
     }
 
+    @Test func pickingASundayRunForTuesdayCreditsTheRecordingWeek() async throws {
+        var calendar = self.calendar
+        calendar.firstWeekday = 2
+        let sunday = now.addingTimeInterval(-86_400)
+        let day = CalendarDay(sunday, calendar: calendar)
+        let run = RunActivity(id: "watch", source: .garmin, startedAt: sunday.addingTimeInterval(-3_600),
+                              durationSeconds: 1_500, distanceMeters: 3_500)
+        let monday = PlannedRun(day: day.adding(days: 1, calendar: calendar), purpose: .easy, durationMinutes: 25)
+        let tuesday = PlannedRun(day: day.adding(days: 2, calendar: calendar), purpose: .easy, durationMinutes: 25)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([monday, tuesday])
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
+                              clock: { sunday }, calendar: calendar, runSources: [CalendarRunSource(run: run)])
+        await model.load()
+        var draft = model.editRunningEntry(tuesday)
+        let choices = await model.runningCompletionChoices(for: draft)
+        draft.completion = try #require(choices.first?.completion)
+        #expect(await model.saveRunningEntry(draft))
+        let saved = try #require(try await store.profile().goal?.scheduledRuns.last)
+        #expect(saved.day == day)
+        #expect(saved.originalDay == tuesday.day)
+        #expect(saved.completion?.matches(run) == true)
+        #expect(model.progress?.week?.title == "This week: 1 of 1 sessions")
+    }
+
     @Test func movingAnAmbiguousRunToTodayLinksItOnSave() async throws {
         let day = CalendarDay(now, calendar: calendar)
         let older = PlannedRun(day: day.adding(days: -1, calendar: calendar), purpose: .easy, durationMinutes: 28)

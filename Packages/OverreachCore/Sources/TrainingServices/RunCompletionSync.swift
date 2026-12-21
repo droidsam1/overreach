@@ -67,7 +67,11 @@ public enum RunCompletionSync {
                       !schedule.compactMap(\.completion).contains(where: { $0.matches(match.activity) }) else {
                     throw SyncError.unchanged
                 }
-                schedule[index] = EarlyCompletion.run(schedule[index], completion: match.completion, calendar: calendar)
+                let linked = EarlyCompletion.run(schedule[index], completion: match.completion, calendar: calendar)
+                guard !schedule.contains(where: { $0.day == linked.day && $0.purpose == .rest }) else {
+                    throw SyncError.unchanged
+                }
+                schedule[index] = linked
                 goal.setRunningSchedule(schedule)
                 profile.goal = goal
             }
