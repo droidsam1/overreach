@@ -17,7 +17,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-6. [#880](https://github.com/droidsam1/overreach/issues/880) — Guard sport classification and markers in CI.
 7. [#881](https://github.com/droidsam1/overreach/issues/881) — Audit remaining training questions for screen drift.
 8. [#889](https://github.com/droidsam1/overreach/issues/889) — Preserve check-in availability through daily assessments.
 9. [#888](https://github.com/droidsam1/overreach/issues/888) — Suppress history-dependent routine suggestions on session read failure.

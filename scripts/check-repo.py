@@ -149,6 +149,84 @@ def week_day_vocabulary():
     return problems
 
 
+RECORDED_SPORT_FEATURES = {
+    "Packages/OverreachKit/Sources/FeatureToday",
+    "Packages/OverreachKit/Sources/FeatureHistory",
+}
+RECORDED_SPORT_PRESENTATION_FILES = {
+    "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayWeek.swift",
+    "Packages/OverreachCore/Sources/Presentation/HistoryPresentation/HistoryCalendarModel.swift",
+}
+
+
+def recorded_sport_boundary_source(source, relative):
+    """Keep recorded-day assembly and compact sport symbols in their shared presentation APIs."""
+    problems = []
+    assembly_patterns = [
+        r"\bRecordedSport\s*\.\s*orderedUnique\s*\(",
+        r"\bSet\s*<\s*RecordedSport\s*>\s*\(",
+    ]
+    if relative.endswith("/TodayWeek.swift"):
+        assembly_patterns.append(r"\bfunc\s+recordedSports\s*\(")
+        assembly_patterns.append(
+            r"Set\s*\(\s*\(\s*cardioByDay\s*\[\s*day\.day\s*\]\s*\?\?\s*\[\s*\]\s*\)"
+            r"\s*\.map\(\s*\\\.kind\.recordedSport\s*\)\s*\)"
+        )
+    if relative.endswith("/HistoryCalendarModel.swift"):
+        # This was the computed CalendarDayCell property that rebuilt recorded sports from counts.
+        assembly_patterns.append(
+            r"(?s)public\s+struct\s+CalendarDayCell\b.*?"
+            r"public\s+var\s+recordedSports\s*:\s*\[\s*RecordedSport\s*\]\s*\{"
+        )
+        assembly_patterns.extend((
+            r"Set\s*\(\s*\(\s*cardioByDay\s*\[\s*day\s*\]\s*\?\?\s*\[\s*\]\s*\)"
+            r"\s*\.map\(\s*\\\.kind\.recordedSport\s*\)\s*\)",
+            r"\bRecordedSport\s*\.\s*allCases\s*\.\s*filter\s*\(\s*cardioSports\.contains",
+        ))
+    for pattern in assembly_patterns:
+        for match in re.finditer(pattern, source):
+            line = source.count("\n", 0, match.start()) + 1
+            problems.append(f"{relative}:{line}: use RecordedDayPresentation for recorded-day assembly.")
+
+    # Distinctive recorded-sport cases catch remapping; plan enums such as .strength/.run remain valid.
+    for match in re.finditer(r"\bswitch\b", source):
+        opening = source.find("{", match.end())
+        if opening < 0:
+            continue
+        depth = 0
+        closing = None
+        for index in range(opening, len(source)):
+            if source[index] == "{":
+                depth += 1
+            elif source[index] == "}":
+                depth -= 1
+                if depth == 0:
+                    closing = index
+                    break
+        if closing is None:
+            continue
+        switch_source = source[match.start():closing + 1]
+        if not re.search(r"case\s+\.\s*(?:running|cycling|swimming)\b", switch_source):
+            continue
+        if not re.search(r"\bSymbols\.", switch_source):
+            continue
+        line = source.count("\n", 0, match.start()) + 1
+        problems.append(
+            f"{relative}:{line}: use RecordedSport.symbolName for recorded sport markers."
+        )
+    return problems
+
+
+def recorded_sport_boundary():
+    problems = []
+    for directory in RECORDED_SPORT_FEATURES:
+        for path in sorted((ROOT / directory).rglob("*.swift")):
+            problems += recorded_sport_boundary_source(text(path), path.relative_to(ROOT).as_posix())
+    for relative in sorted(RECORDED_SPORT_PRESENTATION_FILES):
+        problems += recorded_sport_boundary_source(text(ROOT / relative), relative)
+    return problems
+
+
 def evidence_keys():
     registered = set(re.findall(r"^###\s+`([^`]+)`", text(ROOT / "docs/evidence.md"), re.M))
     problems = []
@@ -221,7 +299,8 @@ def coaching_package():
 
 def main():
     problems = adrs() + backup_fixture() + release_notes() + skills() + links() + bytecode()
-    problems += training_services_boundary() + week_day_vocabulary() + evidence_keys() + priorities() + coaching_package()
+    problems += training_services_boundary() + week_day_vocabulary() + recorded_sport_boundary()
+    problems += evidence_keys() + priorities() + coaching_package()
     print("\n".join(problems) or "Repository rules hold.")
     return 1 if problems else 0
 

@@ -19,6 +19,8 @@ jobs:
           fetch-depth: 0  # compare source budgets with origin/main
       - name: Check repository rules
         run: python3 scripts/check-repo.py
+      - name: Test recorded sport boundary
+        run: python3 scripts/test-recorded-sport-boundary.py
       - name: Check Swift source file budgets
         run: python3 scripts/file-size-budget.py --check
       - name: Test Swift source file budgets
