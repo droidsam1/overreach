@@ -90,6 +90,9 @@ public struct WeekStrip: View {
             ForEach(days) { day in
                 DayCell(day: day)
                     .frame(width: 44, height: 48)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(day.accessibilityLabel)
+                    .accessibilityIdentifier(["week.strip.day", String(day.id)].joined(separator: "."))
             }
         }
     }
@@ -118,9 +121,6 @@ private struct DayCell: View {
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, minHeight: 48)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(day.accessibilityLabel)
-        .accessibilityIdentifier(["week.strip.day", String(day.id)].joined(separator: "."))
     }
 
     @ViewBuilder private var circle: some View {

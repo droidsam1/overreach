@@ -196,6 +196,8 @@ final class AccessibilityAuditUITests: XCTestCase {
                 findings.append(finding)
                 print("ACCESSIBILITY_FINDING: \(finding)")
                 if element == nil {
+                    print("ACCESSIBILITY_HIERARCHY_BEGIN: \(identifier)\n\(app.debugDescription)\n"
+                        + "ACCESSIBILITY_HIERARCHY_END: \(identifier)")
                     let hierarchy = XCTAttachment(string: app.debugDescription)
                     hierarchy.name = "Accessibility hierarchy — \(identifier)"
                     hierarchy.lifetime = .keepAlways
