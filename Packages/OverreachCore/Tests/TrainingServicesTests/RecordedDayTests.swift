@@ -88,9 +88,12 @@ struct RecordedDayTests {
     }
 
     @Test func emptyAndStepsOnlyRecordsProduceNoTrainingDays() {
-        let result = record().recordedDays(
-            from: CalendarDay(start, calendar: calendar), through: start.addingTimeInterval(86_400),
-            calendar: calendar
+        let day = CalendarDay(start, calendar: calendar)
+        #expect(record().recordedDays(
+            from: day, through: start.addingTimeInterval(86_400), calendar: calendar
+        ).isEmpty)
+        let result = record(activity: [DailyActivity(day: day, steps: 8_000)]).recordedDays(
+            from: day, through: start.addingTimeInterval(86_400), calendar: calendar
         )
         #expect(result.isEmpty)
     }
