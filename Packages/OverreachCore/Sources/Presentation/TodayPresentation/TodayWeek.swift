@@ -16,6 +16,7 @@ public struct TodayCompletedSession: Identifiable, Hashable, Sendable {
     public let title: String
     public let date: String
     public let reference: Reference
+    public let recordedSports: [RecordedSport]
 }
 
 public struct TodayWeek: Hashable, Sendable {
@@ -79,24 +80,24 @@ extension TodayWeek {
 
     static func make(
         _ progress: WeekProgress?, today: Today, completedSessions: [TodayCompletedSession] = [],
-        plannedOccurrences: [TodayPlannedOccurrence] = [], recordedCardio: [CardioActivitySummary] = [],
+        plannedOccurrences: [TodayPlannedOccurrence] = [], recordedDays: [RecordedDay] = [],
         calendar: Calendar, format: Format
     ) -> Self? {
         guard let progress else { return nil }
-        let cardioByDay = Dictionary(grouping: recordedCardio) { CalendarDay($0.startedAt, calendar: calendar) }
-        let cardioDays = Set(cardioByDay.keys)
+        let recordedByDay = Dictionary(uniqueKeysWithValues: recordedDays.map { ($0.day, $0) })
+        let recordedDayKeys = Set(recordedByDay.keys)
         let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
         let days = progress.days.map { day in
             let label = day.day.startDate(in: calendar).formatted(style.weekday(.narrow))
             let full = day.day.startDate(in: calendar).formatted(style.weekday(.wide))
             // A window is for days with nothing planned or done; it never hides what the plan says.
-            let cardio = Set((cardioByDay[day.day] ?? []).map(\.kind.recordedSport))
-            let sports = Self.recordedSports(day.done, cardio: cardio)
-            let state = day.displayState(recordedCardio: !cardio.isEmpty)
+            let sports = recordedByDay[day.day]?.recordedSports ?? []
+            let state = day.displayState(recordedCardio: recordedDayKeys.contains(day.day)
+                && sports.allSatisfy { $0 == .cycling || $0 == .swimming })
             let window = today.runWindowDays.contains(day.day) && day.done == .nothing && !day.isPlanned
-                && cardio.isEmpty
-            let cardioNote = state != .cardioDone && !cardio.isEmpty
-                ? ". " + recordedLabel(sports.filter(cardio.contains)) : ""
+                && sports.isEmpty
+            let cardioNote = state != .cardioDone && !sports.isEmpty
+                ? ". " + recordedLabel(sports) : ""
             let windowNote = window ? ". " + L10n.text("Good day for an easy run") : ""
             return DayCell(
                 id: day.day, label: label, state: state, recordedSports: sports,
@@ -123,17 +124,10 @@ extension TodayWeek {
                     ?? L10n.format("{1} block · week {2} of {3}", block.focus.displayName, block.week, block.weeks)
             },
             fraction: fraction, strengthSegment: strengthSegment, runSegment: runSegment,
-            summary: summary(progress, cardioDays: cardioDays),
+            summary: summary(progress, recordedDays: recordedDayKeys),
             session: session(today, progress: progress, format: format),
             completedSessions: completedSessions, plannedOccurrences: plannedOccurrences
         )
-    }
-
-    private static func recordedSports(_ done: WeekProgress.Done, cardio: Set<RecordedSport>) -> [RecordedSport] {
-        var sports = cardio
-        if done == .strength || done == .both { sports.insert(.strength) }
-        if done == .run || done == .both { sports.insert(.running) }
-        return RecordedSport.orderedUnique(sports)
     }
 
     private static func recordedLabel(_ sports: [RecordedSport]) -> String {
@@ -149,10 +143,10 @@ extension TodayWeek {
             .map { CardioActivitySummary($0, format: format) }
     }
 
-    private static func summary(_ progress: WeekProgress, cardioDays: Set<CalendarDay>) -> String {
+    private static func summary(_ progress: WeekProgress, recordedDays: Set<CalendarDay>) -> String {
         guard progress.sessionsPlanned > 0 else {
             let done = progress.days.count {
-                [.strength, .run, .both].contains($0.done) || cardioDays.contains($0.day)
+                recordedDays.contains($0.day)
             }
             return done > 0 ? L10n.format("Days trained this week: {1}", done) : L10n.text("Nothing planned this week")
         }
