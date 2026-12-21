@@ -21,6 +21,10 @@ public enum RunCompletionSync {
             if !links.automatic.isEmpty {
                 goal.setRunningSchedule(goal.scheduledRuns.map { entry in
                     guard let completion = links.automatic[entry.id] else { return entry }
+                    // Preserve the existing late-sync link on its scheduled day for yesterday's recording.
+                    guard calendar.isDate(completion.startedAt, inSameDayAs: now) else {
+                        return entry.updatingCompletion(completion)
+                    }
                     return EarlyCompletion.run(entry, completion: completion, calendar: calendar)
                 })
             }

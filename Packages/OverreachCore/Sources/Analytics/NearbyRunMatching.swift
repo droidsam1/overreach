@@ -40,9 +40,11 @@ public enum NearbyRunMatching {
                 && !linked.contains { $0.matches(run) }
         }
         let byActivity = completed.map { run in
+            let recorded = CalendarDay(run.startedAt, calendar: calendar)
             let entries = pending.filter { entry in
-                acceptsDate(run.startedAt, for: entry.day, purpose: entry.purpose, calendar: calendar)
-                    && (entry.day == CalendarDay(run.startedAt, calendar: calendar) || fits(run, entry))
+                (recorded == today || entry.day <= today)
+                    && acceptsDate(run.startedAt, for: entry.day, purpose: entry.purpose, calendar: calendar)
+                    && (entry.day == recorded || fits(run, entry))
             }
             return (run, preferred(entries, for: run, calendar: calendar))
         }

@@ -6,10 +6,9 @@ public enum EarlyCompletion {
         _ schedule: [PlannedStrength], sessions: [StrengthSession], now: Date, calendar: Calendar
     ) -> [PlannedStrength] {
         let today = CalendarDay(now, calendar: calendar)
-        let oldest = today.adding(days: -1, calendar: calendar)
         let candidates = sessions.compactMap { session -> (UUID, CalendarDay)? in
             let day = CalendarDay(session.startedAt, calendar: calendar)
-            guard day >= oldest, day <= today, let routine = session.routineID, session.isCompleted(through: now),
+            guard day == today, let routine = session.routineID, session.isCompleted(through: now),
                   !schedule.contains(where: { $0.day == day }) else { return nil }
             return (routine, day)
         }

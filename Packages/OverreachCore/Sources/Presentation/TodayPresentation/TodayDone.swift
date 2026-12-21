@@ -156,7 +156,11 @@ extension TodayDone {
         let finishedEarly = scheduled.compactMap(\.completion).contains {
             CalendarDay($0.startedAt, calendar: calendar) < tomorrow
         }
-        if strength.isEmpty && runs.isEmpty && finishedEarly {
+        let movedRun = goal?.scheduledRuns.contains {
+            $0.originalDay == tomorrow && $0.day == today && $0.completion != nil
+        } == true
+        let movedLift = goal?.scheduledStrength.contains { $0.originalDay == tomorrow && $0.day == today } == true
+        if strength.isEmpty && runs.isEmpty && (finishedEarly || movedRun || movedLift) {
             return [NextSession(title: L10n.text("No workout scheduled"), detail: nil)]
         }
         return strength + runs.map { run in
