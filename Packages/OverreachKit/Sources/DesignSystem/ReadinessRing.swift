@@ -29,7 +29,7 @@ public struct ReadinessRing: View {
                 .stroke(tone.accent, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text(verbatim: tone.ringGlyph)
-                .font(.system(size: side * 0.36, weight: .heavy, design: .rounded))
+                .font(.system(size: side * 0.36, weight: .heavy, design: .rounded, relativeTo: .title))
                 .foregroundStyle(tone.accent)
         }
         .frame(width: side, height: side)

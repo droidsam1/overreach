@@ -200,6 +200,10 @@ final class AccessibilityAuditUITests: XCTestCase {
                     hierarchy.name = "Accessibility hierarchy — \(identifier)"
                     hierarchy.lifetime = .keepAlways
                     self.add(hierarchy)
+                    let screenshot = XCTAttachment(screenshot: app.screenshot())
+                    screenshot.name = "Accessibility screenshot — \(identifier)"
+                    screenshot.lifetime = .keepAlways
+                    self.add(screenshot)
                 }
                 if let match {
                     usedExceptions[match, default: 0] += 1

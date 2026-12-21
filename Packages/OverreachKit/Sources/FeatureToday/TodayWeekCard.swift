@@ -102,7 +102,7 @@ struct TodayWeekCard: View {
             Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
                 .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         .contentShape(.rect)
     }
 
@@ -118,7 +118,7 @@ struct TodayWeekCard: View {
             Spacer(minLength: Spacing.small)
             Text("Planned").font(.caption.weight(.semibold)).foregroundStyle(color)
         }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         .contentShape(.rect)
     }
 
@@ -135,7 +135,7 @@ struct TodayWeekCard: View {
                 Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
