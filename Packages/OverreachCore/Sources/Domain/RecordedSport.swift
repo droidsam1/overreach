@@ -5,6 +5,9 @@ public enum RecordedSport: Hashable, Sendable, CaseIterable {
 
 extension CardioActivity.Kind {
     public var recordedSport: RecordedSport {
-        self == .swimming ? .swimming : .cycling
+        switch self {
+        case .cycling, .indoorCycling: .cycling
+        case .swimming: .swimming
+        }
     }
 }
