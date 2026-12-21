@@ -17,7 +17,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-3. [#877](https://github.com/droidsam1/overreach/issues/877) — Use shared days in the History list and calendar.
 4. [#878](https://github.com/droidsam1/overreach/issues/878) — Use shared days in Today and its weekly review.
 5. [#879](https://github.com/droidsam1/overreach/issues/879) — Test cross-screen parity for mixed days and future sports.
 6. [#880](https://github.com/droidsam1/overreach/issues/880) — Guard sport classification and markers in CI.

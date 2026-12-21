@@ -133,6 +133,33 @@ struct HistoryCalendarTests {
         #expect(listed.kind == .indoorCycling && listed.title == "Evening spin")
     }
 
+    @Test func repeatedRidesKeepSeparateRowsAndOneSharedDayMarker() async throws {
+        let rideDay = day(18)
+        let rides = ["morning", "evening"].enumerated().map { index, name in
+            CardioActivity(
+                id: name, source: .garmin, kind: .indoorCycling, name: name,
+                startedAt: date(rideDay, hour: 8 + index * 6), durationSeconds: 2_400
+            )
+        }
+        let history = await model(runSources: [RunsSource([], kind: .garmin, cardio: rides)])
+        let listRows = history.rows.compactMap { row -> CardioActivitySummary? in
+            if case let .cardio(activity) = row { activity } else { nil }
+        }
+        #expect(listRows.count == 2)
+        let facts = try #require(history.recordedDays(calendar: calendar).first { $0.day == rideDay })
+        #expect(facts.sessions.count == 2)
+        #expect(facts.recordedSports == [.cycling])
+        let calendarCell = try cell(rideDay, in: history.calendar)
+        #expect(calendarCell.recordedSports == facts.recordedSports)
+        #expect(calendarCell.accessibilityLabel.contains("Cycling: 2"))
+        history.calendar.select(rideDay)
+        #expect(history.calendar.selectedDetail?.cardio.count == 2)
+
+        history.activityFilter = .strength
+        #expect(history.rows.isEmpty)
+        #expect(try cell(rideDay, in: history.calendar).recordedSports == [.cycling])
+    }
+
     @Test func calendarKeepsEveryRecordedSportAndStepsWhenTheyShareADay() async throws {
         let trainingDay = day(18)
         let cardio = [CardioActivity.Kind.cycling, .indoorCycling, .swimming].enumerated().map { index, kind in

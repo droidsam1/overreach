@@ -67,7 +67,7 @@ public final class HistoryModel {
     private let saveRunChoices: ([RunMatchPair: RunMatchChoice]) -> Void
     private var runChoices: [RunMatchPair: RunMatchChoice]
     private var runLines: [HistoryRunActivity] = []
-    private var timeline: [HistoryRow] = []
+    var timeline: [HistoryRow] = []
     private var strengthMatches = StrengthActivityMatches()
     private var strengthSessions: [StrengthSession] = []
     private var strengthChoices: [StrengthMatchPair: StrengthMatchChoice]
