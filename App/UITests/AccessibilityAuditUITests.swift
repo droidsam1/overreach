@@ -159,7 +159,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<30 where !element.isHittable { app.swipeUp() }
+        for _ in 0..<12 where !element.isHittable { app.swipeUp() }
         require(element, "Required control is reachable after scrolling", app)
     }
 

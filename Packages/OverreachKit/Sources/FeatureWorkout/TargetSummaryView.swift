@@ -5,6 +5,7 @@ import WorkoutPresentation
 /// The engine's target and status for one exercise, with reasons and their evidence level.
 struct TargetSummaryView: View {
     let summary: TargetSummary
+    let exerciseID: UUID
 
     var body: some View {
         DisclosureGroup {
@@ -40,6 +41,7 @@ struct TargetSummaryView: View {
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier(["workout.target.last.time", exerciseID.uuidString].joined(separator: "."))
                 Text(summary.focusLine)
                     .font(.subheadline)
                     .foregroundStyle(.primary)

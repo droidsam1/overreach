@@ -26,7 +26,7 @@ struct TodayWeekCard: View {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 if let week {
                     header(week)
-                    WeekStrip(days: week.days.map(Self.day))
+                    WeekStrip(days: week.days.enumerated().map { Self.day($0.element, id: $0.offset) })
                     progress(week)
                     ForEach(week.completedSessions) { session in
                         Button { reviewCompleted(session.reference) } label: {
@@ -61,7 +61,10 @@ struct TodayWeekCard: View {
                 }
                 if !cardio.isEmpty {
                     if week == nil {
-                        SectionHeader(Text("Your week"), font: .title3.weight(.semibold))
+                        SectionHeader(
+                            Text("Your week").accessibilityIdentifier("today.week.header"),
+                            font: .title3.weight(.semibold)
+                        )
                     } else {
                         Divider()
                     }
@@ -155,9 +158,12 @@ struct TodayWeekCard: View {
     }
 
     private func header(_ week: TodayWeek) -> some View {
-        SectionHeader(Text("Your week"), font: .title3.weight(.semibold)) {
+        SectionHeader(
+            Text("Your week").accessibilityIdentifier("today.week.header"), font: .title3.weight(.semibold)
+        ) {
             if let block = week.blockTitle {
                 Text(verbatim: block).font(.subheadline).foregroundStyle(.primary)
+                    .accessibilityIdentifier("today.week.block")
             }
         }
     }
@@ -175,8 +181,9 @@ struct TodayWeekCard: View {
             .accessibilityHidden(true)
             Text(verbatim: week.summary)
                 .font(.subheadline)
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color.primary)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("today.week.progress.summary")
         }
         .accessibilityElement(children: .combine)
     }
@@ -254,10 +261,10 @@ struct TodayWeekCard: View {
         .background(color.opacity(0.15), in: .capsule)
     }
 
-    static func day(_ cell: TodayWeek.DayCell) -> WeekDay {
+    static func day(_ cell: TodayWeek.DayCell, id: Int) -> WeekDay {
         let kind = WeekDayKind(cell.state, isToday: cell.isToday)
         return WeekDay(
-            id: cell.id.hashValue, initial: cell.label, kind: kind, accessibilityLabel: cell.accessibilityLabel,
+            id: id, initial: cell.label, kind: kind, accessibilityLabel: cell.accessibilityLabel,
             isToday: cell.isToday,
             marksRunWindow: cell.hasRunWindow,
             recordedActivitySymbols: cell.recordedSports.map(\.symbolName)

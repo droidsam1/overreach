@@ -105,6 +105,7 @@ private struct DayCell: View {
             Text(verbatim: day.initial)
                 .font(.body.weight(.bold))
                 .accessibilityHidden(true)
+                .accessibilityIdentifier(["week.strip.initial", String(day.id)].joined(separator: "."))
                 .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
             // Shrinks to the cell's width so seven days still fit at accessibility text sizes.
             circle
@@ -118,6 +119,7 @@ private struct DayCell: View {
         .frame(maxWidth: .infinity, minHeight: 44)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.accessibilityLabel)
+        .accessibilityIdentifier(["week.strip.day", String(day.id)].joined(separator: "."))
     }
 
     @ViewBuilder private var circle: some View {

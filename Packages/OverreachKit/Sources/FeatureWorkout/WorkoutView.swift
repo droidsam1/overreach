@@ -430,7 +430,7 @@ private struct SessionList: View {
                             .foregroundStyle(.secondary)
                             .listRowBackground(middle)
                     } else {
-                        TargetSummaryView(summary: model.targetSummary(for: exercise))
+                        TargetSummaryView(summary: model.targetSummary(for: exercise), exerciseID: exercise.id)
                             .listRowBackground(middle)
                         if exercise.usesNonComparableWeight {
                             Text("We'll log these sets and leave them out of your weight progression.")
