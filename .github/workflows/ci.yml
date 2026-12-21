@@ -95,15 +95,20 @@ jobs:
           UI_SIMULATOR_NAME: iPhone 16
         run: bash scripts/test-ui.sh
       - name: Accessibility audit (large iPhone)
+        id: plus_ui_tests
         env:
           UI_SIMULATOR_NAME: iPhone 16 Plus
+          UI_TEST_RESULT_BUNDLE: build/UITests-iPhone16Plus.xcresult
         run: bash scripts/test-ui.sh OverreachUITests/AccessibilityAuditUITests
       - name: Upload UI test results
-        if: failure() && steps.ui-tests.outcome == 'failure'
+        if: failure() && (steps.ui-tests.outcome == 'failure' || steps.plus_ui_tests.outcome == 'failure')
         uses: actions/upload-artifact@v4
         with:
           name: ui-test-results
-          path: build/UITests.xcresult
+          path: |
+            build/UITests.xcresult
+            build/UITests-iPhone16Plus.xcresult
+          if-no-files-found: ignore
       - name: Check the app contains its languages
         run: |
           app=build/Build/Products/Debug-iphonesimulator/Overreach.app

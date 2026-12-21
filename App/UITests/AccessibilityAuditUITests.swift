@@ -47,6 +47,9 @@ final class AccessibilityAuditUITests: XCTestCase {
         launch(app, appearance: appearance, category: category, plan: true)
         tap(app.tabBars.buttons["Train"], app)
         let startSession = app.buttons["Start empty session"]
+        XCTAssertTrue(
+            startSession.waitForExistence(timeout: 10), "Empty session action must load\n\(app.debugDescription)"
+        )
         reveal(startSession, in: app)
         tap(startSession, app)
         tap(app.buttons["Add exercise"], app)
@@ -57,7 +60,9 @@ final class AccessibilityAuditUITests: XCTestCase {
         let benchPress = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Bench Press (Barbell)")).firstMatch
         require(benchPress, "Seeded bench press result", app)
         benchPress.tap()
-        require(app.buttons["Finish"], "Active workout set", app)
+        let repetitions = app.textFields["Repetitions"]
+        reveal(repetitions, in: app)
+        require(repetitions, "Active workout set repetitions", app)
         audit(app, screen: "Train active set", config: config, exceptions: exceptions)
 
         app.terminate()
@@ -96,11 +101,20 @@ final class AccessibilityAuditUITests: XCTestCase {
         progress.tap()
         require(app.navigationBars["Running goal progress"], "Running goal progress detail", app)
         let intensity = app.staticTexts["Training intensity"]
+        XCTAssertTrue(intensity.waitForExistence(timeout: 10), "Training intensity section must exist\n\(app.debugDescription)")
+        reveal(intensity, in: app)
+        let intensityContent = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH[cd] %@", "Easy:")
+        ).firstMatch
         XCTAssertTrue(
-            intensity.waitForExistence(timeout: 10), "Training intensity section must exist\n\(app.debugDescription)"
+            intensityContent.waitForExistence(timeout: 10),
+            "Training intensity evidence must exist\n\(app.debugDescription)"
         )
+        reveal(intensityContent, in: app)
         XCTAssertTrue(
-            app.frame.intersects(intensity.frame), "Training intensity section must be visible\n\(app.debugDescription)"
+            intensity.frame.minY >= app.frame.minY && intensity.frame.maxY <= app.frame.maxY
+                && intensityContent.frame.minY >= app.frame.minY && intensityContent.frame.maxY <= app.frame.maxY,
+            "Training intensity heading and evidence must be fully visible\n\(app.debugDescription)"
         )
         audit(app, screen: "Running intensity", config: config, exceptions: exceptions)
 
@@ -145,7 +159,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<12 where !element.isHittable { app.swipeUp() }
+        for _ in 0..<30 where !element.isHittable { app.swipeUp() }
         require(element, "Required control is reachable after scrolling", app)
     }
 
@@ -175,7 +189,11 @@ final class AccessibilityAuditUITests: XCTestCase {
                         }
                         && exception.detail == detail
                 }
-                let finding = "\(identifier)|\(issue.auditType.rawValue)|\(identity)|\(label)|\(detail)"
+                let frame = element?.frame ?? .zero
+                let location = "\(Int(frame.minX)),\(Int(frame.minY)),\(Int(frame.width)),\(Int(frame.height))"
+                let type = element?.elementType.rawValue ?? -1
+                let finding = "\(identifier)|\(issue.auditType.rawValue)|type:\(type)|frame:\(location)|"
+                    + "\(identity)|\(label)|\(detail)"
                 findings.append(finding)
                 print("ACCESSIBILITY_FINDING: \(finding)")
                 if let match {

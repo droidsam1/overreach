@@ -181,8 +181,8 @@ def ci():
         since = timestamp(gh(f"repos/{owner}/{repo}/commits/{pull['base']['sha']}")["commit"]["committer"]["date"])
         found = ([], []) if key in (None, "none") else conflicts(owner, repo, current, key, since)
     except (RuntimeError, ValueError, OSError) as error:
-        print(f"SKIP task-claim - {error}")
-        return 0
+        print(f"FAIL task-claim - unable to verify the PR task claim: {error}")
+        return 1
     return report(number, key, *found)
 
 
