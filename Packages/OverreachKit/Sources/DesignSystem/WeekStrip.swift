@@ -86,9 +86,10 @@ public struct WeekStrip: View {
     }
 
     public var body: some View {
-        HStack(spacing: Spacing.xSmall) {
+        HStack(spacing: 0) {
             ForEach(days) { day in
                 DayCell(day: day)
+                    .frame(width: 44, height: 48)
             }
         }
     }

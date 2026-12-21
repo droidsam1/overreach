@@ -9,7 +9,6 @@ public struct ReadinessRing: View {
     private let size: CGFloat
 
     @ScaledMetric(relativeTo: .title) private var scale: CGFloat = 1
-    @ScaledMetric(relativeTo: .title) private var glyphScale: CGFloat = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
 
@@ -30,7 +29,7 @@ public struct ReadinessRing: View {
                 .stroke(tone.accent, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text(verbatim: tone.ringGlyph)
-                .font(.system(size: side * 0.36 * glyphScale, weight: .heavy, design: .rounded))
+                .font(.system(.title, design: .rounded, weight: .heavy))
                 .foregroundStyle(tone.accent)
         }
         .frame(width: side, height: side)
