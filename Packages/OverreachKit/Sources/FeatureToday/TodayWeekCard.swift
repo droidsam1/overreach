@@ -62,9 +62,10 @@ struct TodayWeekCard: View {
                 if !cardio.isEmpty {
                     if week == nil {
                         SectionHeader(
-                            Text("Your week").accessibilityIdentifier("today.week.header"),
+                            Text("Your week"),
                             font: .title3.weight(.semibold)
                         )
+                        .accessibilityIdentifier("today.week.header")
                     } else {
                         Divider()
                     }
@@ -159,13 +160,13 @@ struct TodayWeekCard: View {
 
     private func header(_ week: TodayWeek) -> some View {
         SectionHeader(
-            Text("Your week").accessibilityIdentifier("today.week.header"), font: .title3.weight(.semibold)
+            Text("Your week"), font: .title3.weight(.semibold)
         ) {
             if let block = week.blockTitle {
                 Text(verbatim: block).font(.subheadline).foregroundStyle(.primary)
-                    .accessibilityIdentifier("today.week.block")
             }
         }
+        .accessibilityIdentifier("today.week.header")
     }
 
     /// The bar and its summary are read once, as the summary; the days follow one by one.
