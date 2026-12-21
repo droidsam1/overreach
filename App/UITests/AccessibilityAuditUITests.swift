@@ -199,7 +199,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                     let hierarchy = XCTAttachment(string: app.debugDescription)
                     hierarchy.name = "Accessibility hierarchy — \(identifier)"
                     hierarchy.lifetime = .keepAlways
-                    add(hierarchy)
+                    self.add(hierarchy)
                 }
                 if let match {
                     usedExceptions[match, default: 0] += 1
