@@ -315,6 +315,25 @@ struct PlanModelTests {
         #expect(model.upcomingRunningEntries.allSatisfy { $0.ceilingWarning == nil })
     }
 
+    @Test func movingAnAmbiguousRunToTodayLinksItOnSave() async throws {
+        let day = CalendarDay(now, calendar: calendar)
+        let older = PlannedRun(day: day.adding(days: -1, calendar: calendar), purpose: .easy, durationMinutes: 28)
+        let target = PlannedRun(day: day.adding(days: 1, calendar: calendar), purpose: .easy, durationMinutes: 22)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([older, target])
+        let run = RunActivity(id: "watch", source: .garmin, startedAt: now.addingTimeInterval(-3_600),
+                              durationSeconds: 1_502, distanceMeters: 3_495)
+        let (model, store) = await model(runSources: [CalendarRunSource(run: run)])
+        try await store.save(AthleteProfile(goal: goal))
+        await model.load()
+        #expect(model.profile.goal == goal)
+        var draft = model.editRunningEntry(target)
+        draft.date = now
+        #expect(await model.saveRunningEntry(draft))
+        #expect(model.profile.goal?.scheduledRuns.last?.completion?.matches(run) == true)
+        #expect(model.profile.goal?.scheduledRuns.first == older)
+    }
+
     @Test func optionalRunLinksAcrossDatesAndRespectsUnlink() async throws {
         let day = CalendarDay(now, calendar: calendar)
         let tomorrow = day.adding(days: 1, calendar: calendar)
@@ -330,7 +349,8 @@ struct PlanModelTests {
         let row = try #require(model.upcomingRunningEntries.first)
         let saved = try await store.profile()
         #expect(saved.goal?.scheduledRuns.first?.completion?.matches(run) == true)
-        #expect(row.entry.day == tomorrow)
+        #expect(row.entry.day == day)
+        #expect(row.entry.originalDay == tomorrow)
         #expect(row.entry.completion?.startedAt == run.startedAt)
         #expect(model.nextSessionRows.isEmpty)
 

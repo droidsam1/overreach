@@ -29,6 +29,32 @@ struct NearbyRunMatchingTests {
         #expect(result.suggested.isEmpty)
     }
 
+    @Test func intervalWorkAndRecoveriesMustMatchTwoDaysAhead() {
+        let target = PlannedRun(
+            day: sunday.adding(days: 1, calendar: calendar), purpose: .intervals, durationMinutes: 30,
+            prescription: .init(repetitions: 3, recoverySeconds: 60, intensityBasis: nil, intensityTarget: nil,
+                                structure: .init(workSeconds: 240))
+        )
+        var activity = run()
+        activity.laps = [300, 240, 60, 240, 60, 240, 300].map { RunLap(distanceMeters: 500, durationSeconds: $0) }
+        #expect(find([target], runs: [activity]).automatic[target.id] != nil)
+        activity.laps?[2].durationSeconds = 120
+        #expect(find([target], runs: [activity]).automatic.isEmpty)
+    }
+
+    @Test func ambiguousOrOccupiedStrengthDaysArePreserved() {
+        let routine = UUID()
+        let session = StrengthSession(name: "Lift", startedAt: now.addingTimeInterval(-600), endedAt: now)
+        var lift = session
+        lift.routineID = routine
+        let first = PlannedStrength(day: sunday, routineID: routine)
+        let second = PlannedStrength(day: sunday.adding(days: 1, calendar: calendar), routineID: routine)
+        let rest = PlannedStrength(day: saturday)
+        for schedule in [[first, second], [rest, second], [PlannedStrength(day: sunday, routineID: UUID())]] {
+            #expect(EarlyCompletion.strength(schedule, sessions: [lift], now: now, calendar: calendar) == schedule)
+        }
+    }
+
     @Test func alternativesOnEitherSideOfTheMatchRequireConfirmation() {
         let sundayRun = PlannedRun(day: sunday, purpose: .easy, durationMinutes: 28)
         let saturdayRun = PlannedRun(day: saturday, purpose: .easy, durationMinutes: 30)
@@ -44,7 +70,7 @@ struct NearbyRunMatchingTests {
     @Test func excludesHardDistantIncompleteAndExplicitlyUnlinkedRuns() {
         let easy = PlannedRun(day: sunday, purpose: .easy, durationMinutes: 28)
         let mismatched = PlannedRun(day: sunday, purpose: .easy, durationMinutes: 28, distanceMeters: 7_000)
-        let distant = PlannedRun(day: sunday.adding(days: 1, calendar: calendar), purpose: .easy, durationMinutes: 28)
+        let distant = PlannedRun(day: sunday.adding(days: 2, calendar: calendar), purpose: .easy, durationMinutes: 28)
         let hard = PlannedRun(day: saturday, purpose: .tempo, durationMinutes: 28)
         let linked = PlannedRun(day: saturday, purpose: .easy, completion: PlannedRunCompletion(run()))
         #expect(find([hard]).automatic.isEmpty)

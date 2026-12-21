@@ -6,7 +6,10 @@ public struct PlannedStrength: Identifiable, Hashable, Codable, Sendable {
     public let day: CalendarDay
     public let routineID: UUID?
 
-    public init(id: UUID = UUID(), day: CalendarDay, routineID: UUID? = nil) {
+    public let originalDay: CalendarDay?
+
+    public init(id: UUID = UUID(), day: CalendarDay, routineID: UUID? = nil, originalDay: CalendarDay? = nil) {
+        self.originalDay = originalDay
         self.id = id
         self.day = day
         self.routineID = routineID

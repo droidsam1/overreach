@@ -607,13 +607,11 @@ public final class PlanModel {
             from: start, to: now, choices: activityMatchChoices().runs
         )
         guard activeLoad == load else { return }
-        if !runReading.activities.isEmpty {
-            let updated = await RunCompletionSync.reconcile(
-                profile, runs: runReading.activities, repository: profiles, now: now, calendar: calendar
-            )
-            guard activeLoad == load else { return }
-            profile = updated
-        }
+        let updated = await RunCompletionSync.reconcile(
+            profile, runs: runReading.activities, sessions: sessions, repository: profiles, now: now, calendar: calendar
+        )
+        guard activeLoad == load else { return }
+        profile = updated
         let profile = profile
         let review = await weekReplanLoader?.weekReplan(
             profile: profile, now: now, sessions: sessions, runReading: runReading, calendar: calendar
@@ -858,10 +856,12 @@ extension PlanModel {
 
     public func saveRunningEntry(_ draft: RunningCalendarDraft) async -> Bool {
         guard draft.canSave else { return false }
-        return await updateRunningCalendar(
+        let saved = await updateRunningCalendar(
             id: draft.id, entry: draft.entry(calendar: calendar), isNew: draft.isNew,
             moveOriginal: draft.moveOriginal
         )
+        if saved, calendar.isDate(draft.date, inSameDayAs: clock()) { await load() }
+        return saved
     }
 
     public func removeRunningEntry(_ id: UUID) async -> Bool {
@@ -871,7 +871,7 @@ extension PlanModel {
     public func runningCompletionChoices(for draft: RunningCalendarDraft) async -> [RunningCompletionChoice] {
         let selectedDay = CalendarDay(draft.date, calendar: calendar)
         let now = clock()
-        let start = selectedDay.adding(days: -1, calendar: calendar).startDate(in: calendar)
+        let start = selectedDay.adding(days: -2, calendar: calendar).startDate(in: calendar)
         let end = min(now, selectedDay.adding(days: 2, calendar: calendar).startDate(in: calendar))
         let saved = draft.completion.map {
             RunningCompletionChoice(completion: $0, title: L10n.text("Linked run"))
