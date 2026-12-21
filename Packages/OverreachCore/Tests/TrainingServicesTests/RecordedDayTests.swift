@@ -48,6 +48,24 @@ struct RecordedDayTests {
         ) == 1)
     }
 
+    @Test func strengthSessionsAndResolvedStrengthRecordingsShareOneMarkerAndKeepIdentity() {
+        let session = StrengthSession(name: "Lift", startedAt: start.addingTimeInterval(3_600),
+                                      endedAt: start.addingTimeInterval(7_200))
+        let recording = RecordedStrengthActivity(id: "watch-strength", source: .garmin,
+                                                 startedAt: start.addingTimeInterval(3_900), durationSeconds: 1_800)
+        let day = CalendarDay(start, calendar: calendar)
+
+        let result = record(sessions: [session], recordings: [recording]).recordedDays(
+            from: day, through: start.addingTimeInterval(86_400), calendar: calendar
+        )
+
+        #expect(result.count == 1)
+        #expect(result[0].sessions == [
+            .strengthSession(session.id), .strengthRecording(source: .garmin, id: "watch-strength")
+        ])
+        #expect(result[0].recordedSports == [.strength])
+    }
+
     @Test func usesLocalMidnightAndExcludesFutureAndIncompleteSessions() {
         let localMidnight = calendar.date(byAdding: .day, value: 1, to: start) ?? start
         let beforeMidnight = StrengthSession(name: "Lift", startedAt: localMidnight.addingTimeInterval(-1),
