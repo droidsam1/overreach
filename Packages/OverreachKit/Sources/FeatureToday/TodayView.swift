@@ -609,24 +609,24 @@ public struct TodayView: View {
     private var primary: TodayModel.NextAction {
         model.nextAction(continuing: workoutContinuation)
     }
-
     private var heroFeedbackKind: RotationFeedback.Kind? {
         workoutContinuation == nil ? model.heroRotationFeedbackKind : nil
     }
-
     @ViewBuilder private var primaryDecision: some View {
         if let title = model.primaryActionTitle(continuing: workoutContinuation),
            model.doneToday(continuing: workoutContinuation) != nil {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 TodayHero(
                     model: model, done: model.doneToday(continuing: workoutContinuation),
+                    continuing: workoutContinuation,
                     openWhy: { showsWhy = true }, action: { EmptyView() }
                 )
                 primaryAction(title).frame(maxWidth: .infinity)
             }
         } else if let title = model.primaryActionTitle(continuing: workoutContinuation) {
             TodayHero(
-                model: model, done: model.doneToday(continuing: workoutContinuation), openWhy: { showsWhy = true },
+                model: model, done: model.doneToday(continuing: workoutContinuation), continuing: workoutContinuation,
+                openWhy: { showsWhy = true },
                 action: {
                     primaryAction(title)
                     if case .continueWorkout = primary, case let .resume(name) = workoutContinuation {

@@ -1,5 +1,6 @@
 import DesignSystem
 import Domain
+import PresentationKit
 import SwiftUI
 import TodayPresentation
 
@@ -31,12 +32,29 @@ extension TodayDone.Activity {
 struct TodayHero<Action: View>: View {
     let model: TodayModel
     let done: TodayDone?
+    let continuing: TodayModel.WorkoutContinuation?
     let openWhy: () -> Void
     @ViewBuilder let action: Action
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(HeroMetrics.celebratedDayKey) private var celebratedDay = ""
     @State private var celebrates = false
+
+    private var displayedTitle: String {
+        switch model.nextAction(continuing: continuing) {
+        case .continueWorkout(.resume): L10n.text("Resume workout")
+        case .continueWorkout(.reviewDraft): L10n.text("Review saved workout")
+        default: model.heroTitle
+        }
+    }
+
+    private var displayedReason: String {
+        switch model.nextAction(continuing: continuing) {
+        case .continueWorkout(.resume): L10n.text("Your current workout is still in progress.")
+        case .continueWorkout(.reviewDraft): L10n.text("Review the saved workout before starting another session.")
+        default: model.heroReason
+        }
+    }
 
     /// Once the day is done, the colour of what was done (neutral ink for a mixed day); otherwise the readiness tone.
     private var tone: StatusTone {
@@ -99,10 +117,10 @@ struct TodayHero<Action: View>: View {
                         Text(verbatim: advice).font(.subheadline)
                         Text(verbatim: model.heroReason).font(.subheadline).foregroundStyle(.primary)
                     } else if model.nextAction == .trainedToday {
-                        Text(model.heroTitle).font(.subheadline).foregroundStyle(.primary)
+                        Text(displayedTitle).font(.subheadline).foregroundStyle(.primary)
                     } else if model.nextAction == .reviewRun, !model.runLinkSuggestions.isEmpty {
-                        Text(model.heroTitle).font(.subheadline).foregroundStyle(.primary)
-                        Text(model.heroReason).font(.subheadline).foregroundStyle(.primary)
+                        Text(displayedTitle).font(.subheadline).foregroundStyle(.primary)
+                        Text(displayedReason).font(.subheadline).foregroundStyle(.primary)
                     }
                     if let pain = model.visiblePainGuidance {
                         if model.symptomAdvice == nil {
@@ -112,12 +130,12 @@ struct TodayHero<Action: View>: View {
                     }
                 } else {
                     StatusBadge(title: model.readinessTitle, tone: tone).accessibilitySortPriority(1)
-                    Text(model.heroTitle)
+                    Text(displayedTitle)
                         .accessibilityIdentifier("today.verdict")
                         .font(.title2.weight(.heavy))
                         .accessibilityAddTraits(.isHeader)
                         .accessibilitySortPriority(3)
-                    Text(model.heroReason).font(.subheadline).foregroundStyle(.primary)
+                    Text(displayedReason).font(.subheadline).foregroundStyle(.primary)
                         .accessibilitySortPriority(2)
                     if let pain = model.visiblePainGuidance { painLink(pain) }
                 }

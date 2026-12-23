@@ -168,6 +168,8 @@ struct TodayDoneTests {
         #expect(await model.confirmRunLink(link, now: now))
         #expect(model.doneToday?.sessions.count == 1)
         #expect(model.nextAction == .reviewRun)
+        #expect(model.heroTitle == "Review today's planned run.")
+        #expect(model.heroReason == "A run remains on today's plan. Open Run details to review it.")
         #expect(model.scheduledRunsToday.count == 2)
         #expect(Set(model.scheduledRunsToday.compactMap(\.status)) == ["Completed"])
         let confirmed = try await store.profile().goal?.scheduledRuns ?? []
@@ -234,6 +236,58 @@ struct TodayDoneTests {
         #expect(model.doneToday?.title == "Rest logged")
         #expect(model.doneToday?.sessions.isEmpty == true)
         #expect(model.completedTrainingToday?.sessions.count == 1)
+    }
+
+    @Test func oldAmbiguousRunDoesNotDescribeTodaysRaceAsRecorded() async throws {
+        let yesterday = today.adding(days: -1, calendar: calendar)
+        let tomorrow = today.adding(days: 1, calendar: calendar)
+        let olderRun = RunActivity(
+            id: "old-run", source: .garmin, startedAt: morning.addingTimeInterval(-86_400),
+            durationSeconds: 1_800, distanceMeters: 5_000
+        )
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([
+            PlannedRun(day: today, purpose: .race, durationMinutes: 30),
+            PlannedRun(day: tomorrow, purpose: .easy, durationMinutes: 30, isOptional: true),
+            PlannedRun(day: tomorrow, purpose: .easy, durationMinutes: 30, isOptional: true),
+        ])
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let model = TodayModel(sources: [DoneSource(day: today, runs: [olderRun])], profiles: store, calendar: calendar)
+
+        await model.load(now: now)
+
+        #expect(CalendarDay(olderRun.startedAt, calendar: calendar) == yesterday)
+        #expect(model.nextAction == .reviewRun)
+        #expect(model.runLinkSuggestions.count == 2)
+        #expect(model.completedTrainingToday == nil)
+        #expect(model.heroTitle == "Review today's planned run.")
+        #expect(model.heroReason == "A run remains on today's plan. Open Run details to review it.")
+    }
+
+    @Test func sameDayRefreshRetainsCompletedRunWhileSourceReadIsSuspended() async throws {
+        let run = RunActivity(id: "gated-run", source: .garmin, startedAt: morning,
+                              durationSeconds: 1_800, distanceMeters: 5_000)
+        let source = SuspendedRunSource(day: today, runs: [run])
+        let model = TodayModel(sources: [source], profiles: TestStore(), calendar: calendar, format: format)
+        await model.load(now: now)
+        #expect(model.completedTrainingToday?.sessions.count == 1)
+
+        await source.pauseNextRunRead()
+        let refresh = Task { await model.load(now: now) }
+        await source.waitUntilPaused()
+        #expect(model.isLoading)
+        #expect(model.completedTrainingToday?.sessions.count == 1)
+        await source.resume()
+        await refresh.value
+        #expect(model.completedTrainingToday?.sessions.count == 1)
+
+        await source.replaceRuns([])
+        await model.load(now: now)
+        #expect(model.completedTrainingToday == nil)
+        await source.replaceRuns([run])
+        await model.load(now: now.addingTimeInterval(86_400))
+        #expect(model.completedTrainingToday == nil)
     }
 
     @Test func staleSuggestionCannotMoveARunOntoNewRest() async throws {
@@ -324,6 +378,48 @@ private struct FailingRunSource: MetricsSource {
     func isAvailable() async -> Bool { true }
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] { throw ReadError.unavailable }
+}
+
+private actor SuspendedRunSource: MetricsSource {
+    nonisolated let kind = DataSourceKind.garmin
+    let day: CalendarDay
+    private var activities: [RunActivity]
+    private var pausesNextRead = false
+    private var readStarted = false
+    private var startWaiter: CheckedContinuation<Void, Never>?
+    private var resumeWaiter: CheckedContinuation<Void, Never>?
+
+    init(day: CalendarDay, runs: [RunActivity]) {
+        self.day = day
+        activities = runs
+    }
+
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+        guard range.contains(day) else { return [] }
+        var metrics = DailyMetrics(day: day, sources: [.garmin])
+        metrics.sleepSeconds = 8 * 3_600
+        return [metrics]
+    }
+
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
+        if pausesNextRead {
+            pausesNextRead = false
+            readStarted = true
+            startWaiter?.resume()
+            startWaiter = nil
+            await withCheckedContinuation { resumeWaiter = $0 }
+        }
+        return activities.filter { start <= $0.startedAt && $0.startedAt < end }
+    }
+
+    func pauseNextRunRead() { pausesNextRead = true; readStarted = false }
+    func waitUntilPaused() async {
+        guard !readStarted else { return }
+        await withCheckedContinuation { startWaiter = $0 }
+    }
+    func resume() { resumeWaiter?.resume(); resumeWaiter = nil }
+    func replaceRuns(_ runs: [RunActivity]) { activities = runs }
 }
 
 private struct DoneSource: MetricsSource, CheckInRepository {

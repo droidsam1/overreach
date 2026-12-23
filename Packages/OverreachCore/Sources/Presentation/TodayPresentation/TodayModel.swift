@@ -804,7 +804,7 @@ public final class TodayModel {
         activeLoad = loadID
         activeLoadCount += 1
         isLoading = true
-        resetForLoad()
+        resetForLoad(today: CalendarDay(now, calendar: calendar))
         defer {
             if activeLoad == loadID {
                 isLoading = false
@@ -938,11 +938,11 @@ public final class TodayModel {
         return formatter.string(from: day.startDate(in: calendar))
     }
 
-    private func resetForLoad() {
+    private func resetForLoad(today: CalendarDay) {
         newSectionHints = []
         scheduledStrengthToday = nil
         pendingBlockStrength = nil
-        completedSessions = []
+        if loadedDay != today { completedSessions = [] }
         rotationSummary = nil
         scheduledRunsToday = []
         weekProgress = nil
