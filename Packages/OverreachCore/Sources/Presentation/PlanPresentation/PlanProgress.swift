@@ -50,12 +50,12 @@ public struct PlanProgress: Hashable, Sendable {
                 blockWeek: schedule.blockWeek, currentBlock: currentBlock
             ), now: now, calendar: calendar
         )
-        return make(progress.progress)
+        return make(progress.progress, calendar: calendar)
     }
 
-    static func make(_ progress: WeekProgress?) -> Self? {
+    static func make(_ progress: WeekProgress?, calendar: Calendar) -> Self? {
         let week = progress.flatMap(weekLine)
-        let block = progress?.block.map(blockLine)
+        let block = progress?.block.map { blockLine($0, calendar: calendar) }
         guard week != nil || block != nil else { return nil }
         return Self(week: week, block: block)
     }
@@ -74,10 +74,15 @@ public struct PlanProgress: Hashable, Sendable {
         )
     }
 
-    private static func blockLine(_ block: WeekProgress.BlockWeek) -> Line {
-        Line(
-            title: L10n.format("Block: week {1} of {2}", block.week, block.weeks),
-            accessibilityLabel: L10n.format("Week {1} of {2} of the block", block.week, block.weeks),
+    private static func blockLine(_ block: WeekProgress.BlockWeek, calendar: Calendar) -> Line {
+        let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).day().month(.abbreviated).year()
+        let start = block.start.startDate(in: calendar).formatted(style)
+        let end = block.end.startDate(in: calendar).formatted(style)
+        return Line(
+            title: L10n.format("Block: week {1} of {2} · {3}–{4}", block.week, block.weeks, start, end),
+            accessibilityLabel: L10n.format(
+                "Week {1} of {2} of the block, {3} to {4}", block.week, block.weeks, start, end
+            ),
             fraction: Double(block.week) / Double(block.weeks)
         )
     }
@@ -118,7 +123,9 @@ extension PlanModel {
     }
 
     /// This week's sessions and the block's week, for the top of Plan. `nil` without a plan.
-    public var progress: PlanProgress? { PlanProgress.make(weekProgress) }
+    public var progress: PlanProgress? {
+        weekSessionsAvailable ? PlanProgress.make(weekProgress, calendar: calendar) : nil
+    }
 
     /// The card that opens "Current block": the block, its week, this week's sessions split by activity and one line.
     public var blockSummary: PlanBlockSummary {

@@ -4,6 +4,14 @@ import Foundation
 import Testing
 import WorkoutPresentation
 
+private actor FailingWorkouts: WorkoutRepository {
+    private struct ReadFailed: Error {}
+
+    func sessions(from start: Date, to end: Date) async throws -> [StrengthSession] { throw ReadFailed() }
+    func save(_ session: StrengthSession) async throws { throw ReadFailed() }
+    func deleteSession(id: UUID) async throws { throw ReadFailed() }
+}
+
 private actor CheckIns: CheckInRepository {
     let stored: [CheckIn]
     init(_ stored: [CheckIn]) { self.stored = stored }
@@ -41,12 +49,18 @@ struct PlanFollowUpTests {
     }
 
     private func model(
-        sessionDays: [Int], today: Int, checkIns: [CheckIn] = []
+        sessionDays: [Int], today: Int, checkIns: [CheckIn] = [], blockStart: CalendarDay? = nil
     ) async throws -> (RoutinesModel, TestStore) {
-        let sessions = sessionDays.map { StrengthSession(name: "Upper", startedAt: date($0), routineID: upper.id) }
+        let sessions = sessionDays.map { day in
+            StrengthSession(
+                name: "Upper", startedAt: date(day), endedAt: date(day).addingTimeInterval(3_600), routineID: upper.id
+            )
+        }
         let store = TestStore(exercises: [squat], sessions: sessions, routines: [upper, lower, full])
         var profile = AthleteProfile()
-        profile.declaredBlocks = [block]
+        var activeBlock = block
+        if let blockStart { activeBlock.start = blockStart }
+        profile.declaredBlocks = [activeBlock]
         try await store.save(profile)
         let now = date(today)
         let model = RoutinesModel(
@@ -59,8 +73,31 @@ struct PlanFollowUpTests {
 
     @Test func showsThisWeeksSessions() async throws {
         let (model, _) = try await model(sessionDays: [0, 2, 4, 7], today: 9)
-        #expect(model.upNext?.weekProgress == "This week: 1 of 3 sessions")
+        #expect(model.upNext?.weekProgress == "This week: 1 of 3 strength sessions")
         #expect(model.planChecks.isEmpty)
+    }
+
+    @Test func workoutLabelsTheCalendarCountSeparatelyFromTheBlockReviewWeek() async throws {
+        let wednesday = start.adding(days: 2, calendar: calendar)
+        let (model, _) = try await model(
+            sessionDays: [2, 4, 6, 8, 11, 14], today: 15, blockStart: wednesday
+        )
+        #expect(model.upNext?.weekProgress == "This week: 1 of 3 strength sessions")
+        #expect(model.upNext?.detail == "Strength · week 2 of 6")
+    }
+
+    @Test func failedWorkoutHistoryIsNotShownAsZero() async throws {
+        let store = TestStore(exercises: [squat], routines: [upper, lower, full])
+        try await store.save(AthleteProfile(declaredBlocks: [block]))
+        let now = date(3)
+        let model = RoutinesModel(
+            routines: store, exercises: store, profiles: store, workouts: FailingWorkouts(),
+            calendar: calendar, clock: { now }
+        )
+
+        await model.load()
+
+        #expect(model.upNext?.weekProgress == "Strength history unavailable")
     }
 
     @Test func proposesAndAppliesFewerSessionsAndALongerBlock() async throws {
@@ -86,7 +123,7 @@ struct PlanFollowUpTests {
         await model.accept(model.planChecks[0])
         let saved = try #require(try await store.profile().declaredBlocks.first)
         #expect(saved.sessionsPerWeek == 1)
-        #expect(model.upNext?.weekProgress == "This week: 0 of 1 sessions")
+        #expect(model.upNext?.weekProgress == "This week: 0 of 1 strength sessions")
         #expect(model.planChecks.isEmpty)  // one a week is on track
     }
 

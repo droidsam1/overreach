@@ -220,10 +220,18 @@ public final class RoutinesModel {
         let history = today.adding(days: -Self.historyDays, calendar: calendar)
         let earliest = min(profile?.declaredBlocks.map(\.start).min() ?? today, history)
         let sessions: [StrengthSession]
+        let sessionsAvailable: Bool
         if let snapshot {
             sessions = snapshot.record.sessions
+            sessionsAvailable = !snapshot.sessionsFailed
         } else {
-            sessions = (try? await workouts?.sessions(from: earliest.startDate(in: calendar), to: now)) ?? []
+            do {
+                sessions = try await workouts?.sessions(from: earliest.startDate(in: calendar), to: now) ?? []
+                sessionsAvailable = true
+            } catch {
+                sessions = []
+                sessionsAvailable = false
+            }
         }
         guard let profile else {
             upNext = nil
@@ -256,6 +264,10 @@ public final class RoutinesModel {
             blocks: profile.declaredBlocks, sessions: sessions, checkIns: recentCheckIns, today: today,
             readiness: assessment, sessionDue: dueRoutine != nil, calendar: calendar
         )
+        let calendarProgress = StrengthPlanningAssessment.calendar(
+            .init(strength: profile.goal?.scheduledStrength ?? [], sessions: sessions, currentBlock: planned?.block),
+            now: now, sessionsAvailable: sessionsAvailable, calendar: calendar
+        )
         let planToday = dueRoutine.flatMap { routine in
             assessment.map { PlanToday(session: routine.name, readiness: $0) }
         }
@@ -281,7 +293,7 @@ public final class RoutinesModel {
                 title: planned.routine.name,
                 detail: detail,
                 exerciseList: planned.routine.exerciseIDs.compactMap { names[$0] }.joined(separator: ", "),
-                weekProgress: review.flatMap(PlanFollowUpText.weekProgress)
+                weekProgress: PlanFollowUpText.weekProgress(calendarProgress)
             )
         }
         sections = makeSections(

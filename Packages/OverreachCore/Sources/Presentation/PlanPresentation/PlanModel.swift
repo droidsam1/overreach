@@ -341,16 +341,18 @@ public final class PlanModel {
         let load = UUID()
         activeLoad = load
         weekSessionsAvailable = false
+        importedPlanProgress = []
         do {
             let loadedProfile = try await profiles.profile()
             guard activeLoad == load else { return }
             profile = loadedProfile
+            let now = clock()
+            importedPlanProgress = ImportedPlanProgressRow.unavailableRows(profile, at: now, in: calendar)
             resetRunningPlanEditor()
             hasTargetDate = profile.goal?.targetDate != nil
             if let day = profile.goal?.targetDate { targetDate = day.startDate(in: calendar) }
             catalog = try await exercises.allExercises()
             exerciseNames = Exercise.displayNames(catalog)
-            let now = clock()
             let day = CalendarDay(now, calendar: calendar)
             let start: Date = profile.countsBreaksAutomatically ? .distantPast
                 : day.adding(days: -TrainingRecordLoader.historyDays, calendar: calendar).startDate(in: calendar)
@@ -661,9 +663,7 @@ public final class PlanModel {
             planned: profile.goal?.scheduledRuns.filter { $0.day == today && !$0.isPostponed } ?? [],
             exercises: catalog, now: now, calendar: calendar
         )
-        importedPlanProgress = blockProgress.map {
-            ImportedPlanProgressRow(block: $0.block, weeks: $0.weeks, calendar: calendar)
-        }
+        importedPlanProgress = ImportedPlanProgressRow.availableRows(blockProgress, in: calendar)
         skillGoalRows = makeSkillGoalRows(routines: routines, sessions: sessions)
         currentBlock = analysis.currentBlock
         updateMuscleBalance(

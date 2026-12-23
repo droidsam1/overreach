@@ -120,7 +120,10 @@ let package = Package(
         ),
         .testTarget(
             name: "RecordedActivityIntegrationTests",
-            dependencies: ["HistoryPresentation", "TodayPresentation", "PresentationKit", "Domain", "Fixtures"]
+            dependencies: [
+                "HistoryPresentation", "TodayPresentation", "PlanPresentation", "WorkoutPresentation",
+                "PresentationKit", "Domain", "Fixtures",
+            ]
         ),
         .testTarget(name: "PresentationKitTests", dependencies: ["PresentationKit", "Domain"]),
         .testTarget(

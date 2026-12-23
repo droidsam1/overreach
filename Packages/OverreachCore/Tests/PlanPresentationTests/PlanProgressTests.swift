@@ -23,6 +23,15 @@ struct PlanProgressTests {
         return CalendarDay(date, calendar: calendar)
     }
 
+    private func blockWeekTitle(_ week: Int, of weeks: Int) -> String {
+        let first = day(9).adding(days: (week - 1) * 7, calendar: calendar)
+        let last = first.adding(days: 6, calendar: calendar)
+        let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).day().month(.abbreviated).year()
+        let start = first.startDate(in: calendar).formatted(style)
+        let end = last.startDate(in: calendar).formatted(style)
+        return "Block: week \(week) of \(weeks) · \(start)–\(end)"
+    }
+
     private func session(_ routine: UUID, on number: Int) -> StrengthSession {
         let start = day(number).startDate(in: calendar).addingTimeInterval(8 * 3_600)
         return StrengthSession(
@@ -105,8 +114,10 @@ struct PlanProgressTests {
     @Test func showsTheWeekOfADeclaredBlock() throws {
         let block = TrainingBlock(focus: .strength, start: day(9), plannedWeeks: 5, isDeclared: true)
         let line = try #require(progress(block: block)?.block)
-        #expect(line.title == "Block: week 2 of 5")
-        #expect(line.accessibilityLabel == "Week 2 of 5 of the block")
+        #expect(line.title == blockWeekTitle(2, of: 5))
+        let interval = blockWeekTitle(2, of: 5).components(separatedBy: " · ").last ?? ""
+        let spokenInterval = interval.replacingOccurrences(of: "–", with: " to ")
+        #expect(line.accessibilityLabel == "Week 2 of 5 of the block, \(spokenInterval)")
         #expect(line.fraction == 0.4)
     }
 
@@ -138,13 +149,14 @@ struct PlanProgressTests {
     @Test func theBlockSummaryReadsAsOneSentence() throws {
         let block = TrainingBlock(focus: .strength, start: day(9), plannedWeeks: 5, isDeclared: true)
         let plan = try #require(progress(blockWeek: (planned: 3, done: 1), block: block))
+        let blockLine = try #require(plan.block)
         let summary = PlanBlockSummary(
             title: "Strength", since: "Since 9 Nov 2026", week: plan.week, block: plan.block
         )
-        #expect(summary.blockLine == "Block: week 2 of 5")
+        #expect(summary.blockLine == blockWeekTitle(2, of: 5))
         #expect(summary.weekLine == "This week: 1 of 3 sessions")
         #expect(summary.hasBar)
-        #expect(summary.accessibilityLabel == "Strength, Week 2 of 5 of the block, Since 9 Nov 2026, "
+        #expect(summary.accessibilityLabel == "Strength, \(blockLine.accessibilityLabel), Since 9 Nov 2026, "
             + "1 of 3 sessions done this week")
     }
 

@@ -46,6 +46,24 @@ extension AppContainer {
                 kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: run
             )
         }
+        if CommandLine.arguments.contains("-ui-testing-periods"),
+           let squat = exercises.first(where: { $0.name == "Squat (Barbell)" }) {
+            let routine = Routine(name: "Lower", exerciseIDs: [squat.id])
+            routines = [routine]
+            let calendar = Calendar.current
+            let today = CalendarDay(Date(), calendar: calendar)
+            let weekStart = calendar.dateInterval(of: .weekOfYear, for: today.startDate(in: calendar))?.start
+                ?? today.startDate(in: calendar)
+            let blockStart = CalendarDay(weekStart, calendar: calendar).adding(days: -13, calendar: calendar)
+            profile.declaredBlocks = [TrainingBlock(
+                focus: .strength, start: blockStart, plannedWeeks: 4, isDeclared: true, name: "Base",
+                routineIDs: [routine.id], sessionsPerWeek: 2, minSessionsPerWeek: 2, maxSessionsPerWeek: 3
+            )]
+            let optionalRun = PlannedRun(day: today, purpose: .easy, isOptional: true)
+            var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+            goal.setRunningSchedule([optionalRun])
+            profile.goal = goal
+        }
         if CommandLine.arguments.contains("-ui-testing-equipment"),
            let row = exercises.first(where: { $0.name == "Seated Row (Cable)" }) {
             // Pin the prescription so the equipment UI test exercises load adjustment independently of defaults.
@@ -62,6 +80,12 @@ extension AppContainer {
             sessions = [StrengthSession(
                 name: "Baseline strength", startedAt: start, endedAt: start.addingTimeInterval(1_800),
                 entries: [ExerciseEntry(exerciseID: bench.id, sets: [WorkoutSet(weightKg: 50, reps: 8, rpe: 7)])]
+            )]
+        }
+        if CommandLine.arguments.contains("-ui-testing-periods"), let routine = routines.first {
+            let began = Calendar.current.startOfDay(for: Date()).addingTimeInterval(600)
+            sessions = [StrengthSession(
+                name: routine.name, startedAt: began, endedAt: began.addingTimeInterval(1_800), routineID: routine.id
             )]
         }
         let store = InMemoryStore(exercises: exercises, sessions: sessions, profile: profile, routines: routines)

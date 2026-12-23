@@ -42,9 +42,23 @@ candidate already scheduled in the block week. `StrengthPlanningAssessmentTests`
 midweek rollover fixture: a block starting 30 December, with two completed sessions, reaches its 2-session target
 by Monday 4 January while the new calendar week remains at 0/2.
 
-When another surface displays the same training fact, reuse the application query and test both surfaces against
-the same input. Name the period and data availability in the answer when they change its meaning. The repository
-check prevents direct presentation calls to the two block-strength rules now wrapped by the service.
+## Progress period consumers
+
+| Surface | Count | Period shown |
+| --- | --- | --- |
+| Today week card | Required strength and runs | User-calendar week |
+| Plan week line | Required strength and runs | User-calendar week |
+| Workout `Up next` | Required strength | User-calendar week, with strength named |
+| Plan `Current block` | Block week number | Seven days from block start |
+| Recovery & Progress imported plan rows | Sessions by block week | Block week number and date interval |
+| AI exchange week rows | Calendar summary and planned work | `weekStart` date in the user's calendar |
+
+`This week` is reserved for calendar-week answers. A block week keeps its own number and date interval in Progress;
+its session counts never stand in for the calendar count in Workout. A failed session read is unavailable, not zero.
+When another surface displays one of these facts, reuse `StrengthPlanningAssessment.calendar` and test both surfaces
+against the same fixture. Add a row and a cross-model assertion to `RecordedActivityIntegrationTests` when a new
+screen displays a training period; add a seeded simulator assertion for its final SwiftUI label in `App/UITests`.
+The repository check prevents direct presentation calls to the block-strength rules now wrapped by the service.
 
 ## Target shape
 

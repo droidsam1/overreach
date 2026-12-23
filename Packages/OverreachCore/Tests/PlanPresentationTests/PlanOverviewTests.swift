@@ -4,6 +4,14 @@ import Foundation
 import PlanPresentation
 import Testing
 
+private actor PlanProgressReadFailure: WorkoutRepository {
+    private struct ReadFailed: Error {}
+
+    func sessions(from start: Date, to end: Date) async throws -> [StrengthSession] { throw ReadFailed() }
+    func save(_ session: StrengthSession) async throws { throw ReadFailed() }
+    func deleteSession(id: UUID) async throws { throw ReadFailed() }
+}
+
 @MainActor
 @Suite("Plan overview")
 struct PlanOverviewTests {
@@ -12,6 +20,15 @@ struct PlanOverviewTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
         return calendar
+    }
+
+    private func blockWeekTitle(start: CalendarDay, week: Int) -> String {
+        let first = start.adding(days: (week - 1) * 7, calendar: calendar)
+        let last = first.adding(days: 6, calendar: calendar)
+        let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).day().month(.abbreviated).year()
+        let startText = first.startDate(in: calendar).formatted(style)
+        let endText = last.startDate(in: calendar).formatted(style)
+        return "Block week \(week) · \(startText)–\(endText)"
     }
 
     private func model(goal: TrainingGoal? = nil) async throws -> (PlanModel, TestStore) {
@@ -191,9 +208,64 @@ struct PlanOverviewTests {
         let row = try #require(model.importedPlanProgress.first)
         #expect(model.hasProgress)
         #expect(row.title.hasPrefix("Strength phase"))
-        #expect(row.summary == "0 completed / 2 planned")
-        #expect(row.weeks.map(\.title) == ["This week"])
+        #expect(row.summary == "Through block week 1: 0 completed / 2 planned")
+        #expect(row.weeks.map(\.title) == [blockWeekTitle(start: day, week: 1)])
         #expect(model.progressSummary == row.summary)
+    }
+
+    @Test func accumulatedRowsNameElapsedBlockWeeksAndKeepExtraSessionsVisible() async throws {
+        let day = CalendarDay(now, calendar: calendar)
+        let routine = Routine(name: "Base")
+        let start = day.adding(days: -14, calendar: calendar)
+        let block = TrainingBlock(
+            focus: .strength, start: start, plannedWeeks: 4, isDeclared: true, name: "Base",
+            routineIDs: [routine.id], sessionsPerWeek: 2
+        )
+        let times: [(offset: Int, hour: Int)] = [(0, 7), (0, 10), (1, 7), (7, 7), (14, 7), (14, 10), (14, 13)]
+        let sessions = times.map { offset, hour in
+            let startedAt = start.adding(days: offset, calendar: calendar).startDate(in: calendar)
+                .addingTimeInterval(Double(hour) * 3_600)
+            return StrengthSession(
+                name: routine.name, startedAt: startedAt, endedAt: startedAt.addingTimeInterval(3_600),
+                routineID: routine.id
+            )
+        }
+        let store = TestStore(sessions: sessions, routines: [routine])
+        try await store.save(AthleteProfile(declaredBlocks: [block]))
+        let fixedNow = day.startDate(in: calendar).addingTimeInterval(20 * 3_600)
+        let model = PlanModel(
+            profiles: store, workouts: store, exercises: store, progression: store, routines: store,
+            clock: { fixedNow }, calendar: calendar
+        )
+
+        await model.load()
+
+        let row = try #require(model.importedPlanProgress.first)
+        #expect(row.summary == "Through block week 3: 7 completed / 6 planned · Extra sessions: 2")
+        #expect(row.fraction == 5.0 / 6.0)
+        #expect(row.weeks.first?.title == blockWeekTitle(start: start, week: 3))
+    }
+
+    @Test func failedHistoryKeepsTheBlockPeriodButMarksItsCountsUnavailable() async throws {
+        let store = TestStore(routines: [Routine(name: "Base")])
+        let routine = try #require(try await store.allRoutines().first)
+        let block = TrainingBlock(
+            focus: .strength, start: CalendarDay(now, calendar: calendar), plannedWeeks: 4, isDeclared: true,
+            routineIDs: [routine.id]
+        )
+        try await store.save(AthleteProfile(declaredBlocks: [block]))
+        let model = PlanModel(
+            profiles: store, workouts: PlanProgressReadFailure(), exercises: store, progression: store, routines: store,
+            clock: { now }, calendar: calendar
+        )
+
+        await model.load()
+
+        let row = try #require(model.importedPlanProgress.first)
+        #expect(row.summary == "Strength history unavailable")
+        #expect(row.fraction == nil)
+        #expect(row.weeks.first?.title == blockWeekTitle(start: block.start, week: 1))
+        #expect(row.weeks.first?.summary == "Strength history unavailable")
     }
 
     @Test func withoutHistoryProgressSaysSoInsteadOfShowingNothing() async throws {

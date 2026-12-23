@@ -74,6 +74,8 @@ public struct WeekProgress: Hashable, Sendable {
         /// 1-based.
         public let week: Int
         public let weeks: Int
+        public let start: CalendarDay
+        public let end: CalendarDay
     }
 
     public struct Inputs: Sendable {
@@ -228,6 +230,10 @@ public struct WeekProgress: Hashable, Sendable {
         ).day ?? 0
         let week = elapsed / 7 + 1
         guard week <= weeks else { return nil }
-        return BlockWeek(focus: block.focus, name: block.name, week: week, weeks: weeks)
+        let start = block.start.adding(days: (week - 1) * 7, calendar: calendar)
+        return BlockWeek(
+            focus: block.focus, name: block.name, week: week, weeks: weeks,
+            start: start, end: start.adding(days: 6, calendar: calendar)
+        )
     }
 }
