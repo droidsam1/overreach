@@ -148,6 +148,33 @@ struct TrainingPeriodParityTests {
         #expect(today.yourWeek?.summary == "1 of 2 sessions")
     }
 
+    @Test func coldFailureKeepsTheBlockAndRunScopeWithoutMarkingStrengthMissed() async throws {
+        let calendar = calendar(firstWeekday: 2)
+        let now = date(pivot, calendar: calendar)
+        let yesterday = pivot.adding(days: -1, calendar: calendar)
+        let block = TrainingBlock(focus: .strength, start: yesterday, plannedWeeks: 2, isDeclared: true,
+                                  routineIDs: [firstRoutine.id], sessionsPerWeek: 2)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setStrengthSchedule([PlannedStrength(day: yesterday, routineID: firstRoutine.id)])
+        goal.setRunningSchedule([PlannedRun(day: pivot, purpose: .easy, durationMinutes: 30)])
+        let store = TestStore(routines: [firstRoutine])
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
+        let workouts = ToggleWorkoutRead([])
+        await workouts.setFails(true)
+        let plan = PlanModel(profiles: store, workouts: workouts, exercises: store, progression: store,
+                             routines: store, clock: { now }, calendar: calendar)
+        let today = TodayModel(sources: [], profiles: store, workouts: workouts, routines: store, calendar: calendar)
+        await plan.load()
+        await today.load(now: now)
+        #expect(plan.progress?.block != nil)
+        #expect(plan.weekDays.first { $0.id == yesterday }?.state == .plannedStrength)
+        #expect(today.yourWeek?.days.first { $0.id == yesterday }?.state == .plannedStrength)
+        let line = try #require(plan.progress?.week)
+        #expect(line.title == "Strength history unavailable · 0 of 1 runs")
+        #expect(line.accessibilityLabel == line.title)
+        #expect(today.yourWeek?.summary == line.title)
+    }
+
     @Test func failedStrengthReadDoesNotBecomeZeroAndRecoveryRestoresCounts() async throws {
         let calendar = calendar(firstWeekday: 2)
         let start = CalendarDay(year: 2027, month: 1, day: 6)

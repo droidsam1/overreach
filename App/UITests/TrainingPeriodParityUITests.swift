@@ -45,23 +45,20 @@ final class TrainingPeriodParityUITests: XCTestCase {
 
             let recovery = app.tabBars.buttons.element(boundBy: 4)
             recovery.tap()
-            let progress = app.descendants(matching: .any).matching(
-                NSPredicate(format: "label == %@", progressLink)
-            ).firstMatch
+            let progress = app.buttons["recovery.progress"]
+            for _ in 0..<5 where !progress.isHittable { app.swipeUp() }
             XCTAssertTrue(progress.waitForExistence(timeout: 10))
-            for _ in 0..<4 where !progress.isHittable { app.swipeUp() }
+            XCTAssertTrue(progress.label.contains(progressLink))
             progress.tap()
-            let blockLabel = app.descendants(matching: .any).matching(
-                NSPredicate(format: "label CONTAINS %@", elapsedLabel)
-            ).firstMatch
-            for _ in 0..<6 where !blockLabel.isHittable { app.swipeUp() }
-            XCTAssertTrue(blockLabel.waitForExistence(timeout: 10))
-            XCTAssertTrue(blockLabel.label.contains(elapsedLabel))
-            blockLabel.tap()
-            let periodRow = app.descendants(matching: .any).matching(
-                NSPredicate(format: "label CONTAINS %@", periodLabel)
-            ).firstMatch
+            let disclosure = app.buttons["progress.block.disclosure"]
+            for _ in 0..<8 where !disclosure.isHittable { app.swipeUp() }
+            XCTAssertTrue(disclosure.waitForExistence(timeout: 10))
+            XCTAssertTrue(disclosure.label.contains(elapsedLabel))
+            disclosure.tap()
+            let periodRow = app.descendants(matching: .any)
+                .matching(identifier: "progress.block.week").firstMatch
             XCTAssertTrue(periodRow.waitForExistence(timeout: 10))
+            XCTAssertTrue(periodRow.label.contains(periodLabel))
             XCTAssertTrue(periodRow.label.contains(weekCount))
             app.terminate()
         }

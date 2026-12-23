@@ -103,7 +103,8 @@ struct TrainFromPlanTests {
         let next = try #require(model.upNext)
         #expect(next.routine.id == lower.id)
         #expect(next.title == "Lower")
-        #expect(next.detail == "Strength · week 2 of 6 · 19 Sep 2026–25 Sep 2026")
+        let interval = expectedBlockInterval(year: 2026, month: 9, from: 19, to: 25, calendar: calendar)
+        #expect(next.detail == "Strength · week 2 of 6 · \(interval)")
         #expect(next.exerciseList == "Row")
     }
 

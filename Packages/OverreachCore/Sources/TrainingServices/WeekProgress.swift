@@ -90,6 +90,7 @@ public struct WeekProgress: Hashable, Sendable {
         /// The block's weekly target and sessions done, used when no entry is dated this week.
         public var blockWeek: (planned: Int, done: Int)?
         public var currentBlock: TrainingBlock?
+        var sessionsAvailable = true
 
         public init(
             strength: [PlannedStrength] = [], runs: [PlannedRun] = [], sessions: [StrengthSession] = [],
@@ -183,7 +184,8 @@ public struct WeekProgress: Hashable, Sendable {
                 plannedStrength: requiredStrength,
                 plannedRun: requiredRun,
                 plannedOptionalStrength: optionalStrength,
-                plannedOptionalRun: optionalRun, missedStrength: day < today && requiredStrength,
+                plannedOptionalRun: optionalRun,
+                missedStrength: inputs.sessionsAvailable && day < today && requiredStrength,
                 missedRun: day < today && requiredRun, referenceDay: today,
                 isDeload: inputs.deloadDays.contains(day)
             )

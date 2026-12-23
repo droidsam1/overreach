@@ -244,13 +244,6 @@ public final class PlanModel {
         }
     }
 
-    /// "Hypertrophy (detected)"; `nil` without training.
-    public var currentBlockTitle: String? {
-        currentBlock.map { $0.focus.displayName + ($0.isDeclared ? "" : " " + L10n.text("(detected)")) }
-    }
-
-    public var currentBlockStart: Date? { currentBlock?.start.startDate(in: calendar) }
-
     public var next: NextBlockState? {
         guard let suggestion else { return nil }
         let when = suggestion.switchInWeeks == 0
@@ -340,12 +333,17 @@ public final class PlanModel {
     public func load() async {
         let load = UUID()
         activeLoad = load
-        weekSessionsAvailable = false; weekSessions = []; recentRuns = []; importedPlanProgress = []
+        weekSessionsAvailable = false
+        weekSessions = []
+        recentRuns = []
+        importedPlanProgress = []
+        currentBlock = nil
         do {
             let loadedProfile = try await profiles.profile()
             guard activeLoad == load else { return }
             profile = loadedProfile
             let now = clock()
+            currentBlock = declaredCalendarBlock(at: now)
             importedPlanProgress = ImportedPlanProgressRow.unavailableRows(profile, at: now, in: calendar)
             resetRunningPlanEditor()
             hasTargetDate = profile.goal?.targetDate != nil
@@ -664,7 +662,7 @@ public final class PlanModel {
         )
         importedPlanProgress = ImportedPlanProgressRow.availableRows(blockProgress, in: calendar)
         skillGoalRows = makeSkillGoalRows(routines: routines, sessions: sessions)
-        currentBlock = analysis.currentBlock
+        currentBlock = declaredBlock ?? analysis.currentBlock.flatMap { $0.isDeclared ? nil : $0 }
         updateMuscleBalance(
             block: settingsLoaded ? analysis.currentBlock : nil, routines: routines,
             exercises: exercises, settings: settings

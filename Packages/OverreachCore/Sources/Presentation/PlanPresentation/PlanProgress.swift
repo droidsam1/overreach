@@ -1,3 +1,4 @@
+import Analytics
 import Domain
 import Foundation
 import PresentationKit
@@ -71,7 +72,8 @@ public struct PlanProgress: Hashable, Sendable {
             : L10n.format("Strength history unavailable · {1} of {2} runs", done, planned)
         return Line(
             title: title,
-            accessibilityLabel: L10n.format("{1} of {2} sessions done this week", done, planned),
+            accessibilityLabel: strengthAvailable
+                ? L10n.format("{1} of {2} sessions done this week", done, planned) : title,
             fraction: fraction,
             strengthSegment: hasSplit && strengthAvailable
                 ? min(1, Double(progress.strengthDone) / Double(planned)) : 0,
@@ -123,6 +125,18 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
 }
 
 extension PlanModel {
+    /// "Hypertrophy (detected)"; `nil` without training.
+    public var currentBlockTitle: String? {
+        currentBlock.map { $0.focus.displayName + ($0.isDeclared ? "" : " " + L10n.text("(detected)")) }
+    }
+
+    public var currentBlockStart: Date? { currentBlock?.start.startDate(in: calendar) }
+
+    func declaredCalendarBlock(at date: Date) -> TrainingBlock? {
+        let today = CalendarDay(date, calendar: calendar)
+        return PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
+    }
+
     public var weekDays: [PlanWeekDay] {
         weekProgress?.days.map { PlanWeekDay($0, calendar: calendar) } ?? []
     }
@@ -199,13 +213,13 @@ extension PlanModel {
 
     private func weekProgress(through now: Date, runs: [RunActivity]) -> WeekProgress? {
         let goal = profile.goal.flatMap { $0.kind == .hybrid ? $0 : nil }
-        return WeekProgress.make(
+        return StrengthPlanningAssessment.calendar(
             .init(
                 strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
                 sessions: weekSessions, recordedRuns: runs, restDays: profile.restDays,
-                currentBlock: currentBlock
-            ), now: now, calendar: calendar
-        )
+                currentBlock: declaredCalendarBlock(at: now)
+            ), now: now, sessionsAvailable: weekSessionsAvailable, calendar: calendar
+        ).progress
     }
 }
 

@@ -72,6 +72,7 @@ public struct PlanProgressView<Performance: View>: View {
                                             Text(week.summary).foregroundStyle(.secondary)
                                         }
                                         .accessibilityElement(children: .combine)
+                                        .accessibilityIdentifier("progress.block.week")
                                     }
                                 } label: {
                                     VStack(alignment: .leading, spacing: Spacing.xSmall) {
@@ -87,6 +88,7 @@ public struct PlanProgressView<Performance: View>: View {
                                     }
                                     .accessibilityElement(children: .combine)
                                 }
+                                .accessibilityIdentifier("progress.block.disclosure")
                             }
                         }
                     }

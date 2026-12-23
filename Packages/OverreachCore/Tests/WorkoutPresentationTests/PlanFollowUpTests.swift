@@ -83,7 +83,8 @@ struct PlanFollowUpTests {
             sessionDays: [2, 4, 6, 8, 11, 14], today: 15, blockStart: wednesday
         )
         #expect(model.upNext?.weekProgress == "This week: 1 of 3 strength sessions")
-        #expect(model.upNext?.detail == "Strength · week 2 of 6 · 13 Jan 2027–19 Jan 2027")
+        let interval = expectedBlockInterval(year: 2027, month: 1, from: 13, to: 19, calendar: calendar)
+        #expect(model.upNext?.detail == "Strength · week 2 of 6 · \(interval)")
     }
 
     @Test func failedWorkoutHistoryIsNotShownAsZero() async throws {
