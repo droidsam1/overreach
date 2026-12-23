@@ -46,6 +46,16 @@ extension AppContainer {
                 kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: run
             )
         }
+        let ambiguousTodayRun = CommandLine.arguments.contains("-ui-testing-today-ambiguous-run")
+        if ambiguousTodayRun {
+            let today = CalendarDay(Date())
+            var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+            goal.setRunningSchedule([
+                PlannedRun(day: today, purpose: .easy, durationMinutes: 30, isOptional: true),
+                PlannedRun(day: today, purpose: .long, durationMinutes: 45, isOptional: true),
+            ])
+            profile.goal = goal
+        }
         if CommandLine.arguments.contains("-ui-testing-equipment"),
            let row = exercises.first(where: { $0.name == "Seated Row (Cable)" }) {
             // Pin the prescription so the equipment UI test exercises load adjustment independently of defaults.
@@ -69,7 +79,8 @@ extension AppContainer {
             workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
             routines: store, backupDestination: UITestingSystemServices(),
             restAlerts: UITestingSystemServices(), health: UITestingSystemServices(),
-            onboardingStatus: status, metricsSources: baseline ? [VisualBaselineSource()] : []
+            onboardingStatus: status,
+            metricsSources: ambiguousTodayRun ? [AmbiguousTodayRunSource()] : (baseline ? [VisualBaselineSource()] : [])
         )
     }
 
@@ -87,6 +98,30 @@ extension AppContainer {
             )
         }
         return InMemoryStore(sessions: sessions)
+    }
+}
+
+/// A fixed synthetic activity that matches two optional prescriptions, leaving both links for explicit review.
+private struct AmbiguousTodayRunSource: MetricsSource {
+    let kind = DataSourceKind.appleHealth
+
+    func isAvailable() async -> Bool { true }
+
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+        let today = CalendarDay(Date())
+        guard range.contains(today) else { return [] }
+        var metrics = DailyMetrics(day: today, sources: [.appleHealth])
+        metrics.sleepSeconds = 8 * 3_600
+        return [metrics]
+    }
+
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
+        let startedAt = Date().addingTimeInterval(-4 * 3_600)
+        guard start <= startedAt, startedAt <= end else { return [] }
+        return [RunActivity(
+            id: "ui-today-ambiguous-run", source: .appleHealth, name: "Run",
+            startedAt: startedAt, durationSeconds: 1_800, distanceMeters: 5_000
+        )]
     }
 }
 

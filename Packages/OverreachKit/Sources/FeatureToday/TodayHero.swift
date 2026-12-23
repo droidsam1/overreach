@@ -46,18 +46,23 @@ struct TodayHero<Action: View>: View {
     }
 
     var body: some View {
-        Card(tone: tone) {
-            VStack(alignment: .leading, spacing: Spacing.medium) {
-                summary
-                if let notice = model.symptomAdviceNotice {
-                    Text(verbatim: notice).font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            Card(tone: tone) {
+                VStack(alignment: .leading, spacing: Spacing.medium) {
+                    summary
+                    if let notice = model.symptomAdviceNotice {
+                        Text(verbatim: notice).font(.caption).foregroundStyle(.secondary)
+                    }
+                    if let done {
+                        TodayDoneSummary(done: done, tone: tone)
+                    } else {
+                        signals
+                        action
+                    }
                 }
-                if let done {
-                    TodayDoneSummary(done: done, tone: tone)
-                } else {
-                    signals
-                    action
-                }
+            }
+            if done == nil {
+                TodayRecordedWorkSummary(done: model.completedTrainingToday)
             }
         }
         .haptic(.completed, trigger: celebrates) { _, new in new }
@@ -158,25 +163,34 @@ struct TodayHero<Action: View>: View {
 
 /// A card of the same size while Today loads, so the screen does not jump when the verdict arrives.
 struct TodayHeroPlaceholder: View {
+    let completed: TodayDone?
+
+    init(completed: TodayDone? = nil) {
+        self.completed = completed
+    }
+
     var body: some View {
-        Card(tone: .neutral) {
-            VStack(alignment: .leading, spacing: Spacing.medium) {
-                HStack(alignment: .top, spacing: Spacing.medium) {
-                    Circle().frame(width: 88, height: 88)
-                    VStack(alignment: .leading, spacing: Spacing.small) {
-                        Text(verbatim: String(repeating: "•", count: 6))
-                        Text(verbatim: String(repeating: "•", count: 20)).font(.title2.weight(.heavy))
-                        Text(verbatim: String(repeating: "•", count: 48)).font(.subheadline)
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            Card(tone: .neutral) {
+                VStack(alignment: .leading, spacing: Spacing.medium) {
+                    HStack(alignment: .top, spacing: Spacing.medium) {
+                        Circle().frame(width: 88, height: 88)
+                        VStack(alignment: .leading, spacing: Spacing.small) {
+                            Text(verbatim: String(repeating: "•", count: 6))
+                            Text(verbatim: String(repeating: "•", count: 20)).font(.title2.weight(.heavy))
+                            Text(verbatim: String(repeating: "•", count: 48)).font(.subheadline)
+                        }
                     }
+                    RoundedRectangle(cornerRadius: Radius.tile).frame(height: 96)
+                    RoundedRectangle(cornerRadius: Radius.tile).frame(height: 48)
                 }
-                RoundedRectangle(cornerRadius: Radius.tile).frame(height: 96)
-                RoundedRectangle(cornerRadius: Radius.tile).frame(height: 48)
             }
+            .redacted(reason: .placeholder)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Loading Today…"))
+            .accessibilityAddTraits(.updatesFrequently)
+            TodayRecordedWorkSummary(done: completed)
         }
-        .redacted(reason: .placeholder)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Loading Today…"))
-        .accessibilityAddTraits(.updatesFrequently)
     }
 }
 

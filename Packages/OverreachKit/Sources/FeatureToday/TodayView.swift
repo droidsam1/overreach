@@ -660,7 +660,7 @@ public struct TodayView: View {
                 }
             )
         } else {
-            TodayHeroPlaceholder()
+            TodayHeroPlaceholder(completed: model.completedTrainingToday)
         }
     }
 

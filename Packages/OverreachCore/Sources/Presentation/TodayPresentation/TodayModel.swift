@@ -132,8 +132,8 @@ public final class TodayModel {
     /// Today was marked as a deliberate rest (ADR-0041, rule 7).
     public private(set) var restLoggedToday = false
     /// Tomorrow's planned session, for the calm confirmation after logging rest.
-    private var tomorrowSessions: [TodayDone.NextSession] = []
-    private var completedSessions: [TodayDone.Session] = []
+    var tomorrowSessions: [TodayDone.NextSession] = []
+    var completedSessions: [TodayDone.Session] = []
     /// Whether a Garmin account is connected (ADR-0022).
     public private(set) var isGarminConnected = false
     /// What the record holds, for the sections that need data (ADR-0041, rule 6).
@@ -471,18 +471,6 @@ public final class TodayModel {
         guard case let .startStrength(routine) = nextAction, pendingBlockStrength?.routine.id == routine.id
         else { return nil }
         return pendingBlockStrength
-    }
-
-    public var doneToday: TodayDone? {
-        switch nextAction {
-        case .restLogged:
-            TodayDone(title: L10n.text("Rest logged"), sessions: [], tomorrow: tomorrowSessions)
-        case .trainedToday:
-            TodayDone(title: completedSessions.first?.title ?? heroTitle, sessions: completedSessions,
-                      tomorrow: tomorrowSessions)
-        default:
-            nil
-        }
     }
 
     public func primaryActionTitle(continuing workout: WorkoutContinuation? = nil) -> String? {
@@ -954,6 +942,7 @@ public final class TodayModel {
         newSectionHints = []
         scheduledStrengthToday = nil
         pendingBlockStrength = nil
+        completedSessions = []
         rotationSummary = nil
         scheduledRunsToday = []
         weekProgress = nil
@@ -1219,10 +1208,10 @@ public final class TodayModel {
     private func updateCompletedSessions(
         record: TrainingRecord, runs: [PlannedRun], lift: PlannedStrength?, profile: AthleteProfile?, now: Date
     ) {
-        completedSessions = heroTrainingAction == .trainedToday ? TodayDone.completedSessions(
+        completedSessions = TodayDone.completedSessions(
             record, plannedRuns: runs, strengthPlan: lift, effortScale: profile?.effortScale ?? .rpe,
             today: calendar.startOfDay(for: now)...now, format: format
-        ) : []
+        )
     }
 
     /// Records today as a deliberate rest. The hero then shows a calm confirmation (ADR-0041, rule 7).

@@ -126,6 +126,86 @@ struct TodayDoneTests {
         #expect(schedule.first { $0.id == early.id }?.completion?.matches(run) == true)
     }
 
+    @Test func ambiguousRunStaysVisibleWhileTodayOffersReviewAndAnotherRunIsPending() async throws {
+        let first = PlannedRun(day: today, purpose: .easy, durationMinutes: 30, isOptional: true)
+        let second = PlannedRun(day: today, purpose: .easy, durationMinutes: 30, isOptional: true)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([first, second])
+        let run = RunActivity(id: "watch", source: .garmin, startedAt: morning,
+                              durationSeconds: 1_800, distanceMeters: 5_000)
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let model = TodayModel(
+            sources: [DoneSource(day: today, runs: [run]), FailingRunSource()],
+            profiles: store, calendar: calendar, format: format
+        )
+
+        await model.load(now: now)
+
+        #expect(model.nextAction == .reviewRun)
+        #expect(model.primaryActionTitle() == "Review today's run")
+        #expect(model.doneToday?.title == "Run completed")
+        #expect(model.doneToday?.sessions.map(\.distance) == ["5 km"])
+        #expect(model.runLinkSuggestions.count == 2)
+        #expect(model.scheduledRunsToday.map(\.status) == [nil, nil])
+        #expect(model.heroReason == "No recovery signals call for reducing training today.")
+        #expect(try await store.profile().goal?.scheduledRuns == [first, second])
+
+        await model.load(now: now)
+        #expect(model.nextAction == .reviewRun)
+        #expect(model.doneToday?.sessions.count == 1)
+        #expect(model.runLinkSuggestions.count == 2)
+
+        let link = try #require(model.runLinkSuggestions.first { $0.id.hasPrefix("\(first.id)/") })
+        #expect(await model.confirmRunLink(link, now: now))
+        #expect(model.doneToday?.sessions.count == 1)
+        #expect(model.nextAction == .reviewRun)
+        #expect(model.scheduledRunsToday.count == 2)
+        #expect(Set(model.scheduledRunsToday.compactMap(\.status)) == ["Completed"])
+        let confirmed = try await store.profile().goal?.scheduledRuns ?? []
+        #expect(confirmed.first { $0.id == first.id }?.completion?.matches(run) == true)
+        #expect(confirmed.first { $0.id == second.id }?.completion == nil)
+    }
+
+    @Test func explicitlyUnlinkedRunRemainsVisibleAfterReload() async throws {
+        let planned = PlannedRun(day: today, purpose: .easy, durationMinutes: 30)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: planned)
+        let run = RunActivity(id: "watch", source: .garmin, startedAt: morning,
+                              durationSeconds: 1_800, distanceMeters: 5_000)
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let model = TodayModel(sources: [DoneSource(day: today, runs: [run])], profiles: store, calendar: calendar)
+        await model.load(now: now)
+        #expect(model.doneToday?.sessions.count == 1)
+
+        goal.setRunningSchedule([planned.skippingAutomaticLink()])
+        try await store.save(AthleteProfile(goal: goal))
+        await model.load(now: now)
+
+        #expect(model.nextAction == .reviewRun)
+        #expect(model.doneToday?.sessions.count == 1)
+        #expect(try await store.profile().goal?.scheduledRuns.first?.completion == nil)
+    }
+
+    @Test func redReadinessKeepsSafetyActionAheadOfCompletedRunSummary() async throws {
+        let run = RunActivity(id: "watch", source: .garmin, startedAt: morning,
+                              durationSeconds: 1_800, distanceMeters: 5_000)
+        let source = DoneSource(day: today, runs: [run])
+        let store = TestStore()
+        let model = TodayModel(
+            sources: [source], checkIns: source, profiles: store, calendar: calendar, format: format
+        )
+
+        await model.load(now: now)
+
+        #expect(model.readinessLevel == .red)
+        #expect(model.primaryActionTitle() == "Rest today")
+        #expect(model.heroTitle == "Rest today. Ease back into training once you feel well again.")
+        #expect(model.heroReason == "Marked as sick in today's check-in. Rest until the symptoms ease.")
+        #expect(model.doneToday == nil)
+        #expect(model.completedTrainingToday?.sessions.count == 1)
+    }
+
     @Test func staleSuggestionCannotMoveARunOntoNewRest() async throws {
         let tomorrow = today.adding(days: 1, calendar: calendar)
         let first = PlannedRun(day: tomorrow, purpose: .easy, durationMinutes: 30)
