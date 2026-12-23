@@ -17,7 +17,9 @@ private struct SickCheckIn: CheckInRepository {
     func checkIn(for day: CalendarDay) async throws -> CheckIn? {
         day == self.day ? CheckIn(day: day, isSick: true) : nil
     }
-    func checkIns(in range: ClosedRange<CalendarDay>) async throws -> [CheckIn] { [] }
+    func checkIns(in range: ClosedRange<CalendarDay>) async throws -> [CheckIn] {
+        range.contains(day) ? [CheckIn(day: day, isSick: true)] : []
+    }
     func save(_ checkIn: CheckIn) async throws {}
 }
 

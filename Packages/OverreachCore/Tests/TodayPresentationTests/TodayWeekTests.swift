@@ -30,7 +30,9 @@ private actor WeekSource: MetricsSource {
 private struct OneCheckIn: CheckInRepository {
     let stored: CheckIn
     func checkIn(for day: CalendarDay) async throws -> CheckIn? { day == stored.day ? stored : nil }
-    func checkIns(in range: ClosedRange<CalendarDay>) async throws -> [CheckIn] { [] }
+    func checkIns(in range: ClosedRange<CalendarDay>) async throws -> [CheckIn] {
+        range.contains(stored.day) ? [stored] : []
+    }
     func save(_ checkIn: CheckIn) async throws {}
 }
 

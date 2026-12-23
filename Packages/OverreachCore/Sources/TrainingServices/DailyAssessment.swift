@@ -32,6 +32,7 @@ public enum ReadinessAssessment {
 /// The decisions Today presents for a given day.
 public struct DailyAssessment: Sendable {
     public let readiness: Readiness
+    public let checkInAvailability: CheckInAvailability
     public let deload: DeloadAssessment?
     public let runningBreak: DetectedDeload?
     /// The weekly load comparison the deload proposal reads, with its coverage. `nil` without a profile.
@@ -41,8 +42,10 @@ public struct DailyAssessment: Sendable {
 
     public init(
         record: TrainingRecord, profile: AthleteProfile?, checkIn: CheckIn?, now: Date,
-        settings: ReadinessRules.Settings = .init(), calendar: Calendar = .current
+        settings: ReadinessRules.Settings = .init(), calendar: Calendar = .current,
+        checkInAvailability: CheckInAvailability = .available
     ) {
+        self.checkInAvailability = checkInAvailability
         let today = CalendarDay(now, calendar: calendar)
         readiness = ReadinessAssessment.assess(
             today: today, history: record.metrics, checkIn: checkIn, profile: profile, cycle: record.cycle,

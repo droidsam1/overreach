@@ -200,7 +200,8 @@ public final class AskAIModel {
             cue: fuelling.cue, menstrualFlags: fuelling.menstrualFlags, reportedConcern: fuelling.reportedConcern
         )
         isPreparing = false
-        guard !Task.isCancelled, !snapshot.localReadFailed else {
+        guard !Task.isCancelled, !snapshot.localReadFailed,
+              snapshot.currentCheckInAvailability != .unavailable else {
             clearPreparedData()
             return
         }
