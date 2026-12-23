@@ -148,13 +148,21 @@ struct TodayDoneTests {
         #expect(model.doneToday?.sessions.map(\.distance) == ["5 km"])
         #expect(model.runLinkSuggestions.count == 2)
         #expect(model.scheduledRunsToday.map(\.status) == [nil, nil])
-        #expect(model.heroReason == "No recovery signals call for reducing training today.")
+        #expect(model.heroTitle == "Review the run before updating your plan.")
+        #expect(model.heroReason.contains("This run is recorded."))
+        #expect(model.heroReason.contains("leave the entries unchanged."))
+        #expect(model.whyHeading == "Review the run before updating your plan.")
         #expect(try await store.profile().goal?.scheduledRuns == [first, second])
 
         await model.load(now: now)
         #expect(model.nextAction == .reviewRun)
         #expect(model.doneToday?.sessions.count == 1)
         #expect(model.runLinkSuggestions.count == 2)
+
+        let continuation = TodayModel.WorkoutContinuation.resume("Morning session")
+        #expect(model.doneToday(continuing: continuation) == nil)
+        #expect(model.primaryActionTitle(continuing: continuation) == "Resume workout")
+        #expect(model.completedTrainingToday?.sessions.count == 1)
 
         let link = try #require(model.runLinkSuggestions.first { $0.id.hasPrefix("\(first.id)/") })
         #expect(await model.confirmRunLink(link, now: now))
@@ -203,6 +211,28 @@ struct TodayDoneTests {
         #expect(model.heroTitle == "Rest today. Ease back into training once you feel well again.")
         #expect(model.heroReason == "Marked as sick in today's check-in. Rest until the symptoms ease.")
         #expect(model.doneToday == nil)
+        #expect(model.completedTrainingToday?.sessions.count == 1)
+    }
+
+    @Test func loggedRestKeepsTheSickRunAndRestConfirmationVisibleSeparately() async throws {
+        let run = RunActivity(id: "watch", source: .garmin, startedAt: morning,
+                              durationSeconds: 1_800, distanceMeters: 5_000)
+        let source = DoneSource(day: today, runs: [run])
+        let store = TestStore()
+        let model = TodayModel(
+            sources: [source], checkIns: source, profiles: store, calendar: calendar, format: format
+        )
+
+        await model.load(now: now)
+        #expect(model.nextAction == .rest)
+        #expect(model.doneToday == nil)
+        #expect(model.completedTrainingToday?.sessions.count == 1)
+
+        await model.logRest(now: now)
+
+        #expect(model.nextAction == .restLogged)
+        #expect(model.doneToday?.title == "Rest logged")
+        #expect(model.doneToday?.sessions.isEmpty == true)
         #expect(model.completedTrainingToday?.sessions.count == 1)
     }
 

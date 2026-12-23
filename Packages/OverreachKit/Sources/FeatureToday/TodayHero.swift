@@ -30,14 +30,13 @@ extension TodayDone.Activity {
 /// (`docs/design/today-visual.md`, ADR-0042). `action` is the button (or the deload proposal) of the next action.
 struct TodayHero<Action: View>: View {
     let model: TodayModel
+    let done: TodayDone?
     let openWhy: () -> Void
     @ViewBuilder let action: Action
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(HeroMetrics.celebratedDayKey) private var celebratedDay = ""
     @State private var celebrates = false
-
-    private var done: TodayDone? { model.doneToday }
 
     /// Once the day is done, the colour of what was done (neutral ink for a mixed day); otherwise the readiness tone.
     private var tone: StatusTone {
@@ -61,7 +60,7 @@ struct TodayHero<Action: View>: View {
                     }
                 }
             }
-            if done == nil {
+            if done?.sessions.isEmpty != false {
                 TodayRecordedWorkSummary(done: model.completedTrainingToday)
             }
         }
@@ -101,6 +100,9 @@ struct TodayHero<Action: View>: View {
                         Text(verbatim: model.heroReason).font(.subheadline).foregroundStyle(.primary)
                     } else if model.nextAction == .trainedToday {
                         Text(model.heroTitle).font(.subheadline).foregroundStyle(.primary)
+                    } else if model.nextAction == .reviewRun, !model.runLinkSuggestions.isEmpty {
+                        Text(model.heroTitle).font(.subheadline).foregroundStyle(.primary)
+                        Text(model.heroReason).font(.subheadline).foregroundStyle(.primary)
                     }
                     if let pain = model.visiblePainGuidance {
                         if model.symptomAdvice == nil {

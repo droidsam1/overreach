@@ -414,7 +414,7 @@ public final class TodayModel {
             L10n.text("Keep today's lift lighter.")
         case .startStrength where readinessLevel == .green && offeredBlockStrength != nil:
             L10n.text("Strength pending this week")
-        default: readinessAdvice
+        default: runReviewTitle ?? readinessAdvice
         }
     }
 
@@ -463,7 +463,7 @@ public final class TodayModel {
                 ? L10n.format("{1} can be done {2}.", row.title, row.dateRange)
                 : L10n.format("{1} is pending for the block week {2}.", row.title, row.dateRange)
         }
-        return readinessSummary ?? readiness.reasons.first.map { text(for: $0) }
+        return runReviewExplanation ?? readinessSummary ?? readiness.reasons.first.map { text(for: $0) }
             ?? L10n.text("No recovery signals call for reducing training today.")
     }
 

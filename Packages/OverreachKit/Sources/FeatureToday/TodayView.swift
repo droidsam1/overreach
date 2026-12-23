@@ -21,8 +21,6 @@ public struct TodayView: View {
     private var forecastModel: TodayForecastModel?
     private var forecastSettings: (() -> AnyView)?
     @State private var painPrompt: RunPainPrompt?
-    @State private var savingRunLink = false
-    @State private var runLinkSaveFailed = false
     @State private var savingRunEffort = false
     @State private var runEffortSaveFailed = false
     @State private var followUpCard: DeloadFollowUpCard?
@@ -236,7 +234,7 @@ public struct TodayView: View {
         case .hero:
             header
             primaryDecision
-            runLinkSuggestions
+            TodayRunLinkSuggestions(model: model)
                 .onAppear {
                     if let kind = heroFeedbackKind { model.recordRotationFeedbackShown(kind) }
                 }
@@ -616,42 +614,19 @@ public struct TodayView: View {
         workoutContinuation == nil ? model.heroRotationFeedbackKind : nil
     }
 
-    @ViewBuilder private var runLinkSuggestions: some View {
-        if !model.runLinkSuggestions.isEmpty {
-            DisclosureGroup("Link a recorded run to your plan") {
-                VStack(alignment: .leading, spacing: Spacing.small) {
-                    ForEach(model.runLinkSuggestions) { suggestion in
-                        Button {
-                            savingRunLink = true
-                            runLinkSaveFailed = false
-                            Task {
-                                runLinkSaveFailed = !(await model.confirmRunLink(suggestion))
-                                savingRunLink = false
-                            }
-                        } label: {
-                            VStack(alignment: .leading) {
-                                Text(verbatim: suggestion.activity)
-                                Text(verbatim: suggestion.session).font(.caption)
-                            }
-                        }
-                        .buttonStyle(SecondaryButtonStyle())
-                    }
-                    if runLinkSaveFailed { Text("Could not link this run. Try again.").font(.caption) }
-                }
-            }
-            .disabled(savingRunLink)
-        }
-    }
-
     @ViewBuilder private var primaryDecision: some View {
-        if let title = model.primaryActionTitle(continuing: workoutContinuation), model.doneToday != nil {
+        if let title = model.primaryActionTitle(continuing: workoutContinuation),
+           model.doneToday(continuing: workoutContinuation) != nil {
             VStack(alignment: .leading, spacing: Spacing.medium) {
-                TodayHero(model: model, openWhy: { showsWhy = true }, action: { EmptyView() })
+                TodayHero(
+                    model: model, done: model.doneToday(continuing: workoutContinuation),
+                    openWhy: { showsWhy = true }, action: { EmptyView() }
+                )
                 primaryAction(title).frame(maxWidth: .infinity)
             }
         } else if let title = model.primaryActionTitle(continuing: workoutContinuation) {
             TodayHero(
-                model: model, openWhy: { showsWhy = true },
+                model: model, done: model.doneToday(continuing: workoutContinuation), openWhy: { showsWhy = true },
                 action: {
                     primaryAction(title)
                     if case .continueWorkout = primary, case let .resume(name) = workoutContinuation {
@@ -1015,6 +990,7 @@ public struct TodayView: View {
                 ForEach(model.scheduledRunsToday) { run in
                     SessionDetailHeader(activity: .run, title: run.title, subtitle: run.status ?? L10n.text("Today"))
                 }
+                TodayRunLinkSuggestions(model: model)
                 if let forecastModel, !forecastModel.hours.isEmpty {
                     Card {
                         VStack(alignment: .leading, spacing: Spacing.small) {

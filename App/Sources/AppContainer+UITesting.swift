@@ -47,12 +47,16 @@ extension AppContainer {
             )
         }
         let ambiguousTodayRun = CommandLine.arguments.contains("-ui-testing-today-ambiguous-run")
+        let ambiguousTodaySource = ambiguousTodayRun ? AmbiguousTodayRunSource() : nil
         if ambiguousTodayRun {
-            let today = CalendarDay(Date())
+            let today = ambiguousTodaySource?.today ?? CalendarDay(Date())
             var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
             goal.setRunningSchedule([
-                PlannedRun(day: today, purpose: .easy, durationMinutes: 30, isOptional: true),
-                PlannedRun(day: today, purpose: .long, durationMinutes: 45, isOptional: true),
+                PlannedRun(day: today, purpose: .easy, durationMinutes: ambiguousTodaySource?.plannedDurationMinutes,
+                           isOptional: true),
+                PlannedRun(day: today, purpose: .easy, durationMinutes: ambiguousTodaySource?.plannedDurationMinutes,
+                           isOptional: true),
+                PlannedRun(day: today, purpose: .long, durationMinutes: 45),
             ])
             profile.goal = goal
         }
@@ -74,13 +78,19 @@ extension AppContainer {
                 entries: [ExerciseEntry(exerciseID: bench.id, sets: [WorkoutSet(weightKg: 50, reps: 8, rpe: 7)])]
             )]
         }
+        let metricsSources: [any MetricsSource] = if let ambiguousTodaySource {
+            [ambiguousTodaySource]
+        } else if baseline {
+            [VisualBaselineSource()]
+        } else {
+            []
+        }
         let store = InMemoryStore(exercises: exercises, sessions: sessions, profile: profile, routines: routines)
         return AppContainer(
             workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
             routines: store, backupDestination: UITestingSystemServices(),
             restAlerts: UITestingSystemServices(), health: UITestingSystemServices(),
-            onboardingStatus: status,
-            metricsSources: ambiguousTodayRun ? [AmbiguousTodayRunSource()] : (baseline ? [VisualBaselineSource()] : [])
+            onboardingStatus: status, metricsSources: metricsSources
         )
     }
 
@@ -104,11 +114,28 @@ extension AppContainer {
 /// A fixed synthetic activity that matches two optional prescriptions, leaving both links for explicit review.
 private struct AmbiguousTodayRunSource: MetricsSource {
     let kind = DataSourceKind.appleHealth
+    let today: CalendarDay
+    let activity: RunActivity
+    let plannedDurationMinutes: Int
+
+    init() {
+        let calendar = Calendar.current
+        let now = Date()
+        let startOfDay = calendar.startOfDay(for: now)
+        let completedAt = max(startOfDay.addingTimeInterval(0.5), now.addingTimeInterval(-1))
+        let startedAt = max(startOfDay, completedAt.addingTimeInterval(-1_800))
+        let duration = max(0.5, completedAt.timeIntervalSince(startedAt))
+        today = CalendarDay(now, calendar: calendar)
+        activity = RunActivity(
+            id: "ui-today-ambiguous-run", source: .appleHealth, name: "Run",
+            startedAt: startedAt, durationSeconds: duration, distanceMeters: 5_000
+        )
+        plannedDurationMinutes = max(1, Int((duration / 60).rounded()))
+    }
 
     func isAvailable() async -> Bool { true }
 
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
-        let today = CalendarDay(Date())
         guard range.contains(today) else { return [] }
         var metrics = DailyMetrics(day: today, sources: [.appleHealth])
         metrics.sleepSeconds = 8 * 3_600
@@ -116,12 +143,7 @@ private struct AmbiguousTodayRunSource: MetricsSource {
     }
 
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
-        let startedAt = Date().addingTimeInterval(-4 * 3_600)
-        guard start <= startedAt, startedAt <= end else { return [] }
-        return [RunActivity(
-            id: "ui-today-ambiguous-run", source: .appleHealth, name: "Run",
-            startedAt: startedAt, durationSeconds: 1_800, distanceMeters: 5_000
-        )]
+        start <= activity.startedAt && activity.startedAt < end ? [activity] : []
     }
 }
 
