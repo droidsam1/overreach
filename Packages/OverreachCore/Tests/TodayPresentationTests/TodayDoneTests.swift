@@ -162,6 +162,8 @@ struct TodayDoneTests {
         let continuation = TodayModel.WorkoutContinuation.resume("Morning session")
         #expect(model.doneToday(continuing: continuation) == nil)
         #expect(model.primaryActionTitle(continuing: continuation) == "Resume workout")
+        #expect(model.heroCopy(continuing: continuation).title == "Resume workout")
+        #expect(model.heroCopy(continuing: continuation).reason == "Your current workout is still in progress.")
         #expect(model.completedTrainingToday?.sessions.count == 1)
 
         let link = try #require(model.runLinkSuggestions.first { $0.id.hasPrefix("\(first.id)/") })

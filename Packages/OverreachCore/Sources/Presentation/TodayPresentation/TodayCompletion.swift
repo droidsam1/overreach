@@ -10,6 +10,19 @@ extension TodayModel {
         return nextAction(continuing: workout).title
     }
 
+    /// Only replace the competing run review. Recovery and safety messages retain their usual priority.
+    public func heroCopy(continuing workout: WorkoutContinuation?) -> (title: String, reason: String) {
+        guard nextAction == .reviewRun, case let .continueWorkout(action) = nextAction(continuing: workout),
+              let title = NextAction.continueWorkout(action).title else { return (heroTitle, heroReason) }
+        guard fuellingGuidance == nil, painGuidance == nil, checkIn?.legResponse != .limited else {
+            return (title, heroReason)
+        }
+        switch action {
+        case .resume: return (title, L10n.text("Your current workout is still in progress."))
+        case .reviewDraft: return (title, L10n.text("Review the saved workout before starting another session."))
+        }
+    }
+
     public var doneToday: TodayDone? {
         doneToday(continuing: nil)
     }

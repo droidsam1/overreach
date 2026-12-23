@@ -1244,7 +1244,7 @@ public final class TodayModel {
             nil
         }
         if let runAction, priority == .running, hasScheduledRun { return runAction }
-        if let strength, !strengthRest { return .startStrength(strength) }
+        if let strength, !strengthRest, !trainedToday || strengthPlanned { return .startStrength(strength) }
         if let runAction, hasScheduledRun || (!strengthRest && !strengthTargetMet) { return runAction }
         if strengthTargetMet || strengthRest || runs.contains(where: { $0.purpose == .rest }) { return .rest }
         return .train

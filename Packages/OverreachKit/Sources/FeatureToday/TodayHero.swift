@@ -1,6 +1,5 @@
 import DesignSystem
 import Domain
-import PresentationKit
 import SwiftUI
 import TodayPresentation
 
@@ -40,21 +39,8 @@ struct TodayHero<Action: View>: View {
     @AppStorage(HeroMetrics.celebratedDayKey) private var celebratedDay = ""
     @State private var celebrates = false
 
-    private var displayedTitle: String {
-        switch model.nextAction(continuing: continuing) {
-        case .continueWorkout(.resume): L10n.text("Resume workout")
-        case .continueWorkout(.reviewDraft): L10n.text("Review saved workout")
-        default: model.heroTitle
-        }
-    }
-
-    private var displayedReason: String {
-        switch model.nextAction(continuing: continuing) {
-        case .continueWorkout(.resume): L10n.text("Your current workout is still in progress.")
-        case .continueWorkout(.reviewDraft): L10n.text("Review the saved workout before starting another session.")
-        default: model.heroReason
-        }
-    }
+    private var displayedTitle: String { model.heroCopy(continuing: continuing).title }
+    private var displayedReason: String { model.heroCopy(continuing: continuing).reason }
 
     /// Once the day is done, the colour of what was done (neutral ink for a mixed day); otherwise the readiness tone.
     private var tone: StatusTone {
