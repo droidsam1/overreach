@@ -473,14 +473,6 @@ public final class TodayModel {
         return pendingBlockStrength
     }
 
-    public func primaryActionTitle(continuing workout: WorkoutContinuation? = nil) -> String? {
-        if fuellingGuidance?.needsClinician == true { return nil }
-        if workout == nil, nextAction == .deload, case let .proposed(explanation) = deloadAdvice?.state {
-            return DeloadProposalText.start(steadier: explanation.lifeStress == .reported)
-        }
-        return nextAction(continuing: workout).title
-    }
-
     /// Orders existing actions for the first viewport.
     public var nextAction: NextAction {
         let action = baseAction
@@ -804,7 +796,6 @@ public final class TodayModel {
         activeLoad = loadID
         activeLoadCount += 1
         isLoading = true
-        resetForLoad(today: CalendarDay(now, calendar: calendar))
         defer {
             if activeLoad == loadID {
                 isLoading = false
@@ -814,6 +805,10 @@ public final class TodayModel {
 
         let calendar = calendar
         let today = CalendarDay(now, calendar: calendar)
+        if loadedDay != today {
+            loadedDay = nil
+            resetForLoad()
+        }
         if optionalStrengthDay != today { optionalStrengthDay = nil }
         let storedProfile = try? await profiles?.profile()
         async let garminConnection = garmin?.connection()
@@ -852,6 +847,7 @@ public final class TodayModel {
         }.value
         let garminConnected = await garminConnection != nil
         guard activeLoad == loadID else { return }
+        resetForLoad()
         runLinkSuggestions = linkSuggestions
         if let profile { format.weightUnit = profile.weightUnit }
         fuellingGuidance = FuellingGuidance(
@@ -938,11 +934,11 @@ public final class TodayModel {
         return formatter.string(from: day.startDate(in: calendar))
     }
 
-    private func resetForLoad(today: CalendarDay) {
+    private func resetForLoad() {
         newSectionHints = []
         scheduledStrengthToday = nil
         pendingBlockStrength = nil
-        if loadedDay != today { completedSessions = [] }
+        completedSessions = []
         rotationSummary = nil
         scheduledRunsToday = []
         weekProgress = nil

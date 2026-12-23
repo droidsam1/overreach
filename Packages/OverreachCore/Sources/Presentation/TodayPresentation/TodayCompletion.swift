@@ -2,6 +2,14 @@ import Domain
 import PresentationKit
 
 extension TodayModel {
+    public func primaryActionTitle(continuing workout: WorkoutContinuation? = nil) -> String? {
+        if fuellingGuidance?.needsClinician == true { return nil }
+        if workout == nil, nextAction == .deload, case let .proposed(explanation) = deloadAdvice?.state {
+            return DeloadProposalText.start(steadier: explanation.lifeStress == .reported)
+        }
+        return nextAction(continuing: workout).title
+    }
+
     public var doneToday: TodayDone? {
         doneToday(continuing: nil)
     }
@@ -9,7 +17,8 @@ extension TodayModel {
     public func doneToday(continuing workout: WorkoutContinuation?) -> TodayDone? {
         switch nextAction(continuing: workout) {
         case .restLogged:
-            TodayDone(title: L10n.text("Rest logged"), sessions: [], tomorrow: tomorrowSessions)
+            TodayDone(title: L10n.text("Rest logged"), sessions: [],
+                      tomorrow: completedSessions.isEmpty ? tomorrowSessions : [])
         case .trainedToday, .reviewRun:
             completedTrainingToday
         default:
@@ -39,36 +48,13 @@ extension TodayModel {
     }
 
     private var hasSameDayRunLinkCandidate: Bool {
-        guard let loadedDay, nextAction == .reviewRun,
-              let session = completedSessions.first(where: {
-                  $0.id.isRun && CalendarDay($0.startedAt, calendar: calendar) == loadedDay
-              }), let activityID = session.id.activityID, let source = session.id.source else {
-            return false
-        }
+        guard let loadedDay else { return false }
         return runLinkSuggestions.contains { suggestion in
-            CalendarDay(suggestion.candidate.activity.startedAt, calendar: calendar) == loadedDay
-                && suggestion.candidate.activity.id == activityID
-                && suggestion.candidate.activity.source == source
-                && suggestion.candidate.entry.day == loadedDay
-                && suggestion.candidate.entry.completion == nil && !suggestion.candidate.entry.isPostponed
-                && suggestion.candidate.entry.purpose != .rest
+            let candidate = suggestion.candidate
+            let activity = candidate.activity
+            return candidate.entry.day == loadedDay && candidate.entry.completion == nil
+                && !candidate.entry.isPostponed && candidate.entry.purpose != .rest
+                && completedSessions.contains { $0.id == .run(activity.source, activity.id) }
         }
-    }
-}
-
-private extension TodayDone.SessionID {
-    var isRun: Bool {
-        if case .run = self { return true }
-        return false
-    }
-
-    var activityID: String? {
-        guard case let .run(_, id) = self else { return nil }
-        return id
-    }
-
-    var source: DataSourceKind? {
-        guard case let .run(source, _) = self else { return nil }
-        return source
     }
 }

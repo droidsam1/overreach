@@ -269,7 +269,13 @@ struct TodayDoneTests {
         let run = RunActivity(id: "gated-run", source: .garmin, startedAt: morning,
                               durationSeconds: 1_800, distanceMeters: 5_000)
         let source = SuspendedRunSource(day: today, runs: [run])
-        let model = TodayModel(sources: [source], profiles: TestStore(), calendar: calendar, format: format)
+        let store = TestStore()
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule((0..<2).map { _ in
+            PlannedRun(day: today, purpose: .easy, durationMinutes: 30, isOptional: true)
+        })
+        try await store.save(AthleteProfile(goal: goal))
+        let model = TodayModel(sources: [source], profiles: store, calendar: calendar, format: format)
         await model.load(now: now)
         #expect(model.completedTrainingToday?.sessions.count == 1)
 
@@ -278,9 +284,19 @@ struct TodayDoneTests {
         await source.waitUntilPaused()
         #expect(model.isLoading)
         #expect(model.completedTrainingToday?.sessions.count == 1)
+        #expect(model.nextAction == .reviewRun)
+        #expect(model.runLinkSuggestions.count == 2)
+        #expect(model.heroReason.contains("This run is recorded."))
         await source.resume()
         await refresh.value
         #expect(model.completedTrainingToday?.sessions.count == 1)
+
+        let other = RunActivity(id: "short", source: .garmin, startedAt: morning.addingTimeInterval(3_600),
+                                durationSeconds: 300, distanceMeters: 750)
+        await source.replaceRuns([run, other])
+        await model.load(now: now)
+        #expect(model.completedTrainingToday?.sessions.count == 2)
+        #expect(model.heroReason.contains("This run is recorded."))
 
         await source.replaceRuns([])
         await model.load(now: now)

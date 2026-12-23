@@ -52,10 +52,8 @@ extension AppContainer {
             let today = ambiguousTodaySource?.today ?? CalendarDay(Date())
             var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
             goal.setRunningSchedule([
-                PlannedRun(day: today, purpose: .easy, durationMinutes: ambiguousTodaySource?.plannedDurationMinutes,
-                           isOptional: true),
-                PlannedRun(day: today, purpose: .easy, durationMinutes: ambiguousTodaySource?.plannedDurationMinutes,
-                           isOptional: true),
+                PlannedRun(day: today, purpose: .easy, distanceMeters: 5_000, isOptional: true),
+                PlannedRun(day: today, purpose: .easy, distanceMeters: 5_200, isOptional: true),
                 PlannedRun(day: today, purpose: .long, durationMinutes: 45),
             ])
             profile.goal = goal
@@ -116,7 +114,6 @@ private struct AmbiguousTodayRunSource: MetricsSource {
     let kind = DataSourceKind.appleHealth
     let today: CalendarDay
     let activity: RunActivity
-    let plannedDurationMinutes: Int
 
     init() {
         let calendar = Calendar.current
@@ -130,7 +127,6 @@ private struct AmbiguousTodayRunSource: MetricsSource {
             id: "ui-today-ambiguous-run", source: .appleHealth, name: "Run",
             startedAt: startedAt, durationSeconds: duration, distanceMeters: 5_000
         )
-        plannedDurationMinutes = max(1, Int((duration / 60).rounded()))
     }
 
     func isAvailable() async -> Bool { true }

@@ -118,7 +118,7 @@ struct TodayHero<Action: View>: View {
                         Text(verbatim: model.heroReason).font(.subheadline).foregroundStyle(.primary)
                     } else if model.nextAction == .trainedToday {
                         Text(displayedTitle).font(.subheadline).foregroundStyle(.primary)
-                    } else if model.nextAction == .reviewRun, !model.runLinkSuggestions.isEmpty {
+                    } else if model.nextAction == .reviewRun {
                         Text(displayedTitle).font(.subheadline).foregroundStyle(.primary)
                         Text(displayedReason).font(.subheadline).foregroundStyle(.primary)
                     }
