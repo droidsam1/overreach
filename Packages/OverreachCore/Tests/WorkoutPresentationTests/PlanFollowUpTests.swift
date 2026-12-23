@@ -2,6 +2,7 @@ import Domain
 import Fixtures
 import Foundation
 import Testing
+import TrainingServices
 import WorkoutPresentation
 
 private actor FailingWorkouts: WorkoutRepository {
@@ -10,6 +11,33 @@ private actor FailingWorkouts: WorkoutRepository {
     func sessions(from start: Date, to end: Date) async throws -> [StrengthSession] { throw ReadFailed() }
     func save(_ session: StrengthSession) async throws { throw ReadFailed() }
     func deleteSession(id: UUID) async throws { throw ReadFailed() }
+}
+
+private actor RecoveringWorkoutCheckIns: CheckInRepository {
+    private struct Unavailable: Error {}
+    private var fails = true
+    func recover() { fails = false }
+    func checkIn(for day: CalendarDay) async throws -> CheckIn? {
+        if fails { throw Unavailable() }
+        return nil
+    }
+    func checkIns(in range: ClosedRange<CalendarDay>) async throws -> [CheckIn] {
+        if fails { throw Unavailable() }
+        return []
+    }
+    func save(_ checkIn: CheckIn) async throws {}
+}
+
+private struct WorkoutShortSleep: MetricsSource {
+    let kind = DataSourceKind.appleHealth
+    let day: CalendarDay
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+        var metrics = DailyMetrics(day: day, sources: [.appleHealth])
+        metrics.sleepSeconds = 5 * 3_600
+        return [metrics]
+    }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
 }
 
 private actor CheckIns: CheckInRepository {
@@ -36,6 +64,34 @@ struct PlanFollowUpTests {
     private let lower = Routine(name: "Lower")
     private let full = Routine(name: "Full body")
     private let start = CalendarDay(year: 2027, month: 1, day: 4)
+
+    @Test func unavailableCheckInWithholdsRecoveryProposalUntilReadRecovers() async throws {
+        let sessions = [0, 2].map {
+            StrengthSession(name: "Upper", startedAt: date($0), routineID: upper.id)
+        }
+        let store = TestStore(exercises: [squat], sessions: sessions, routines: [upper, lower, full])
+        var profile = AthleteProfile()
+        profile.declaredBlocks = [block]
+        try await store.save(profile)
+        let checkIns = RecoveringWorkoutCheckIns()
+        let now = date(4)
+        let loader = TrainingRecordLoader(
+            sources: [WorkoutShortSleep(day: start.adding(days: 4, calendar: calendar))],
+            activity: [], checkIns: checkIns,
+            workouts: store, exercises: store, recordedStrength: nil, routines: store, progression: store, cycle: nil
+        )
+        let model = RoutinesModel(
+            routines: store, exercises: store, profiles: store, workouts: store, checkIns: checkIns,
+            training: loader, calendar: calendar, clock: { now }
+        )
+        await model.load()
+        #expect(model.planChecks.isEmpty)
+        #expect(model.upNext != nil)
+        await checkIns.recover()
+        await model.load()
+        #expect(model.planChecks.count == 1)
+        #expect(model.planChecks.first?.reason.contains("Short sleep") == true)
+    }
 
     private var block: TrainingBlock {
         TrainingBlock(

@@ -39,9 +39,32 @@ struct CheckInAvailabilityTests {
         #expect(!result.checkInHistoryFailed)
     }
 
+    @Test func successfulCurrentRangeSkipsThrowingPointRead() async {
+        let entry = CheckIn(day: today, isSick: true)
+        let source = ScriptedCheckIns(range: .success([entry]), day: .failure(.failed))
+        let result = await load(source)
+        #expect(result.checkIn == entry)
+        #expect(result.currentCheckInAvailability == .available)
+        #expect(!result.checkInHistoryFailed)
+        #expect(await source.dayCalls == 0)
+    }
+
+    @Test func recoveredSymptomsKeepRedReadiness() async {
+        let calendar = Calendar(identifier: .gregorian)
+        for entry in [CheckIn(day: today, isSick: true), CheckIn(day: today, exerciseWarningSigns: true)] {
+            let source = ScriptedCheckIns(range: .failure(.failed), day: .success(entry))
+            let result = await load(source)
+            let readiness = result.assessment(
+                profile: nil, now: today.startDate(in: calendar), calendar: calendar
+            ).readiness
+            #expect(readiness.level == .red)
+            #expect(readiness.reasons.contains(entry.isSick ? .markedSick : .exerciseWarningSigns))
+        }
+    }
+
     @Test func rangeWithoutTodayIsAuthoritativeAndSkipsFallback() async {
         let oldDay = CalendarDay(year: 2026, month: 12, day: 22)
-        let source = ScriptedCheckIns(range: .success([CheckIn(day: oldDay)]))
+        let source = ScriptedCheckIns(range: .success([CheckIn(day: oldDay)]), day: .failure(.failed))
         let result = await load(source)
         #expect(result.allCheckIns.map(\.day) == [oldDay])
         #expect(result.currentCheckInAvailability == .available)

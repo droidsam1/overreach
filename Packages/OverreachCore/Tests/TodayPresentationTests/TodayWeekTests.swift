@@ -36,6 +36,21 @@ private struct OneCheckIn: CheckInRepository {
     func save(_ checkIn: CheckIn) async throws {}
 }
 
+private actor RecoveringTodayCheckIns: CheckInRepository {
+    private struct Unavailable: Error {}
+    private var fails = true
+    func recover() { fails = false }
+    func checkIn(for day: CalendarDay) async throws -> CheckIn? {
+        if fails { throw Unavailable() }
+        return nil
+    }
+    func checkIns(in range: ClosedRange<CalendarDay>) async throws -> [CheckIn] {
+        if fails { throw Unavailable() }
+        return []
+    }
+    func save(_ checkIn: CheckIn) async throws {}
+}
+
 private struct OneStrengthRecording: RecordedStrengthSource {
     let activity: RecordedStrengthActivity
     func strengthActivities(from start: Date, to end: Date) async -> [RecordedStrengthActivity] { [activity] }
@@ -46,6 +61,26 @@ private struct OneStrengthRecording: RecordedStrengthSource {
 struct TodayWeekTests {
     private let now = Date(timeIntervalSince1970: 1_790_000_000)
     private let calendar = Calendar(identifier: .gregorian)
+
+    @Test func unreadableCheckInWithholdsGuidanceAndRecoveryRestoresIt() async throws {
+        let checkIns = RecoveringTodayCheckIns()
+        let source = WeekSource(days: [day(0, sleepHours: 8, hrv: nil, steps: 4_000)])
+        let store = TestStore()
+        var profile = AthleteProfile()
+        profile.deloads = [DeloadRecord(start: CalendarDay(now, calendar: calendar), days: 7)]
+        try await store.save(profile)
+        let model = TodayModel(
+            sources: [source], checkIns: checkIns, profiles: store, workouts: store, calendar: calendar
+        )
+        await model.load(now: now)
+        #expect(model.readinessLevel == .unknown)
+        #expect(model.deloadAdvice == nil)
+        #expect(model.sleepHours != nil)
+        await checkIns.recover()
+        await model.load(now: now)
+        #expect(model.readinessLevel != .unknown)
+        #expect(model.deloadAdvice != nil)
+    }
 
     private func day(_ offset: Int, sleepHours: Double?, hrv: Double?, steps: Int?) -> DailyMetrics {
         var metrics = DailyMetrics(day: CalendarDay(now, calendar: calendar).adding(days: offset, calendar: calendar),
