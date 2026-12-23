@@ -9,9 +9,9 @@ import TodayPresentation
 private actor AmbiguousRecordedRunSource: MetricsSource {
     nonisolated let kind = DataSourceKind.garmin
     let activities: [RunActivity]
-    let today: CalendarDay
+    let today: CalendarDay?
 
-    init(activities: [RunActivity], today: CalendarDay) {
+    init(activities: [RunActivity], today: CalendarDay?) {
         self.activities = activities
         self.today = today
     }
@@ -19,7 +19,7 @@ private actor AmbiguousRecordedRunSource: MetricsSource {
     func isAvailable() async -> Bool { true }
 
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
-        guard range.contains(today) else { return [] }
+        guard let today, range.contains(today) else { return [] }
         var metrics = DailyMetrics(day: today, sources: [.garmin])
         metrics.sleepSeconds = 8 * 3_600
         return [metrics]
@@ -53,12 +53,15 @@ struct TodayRunReviewParityTests {
     private let format = Format(locale: Locale(identifier: "en_US"))
     private let today = CalendarDay(year: 2026, month: 12, day: 16)
 
-    private func fixture(runs: [RunActivity], now: Date) async throws -> (HistoryModel, TodayModel) {
-        let source = AmbiguousRecordedRunSource(activities: runs, today: today)
+    private func fixture(
+        runs: [RunActivity], now: Date, hasMetrics: Bool = true
+    ) async throws -> (HistoryModel, TodayModel) {
+        let source = AmbiguousRecordedRunSource(activities: runs, today: hasMetrics ? today : nil)
         let failedSource = FailedRecordedRunSource()
         var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
         goal.setRunningSchedule([
-            PlannedRun(day: today, purpose: .easy, durationMinutes: 30, isOptional: true),
+            PlannedRun(day: today.adding(days: 1, calendar: calendar), purpose: .easy,
+                       durationMinutes: 30, isOptional: true),
             PlannedRun(day: today, purpose: .easy, durationMinutes: 30, isOptional: true),
             PlannedRun(day: today, purpose: .long, durationMinutes: 45),
         ])
@@ -87,16 +90,20 @@ struct TodayRunReviewParityTests {
         }
     }
 
-    @Test func bothModelsKeepOneRecordingVisibleWithoutResolvingEitherPlanEntry() async throws {
+    @Test(arguments: [true, false])
+    func bothModelsKeepOneRecordingVisibleWithoutResolvingEitherPlanEntry(hasMetrics: Bool) async throws {
         let fixedNow = today.startDate(in: calendar).addingTimeInterval(20 * 3_600)
         let startedAt = today.startDate(in: calendar).addingTimeInterval(8 * 3_600)
         let activity = RunActivity(
             id: "ambiguous-today-run", source: .garmin, name: "Garmin run", startedAt: startedAt,
             durationSeconds: 1_800, distanceMeters: 5_000
         )
-        let (history, todayModel) = try await fixture(runs: [activity], now: fixedNow)
+        let (history, todayModel) = try await fixture(runs: [activity], now: fixedNow, hasMetrics: hasMetrics)
         await load(history, todayModel, now: fixedNow)
 
+        history.calendar.select(today)
+        #expect(history.calendar.selectedDetail?.runs.map(\.id) == ["garmin:ambiguous-today-run"])
+        if !hasMetrics { #expect(todayModel.readinessLevel == .unknown) }
         let historyRuns = recordedRuns(in: history)
         #expect(historyRuns.count == 1)
         #expect(historyRuns.first?.id == "garmin:ambiguous-today-run")
@@ -105,19 +112,19 @@ struct TodayRunReviewParityTests {
         #expect(todayModel.primaryActionTitle() == "Review today's run")
         #expect(todayModel.doneToday?.title == "Garmin run completed")
         #expect(todayModel.doneToday?.sessions.map(\.distance) == ["5 km"])
-        #expect(todayModel.scheduledRunsToday.count == 3)
+        #expect(todayModel.scheduledRunsToday.count == 2)
         #expect(todayModel.scheduledRunsToday.allSatisfy { $0.status == nil })
         #expect(todayModel.runLinkSuggestions.count == 2)
 
-        let link = try #require(todayModel.runLinkSuggestions.first)
+        let link = try #require(todayModel.runLinkSuggestions.last)
         #expect(await todayModel.confirmRunLink(link, now: fixedNow))
         #expect(todayModel.doneToday?.sessions.count == 1)
-        #expect(todayModel.scheduledRunsToday.count == 3)
+        #expect(todayModel.scheduledRunsToday.count == 2)
         #expect(todayModel.scheduledRunsToday.filter { $0.status == "Completed" }.count == 1)
         await load(history, todayModel, now: fixedNow)
         #expect(recordedRuns(in: history).count == 1)
         #expect(todayModel.doneToday?.sessions.count == 1)
-        #expect(todayModel.scheduledRunsToday.count == 3)
+        #expect(todayModel.scheduledRunsToday.count == 2)
     }
 
     @Test func noRecordingLeavesNoCompletedSummaryInEitherModel() async throws {

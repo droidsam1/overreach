@@ -486,12 +486,15 @@ public final class TodayModel {
         if readinessLevel == .red { return .rest }
         if case .proposed = deloadAdvice?.state { return .deload }
         if shouldAskLegResponse { return .checkIn }
-        if readinessLevel == .amber { return heroTrainingAction }
+        if isLoading, case .startStrength = heroTrainingAction { return .loading }
+        if readinessLevel == .amber || readinessLevel == .green { return heroTrainingAction }
+        if !completedSessions.isEmpty, heroTrainingAction == .reviewRun || heroTrainingAction == .trainedToday {
+            return heroTrainingAction
+        }
         if showsSourceWarning, readinessLevel == .unknown { return .retry }
         if showsConnectGarmin, !showsMetrics { return .connectGarmin }
         if showsConnectHealth, !showsMetrics { return .connectHealth }
         if readinessLevel == .unknown, showsCheckIn, checkIn == nil { return .checkIn }
-        if readinessLevel == .green { return heroTrainingAction }
         return .train
     }
 
