@@ -17,6 +17,9 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
+4. [#905](https://github.com/droidsam1/overreach/issues/905) — Keep completed training visible while Today reviews a run link.
+5. [#906](https://github.com/droidsam1/overreach/issues/906) — Distinguish calendar and block weeks across training and progress screens.
+6. [#907](https://github.com/droidsam1/overreach/issues/907) — Test visible training status and week labels across screens in CI.
 7. [#881](https://github.com/droidsam1/overreach/issues/881) — Audit remaining training questions for screen drift.
 8. [#889](https://github.com/droidsam1/overreach/issues/889) — Preserve check-in availability through daily assessments.
 9. [#888](https://github.com/droidsam1/overreach/issues/888) — Suppress history-dependent routine suggestions on session read failure.
