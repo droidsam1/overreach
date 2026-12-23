@@ -132,8 +132,8 @@ public final class TodayModel {
     /// Today was marked as a deliberate rest (ADR-0041, rule 7).
     public private(set) var restLoggedToday = false
     /// Tomorrow's planned session, for the calm confirmation after logging rest.
-    private var tomorrowSessions: [TodayDone.NextSession] = []
-    private var completedSessions: [TodayDone.Session] = []
+    var tomorrowSessions: [TodayDone.NextSession] = []
+    var completedSessions: [TodayDone.Session] = []
     /// Whether a Garmin account is connected (ADR-0022).
     public private(set) var isGarminConnected = false
     /// What the record holds, for the sections that need data (ADR-0041, rule 6).
@@ -414,7 +414,7 @@ public final class TodayModel {
             L10n.text("Keep today's lift lighter.")
         case .startStrength where readinessLevel == .green && offeredBlockStrength != nil:
             L10n.text("Strength pending this week")
-        default: readinessAdvice
+        default: runReviewTitle ?? readinessAdvice
         }
     }
 
@@ -463,7 +463,7 @@ public final class TodayModel {
                 ? L10n.format("{1} can be done {2}.", row.title, row.dateRange)
                 : L10n.format("{1} is pending for the block week {2}.", row.title, row.dateRange)
         }
-        return readinessSummary ?? readiness.reasons.first.map { text(for: $0) }
+        return runReviewExplanation ?? readinessSummary ?? readiness.reasons.first.map { text(for: $0) }
             ?? L10n.text("No recovery signals call for reducing training today.")
     }
 
@@ -471,26 +471,6 @@ public final class TodayModel {
         guard case let .startStrength(routine) = nextAction, pendingBlockStrength?.routine.id == routine.id
         else { return nil }
         return pendingBlockStrength
-    }
-
-    public var doneToday: TodayDone? {
-        switch nextAction {
-        case .restLogged:
-            TodayDone(title: L10n.text("Rest logged"), sessions: [], tomorrow: tomorrowSessions)
-        case .trainedToday:
-            TodayDone(title: completedSessions.first?.title ?? heroTitle, sessions: completedSessions,
-                      tomorrow: tomorrowSessions)
-        default:
-            nil
-        }
-    }
-
-    public func primaryActionTitle(continuing workout: WorkoutContinuation? = nil) -> String? {
-        if fuellingGuidance?.needsClinician == true { return nil }
-        if workout == nil, nextAction == .deload, case let .proposed(explanation) = deloadAdvice?.state {
-            return DeloadProposalText.start(steadier: explanation.lifeStress == .reported)
-        }
-        return nextAction(continuing: workout).title
     }
 
     /// Orders existing actions for the first viewport.
@@ -816,7 +796,6 @@ public final class TodayModel {
         activeLoad = loadID
         activeLoadCount += 1
         isLoading = true
-        resetForLoad()
         defer {
             if activeLoad == loadID {
                 isLoading = false
@@ -826,6 +805,10 @@ public final class TodayModel {
 
         let calendar = calendar
         let today = CalendarDay(now, calendar: calendar)
+        if loadedDay != today {
+            loadedDay = nil
+            resetForLoad()
+        }
         if optionalStrengthDay != today { optionalStrengthDay = nil }
         let storedProfile = try? await profiles?.profile()
         async let garminConnection = garmin?.connection()
@@ -864,6 +847,7 @@ public final class TodayModel {
         }.value
         let garminConnected = await garminConnection != nil
         guard activeLoad == loadID else { return }
+        resetForLoad()
         runLinkSuggestions = linkSuggestions
         if let profile { format.weightUnit = profile.weightUnit }
         fuellingGuidance = FuellingGuidance(
@@ -954,6 +938,7 @@ public final class TodayModel {
         newSectionHints = []
         scheduledStrengthToday = nil
         pendingBlockStrength = nil
+        completedSessions = []
         rotationSummary = nil
         scheduledRunsToday = []
         weekProgress = nil
@@ -1219,10 +1204,10 @@ public final class TodayModel {
     private func updateCompletedSessions(
         record: TrainingRecord, runs: [PlannedRun], lift: PlannedStrength?, profile: AthleteProfile?, now: Date
     ) {
-        completedSessions = heroTrainingAction == .trainedToday ? TodayDone.completedSessions(
+        completedSessions = TodayDone.completedSessions(
             record, plannedRuns: runs, strengthPlan: lift, effortScale: profile?.effortScale ?? .rpe,
             today: calendar.startOfDay(for: now)...now, format: format
-        ) : []
+        )
     }
 
     /// Records today as a deliberate rest. The hero then shows a calm confirmation (ADR-0041, rule 7).
