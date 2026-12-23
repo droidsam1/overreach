@@ -800,6 +800,23 @@
         }
       }
     },
+    "A run was recorded. Choose a matching plan entry below, or leave the entries unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una carrera registrada. Elige abajo una sesión del plan que coincida, o deja las sesiones sin cambios."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai unha carreira rexistrada. Escolle abaixo unha sesión do plan que coincida ou deixa as sesións sen cambios."
+          }
+        }
+      }
+    },
     "A running rest day must be the only entry on that date.": {
       "extractionState": "manual",
       "localizations": {
@@ -33052,23 +33069,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este aviso mostra unha mensaxe de consulta médica en Hoxe e Asistente ata que o desactives. Non é unha proba de detección."
-          }
-        }
-      }
-    },
-    "This run is recorded. Choose a matching plan entry below, or leave the entries unchanged.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La carrera está registrada. Elige abajo una sesión del plan que coincida, o deja las sesiones sin cambios."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A carreira está rexistrada. Escolle abaixo unha sesión do plan que coincida ou deixa as sesións sen cambios."
           }
         }
       }

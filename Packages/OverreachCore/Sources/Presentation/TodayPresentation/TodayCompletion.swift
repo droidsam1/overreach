@@ -12,7 +12,8 @@ extension TodayModel {
 
     /// Only replace the competing run review. Recovery and safety messages retain their usual priority.
     public func heroCopy(continuing workout: WorkoutContinuation?) -> (title: String, reason: String) {
-        guard nextAction == .reviewRun, case let .continueWorkout(action) = nextAction(continuing: workout),
+        guard nextAction == .reviewRun, readinessLevel != .amber,
+              case let .continueWorkout(action) = nextAction(continuing: workout),
               let title = NextAction.continueWorkout(action).title else { return (heroTitle, heroReason) }
         guard fuellingGuidance == nil, painGuidance == nil, checkIn?.legResponse != .limited else {
             return (title, heroReason)
@@ -32,8 +33,8 @@ extension TodayModel {
         case .restLogged:
             TodayDone(title: L10n.text("Rest logged"), sessions: [],
                       tomorrow: completedSessions.isEmpty ? tomorrowSessions : [])
-        case .trainedToday, .reviewRun:
-            completedTrainingToday
+        case .reviewRun where readinessLevel == .amber: nil
+        case .trainedToday, .reviewRun: completedTrainingToday
         default:
             nil
         }
@@ -46,8 +47,13 @@ extension TodayModel {
         }
     }
 
+    public func additionalReviewReason(continuing workout: WorkoutContinuation?) -> String? {
+        guard workout == nil, let runReviewExplanation, heroReason != runReviewExplanation else { return nil }
+        return runReviewExplanation
+    }
+
     var runReviewTitle: String? {
-        guard nextAction == .reviewRun else { return nil }
+        guard nextAction == .reviewRun, readinessLevel != .amber else { return nil }
         return hasSameDayRunLinkCandidate
             ? L10n.text("Review the run before updating your plan.")
             : L10n.text("Review today's planned run.")
@@ -56,7 +62,7 @@ extension TodayModel {
     var runReviewExplanation: String? {
         guard nextAction == .reviewRun else { return nil }
         return hasSameDayRunLinkCandidate
-            ? L10n.text("This run is recorded. Choose a matching plan entry below, or leave the entries unchanged.")
+            ? L10n.text("A run was recorded. Choose a matching plan entry below, or leave the entries unchanged.")
             : L10n.text("A run remains on today's plan. Open Run details to review it.")
     }
 

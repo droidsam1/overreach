@@ -143,7 +143,7 @@ struct TrainedTodayTests {
         #expect(model.runLinkSuggestions.count == 2)
         #expect(model.nextAction == .reviewRun)
         #expect(model.doneToday?.sessions.count == 1)
-        #expect(model.heroReason.contains("This run is recorded."))
+        #expect(model.heroReason.contains("A run was recorded."))
     }
 
     @Test func declaredStrengthIsPendingUntilItsConfirmedDay() async throws {

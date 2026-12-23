@@ -7,13 +7,13 @@ final class TodayAmbiguousRunUITests: XCTestCase {
         let locales = [
             ("en", "Review today's run", "Distance", "Run details", "Easy run", "Link a recorded run to your plan",
              "Review the run before updating your plan.",
-             "This run is recorded. Choose a matching plan entry below, or leave the entries unchanged."),
+             "A run was recorded. Choose a matching plan entry below, or leave the entries unchanged."),
             ("es", "Revisa la carrera de hoy", "Distancia", "Detalles de la carrera", "Rodaje suave",
              "Vincular una carrera registrada al plan", "Revisa la carrera antes de actualizar tu plan.",
-             "La carrera está registrada. Elige abajo una sesión del plan que coincida, o deja las sesiones sin cambios."),
+             "Hay una carrera registrada. Elige abajo una sesión del plan que coincida, o deja las sesiones sin cambios."),
             ("gl", "Revisa a carreira de hoxe", "Distancia", "Detalles da carreira", "Carreira suave",
              "Vincular unha carreira rexistrada ao plan", "Revisa a carreira antes de actualizar o teu plan.",
-             "A carreira está rexistrada. Escolle abaixo unha sesión do plan que coincida ou deixa as sesións sen cambios."),
+             "Hai unha carreira rexistrada. Escolle abaixo unha sesión do plan que coincida ou deixa as sesións sen cambios."),
         ]
 
         for (locale, reviewTitle, distanceLabel, detailsTitle, easyRunTitle, linkTitle, reviewCopy, explanation) in locales {

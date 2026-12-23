@@ -125,6 +125,9 @@ struct TodayHero<Action: View>: View {
                         .accessibilitySortPriority(2)
                     if let pain = model.visiblePainGuidance { painLink(pain) }
                 }
+                if let review = model.additionalReviewReason(continuing: continuing) {
+                    Text(verbatim: review).font(.subheadline)
+                }
                 if let pending = model.pendingRotationSummary {
                     Text(verbatim: pending).font(.subheadline).foregroundStyle(.secondary)
                 }

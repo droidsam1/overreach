@@ -149,7 +149,7 @@ struct TodayDoneTests {
         #expect(model.runLinkSuggestions.count == 2)
         #expect(model.scheduledRunsToday.map(\.status) == [nil, nil])
         #expect(model.heroTitle == "Review the run before updating your plan.")
-        #expect(model.heroReason.contains("This run is recorded."))
+        #expect(model.heroReason.contains("A run was recorded."))
         #expect(model.heroReason.contains("leave the entries unchanged."))
         #expect(model.whyHeading == "Review the run before updating your plan.")
         #expect(try await store.profile().goal?.scheduledRuns == [first, second])
@@ -197,6 +197,25 @@ struct TodayDoneTests {
         #expect(model.nextAction == .reviewRun)
         #expect(model.doneToday?.sessions.count == 1)
         #expect(try await store.profile().goal?.scheduledRuns.first?.completion == nil)
+    }
+
+    @Test func amberGuidanceStaysVisibleWhileReviewingACompletedRun() async throws {
+        let run = RunActivity(id: "run", source: .garmin, startedAt: morning,
+                              durationSeconds: 1_800, distanceMeters: 5_000)
+        let store = TestStore()
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([30, 32].map { PlannedRun(day: today, purpose: .easy, durationMinutes: $0) })
+        try await store.save(AthleteProfile(goal: goal))
+        let source = DoneSource(day: today, runs: [run], sleepHours: 5)
+        let model = TodayModel(sources: [source], profiles: store, calendar: calendar, format: format)
+        await model.load(now: now)
+        #expect(model.readinessLevel == .amber)
+        #expect(model.nextAction == .reviewRun)
+        #expect(model.completedTrainingToday?.sessions.count == 1)
+        #expect(model.heroTitle == model.readinessAdvice)
+        #expect(model.heroReason.contains("sleep") || model.heroReason.contains("slept"))
+        #expect(model.additionalReviewReason(continuing: nil)?.contains("A run was recorded.") == true)
+        #expect(model.heroCopy(continuing: .reviewDraft).reason == model.heroReason)
     }
 
     @Test func redReadinessKeepsSafetyActionAheadOfCompletedRunSummary() async throws {
@@ -309,7 +328,7 @@ struct TodayDoneTests {
         #expect(model.completedTrainingToday?.sessions.count == 1)
         #expect(model.nextAction == .reviewRun)
         #expect(model.runLinkSuggestions.count == 2)
-        #expect(model.heroReason.contains("This run is recorded."))
+        #expect(model.heroReason.contains("A run was recorded."))
         await source.resume()
         await refresh.value
         #expect(model.completedTrainingToday?.sessions.count == 1)
@@ -319,7 +338,7 @@ struct TodayDoneTests {
         await source.replaceRuns([run, other])
         await model.load(now: now)
         #expect(model.completedTrainingToday?.sessions.count == 2)
-        #expect(model.heroReason.contains("This run is recorded."))
+        #expect(model.heroReason.contains("A run was recorded."))
 
         await source.replaceRuns([])
         await model.load(now: now)
@@ -465,11 +484,12 @@ private struct DoneSource: MetricsSource, CheckInRepository {
     let kind = DataSourceKind.appleHealth
     let day: CalendarDay
     let runs: [RunActivity]
+    var sleepHours: Double = 8
 
     func isAvailable() async -> Bool { true }
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
         var metrics = DailyMetrics(day: day, sources: [.appleHealth])
-        metrics.sleepSeconds = 8 * 3_600
+        metrics.sleepSeconds = sleepHours * 3_600
         return [metrics]
     }
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] { runs }
