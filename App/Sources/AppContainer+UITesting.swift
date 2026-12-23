@@ -95,9 +95,11 @@ extension AppContainer {
             )]
         }
         if CommandLine.arguments.contains("-ui-testing-periods"), let routine = routines.first {
-            let began = Calendar.current.startOfDay(for: Date()).addingTimeInterval(1)
+            let dayStart = Calendar.current.startOfDay(for: Date())
+            let ended = min(Date().addingTimeInterval(-1), dayStart.addingTimeInterval(1_800))
+            let began = max(dayStart, ended.addingTimeInterval(-1_800))
             sessions = [StrengthSession(
-                name: routine.name, startedAt: began, endedAt: began.addingTimeInterval(2), routineID: routine.id
+                name: routine.name, startedAt: began, endedAt: ended, routineID: routine.id
             )]
         }
         let metricsSources: [any MetricsSource] = if let ambiguousTodaySource {
