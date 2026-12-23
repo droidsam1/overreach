@@ -26,6 +26,9 @@ public struct PlanWeek: Hashable, Sendable {
     public let done: Int
     /// The week that contains today, still in progress.
     public let isCurrent: Bool
+    /// Inclusive block-week dates. A prior block's last partial week stops before the next block starts.
+    public let start: CalendarDay
+    public let end: CalendarDay
 }
 
 /// What today's recovery assessment asks of a planned strength session. The same rule as Today's hero
@@ -175,9 +178,13 @@ public enum PlanReviewer {
             doneByWeek[week(of: day, in: block, calendar: calendar), default: 0] += 1
         }
         return (1...currentWeek).map { number in
-            PlanWeek(
+            let start = block.start.adding(days: (number - 1) * 7, calendar: calendar)
+            let end = current && number == currentWeek
+                ? start.adding(days: 6, calendar: calendar)
+                : min(start.adding(days: 6, calendar: calendar), today)
+            return PlanWeek(
                 week: number, planned: planned, done: doneByWeek[number] ?? 0,
-                isCurrent: current && number == currentWeek
+                isCurrent: current && number == currentWeek, start: start, end: end
             )
         }
     }

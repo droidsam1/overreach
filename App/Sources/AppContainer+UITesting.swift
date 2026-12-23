@@ -83,9 +83,9 @@ extension AppContainer {
             )]
         }
         if CommandLine.arguments.contains("-ui-testing-periods"), let routine = routines.first {
-            let began = Calendar.current.startOfDay(for: Date()).addingTimeInterval(600)
+            let began = Calendar.current.startOfDay(for: Date()).addingTimeInterval(1)
             sessions = [StrengthSession(
-                name: routine.name, startedAt: began, endedAt: began.addingTimeInterval(1_800), routineID: routine.id
+                name: routine.name, startedAt: began, endedAt: began.addingTimeInterval(2), routineID: routine.id
             )]
         }
         let store = InMemoryStore(exercises: exercises, sessions: sessions, profile: profile, routines: routines)

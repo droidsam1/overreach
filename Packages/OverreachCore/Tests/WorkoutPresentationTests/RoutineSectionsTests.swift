@@ -66,7 +66,7 @@ struct RoutineSectionsTests {
         #expect(model.sections.map(\.kind) == [.current, .upcoming, .other])
         let current = model.sections[0]
         #expect(current.title == "This block")
-        #expect(current.detail == "Strength · week 2 of 4")
+        #expect(current.detail == "Strength · week 2 of 4 · 19 Sep 2026–25 Sep 2026")
         #expect(current.rows.map(\.name) == ["Upper A", "Lower A"])
         #expect(current.rows.map(\.badge) == [nil, "Next"])
         #expect(current.rows.map(\.lastDone) == ["Done yesterday", "Not done yet"])

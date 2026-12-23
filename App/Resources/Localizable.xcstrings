@@ -10430,23 +10430,6 @@
         }
       }
     },
-    "Extra sessions: {1}": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesiones extra: {1}"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesións extra: {1}"
-          }
-        }
-      }
-    },
     "Extra sets for {1} may add little benefit at this weekly volume.": {
       "extractionState": "manual",
       "localizations": {
@@ -30387,6 +30370,23 @@
         }
       }
     },
+    "Strength history unavailable · {1} of {2} runs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de fuerza no disponible · {1} de {2} carreras"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de forza non dispoñible · {1} de {2} carreiras"
+          }
+        }
+      }
+    },
     "Strength maintenance": {
       "extractionState": "manual",
       "localizations": {
@@ -33209,19 +33209,36 @@
         }
       }
     },
-    "Through block week {1}: {2} completed / {3} planned": {
+    "Through block week {1}: {2} of {3} planned sessions credited": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hasta la semana {1} del bloque: {2} completadas / {3} previstas"
+            "value": "Hasta la semana {1} del bloque: {2} de {3} sesiones planificadas acreditadas"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ata a semana {1} do bloque: {2} completadas / {3} previstas"
+            "value": "Ata a semana {1} do bloque: {2} de {3} sesións planificadas acreditadas"
+          }
+        }
+      }
+    },
+    "Through block week {1}: {2} of {3} planned sessions credited · {4} extra sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta la semana {1} del bloque: {2} de {3} sesiones planificadas acreditadas · {4} sesiones extra"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ata a semana {1} do bloque: {2} de {3} sesións planificadas acreditadas · {4} sesións extra"
           }
         }
       }
@@ -40111,19 +40128,19 @@
         }
       }
     },
-    "{1} block · week {2} of {3}": {
+    "{1} block": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloque de {1} · semana {2} de {3}"
+            "value": "Bloque de {1}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloque de {1} · semana {2} de {3}"
+            "value": "Bloque de {1}"
           }
         }
       }
@@ -41709,36 +41726,36 @@
         }
       }
     },
-    "{1} · week {2}": {
+    "{1} · week {2} of {3} · {4}": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2}"
+            "value": "{1} · semana {2} de {3} · {4}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2}"
+            "value": "{1} · semana {2} de {3} · {4}"
           }
         }
       }
     },
-    "{1} · week {2} of {3}": {
+    "{1} · week {2} · {3}": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2} de {3}"
+            "value": "{1} · semana {2} · {3}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2} de {3}"
+            "value": "{1} · semana {2} · {3}"
           }
         }
       }
@@ -42130,6 +42147,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}: {2} → {3} series/semana (directas + a metade das indirectas)."
+          }
+        }
+      }
+    },
+    "{1}–{2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}–{2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}–{2}"
           }
         }
       }

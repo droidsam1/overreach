@@ -340,8 +340,7 @@ public final class PlanModel {
     public func load() async {
         let load = UUID()
         activeLoad = load
-        weekSessionsAvailable = false
-        importedPlanProgress = []
+        weekSessionsAvailable = false; weekSessions = []; recentRuns = []; importedPlanProgress = []
         do {
             let loadedProfile = try await profiles.profile()
             guard activeLoad == load else { return }

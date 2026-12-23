@@ -81,7 +81,7 @@ extension TodayWeek {
     static func make(
         _ progress: WeekProgress?, today: Today, completedSessions: [TodayCompletedSession] = [],
         plannedOccurrences: [TodayPlannedOccurrence] = [], recordedDays: [RecordedDay] = [],
-        calendar: Calendar, format: Format
+        calendar: Calendar, format: Format, strengthAvailable: Bool = true
     ) -> Self? {
         guard let progress else { return nil }
         let recordedByDay = Dictionary(uniqueKeysWithValues: recordedDays.map { ($0.day, $0) })
@@ -108,11 +108,12 @@ extension TodayWeek {
                 ) + cardioNote + windowNote
             )
         }
-        let planned = progress.sessionsPlanned
-        let fraction = planned > 0 ? min(1, Double(progress.sessionsDone) / Double(planned)) : 0
+        let planned = progress.runsPlanned + (strengthAvailable ? progress.strengthPlanned : 0)
+        let done = progress.runsDone + (strengthAvailable ? progress.strengthDone : 0)
+        let fraction = planned > 0 ? min(1, Double(done) / Double(planned)) : 0
         let split = progress.strengthPlanned + progress.runsPlanned
         let (strengthSegment, runSegment): (Double, Double) = if split > 0, planned > 0 {
-            (min(1, Double(progress.strengthDone) / Double(planned)),
+            (strengthAvailable ? min(1, Double(progress.strengthDone) / Double(planned)) : 0,
              min(1, Double(progress.runsDone) / Double(planned)))
         } else {
             (fraction, 0)
@@ -120,11 +121,15 @@ extension TodayWeek {
         return Self(
             days: days,
             blockTitle: progress.block.map { block in
-                block.name.map { L10n.format("{1} · week {2} of {3}", $0, block.week, block.weeks) }
-                    ?? L10n.format("{1} block · week {2} of {3}", block.focus.displayName, block.week, block.weeks)
+                let style = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
+                    .day().month(.abbreviated).year()
+                let range = L10n.format("{1}–{2}", block.start.startDate(in: calendar).formatted(style),
+                                        block.end.startDate(in: calendar).formatted(style))
+                let title = block.name ?? L10n.format("{1} block", block.focus.displayName)
+                return L10n.format("{1} · week {2} of {3} · {4}", title, block.week, block.weeks, range)
             },
             fraction: fraction, strengthSegment: strengthSegment, runSegment: runSegment,
-            summary: summary(progress, recordedDays: recordedDayKeys),
+            summary: summary(progress, recordedDays: recordedDayKeys, strengthAvailable: strengthAvailable),
             session: session(today, progress: progress, format: format),
             completedSessions: completedSessions, plannedOccurrences: plannedOccurrences
         )
@@ -143,7 +148,14 @@ extension TodayWeek {
             .map { CardioActivitySummary($0, format: format) }
     }
 
-    private static func summary(_ progress: WeekProgress, recordedDays: Set<CalendarDay>) -> String {
+    private static func summary(
+        _ progress: WeekProgress, recordedDays: Set<CalendarDay>, strengthAvailable: Bool
+    ) -> String {
+        if !strengthAvailable {
+            return progress.runsPlanned > 0
+                ? L10n.format("Strength history unavailable · {1} of {2} runs", progress.runsDone, progress.runsPlanned)
+                : L10n.text("Strength history unavailable")
+        }
         guard progress.sessionsPlanned > 0 else {
             let done = progress.days.count {
                 recordedDays.contains($0.day)

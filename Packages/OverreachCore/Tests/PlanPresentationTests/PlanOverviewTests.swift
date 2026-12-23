@@ -208,7 +208,7 @@ struct PlanOverviewTests {
         let row = try #require(model.importedPlanProgress.first)
         #expect(model.hasProgress)
         #expect(row.title.hasPrefix("Strength phase"))
-        #expect(row.summary == "Through block week 1: 0 completed / 2 planned")
+        #expect(row.summary == "Through block week 1: 0 of 2 planned sessions credited")
         #expect(row.weeks.map(\.title) == [blockWeekTitle(start: day, week: 1)])
         #expect(model.progressSummary == row.summary)
     }
@@ -241,7 +241,7 @@ struct PlanOverviewTests {
         await model.load()
 
         let row = try #require(model.importedPlanProgress.first)
-        #expect(row.summary == "Through block week 3: 7 completed / 6 planned · Extra sessions: 2")
+        #expect(row.summary == "Through block week 3: 5 of 6 planned sessions credited · 2 extra sessions")
         #expect(row.fraction == 5.0 / 6.0)
         #expect(row.weeks.first?.title == blockWeekTitle(start: start, week: 3))
     }

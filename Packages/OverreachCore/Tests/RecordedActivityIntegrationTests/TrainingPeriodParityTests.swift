@@ -2,11 +2,28 @@ import Domain
 import Fixtures
 import Foundation
 import PlanPresentation
+import PresentationKit
 import Testing
+import TodayPresentation
 import WorkoutPresentation
 
+private actor ToggleWorkoutRead: WorkoutRepository {
+    private struct ReadFailed: Error {}
+    private var fails = false
+    private let stored: [StrengthSession]
+
+    init(_ stored: [StrengthSession]) { self.stored = stored }
+    func setFails(_ value: Bool) { fails = value }
+    func sessions(from start: Date, to end: Date) async throws -> [StrengthSession] {
+        guard !fails else { throw ReadFailed() }
+        return stored.filter { $0.startedAt >= start && $0.startedAt <= end }
+    }
+    func save(_ session: StrengthSession) async throws { throw ReadFailed() }
+    func deleteSession(id: UUID) async throws { throw ReadFailed() }
+}
+
 @MainActor
-@Suite("Training period parity across Plan and Workout")
+@Suite("Training period parity across Today, Plan and Workout")
 struct TrainingPeriodParityTests {
     private let utc = TimeZone(secondsFromGMT: 0) ?? .current
     private let pivot = CalendarDay(year: 2027, month: 1, day: 20)
@@ -75,13 +92,115 @@ struct TrainingPeriodParityTests {
                 profiles: store, workouts: store, exercises: store, progression: store, routines: store,
                 clock: { now }, calendar: calendar
             )
+            let todayModel = TodayModel(
+                sources: [], profiles: store, workouts: store, routines: store,
+                calendar: calendar, format: Format()
+            )
             await workout.load()
             await plan.load()
+            await todayModel.load(now: now)
 
             #expect(workout.upNext?.weekProgress == "This week: \(done) of 2 strength sessions")
-            #expect(plan.progress?.week?.title == "This week: \(done) of 2 sessions")
-            #expect(plan.importedPlanProgress.first?.weeks.allSatisfy { $0.title.hasPrefix("Block week ") } == true)
+            #expect(plan.progress?.week?.title == "This week: \(done) of 2 sessions"
+                && todayModel.yourWeek?.summary == "\(done) of 2 sessions")
         }
+    }
+
+    @Test func exactBlockFixtureKeepsTheCalendarAndBlockWeeksDistinct() async throws {
+        let calendar = calendar(firstWeekday: 2)
+        let blockStart = CalendarDay(year: 2027, month: 1, day: 6)
+        let block = TrainingBlock(
+            focus: .strength, start: blockStart, plannedWeeks: 4, isDeclared: true, name: "Base",
+            routineIDs: [firstRoutine.id], sessionsPerWeek: 3, minSessionsPerWeek: 2, maxSessionsPerWeek: 3
+        )
+        let sessions = [0, 2, 5, 7, 10, 13].map { offset in
+            let day = blockStart.adding(days: offset, calendar: calendar)
+            return StrengthSession(
+                name: firstRoutine.name, startedAt: date(day, calendar: calendar),
+                endedAt: date(day, calendar: calendar).addingTimeInterval(3_600), routineID: firstRoutine.id
+            )
+        }
+        let store = TestStore(sessions: sessions, routines: [firstRoutine])
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([PlannedRun(
+            day: CalendarDay(year: 2027, month: 1, day: 20), purpose: .easy, isOptional: true
+        )])
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
+        let now = date(CalendarDay(year: 2027, month: 1, day: 20), calendar: calendar)
+        let workout = RoutinesModel(
+            routines: store, exercises: store, profiles: store, workouts: store,
+            calendar: calendar, clock: { now }
+        )
+        let plan = PlanModel(
+            profiles: store, workouts: store, exercises: store, progression: store, routines: store,
+            clock: { now }, calendar: calendar
+        )
+        let today = TodayModel(sources: [], profiles: store, workouts: store, routines: store, calendar: calendar)
+        await workout.load()
+        await plan.load()
+        await today.load(now: now)
+
+        #expect(plan.importedPlanProgress.first?.weeks.map(\.summary) == [
+            "0 completed / 2 planned", "3 completed / 2 planned", "3 completed / 2 planned",
+        ])
+        #expect(plan.progress?.week?.title == "This week: 1 of 2 sessions")
+        #expect(workout.upNext?.weekProgress == "This week: 1 of 2 strength sessions")
+        #expect(today.yourWeek?.summary == "1 of 2 sessions")
+    }
+
+    @Test func failedStrengthReadDoesNotBecomeZeroAndRecoveryRestoresCounts() async throws {
+        let calendar = calendar(firstWeekday: 2)
+        let start = CalendarDay(year: 2027, month: 1, day: 6)
+        let routine = firstRoutine
+        let block = TrainingBlock(
+            focus: .strength, start: start, plannedWeeks: 4, isDeclared: true,
+            routineIDs: [routine.id], sessionsPerWeek: 2
+        )
+        let day = CalendarDay(year: 2027, month: 1, day: 19)
+        let session = StrengthSession(
+            name: routine.name, startedAt: date(day, calendar: calendar),
+            endedAt: date(day, calendar: calendar).addingTimeInterval(3_600), routineID: routine.id
+        )
+        let workouts = ToggleWorkoutRead([session])
+        let store = TestStore(routines: [routine])
+        try await store.save(AthleteProfile(declaredBlocks: [block]))
+        let now = date(CalendarDay(year: 2027, month: 1, day: 20), calendar: calendar)
+        let plan = PlanModel(
+            profiles: store, workouts: workouts, exercises: store, progression: store, routines: store,
+            clock: { now }, calendar: calendar
+        )
+        let workout = RoutinesModel(
+            routines: store, exercises: store, profiles: store, workouts: workouts,
+            calendar: calendar, clock: { now }
+        )
+        let today = TodayModel(
+            sources: [], profiles: store, workouts: workouts, routines: store, calendar: calendar
+        )
+
+        await plan.load()
+        await workout.load()
+        await today.load(now: now)
+        #expect(plan.progress?.week?.title == "This week: 1 of 2 sessions")
+        #expect(workout.upNext?.weekProgress == "This week: 1 of 2 strength sessions")
+        #expect(today.yourWeek?.summary == "1 of 2 sessions")
+
+        await workouts.setFails(true)
+        await plan.load()
+        await workout.load()
+        await today.load(now: now)
+        #expect(plan.progress?.week == nil)
+        #expect(plan.progress?.block != nil)
+        #expect(plan.importedPlanProgress.first?.summary == "Strength history unavailable")
+        #expect(workout.upNext?.weekProgress == "Strength history unavailable")
+        #expect(today.yourWeek?.summary == "Strength history unavailable")
+
+        await workouts.setFails(false)
+        await plan.load()
+        await workout.load()
+        await today.load(now: now)
+        #expect(plan.progress?.week?.title == "This week: 1 of 2 sessions")
+        #expect(workout.upNext?.weekProgress == "This week: 1 of 2 strength sessions")
+        #expect(today.yourWeek?.summary == "1 of 2 sessions")
     }
 
     @Test func blockWeekDatesKeepTheirOwnIntervalAcrossTheYearBoundary() async throws {

@@ -53,23 +53,28 @@ public struct PlanProgress: Hashable, Sendable {
         return make(progress.progress, calendar: calendar)
     }
 
-    static func make(_ progress: WeekProgress?, calendar: Calendar) -> Self? {
-        let week = progress.flatMap(weekLine)
+    static func make(_ progress: WeekProgress?, calendar: Calendar, strengthAvailable: Bool = true) -> Self? {
+        let week = progress.flatMap { weekLine($0, strengthAvailable: strengthAvailable) }
         let block = progress?.block.map { blockLine($0, calendar: calendar) }
         guard week != nil || block != nil else { return nil }
         return Self(week: week, block: block)
     }
 
-    private static func weekLine(_ progress: WeekProgress) -> Line? {
-        let (planned, done) = (progress.sessionsPlanned, progress.sessionsDone)
+    private static func weekLine(_ progress: WeekProgress, strengthAvailable: Bool) -> Line? {
+        let planned = progress.runsPlanned + (strengthAvailable ? progress.strengthPlanned : 0)
+        let done = progress.runsDone + (strengthAvailable ? progress.strengthDone : 0)
         guard planned > 0 else { return nil }
         let fraction = min(1, Double(done) / Double(planned))
         let hasSplit = progress.strengthPlanned + progress.runsPlanned > 0
+        let title = strengthAvailable
+            ? L10n.format("This week: {1} of {2} sessions", done, planned)
+            : L10n.format("Strength history unavailable · {1} of {2} runs", done, planned)
         return Line(
-            title: L10n.format("This week: {1} of {2} sessions", done, planned),
+            title: title,
             accessibilityLabel: L10n.format("{1} of {2} sessions done this week", done, planned),
             fraction: fraction,
-            strengthSegment: hasSplit ? min(1, Double(progress.strengthDone) / Double(planned)) : fraction,
+            strengthSegment: hasSplit && strengthAvailable
+                ? min(1, Double(progress.strengthDone) / Double(planned)) : 0,
             runSegment: hasSplit ? min(1, Double(progress.runsDone) / Double(planned)) : 0
         )
     }
@@ -124,7 +129,7 @@ extension PlanModel {
 
     /// This week's sessions and the block's week, for the top of Plan. `nil` without a plan.
     public var progress: PlanProgress? {
-        weekSessionsAvailable ? PlanProgress.make(weekProgress, calendar: calendar) : nil
+        PlanProgress.make(weekProgress, calendar: calendar, strengthAvailable: weekSessionsAvailable)
     }
 
     /// The card that opens "Current block": the block, its week, this week's sessions split by activity and one line.

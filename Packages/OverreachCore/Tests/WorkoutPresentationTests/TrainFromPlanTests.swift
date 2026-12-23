@@ -103,7 +103,7 @@ struct TrainFromPlanTests {
         let next = try #require(model.upNext)
         #expect(next.routine.id == lower.id)
         #expect(next.title == "Lower")
-        #expect(next.detail == "Strength · week 2 of 6")
+        #expect(next.detail == "Strength · week 2 of 6 · 19 Sep 2026–25 Sep 2026")
         #expect(next.exerciseList == "Row")
     }
 

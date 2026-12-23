@@ -51,7 +51,7 @@ by Monday 4 January while the new calendar week remains at 0/2.
 | Workout `Up next` | Required strength | User-calendar week, with strength named |
 | Plan `Current block` | Block week number | Seven days from block start |
 | Recovery & Progress imported plan rows | Sessions by block week | Block week number and date interval |
-| AI exchange week rows | Calendar summary and planned work | `weekStart` date in the user's calendar |
+| AI exchange week rows | Calendar summary and planned work | `start` and `end` dates in the user's calendar |
 
 `This week` is reserved for calendar-week answers. A block week keeps its own number and date interval in Progress;
 its session counts never stand in for the calendar count in Workout. A failed session read is unavailable, not zero.
