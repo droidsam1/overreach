@@ -267,6 +267,27 @@ struct TodayDoneTests {
         #expect(model.heroReason == "A run remains on today's plan. Open Run details to review it.")
     }
 
+    @Test func suspendedRefreshCannotStartStrengthWithIncompleteRotationInputs() async throws {
+        let routine = Routine(name: "Bench", exerciseIDs: [press.id])
+        let store = TestStore(exercises: [press], routines: [routine])
+        var goal = TrainingGoal(kind: .hybrid)
+        goal.setStrengthSchedule([PlannedStrength(day: today, routineID: routine.id)])
+        try await store.save(AthleteProfile(goal: goal))
+        let source = SuspendedRunSource(day: today, runs: [])
+        let model = TodayModel(sources: [source], profiles: store, workouts: store, exercises: store,
+                               routines: store, calendar: calendar, format: format)
+        await model.load(now: now)
+        #expect(model.nextAction == .startStrength(routine))
+        await source.pauseNextRunRead()
+        let refresh = Task { await model.load(now: now) }
+        await source.waitUntilPaused()
+        #expect(model.nextAction == .loading)
+        #expect(model.primaryActionTitle() == nil)
+        await source.resume()
+        await refresh.value
+        #expect(model.nextAction == .startStrength(routine))
+    }
+
     @Test func sameDayRefreshRetainsCompletedRunWhileSourceReadIsSuspended() async throws {
         let run = RunActivity(id: "gated-run", source: .garmin, startedAt: morning,
                               durationSeconds: 1_800, distanceMeters: 5_000)
