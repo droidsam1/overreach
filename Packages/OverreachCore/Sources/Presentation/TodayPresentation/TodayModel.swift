@@ -463,7 +463,8 @@ public final class TodayModel {
                 ? L10n.format("{1} can be done {2}.", row.title, row.dateRange)
                 : L10n.format("{1} is pending for the block week {2}.", row.title, row.dateRange)
         }
-        return runReviewExplanation ?? readinessSummary ?? readiness.reasons.first.map { text(for: $0) }
+        if readinessLevel != .amber, let runReviewExplanation { return runReviewExplanation }
+        return readinessSummary ?? readiness.reasons.first.map { text(for: $0) }
             ?? L10n.text("No recovery signals call for reducing training today.")
     }
 
@@ -487,7 +488,7 @@ public final class TodayModel {
         if case .proposed = deloadAdvice?.state { return .deload }
         if shouldAskLegResponse { return .checkIn }
         if isLoading, case .startStrength = heroTrainingAction { return .loading }
-        if readinessLevel == .amber || readinessLevel == .green { return heroTrainingAction }
+        if readinessLevel == .amber { return heroTrainingAction }
         if !completedSessions.isEmpty, heroTrainingAction == .reviewRun || heroTrainingAction == .trainedToday {
             return heroTrainingAction
         }
@@ -495,7 +496,7 @@ public final class TodayModel {
         if showsConnectGarmin, !showsMetrics { return .connectGarmin }
         if showsConnectHealth, !showsMetrics { return .connectHealth }
         if readinessLevel == .unknown, showsCheckIn, checkIn == nil { return .checkIn }
-        return .train
+        return readinessLevel == .green ? heroTrainingAction : .train
     }
 
     /// The single prompt under the hero. Fixed at each load: answering or dismissing one reveals the next on the next
