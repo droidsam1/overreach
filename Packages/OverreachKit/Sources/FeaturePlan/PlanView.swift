@@ -329,7 +329,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                 VStack(alignment: .leading, spacing: Spacing.medium) {
                     SectionHeader(Text("Your week"))
                     PlanWeekStrip(days: days)
-                    if let week = model.progress?.week { progressLine(week) }
+                    if let week = model.progress?.week { PlanWeekProgressLine(line: week) }
                     CalendarRows(
                         rows: model.calendarRows(inWeekStarting: Date.now), review: $occurrenceReview
                     )
@@ -354,17 +354,6 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     }
                 }
             }
-        }
-    }
-
-    private func progressLine(_ line: PlanProgress.Line) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xSmall) {
-            ProgressBar(
-                segments: [.init(fraction: line.fraction, color: StatusTone.done.accent)],
-                accessibilityLabel: line.accessibilityLabel, accessibilityValue: ""
-            )
-            .accessibilityHidden(true)
-            Text(line.title).font(.subheadline).accessibilityLabel(Text(line.accessibilityLabel))
         }
     }
 

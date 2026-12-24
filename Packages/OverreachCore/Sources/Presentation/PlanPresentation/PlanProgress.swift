@@ -13,19 +13,19 @@ public struct PlanProgress: Hashable, Sendable {
         /// What VoiceOver reads: "3 of 4 sessions done this week".
         public let accessibilityLabel: String
         /// Bar value from 0 to 1. Always shown with `title`, never alone.
-        public let fraction: Double
+        public let fraction: Double?
         /// The strength and run shares of the bar, from 0 to 1 (the week's lines; the block has no split).
         public var strengthSegment: Double
         public var runSegment: Double
 
         init(
-            title: String, accessibilityLabel: String, fraction: Double,
+            title: String, accessibilityLabel: String, fraction: Double?,
             strengthSegment: Double? = nil, runSegment: Double = 0
         ) {
             self.title = title
             self.accessibilityLabel = accessibilityLabel
             self.fraction = fraction
-            self.strengthSegment = strengthSegment ?? fraction
+            self.strengthSegment = strengthSegment ?? fraction ?? 0
             self.runSegment = runSegment
         }
     }
@@ -64,6 +64,10 @@ public struct PlanProgress: Hashable, Sendable {
     private static func weekLine(_ progress: WeekProgress, strengthAvailable: Bool) -> Line? {
         let planned = progress.runsPlanned + (strengthAvailable ? progress.strengthPlanned : 0)
         let done = progress.runsDone + (strengthAvailable ? progress.strengthDone : 0)
+        if !strengthAvailable, progress.strengthPlanned > 0, planned == 0 {
+            let message = L10n.text("Strength history unavailable")
+            return Line(title: message, accessibilityLabel: message, fraction: nil)
+        }
         guard planned > 0 else { return nil }
         let fraction = min(1, Double(done) / Double(planned))
         let hasSplit = progress.strengthPlanned + progress.runsPlanned > 0
@@ -239,7 +243,7 @@ public struct PlanBlockSummary: Hashable, Sendable {
     /// Strength and run shares of the week's bar; the bar is hidden when `hasBar` is false.
     public let strengthSegment: Double
     public let runSegment: Double
-    public var hasBar: Bool { weekLine != nil }
+    public let hasBar: Bool
     /// One sentence for VoiceOver.
     public let accessibilityLabel: String
 
@@ -247,6 +251,7 @@ public struct PlanBlockSummary: Hashable, Sendable {
         self.title = title ?? L10n.text("No training logged yet.")
         blockLine = block?.title
         self.since = title == nil ? nil : since
+        hasBar = week?.fraction != nil
         weekLine = week?.title
         strengthSegment = week?.strengthSegment ?? 0
         runSegment = week?.runSegment ?? 0

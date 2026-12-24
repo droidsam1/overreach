@@ -219,7 +219,9 @@ struct TrainingPeriodParityTests {
     }
 
     private func verifyMissingStrength(_ plan: PlanModel, _ workout: RoutinesModel, _ today: TodayModel) {
-        #expect(plan.progress?.week == nil)
+        #expect(plan.progress?.week?.title == "Strength history unavailable")
+        #expect(plan.progress?.week?.fraction == nil)
+        #expect(!plan.blockSummary.hasBar)
         #expect(plan.progress?.block != nil)
         #expect(plan.importedPlanProgress.first?.summary == "Strength history unavailable")
         #expect(workout.calendarStrengthProgress == "Strength history unavailable")
