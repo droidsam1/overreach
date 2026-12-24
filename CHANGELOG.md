@@ -63,6 +63,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Workout labels its strength count as calendar-week progress, while Plan and Recovery & Progress name block weeks
+  with their date intervals. Accumulated counts state the latest block week reached, cap adherence per week and keep
+  extra sessions visible; a failed history read stays unavailable (#906, #907).
 - Today keeps a recorded run and its completed totals visible while ambiguous plan links await review. Safety and
   active-workout actions keep priority, and reviewing the run exposes each possible plan link (#905).
 - Today and Plan recognize matching runs and routine-based lifts completed up to two days early. Moving a run

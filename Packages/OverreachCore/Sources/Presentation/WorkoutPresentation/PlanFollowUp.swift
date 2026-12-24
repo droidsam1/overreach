@@ -2,6 +2,7 @@ import Analytics
 import Domain
 import Foundation
 import PresentationKit
+import TrainingServices
 
 /// A proposed change to the plan, shown under "Up next" (issue #34). The user accepts or ignores it.
 public struct PlanCheckRow: Identifiable, Hashable, Sendable {
@@ -38,9 +39,11 @@ enum PlanFollowUpText {
             : sentences.joined(separator: " ")
     }
 
-    /// "This week: 1 of 3 sessions".
-    static func weekProgress(_ review: PlanReview) -> String? {
-        review.currentWeek.map { L10n.format("This week: {1} of {2} sessions", $0.done, $0.planned) }
+    /// Calendar-week strength count. Block-review counts remain private to block adherence decisions.
+    static func weekProgress(_ answer: StrengthPlanningAssessment.CalendarAnswer) -> String? {
+        guard answer.strength.planned > 0 else { return nil }
+        guard let done = answer.strength.done else { return L10n.text("Strength history unavailable") }
+        return L10n.format("This week: {1} of {2} strength sessions", done, answer.strength.planned)
     }
 
     /// - Parameters:

@@ -107,6 +107,23 @@ struct PlanReviewTests {
         #expect(progress.last?.weeks.last?.isCurrent == false)
     }
 
+    @Test func priorBlockWeekStopsBeforeTheNextBlockStarts() throws {
+        var next = block
+        next.start = day(10)
+        next.sessionsPerWeek = 2
+        let progress = PlanReviewer.blockProgress(
+            blocks: [block, next], sessions: [], now: day(12).startDate(in: calendar), calendar: calendar
+        )
+        let prior = try #require(progress.last)
+        #expect(prior.weeks.last?.start == day(7))
+        #expect(prior.weeks.last?.end == day(9))
+        let beforeStart = PlanReviewer.blockProgress(
+            blocks: [block, next], sessions: [], now: day(8).startDate(in: calendar), calendar: calendar
+        )
+        #expect(beforeStart.first?.weeks.last?.start == day(7))
+        #expect(beforeStart.first?.weeks.last?.end == day(9))
+    }
+
     // MARK: Adjustments
 
     @Test func missedSessionsProposeFewerSessionsAndALongerBlock() throws {

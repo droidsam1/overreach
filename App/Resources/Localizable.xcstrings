@@ -3613,6 +3613,23 @@
         }
       }
     },
+    "Block week {1} · {2}–{3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana de bloque {1} · {2}–{3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana de bloque {1} · {2}–{3}"
+          }
+        }
+      }
+    },
     "Block {1} · {2} measured": {
       "extractionState": "manual",
       "localizations": {
@@ -3630,19 +3647,19 @@
         }
       }
     },
-    "Block: week {1} of {2}": {
+    "Block: week {1} of {2} · {3}–{4}": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloque: semana {1} de {2}"
+            "value": "Bloque: semana {1} de {2} · {3}–{4}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloque: semana {1} de {2}"
+            "value": "Bloque: semana {1} de {2} · {3}–{4}"
           }
         }
       }
@@ -30421,6 +30438,40 @@
         }
       }
     },
+    "Strength history unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de fuerza no disponible"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de forza non dispoñible"
+          }
+        }
+      }
+    },
+    "Strength history unavailable · {1} of {2} runs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de fuerza no disponible · {1} de {2} carreras"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de forza non dispoñible · {1} de {2} carreiras"
+          }
+        }
+      }
+    },
     "Strength maintenance": {
       "extractionState": "manual",
       "localizations": {
@@ -33073,23 +33124,6 @@
         }
       }
     },
-    "This week": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta semana"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta semana"
-          }
-        }
-      }
-    },
     "This week: {1} of {2} sessions": {
       "extractionState": "manual",
       "localizations": {
@@ -33103,6 +33137,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta semana: {1} de {2} sesións"
+          }
+        }
+      }
+    },
+    "This week: {1} of {2} strength sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana: {1} de {2} sesiones de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana: {1} de {2} sesións de forza"
           }
         }
       }
@@ -33239,6 +33290,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Limiar: {1} /km"
+          }
+        }
+      }
+    },
+    "Through block week {1}: {2} of {3} planned sessions credited": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta la semana {1} del bloque: {2} de {3} sesiones planificadas acreditadas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ata a semana {1} do bloque: {2} de {3} sesións planificadas acreditadas"
+          }
+        }
+      }
+    },
+    "Through block week {1}: {2} of {3} planned sessions credited · {4} extra sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta la semana {1} del bloque: {2} de {3} sesiones planificadas acreditadas · {4} sesiones extra"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ata a semana {1} do bloque: {2} de {3} sesións planificadas acreditadas · {4} sesións extra"
           }
         }
       }
@@ -36456,23 +36541,6 @@
         }
       }
     },
-    "Week {1}": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semana {1}"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semana {1}"
-          }
-        }
-      }
-    },
     "Week {1} of your plan: {2} working sets at {3}.": {
       "extractionState": "manual",
       "localizations": {
@@ -36490,19 +36558,19 @@
         }
       }
     },
-    "Week {1} of {2} of the block": {
+    "Week {1} of {2} of the block, {3} to {4}": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Semana {1} de {2} del bloque"
+            "value": "Semana {1} de {2} del bloque, del {3} al {4}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Semana {1} de {2} do bloque"
+            "value": "Semana {1} de {2} do bloque, do {3} ao {4}"
           }
         }
       }
@@ -40162,19 +40230,19 @@
         }
       }
     },
-    "{1} block · week {2} of {3}": {
+    "{1} block": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloque de {1} · semana {2} de {3}"
+            "value": "Bloque de {1}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloque de {1} · semana {2} de {3}"
+            "value": "Bloque de {1}"
           }
         }
       }
@@ -41760,36 +41828,36 @@
         }
       }
     },
-    "{1} · week {2}": {
+    "{1} · week {2} of {3} · {4}": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2}"
+            "value": "{1} · semana {2} de {3} · {4}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2}"
+            "value": "{1} · semana {2} de {3} · {4}"
           }
         }
       }
     },
-    "{1} · week {2} of {3}": {
+    "{1} · week {2} · {3}": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2} de {3}"
+            "value": "{1} · semana {2} · {3}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2} de {3}"
+            "value": "{1} · semana {2} · {3}"
           }
         }
       }
@@ -42181,6 +42249,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}: {2} → {3} series/semana (directas + a metade das indirectas)."
+          }
+        }
+      }
+    },
+    "{1}–{2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}–{2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}–{2}"
           }
         }
       }

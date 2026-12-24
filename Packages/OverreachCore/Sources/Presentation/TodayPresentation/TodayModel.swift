@@ -60,7 +60,7 @@ public final class TodayModel {
     public private(set) var recordedCardioThisWeek: [CardioActivitySummary] = []
     private var plannedWeekOccurrences: [TodayPlannedOccurrence] = []
     private var strengthTargetMet = false
-    private var calendarWeekStrengthTargetMet = false
+    private var calendarWeekStrengthTargetMet: Bool?
     /// How long today's planned routine usually takes, from its last completed session.
     private var usualStrengthMinutes: Int?
     /// Set by `answerQuickCheckIn(_:)` when the answer calls for the full check-in; the next answer resets it.
@@ -156,7 +156,6 @@ public final class TodayModel {
             progression: runProgression, calendar: calendar, format: format
         ))
     }
-
     private var runCompanionSlots: RunCompanionSlots? {
         guard movementRoutine.hasDog else { return nil }
         let answers: [(day: CalendarDay, withDog: Bool)] = dogRunCandidates.compactMap { run in
@@ -186,7 +185,6 @@ public final class TodayModel {
         guard dismissedRotationDay != loadedDay, rotationCanBeShown else { return [] }
         return rotationDecision?.explanation ?? []
     }
-
     private var rotationCanBeShown: Bool {
         guard !isLoading, symptomAdvice == nil else { return false }
         if case .startStrength = nextAction { return true }
@@ -203,7 +201,6 @@ public final class TodayModel {
             return nil
         }
     }
-
     public func recordRotationFeedbackShown(_ kind: RotationFeedback.Kind) {
         guard let loadedDay, rotationOffer?.kind == kind || heroRotationFeedbackKind == kind else { return }
         rotationFeedback.shown(kind, on: loadedDay)
@@ -406,7 +403,7 @@ public final class TodayModel {
         if let symptomAdvice { return symptomAdvice }
         return switch nextAction {
         case .restLogged: L10n.text("Rest logged. Recovery is training too.")
-        case .rest where calendarWeekStrengthTargetMet && heroTrainingAction == .rest && readinessLevel != .red:
+        case .rest where calendarWeekStrengthTargetMet == true && heroTrainingAction == .rest && readinessLevel != .red:
             L10n.text("Weekly strength goal complete.")
         case .trainedToday: L10n.text("You've trained today. Recovery is part of the plan.")
         case .checkIn where shouldAskLegResponse: CheckInModel.warmupQuestion
@@ -706,7 +703,7 @@ public final class TodayModel {
             completedSessions: completedWeekSessions,
             plannedOccurrences: plannedWeekOccurrences,
             recordedDays: recordedDaysThisWeek,
-            calendar: calendar, format: format
+            calendar: calendar, format: format, strengthAvailable: calendarWeekStrengthTargetMet != nil
         )
     }
 
@@ -948,7 +945,7 @@ public final class TodayModel {
         weekProgress = nil
         weekReplanReason = nil
         strengthTargetMet = false
-        calendarWeekStrengthTargetMet = false
+        calendarWeekStrengthTargetMet = nil
         usualStrengthMinutes = nil
         strengthOption = nil
         optionalExtraCandidates = []
@@ -1135,7 +1132,10 @@ public final class TodayModel {
                 strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
                 sessions: snapshot.allSessions, recordedRuns: snapshot.record.runs,
                 restDays: profile?.restDays ?? [], deloadDays: deloadDays(from: CalendarDay(now, calendar: calendar)),
-                currentBlock: currentBlock, recordedCardioDays: cardioDays
+                currentBlock: currentBlock,
+                blockPeriodEnd: currentBlock.flatMap {
+                    PlanSchedule.effectiveEnd(of: $0, among: profile?.declaredBlocks ?? [], calendar: calendar)
+                }, recordedCardioDays: cardioDays
             ), now: now, sessionsAvailable: !snapshot.sessionsFailed, calendar: calendar
         )
     }
@@ -1202,7 +1202,7 @@ public final class TodayModel {
 
     private func loadWeekProgress(_ assessment: StrengthPlanningAssessment.CalendarAnswer) {
         weekProgress = assessment.progress
-        calendarWeekStrengthTargetMet = assessment.strength.targetMet == true
+        calendarWeekStrengthTargetMet = assessment.strength.targetMet
     }
 
     private func updateCompletedSessions(

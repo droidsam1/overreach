@@ -87,6 +87,7 @@ public struct PlanProgressView<Performance: View>: View {
                                     }
                                     .accessibilityElement(children: .combine)
                                 }
+                                .accessibilityIdentifier("progress.block.disclosure")
                             }
                         }
                     }
