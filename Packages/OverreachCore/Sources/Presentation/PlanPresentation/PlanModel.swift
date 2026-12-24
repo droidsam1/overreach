@@ -415,7 +415,6 @@ public final class PlanModel {
         await savePostMarathonReturn { try await $0.decline(review) }
     }
     public func undoPostMarathonReturn() async { await savePostMarathonReturn { try await $0.undo() } }
-
     private func savePostMarathonReturn(
         _ action: (PostMarathonReturnActions) async throws -> Void
     ) async {
@@ -579,6 +578,7 @@ public final class PlanModel {
     }
 
     /// Runs `PlanAnalysis` off the main actor: with years of history it is the heaviest work in the app.
+    // swiftlint:disable:next function_body_length
     private func analyse(
         sessions: [StrengthSession], sessionsAvailable: Bool = true, from start: Date, now: Date
     ) async {

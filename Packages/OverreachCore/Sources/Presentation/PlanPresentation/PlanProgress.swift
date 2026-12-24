@@ -1,5 +1,4 @@
 import Analytics
-import Analytics
 import Domain
 import Foundation
 import PresentationKit
@@ -129,8 +128,7 @@ extension PlanModel {
     static func readSessions(
         _ repository: any WorkoutRepository, from start: Date, to end: Date
     ) async -> (sessions: [StrengthSession], available: Bool) {
-        do { return (try await repository.sessions(from: start, to: end), true) }
-        catch { return ([], false) }
+        do { return (try await repository.sessions(from: start, to: end), true) } catch { return ([], false) }
     }
 
     /// "Hypertrophy (detected)"; `nil` without training.

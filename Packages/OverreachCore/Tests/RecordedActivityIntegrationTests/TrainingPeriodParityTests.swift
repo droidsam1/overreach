@@ -185,6 +185,7 @@ struct TrainingPeriodParityTests {
         #expect(today.yourWeek?.summary == line.title)
     }
 
+    // swiftlint:disable:next function_body_length
     @Test func failedStrengthReadDoesNotBecomeZeroAndRecoveryRestoresCounts() async throws {
         let calendar = calendar(firstWeekday: 2)
         let start = CalendarDay(year: 2027, month: 1, day: 6)
