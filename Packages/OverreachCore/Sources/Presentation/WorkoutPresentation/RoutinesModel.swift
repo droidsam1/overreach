@@ -68,6 +68,7 @@ public final class RoutinesModel {
         }
     }
     /// The plan's next session; `nil` without a plan running today.
+    public private(set) var calendarStrengthProgress: String?
     public private(set) var upNext: UpNextRow?
     /// Proposed changes to the running block (missed sessions, a break, an illness).
     public private(set) var planChecks: [PlanCheckRow] = []
@@ -234,6 +235,7 @@ public final class RoutinesModel {
             }
         }
         guard let profile else {
+            calendarStrengthProgress = nil
             upNext = nil
             planChecks = []
             sections = makeSections(blocks: [], sessions: sessions, now: now)
@@ -290,6 +292,7 @@ public final class RoutinesModel {
                                     runs: [], checkIns: recentCheckIns)
         returnAfterBreakDays = StrengthReturnOption.daysOff(record: record, profile: profile, today: today,
                                                            calendar: calendar)
+        calendarStrengthProgress = PlanFollowUpText.weekProgress(calendarProgress)
         upNext = planned.map { planned in
             let names = exerciseNames
             return UpNextRow(
@@ -297,7 +300,7 @@ public final class RoutinesModel {
                 title: planned.routine.name,
                 detail: blockWeekDetail(planned, blocks: profile.declaredBlocks),
                 exerciseList: planned.routine.exerciseIDs.compactMap { names[$0] }.joined(separator: ", "),
-                weekProgress: PlanFollowUpText.weekProgress(calendarProgress)
+                weekProgress: calendarStrengthProgress
             )
         }
         sections = makeSections(

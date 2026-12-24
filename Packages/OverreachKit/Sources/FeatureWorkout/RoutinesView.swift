@@ -23,6 +23,8 @@ struct StartSessionView: View {
                 notices
                 if let next = routines.upNext {
                     nextSession(next)
+                } else if let progress = routines.calendarStrengthProgress {
+                    Text(progress).font(.subheadline.monospacedDigit())
                 }
                 if emptySessionIsPrimary {
                     emptySession

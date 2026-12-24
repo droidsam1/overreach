@@ -116,6 +116,32 @@ struct TrainingPeriodParityTests {
         }
     }
 
+    @Test func blockMaximumDoesNotHideTheNewCalendarWeek() async throws {
+        let calendar = calendar(firstWeekday: 2)
+        let start = CalendarDay(year: 2027, month: 1, day: 13)
+        let block = TrainingBlock(
+            focus: .strength, start: start, plannedWeeks: 4, isDeclared: true,
+            routineIDs: [firstRoutine.id], sessionsPerWeek: 2, minSessionsPerWeek: 2, maxSessionsPerWeek: 2
+        )
+        let sessions = [0, 2].map { offset in
+            let began = date(start.adding(days: offset, calendar: calendar), calendar: calendar)
+            return StrengthSession(name: firstRoutine.name, startedAt: began,
+                                   endedAt: began.addingTimeInterval(3600), routineID: firstRoutine.id)
+        }
+        let now = date(start.adding(days: 5, calendar: calendar), calendar: calendar)
+        let store = TestStore(sessions: sessions, routines: [firstRoutine])
+        try await store.save(AthleteProfile(declaredBlocks: [block]))
+        let workout = RoutinesModel(routines: store, exercises: store, profiles: store, workouts: store,
+                                    calendar: calendar, clock: { now })
+        let plan = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
+                             routines: store, clock: { now }, calendar: calendar)
+        await workout.load()
+        await plan.load()
+        #expect(workout.upNext == nil)
+        #expect(workout.calendarStrengthProgress == "This week: 0 of 2 strength sessions")
+        #expect(plan.progress?.week?.title == "This week: 0 of 2 sessions")
+    }
+
     @Test func exactBlockFixtureKeepsTheCalendarAndBlockWeeksDistinct() async throws {
         let calendar = calendar(firstWeekday: 2)
         let blockStart = CalendarDay(year: 2027, month: 1, day: 6)
