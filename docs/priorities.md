@@ -19,7 +19,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 7. [#881](https://github.com/droidsam1/overreach/issues/881) — Audit remaining training questions for screen drift.
 8. [#889](https://github.com/droidsam1/overreach/issues/889) — Preserve check-in availability through daily assessments.
-9. [#888](https://github.com/droidsam1/overreach/issues/888) — Suppress history-dependent routine suggestions on session read failure.
 10. [#890](https://github.com/droidsam1/overreach/issues/890) — Use one recovery snapshot for readiness and plan follow-up.
 11. [#809](https://github.com/droidsam1/overreach/issues/809) — Extract Today rotation and strength choices.
 12. [#810](https://github.com/droidsam1/overreach/issues/810) — Extract Today week review, running plan and deload actions.

@@ -39,6 +39,7 @@ enum RoutineSections {
         var blocks: [TrainingBlock]
         /// Completed sessions, oldest first or in any order.
         var sessions: [StrengthSession]
+        var sessionsAvailable: Bool = true
         var inferredRotation: SessionRotation?
         /// The routine the running block has next, when a plan runs.
         var planNext: UUID?
@@ -48,13 +49,16 @@ enum RoutineSections {
         var now: Date
     }
 
-    typealias MakeRow = (Routine, _ isNext: Bool, _ lastDone: String) -> RoutineRow
+    typealias MakeRow = (Routine, _ isNext: Bool, _ lastDone: String?) -> RoutineRow
 
     static func make(_ input: Input, row: MakeRow, format: Format, calendar: Calendar) -> [RoutineSection] {
         let byID = Dictionary(input.routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let dates = lastDoneDates(input.sessions)
         let makeRow: (Routine, Bool) -> RoutineRow = { routine, isNext in
-            row(routine, isNext, lastDoneText(dates[routine.id], now: input.now, calendar: calendar))
+            row(
+                routine, isNext,
+                input.sessionsAvailable ? lastDoneText(dates[routine.id], now: input.now, calendar: calendar) : nil
+            )
         }
         var sections: [RoutineSection] = []
         if let current = currentSection(input, byID: byID, row: makeRow, calendar: calendar) {

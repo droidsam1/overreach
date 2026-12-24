@@ -45,6 +45,7 @@ public struct TrainingRecordLoader: Sendable {
         public let allCheckIns: [CheckIn]
         public let checkIn: CheckIn?
         public let checkInHistoryFailed: Bool
+        public let sessionsConfigured: Bool
         public let sessionsFailed: Bool
         public let settingsFailed: Bool
         public let localReadFailed: Bool
@@ -177,7 +178,7 @@ public struct TrainingRecordLoader: Sendable {
             allSessions: (sessions ?? []).filter { $0.startedAt >= sessionStart },
             allCheckIns: history + (checkIn.map { [$0] } ?? []), checkIn: checkIn,
             checkInHistoryFailed: checkInReading.historyFailed,
-            sessionsFailed: sessionsFailed, settingsFailed: settingsFailed,
+            sessionsConfigured: workouts != nil, sessionsFailed: sessionsFailed, settingsFailed: settingsFailed,
             localReadFailed: sessionsFailed || settingsFailed || (self.exercises != nil && exercises == nil)
                 || (self.routines != nil && routines == nil)
         )
