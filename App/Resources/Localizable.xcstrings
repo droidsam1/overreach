@@ -783,6 +783,40 @@
         }
       }
     },
+    "A run remains on today's plan. Open Run details to review it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queda una carrera en el plan de hoy. Abre los detalles de la carrera para revisarla."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queda unha carreira no plan de hoxe. Abre os detalles da carreira para revisala."
+          }
+        }
+      }
+    },
+    "A run was recorded. Choose a matching plan entry below, or leave the entries unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una carrera registrada. Elige abajo una sesión del plan que coincida, o deja las sesiones sin cambios."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai unha carreira rexistrada. Escolle abaixo unha sesión do plan que coincida ou deixa as sesións sen cambios."
+          }
+        }
+      }
+    },
     "A running rest day must be the only entry on that date.": {
       "extractionState": "manual",
       "localizations": {
@@ -26035,6 +26069,40 @@
         }
       }
     },
+    "Review the run before updating your plan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la carrera antes de actualizar tu plan."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa a carreira antes de actualizar o teu plan."
+          }
+        }
+      }
+    },
+    "Review the saved workout before starting another session.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa el entrenamiento guardado antes de empezar otra sesión."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa o adestramento gardado antes de comezar outra sesión."
+          }
+        }
+      }
+    },
     "Review the weight or reps for the next set.": {
       "extractionState": "manual",
       "localizations": {
@@ -26065,6 +26133,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisar esta semana"
+          }
+        }
+      }
+    },
+    "Review today's planned run.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la carrera prevista para hoy."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa a carreira prevista para hoxe."
           }
         }
       }
@@ -38356,6 +38441,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A dose de mantemento que escolliches limita as series efectivas. Mantén cargas coñecidas; seguen aplicándose os límites de recuperación."
+          }
+        }
+      }
+    },
+    "Your current workout is still in progress.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu entrenamiento actual sigue en curso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu adestramento actual segue en curso."
           }
         }
       }

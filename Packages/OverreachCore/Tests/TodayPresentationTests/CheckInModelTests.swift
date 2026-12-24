@@ -83,6 +83,16 @@ struct CheckInModelTests {
     private let calendar = Calendar(identifier: .gregorian)
     private var today: CalendarDay { CalendarDay(now, calendar: calendar) }
 
+    @Test func resumingDoesNotHidePhysiologicalRecoveryWarning() async {
+        let source = LowHRVMetrics(today: today, calendar: calendar, elevatedPulse: true)
+        let model = TodayModel(sources: [source], calendar: calendar)
+        await model.load(now: now)
+        #expect(model.readinessLevel == .red)
+        let copy = model.heroCopy(continuing: .resume("Current workout"))
+        #expect(copy.title == model.heroTitle)
+        #expect(copy.reason == model.heroReason)
+    }
+
     @Test func anEmptyCheckInCannotBeSaved() {
         let model = CheckInModel(day: today, existing: nil, checkIns: CheckInStore())
 

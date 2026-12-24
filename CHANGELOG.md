@@ -63,6 +63,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Today keeps a recorded run and its completed totals visible while ambiguous plan links await review. Safety and
+  active-workout actions keep priority, and reviewing the run exposes each possible plan link (#905).
 - Today and Plan recognize matching runs and routine-based lifts completed up to two days early. Moving a run
   onto its recording date also resolves nearby alternatives (#901).
 - Today and Plan recognize a compatible easy run on a nearby date, including optional runs done a day early (#629).

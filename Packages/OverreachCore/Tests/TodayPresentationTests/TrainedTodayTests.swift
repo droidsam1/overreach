@@ -123,6 +123,29 @@ struct TrainedTodayTests {
         #expect(model.heroTitle == "Ready to train.")
     }
 
+    @Test func ambiguousRunReviewTakesPriorityOverUndatedStrength() async throws {
+        let routine = Routine(name: "Routine A")
+        let block = TrainingBlock(focus: .strength, start: today.adding(days: -3, calendar: calendar),
+                                  plannedWeeks: 4, isDeclared: true, routineIDs: [routine.id], sessionsPerWeek: 2)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([30, 32].map {
+            PlannedRun(day: today, purpose: .easy, durationMinutes: $0, isOptional: true)
+        })
+        let run = RunActivity(id: "run", source: .garmin, startedAt: morning,
+                              durationSeconds: 1_800, distanceMeters: 5_000)
+        let store = TestStore(exercises: [squat], routines: [routine])
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
+        let model = TodayModel(
+            sources: [RestedSource(day: today, runs: [run])], profiles: store, workouts: store, exercises: store,
+            routines: store, calendar: calendar, format: format
+        )
+        await model.load(now: now)
+        #expect(model.runLinkSuggestions.count == 2)
+        #expect(model.nextAction == .reviewRun)
+        #expect(model.doneToday?.sessions.count == 1)
+        #expect(model.heroReason.contains("A run was recorded."))
+    }
+
     @Test func declaredStrengthIsPendingUntilItsConfirmedDay() async throws {
         let first = Routine(name: "Routine A")
         let second = Routine(name: "Routine B")

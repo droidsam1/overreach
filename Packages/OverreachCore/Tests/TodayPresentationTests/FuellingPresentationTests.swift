@@ -21,6 +21,7 @@ struct FuellingPresentationTests {
         #expect(guidance.reasons.count >= 3)
         #expect(guidance.message == assistant.fuellingGuidance?.message)
         #expect(guidance.disclaimer == HealthAdviceText.disclaimer)
+        #expect(today.heroCopy(continuing: .reviewDraft).reason == today.heroReason)
         #expect(guidance.evidence.contains("heuristics"))
         let text = ([guidance.message] + guidance.reasons).joined(separator: " ")
         #expect(!text.contains { $0.isNumber })
