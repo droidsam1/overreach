@@ -125,12 +125,6 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
 }
 
 extension PlanModel {
-    static func readSessions(
-        _ repository: any WorkoutRepository, from start: Date, to end: Date
-    ) async -> (sessions: [StrengthSession], available: Bool) {
-        do { return (try await repository.sessions(from: start, to: end), true) } catch { return ([], false) }
-    }
-
     /// "Hypertrophy (detected)"; `nil` without training.
     public var currentBlockTitle: String? {
         currentBlock.map { $0.focus.displayName + ($0.isDeclared ? "" : " " + L10n.text("(detected)")) }

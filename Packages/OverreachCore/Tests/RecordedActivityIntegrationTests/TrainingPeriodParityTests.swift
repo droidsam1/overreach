@@ -185,7 +185,13 @@ struct TrainingPeriodParityTests {
         #expect(today.yourWeek?.summary == line.title)
     }
 
-    // swiftlint:disable:next function_body_length
+    private func recordedRun(on day: CalendarDay, calendar: Calendar) -> RunActivity {
+        RunActivity(
+            id: "independent-week-run", source: .appleHealth, name: "Easy run",
+            startedAt: date(day, calendar: calendar, hour: 10), durationSeconds: 1_800, distanceMeters: 4_000
+        )
+    }
+
     @Test func failedStrengthReadDoesNotBecomeZeroAndRecoveryRestoresCounts() async throws {
         let calendar = calendar(firstWeekday: 2)
         let start = CalendarDay(year: 2027, month: 1, day: 6)
@@ -199,10 +205,7 @@ struct TrainingPeriodParityTests {
             name: routine.name, startedAt: date(day, calendar: calendar),
             endedAt: date(day, calendar: calendar).addingTimeInterval(3_600), routineID: routine.id
         )
-        let run = RunActivity(
-            id: "independent-week-run", source: .appleHealth, name: "Easy run",
-            startedAt: date(day, calendar: calendar, hour: 10), durationSeconds: 1_800, distanceMeters: 4_000
-        )
+        let run = recordedRun(on: day, calendar: calendar)
         let runSource = WeeklyRunMetrics(activities: [run])
         let workouts = ToggleWorkoutRead([session])
         let store = TestStore(routines: [routine])
@@ -220,43 +223,27 @@ struct TrainingPeriodParityTests {
             sources: [runSource], profiles: store, workouts: workouts, routines: store, calendar: calendar
         )
 
-        await plan.load()
-        await workout.load()
-        await today.load(now: now)
-        #expect(plan.progress?.week?.title == "This week: 1 of 2 sessions")
-        #expect(workout.upNext?.weekProgress == "This week: 1 of 2 strength sessions")
-        #expect(today.yourWeek?.summary == "1 of 2 sessions")
-        #expect(plan.weekDays.first(where: { $0.id == CalendarDay(run.startedAt, calendar: calendar) })?.state
-            == .bothDone)
-        #expect(plan.completedTrainingCalendarRows.contains { $0.reference == .run(run) })
-        #expect(today.yourWeek?.days.first(where: { $0.id == CalendarDay(run.startedAt, calendar: calendar) })?.state
-            == .bothDone)
-
-        await workouts.setFails(true)
-        await plan.load()
-        await workout.load()
-        await today.load(now: now)
-        #expect(plan.progress?.week == nil)
-        #expect(plan.progress?.block != nil)
-        #expect(plan.importedPlanProgress.first?.summary == "Strength history unavailable")
-        #expect(workout.upNext?.weekProgress == "Strength history unavailable")
-        #expect(today.yourWeek?.summary == "Strength history unavailable")
-        #expect(plan.weekDays.first(where: { $0.id == CalendarDay(run.startedAt, calendar: calendar) })?.state
-            == .runDone)
-        #expect(plan.completedTrainingCalendarRows.contains { $0.reference == .run(run) })
-        #expect(today.yourWeek?.days.first(where: { $0.id == CalendarDay(run.startedAt, calendar: calendar) })?.state
-            == .runDone)
-
-        await workouts.setFails(false)
-        await plan.load()
-        await workout.load()
-        await today.load(now: now)
-        #expect(plan.progress?.week?.title == "This week: 1 of 2 sessions")
-        #expect(workout.upNext?.weekProgress == "This week: 1 of 2 strength sessions")
-        #expect(today.yourWeek?.summary == "1 of 2 sessions")
-        #expect(plan.weekDays.first(where: { $0.id == CalendarDay(run.startedAt, calendar: calendar) })?.state
-            == .bothDone)
-        #expect(plan.completedTrainingCalendarRows.contains { $0.reference == .run(run) })
+        for failed in [false, true, false] {
+            await workouts.setFails(failed)
+            await plan.load()
+            await workout.load()
+            await today.load(now: now)
+            let expected: WeekDayState = failed ? .runDone : .bothDone
+            #expect(plan.weekDays.first { $0.id == day }?.state == expected)
+            #expect(plan.completedTrainingCalendarRows.contains { $0.reference == .run(run) })
+            #expect(today.yourWeek?.days.first { $0.id == day }?.state == expected)
+            if failed {
+                #expect(plan.progress?.week == nil)
+                #expect(plan.progress?.block != nil)
+                #expect(plan.importedPlanProgress.first?.summary == "Strength history unavailable")
+                #expect(workout.upNext?.weekProgress == "Strength history unavailable")
+                #expect(today.yourWeek?.summary == "Strength history unavailable")
+            } else {
+                #expect(plan.progress?.week?.title == "This week: 1 of 2 sessions")
+                #expect(workout.upNext?.weekProgress == "This week: 1 of 2 strength sessions")
+                #expect(today.yourWeek?.summary == "1 of 2 sessions")
+            }
+        }
     }
 
     @Test func blockWeekDatesKeepTheirOwnIntervalAcrossTheYearBoundary() async throws {
