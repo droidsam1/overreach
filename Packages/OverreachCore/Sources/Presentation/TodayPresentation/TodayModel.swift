@@ -59,7 +59,7 @@ public final class TodayModel {
     private var recordedDaysThisWeek: [RecordedDay] = []
     public private(set) var recordedCardioThisWeek: [CardioActivitySummary] = []
     private var plannedWeekOccurrences: [TodayPlannedOccurrence] = []
-    private var strengthTargetMet = false
+    var strengthTargetMet = false
     private var calendarWeekStrengthTargetMet: Bool?
     /// How long today's planned routine usually takes, from its last completed session.
     private var usualStrengthMinutes: Int?
@@ -68,20 +68,12 @@ public final class TodayModel {
     private var recentRunPain = false
     public private(set) var recentTrainingDays: [RecentTrainingDay] = []
     public private(set) var scheduledStrengthToday: ScheduledTrainingRow?
-    private var pendingBlockStrength: PendingBlockStrength?
+    var pendingBlockStrength: PendingBlockStrength?
     private var rotationSummary: String?
     public var pendingRotationSummary: String? { showsTrainingGuidance ? rotationSummary : nil }
     public private(set) var scheduledRunsToday: [ScheduledTrainingRow] = []
-    public private(set) var strengthOption: StrengthOption?
-    private var optionalExtraCandidates: [OptionalRoutineExtra] = []
-    /// The running block's optional routines (skill, mobility) as extras to start, shown inside the plan card
-    /// (no block of their own: the budget is full). Empty when today calls for rest:
-    /// a symptom precaution, a red light or rest logged.
-    public var optionalRoutineExtras: [OptionalRoutineExtra] {
-        guard !isLoading, !restLoggedToday, symptomAdvice == nil, readiness.level != .red,
-              nextAction != .rest, nextAction != .restLogged else { return [] }
-        return optionalExtraCandidates
-    }
+    public internal(set) var strengthOption: StrengthOption?
+    var optionalExtraCandidates: [OptionalRoutineExtra] = []
     public private(set) var runningOption: RunningOption?
     public private(set) var runLinkSuggestions: [RunLinkSuggestion] = []
     /// A recorded run to ask about pain, for goals that aim for pain-free running.
@@ -97,35 +89,29 @@ public final class TodayModel {
     private var dismissedRunOfferDay: CalendarDay?
     private var hasRunningGoal = false
     public let rotationFeedback: RotationFeedback
-    private var rotationDecision: TodayRotationDecision?
-    private var legResponseRelevant = false
-    private var liftRunContext: LiftRunContext?
+    var rotationDecision: TodayRotationDecision?
+    var legResponseRelevant = false
+    var liftRunContext: LiftRunContext?
 
-    private struct LiftRunContext {
-        let run: RunActivity
-        let carryover: RunCarryover.Assessment
-        let previousLegs: RotationProjection.Session?
-        let now: Date
-    }
-    private var rotationSwapRoutine: Routine?
-    private var nameBasedRotationRoutine: UUID?
-    private var dismissedRotationDay: CalendarDay?
-    private let saveDismissedRotationDay: @MainActor (CalendarDay) -> Void
-    public private(set) var isAcceptingRotation = false
-    public private(set) var rotationSaveError: String?
-    private var heroTrainingAction: NextAction = .train
+    var rotationSwapRoutine: Routine?
+    var nameBasedRotationRoutine: UUID?
+    var dismissedRotationDay: CalendarDay?
+    let saveDismissedRotationDay: @MainActor (CalendarDay) -> Void
+    public internal(set) var isAcceptingRotation = false
+    public internal(set) var rotationSaveError: String?
+    var heroTrainingAction: NextAction = .train
     /// A deload proposal (training reinforced by recovery, `deload-recovery-signals`) or the deload week in progress.
     public private(set) var deloadAdvice: DeloadAdvice?
     /// The next session with the deload applied, when the app knows which session comes next.
     public private(set) var deloadSession: DeloadSessionPreview?
     /// Workouts the athlete can say they will do next, when there is no plan (most recent first, or rotation order).
-    public private(set) var strengthChoices: [StrengthChoice] = []
+    public internal(set) var strengthChoices: [StrengthChoice] = []
     /// What the app knows about the next session: the detected rotation, or that it cannot tell.
-    public private(set) var strengthChoiceNote: String?
-    private var recentWorkouts: WorkoutContext?
-    private var strengthInputs: StrengthInputs?
-    private var optionalStrengthDay: CalendarDay?
-    private var chosenWorkout: (day: CalendarDay, id: String)?
+    public internal(set) var strengthChoiceNote: String?
+    var recentWorkouts: WorkoutContext?
+    var strengthInputs: StrengthInputs?
+    var optionalStrengthDay: CalendarDay?
+    var chosenWorkout: (day: CalendarDay, id: String)?
     var trainingReadFailed = false
     private var activeLoad: UUID?
     var loadedDay: CalendarDay?
@@ -172,106 +158,6 @@ public final class TodayModel {
         guard let day = loadedDay else { return }
         dismissedRunOfferDay = day
         saveDismissedRunOfferDay(day)
-    }
-
-    /// The adjustment shares the secondary action slot under the hero.
-    public var rotationOffer: TodayRotationOffer? {
-        guard let loadedDay, dismissedRotationDay != loadedDay, rotationCanBeShown else { return nil }
-        return rotationDecision?.offer
-    }
-
-    public var rotationExplanation: [String] {
-        if strengthInputs?.assignedRoutine != nil { return strengthRunAdvice }
-        guard dismissedRotationDay != loadedDay, rotationCanBeShown else { return [] }
-        return rotationDecision?.explanation ?? []
-    }
-    private var rotationCanBeShown: Bool {
-        guard !isLoading, symptomAdvice == nil else { return false }
-        if case .startStrength = nextAction { return true }
-        return false
-    }
-
-    public var heroRotationFeedbackKind: RotationFeedback.Kind? {
-        switch nextAction {
-        case .checkIn where shouldAskLegResponse:
-            return .warmUpQuestion
-        case let .startStrength(routine) where checkIn?.legResponse == .heavy && rotationCap(for: routine) != nil:
-            return .cap
-        default:
-            return nil
-        }
-    }
-    public func recordRotationFeedbackShown(_ kind: RotationFeedback.Kind) {
-        guard let loadedDay, rotationOffer?.kind == kind || heroRotationFeedbackKind == kind else { return }
-        rotationFeedback.shown(kind, on: loadedDay)
-    }
-
-    public func recordWarmUpQuestionSaved(_ sheet: CheckInModel) {
-        guard sheet.legResponseQuestionTitle != nil, let response = sheet.legResponse else { return }
-        let choice: RotationFeedback.Choice = switch response {
-        case .normal, .heavy, .limited: .answered
-        case .notWarmedUp, .skipped: .skipped
-        }
-        rotationFeedback.chose(choice, for: .warmUpQuestion, on: sheet.day)
-    }
-
-    public func recordRotationCapStarted() {
-        guard let loadedDay, heroRotationFeedbackKind == .cap else { return }
-        rotationFeedback.chose(.accepted, for: .cap, on: loadedDay)
-    }
-
-    public func rotationFeedbackDate(_ day: CalendarDay) -> String {
-        day.startDate(in: calendar).formatted(.dateTime.locale(format.locale).year().month().day())
-    }
-
-    public func dismissRotation() {
-        guard let offer = rotationOffer, !isAcceptingRotation, let loadedDay else { return }
-        rotationFeedback.chose(.keptPlan, for: offer.kind, on: loadedDay)
-        dismissedRotationDay = loadedDay
-        rotationSaveError = nil
-        saveDismissedRotationDay(loadedDay)
-        dismissPendingPrompt()
-    }
-
-    /// Saves before starting the replacement. A postponement leaves today free.
-    public func acceptRotation() async -> Routine? {
-        guard let offer = rotationOffer, !isAcceptingRotation, let decision = rotationDecision,
-              var adjustment = decision.suggestion.adjustment, let profiles else { return nil }
-        isAcceptingRotation = true
-        rotationSaveError = nil
-        defer { isAcceptingRotation = false }
-        let routine = rotationSwapRoutine
-        adjustment.swapDay = decision.partner?.day
-        adjustment.carryover = decision.carryover.level
-        if case .postpone = adjustment.kind {
-            adjustment.postponedSlotID = decision.next.slot.id
-        }
-        do {
-            var profile = try await profiles.profile()
-            profile.record(adjustment)
-            try await profiles.save(profile)
-        } catch {
-            rotationSaveError = L10n.text("Could not save the rotation change. Try again.")
-            return nil
-        }
-        rotationFeedback.chose(.accepted, for: offer.kind, on: decision.suggestion.day)
-        await load(now: decision.now)
-        return routine
-    }
-
-    public func rotationRPECap(for routine: Routine) -> Double? {
-        rotationCap(for: routine)?.maximumRPE
-    }
-
-    public func rotationCap(for routine: Routine) -> RotationAdjustment.Outcome? {
-        guard rotationCanBeShown, heroTrainingAction == .startStrength(routine), let rotationDecision,
-              case let .keepCapped(maxRPE) = rotationDecision.suggestion.action else { return nil }
-        return .init(action: .capped, carryover: rotationDecision.carryover.level,
-                     reason: rotationDecision.suggestion.reasons.first, maximumRPE: maxRPE)
-    }
-
-    public func startsFromRotationHistory(_ routine: Routine) -> Bool {
-        nameBasedRotationRoutine == routine.id
     }
 
     let companionAnswers: DogWalkAnswers
@@ -347,13 +233,13 @@ public final class TodayModel {
     private let activityMatchChoices: @MainActor () -> ActivityMatchChoices
     private let sources: [any MetricsSource]
     let garmin: (any GarminAccount)?
-    private let profiles: (any ProfileRepository)?
+    let profiles: (any ProfileRepository)?
     private let bodyMass: (any BodyMassSource)?
     /// Menstrual events and tracking mode of the last load, for phase-aware baselines (`cycle-phase-baselines`).
     private var cycleContext: CycleContext?
     private let checkIns: (any CheckInRepository)?
     private let backup: (any BackupService)?
-    private let workouts: (any WorkoutRepository)?
+    let workouts: (any WorkoutRepository)?
     let readinessSettings: ReadinessRules.Settings
     let calendar: Calendar
     var format: Format
@@ -1071,16 +957,6 @@ public final class TodayModel {
         )
     }
 
-    private func currentRotationStrength(_ context: RotationStrengthContext) -> (RotationStrength, Bool) {
-        let usesRotation = !strengthTargetMet && !context.blockStrengthUnavailable && recentWorkouts?.planned == nil
-            && context.assignment == nil && !context.strengthDone
-        guard usesRotation else { return (RotationStrength(), false) }
-        return (
-            rotationStrength(context.rotation, today: context.today, record: context.record,
-                             adjustments: context.adjustments), true
-        )
-    }
-
     private func plannedRoutine(record: TrainingRecord) -> Routine? {
         guard let slot = recentWorkouts?.planned else { return nil }
         return record.routines.first { $0.id.uuidString == slot.id }
@@ -1254,115 +1130,6 @@ public final class TodayModel {
         return .train
     }
 
-    private struct RotationStrength {
-        var routine: Routine?
-        var swapped = false
-        var postponed = false
-    }
-
-    private func pendingRotation(after resolved: RotationStrength) -> String? {
-        guard resolved.routine == nil, !resolved.postponed, let pending = recentWorkouts?.rotation?.next else {
-            return nil
-        }
-        return L10n.format("Next in your rotation: {1}", pending.name)
-    }
-
-    private func rotationStrength(
-        _ projection: RotationProjection?, today: CalendarDay, record: TrainingRecord,
-        adjustments: [RotationAdjustment]
-    ) -> RotationStrength {
-        guard let projection else { return RotationStrength() }
-        let originalDay = projection.last.day.adding(days: projection.cadenceDays, calendar: calendar)
-        if originalDay == today, projection.upcoming.first?.day != today { return RotationStrength(postponed: true) }
-        guard let projected = projection.session(on: today) else { return RotationStrength() }
-        let target = adjustments.last { adjustment in
-            guard adjustment.day == today, case let .swap(from, _) = adjustment.kind else { return false }
-            return from == projected.slot.id
-        }
-        let slotID: String
-        if case let .swap(_, swapped)? = target?.kind { slotID = swapped } else { slotID = projected.slot.id }
-        let routine = Self.rotationRoutine(slotID, record: record)
-        if slotID.hasPrefix("name:") { nameBasedRotationRoutine = routine?.id }
-        return RotationStrength(routine: routine, swapped: target != nil)
-    }
-
-    private static func rotationRoutine(_ slotID: String, record: TrainingRecord) -> Routine? {
-        if let routine = record.routines.first(where: { $0.id.uuidString == slotID }) { return routine }
-        guard let session = record.sessions.last(where: { SessionRotation.slot(for: $0).id == slotID })
-        else { return nil }
-        return Routine(id: session.routineID ?? session.id, name: session.name, focus: session.focus,
-                       exerciseIDs: session.entries.map(\.exerciseID))
-    }
-
-    private func liftRun(
-        _ runs: [RunActivity], record: TrainingRecord, profile: AthleteProfile?, since: Date? = nil, now: Date
-    ) -> LiftRunContext? {
-        let earliest = since ?? record.sessions.filter { $0.isCompleted(through: now) }.map(\.startedAt).max()
-        guard let run = runs.filter({ activity in
-            let end = activity.startedAt.addingTimeInterval(activity.durationSeconds)
-            return activity.durationSeconds.isFinite && activity.durationSeconds > 0 && end <= now
-                && end.timeIntervalSince(now) >= -RunCarryover.recentWindow
-                && (earliest.map { activity.startedAt >= $0 } ?? true)
-        }).max(by: { $0.startedAt < $1.startedAt }) else { return nil }
-        let previous = RotationProjection.previousLegSession(
-            before: run.startedAt, sessions: record.sessions, exercises: record.exercises, calendar: calendar
-        )
-        let goal = profile?.goal.flatMap { $0.kind == .hybrid ? $0 : nil }
-        let tag = goal?.scheduledRuns.first { $0.completion?.matches(run) == true }?.purpose
-        let carryover = RunCarryover.assessment(
-            run: run, recentRuns: runs, checkIn: checkIn, nextSessionStart: now,
-            painReport: painReports(of: goal).last { $0.matches(run) }, tag: tag
-        )
-        return LiftRunContext(run: run, carryover: carryover, previousLegs: previous, now: now)
-    }
-
-    private func loadRotationDecision(
-        _ rotation: RotationProjection, runs: [RunActivity], record: TrainingRecord,
-        profile: AthleteProfile?, now: Date
-    ) {
-        let today = CalendarDay(now, calendar: calendar)
-        guard case .startStrength = heroTrainingAction,
-              let next = rotation.upcoming.first, next.day == today, next.demand != .none,
-              let context = liftRun(
-                  runs, record: record, profile: profile, since: rotation.last.day.startDate(in: calendar), now: now
-              ) else { return }
-        legResponseRelevant = context.carryover.level != .unknown
-        let legResponse = checkIn?.legResponse
-        let run = context.run
-        let previous = context.previousLegs
-        let carryover = context.carryover
-        let unavailableDays = postponementUnavailableDays(profile: profile)
-        guard let suggestion = RotationAdjustment.suggest(
-            projection: rotation, carryover: carryover.level, readiness: readiness.level,
-            previousLegSession: previous, runDay: CalendarDay(run.startedAt, calendar: calendar),
-            recorded: profile?.rotationAdjustments ?? [], legResponse: legResponse,
-            postponementUnavailableDays: unavailableDays, calendar: calendar
-        ) else { return }
-
-        var partner: RotationProjection.Session?
-        if case let .swap(_, lighter) = suggestion.action {
-            partner = rotation.upcoming.dropFirst().first { $0.slot.id == lighter.id }
-            rotationSwapRoutine = Self.rotationRoutine(lighter.id, record: record)
-            guard rotationSwapRoutine != nil, profiles != nil else { return }
-        }
-        if case .postpone = suggestion.action, profiles == nil { return }
-        rotationDecision = TodayRotationDecision(
-            suggestion: suggestion, carryover: carryover, next: next, partner: partner, upcoming: rotation.upcoming,
-            run: run, legResponse: legResponse,
-            previousLegs: previous, readiness: readiness.level, now: now, calendar: calendar, format: format
-        )
-    }
-
-    private func postponementUnavailableDays(profile: AthleteProfile?) -> Set<CalendarDay> {
-        guard let profile else { return [] }
-        let protectedRuns = (profile.goal?.scheduledRuns ?? []).filter {
-            !$0.isPostponed && $0.purpose != .easy
-        }
-        return Set(profile.restDays)
-            .union(profile.goal?.scheduledStrength.map(\.day) ?? [])
-            .union(protectedRuns.map(\.day))
-    }
-
     // swiftlint:disable:next function_parameter_count
     private func loadRunningPlan(
         goal: TrainingGoal?, effortReports: [RunEffortReport], today: CalendarDay, now: Date, runs: [RunActivity],
@@ -1409,7 +1176,7 @@ public final class TodayModel {
     }
 
     /// Every answer known for the goal's runs: those stored with planned entries and those stored by run.
-    private func painReports(of goal: TrainingGoal?) -> [RunPainReport] {
+    func painReports(of goal: TrainingGoal?) -> [RunPainReport] {
         (goal?.scheduledRuns.compactMap { $0.completion?.painReport } ?? []) + (goal?.runPainReports ?? [])
     }
 
@@ -1559,86 +1326,6 @@ public final class TodayModel {
         await load(now: now)
     }
 
-    private func loadStrengthOption(
-        today: CalendarDay, now: Date, assignedRoutine: Routine?,
-        snapshot: TrainingRecordLoader.Snapshot
-    ) {
-        let record = snapshot.record
-        let historyStart = now.addingTimeInterval(-ProgressionTargets.historyWindow)
-        let familiarityStart = today.adding(days: -EasyStrengthAdjustment.familiarityDays, calendar: calendar)
-            .startDate(in: calendar)
-        strengthInputs = StrengthInputs(
-            assignedRoutine: assignedRoutine,
-            plannedRoutine: snapshot.settingsFailed ? nil : pendingBlockStrength?.routine,
-            sessions: record.sessions,
-            catalog: assignedRoutine != nil && snapshot.settingsFailed ? [] : record.exercises,
-            settings: record.settings, historyStart: historyStart, familiarityStart: familiarityStart
-        )
-        rebuildStrengthOption()
-    }
-
-    // MARK: Next strength session
-
-    /// Only a dated strength session gets a comparison without asking.
-    public var canRequestStrengthOption: Bool {
-        strengthInputs != nil && strengthInputs?.assignedRoutine == nil && !restLoggedToday
-    }
-
-    public var showsOptionalStrength: Bool {
-        canRequestStrengthOption && optionalStrengthDay != nil && optionalStrengthDay == loadedDay
-    }
-
-    public func setShowsOptionalStrength(_ show: Bool) {
-        guard canRequestStrengthOption else { return }
-        optionalStrengthDay = show ? loadedDay : nil
-        rebuildStrengthOption()
-    }
-
-    /// Says which workout the athlete will do next, when the app could not tell or guessed wrong. It lasts for today.
-    public func chooseStrengthSession(_ id: String) {
-        guard let day = loadedDay, strengthChoices.contains(where: { $0.id == id }) else { return }
-        chosenWorkout = (day, id)
-        updateStrengthChoices()
-        rebuildStrengthOption()
-        updateDeloadSession()
-    }
-
-    /// Completed sessions in this window are enough to see a rotation of up to six workouts done once or twice a week.
-
-    private struct WorkoutContext {
-        let sessions: [StrengthSession]
-        let catalog: [Exercise]
-        let settings: [UUID: ProgressionSettings]
-        let rotation: SessionRotation?
-        /// The routine a declared plan or today's assignment has next. It wins over a detected rotation.
-        let planned: SessionRotation.Slot?
-        let recent: [SessionRotation.Slot]
-        let routine: Routine?
-        let prescriptionSessions: [StrengthSession]
-        let adjustment: TrainingBlock.WeekAdjustment?
-        let effortScale: EffortScale
-    }
-
-    private struct StrengthInputs {
-        let assignedRoutine: Routine?
-        let plannedRoutine: Routine?
-        let sessions: [StrengthSession]
-        let catalog: [Exercise]
-        let settings: [UUID: ProgressionSettings]
-        let historyStart: Date
-        let familiarityStart: Date
-    }
-
-    private struct RotationStrengthContext {
-        let rotation: RotationProjection?
-        let today: CalendarDay
-        let record: TrainingRecord
-        let adjustments: [RotationAdjustment]
-        let assignment: PlannedStrength?
-        let blockStrengthUnavailable: Bool
-        let strengthDone: Bool
-    }
-
     private func loadWorkoutContext(
         today: CalendarDay, profile: AthleteProfile?, record: TrainingRecord, plannedRoutine: Routine?, now: Date,
         sessionsAvailable: Bool
@@ -1671,113 +1358,6 @@ public final class TodayModel {
         updateStrengthChoices()
     }
 
-    /// The workout that comes next: the athlete's choice for today, the plan's next routine, or the rotation's next.
-    private var nextWorkout: StrengthOption.Basis? {
-        guard let context = recentWorkouts, context.planned == nil else { return nil }
-        if let chosen = chosenWorkout, let slot = strengthChoices.first(where: { $0.id == chosen.id }) {
-            return .chosen(SessionRotation.Slot(id: slot.id, name: slot.title))
-        }
-        return context.rotation.map { .rotation($0.next) }
-    }
-
-    private func updateStrengthChoices() {
-        guard !strengthTargetMet, symptomAdvice == nil, let context = recentWorkouts, context.planned == nil else {
-            strengthChoices = []
-            strengthChoiceNote = nil
-            return
-        }
-        let slots = context.rotation?.order ?? context.recent
-        strengthChoices = slots.count >= 2 ? slots.map { StrengthChoice(id: $0.id, title: $0.name) } : []
-        let selected = chosenWorkout?.id ?? context.rotation?.next.id
-        strengthChoices = strengthChoices.map {
-            StrengthChoice(id: $0.id, title: $0.title, isSelected: $0.id == selected)
-        }
-        if let rotation = context.rotation, rotation.order.count >= 2 {
-            let cycle = rotation.order.map(\.name).joined(separator: " → ")
-            strengthChoiceNote = L10n.format("You rotate through {1}. Next up: {2}.", cycle, rotation.next.name)
-        } else if strengthChoices.count >= 2 {
-            strengthChoiceNote = L10n.text(
-                "Your recent sessions don't follow a fixed order yet. Choose the one you plan to do."
-            )
-        } else {
-            strengthChoiceNote = nil
-        }
-    }
-
-    public var showsScheduledStrengthExample: Bool {
-        scheduledStrengthToday != nil && strengthOption != nil && readiness.level == .amber
-    }
-
-    public var optionalStrengthRunAdvice: [String] {
-        showsOptionalStrength ? strengthRunAdvice : []
-    }
-
-    private var strengthRunAdvice: [String] {
-        guard !isLoading, !restLoggedToday, symptomAdvice == nil,
-              strengthInputs?.assignedRoutine != nil || showsOptionalStrength,
-              let context = liftRunContext, let next = liftRunSession(at: context.now) else { return [] }
-        guard let suggestion = RotationAdjustment.suggest(
-            projection: nil, session: next, carryover: context.carryover.level, readiness: readiness.level,
-            previousLegSession: context.previousLegs, runDay: CalendarDay(context.run.startedAt, calendar: calendar),
-            legResponse: checkIn?.legResponse, calendar: calendar
-        ) else { return [] }
-        return TodayRotationDecision(
-            suggestion: suggestion, carryover: context.carryover, next: next, partner: nil, upcoming: [],
-            run: context.run, legResponse: checkIn?.legResponse, previousLegs: context.previousLegs,
-            readiness: readiness.level, now: context.now, calendar: calendar, format: format
-        ).explanation
-    }
-
-    private func liftRunSession(at now: Date) -> RotationProjection.Session? {
-        guard let day = loadedDay, let inputs = strengthInputs else { return nil }
-        let routine = inputs.assignedRoutine ?? inputs.plannedRoutine
-        let slot = routine.map { SessionRotation.Slot(id: $0.id.uuidString, name: $0.name) } ?? nextWorkout?.slot
-        guard let slot, let last = inputs.sessions.filter({
-            SessionRotation.slot(for: $0).id == slot.id && $0.isCompleted(through: now)
-        }).max(by: { $0.startedAt < $1.startedAt }) else { return nil }
-        return RotationProjection.Session(
-            day: day, slot: slot, demand: RotationProjection.demand(of: last, exercises: inputs.catalog)
-        )
-    }
-
-    private func rebuildStrengthOption() {
-        guard let inputs = strengthInputs, inputs.assignedRoutine != nil || showsOptionalStrength else {
-            strengthOption = nil
-            return
-        }
-        let routine = inputs.assignedRoutine ?? inputs.plannedRoutine
-        if let routine, let option = plannedVariantOption(routine, inputs: inputs) {
-            strengthOption = option
-            return
-        }
-        strengthOption = StrengthOption.make(
-            routine: routine, isDated: inputs.assignedRoutine != nil, sessions: inputs.sessions,
-            exercises: inputs.catalog, settings: inputs.settings, historyStart: inputs.historyStart,
-            familiarityStart: inputs.familiarityStart, format: format, basis: routine == nil ? nextWorkout : nil,
-            maintenance: questionProfile?.strengthMaintenance, day: loadedDay
-        )
-    }
-
-    private func plannedVariantOption(_ routine: Routine, inputs: StrengthInputs) -> StrengthOption? {
-        guard let context = recentWorkouts,
-              let variant = AdaptedRoutineTargets.variant(in: context.adjustment, routineID: routine.id),
-              let preview = DeloadSessionPreview.make(.init(
-                heading: routine.name, routine: routine, sessions: context.prescriptionSessions,
-                exercises: inputs.catalog, settings: inputs.settings,
-                context: .init(routine: routine, focus: routine.focus, dose: .variant(variant),
-                               maximumRPE: rotationRPECap(for: routine), weightUnit: format.weightUnit),
-                format: format, effortScale: context.effortScale,
-                maintenance: questionProfile?.strengthMaintenance, day: loadedDay
-              )) else { return nil }
-        return StrengthOption(
-            heading: L10n.format("Up next in your plan · {1}", routine.name),
-            exerciseRows: preview.rows.map {
-                .init(id: $0.id, title: $0.title, reference: $0.reference, suggestion: $0.deload)
-            },
-            guidance: preview.reason ?? "", evidence: ProgressionEvidence.deloadDesign.level.displayName
-        )
-    }
-
     /// The deload applied to the session that comes next. Without one, Today explains it in general terms.
     /// The plan the advice shows: the steadier week when the athlete reported stress.
     private var deloadPlan: DeloadPlan {
@@ -1788,7 +1368,7 @@ public final class TodayModel {
         }
     }
 
-    private func updateDeloadSession() {
+    func updateDeloadSession() {
         deloadSession = nil
         guard !strengthTargetMet, symptomAdvice == nil, let advice = deloadAdvice,
               let context = recentWorkouts else { return }
