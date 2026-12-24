@@ -218,6 +218,16 @@ struct TrainingPeriodParityTests {
         )
     }
 
+    private func verifyMissingStrength(_ plan: PlanModel, _ workout: RoutinesModel, _ today: TodayModel) {
+        #expect(plan.progress?.week == nil)
+        #expect(plan.progress?.block != nil)
+        #expect(plan.importedPlanProgress.first?.summary == "Strength history unavailable")
+        #expect(workout.calendarStrengthProgress == "Strength history unavailable")
+        #expect(workout.upNext == nil)
+        #expect(workout.planChecks.isEmpty)
+        #expect(today.yourWeek?.summary == "Strength history unavailable")
+    }
+
     @Test func failedStrengthReadDoesNotBecomeZeroAndRecoveryRestoresCounts() async throws {
         let calendar = calendar(firstWeekday: 2)
         let start = CalendarDay(year: 2027, month: 1, day: 6)
@@ -259,11 +269,7 @@ struct TrainingPeriodParityTests {
             #expect(plan.completedTrainingCalendarRows.contains { $0.reference == .run(run) })
             #expect(today.yourWeek?.days.first { $0.id == day }?.state == expected)
             if failed {
-                #expect(plan.progress?.week == nil)
-                #expect(plan.progress?.block != nil)
-                #expect(plan.importedPlanProgress.first?.summary == "Strength history unavailable")
-                #expect(workout.upNext?.weekProgress == "Strength history unavailable")
-                #expect(today.yourWeek?.summary == "Strength history unavailable")
+                verifyMissingStrength(plan, workout, today)
             } else {
                 #expect(plan.progress?.week?.title == "This week: 1 of 2 sessions")
                 #expect(workout.upNext?.weekProgress == "This week: 1 of 2 strength sessions")

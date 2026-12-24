@@ -98,7 +98,9 @@ struct PlanFollowUpTests {
 
         await model.load()
 
-        #expect(model.upNext?.weekProgress == "Strength history unavailable")
+        #expect(model.calendarStrengthProgress == "Strength history unavailable")
+        #expect(model.upNext == nil)
+        #expect(model.planChecks.isEmpty)
     }
 
     @Test func proposesAndAppliesFewerSessionsAndALongerBlock() async throws {

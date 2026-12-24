@@ -241,6 +241,16 @@ public final class RoutinesModel {
             sections = makeSections(blocks: [], sessions: sessions, now: now)
             return
         }
+        calendarStrengthProgress = weeklyStrength(
+            profile: profile, sessions: sessions, available: sessionsAvailable, now: now
+        )
+        guard sessionsAvailable else {
+            upNext = nil
+            planChecks = []
+            sections = makeSections(blocks: profile.declaredBlocks, sessions: [], now: now,
+                                    profile: profile, sessionsAvailable: false)
+            return
+        }
         let recentCheckIns = (try? await checkIns?.checkIns(in: today.adding(days: -1, calendar: calendar)...today))
             ?? []
         let planned = PlanSchedule.next(
@@ -266,17 +276,6 @@ public final class RoutinesModel {
             blocks: profile.declaredBlocks, sessions: sessions, checkIns: recentCheckIns, today: today,
             readiness: assessment, sessionDue: dueRoutine != nil, calendar: calendar
         )
-        let currentBlock = PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
-        let goal = profile.goal.flatMap { $0.kind == .hybrid ? $0 : nil }
-        let calendarProgress = StrengthPlanningAssessment.calendar(
-            .init(
-                strength: goal?.scheduledStrength ?? [], sessions: sessions, currentBlock: currentBlock,
-                blockPeriodEnd: currentBlock.flatMap {
-                    PlanSchedule.effectiveEnd(of: $0, among: profile.declaredBlocks, calendar: calendar)
-                }
-            ),
-            now: now, sessionsAvailable: sessionsAvailable, calendar: calendar
-        )
         let planToday = dueRoutine.flatMap { routine in
             assessment.map { PlanToday(session: routine.name, readiness: $0) }
         }
@@ -292,7 +291,6 @@ public final class RoutinesModel {
                                     runs: [], checkIns: recentCheckIns)
         returnAfterBreakDays = StrengthReturnOption.daysOff(record: record, profile: profile, today: today,
                                                            calendar: calendar)
-        calendarStrengthProgress = PlanFollowUpText.weekProgress(calendarProgress)
         upNext = planned.map { planned in
             let names = exerciseNames
             return UpNextRow(
@@ -307,6 +305,24 @@ public final class RoutinesModel {
             blocks: profile.declaredBlocks, sessions: sessions, now: now, planNext: upNext?.routine.id,
             planDetail: upNext?.detail, profile: profile, sessionsAvailable: snapshot?.sessionsFailed != true
         )
+    }
+
+    private func weeklyStrength(
+        profile: AthleteProfile, sessions: [StrengthSession], available sessionsAvailable: Bool, now: Date
+    ) -> String? {
+        let today = CalendarDay(now, calendar: calendar)
+        let currentBlock = PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
+        let goal = profile.goal.flatMap { $0.kind == .hybrid ? $0 : nil }
+        let calendarProgress = StrengthPlanningAssessment.calendar(
+            .init(
+                strength: goal?.scheduledStrength ?? [], sessions: sessions, currentBlock: currentBlock,
+                blockPeriodEnd: currentBlock.flatMap {
+                    PlanSchedule.effectiveEnd(of: $0, among: profile.declaredBlocks, calendar: calendar)
+                }
+            ),
+            now: now, sessionsAvailable: sessionsAvailable, calendar: calendar
+        )
+        return PlanFollowUpText.weekProgress(calendarProgress)
     }
 
     private func blockWeekDetail(_ planned: PlannedSession, blocks: [TrainingBlock]) -> String {
