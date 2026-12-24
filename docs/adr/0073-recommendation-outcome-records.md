@@ -63,15 +63,15 @@ The log lives in the workout draft (ADR-0026) until the workout is saved.
 
 - A manual exposure starts when its row first appears. `nextSetAdjustment(for:)` stays a pure query; the view
   reports the display to the model. An automatic one starts at execution, before any row is drawn.
-- At most one record per (suggested set, source set) is not `withdrawn`. While the proposal is identical,
+- A record is withdrawn when its first set is. At most one record per (suggested set, source set) is not. While the proposal is identical,
   redrawing, resuming and acting reuse it and keep its ID and policy, even under a newer installed revision.
 - A corrected input that changes an unresolved proposal under the same policy revision updates the record in
-  place. Under a different revision, the old record becomes `withdrawn` and a new one starts.
+  place. Under a different revision, the old record's unresolved sets become `withdrawn` and a new one starts.
 - An unresolved suggestion that disappears while its set is pending becomes `withdrawn`: the source set was
   corrected, unticked or removed, or the suggested set was removed. It reopens if the same proposal returns.
   Editing the suggested set is `changed`, and completing it or a later set leaves it to resolve as `ignored`.
-- When the app rewrites pending targets (equipment or increment change), affected sets become `withdrawn`,
-  applied ones included.
+- When the app rewrites pending targets (equipment or increment change), unresolved and applied-but-unedited
+  sets become `withdrawn`. `dismissed` sets and sets the athlete edited keep the athlete's response.
 - A rebuilt applied row never creates a record.
 - Applying, including automatically, sets `wasApplied` and `applied`. Applying to matching sets adds them to
   the same record.
