@@ -239,7 +239,7 @@ public final class TodayModel {
     private var cycleContext: CycleContext?
     private let checkIns: (any CheckInRepository)?
     private let backup: (any BackupService)?
-    let workouts: (any WorkoutRepository)?
+    private let workouts: (any WorkoutRepository)?
     let readinessSettings: ReadinessRules.Settings
     let calendar: Calendar
     var format: Format
