@@ -12,19 +12,25 @@ from pathlib import Path
 
 LIMIT_MINUTES = 10
 HEADING = re.compile(r"^##\s+Device check\s*$", re.I)
+NEAR_HEADING = re.compile(r"^#+\s*Device check\b", re.I)
+# Examples and hidden notes are not steps.
+IGNORED = re.compile(r"<!--.*?-->|^(```|~~~).*?^\1[^\n]*$", re.S | re.M)
 ITEM = re.compile(r"^- \(([1-9]\d*) min\) Do: (.+?) Check: (.+)$")
 
 
 def parse_items(body):
     """Return the (minutes, action, observation) items of the Device check section; empty without one."""
     items, inside, found = [], False, False
-    for line in (body or "").splitlines():
+    text = IGNORED.sub("", (body or "").replace("\r\n", "\n"))
+    for line in text.splitlines():
         line = line.rstrip()
         if HEADING.match(line):
             if found:
                 raise ValueError("more than one Device check section")
             inside = found = True
-        elif re.match(r"^#{1,2}\s", line):
+        elif NEAR_HEADING.match(line):
+            raise ValueError(f"write the heading as '## Device check', not '{line}'")
+        elif re.match(r"^(#{1,2}\s|---+$)", line):
             inside = False
         elif inside and line:
             match = ITEM.match(line)
@@ -57,7 +63,7 @@ def build(issues):
     if not included:
         return "No open issue has a Device check section.\n"
     lines = [f"# iPhone device check ({total} of {LIMIT_MINUTES} minutes)", "",
-             "Do the steps in order. If a check fails, stop the steps for that issue."]
+             "Do the steps in order. If a check fails, stop the whole list and keep any backup file."]
     for step, (number, minutes, action, observation) in enumerate(included, 1):
         lines += ["", f"{step}. [#{number}, {minutes} min] Do: {action}", f"   Check: {observation}"]
     if deferred:
