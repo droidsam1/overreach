@@ -36,14 +36,16 @@ class DeviceChecklistTests(unittest.TestCase):
     def test_rejects_malformed_oversized_empty_and_repeated_sections(self):
         for body in ("## Device check\n- Open the app.", "## Device check\n- (11 min) Do: A. Check: B.",
                      "## Device check\n\n## Next", issue(1, 1)["body"] + "\n## Device check\n",
-                     "### Device check", "## Device check:\n- (1 min) Do: A. Check: B."):
+                     "### Device check", "## Device checks",
+                     "## Device check\n- (1 min) Do: A. Check: B.\n---\n- (1 min) Do: C. Check: D.",
+                     "## Device check:\n- (1 min) Do: A. Check: B."):
             with self.subTest(body=body), self.assertRaisesRegex(ValueError, "^#7: "):
                 checklist.build([{"number": 7, "body": body}])
 
     def test_ignores_examples_comments_and_a_footer(self):
         body = ("```markdown\n## Device check\n- (9 min) Do: Example. Check: No.\n```\n"
-                "## Device check\n<!-- note -->\n- (1 min) Do: A. Check: B.\n\n---\nFooter")
-        self.assertEqual(checklist.parse_items(body), [(1, "A.", "B.")])
+                "## Device check\n<!-- note -->\n- (1 min) Do: Type <!-- or -->. Check: B.\n\n---\nFooter")
+        self.assertEqual(checklist.parse_items(body), [(1, "Type <!-- or -->.", "B.")])
 
     def test_reads_an_issues_file_with_windows_newlines_and_selects_an_issue(self):
         issues = [issue(1, 10), issue(2, 5)]

@@ -12,26 +12,30 @@ from pathlib import Path
 
 LIMIT_MINUTES = 10
 HEADING = re.compile(r"^##\s+Device check\s*$", re.I)
-NEAR_HEADING = re.compile(r"^#+\s*Device check\b", re.I)
+NEAR_HEADING = re.compile(r"^#+\s*Device checks?\b", re.I)
 # Examples and hidden notes are not steps.
-IGNORED = re.compile(r"<!--.*?-->|^(```|~~~).*?^\1[^\n]*$", re.S | re.M)
+IGNORED = re.compile(r"^<!--.*?-->|^(```|~~~).*?^\1[^\n]*$", re.S | re.M)
 ITEM = re.compile(r"^- \(([1-9]\d*) min\) Do: (.+?) Check: (.+)$")
 
 
 def parse_items(body):
     """Return the (minutes, action, observation) items of the Device check section; empty without one."""
-    items, inside, found = [], False, False
+    items, inside, found, ruled = [], False, False, False
     text = IGNORED.sub("", (body or "").replace("\r\n", "\n"))
     for line in text.splitlines():
         line = line.rstrip()
         if HEADING.match(line):
             if found:
                 raise ValueError("more than one Device check section")
-            inside = found = True
+            inside, found, ruled = True, True, False
         elif NEAR_HEADING.match(line):
             raise ValueError(f"write the heading as '## Device check', not '{line}'")
-        elif re.match(r"^(#{1,2}\s|---+$)", line):
-            inside = False
+        elif re.match(r"^#{1,2}\s", line):
+            inside = ruled = False
+        elif inside and re.match(r"^---+$", line):
+            inside, ruled = False, True
+        elif ruled and ITEM.match(line):
+            raise ValueError(f"item after a --- rule: {line}")
         elif inside and line:
             match = ITEM.match(line)
             if not match:
