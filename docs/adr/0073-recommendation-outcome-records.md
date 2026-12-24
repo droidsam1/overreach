@@ -51,8 +51,9 @@ RecommendationRecord            one exposure
   a log to an older workout.
 - `mode` is `automatic` when the app applied the change and `manual` otherwise. `automaticAtStart` groups whole
   workouts; the per-workout switch can change in between, so group outcomes by `mode`.
-- `action` is `applied`, `changed`, `dismissed` or `ignored`. `kind`, `mode` and `action` are strings, so an
-  unrecognized value is reported as unknown instead of failing the whole backup.
+- `action` is `applied`, `changed`, `dismissed`, `ignored` or `withdrawn` (the app took the suggestion back, so
+  the athlete had no response to give). `kind`, `mode` and `action` are strings, so an unrecognized value is
+  reported as unknown instead of failing the whole backup.
 - Saved sets hold the results (weight, reps, RPE, completion). The log copies none of them. `base` and
   `proposed` are what was shown, which the saved set cannot reconstruct after an edit.
 
@@ -62,26 +63,36 @@ The log lives in the workout draft (ADR-0026) until the workout is saved.
 
 - A manual exposure starts when its row first appears. `nextSetAdjustment(for:)` stays a pure query; the view
   reports the display to the model. An automatic one starts at execution, before any row is drawn.
-- One record exists per (suggested set, source set). Redrawing, resuming and acting reuse it. While it is
-  unresolved, a corrected input that changes the proposal under the same policy revision updates it in place.
-  Under a different revision, the old record closes as `ignored` and a new one starts.
+- At most one record per (suggested set, source set) is not `withdrawn`. While the proposal is identical,
+  redrawing, resuming and acting reuse it and keep its ID and policy, even under a newer installed revision.
+- A corrected input that changes an unresolved proposal under the same policy revision updates the record in
+  place. Under a different revision, the old record becomes `withdrawn` and a new one starts.
+- An unresolved suggestion that disappears while its set is pending becomes `withdrawn`: the source set was
+  corrected, unticked or removed, or the suggested set was removed. It reopens if the same proposal returns.
+  Editing the suggested set is `changed`, and completing it or a later set leaves it to resolve as `ignored`.
+- When the app rewrites pending targets (equipment or increment change), affected sets become `withdrawn`,
+  applied ones included.
 - A rebuilt applied row never creates a record.
 - Applying, including automatically, sets `wasApplied` and `applied`. Applying to matching sets adds them to
   the same record.
 - **Keep target** and **Undo** set `dismissed` on that set. `wasApplied` stays true after Undo.
 - At save time, resolve what is left. An `applied` set whose weight differs from `proposed`, or whose weight or
   reps the athlete edited before completing it, becomes `changed`. An unresolved set the athlete edited becomes
-  `changed`; otherwise `ignored`. Reps entered after completion are results, not changes.
+  `changed`; otherwise `ignored`. `withdrawn` and `dismissed` stay. Reps entered after completion are results,
+  not changes.
 - A set or exercise removed during the workout keeps its record.
 - Discarding a workout, or saving it with no completed set, saves no log. Counts describe saved workouts only.
 
 ### Preferences
 
 Both are optional `AthleteProfile` fields: recording (absent means on) and automatic adjustment (absent means
-off). The profile keeps its current restore rule.
+off). The profile also keeps the optional time recording was last turned on.
 
-- Turning recording off drops the active draft's log at once. Saved logs remain.
-- Turning it on applies from the next workout, so no workout is partly recorded.
+- A workout's log is kept only while recording is on and was not turned on after the workout started. Capture,
+  draft resume and save all check this, so off drops an active or unresumed draft's log, and off then on never
+  leaves a partly recorded workout. Saved logs remain.
+- A restore keeps the device's profile as today, with one exception: if the device never chose a recording
+  value, it takes the backup's, so a reinstall does not turn recording back on.
 - A draft saved before this feature resumes without a log.
 - The automatic override is already saved in the draft. It does not change the preference.
 
@@ -94,8 +105,9 @@ backup format, evidence keys and exposure ID.
 - `IntraSessionAdjustment` defines it once. `Proposal` carries it through `NextSetAdjustment` to the record.
   Manual and automatic modes share it.
 - Whoever changes what the rule outputs bumps the revision in the same PR: thresholds, formulas, precedence,
-  eligibility (in `Analytics` or `NextSetAdjustment`) or a fix that changes a result. Refactors, wording, units,
-  translations and evidence-only edits keep it.
+  eligibility or a fix that changes a result. This covers `Analytics`, `NextSetAdjustment` and the inputs and
+  triggers in `WorkoutModel` (`allowsIncrease`, the default increment, reduced days, automatic application).
+  Refactors, wording, units, translations and evidence-only edits keep it.
 - Known: `{"family": "strength.next-set-adjustment", "revision": 1}`. Unknown: a record with no `policy` key.
   Unknown stays unknown; never fill it from the installed build.
 
@@ -108,7 +120,8 @@ The addition holds no readiness inputs, health values, notes or journal data.
   (ADR-0018). The frozen v1 fixture stays unchanged and decodes with no logs.
 - A later change to the log's shape raises both `version` and the backup format.
 - A log lasts as long as its workout; there is no separate expiry. Export includes it.
-- A restore replaces a session with the backup's copy, log included, even when that copy has none.
+- A restore replaces a session with the backup's copy. If that copy has no log, the device's log is kept
+  (ADR-0018: a restore removes nothing).
 - Removing an exercise in the History editor removes its records. Other edits keep them.
 - Deleting a workout removes the log from the device and from backups written afterwards. Earlier exported or
   dated backup files keep it until they are deleted or pruned.
@@ -116,15 +129,16 @@ The addition holds no readiness inputs, health values, notes or journal data.
 ### Replay
 
 `recommendation-replay` (#845) decodes a backup with `BackupCodec` and reads only `[StrengthSession]`. Group
-set counts by (`family`, `revision`, `mode`), with unknown policy and unknown values separate, and keep
-increases and reductions apart (`proposed` compared with `base`). Label any pooled total.
+counts by (`family`, `revision`, `mode`), with unknown policy and unknown values separate, and keep
+increases and reductions apart (`proposed` compared with `base`). Label any pooled total. `withdrawn` sets are
+left out of every row below and counted on their own.
 
 | Count | Denominator |
 | --- | --- |
 | Recorded workouts, by `automaticAtStart` | saved workouts read |
 | Exposures (records, grouped by their first set) | recorded workouts |
-| Each `action` | sets of records with a `proposed` target |
-| Overrides (`changed` or `dismissed`) | those sets with `wasApplied` |
+| Each `action`, from the first set only | exposures with a `proposed` target |
+| Overrides (`changed` or `dismissed`), per set | sets with `wasApplied` |
 | Followed: `wasApplied`, not `dismissed`, completed at the proposed weight | sets with `wasApplied` |
 | Within effort band (above target − 1, at most target + 1) | followed sets with an RPE |
 | RPE 10 | followed sets with an RPE |
@@ -142,9 +156,12 @@ All data is synthetic, with a fixed clock.
 | --- | --- | --- |
 | Each action, manual and automatic separately | one record, same fields and IDs | #844 |
 | Redraw, resume, matching sets, Undo | no duplicate record | #844 |
-| Revision 1 shown, draft resumed under 2, then acted on; a new exposure | first stays 1, new is 2 | #891, #844 |
+| Revision 1 shown, resumed under 2, identical proposal acted on; then a new exposure | one record at 1 takes the action, new is 2 | #891, #844 |
+| Corrected or unticked source, equipment change | `withdrawn`, outside denominators | #844, #845 |
+| Applied to four matching sets, another exposure ignored | actions 1 applied, 1 ignored of 2 | #845 |
 | Record without `policy` | stays without it | #844 |
-| Recording off, turned off mid-workout, old draft | no log | #844 |
+| Recording off, turned off mid-workout or before resume, old draft | no log | #844 |
+| Restore of a log-less copy; reinstall with recording off | local log kept; stays off | #844 |
 | Frozen v1 and previous-format backups | load with no log; newer format refused | #844 |
 | Workout deleted; exercise removed in History | records gone | #844 |
 | Two manual revision 1, one manual 2, one automatic 2, one unknown | denominators 2, 1, 1, 1; total 5 | #845 |
