@@ -73,6 +73,10 @@ public final class RoutinesModel {
     /// Proposed changes to the running block (missed sessions, a break, an illness).
     public private(set) var planChecks: [PlanCheckRow] = []
     public private(set) var returnAfterBreakDays: Int?
+    public private(set) var historyUnavailable = false
+    public var historyMessage: String? {
+        historyUnavailable ? L10n.text("Strength history unavailable") : nil
+    }
     /// The routines grouped: the ones in use now first, then later blocks, then the rest by recency.
     public private(set) var sections: [RoutineSection] = []
 
@@ -222,28 +226,32 @@ public final class RoutinesModel {
         let earliest = min(profile?.declaredBlocks.map(\.start).min() ?? today, history)
         let sessions: [StrengthSession]
         let sessionsAvailable: Bool
+        let sessionsFailed: Bool
         if let snapshot {
             sessions = snapshot.record.sessions
-            sessionsAvailable = !snapshot.sessionsFailed
+            sessionsAvailable = snapshot.sessionsConfigured && !snapshot.sessionsFailed
+            sessionsFailed = snapshot.sessionsFailed
         } else {
             do {
                 sessions = try await workouts?.sessions(from: earliest.startDate(in: calendar), to: now) ?? []
-                sessionsAvailable = true
+                sessionsAvailable = workouts != nil
+                sessionsFailed = false
             } catch {
                 sessions = []
                 sessionsAvailable = false
+                sessionsFailed = true
             }
         }
+        historyUnavailable = sessionsFailed
         guard let profile else {
             calendarStrengthProgress = nil
             upNext = nil
             planChecks = []
-            sections = makeSections(blocks: [], sessions: sessions, now: now)
+            sections = makeSections(blocks: [], sessions: sessions, now: now, sessionsAvailable: sessionsAvailable)
             return
         }
-        calendarStrengthProgress = weeklyStrength(
-            profile: profile, sessions: sessions, available: sessionsAvailable, now: now
-        )
+        calendarStrengthProgress = sessionsAvailable || sessionsFailed
+            ? weeklyStrength(profile: profile, sessions: sessions, available: sessionsAvailable, now: now) : nil
         guard sessionsAvailable else {
             upNext = nil
             planChecks = []
@@ -303,7 +311,7 @@ public final class RoutinesModel {
         }
         sections = makeSections(
             blocks: profile.declaredBlocks, sessions: sessions, now: now, planNext: upNext?.routine.id,
-            planDetail: upNext?.detail, profile: profile, sessionsAvailable: snapshot?.sessionsFailed != true
+            planDetail: upNext?.detail, profile: profile, sessionsAvailable: sessionsAvailable
         )
     }
 
@@ -349,6 +357,7 @@ public final class RoutinesModel {
         let names = exerciseNames
         let input = RoutineSections.Input(
             routines: routines, blocks: blocks, sessions: sessions.filter { $0.startedAt <= now },
+            sessionsAvailable: sessionsAvailable,
             inferredRotation: StrengthPlanningAssessment.InferredRotation.next(
                 in: TrainingRecord(
                     sessions: sessions, exercises: catalog, settings: [:], routines: routines, runs: []
