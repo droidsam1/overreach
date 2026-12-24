@@ -22,6 +22,16 @@ private actor ToggleWorkoutRead: WorkoutRepository {
     func deleteSession(id: UUID) async throws { throw ReadFailed() }
 }
 
+private struct WeeklyRunMetrics: MetricsSource {
+    let kind = DataSourceKind.appleHealth
+    let activities: [RunActivity]
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
+        activities.filter { $0.startedAt >= start && $0.startedAt < end }
+    }
+}
+
 @MainActor
 @Suite("Training period parity across Today, Plan and Workout")
 struct TrainingPeriodParityTests {
@@ -188,20 +198,25 @@ struct TrainingPeriodParityTests {
             name: routine.name, startedAt: date(day, calendar: calendar),
             endedAt: date(day, calendar: calendar).addingTimeInterval(3_600), routineID: routine.id
         )
+        let run = RunActivity(
+            id: "independent-week-run", source: .appleHealth, name: "Easy run",
+            startedAt: date(day, calendar: calendar, hour: 10), durationSeconds: 1_800, distanceMeters: 4_000
+        )
+        let runSource = WeeklyRunMetrics(activities: [run])
         let workouts = ToggleWorkoutRead([session])
         let store = TestStore(routines: [routine])
         try await store.save(AthleteProfile(declaredBlocks: [block]))
         let now = date(CalendarDay(year: 2027, month: 1, day: 20), calendar: calendar)
         let plan = PlanModel(
             profiles: store, workouts: workouts, exercises: store, progression: store, routines: store,
-            clock: { now }, calendar: calendar
+            clock: { now }, calendar: calendar, runSources: [runSource]
         )
         let workout = RoutinesModel(
             routines: store, exercises: store, profiles: store, workouts: workouts,
             calendar: calendar, clock: { now }
         )
         let today = TodayModel(
-            sources: [], profiles: store, workouts: workouts, routines: store, calendar: calendar
+            sources: [runSource], profiles: store, workouts: workouts, routines: store, calendar: calendar
         )
 
         await plan.load()
@@ -210,6 +225,11 @@ struct TrainingPeriodParityTests {
         #expect(plan.progress?.week?.title == "This week: 1 of 2 sessions")
         #expect(workout.upNext?.weekProgress == "This week: 1 of 2 strength sessions")
         #expect(today.yourWeek?.summary == "1 of 2 sessions")
+        #expect(plan.weekDays.first(where: { $0.id == CalendarDay(run.startedAt, calendar: calendar) })?.state
+            == .bothDone)
+        #expect(plan.completedTrainingCalendarRows.contains { $0.reference == .run(run) })
+        #expect(today.yourWeek?.days.first(where: { $0.id == CalendarDay(run.startedAt, calendar: calendar) })?.state
+            == .bothDone)
 
         await workouts.setFails(true)
         await plan.load()
@@ -220,6 +240,11 @@ struct TrainingPeriodParityTests {
         #expect(plan.importedPlanProgress.first?.summary == "Strength history unavailable")
         #expect(workout.upNext?.weekProgress == "Strength history unavailable")
         #expect(today.yourWeek?.summary == "Strength history unavailable")
+        #expect(plan.weekDays.first(where: { $0.id == CalendarDay(run.startedAt, calendar: calendar) })?.state
+            == .runDone)
+        #expect(plan.completedTrainingCalendarRows.contains { $0.reference == .run(run) })
+        #expect(today.yourWeek?.days.first(where: { $0.id == CalendarDay(run.startedAt, calendar: calendar) })?.state
+            == .runDone)
 
         await workouts.setFails(false)
         await plan.load()
@@ -228,6 +253,9 @@ struct TrainingPeriodParityTests {
         #expect(plan.progress?.week?.title == "This week: 1 of 2 sessions")
         #expect(workout.upNext?.weekProgress == "This week: 1 of 2 strength sessions")
         #expect(today.yourWeek?.summary == "1 of 2 sessions")
+        #expect(plan.weekDays.first(where: { $0.id == CalendarDay(run.startedAt, calendar: calendar) })?.state
+            == .bothDone)
+        #expect(plan.completedTrainingCalendarRows.contains { $0.reference == .run(run) })
     }
 
     @Test func blockWeekDatesKeepTheirOwnIntervalAcrossTheYearBoundary() async throws {

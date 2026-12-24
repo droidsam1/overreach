@@ -193,7 +193,6 @@ public final class PlanModel {
     }
 
     var now: Date { clock() }
-
     public func maintenanceEditor() -> MaintenanceModel? {
         guard let routines else { return nil }
         return MaintenanceModel(
@@ -291,7 +290,6 @@ public final class PlanModel {
     public var olderDeloadRows: [DeloadQuestionRow] {
         deloads.reversed().filter { $0.needsConfirmation && !recentDeloadQuestions.contains($0) }.map(questionRow)
     }
-
     private func questionRow(_ period: DetectedDeload) -> DeloadQuestionRow {
         DeloadQuestionRow(
             id: DeloadRow.Identifier(start: period.start, discipline: period.discipline),
@@ -329,13 +327,14 @@ public final class PlanModel {
             )
         }
     }
-
     public func load() async {
         let load = UUID()
         activeLoad = load
         weekSessionsAvailable = false
         weekSessions = []
         recentRuns = []
+        recentRunningTracks = [:]
+        recentRunHistoryComplete = false
         importedPlanProgress = []
         currentBlock = nil
         do {
@@ -357,12 +356,14 @@ public final class PlanModel {
                 $0.isDeclared && !$0.routineIDs.isEmpty && $0.start <= day
             }.map(\.start).min()
             let planStart = firstPlanDay?.startDate(in: calendar) ?? start
-            let sessions = try await workouts.sessions(from: min(planStart, start), to: now)
+            let reading = await Self.readSessions(workouts, from: min(planStart, start), to: now)
+            let sessions = reading.sessions
+            weekSessionsAvailable = reading.available
             guard activeLoad == load else { return }
             errorMessage = nil
             if showsHybridCalendar { await loadCalendarRoutines() }
             guard activeLoad == load else { return }
-            await analyse(sessions: sessions, from: start, now: now)
+            await analyse(sessions: sessions, sessionsAvailable: weekSessionsAvailable, from: start, now: now)
             await loadPostMarathonReturn(now: now, profile: profile, load: load)
         } catch {
             guard activeLoad == load else { return }
@@ -374,7 +375,6 @@ public final class PlanModel {
             errorMessage = L10n.text("Could not load your plan.")
         }
     }
-
     public func toggleSpecialization(_ muscle: MuscleGroup) async {
         guard let currentBlock, specializationOptions.contains(where: { $0.value == muscle }),
               let index = profile.declaredBlocks.lastIndex(of: currentBlock) else { return }
@@ -384,7 +384,6 @@ public final class PlanModel {
         updated.declaredBlocks[index].specializedMuscles = muscles.isEmpty ? nil : muscles
         await persist(updated)
     }
-
     public func dismissMuscleBalance(_ id: String) {
         guard let scope = balanceDismissalScope else { return }
         dismissals.dismiss(id, in: scope)
@@ -392,17 +391,14 @@ public final class PlanModel {
     }
 
     // MARK: Actions
-
     public func applyWeekReplan(_ details: WeekReplanDetails) async {
         guard weekReplanDetails?.review == details.review else { return }
         await saveWeekReplan { try await $0.apply(details.review) }
     }
-
     public func declineWeekReplan(_ details: WeekReplanDetails) async {
         guard weekReplanDetails?.review == details.review else { return }
         await saveWeekReplan { try await $0.decline(details.review) }
     }
-
     public func undoWeekReplan() async {
         guard canUndoWeekReplan else { return }
         await saveWeekReplan { try await $0.undo() }
@@ -583,7 +579,9 @@ public final class PlanModel {
     }
 
     /// Runs `PlanAnalysis` off the main actor: with years of history it is the heaviest work in the app.
-    private func analyse(sessions: [StrengthSession], from start: Date, now: Date) async {
+    private func analyse(
+        sessions: [StrengthSession], sessionsAvailable: Bool = true, from start: Date, now: Date
+    ) async {
         let load = activeLoad
         isAnalysing = true
         defer {
@@ -642,7 +640,7 @@ public final class PlanModel {
         guard activeLoad == load else { return }
         let weekStart = CalendarDay(now, calendar: calendar).adding(days: -7, calendar: calendar)
         weekSessions = sessions.filter { $0.startedAt >= weekStart.startDate(in: calendar) }
-        weekSessionsAvailable = true
+        weekSessionsAvailable = sessionsAvailable
         let today = CalendarDay(now, calendar: calendar)
         let completedSessions = sessions.filter { $0.isCompleted(through: now) }
         let declaredBlock = PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
@@ -660,7 +658,9 @@ public final class PlanModel {
             planned: profile.goal?.scheduledRuns.filter { $0.day == today && !$0.isPostponed } ?? [],
             exercises: catalog, now: now, calendar: calendar
         )
-        importedPlanProgress = ImportedPlanProgressRow.availableRows(blockProgress, in: calendar)
+        importedPlanProgress = sessionsAvailable
+            ? ImportedPlanProgressRow.availableRows(blockProgress, in: calendar)
+            : ImportedPlanProgressRow.unavailableRows(profile, at: now, in: calendar)
         skillGoalRows = makeSkillGoalRows(routines: routines, sessions: sessions)
         currentBlock = declaredBlock ?? analysis.currentBlock.flatMap { $0.isDeclared ? nil : $0 }
         updateMuscleBalance(

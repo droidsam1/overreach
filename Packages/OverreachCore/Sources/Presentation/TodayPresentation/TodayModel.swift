@@ -156,7 +156,6 @@ public final class TodayModel {
             progression: runProgression, calendar: calendar, format: format
         ))
     }
-
     private var runCompanionSlots: RunCompanionSlots? {
         guard movementRoutine.hasDog else { return nil }
         let answers: [(day: CalendarDay, withDog: Bool)] = dogRunCandidates.compactMap { run in
@@ -186,7 +185,6 @@ public final class TodayModel {
         guard dismissedRotationDay != loadedDay, rotationCanBeShown else { return [] }
         return rotationDecision?.explanation ?? []
     }
-
     private var rotationCanBeShown: Bool {
         guard !isLoading, symptomAdvice == nil else { return false }
         if case .startStrength = nextAction { return true }
@@ -203,7 +201,6 @@ public final class TodayModel {
             return nil
         }
     }
-
     public func recordRotationFeedbackShown(_ kind: RotationFeedback.Kind) {
         guard let loadedDay, rotationOffer?.kind == kind || heroRotationFeedbackKind == kind else { return }
         rotationFeedback.shown(kind, on: loadedDay)
@@ -1135,7 +1132,10 @@ public final class TodayModel {
                 strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
                 sessions: snapshot.allSessions, recordedRuns: snapshot.record.runs,
                 restDays: profile?.restDays ?? [], deloadDays: deloadDays(from: CalendarDay(now, calendar: calendar)),
-                currentBlock: currentBlock, recordedCardioDays: cardioDays
+                currentBlock: currentBlock,
+                blockPeriodEnd: currentBlock.flatMap {
+                    PlanSchedule.effectiveEnd(of: $0, among: profile?.declaredBlocks ?? [], calendar: calendar)
+                }, recordedCardioDays: cardioDays
             ), now: now, sessionsAvailable: !snapshot.sessionsFailed, calendar: calendar
         )
     }

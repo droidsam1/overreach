@@ -1,4 +1,5 @@
 import Analytics
+import Analytics
 import Domain
 import Foundation
 import PresentationKit
@@ -125,6 +126,13 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
 }
 
 extension PlanModel {
+    static func readSessions(
+        _ repository: any WorkoutRepository, from start: Date, to end: Date
+    ) async -> (sessions: [StrengthSession], available: Bool) {
+        do { return (try await repository.sessions(from: start, to: end), true) }
+        catch { return ([], false) }
+    }
+
     /// "Hypertrophy (detected)"; `nil` without training.
     public var currentBlockTitle: String? {
         currentBlock.map { $0.focus.displayName + ($0.isDeclared ? "" : " " + L10n.text("(detected)")) }
@@ -217,7 +225,10 @@ extension PlanModel {
             .init(
                 strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
                 sessions: weekSessions, recordedRuns: runs, restDays: profile.restDays,
-                currentBlock: declaredCalendarBlock(at: now)
+                currentBlock: declaredCalendarBlock(at: now),
+                blockPeriodEnd: declaredCalendarBlock(at: now).flatMap {
+                    PlanSchedule.effectiveEnd(of: $0, among: profile.declaredBlocks, calendar: calendar)
+                }
             ), now: now, sessionsAvailable: weekSessionsAvailable, calendar: calendar
         ).progress
     }

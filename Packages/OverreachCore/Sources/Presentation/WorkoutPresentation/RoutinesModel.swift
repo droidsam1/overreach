@@ -267,7 +267,12 @@ public final class RoutinesModel {
         let currentBlock = PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
         let goal = profile.goal.flatMap { $0.kind == .hybrid ? $0 : nil }
         let calendarProgress = StrengthPlanningAssessment.calendar(
-            .init(strength: goal?.scheduledStrength ?? [], sessions: sessions, currentBlock: currentBlock),
+            .init(
+                strength: goal?.scheduledStrength ?? [], sessions: sessions, currentBlock: currentBlock,
+                blockPeriodEnd: currentBlock.flatMap {
+                    PlanSchedule.effectiveEnd(of: $0, among: profile.declaredBlocks, calendar: calendar)
+                }
+            ),
             now: now, sessionsAvailable: sessionsAvailable, calendar: calendar
         )
         let planToday = dueRoutine.flatMap { routine in
@@ -290,7 +295,7 @@ public final class RoutinesModel {
             return UpNextRow(
                 routine: planned.routine,
                 title: planned.routine.name,
-                detail: blockWeekDetail(planned),
+                detail: blockWeekDetail(planned, blocks: profile.declaredBlocks),
                 exerciseList: planned.routine.exerciseIDs.compactMap { names[$0] }.joined(separator: ", "),
                 weekProgress: PlanFollowUpText.weekProgress(calendarProgress)
             )
@@ -301,12 +306,14 @@ public final class RoutinesModel {
         )
     }
 
-    private func blockWeekDetail(_ planned: PlannedSession) -> String {
+    private func blockWeekDetail(_ planned: PlannedSession, blocks: [TrainingBlock]) -> String {
         let block = planned.block.name ?? planned.block.focus.displayName
         let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
             .day().month(.abbreviated).year()
         let start = planned.block.start.adding(days: (planned.week - 1) * 7, calendar: calendar)
-        let lastDay = planned.block.end(calendar: calendar) ?? start.adding(days: 6, calendar: calendar)
+        let lastDay = PlanSchedule.effectiveEnd(of: planned.block, among: blocks, calendar: calendar)
+            ?? planned.block.end(calendar: calendar)?.adding(days: -1, calendar: calendar)
+            ?? start.adding(days: 6, calendar: calendar)
         let end = min(start.adding(days: 6, calendar: calendar), lastDay)
         let firstDate = start.startDate(in: calendar).formatted(style)
         let lastDate = end.startDate(in: calendar).formatted(style)

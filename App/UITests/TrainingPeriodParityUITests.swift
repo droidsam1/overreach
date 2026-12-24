@@ -55,11 +55,11 @@ final class TrainingPeriodParityUITests: XCTestCase {
             XCTAssertTrue(disclosure.waitForExistence(timeout: 10))
             XCTAssertTrue(disclosure.label.contains(elapsedLabel))
             disclosure.tap()
-            let periodRow = app.descendants(matching: .any)
-                .matching(identifier: "progress.block.week").firstMatch
+            let periodRow = app.staticTexts.matching(
+                NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", periodLabel, weekCount)
+            ).firstMatch
+            for _ in 0..<5 where !periodRow.isHittable { app.swipeUp() }
             XCTAssertTrue(periodRow.waitForExistence(timeout: 10))
-            XCTAssertTrue(periodRow.label.contains(periodLabel))
-            XCTAssertTrue(periodRow.label.contains(weekCount))
             app.terminate()
         }
     }

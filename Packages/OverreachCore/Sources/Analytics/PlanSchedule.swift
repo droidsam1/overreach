@@ -32,6 +32,14 @@ public struct PendingBlockStrength: Hashable, Sendable {
 /// skip a session. A block with no strength sessions offers none, and once a week reaches the block's maximum the
 /// next session waits for the next week.
 public enum PlanSchedule {
+    /// Inclusive end of a block's effective period, clipped to the next declared block when it starts sooner.
+    public static func effectiveEnd(
+        of block: TrainingBlock, among blocks: [TrainingBlock], calendar: Calendar = .current
+    ) -> CalendarDay? {
+        let nextStart = blocks.filter { $0.isDeclared && $0.start > block.start }.map(\.start).min()
+        return [block.end(calendar: calendar), nextStart].compactMap { $0 }.min()?.adding(days: -1, calendar: calendar)
+    }
+
     public static func pendingStrength(
         in block: TrainingBlock, routines: [Routine], sessions: [StrengthSession], now: Date,
         calendar: Calendar = .current

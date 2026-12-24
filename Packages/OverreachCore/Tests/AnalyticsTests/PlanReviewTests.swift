@@ -117,6 +117,11 @@ struct PlanReviewTests {
         let prior = try #require(progress.last)
         #expect(prior.weeks.last?.start == day(7))
         #expect(prior.weeks.last?.end == day(9))
+        let beforeStart = PlanReviewer.blockProgress(
+            blocks: [block, next], sessions: [], now: day(8).startDate(in: calendar), calendar: calendar
+        )
+        #expect(beforeStart.first?.weeks.last?.start == day(7))
+        #expect(beforeStart.first?.weeks.last?.end == day(9))
     }
 
     // MARK: Adjustments
