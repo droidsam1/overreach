@@ -33,7 +33,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 21. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
 22. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
 23. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
-24. [#841](https://github.com/droidsam1/overreach/issues/841) — Generate a short iPhone device checklist.
 25. [#842](https://github.com/droidsam1/overreach/issues/842) — Add an iPhone device check report form.
 26. [#843](https://github.com/droidsam1/overreach/issues/843) — Design backup records for recommendation outcomes.
 27. [#891](https://github.com/droidsam1/overreach/issues/891) — Identify the rule version behind next-set recommendations.

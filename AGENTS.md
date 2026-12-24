@@ -132,6 +132,7 @@ python3 scripts/claim-task.py --next [--worktree | --dry-run]       # claim the 
 python3 scripts/check-task-claim.py                    # no older PR claims this branch's task
 python3 scripts/check-localization.py [--fix]          # translations; --fix rewrites catalogs in canonical form
 python3 scripts/add-strings.py --template | <file> | --prune   # missing keys as JSON; add es+gl; drop unused
+python3 scripts/device-checklist.py [--issue N]        # ten-minute iPhone check (docs/device-checklist.md)
 python3 scripts/session-usage.py [--days N]            # tokens and estimated cost of each agent session
 swift test --package-path Packages/OverreachCore       # pure-Swift core (macOS and Linux)
 ./scripts/test-core.sh                                 # same in Docker (or scripts/test-core.ps1 on Windows)
