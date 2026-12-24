@@ -17,10 +17,13 @@ final class TrainingPeriodParityUITests: XCTestCase {
             var calendar = Calendar.current
             calendar.locale = Locale(identifier: locale)
             let today = calendar.startOfDay(for: Date())
-            let weekStart = calendar.dateInterval(of: .weekOfYear, for: today)?.start ?? today
-            let blockStart = calendar.date(byAdding: .day, value: -13, to: weekStart) ?? weekStart
-            let blockWeek = (calendar.dateComponents([.day], from: blockStart, to: today).day ?? 0) / 7 + 1
-            let blockWeekStart = calendar.date(byAdding: .day, value: (blockWeek - 1) * 7, to: blockStart) ?? blockStart
+            let firstDay = calendar.component(.weekday, from: today) == calendar.firstWeekday
+            let calendarCount = firstDay ? "0" : "1"
+            let blockCount = firstDay ? "1" : "0"
+            let blockWeek = 3
+            let blockWeekStart = calendar.date(byAdding: .day, value: firstDay ? -1 : 0, to: today) ?? today
+            let sessions = language == "en" ? "of 2 sessions" : language == "es" ? "de 2 sesiones" : "de 2 sesións"
+            let calendarLabel = "\(calendarCount) \(sessions)"
             let blockWeekEnd = calendar.date(byAdding: .day, value: 6, to: blockWeekStart) ?? blockWeekStart
             let dateStyle = Date.FormatStyle(locale: Locale(identifier: locale), calendar: calendar,
                                               timeZone: calendar.timeZone).day().month(.abbreviated).year()
@@ -37,11 +40,17 @@ final class TrainingPeriodParityUITests: XCTestCase {
             ]
             app.launch()
 
+            assertVisible(app, label: calendarLabel)
             let train = app.tabBars.buttons.element(boundBy: 1)
             XCTAssertTrue(train.waitForExistence(timeout: 10))
             train.tap()
-            let weeklyCount = app.staticTexts[weekLabel]
+            let weeklyCount = app.staticTexts[weekLabel.replacingOccurrences(of: "1", with: calendarCount)]
             XCTAssertTrue(weeklyCount.waitForExistence(timeout: 10))
+
+            app.tabBars.buttons.element(boundBy: 3).tap()
+            let spoken = language == "en" ? "done this week" : language == "es"
+                ? "hechas esta semana" : "feitas esta semana"
+            assertVisible(app, label: "\(calendarLabel) \(spoken)")
 
             let recovery = app.tabBars.buttons.element(boundBy: 4)
             recovery.tap()
@@ -56,11 +65,18 @@ final class TrainingPeriodParityUITests: XCTestCase {
             XCTAssertTrue(disclosure.label.contains(elapsedLabel))
             disclosure.tap()
             let periodRow = app.staticTexts.matching(
-                NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", periodLabel, weekCount)
+                NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", periodLabel,
+                            weekCount.replacingOccurrences(of: "1", with: blockCount))
             ).firstMatch
             for _ in 0..<5 where !periodRow.isHittable { app.swipeUp() }
             XCTAssertTrue(periodRow.waitForExistence(timeout: 10))
             app.terminate()
         }
+    }
+
+    private func assertVisible(_ app: XCUIApplication, label: String) {
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
+        for _ in 0..<5 where !row.waitForExistence(timeout: 2) { app.swipeUp() }
+        XCTAssertTrue(row.exists, "Expected \(label)")
     }
 }

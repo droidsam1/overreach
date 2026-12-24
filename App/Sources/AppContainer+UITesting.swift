@@ -64,9 +64,9 @@ extension AppContainer {
             routines = [routine]
             let calendar = Calendar.current
             let today = CalendarDay(Date(), calendar: calendar)
-            let weekStart = calendar.dateInterval(of: .weekOfYear, for: today.startDate(in: calendar))?.start
-                ?? today.startDate(in: calendar)
-            let blockStart = CalendarDay(weekStart, calendar: calendar).adding(days: -13, calendar: calendar)
+            // Yesterday belongs to exactly one of the two periods, including on the first weekday.
+            let firstDay = calendar.component(.weekday, from: Date()) == calendar.firstWeekday
+            let blockStart = today.adding(days: firstDay ? -15 : -14, calendar: calendar)
             profile.declaredBlocks = [TrainingBlock(
                 focus: .strength, start: blockStart, plannedWeeks: 4, isDeclared: true, name: "Base",
                 routineIDs: [routine.id], sessionsPerWeek: 2, minSessionsPerWeek: 2, maxSessionsPerWeek: 3
@@ -95,9 +95,9 @@ extension AppContainer {
             )]
         }
         if CommandLine.arguments.contains("-ui-testing-periods"), let routine = routines.first {
-            let dayStart = Calendar.current.startOfDay(for: Date())
-            let ended = min(Date().addingTimeInterval(-1), dayStart.addingTimeInterval(1_800))
-            let began = max(dayStart, ended.addingTimeInterval(-1_800))
+            let yesterday = CalendarDay(Date()).adding(days: -1, calendar: .current)
+            let began = yesterday.startDate(in: .current).addingTimeInterval(43_200)
+            let ended = began.addingTimeInterval(1_800)
             sessions = [StrengthSession(
                 name: routine.name, startedAt: began, endedAt: ended, routineID: routine.id
             )]
