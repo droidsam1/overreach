@@ -103,7 +103,7 @@ off). The profile also keeps the optional time recording was last turned on.
 backup format, evidence keys and exposure ID.
 
 - `IntraSessionAdjustment` defines it once. `Proposal` carries it through `NextSetAdjustment` to the record.
-  Manual and automatic modes share it.
+  Manual and automatic modes share it. An applied row rebuilt from the draft has none.
 - Whoever changes what the rule outputs bumps the revision in the same PR: thresholds, formulas, precedence,
   eligibility or a fix that changes a result. This covers `Analytics`, `NextSetAdjustment` and the inputs and
   triggers in `WorkoutModel` (`allowsIncrease`, the default increment, reduced days, automatic application).
