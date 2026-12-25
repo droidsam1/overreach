@@ -137,7 +137,6 @@ public final class TodayModel {
     let dogRunAnswers: DogRunAnswers
     var dogRunCandidates: [RunDeduplication.CombinedRun] = []
 
-
     let profileQuestions: ProfileQuestionLog
     var questionProfile: AthleteProfile?
 
@@ -179,10 +178,8 @@ public final class TodayModel {
 
     // MARK: Screen state
 
-
     public private(set) var weekReplanReason: String?
     public private(set) var postMarathonReturnAssessment: PostMarathonReturn.Assessment?
-
 
     public internal(set) var newSectionHints: [String] = []
     let sectionHints: SectionHints
@@ -202,7 +199,6 @@ public final class TodayModel {
         case .unknown: L10n.text("Not enough data yet to judge today.")
         }
     }
-
 
     // Every number says what kind it is (evidence review 2026-11, §5): measured by the devices, estimated by them, or
     // computed by Overreach. Sleep stages, Garmin's scores and VO2max are the watch's estimates and never feed a rule.
