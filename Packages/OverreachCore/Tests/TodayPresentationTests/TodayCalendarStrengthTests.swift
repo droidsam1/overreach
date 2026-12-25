@@ -37,8 +37,8 @@ struct TodayCalendarStrengthTests {
                 durationSeconds: 900, distanceMeters: 2_000
             ))
             completion.painAfter = true
-            goal.setRunningSchedule([PlannedRun(day: previousDay, purpose: .easy, isOptional: true,
-                                                completion: completion)])
+            goal.setRunningSchedule([PlannedRun(day: previousDay, purpose: .easy, completion: completion,
+                                                isOptional: true)])
         }
         if scheduleFriday {
             goal.setStrengthSchedule([
