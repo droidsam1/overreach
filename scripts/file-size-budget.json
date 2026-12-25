@@ -10,7 +10,7 @@
   "Packages/OverreachCore/Sources/Presentation/PlanPresentation/PlanModel.swift": 1166,
   "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayModel.swift": 613,
   "Packages/OverreachCore/Sources/Presentation/TrendsPresentation/RecoveryProgressModel.swift": 616,
-  "Packages/OverreachCore/Sources/Presentation/WorkoutPresentation/WorkoutModel.swift": 1721,
+  "Packages/OverreachCore/Sources/Presentation/WorkoutPresentation/WorkoutModel.swift": 1248,
   "Packages/OverreachKit/Sources/FeaturePlan/PlanView.swift": 788,
   "Packages/OverreachKit/Sources/FeatureToday/TodayView.swift": 1135,
   "Packages/OverreachKit/Sources/FeatureTrends/PerformanceProgressView.swift": 525,
