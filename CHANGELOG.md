@@ -86,7 +86,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   now say whether you ran it all without walking, and that answer counts for a continuous running goal.
 - Assisted exercises: a deload week or a plan week's `rpeOffset` no longer changes the assistance, which could make a
   lighter week harder, and the effort cap after a run no longer suggests less assistance than last time.
-- Today stops recommending another undated strength session once the block's weekly target is complete.
+- Today stops recommending another undated lift once the calendar week or block week reaches its strength target.
+  A lift explicitly scheduled for today still has its start button.
   Dated sessions still appear, including optional runs.
 - Today, Plan and the hybrid calendar show the same pending strength routine and its block week. Dated runs
   retain their dates and optional labels, and a confirmed strength day appears on its calendar date (#555).
