@@ -17,7 +17,7 @@ struct TodayCalendarStrengthTests {
     private func day(_ number: Int) -> CalendarDay { CalendarDay(year: 2026, month: 12, day: number) }
     private var now: Date { day(25).startDate(in: calendar).addingTimeInterval(12 * 3_600) }
 
-    private func model(scheduleFriday: Bool) async throws -> (TodayModel, Routine) {
+    private func model(scheduleFriday: Bool, recentRunPain: Bool = false) async throws -> (TodayModel, Routine) {
         let routineA = Routine(name: "A")
         let routineB = Routine(name: "B")
         func finished(_ routine: Routine, _ number: Int) -> StrengthSession {
@@ -30,6 +30,16 @@ struct TodayCalendarStrengthTests {
                                   minSessionsPerWeek: 2, maxSessionsPerWeek: 3)
         var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
         goal.setRunningSchedule([PlannedRun(day: day(27), purpose: .easy, isOptional: true)])
+        if recentRunPain {
+            let previousDay = day(24)
+            var completion = PlannedRunCompletion(RunActivity(
+                id: "easy", source: .garmin, startedAt: previousDay.startDate(in: calendar),
+                durationSeconds: 900, distanceMeters: 2_000
+            ))
+            completion.painAfter = true
+            goal.setRunningSchedule([PlannedRun(day: previousDay, purpose: .easy, isOptional: true,
+                                                completion: completion)])
+        }
         if scheduleFriday {
             goal.setStrengthSchedule([
                 PlannedStrength(day: day(22), routineID: routineB.id),
@@ -40,7 +50,8 @@ struct TodayCalendarStrengthTests {
         let sessions = [finished(routineB, 22), finished(routineA, 24)]
         let store = TestStore(sessions: sessions, routines: [routineA, routineB])
         try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
-        let model = TodayModel(sources: [CalendarRestedSource(day: day(25))], profiles: store, workouts: store,
+        let model = TodayModel(sources: [CalendarRestedSource(day: day(25))], checkIns: CheckInStore(),
+                               profiles: store, workouts: store,
                                routines: store, calendar: calendar, format: Format(locale: Locale(identifier: "en_US")))
         await model.load(now: now)
         return (model, routineB)
@@ -56,6 +67,14 @@ struct TodayCalendarStrengthTests {
         #expect(model.heroReason.hasPrefix("B can be done "))
         #expect(model.nextAction == .rest)
         #expect(model.primaryActionTitle() == "Rest today")
+    }
+
+    @Test func completedStrengthKeepsTheRecoveryQuestionBesideItsCheckInAction() async throws {
+        let (model, _) = try await model(scheduleFriday: false, recentRunPain: true)
+        #expect(model.yourWeek?.summary == "2 of 2 sessions")
+        #expect(model.heroTitle == "Weekly strength goal complete.")
+        #expect(model.heroReason == "Did the pain get worse or change your stride on your last run?")
+        #expect(model.primaryActionTitle() == "Check in")
     }
 
     @Test func explicitlyScheduledFridayStrengthRemainsAvailable() async throws {
