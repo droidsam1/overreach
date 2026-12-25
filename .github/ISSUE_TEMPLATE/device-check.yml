@@ -1,0 +1,49 @@
+name: iPhone device check report
+description: Report results from the generated iPhone device checklist.
+title: "Device check: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use the numbered checklist from `scripts/device-checklist.py`. If a check fails, stop the session.
+        Share only synthetic or anonymised observations. Exclude personal and health records,
+        screenshots of real data, credentials and backup files.
+  - type: input
+    id: build
+    attributes:
+      label: Build
+      description: Enter the app version or commit identifier.
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: iPhone model
+      placeholder: iPhone 16
+    validations:
+      required: true
+  - type: input
+    id: ios
+    attributes:
+      label: iOS version
+    validations:
+      required: true
+  - type: input
+    id: issue
+    attributes:
+      label: Originating issue
+      description: Link the issue or list the issue numbers from the checklist when relevant.
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Relevant configuration
+      description: Describe relevant settings or data sources without identifiers or credentials.
+  - type: textarea
+    id: results
+    attributes:
+      label: Results by checklist step
+      description: Repeat the line for each attempted step. Use pass, fail or unsure and add a brief observation. Mark remaining steps as not run if you stopped.
+      value: |
+        1. Status (pass/fail/unsure/not run) — Note:
+    validations:
+      required: true
