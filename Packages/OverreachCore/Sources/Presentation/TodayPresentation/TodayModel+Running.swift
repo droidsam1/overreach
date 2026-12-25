@@ -17,7 +17,7 @@ extension TodayModel {
         ))
     }
 
-    var runCompanionSlots: RunCompanionSlots? {
+    private var runCompanionSlots: RunCompanionSlots? {
         guard movementRoutine.hasDog else { return nil }
         let answers: [(day: CalendarDay, withDog: Bool)] = dogRunCandidates.compactMap { run in
             let activity = run.activity

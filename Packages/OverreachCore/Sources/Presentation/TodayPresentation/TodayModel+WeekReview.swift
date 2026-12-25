@@ -6,7 +6,7 @@ import TrainingServices
 
 extension TodayModel {
     /// Days from `today` to the end of an accepted deload week.
-    func deloadDays(from today: CalendarDay) -> Set<CalendarDay> {
+    private func deloadDays(from today: CalendarDay) -> Set<CalendarDay> {
         guard case let .inProgress(lastDay, _)? = deloadAdvice?.state else { return [] }
         let last = CalendarDay(lastDay, calendar: calendar)
         var days: Set<CalendarDay> = []
@@ -52,7 +52,7 @@ extension TodayModel {
         return unavailable
     }
 
-    func strengthPlanningAssessment(
+    private func strengthPlanningAssessment(
         goal: TrainingGoal?, profile: AthleteProfile?, currentBlock: TrainingBlock?,
         snapshot: TrainingRecordLoader.Snapshot, now: Date
     ) -> StrengthPlanningAssessment.CalendarAnswer {
@@ -72,13 +72,13 @@ extension TodayModel {
         )
     }
 
-    func completedWeekReviewRows(
+    private func completedWeekReviewRows(
         goal: TrainingGoal?, snapshot: TrainingRecordLoader.Snapshot, now: Date
     ) -> [TodayCompletedSession] {
         TodayWeekCompletedSessions.make(goal: goal, snapshot: snapshot, now: now, calendar: calendar)
     }
 
-    func plannedWeekReviewRows(
+    private func plannedWeekReviewRows(
         goal: TrainingGoal?, snapshot: TrainingRecordLoader.Snapshot, now: Date
     ) -> [TodayPlannedOccurrence] {
         let weekInterval = calendar.dateInterval(of: .weekOfYear, for: now)
@@ -155,7 +155,7 @@ extension TodayModel {
         await setRest(false, now: now)
     }
 
-    func setRest(_ rest: Bool, now: Date) async {
+    private func setRest(_ rest: Bool, now: Date) async {
         guard let profiles, var profile = try? await profiles.profile() else { return }
         let today = CalendarDay(now, calendar: calendar)
         if rest { profile.logRest(on: today) } else { profile.undoRest(on: today) }

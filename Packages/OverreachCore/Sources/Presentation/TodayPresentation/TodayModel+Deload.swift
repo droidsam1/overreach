@@ -77,7 +77,7 @@ extension TodayModel {
 
     /// The deload applied to the session that comes next. Without one, Today explains it in general terms.
     /// The plan the advice shows: the steadier week when the athlete reported stress.
-    var deloadPlan: DeloadPlan {
+    private var deloadPlan: DeloadPlan {
         switch deloadAdvice?.state {
         case let .proposed(explanation): explanation.lifeStress == .reported ? .stressAware : .standard
         case let .inProgress(_, forLifeStress): forLifeStress ? .stressAware : .standard
