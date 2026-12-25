@@ -20,7 +20,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 7. [#881](https://github.com/droidsam1/overreach/issues/881) — Audit remaining training questions for screen drift.
 8. [#889](https://github.com/droidsam1/overreach/issues/889) — Preserve check-in availability through daily assessments.
 10. [#890](https://github.com/droidsam1/overreach/issues/890) — Use one recovery snapshot for readiness and plan follow-up.
-12. [#810](https://github.com/droidsam1/overreach/issues/810) — Extract Today week review, running plan and deload actions.
 13. [#811](https://github.com/droidsam1/overreach/issues/811) — Extract Today dashboard decisions and check-in presentation.
 14. [#812](https://github.com/droidsam1/overreach/issues/812) — Extract workout draft data and set editing.
 15. [#813](https://github.com/droidsam1/overreach/issues/813) — Extract workout setup, progression choice and exercise preparation.
@@ -32,7 +31,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 21. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
 22. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
 23. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
-24. [#841](https://github.com/droidsam1/overreach/issues/841) — Generate a short iPhone device checklist.
 25. [#842](https://github.com/droidsam1/overreach/issues/842) — Add an iPhone device check report form.
 27. [#891](https://github.com/droidsam1/overreach/issues/891) — Identify the rule version behind next-set recommendations.
 28. [#844](https://github.com/droidsam1/overreach/issues/844) — Persist next-set outcomes with their original policy revision.

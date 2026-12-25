@@ -54,39 +54,39 @@ public final class TodayModel {
         guard let painGuidance else { return nil }
         return painGuidance.emphasis != .calm || symptomAdvice == nil ? painGuidance : nil
     }
-    private var weekProgress: WeekProgress?
-    private var completedWeekSessions: [TodayCompletedSession] = []
-    private var recordedDaysThisWeek: [RecordedDay] = []
+    var weekProgress: WeekProgress?
+    var completedWeekSessions: [TodayCompletedSession] = []
+    var recordedDaysThisWeek: [RecordedDay] = []
     public private(set) var recordedCardioThisWeek: [CardioActivitySummary] = []
-    private var plannedWeekOccurrences: [TodayPlannedOccurrence] = []
+    var plannedWeekOccurrences: [TodayPlannedOccurrence] = []
     var strengthTargetMet = false
     var calendarWeekStrengthTargetMet: Bool?
     /// How long today's planned routine usually takes, from its last completed session.
-    private var usualStrengthMinutes: Int?
+    var usualStrengthMinutes: Int?
     /// Set by `answerQuickCheckIn(_:)` when the answer calls for the full check-in; the next answer resets it.
     public internal(set) var quickCheckInNeedsDetails = false
-    private var recentRunPain = false
+    var recentRunPain = false
     public private(set) var recentTrainingDays: [RecentTrainingDay] = []
     public private(set) var scheduledStrengthToday: ScheduledTrainingRow?
     var pendingBlockStrength: PendingBlockStrength?
     private var rotationSummary: String?
     public var pendingRotationSummary: String? { showsTrainingGuidance ? rotationSummary : nil }
-    public private(set) var scheduledRunsToday: [ScheduledTrainingRow] = []
+    public internal(set) var scheduledRunsToday: [ScheduledTrainingRow] = []
     public internal(set) var strengthOption: StrengthOption?
     var optionalExtraCandidates: [OptionalRoutineExtra] = []
-    public private(set) var runningOption: RunningOption?
+    public internal(set) var runningOption: RunningOption?
     public private(set) var runLinkSuggestions: [RunLinkSuggestion] = []
     /// A recorded run to ask about pain, for goals that aim for pain-free running.
-    public private(set) var runPainPrompt: RunPainPrompt?
-    public private(set) var runEffortPrompt: RunEffortPrompt?
+    public internal(set) var runPainPrompt: RunPainPrompt?
+    public internal(set) var runEffortPrompt: RunEffortPrompt?
     /// Neutral comparison of confirmed repeat easy-run effort, shown only without symptom precautions.
     public private(set) var easyRunEffortContext: String?
-    public private(set) var deloadFollowUp: DeloadFollowUpCard?
-    private var keptPlannedRunDay: CalendarDay?
+    public internal(set) var deloadFollowUp: DeloadFollowUpCard?
+    var keptPlannedRunDay: CalendarDay?
     /// Rest days of the projected strength rotation scored as run windows, from today to the end of the cycle.
-    private var runWindows: [RunWindow] = []
-    private var runProgression: RunWalkProgression.Result?
-    private var dismissedRunOfferDay: CalendarDay?
+    var runWindows: [RunWindow] = []
+    var runProgression: RunWalkProgression.Result?
+    var dismissedRunOfferDay: CalendarDay?
     private var hasRunningGoal = false
     public let rotationFeedback: RotationFeedback
     var rotationDecision: TodayRotationDecision?
@@ -101,9 +101,9 @@ public final class TodayModel {
     public internal(set) var rotationSaveError: String?
     var heroTrainingAction: NextAction = .train
     /// A deload proposal (training reinforced by recovery, `deload-recovery-signals`) or the deload week in progress.
-    public private(set) var deloadAdvice: DeloadAdvice?
+    public internal(set) var deloadAdvice: DeloadAdvice?
     /// The next session with the deload applied, when the app knows which session comes next.
-    public private(set) var deloadSession: DeloadSessionPreview?
+    public internal(set) var deloadSession: DeloadSessionPreview?
     /// Workouts the athlete can say they will do next, when there is no plan (most recent first, or rotation order).
     public internal(set) var strengthChoices: [StrengthChoice] = []
     /// What the app knows about the next session: the detected rotation, or that it cannot tell.
@@ -116,7 +116,7 @@ public final class TodayModel {
     private var activeLoad: UUID?
     var loadedDay: CalendarDay?
     /// Today was marked as a deliberate rest (ADR-0041, rule 7).
-    public private(set) var restLoggedToday = false
+    public internal(set) var restLoggedToday = false
     /// Tomorrow's planned session, for the calm confirmation after logging rest.
     var tomorrowSessions: [TodayDone.NextSession] = []
     var completedSessions: [TodayDone.Session] = []
@@ -131,34 +131,6 @@ public final class TodayModel {
     public var showsTrainingGuidance: Bool { fuellingGuidance?.needsClinician != true }
 
     var movementAdvice: [MovementNote] = []
-    /// A soft "good day for an easy run" on a rest day with a good window. `nil` when anything holds a run back
-    /// (red light, symptoms, a run or session already done, legs just worked) or the athlete said "Not today".
-    public var runOffer: RunOffer? {
-        guard showsTrainingGuidance, let today = loadedDay, dismissedRunOfferDay != today,
-              runningOption?.offersEasyRun == true,
-              scheduledRunsToday.isEmpty, scheduledStrengthToday == nil, doneToday == nil else { return nil }
-        return RunOffer.make(.init(
-            windows: runWindows, today: today, routine: movementRoutine, companionSlots: runCompanionSlots,
-            progression: runProgression, calendar: calendar, format: format
-        ))
-    }
-    private var runCompanionSlots: RunCompanionSlots? {
-        guard movementRoutine.hasDog else { return nil }
-        let answers: [(day: CalendarDay, withDog: Bool)] = dogRunCandidates.compactMap { run in
-            let activity = run.activity
-            guard let answer = dogRunAnswers.answer(for: .init(activity), linked: run.match) else { return nil }
-            return (CalendarDay(activity.startedAt, calendar: calendar), answer)
-        }
-        return RunCompanionSlots(answers: answers, calendar: calendar)
-    }
-
-    /// "Not today": hides the run offer for the rest of the day, also after a relaunch. Only the day is kept, on
-    /// the device; nothing is counted.
-    public func dismissRunOffer() {
-        guard let day = loadedDay else { return }
-        dismissedRunOfferDay = day
-        saveDismissedRunOfferDay(day)
-    }
 
     let companionAnswers: DogWalkAnswers
 
@@ -223,7 +195,7 @@ public final class TodayModel {
         return [dates, L10n.text("The reduced set dose does not override today's readiness or symptom limits."), review]
             .filter { !$0.isEmpty }.joined(separator: " ")
     }
-    private let saveDismissedRunOfferDay: @MainActor (CalendarDay) -> Void
+    let saveDismissedRunOfferDay: @MainActor (CalendarDay) -> Void
     var movementWalks: [WalkBout] = []
     var movementRoutine = WalkingRoutine()
     var movementNow: Date?
@@ -355,16 +327,6 @@ public final class TodayModel {
         if readinessLevel != .amber, let runReviewExplanation { return runReviewExplanation }
         return readinessSummary ?? readiness.reasons.first.map { text(for: $0) }
             ?? L10n.text("No recovery signals call for reducing training today.")
-    }
-
-    private var showsWeeklyStrengthCompletion: Bool {
-        calendarWeekStrengthTargetMet == true && heroTrainingAction == .rest && readinessLevel != .red
-    }
-
-    private var offeredBlockStrength: PendingBlockStrength? {
-        guard case let .startStrength(routine) = nextAction, pendingBlockStrength?.routine.id == routine.id
-        else { return nil }
-        return pendingBlockStrength
     }
 
     /// Orders existing actions for the first viewport.
@@ -566,41 +528,6 @@ public final class TodayModel {
         case nil: break
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    /// Days from `today` to the end of an accepted deload week.
-    private func deloadDays(from today: CalendarDay) -> Set<CalendarDay> {
-        guard case let .inProgress(lastDay, _)? = deloadAdvice?.state else { return [] }
-        let last = CalendarDay(lastDay, calendar: calendar)
-        var days: Set<CalendarDay> = []
-        var day = today
-        while day <= last, days.count < 14 {
-            days.insert(day)
-            day = day.adding(days: 1, calendar: calendar)
-        }
-        return days
-    }
-
-    /// The "Your week" card: this week's days, progress and today's session. `nil` without a plan or any training.
-    public var yourWeek: TodayWeek? {
-        let detail = strengthOption.map { option in
-            [L10n.format("Exercises: {1}", option.exerciseRows.count), option.exerciseRows.first.map {
-                "\($0.title) \($0.suggestion)"
-            }].compactMap { $0 }.joined(separator: " · ")
-        }
-        return TodayWeek.make(
-            weekProgress,
-            today: .init(
-                strength: scheduledStrengthToday, strengthDetail: detail?.isEmpty == false ? detail : nil,
-                strengthMinutes: usualStrengthMinutes,
-                runs: scheduledRunsToday, adjustedRun: runningOption?.adjustment,
-                runWindowDays: Set(runWindows.lazy.filter { $0.quality != .avoid }.map(\.day))
-            ),
-            completedSessions: completedWeekSessions,
-            plannedOccurrences: plannedWeekOccurrences,
-            recordedDays: recordedDaysThisWeek,
-            calendar: calendar, format: format, strengthAvailable: calendarWeekStrengthTargetMet != nil
-        )
     }
 
     /// The one-tap feeling scale of the check-in prompt, in the order and with the values the check-in stores.
@@ -809,19 +736,7 @@ public final class TodayModel {
         loggedRunCount = snapshot.runOriginals.count
     }
 
-    private func easyRunEffortText(_ comparison: EasyRunEffortComparison.Result) -> String {
-        L10n.format(
-            "On confirmed easy runs, recent effort was {1}/10 ({2} runs, {3}–{4}) versus {5}/10 "
-                + "({6} earlier runs, {7}–{8}). You confirmed similar conditions. Review route and weather.",
-            format.number(comparison.recentMedian, maxFractionDigits: 1),
-            String(comparison.recent.count), date(comparison.recentDateRange.lowerBound),
-            date(comparison.recentDateRange.upperBound),
-            format.number(comparison.referenceMedian, maxFractionDigits: 1), String(comparison.reference.count),
-            date(comparison.referenceDateRange.lowerBound), date(comparison.referenceDateRange.upperBound)
-        )
-    }
-
-    private func date(_ day: CalendarDay) -> String {
+    func date(_ day: CalendarDay) -> String {
         let formatter = DateFormatter()
         formatter.locale = format.locale
         formatter.calendar = calendar
@@ -979,132 +894,6 @@ public final class TodayModel {
         postMarathonReturnAssessment = nil
     }
 
-    private func loadDeloadFollowUp(
-        profile: AthleteProfile?, snapshot: TrainingRecordLoader.Snapshot, now: Date
-    ) {
-        guard let profile, !snapshot.sessionsFailed, !snapshot.localReadFailed,
-              case let .startStrength(routine) = heroTrainingAction else { return }
-        let record = snapshot.record
-        let familiar = record.sessions.contains {
-            $0.isCompleted(through: now) && ($0.routineID == routine.id
-                || SessionRotation.slot(for: $0).name == routine.name)
-        }
-        deloadFollowUp = DeloadFollowThroughAssessment.assess(
-            profile: profile, training: record, familiarStrengthDue: familiar, now: now, calendar: calendar
-        ).map { DeloadFollowUpCard($0, format: format, calendar: calendar) }
-    }
-
-    private func strengthPlanningAssessment(
-        goal: TrainingGoal?, profile: AthleteProfile?, currentBlock: TrainingBlock?,
-        snapshot: TrainingRecordLoader.Snapshot, now: Date
-    ) -> StrengthPlanningAssessment.CalendarAnswer {
-        completedWeekSessions = completedWeekReviewRows(goal: goal, snapshot: snapshot, now: now)
-        plannedWeekOccurrences = plannedWeekReviewRows(goal: goal, snapshot: snapshot, now: now)
-        let cardioDays = Set(recordedCardioThisWeek.map { CalendarDay($0.startedAt, calendar: calendar) })
-        return StrengthPlanningAssessment.calendar(
-            .init(
-                strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
-                sessions: snapshot.allSessions, recordedRuns: snapshot.record.runs,
-                restDays: profile?.restDays ?? [], deloadDays: deloadDays(from: CalendarDay(now, calendar: calendar)),
-                currentBlock: currentBlock,
-                blockPeriodEnd: currentBlock.flatMap {
-                    PlanSchedule.effectiveEnd(of: $0, among: profile?.declaredBlocks ?? [], calendar: calendar)
-                }, recordedCardioDays: cardioDays
-            ), now: now, sessionsAvailable: !snapshot.sessionsFailed, calendar: calendar
-        )
-    }
-
-    private func completedWeekReviewRows(
-        goal: TrainingGoal?, snapshot: TrainingRecordLoader.Snapshot, now: Date
-    ) -> [TodayCompletedSession] {
-        TodayWeekCompletedSessions.make(goal: goal, snapshot: snapshot, now: now, calendar: calendar)
-    }
-
-    private func plannedWeekReviewRows(
-        goal: TrainingGoal?, snapshot: TrainingRecordLoader.Snapshot, now: Date
-    ) -> [TodayPlannedOccurrence] {
-        let weekInterval = calendar.dateInterval(of: .weekOfYear, for: now)
-        let dateStyle = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
-            .weekday(.abbreviated).day().month(.abbreviated)
-        let strengthSchedule = goal?.scheduledStrength ?? []
-        let exerciseNames = Exercise.displayNames(snapshot.record.exercises)
-        let strengthOccurrences: [(CalendarDay, TodayPlannedOccurrence)] = strengthSchedule.compactMap { entry in
-            guard let weekInterval, entry.day.startDate(in: calendar) >= weekInterval.start,
-                  entry.day.startDate(in: calendar) < weekInterval.end, let routineID = entry.routineID else {
-                return nil
-            }
-            let completed = snapshot.allSessions.first { session in
-                session.routineID == routineID && CalendarDay(session.startedAt, calendar: calendar) == entry.day
-                    && session.isCompleted(through: now)
-            }
-            let routine = snapshot.record.routines.first { $0.id == routineID }
-            let title = entry.displayName(routineName: routine?.name)
-            let names = routine?.exerciseIDs.compactMap { exerciseNames[$0] } ?? []
-            let detail = names.isEmpty ? nil : L10n.format("Exercises: {1}", names.joined(separator: " · "))
-            return (entry.day, TodayPlannedOccurrence(
-                id: entry.id, title: title, date: entry.day.startDate(in: calendar).formatted(dateStyle),
-                status: completed == nil ? nil : L10n.text("Completed"), detail: detail, reference: .strength(entry)
-            ))
-        }
-        let runOccurrences: [(CalendarDay, TodayPlannedOccurrence)] = (goal?.scheduledRuns ?? []).compactMap { entry in
-            guard let weekInterval, entry.day.startDate(in: calendar) >= weekInterval.start,
-                  entry.day.startDate(in: calendar) < weekInterval.end, entry.purpose != .rest,
-                  !entry.isPostponed else { return nil }
-            let title = entry.calendarTitle(format: format)
-            return (entry.day, TodayPlannedOccurrence(
-                id: entry.id, title: title, date: entry.day.startDate(in: calendar).formatted(dateStyle),
-                status: entry.completion == nil ? nil : L10n.text("Completed"), reference: .run(entry)
-            ))
-        }
-        return (strengthOccurrences + runOccurrences).sorted { $0.0 < $1.0 }.map(\.1)
-    }
-
-    private func strengthPlanningAnswers(
-        goal: TrainingGoal?, profile: AthleteProfile?, currentBlock: TrainingBlock?,
-        snapshot: TrainingRecordLoader.Snapshot, now: Date
-    ) -> (calendar: StrengthPlanningAssessment.CalendarAnswer, block: StrengthPlanningAssessment.BlockStrength) {
-        let calendarAnswer = strengthPlanningAssessment(
-            goal: goal, profile: profile, currentBlock: currentBlock, snapshot: snapshot, now: now
-        )
-        let blockAnswer = StrengthPlanningAssessment.block(
-            in: currentBlock, routines: snapshot.record.routines, targetSessions: snapshot.allSessions,
-            rotationSessions: snapshot.record.sessions, now: now,
-            sessionsAvailable: !snapshot.sessionsFailed, calendar: calendar
-        )
-        return (calendarAnswer, blockAnswer)
-    }
-
-    private func loadWeekProgress(_ assessment: StrengthPlanningAssessment.CalendarAnswer) {
-        weekProgress = assessment.progress
-        calendarWeekStrengthTargetMet = assessment.strength.targetMet
-    }
-
-    private func updateCompletedSessions(
-        record: TrainingRecord, runs: [PlannedRun], lift: PlannedStrength?, profile: AthleteProfile?, now: Date
-    ) {
-        completedSessions = TodayDone.completedSessions(
-            record, plannedRuns: runs, strengthPlan: lift, effortScale: profile?.effortScale ?? .rpe,
-            today: calendar.startOfDay(for: now)...now, format: format
-        )
-    }
-
-    /// Records today as a deliberate rest. The hero then shows a calm confirmation (ADR-0041, rule 7).
-    public func logRest(now: Date = .now) async {
-        await setRest(true, now: now)
-    }
-
-    public func undoRest(now: Date = .now) async {
-        await setRest(false, now: now)
-    }
-
-    private func setRest(_ rest: Bool, now: Date) async {
-        guard let profiles, var profile = try? await profiles.profile() else { return }
-        let today = CalendarDay(now, calendar: calendar)
-        if rest { profile.logRest(on: today) } else { profile.undoRest(on: today) }
-        guard (try? await profiles.save(profile)) != nil else { return }
-        restLoggedToday = rest
-    }
-
     private func trainingAction(
         strength: Routine?, strengthRest: Bool, runs: [PlannedRun], priority: DisciplinePriority,
         trainedToday: Bool, strengthPlanned: Bool
@@ -1126,202 +915,6 @@ public final class TodayModel {
         if let runAction, hasScheduledRun || (!strengthRest && !strengthTargetMet) { return runAction }
         if strengthTargetMet || strengthRest || runs.contains(where: { $0.purpose == .rest }) { return .rest }
         return .train
-    }
-
-    // swiftlint:disable:next function_parameter_count
-    private func loadRunningPlan(
-        goal: TrainingGoal?, effortReports: [RunEffortReport], today: CalendarDay, now: Date, runs: [RunActivity],
-        runningBreak: DetectedDeload?, runReadFailed: Bool, lowerBody: LowerBodyLoad.Level,
-        rotation: RotationProjection?, blocks: [TrainingBlock]
-    ) {
-        runEffortPrompt = !runReadFailed && profiles != nil
-            ? RunEffortPrompt.next(runs: runs, reports: effortReports, now: now, calendar: calendar,
-                                   format: format) : nil
-        let running = goal?.running
-        let schedule = goal?.scheduledRuns.filter { !$0.isPostponed } ?? []
-        let yesterday = today.adding(days: -1, calendar: calendar).startDate(in: calendar)
-        let latestRun = schedule.compactMap(\.completion).filter {
-            $0.durationSeconds.isFinite && $0.durationSeconds > 0
-                && (yesterday...now).contains($0.startedAt.addingTimeInterval($0.durationSeconds))
-        }.max { $0.startedAt < $1.startedAt }
-        recentRunPain = latestRun?.painDuring == true || latestRun?.painAfter == true
-        runWindows = rotation?.runWindows(from: today, calendar: calendar) ?? []
-        scheduledRunsToday = schedule.filter { $0.day == today }
-            .map { ScheduledTrainingRow.run($0, format: format, calendar: calendar) }
-        runPainPrompt = running?.aimsForPainFree == true && !runReadFailed
-            ? RunPainPrompt.next(runs: runs, reports: painReports(of: goal), now: now, calendar: calendar,
-                                 format: format) : nil
-        guard keptPlannedRunDay != today, symptomAdvice == nil else { return }
-        if let decision = EasyRunAdvisor.advise(
-            goal: running, targetDay: goal?.targetDate, schedule: schedule, readiness: readiness, metrics: metrics,
-            runs: runReadFailed ? [] : runs, now: now, calendar: calendar,
-            runningBreak: runReadFailed ? nil : runningBreak, strength: goal?.scheduledStrength ?? [],
-            priority: goal?.effectivePriority ?? .balanced, allowEffortOnly: !runReadFailed,
-            lowerBody: lowerBody, rotation: rotation,
-            legSpacedRuns: blocks.reduce(into: Set<UUID>()) { $0.formUnion($1.legSpacedRunIDs) }
-        ), decision != .plannedRest {
-            let progression = running?.aimsForPainFree == true && !runReadFailed
-                ? RunWalkProgression.advise(
-                    goal: running, runs: runs, outcomes: schedule.compactMap(\.completion),
-                    painReports: goal?.runPainReports ?? [], now: now, calendar: calendar
-                ) : nil
-            runProgression = progression
-            runningOption = RunningOption(
-                goal: goal, decision: decision, hasRunToday: !scheduledRunsToday.isEmpty,
-                lowerBody: lowerBody, progression: progression, calendar: calendar, format: format, rotation: rotation
-            )
-        }
-    }
-
-    /// Every answer known for the goal's runs: those stored with planned entries and those stored by run.
-    func painReports(of goal: TrainingGoal?) -> [RunPainReport] {
-        (goal?.scheduledRuns.compactMap { $0.completion?.painReport } ?? []) + (goal?.runPainReports ?? [])
-    }
-
-    /// Saves the answers for a run Today asked about. A run linked to a planned entry keeps them there; any other
-    /// run stores them by run. Severities are 0–10; `settledByMorning` applies only when there was pain.
-    @discardableResult
-    public func saveRunPain(
-        _ prompt: RunPainPrompt, during: Int?, after: Int?, settledByMorning: Bool?, now: Date = .now
-    ) async -> Bool {
-        guard let profiles, var profile = try? await profiles.profile(), var goal = profile.goal else { return false }
-        var report = prompt.report
-        switch prompt.question {
-        case .severity: report.answer(during: during, after: after, settledByMorning: settledByMorning)
-        case .settled:
-            report.answer(during: report.severityDuring, after: report.severityAfter,
-                          settledByMorning: settledByMorning)
-        }
-        var schedule = goal.scheduledRuns
-        if let index = schedule.firstIndex(where: { $0.completion?.matches(report.asActivity) == true }),
-           var completion = schedule[index].completion {
-            completion.painDuring = report.painDuring
-            completion.painAfter = report.painAfter
-            completion.severityDuring = report.severityDuring
-            completion.severityAfter = report.severityAfter
-            completion.settledByMorning = report.settledByMorning
-            schedule[index] = schedule[index].updatingCompletion(completion)
-            goal.setRunningSchedule(schedule)
-        } else {
-            goal.record(report)
-        }
-        profile.goal = goal
-        guard (try? await profiles.save(profile)) != nil else { return false }
-        await load(now: now)
-        return true
-    }
-
-    public func confirmRunLink(_ suggestion: RunLinkSuggestion, now: Date = .now) async -> Bool {
-        guard let profiles, runLinkSuggestions.contains(where: { $0.id == suggestion.id }),
-              await RunCompletionSync.confirm(suggestion.candidate, repository: profiles, calendar: calendar) else {
-            return false
-        }
-        await load(now: now)
-        return true
-    }
-
-    /// A nil answer explicitly skips this run; it keeps the heart-rate estimate rather than storing zero effort.
-    @discardableResult
-    public func saveRunEffort(
-        _ prompt: RunEffortPrompt, rpe: Double?, easyRunProtocol: String? = nil,
-        conditionsComparable: Bool = false, progressionComparable: Bool = false, now: Date = .now
-    ) async -> Bool {
-        if let rpe, !rpe.isFinite || !(0...10).contains(rpe) { return false }
-        guard let profiles, var profile = try? await profiles.profile() else { return false }
-        profile.record(RunEffortReport(
-            prompt.report.asActivity, sessionRPE: rpe, skipped: rpe == nil ? true : nil,
-            easyRunProtocol: rpe == nil ? nil : easyRunProtocol,
-            conditionsComparable: rpe == nil ? nil : conditionsComparable,
-            progressionComparable: rpe == nil ? nil : progressionComparable
-        ))
-        guard (try? await profiles.save(profile)) != nil else { return false }
-        await load(now: now)
-        return true
-    }
-
-    /// Replaces today's planned run with the easy run Today proposed. The entry keeps its identity and dates.
-    public func applyRunningAdjustment(now: Date = .now) async {
-        guard let adjustment = runningOption?.adjustment, let profiles,
-              var profile = try? await profiles.profile(), var goal = profile.goal else { return }
-        var schedule = goal.scheduledRuns
-        let today = CalendarDay(now, calendar: calendar)
-        let tomorrow = today.adding(days: 1, calendar: calendar)
-        guard adjustment.original.day == today, let index = schedule.firstIndex(of: adjustment.original),
-              goal.targetDate.map({ !(today...tomorrow).contains($0) }) ?? true,
-              !schedule.contains(where: { other in
-                  other.id != adjustment.runID && !other.isPostponed
-                      && (other.day == today || (other.day == tomorrow && other.purpose == .race))
-              }) else { return }
-        let updated = adjustment.original.easingTo(minutes: adjustment.minutes)
-        schedule[index] = updated
-        goal.setRunningSchedule(schedule)
-        profile.goal = goal
-        guard (try? await profiles.save(profile)) != nil else { return }
-        await load(now: now)
-    }
-
-    /// Keeps the planned run as scheduled and stops proposing a change for the rest of today. Nothing is saved.
-    public func keepPlannedRun(now: Date = .now) {
-        keptPlannedRunDay = CalendarDay(now, calendar: calendar)
-        runningOption = nil
-        if case .runEasy = heroTrainingAction { heroTrainingAction = .reviewRun }
-    }
-
-    // MARK: Deload
-
-    /// Accepts the proposed deload: a deload week from today. It also resets "weeks since the last deload".
-    public func acceptDeload(now: Date = .now) async {
-        guard let profiles, var profile = try? await profiles.profile() else { return }
-        let today = CalendarDay(now, calendar: calendar)
-        let plan = deloadPlan
-        profile.deloads.append(DeloadRecord(
-            start: today, days: plan.durationDays, forLifeStress: plan == .stressAware ? true : nil,
-            followUp: DeloadFollowUp(acceptedOn: today)
-        ))
-        profile.deloadPostponedUntil = nil
-        try? await profiles.save(profile)
-        await load(now: now)
-    }
-
-    /// Persists an answer or skip before hiding the question. Save failure leaves it available for retry.
-    @discardableResult
-    public func answerDeloadFollowUp(
-        _ card: DeloadFollowUpCard, answer: DeloadFollowUp.Answer, now: Date = .now
-    ) async -> Bool {
-        guard let profiles else { return false }
-        let day = CalendarDay(now, calendar: calendar)
-        do {
-            try await profiles.updateProfile { profile in
-                guard let index = profile.deloads.firstIndex(where: { $0.start == card.start }),
-                      var followUp = profile.deloads[index].followUp else { throw CancellationError() }
-                followUp.record(answer, on: day)
-                profile.deloads[index].followUp = followUp
-            }
-        } catch { return false }
-        await load(now: now)
-        dismissPendingPrompt()
-        return true
-    }
-
-    /// Hides the proposal for a week. It comes back then if training and recovery still suggest it.
-    public func postponeDeload(now: Date = .now) async {
-        guard let profiles, var profile = try? await profiles.profile() else { return }
-        profile.deloadPostponedUntil = CalendarDay(now, calendar: calendar).adding(days: 6, calendar: calendar)
-        try? await profiles.save(profile)
-        deloadAdvice = nil
-    }
-
-    /// Answers whether a detected break counted as a deload, as Plan does (ADR-0029). A yes resets the deload
-    /// interval; a no lets the proposal through.
-    public func reviewBreak(accepted: Bool, now: Date = .now) async {
-        guard let profiles, case let .confirmBreak(period) = deloadAdvice?.state,
-              var profile = try? await profiles.profile() else { return }
-        profile.recordDeloadDecision(DeloadDecision(
-            start: period.start, end: period.end, reason: period.reason, accepted: accepted,
-            discipline: period.discipline
-        ))
-        try? await profiles.save(profile)
-        await load(now: now)
     }
 
     private func loadWorkoutContext(
@@ -1354,68 +947,6 @@ public final class TodayModel {
             effortScale: profile?.effortScale ?? .rpe
         )
         updateStrengthChoices()
-    }
-
-    /// The deload applied to the session that comes next. Without one, Today explains it in general terms.
-    /// The plan the advice shows: the steadier week when the athlete reported stress.
-    private var deloadPlan: DeloadPlan {
-        switch deloadAdvice?.state {
-        case let .proposed(explanation): explanation.lifeStress == .reported ? .stressAware : .standard
-        case let .inProgress(_, forLifeStress): forLifeStress ? .stressAware : .standard
-        default: .standard
-        }
-    }
-
-    func updateDeloadSession() {
-        deloadSession = nil
-        guard !strengthTargetMet, symptomAdvice == nil, let advice = deloadAdvice,
-              let context = recentWorkouts else { return }
-        if case .confirmBreak = advice.state { return }
-        let target: (slot: SessionRotation.Slot, heading: String)
-        if let planned = context.planned {
-            target = (planned, L10n.format("Next in your plan: {1}", planned.name))
-        } else if let basis = nextWorkout {
-            switch basis {
-            case let .rotation(slot): target = (slot, L10n.format("Next in your rotation: {1}", slot.name))
-            case let .chosen(slot): target = (slot, L10n.format("Your choice: {1}", slot.name))
-            }
-        } else {
-            return
-        }
-        let last = context.sessions.filter { SessionRotation.slot(for: $0).id == target.slot.id }
-            .max { $0.startedAt < $1.startedAt }
-        guard let routine = context.routine ?? last.map(Routine.init(from:)) else { return }
-        let variant = AdaptedRoutineTargets.variant(in: context.adjustment, routineID: routine.id)
-        let dose: RoutineSessionDose = variant.map { .variant($0) }
-            ?? .reactiveDeload(stressAware: deloadPlan == .stressAware)
-        deloadSession = DeloadSessionPreview.make(.init(
-            heading: target.heading, routine: routine, sessions: context.prescriptionSessions,
-            exercises: context.catalog, settings: context.settings,
-            context: .init(routine: routine, focus: routine.focus, dose: dose,
-                           maximumRPE: rotationRPECap(for: routine), weightUnit: format.weightUnit),
-            format: format, effortScale: context.effortScale,
-            maintenance: questionProfile?.strengthMaintenance, day: loadedDay
-        ))
-    }
-
-    /// The deload card holds the next-session choice when it shows; the strength option has it otherwise.
-    public var showsNextSessionInDeload: Bool { deloadHowTo != nil }
-
-    /// How to apply the deload: to the next session shown below, or to any session when the app cannot tell which.
-    public var deloadHowTo: String? {
-        guard let advice = deloadAdvice else { return nil }
-        if case .confirmBreak = advice.state { return nil }
-        if let reason = deloadSession?.reason { return reason }
-        if deloadSession != nil {
-            return L10n.text("Apply it to every session of the week, starting with the next one:")
-        }
-        let step = ProgressionSettings.defaultIncrement(for: .barbell, weightUnit: format.weightUnit)
-        let example = LoadPrescription.round(100, toIncrement: step)
-        let deload = LoadPrescription.round(example * 0.9, toIncrement: step)
-        return L10n.format(
-            "Every session this week: for example, 4 × 6 at {1} becomes 2 × 6 at {2}, with at least 3 reps left.",
-            format.weight(example), format.weight(deload)
-        )
     }
 
     /// Asks every source for access (the Apple Health permission sheet), then reloads.

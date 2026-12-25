@@ -14,18 +14,6 @@ extension TodayModel {
         return optionalExtraCandidates
     }
 
-    func loadBlockStrength(
-        _ assessment: StrengthPlanningAssessment.BlockStrength, schedule: [PlannedStrength], today: CalendarDay
-    ) -> Bool {
-        guard !schedule.contains(where: { $0.day == today }) else { return false }
-        strengthTargetMet = assessment.targetMet || calendarWeekStrengthTargetMet == true
-        let candidate = assessment.pending
-        let isBooked = candidate?.isScheduled(in: schedule, from: today) == true
-        let unavailable = isBooked || candidate?.isEligible(on: today) == false
-        pendingBlockStrength = unavailable ? nil : candidate
-        return unavailable
-    }
-
     func loadStrengthOption(
         today: CalendarDay, now: Date, assignedRoutine: Routine?,
         snapshot: TrainingRecordLoader.Snapshot
