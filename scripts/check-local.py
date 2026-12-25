@@ -244,6 +244,8 @@ def main():
     if paths & {"scripts/priority_queue.py", "scripts/claim-task.py", "scripts/check-task-claim.py",
                 "scripts/test-priority-queue.py"}:
         statuses.append(run_check("priority-queue", [sys.executable, "scripts/test-priority-queue.py"], logs))
+    if paths & {"scripts/device-checklist.py", "scripts/test-device-checklist.py"}:
+        statuses.append(run_check("device-checklist", [sys.executable, "scripts/test-device-checklist.py"], logs))
     agent_tool_paths = {
         "scripts/check-local.py", "scripts/pr_checks.py", "scripts/session-usage.py", "scripts/watch-prs.py",
         "scripts/test-agent-tools.py", "scripts/fit-run-walk.py", "scripts/merge-pr.py",
