@@ -8,7 +8,7 @@
   "Packages/OverreachCore/Sources/Presentation/AssistantPresentation/PlanImportModel.swift": 537,
   "Packages/OverreachCore/Sources/Presentation/HistoryPresentation/HistoryModel.swift": 603,
   "Packages/OverreachCore/Sources/Presentation/PlanPresentation/PlanModel.swift": 1166,
-  "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayModel.swift": 1437,
+  "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayModel.swift": 966,
   "Packages/OverreachCore/Sources/Presentation/TrendsPresentation/RecoveryProgressModel.swift": 616,
   "Packages/OverreachCore/Sources/Presentation/WorkoutPresentation/WorkoutModel.swift": 1721,
   "Packages/OverreachKit/Sources/FeaturePlan/PlanView.swift": 788,
