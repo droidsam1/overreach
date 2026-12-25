@@ -37,7 +37,8 @@ struct TodayCalendarStrengthTests {
                 PlannedStrength(day: day(25), routineID: routineB.id),
             ])
         }
-        let store = TestStore(sessions: [finished(routineB, 22), finished(routineA, 24)], routines: [routineA, routineB])
+        let sessions = [finished(routineB, 22), finished(routineA, 24)]
+        let store = TestStore(sessions: sessions, routines: [routineA, routineB])
         try await store.save(AthleteProfile(goal: goal, declaredBlocks: [block]))
         let model = TodayModel(sources: [CalendarRestedSource(day: day(25))], profiles: store, workouts: store,
                                routines: store, calendar: calendar, format: Format(locale: Locale(identifier: "en_US")))
@@ -79,5 +80,3 @@ private struct CalendarRestedSource: MetricsSource {
     }
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
 }
-
-
