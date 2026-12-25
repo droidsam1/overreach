@@ -123,9 +123,9 @@ public final class TodayModel {
     /// Whether a Garmin account is connected (ADR-0022).
     public private(set) var isGarminConnected = false
     /// What the record holds, for the sections that need data (ADR-0041, rule 6).
-    private var recoveryReadingCount = 0
-    private var loggedSessionCount = 0
-    private var loggedRunCount = 0
+    var recoveryReadingCount = 0
+    var loggedSessionCount = 0
+    var loggedRunCount = 0
     /// The person said they use a Garmin (first-run setup).
     var wearsGarmin = false
     public var showsTrainingGuidance: Bool { fuellingGuidance?.needsClinician != true }
@@ -137,47 +137,7 @@ public final class TodayModel {
     let dogRunAnswers: DogRunAnswers
     var dogRunCandidates: [RunDeduplication.CombinedRun] = []
 
-    /// A profile question that moved out of onboarding (ADR-0041, rule 5), when its answer would change a
-    /// recommendation and the field is empty.
-    public var profileQuestion: ProfileQuestionCard? {
-        guard let today = loadedDay, let now = movementNow, let profile = questionProfile else { return nil }
-        let since = now.addingTimeInterval(-Double(ProfileQuestion.walkWindowDays) * 86_400)
-        let facts = ProfileQuestion.Facts(
-            profile: profile,
-            hasRecoveryReadings: has { $0.hrvRMSSDMs ?? $0.hrvSDNNMs ?? $0.restingHeartRate },
-            recentWalks: movementWalks.filter { $0.start >= since && $0.start <= now }.count
-        )
-        return ProfileQuestion.next(facts, today: today, log: profileQuestions)?.card
-    }
-
-    /// Saves one answer to the profile and never asks that question again. Returns false if it could not be saved.
-    @discardableResult
-    public func answerProfileQuestion(_ answer: String) async -> Bool {
-        guard let question = profileQuestion?.question, let profiles else { return false }
-        let wasPending = pendingPrompt == .profileQuestion
-        do {
-            let stored = try await profiles.profile()
-            if let updated = question.apply(answer: answer, to: stored) {
-                try await profiles.save(updated)
-                questionProfile = updated
-            }
-        } catch {
-            return false
-        }
-        profileQuestions.answer(question)
-        if wasPending { dismissPendingPrompt() }
-        return true
-    }
-
-    /// "Later": the question comes back tomorrow.
-    public func postponeProfileQuestion() {
-        guard let question = profileQuestion?.question, let today = loadedDay else { return }
-        let wasPending = pendingPrompt == .profileQuestion
-        profileQuestions.postpone(question, on: today)
-        if wasPending { dismissPendingPrompt() }
-    }
-
-    private let profileQuestions: ProfileQuestionLog
+    let profileQuestions: ProfileQuestionLog
     var questionProfile: AthleteProfile?
 
     public var maintenanceContext: String? {
@@ -209,8 +169,8 @@ public final class TodayModel {
     private let bodyMass: (any BodyMassSource)?
     /// Menstrual events and tracking mode of the last load, for phase-aware baselines (`cycle-phase-baselines`).
     private var cycleContext: CycleContext?
-    private let checkIns: (any CheckInRepository)?
-    private let backup: (any BackupService)?
+    let checkIns: (any CheckInRepository)?
+    let backup: (any BackupService)?
     private let workouts: (any WorkoutRepository)?
     let readinessSettings: ReadinessRules.Settings
     let calendar: Calendar
@@ -218,245 +178,14 @@ public final class TodayModel {
 
     // MARK: Screen state
 
-    public enum WorkoutContinuation: Equatable {
-        case resume(String), reviewDraft
-    }
-
-    public enum NextAction: Equatable {
-        case continueWorkout(WorkoutContinuation)
-        case startStrength(Routine)
-        case runEasy(minutes: Int?)
-        case reviewRun
-        case loading, rest, restLogged, trainedToday, checkIn, deload, retry, connectHealth, connectGarmin, train
-
-        public var title: String? {
-            switch self {
-            case .loading: nil
-            case .continueWorkout(.resume): L10n.text("Resume workout")
-            case .continueWorkout(.reviewDraft): L10n.text("Review saved workout")
-            case let .startStrength(routine): L10n.format("Start {1}", routine.name)
-            case let .runEasy(minutes?):
-                L10n.format("Run {1} min easy", String(minutes))
-            case .runEasy(nil): L10n.text("Run easy")
-            case .reviewRun: L10n.text("Review today's run")
-            case .rest: L10n.text("Rest today")
-            case .restLogged: L10n.text("Undo rest")
-            case .trainedToday: L10n.text("Log another workout")
-            case .checkIn: L10n.text("Check in")
-            case .deload: DeloadProposalText.start(steadier: false)
-            case .retry: L10n.text("Try again")
-            case .connectHealth: L10n.text("Connect Apple Health")
-            case .connectGarmin: L10n.text("Connect your Garmin")
-            case .train: L10n.text("Open Train")
-            }
-        }
-    }
-
-    public func nextAction(continuing workout: WorkoutContinuation?) -> NextAction {
-        guard symptomAdvice == nil else { return nextAction }
-        return workout.map(NextAction.continueWorkout) ?? nextAction
-    }
-
-    public var heroTitle: String {
-        if let symptomAdvice { return symptomAdvice }
-        return switch nextAction {
-        case .restLogged: L10n.text("Rest logged. Recovery is training too.")
-        case .checkIn where showsWeeklyStrengthCompletion && readinessLevel == .green,
-             .rest where showsWeeklyStrengthCompletion:
-            L10n.text("Weekly strength goal complete.")
-        case .trainedToday: L10n.text("You've trained today. Recovery is part of the plan.")
-        case .checkIn where shouldAskLegResponse: CheckInModel.warmupQuestion
-        case let .startStrength(routine) where checkIn?.legResponse == .heavy && rotationRPECap(for: routine) != nil:
-            L10n.text("Keep today's lift lighter.")
-        case .startStrength where readinessLevel == .green && offeredBlockStrength != nil:
-            L10n.text("Strength pending this week")
-        default: runReviewTitle ?? readinessAdvice
-        }
-    }
-
-    /// Clinical and pain guidance have their own cards and always take precedence.
-    public var whyHeading: String? {
-        guard showsTrainingGuidance, symptomAdvice == nil, !isLoading else { return nil }
-        switch nextAction {
-        case .loading: return nil
-        case .deload:
-            if case let .proposed(explanation) = deloadAdvice?.state { return explanation.summary }
-            return nextAction.title
-        case .rest where readinessLevel != .red: return L10n.text("Rest today")
-        case .checkIn, .connectHealth, .connectGarmin, .retry: return nextAction.title
-        default: return heroTitle
-        }
-    }
-
-    /// The readings behind the reasons, each once, in the order the reasons are listed.
-    public var furtherReadings: [Reading] {
-        var seen = Set<Reading>()
-        return readinessLines.flatMap(\.readings).filter { seen.insert($0).inserted }
-    }
-
-    public var heroReason: String {
-        if let guidance = fuellingGuidance, !guidance.needsClinician, symptomAdvice == nil {
-            return guidance.message + "\n" + guidance.disclaimer
-        }
-        if let pain = painGuidance, pain.needsEmergencyCare { return pain.body }
-        if let warning = symptomUrgencyDetail { return warning }
-        if fuellingGuidance?.needsClinician == true { return HealthAdviceText.disclaimer }
-        if let pain = painGuidance, symptomAdvice == pain.title { return pain.body }
-        if readiness.reasons.contains(where: \.advisesSkippingTraining) {
-            return readiness.reasons.first.map { text(for: $0) } ?? ""
-        }
-        if checkIn?.legResponse == .limited { return L10n.text("Your legs don't move as usual.") }
-        if nextAction == .restLogged || nextAction == .trainedToday, !tomorrowSessions.isEmpty {
-            let titles = tomorrowSessions.map { [$0.title, $0.detail].compactMap { $0 }.joined(separator: " · ") }
-            return L10n.format("Tomorrow: {1}", titles.joined(separator: " · "))
-        }
-        if let pain = painGuidance { return pain.reason }
-        if shouldAskLegResponse { return L10n.text("You ran recently and your next lift works your legs.") }
-        if rotationCanBeShown, let reason = rotationDecision?.legResponseReason { return reason }
-        if nextAction == .checkIn, showsWeeklyStrengthCompletion, readinessLevel == .green { return checkInButtonTitle }
-        if nextAction == .rest, showsWeeklyStrengthCompletion, let pending = pendingBlockStrength {
-            let row = PendingBlockStrengthRow(pending, calendar: calendar, locale: format.locale)
-            return L10n.format("{1} can be done {2}.", row.title, row.dateRange)
-        }
-        if let pending = offeredBlockStrength {
-            let row = PendingBlockStrengthRow(pending, calendar: calendar, locale: format.locale)
-            return row.hasWindow
-                ? L10n.format("{1} can be done {2}.", row.title, row.dateRange)
-                : L10n.format("{1} is pending for the block week {2}.", row.title, row.dateRange)
-        }
-        if readinessLevel != .amber, let runReviewExplanation { return runReviewExplanation }
-        return readinessSummary ?? readiness.reasons.first.map { text(for: $0) }
-            ?? L10n.text("No recovery signals call for reducing training today.")
-    }
-
-    /// Orders existing actions for the first viewport.
-    public var nextAction: NextAction {
-        let action = baseAction
-        return action == .rest && restLoggedToday && fuellingGuidance?.needsClinician != true ? .restLogged : action
-    }
-
-    private var baseAction: NextAction {
-        guard loadedDay != nil else { return .loading }
-        if symptomAdvice != nil { return .rest }
-        if showsCheckIn, suggestedContextQuestion != nil { return .checkIn }
-        if readinessLevel == .red { return .rest }
-        if case .proposed = deloadAdvice?.state { return .deload }
-        if shouldAskLegResponse { return .checkIn }
-        if isLoading, case .startStrength = heroTrainingAction { return .loading }
-        if readinessLevel == .amber { return heroTrainingAction }
-        if !completedSessions.isEmpty, heroTrainingAction == .reviewRun || heroTrainingAction == .trainedToday {
-            return heroTrainingAction
-        }
-        if showsSourceWarning, readinessLevel == .unknown { return .retry }
-        if showsConnectGarmin, !showsMetrics { return .connectGarmin }
-        if showsConnectHealth, !showsMetrics { return .connectHealth }
-        if readinessLevel == .unknown, showsCheckIn, checkIn == nil { return .checkIn }
-        return readinessLevel == .green ? heroTrainingAction : .train
-    }
-
-    /// The single prompt under the hero. Fixed at each load: answering or dismissing one reveals the next on the next
-    /// load, not at once.
-    public var pendingPrompt: TodayPrompt? { pendingPrompt(continuing: nil) }
-
     public private(set) var weekReplanReason: String?
     public private(set) var postMarathonReturnAssessment: PostMarathonReturn.Assessment?
 
-    /// While a workout is in progress the hero continues it, so no strength offer is made.
-    public func pendingPrompt(continuing workout: WorkoutContinuation?) -> TodayPrompt? {
-        guard promptHandledLoad != activeLoadCount else { return nil }
-        return TodayPrompt.next(promptFacts(continuing: workout))
-    }
+    public internal(set) var newSectionHints: [String] = []
+    let sectionHints: SectionHints
 
-    private func promptFacts(continuing workout: WorkoutContinuation?) -> TodayPrompt.Facts {
-        var facts = TodayPrompt.Facts()
-        facts.rotationOffer = workout == nil && rotationOffer != nil
-        facts.runPain = runPainPrompt != nil
-        facts.runEffort = runEffortPrompt != nil
-        facts.runOffer = runOffer != nil
-        facts.weekReplan = weekReplanReason != nil
-        facts.postMarathonReturn = postMarathonReturnAssessment != nil
-        guard showsReadinessCard else { return facts }
-        facts.sourceFailure = showsSourceWarning || trainingReadNote != nil
-        if symptomAdvice == nil, case .confirmBreak = deloadAdvice?.state { facts.confirmBreak = true }
-        facts.checkIn = showsCheckIn
-        facts.deloadFollowUp = workout == nil && symptomAdvice == nil && readiness.level != .red
-            && !restLoggedToday && deloadFollowUp != nil
-        facts.connectHealth = showsConnectHealth
-        facts.connectGarmin = showsConnectGarmin
-        facts.dogRun = dogRunQuestion != nil
-        facts.dogWalk = dogWalkQuestion != nil
-        facts.profileQuestion = profileQuestion != nil
-        facts.shownByPrimary = switch nextAction {
-        case .retry: .sourceFailure
-        case .checkIn: .checkIn
-        case .connectHealth: .connectHealth
-        case .connectGarmin: .connectGarmin
-        default: nil
-        }
-        return facts
-    }
-
-    /// The routes from Today to level 2, in order: Why · Other options · Recovery · History. Recovery and
-    /// History appear when there is data behind them; with none, there are no links.
-    public enum Link: Equatable, Sendable { case why, otherOptions, recovery, history }
-
-    public private(set) var newSectionHints: [String] = []
-    private let sectionHints: SectionHints
-
-    public var sectionHintCandidates: [SectionHints.Section]? {
-        guard loadedDay != nil, !isLoading, !showsSourceWarning, !trainingReadFailed else { return nil }
-        return links.compactMap {
-            switch $0 {
-            case .recovery: .recovery
-            case .history: .history
-            case .why, .otherOptions: nil
-            }
-        }
-    }
-
-    public func updateSectionHints() {
-        guard let candidates = sectionHintCandidates else { return }
-        let hints = sectionHints.update(candidates, on: .today)
-        if !hints.isEmpty { newSectionHints = hints }
-    }
-
-    public var links: [Link] {
-        if fuellingGuidance != nil && !showsTrainingGuidance { return [.why] }
-        if fuellingGuidance != nil && recoveryReadingCount == 0 && loggedSessionCount == 0 && loggedRunCount == 0 {
-            return [.why]
-        }
-        guard showsReadinessCard else { return [] }
-        let showsRecovery = SectionAvailability.recovery(readings: recoveryReadingCount)
-        let showsHistory = SectionAvailability.history(sessions: loggedSessionCount, runs: loggedRunCount)
-        // With no data at all Today is the hero and the way to connect a source, nothing else.
-        guard showsRecovery || showsHistory else { return [] }
-        var links: [Link] = [.why]
-        if showsOtherOptions { links.append(.otherOptions) }
-        if showsRecovery { links.append(.recovery) }
-        if showsHistory { links.append(.history) }
-        return links
-    }
-
-    /// The Options screen: one card per alternative, in the order run, lift, compare.
-    public var optionCards: [TodayOptionCard] {
-        guard showsTrainingGuidance else { return [] }
-        var cards: [TodayOptionCard] = []
-        if let option = runningOption, option.isOptional { cards.append(.run(option)) }
-        if canRequestStrengthOption { cards.append(.lift) }
-        if showsScheduledStrengthExample { cards.append(.compareLift) }
-        return cards
-    }
-
-    /// Alternatives to the hero: an optional run or an easy strength session.
-    public var showsOtherOptions: Bool {
-        showsTrainingGuidance
-            && (runningOption?.isOptional == true || canRequestStrengthOption || showsScheduledStrengthExample)
-    }
-
-    /// Hides the prompt until the next load.
-    public func dismissPendingPrompt() { promptHandledLoad = activeLoadCount }
-    private var activeLoadCount = 0
-    private var promptHandledLoad = -1
+    var activeLoadCount = 0
+    var promptHandledLoad = -1
 
     /// What the light means for today's training.
     public var readinessAdvice: String {
@@ -469,88 +198,6 @@ public final class TodayModel {
         case .red: L10n.text("Make it a recovery day: a walk or a very easy session. If you lift, keep it light (RPE 6 or less).")
         case .unknown: L10n.text("Not enough data yet to judge today.")
         }
-    }
-
-    /// The check-in button only shows when check-ins can be stored.
-    public var showsCheckIn: Bool { checkIns != nil }
-    public var checkInButtonTitle: String {
-        if let title = CheckInModel.title(for: suggestedContextQuestion) { return title }
-        if shouldAskLegResponse { return CheckInModel.warmupQuestion }
-        return checkIn == nil ? L10n.text("How do you feel today?") : L10n.text("Edit today's check-in")
-    }
-
-    public var shouldAskLegResponse: Bool {
-        showsCheckIn && !isLoading && !restLoggedToday && hasWarmUpTarget
-            && checkIn?.legResponse == nil && suggestedContextQuestion == nil
-            && (readinessLevel == .green || readinessLevel == .amber)
-            && symptomAdvice == nil
-    }
-
-    private var hasWarmUpTarget: Bool {
-        if legResponseRelevant { return true }
-        if strengthInputs?.assignedRoutine != nil {
-            guard case .startStrength = heroTrainingAction else { return false }
-        } else if !showsOptionalStrength {
-            return false
-        }
-        // A non-torso session can change when the athlete reports a movement limit or heavy legs.
-        guard let context = liftRunContext, let session = liftRunSession(at: context.now) else { return false }
-        return context.carryover.level != .unknown && session.demand != .none
-    }
-
-    private var suggestedContextQuestion: CheckIn.Context.Question? {
-        guard !isLoading, symptomAdvice == nil, checkIn?.context == nil, let loadedDay else { return nil }
-        let yesterday = loadedDay.adding(days: -1, calendar: calendar)
-        let trainedRecently = recentTrainingDays.contains { $0.id >= yesterday && !$0.workouts.isEmpty }
-        if let question = ReadinessRules.contextQuestion(
-            for: readiness, recentRunPain: recentRunPain, trainedRecently: trainedRecently
-        ) { return question }
-        // A deload that stress could explain waits for the athlete's answer (`deload-life-stress`).
-        if case let .proposed(explanation) = deloadAdvice?.state, explanation.lifeStress == .unanswered {
-            return .stress
-        }
-        return nil
-    }
-
-    /// "Energy 4/5 · Soreness 1/3", or "Sick" — what today's check-in said.
-    public var checkInSummary: String? {
-        guard let checkIn else { return nil }
-        if checkIn.exerciseWarningSigns == true { return L10n.text("Symptoms to discuss with a clinician") }
-        if checkIn.isSick { return L10n.text("Sick") }
-        var parts: [String] = []
-        if let energy = checkIn.energy { parts.append(L10n.format("Energy {1}/5", String(energy))) }
-        if let soreness = checkIn.soreness { parts.append(L10n.format("Soreness {1}/3", String(soreness))) }
-        switch checkIn.context?.answer == .yes ? checkIn.context?.question : nil {
-        case .symptoms: parts.append(L10n.text("New symptoms affect training"))
-        case .stress: parts.append(L10n.text("More stress than usual"))
-        case .fatigue: parts.append(L10n.text("More fatigue than usual"))
-        case .runningPain: parts.append(L10n.text("Running pain worsened or affected your stride"))
-        case nil: break
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    /// The one-tap feeling scale of the check-in prompt, in the order and with the values the check-in stores.
-    public var quickCheckIn: [ScaleOption] { quickCheckInOptions() }
-
-    /// Saves the one-tap answer and reloads. When the answer changes the decision (`quickCheckInNeedsDetails`),
-    /// the view opens the full check-in next.
-    @discardableResult
-    public func answerQuickCheckIn(_ answer: Int, now: Date = .now) async -> Bool {
-        quickCheckInNeedsDetails = QuickCheckIn.needsDetails(answer, settings: readinessSettings)
-        return await saveQuickCheckIn(answer, now: now)
-    }
-
-    /// The check-in sheet for today. After it saves, call `load()` to update the light.
-    public func makeCheckInModel(now: Date = .now) -> CheckInModel? {
-        guard let checkIns else { return nil }
-        let today = CalendarDay(now, calendar: calendar)
-        return CheckInModel(
-            day: today, existing: checkIn?.day == today ? checkIn : nil, checkIns: checkIns, backup: backup,
-            contextQuestion: loadedDay == today ? suggestedContextQuestion : nil,
-            asksAboutLegResponse: loadedDay == today && shouldAskLegResponse,
-            asksAboutDeviation: loadedDay == today && !isLoading && ReadinessRules.asksForDeviationCause(readiness)
-        )
     }
 
     // Every number says what kind it is (evidence review 2026-11, §5): measured by the devices, estimated by them, or
