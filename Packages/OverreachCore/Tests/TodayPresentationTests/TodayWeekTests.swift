@@ -443,7 +443,8 @@ struct TodayWeekTests {
         await model.load(now: fridayNoon)
 
         #expect(model.readinessLevel == .green)
-        if datedStrength || target > 1 {
+        // The week card counts the required minimum, including when a block aims for more.
+        if datedStrength {
             #expect(model.nextAction == .startStrength(routine))
         } else if optionalRun {
             switch model.nextAction {
