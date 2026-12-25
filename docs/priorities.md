@@ -34,7 +34,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 23. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
 24. [#841](https://github.com/droidsam1/overreach/issues/841) — Generate a short iPhone device checklist.
 25. [#842](https://github.com/droidsam1/overreach/issues/842) — Add an iPhone device check report form.
-26. [#843](https://github.com/droidsam1/overreach/issues/843) — Design backup records for recommendation outcomes.
 27. [#891](https://github.com/droidsam1/overreach/issues/891) — Identify the rule version behind next-set recommendations.
 28. [#844](https://github.com/droidsam1/overreach/issues/844) — Persist next-set outcomes with their original policy revision.
 29. [#845](https://github.com/droidsam1/overreach/issues/845) — Report aggregate next-set pilot outcomes locally.
