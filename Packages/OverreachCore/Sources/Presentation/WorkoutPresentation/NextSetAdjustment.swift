@@ -8,6 +8,8 @@ public struct NextSetAdjustment: Hashable, Sendable {
     public let title: String
     public let detail: String?
     public let isApplied: Bool
+    /// `nil` when unknown: a row rebuilt from the draft does not say which revision produced it.
+    public let policy: PolicyRevision?
     public var canApply: Bool { !isApplied && replacement != nil }
     public var canApplyToMatchingSets: Bool { !matchingSetIDs.isEmpty }
     let sourceID: UUID
@@ -49,7 +51,8 @@ extension DraftExercise {
             setID: next.id, title: changesTarget ? targetLine(proposal.target, format: format) : detail,
             detail: changesTarget ? [detail, isDifferentLoad ? L10n.text("Apply if this weight is available.") : nil]
                 .compactMap { $0 }.joined(separator: " ") : nil,
-            isApplied: false, sourceID: source.id, replacement: changesTarget ? proposal.target : nil,
+            isApplied: false, policy: proposal.policy, sourceID: source.id,
+            replacement: changesTarget ? proposal.target : nil,
             reason: detail, matchingSetIDs: changesTarget ? matchingSets(after: next.id, base: base) : []
         )
     }
@@ -67,7 +70,7 @@ extension DraftExercise {
         return NextSetAdjustment(
             setID: setID, title: wasAutomatic ? L10n.format("Automatically adjusted · {1}", title) : title,
             detail: set.adjustmentReason,
-            isApplied: true, sourceID: sourceID, replacement: accepted,
+            isApplied: true, policy: nil, sourceID: sourceID, replacement: accepted,
             reason: set.adjustmentReason, matchingSetIDs: match
         )
     }

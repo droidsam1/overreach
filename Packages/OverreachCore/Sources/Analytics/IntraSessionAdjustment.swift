@@ -3,6 +3,10 @@ import Foundation
 
 /// Conservative between-set coaching defaults, not an estimate of readiness or strength.
 public enum IntraSessionAdjustment {
+    /// Bump the revision in any change that alters which suggestion an athlete gets, here or in the eligibility,
+    /// inputs and triggers of `WorkoutPresentation` (ADR-0073, "Policy identity").
+    public static let policy = PolicyRevision(family: "strength.next-set-adjustment", revision: 1)
+
     public struct Observation: Hashable, Sendable {
         public var target: PlannedSet
         public var weightKg: Double?
@@ -28,6 +32,7 @@ public enum IntraSessionAdjustment {
     public struct Proposal: Hashable, Sendable {
         public let target: PlannedSet
         public let reason: Reason
+        public var policy: PolicyRevision { IntraSessionAdjustment.policy }
         public var evidence: [EvidenceReference] {
             [
                 EvidenceReference(key: "intra-session-adjustment", level: .heuristic),
