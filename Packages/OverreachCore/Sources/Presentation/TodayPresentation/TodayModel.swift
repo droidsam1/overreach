@@ -261,7 +261,8 @@ public final class TodayModel {
         if let symptomAdvice { return symptomAdvice }
         return switch nextAction {
         case .restLogged: L10n.text("Rest logged. Recovery is training too.")
-        case .rest where calendarWeekStrengthTargetMet == true && heroTrainingAction == .rest && readinessLevel != .red:
+        case .checkIn where showsWeeklyStrengthCompletion && readinessLevel == .green,
+             .rest where showsWeeklyStrengthCompletion:
             L10n.text("Weekly strength goal complete.")
         case .trainedToday: L10n.text("You've trained today. Recovery is part of the plan.")
         case .checkIn where shouldAskLegResponse: CheckInModel.warmupQuestion
@@ -312,6 +313,11 @@ public final class TodayModel {
         if let pain = painGuidance { return pain.reason }
         if shouldAskLegResponse { return L10n.text("You ran recently and your next lift works your legs.") }
         if rotationCanBeShown, let reason = rotationDecision?.legResponseReason { return reason }
+        if nextAction == .checkIn, showsWeeklyStrengthCompletion, readinessLevel == .green { return checkInButtonTitle }
+        if nextAction == .rest, showsWeeklyStrengthCompletion, let pending = pendingBlockStrength {
+            let row = PendingBlockStrengthRow(pending, calendar: calendar, locale: format.locale)
+            return L10n.format("{1} can be done {2}.", row.title, row.dateRange)
+        }
         if let pending = offeredBlockStrength {
             let row = PendingBlockStrengthRow(pending, calendar: calendar, locale: format.locale)
             return row.hasWindow
@@ -321,12 +327,6 @@ public final class TodayModel {
         if readinessLevel != .amber, let runReviewExplanation { return runReviewExplanation }
         return readinessSummary ?? readiness.reasons.first.map { text(for: $0) }
             ?? L10n.text("No recovery signals call for reducing training today.")
-    }
-
-    private var offeredBlockStrength: PendingBlockStrength? {
-        guard case let .startStrength(routine) = nextAction, pendingBlockStrength?.routine.id == routine.id
-        else { return nil }
-        return pendingBlockStrength
     }
 
     /// Orders existing actions for the first viewport.
@@ -817,6 +817,7 @@ public final class TodayModel {
         let strengthAnswers = strengthPlanningAnswers(
             goal: goal, profile: profile, currentBlock: currentBlock, snapshot: snapshot, now: now
         )
+        loadWeekProgress(strengthAnswers.calendar)
         let blockStrengthUnavailable = loadBlockStrength(
             strengthAnswers.block, schedule: goal?.scheduledStrength ?? [], today: today
         )
@@ -825,7 +826,6 @@ public final class TodayModel {
                            plannedRoutine: assignedRoutine ?? pendingBlockStrength?.routine, now: now,
                            sessionsAvailable: !snapshot.sessionsFailed)
         updateDeloadSession()
-        loadWeekProgress(strengthAnswers.calendar)
 
         scheduledStrengthToday = assignment.map {
             ScheduledTrainingRow.strength($0, routine: assignedRoutine, sessions: record.sessions,
@@ -846,7 +846,7 @@ public final class TodayModel {
             strengthDone: strengthDone
         ))
         rotationSummary = usesRotation ? pendingRotation(after: resolved) : nil
-        let strength = resolved.routine ?? plannedRoutine(record: record)
+        let strength = strengthTargetMet ? nil : resolved.routine ?? plannedRoutine(record: record)
         heroTrainingAction = trainingAction(
             strength: strengthDone ? nil : strength,
             strengthRest: resolved.postponed || (assignment != nil && assignment?.routineID == nil),

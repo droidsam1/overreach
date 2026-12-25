@@ -5,6 +5,16 @@ import PresentationKit
 import TrainingServices
 
 extension TodayModel {
+    var showsWeeklyStrengthCompletion: Bool {
+        calendarWeekStrengthTargetMet == true && heroTrainingAction == .rest && readinessLevel != .red
+    }
+
+    var offeredBlockStrength: PendingBlockStrength? {
+        guard case let .startStrength(routine) = nextAction, pendingBlockStrength?.routine.id == routine.id
+        else { return nil }
+        return pendingBlockStrength
+    }
+
     /// Days from `today` to the end of an accepted deload week.
     private func deloadDays(from today: CalendarDay) -> Set<CalendarDay> {
         guard case let .inProgress(lastDay, _)? = deloadAdvice?.state else { return [] }
@@ -44,7 +54,7 @@ extension TodayModel {
         _ assessment: StrengthPlanningAssessment.BlockStrength, schedule: [PlannedStrength], today: CalendarDay
     ) -> Bool {
         guard !schedule.contains(where: { $0.day == today }) else { return false }
-        strengthTargetMet = assessment.targetMet
+        strengthTargetMet = assessment.targetMet || calendarWeekStrengthTargetMet == true
         let candidate = assessment.pending
         let isBooked = candidate?.isScheduled(in: schedule, from: today) == true
         let unavailable = isBooked || candidate?.isEligible(on: today) == false
