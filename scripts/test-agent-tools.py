@@ -199,6 +199,84 @@ class LocalCheckProgressTests(unittest.TestCase):
             self.assertIn("error: synthetic failure", output.getvalue())
 
 
+class BuildVolumeTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.calls = []
+
+    def checkout(self, name):
+        script = self.root / name / "scripts" / "check-local.py"
+        script.parent.mkdir(parents=True)
+        script.touch()
+        return str(self.root / name)
+
+    def prune(self, checkouts, in_use=()):
+        def docker(command, **_):
+            self.calls.append(command[1:])
+            output, status = "", 0
+            if command[2] == "ls":
+                output = "\n".join(checkouts)
+            elif command[2] == "inspect":
+                output = json.dumps([{"Name": name, "Labels": {local_checks.CHECKOUT_LABEL: path}}
+                                     for name, path in checkouts.items()])
+            elif command[3] in in_use:
+                status = 1
+            return subprocess.CompletedProcess(command, status, output, "")
+
+        with patch.object(local_checks.subprocess, "run", docker), redirect_stdout(io.StringIO()) as printed:
+            local_checks.prune_build_volumes()
+        return [call[2] for call in self.calls if call[1] == "rm"], printed.getvalue()
+
+    def test_removes_only_volumes_of_deleted_checkouts(self):
+        emptied = self.root / "emptied"
+        emptied.mkdir()
+        removed, printed = self.prune({
+            "alive": self.checkout("alive"), "deleted": str(self.root / "deleted"), "emptied": str(emptied),
+        })
+        self.assertEqual(removed, ["deleted", "emptied"])
+        self.assertIn("Removed 2 ", printed)
+        self.assertIn(f"label={local_checks.PLATFORM_LABEL}={sys.platform}", self.calls[0])
+
+    def test_volume_in_use_is_left_alone_without_force(self):
+        removed, printed = self.prune({"busy": str(self.root / "deleted")}, in_use={"busy"})
+        self.assertEqual((removed, printed), (["busy"], ""))
+        self.assertNotIn("--force", self.calls[-1])
+
+    def test_no_volumes_means_nothing_to_inspect(self):
+        self.prune({})
+        self.assertEqual(len(self.calls), 1)
+
+    def test_docker_failure_does_not_fail_the_check(self):
+        timeout = subprocess.TimeoutExpired("docker", 60)
+        with patch.object(local_checks.subprocess, "run", side_effect=timeout), \
+                redirect_stdout(io.StringIO()) as printed:
+            local_checks.prune_build_volumes()
+        self.assertIn("WARN", printed.getvalue())
+
+    def core(self, clean):
+        with patch.object(local_checks.shutil, "which", lambda name: None if name == "swift" else name), \
+                patch.object(local_checks, "docker_ready", return_value=True), \
+                patch.object(local_checks, "prune_build_volumes"), \
+                patch.object(local_checks.subprocess, "run") as run, \
+                patch.object(local_checks, "run_check", return_value=0) as check:
+            self.assertEqual(local_checks.core_tests(self.root, clean=clean), 0)
+        return run, check.call_args.kwargs["env"]
+
+    def test_build_volume_is_labelled_with_its_checkout(self):
+        run, env = self.core(clean=False)
+        command = run.call_args.args[0]
+        self.assertEqual(command[:3], ["docker", "volume", "create"])
+        self.assertIn(f"{local_checks.CHECKOUT_LABEL}={local_checks.ROOT}", command)
+        self.assertEqual(command[-1], env["OVERREACH_SWIFT_BUILD_VOLUME"])
+
+    def test_clean_run_creates_no_named_volume(self):
+        run, env = self.core(clean=True)
+        run.assert_not_called()
+        self.assertEqual(env["OVERREACH_SWIFT_BUILD_CLEAN"], "1")
+
+
 class SessionUsageTests(unittest.TestCase):
     def test_explicit_threads_sum_only_selected_conversations_and_reject_missing_logs(self):
         sessions = []
