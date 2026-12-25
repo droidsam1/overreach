@@ -17,7 +17,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-8. [#889](https://github.com/droidsam1/overreach/issues/889) — Preserve check-in availability through daily assessments.
 10. [#890](https://github.com/droidsam1/overreach/issues/890) — Use one recovery snapshot for readiness and plan follow-up.
 13. [#811](https://github.com/droidsam1/overreach/issues/811) — Extract Today dashboard decisions and check-in presentation.
 14. [#812](https://github.com/droidsam1/overreach/issues/812) — Extract workout draft data and set editing.

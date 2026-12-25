@@ -294,7 +294,8 @@ public final class RoutinesModel {
         if dueRoutine == nil {
             assessment = nil
         } else if let snapshot {
-            assessment = snapshot.assessment(profile: profile, now: now, calendar: calendar).readiness
+            let daily = snapshot.assessment(profile: profile, now: now, calendar: calendar)
+            assessment = daily.checkInAvailability == .unavailable ? nil : daily.readiness
         } else {
             assessment = await readiness?(now, profile)
         }

@@ -291,6 +291,12 @@ compares with defaults.
 
 Finish line: the AI context and Today state the same readiness level and deload proposal for the same day.
 
+Check-in coverage is tracked independently for the requested history window and for today. A successful range read
+is authoritative, including an empty range, and avoids a second point read. If the range fails, a successful point
+read (including `nil`) establishes today's answer while historical coverage remains failed. If both reads fail,
+today's check-in is unavailable; Today shows incomplete readiness, Workout withholds its readiness conclusion, and
+Assistant uses its existing unavailable-data path. An unconfigured repository remains voluntary missing input.
+
 ### 5. Guard the boundary
 
 - [x] Add a check (`scripts/check-repo.py`) that fails when a file under

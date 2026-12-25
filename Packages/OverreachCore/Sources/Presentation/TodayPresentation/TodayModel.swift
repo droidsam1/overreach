@@ -701,7 +701,7 @@ public final class TodayModel {
         isGarminConnected = garminConnected
         wearsGarmin = profile?.wearables.contains(.garmin) ?? false
         questionProfile = profile
-        readiness = assessment.readiness
+        readiness = assessment.availableReadiness
         weekReplanReason = weekReplan.map { WeekReplanText.leadingReason($0.proposal) }
         postMarathonReturnAssessment = snapshot.postMarathonReturn(profile: profile, now: now, calendar: calendar)
         deloadAdvice = workouts == nil ? nil : assessment.deload.map {

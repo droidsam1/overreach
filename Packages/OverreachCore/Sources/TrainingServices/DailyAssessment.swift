@@ -32,6 +32,7 @@ public enum ReadinessAssessment {
 /// The decisions Today presents for a given day.
 public struct DailyAssessment: Sendable {
     public let readiness: Readiness
+    public let checkInAvailability: CheckInAvailability
     public let deload: DeloadAssessment?
     public let runningBreak: DetectedDeload?
     /// The weekly load comparison the deload proposal reads, with its coverage. `nil` without a profile.
@@ -41,13 +42,17 @@ public struct DailyAssessment: Sendable {
 
     public init(
         record: TrainingRecord, profile: AthleteProfile?, checkIn: CheckIn?, now: Date,
-        settings: ReadinessRules.Settings = .init(), calendar: Calendar = .current
+        settings: ReadinessRules.Settings = .init(), calendar: Calendar = .current,
+        checkInAvailability: CheckInAvailability = .available
     ) {
+        self.checkInAvailability = checkInAvailability
         let today = CalendarDay(now, calendar: calendar)
-        readiness = ReadinessAssessment.assess(
+        let measured = ReadinessAssessment.assess(
             today: today, history: record.metrics, checkIn: checkIn, profile: profile, cycle: record.cycle,
             settings: settings, calendar: calendar
         )
+        readiness = checkInAvailability == .unavailable
+            ? Readiness(level: .unknown, reasons: [.missingData]) : measured
         weeklyLoad = profile.map { record.weeklyLoadComparison(profile: $0, today: today, calendar: calendar) }
         easyRunEffort = profile.flatMap { profile in
             guard !record.runReadFailed else { return nil }
@@ -58,10 +63,12 @@ public struct DailyAssessment: Sendable {
         let periods = profile.map {
             record.recoveryPeriods(profile: $0, today: today, calendar: calendar)
         } ?? []
-        runningBreak = profile?.countsBreaksAutomatically == true && !record.runReadFailed && !record.runs.isEmpty
+        runningBreak = checkInAvailability != .unavailable
+            && profile?.countsBreaksAutomatically == true && !record.runReadFailed && !record.runs.isEmpty
             ? RecoveryHistory.lastLongBreak(in: periods, discipline: .running, before: today, calendar: calendar)
             : nil
-        if let profile, !readiness.reasons.contains(where: \.advisesSkippingTraining) {
+        if let profile, checkInAvailability != .unavailable,
+           !readiness.reasons.contains(where: \.advisesSkippingTraining) {
             deload = DeloadAssessment.assess(
                 today: today, now: now, profile: profile, record: record,
                 readinessSettings: settings, calendar: calendar, recoveryPeriods: periods
