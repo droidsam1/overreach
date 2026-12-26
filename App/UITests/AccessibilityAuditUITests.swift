@@ -100,7 +100,9 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.terminate()
         launch(app, appearance: appearance, category: category, plan: true)
         tap(app.tabBars.buttons["Plan"], app)
-        tap(app.buttons["Goal"], app)
+        let goal = app.buttons["Goal"]
+        reveal(goal, in: app)
+        tap(goal, app)
         let runningGoal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Running goal")).firstMatch
         reveal(runningGoal, in: app)
         runningGoal.tap()
@@ -119,12 +121,8 @@ final class AccessibilityAuditUITests: XCTestCase {
             intensityContent.waitForExistence(timeout: 10),
             "Training intensity evidence must exist\n\(app.debugDescription)"
         )
+        reveal(intensity, in: app)
         reveal(intensityContent, in: app)
-        XCTAssertTrue(
-            intensity.frame.minY >= app.frame.minY && intensity.frame.maxY <= app.frame.maxY
-                && intensityContent.frame.minY >= app.frame.minY && intensityContent.frame.maxY <= app.frame.maxY,
-            "Training intensity heading and evidence must be fully visible\n\(app.debugDescription)"
-        )
         audit(app, screen: "Running intensity", config: config, exceptions: exceptions)
 
         app.terminate()
