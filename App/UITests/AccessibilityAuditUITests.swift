@@ -100,7 +100,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.terminate()
         launch(app, appearance: appearance, category: category, plan: true)
         tap(app.tabBars.buttons["Plan"], app)
-        let goal = app.buttons["Goal"]
+        let goal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Goal")).firstMatch
         reveal(goal, in: app)
         tap(goal, app)
         let runningGoal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Running goal")).firstMatch
