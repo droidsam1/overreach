@@ -32,7 +32,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 30. [#761](https://github.com/droidsam1/overreach/issues/761) — Run the coaching benchmark with Claude and deterministic scoring.
 31. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
 32. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
-33. [#769](https://github.com/droidsam1/overreach/issues/769) — Collect merged PR delivery metrics.
 34. [#773](https://github.com/droidsam1/overreach/issues/773) — Protect the coaching manifest in Claude Code.
 35. [#775](https://github.com/droidsam1/overreach/issues/775) — Check repository rules against staged changes before committing.
 36. [#774](https://github.com/droidsam1/overreach/issues/774) — Run fast local checks when Claude Code stops.
