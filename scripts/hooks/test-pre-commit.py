@@ -42,6 +42,16 @@ def main():
         run_hook(1)
         value.write_text("valid\n", encoding="utf-8")
         run_hook(1)
+        attributes = root / ".gitattributes"
+        attributes.write_text("value.txt -text\n", encoding="utf-8")
+        value.write_text("invalid\n", encoding="utf-8")
+        git("add", ".gitattributes", "value.txt")
+        executable = Path(sys.executable).as_posix()
+        code = "import sys; sys.stdout.write(sys.stdin.read().replace('invalid', 'valid'))"
+        git("config", "filter.test.smudge", f'"{executable}" -c "{code}"')
+        attributes.write_text("value.txt filter=test\n", encoding="utf-8")
+        run_hook(1)
+        value.write_text("valid\n", encoding="utf-8")
         git("add", "value.txt")
         git("update-index", "--skip-worktree", "value.txt")
         value.unlink()
