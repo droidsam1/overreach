@@ -89,7 +89,8 @@ public struct WeekStrip: View {
         HStack(spacing: 0) {
             ForEach(days) { day in
                 DayCell(day: day)
-                    .frame(width: 44, height: 48)
+                    .frame(width: 44)
+                    .frame(minHeight: 48)
                     .contentShape(Rectangle())
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(day.accessibilityLabel)

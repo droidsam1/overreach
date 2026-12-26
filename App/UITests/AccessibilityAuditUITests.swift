@@ -235,7 +235,14 @@ final class AccessibilityAuditUITests: XCTestCase {
         let decoded = try JSONDecoder().decode(Allowlist.self, from: data)
         XCTAssertEqual(decoded.issue, "https://github.com/droidsam1/overreach/issues/837")
         XCTAssertEqual(Set(decoded.exceptions).count, decoded.exceptions.count, "Duplicate audit exceptions are ambiguous")
+        let screens = ["Today", "Train active set", "History", "Plan", "Plan current block",
+                       "Running intensity", "Trends", "Settings", "Garmin setup"]
+        let devices = ["iPhone17,3", "iPhone17,4"]
         for exception in decoded.exceptions {
+            XCTAssertTrue(screens.contains(exception.screen), "Unknown audit screen: \(exception.screen)")
+            XCTAssertTrue(devices.contains(exception.device), "Unknown audit device: \(exception.device)")
+            XCTAssertTrue(["light", "dark"].contains(exception.appearance), "Unknown audit appearance")
+            XCTAssertTrue(["default", "accessibility"].contains(exception.textSize), "Unknown audit text size")
             XCTAssertGreaterThan(exception.maximumOccurrences, 0, "An exception needs a positive occurrence limit")
             XCTAssertFalse(exception.detail.isEmpty, "An exception needs the exact audit description")
             XCTAssertFalse(exception.observations.isEmpty, "An exception needs exact element observations")
