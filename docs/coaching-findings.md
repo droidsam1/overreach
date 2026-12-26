@@ -170,7 +170,8 @@ The [strength comparison](https://github.com/droidsam1/overreach/blob/6b04270864
 
 The generator offers a comparable planning decision only for R.Ordinary. On the ordinary Monday the race date, pace and remaining days are additional assumptions. The marathon workbook has no matching event in these ten cases. A suggested date in R.Heavy does not confirm the runner's availability. R.Missed fails clarity at the service boundary because the empty result carries no reason. How the UI renders it and how the runner interprets it remain unobserved.
 
-Recovery has ten rest actions with no start to inspect. The RPE 6 example in the pulse and sleep combinations is guidance on a rest screen. Workout entry and a logged ceiling are unavailable along that route. There is also no longer-window control for the 15-minute run, and the watch fields in mixed are synthetic after ingestion. The exercise warning covers a grouped answer, so the exact symptom and any subsequent clinical outcome are unavailable.
+
+Recovery has eight rest actions with no start to inspect and two Connect Apple Health actions. The RPE 6 example in the pulse and sleep combinations is guidance on a rest screen. Workout entry and a logged ceiling are unavailable along that route. There is also no longer-window control for the 15-minute run, and the watch fields in mixed are synthetic after ingestion. The exercise warning covers a grouped answer, so the exact symptom and any subsequent clinical outcome are unavailable.
 
 ### What to measure next
 
@@ -188,9 +189,25 @@ Keep the recorded outputs fixed. Declined offers, controls within a report and c
 
 For a source coverage check, supply the reports in strength, running and recovery order. The checker uses each strength prescription once, each running fixture once, both day columns of each recovery pair and both session limits in each effort comparison. It rejects missing, extra or duplicate case labels. The row text and citations still need human review.
 
-```sh
-python3 scripts/check-coaching-findings.py --reports \
-  docs/design/progression-engine.md docs/running-replay.md docs/recovery-replay.md
-```
+The pinned commits must be available locally. Fetch the relevant PR heads or commits from `origin` if needed. This example exports the exact snapshots to a temporary directory and runs the check from the repository root.
 
-If your checkout predates a review or contains later edits, read each local snapshot with `git show COMMIT:PATH` using the linked report's full revision and repository path. Save the three outputs as UTF-8 in a fresh scratch directory and provide those three paths to the same command.
+```python
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+snapshots = [
+    "6b0427086404fc49e4d0de3e1a04fdddc2dcf6df:docs/design/progression-engine.md",
+    "6138612ec942cab44a3b8320c6208f2dd420f3ea:docs/running-replay.md",
+    "e8bebe07ee7ce4065ab3e95db2030547b99195d3:docs/recovery-replay.md",
+]
+with tempfile.TemporaryDirectory() as directory:
+    paths = []
+    for index, snapshot in enumerate(snapshots):
+        path = Path(directory) / f"{index}.md"
+        path.write_bytes(subprocess.check_output(["git", "show", snapshot]))
+        paths.append(str(path))
+    subprocess.run([sys.executable, "-X", "utf8", "scripts/check-coaching-findings.py",
+                    "--reports", *paths], check=True)
+```
