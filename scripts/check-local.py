@@ -293,6 +293,9 @@ def main():
     if paths & agent_tool_paths or any(
             p.startswith("scripts/fixtures/run-walk/") for p in paths):
         statuses.append(run_check("agent-tools", [sys.executable, "scripts/test-agent-tools.py"], logs))
+    if paths & {".claude/settings.json", "scripts/hooks/protect-coaching-files.py",
+                "scripts/hooks/test-protect-coaching-files.py"}:
+        statuses.append(run_check("hooks", [sys.executable, "scripts/hooks/test-protect-coaching-files.py"], logs))
     fix_tests = [sys.executable, "scripts/check-fix-tests.py", "--base", base]
     statuses.append(subprocess.run(fix_tests, cwd=ROOT).returncode)
     # Its own PASS/WARN/FAIL lines: another agent working on the same task stops this one early.
