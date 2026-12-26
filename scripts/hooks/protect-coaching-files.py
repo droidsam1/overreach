@@ -18,6 +18,7 @@ PROTECTED = Path(__file__).resolve().parents[2] / "scripts/fixtures/coaching-ben
 REASON = ("Denied: scripts/fixtures/coaching-benchmark/manifest.json is protected from direct edits. "
           "Ask the user before changing the benchmark manifest.")
 PUNCTUATION = "();<>|&\n"
+KEYWORDS = {"{", "!", "if", "then", "elif", "else", "while", "until", "do"}
 
 
 def resolve(path, cwd):
@@ -36,21 +37,70 @@ def protected(path, cwd):
         return False
 
 
-def strip_heredocs(command):
-    lines, ends = [], []
-    for line in command.replace("\\\n", "").split("\n"):
-        if ends:
-            if line.strip() == ends[0]:
-                ends.pop(0)
-        elif not line.lstrip().startswith("#"):
-            lines.append(line)
-            ends = re.findall(r"(?<!<)<<(?!<)-?\s*['\"]?([\w.-]+)", line)
-    return "\n".join(lines)
+def mask(text):
+    """Hide quoted or escaped punctuation from the lexer."""
+    return "".join(chr(0xE000 + PUNCTUATION.index(char)) if char in PUNCTUATION else char for char in text)
+
+
+def unmask(token):
+    return "".join(PUNCTUATION[ord(char) - 0xE000] if "\ue000" <= char < "\ue020" else char for char in token)
+
+
+def prepare(command):
+    """Drop comments, heredoc bodies and descriptor numbers, and mask quoted punctuation."""
+    text = command.replace("\r\n", "\n").replace("\\\n", "")
+    output, heredocs, position, quote = [], [], 0, ""
+    while position < len(text):
+        char = text[position]
+        rest = text[position:]
+        word_start = position == 0 or text[position - 1] in " \t" + PUNCTUATION
+        if char == "\\" and quote != "'":
+            following = text[position + 1:position + 2]
+            output.append(mask(following) if following and following in PUNCTUATION else char + following)
+            position += 2
+            continue
+        if quote:
+            quote = "" if char == quote else quote
+            output.append(mask(char))
+        elif char in "'\"":
+            quote = char
+            output.append(char)
+        elif char == "#" and word_start:
+            position += len(rest.split("\n", 1)[0])
+            continue
+        elif word_start and (descriptor := re.match(r"\d+(?=[<>])", rest)):
+            position += descriptor.end()
+            continue
+        elif arithmetic := re.match(r"\(\(.*?\)\)", rest):
+            output.append(mask(arithmetic[0]))
+            position += arithmetic.end()
+            continue
+        elif heredoc := re.match(r"<<(?!<)-?[ \t]*\\?(['\"]?)([\w.-]+)\1", rest):
+            heredocs.append(heredoc[2])
+            position += heredoc.end()
+            continue
+        elif rest.startswith("<<<"):
+            output.append("<<<")
+            position += 3
+            continue
+        elif char == "\n" and heredocs:
+            output.append(char)
+            position += 1
+            while heredocs and position < len(text):
+                line = text[position:].split("\n", 1)[0]
+                position += len(line) + 1
+                if line.strip() == heredocs[0]:
+                    heredocs.pop(0)
+            continue
+        else:
+            output.append(char)
+        position += 1
+    return "".join(output)
 
 
 def commands(command):
     """Yield (words, redirection targets) for each simple command."""
-    lexer = shlex.shlex(strip_heredocs(command), posix=True, punctuation_chars=PUNCTUATION)
+    lexer = shlex.shlex(prepare(command), posix=True, punctuation_chars=PUNCTUATION)
     lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
     lexer.commenters = ""
@@ -64,15 +114,15 @@ def commands(command):
                 words, targets, redirect = [], [], None
         elif redirect:
             if ">" in redirect:
-                targets.append(token)
+                targets.append(unmask(token))
             redirect = None
         else:
-            words.append(token)
+            words.append(unmask(token))
     yield words, targets
 
 
 def written_paths(words, cwd):
-    while words and re.match(r"\w+=", words[0]):
+    while words and (words[0] in KEYWORDS or re.match(r"\w+=", words[0])):
         words = words[1:]
     if not words:
         return []
@@ -90,7 +140,7 @@ def written_paths(words, cwd):
         for index, arg in enumerate(args):
             if arg.startswith("--target-directory="):
                 sources, destination = operands, arg.split("=", 1)[1]
-            elif arg == "-t" and index + 1 < len(args):
+            elif (arg == "--target-directory" or re.match(r"-[a-zA-Z]*t$", arg)) and index + 1 < len(args):
                 destination = args[index + 1]
                 sources = [operand for operand in operands if operand != destination]
         written = [destination]
@@ -122,7 +172,7 @@ def denied(event):
 
 
 def main():
-    if denied(json.load(sys.stdin)):
+    if denied(json.loads(sys.stdin.buffer.read().decode("utf-8"))):
         print(REASON, file=sys.stderr)
         return 2
     return 0

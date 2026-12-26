@@ -59,6 +59,18 @@ class ProtectCoachingFilesTests(unittest.TestCase):
             f"cd {FOLDER} && echo x > manifest.json",
             f"true\necho x > {MANIFEST}",
             f"cat <<'EOF' > {MANIFEST}\n{{}}\nEOF",
+            f"cp a.json {MANIFEST} 2>/dev/null",
+            f"cp a.json {MANIFEST} 2>&1",
+            f"install a.json {MANIFEST} 2>errors",
+            f"cp /tmp/manifest.json {FOLDER}/ 2>/dev/null",
+            f"cp -ft {FOLDER} /tmp/manifest.json",
+            f"cp --target-directory {FOLDER} /tmp/manifest.json",
+            f"echo x > {MANIFEST} # it's fine",
+            f"ls # don't\nrm {MANIFEST}",
+            f'echo "<<EOF"\nrm {MANIFEST}',
+            f"echo $((1<<2))\nrm {MANIFEST}",
+            f"{{ rm {MANIFEST}; }}",
+            f"if true; then rm {MANIFEST}; fi",
         ):
             with self.subTest(command=command):
                 self.assertEqual(run("Bash", command=command).returncode, 2)
@@ -72,6 +84,10 @@ class ProtectCoachingFilesTests(unittest.TestCase):
             f"git diff -- {MANIFEST} 2>&1",
             f"echo 'write > {MANIFEST}'",
             f"cat <<'EOF' > notes.md\necho x > {MANIFEST}\nEOF",
+            f"cat <<\\EOF > notes.md\nrm {MANIFEST}\nEOF",
+            f"grep '>' {MANIFEST}",
+            f'grep -c ">" {MANIFEST}',
+            f"echo ok # > {MANIFEST}",
         ):
             with self.subTest(command=command):
                 self.assertEqual(run("Bash", command=command).returncode, 0)
