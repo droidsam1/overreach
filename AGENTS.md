@@ -43,7 +43,7 @@ Packages/
     Persistence           SwiftData repositories, device-local drafts and portable backups (ADR-0004/0018)
     HealthKitSource       Apple Health reader/writer
     GarminSource          Garmin Connect Personal API client (optional, isolated; ADR-0022)
-    AIKit                 LLMProvider protocol + adapters
+    AIKit                 Model server adapters for the Domain LLMProvider protocol
     LocalAlerts           Local notifications (rest timer, Garmin key expiry reminder)
     DesignSystem          Colors, spacing, reusable components and charts. No domain types.
     DomainDisplay         The only place domain states become DesignSystem values (for example `WeekDayKind`).

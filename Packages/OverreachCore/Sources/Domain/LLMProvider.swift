@@ -1,7 +1,6 @@
 import Foundation
 
-// Provider-agnostic AI layer (ADR-0006). The prototype only shares a Markdown report (see `Reports`);
-// these types are the contract for the in-app chat in phase 4.
+// Provider-independent chat contract (ADR-0074).
 
 public enum LLMProviderKind: String, Codable, Sendable, CaseIterable {
     /// Default provider.
@@ -39,7 +38,7 @@ public struct LLMRequest: Sendable {
 
 public struct LLMResponse: Sendable {
     public var text: String
-    /// Token counts when the provider reports them, used for the monthly spend estimate.
+    /// Token counts when reported, including prompt tokens for truncation checks.
     public var inputTokens: Int?
     public var outputTokens: Int?
 
@@ -48,6 +47,16 @@ public struct LLMResponse: Sendable {
         self.inputTokens = inputTokens
         self.outputTokens = outputTokens
     }
+}
+
+public enum LLMError: Error, Equatable, Sendable {
+    case invalidEndpoint
+    case refusedRedirect
+    case tooManyRedirects
+    case httpStatus(Int)
+    case invalidResponse
+    case transport
+    case timedOut
 }
 
 /// One adapter per provider implements this. API keys come from the Keychain, never from code.
