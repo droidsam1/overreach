@@ -84,8 +84,8 @@ public final class WorkoutModel {
     public var isSessionActive: Bool { startedAt != nil }
     public internal(set) var isPreparingSession = false
     public private(set) var isSavingSession = false
-    public private(set) var isRecoveringDraft = false
-    public private(set) var draftErrorMessage: String?
+    public internal(set) var isRecoveringDraft = false
+    public internal(set) var draftErrorMessage: String?
     public internal(set) var draftNotice: String?
     public var needsDraftRecovery: Bool { pendingDraft != nil || isDraftUnreadable }
     public var recoverableWorkoutName: String? { pendingDraft?.name }
@@ -93,8 +93,8 @@ public final class WorkoutModel {
     public var canResumeWorkout: Bool { pendingDraft != nil }
 
     var sessionID: UUID?
-    private var pendingDraft: WorkoutDraft?
-    private var isDraftUnreadable = false
+    var pendingDraft: WorkoutDraft?
+    var isDraftUnreadable = false
 
     /// How effort is logged and shown (Settings for the athlete; changed from the logging guide).
     public internal(set) var effortScale = EffortScale.rpe
@@ -150,9 +150,9 @@ public final class WorkoutModel {
     /// Focus values for the session focus picker ("Auto" = `nil` is added by the view).
     public let focusOptions: [Option<TrainingFocus>] = Option.trainingFocuses
 
-    private let workouts: any WorkoutRepository
-    private let routines: (any RoutineRepository)?
-    private let draftStore: (any WorkoutDraftStore)?
+    let workouts: any WorkoutRepository
+    let routines: (any RoutineRepository)?
+    let draftStore: (any WorkoutDraftStore)?
     let exerciseRepository: any ExerciseRepository
     let progression: any ProgressionSettingsRepository
     let backup: (any BackupService)?
@@ -190,221 +190,6 @@ public final class WorkoutModel {
         readSavedDraft()
     }
 
-    /// Preview only: no mutation until the athlete confirms the changed prescription.
-    public func substitutionPreview(
-        for id: DraftExercise.ID, substitute: Exercise, focus: TrainingFocus?, feasible: Bool
-    ) async -> SubstitutionPreview? {
-        guard let original = exercises.first(where: { $0.id == id }),
-              substitute.id != original.exercise.id else { return nil }
-        let pending = original.workingSets.filter { !$0.isDone }
-        guard !pending.isEmpty else { return nil }
-        let count = pending.count
-        let focus = priorityStrengthLifts.contains(original.exercise.id) ? TrainingFocus.strength : focus
-        let now = clock()
-        let sessions = await recentSessions(now: now)
-        let context = Preparation(routine: nil, focus: focus, dose: sessionDose, cap: rotationRPECap, primed: true)
-        var replacement = await prepare(substitute, id: UUID(), context: context, sessions: sessions, now: now)
-        let comparable = substitute.equipment != .bodyweight
-            && ExerciseExposure.history(of: substitute.id, in: sessions).count >= 2
-        replacement.prepareSubstitution(
-            original: original, count: count, comparable: comparable,
-            carriesIntent: focus == .hypertrophy && permitsSubstitutionDose(original)
-        )
-        replacement.focus = focus
-        replacement.isFocusInferred = false
-        replacement.restSeconds = FocusPrescription.for(focus ?? .hypertrophy).restSeconds
-        let choice = substitutionChoices(for: original, query: "", focus: focus, feasible: feasible)
-            .first { $0.id == substitute.id }
-        return SubstitutionPreview(
-            original: original, replacement: replacement,
-            basis: comparable
-                ? L10n.text("Based on this exercise's own history. Confirm the equipment and starting load.")
-                : L10n.text(
-                    "First-set calibration: choose a conservative load or difficulty, then adjust reps and effort."
-                ),
-            explanation: choice?.explanation ?? L10n.text("Goal preservation is unconfirmed.")
-        )
-    }
-
-    @discardableResult
-    public func applySubstitution(_ preview: SubstitutionPreview, load: String, difficulty: String) -> Bool {
-        guard !isSavingSession, let index = exercises.firstIndex(where: { $0.id == preview.original.id }),
-              exercises[index] == preview.original else { return false }
-        var replacement = preview.replacement
-        let bodyweight = replacement.exercise.equipment == .bodyweight
-        let weight = bodyweight ? nil : parsedLoad(load)
-        guard preview.canApply(load: load, difficulty: difficulty), bodyweight || weight != nil else {
-            return false
-        }
-        pairs.removeAll { $0.contains(preview.original.exercise.id) }
-        rest.stop()
-        for position in replacement.sets.indices { replacement.sets[position].weightKg = weight }
-        for position in replacement.target.sets.indices { replacement.target.sets[position].weightKg = weight }
-        if bodyweight { replacement.notes = difficulty }
-        var original = exercises[index]
-        if original.sets.contains(where: \.isDone) {
-            let kept = original.workingSets.enumerated().filter { $0.element.isDone }
-            let unavailable = Set(original.unavailableSetIndices ?? [])
-            let retiredUnavailable = kept.enumerated().compactMap { newIndex, entry in
-                unavailable.contains(entry.element.prescriptionIndex ?? entry.offset) ? newIndex : nil
-            }
-            original.target = ExerciseTarget(sets: kept.compactMap { offset, set in
-                let targetIndex = set.prescriptionIndex ?? offset
-                return original.effectiveTarget.sets.indices.contains(targetIndex)
-                    ? original.effectiveTarget.sets[targetIndex] : nil
-            }, reasons: original.target.reasons)
-            original.sets = original.sets.filter(\.isDone)
-            var position = 0
-            for offset in original.sets.indices where !original.sets[offset].isWarmUp {
-                original.sets[offset].prescriptionIndex = position
-                position += 1
-            }
-            original.unavailableSetIndices = retiredUnavailable
-            original.firstProgressionChoices = nil
-            exercises[index] = original
-            exercises.insert(replacement, at: index + 1)
-        } else {
-            exercises[index] = replacement
-        }
-        return true
-    }
-
-    public func equipmentLoadText(for id: DraftExercise.ID) -> String {
-        guard let exercise = exercises.first(where: { $0.id == id }) else { return "" }
-        let load = exercise.appliedSettings?.incrementKg
-            ?? ProgressionSettings.defaultIncrement(for: exercise.exercise.equipment, weightUnit: weightUnit)
-        return format.weightNumber(load, maxFractionDigits: 4)
-    }
-
-    private func parsedLoad(_ text: String) -> Double? {
-        let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let parsed = try? Double(input, format: .number.locale(format.locale))
-        guard let load = weightUnit.kilograms(from: parsed), load.isFinite, load >= 0 else { return nil }
-        return load
-    }
-
-    private func equipmentAlternative(
-        for id: DraftExercise.ID, load: String, differentEquipment: Bool = false
-    ) -> EquipmentLoadAlternative? {
-        guard let exercise = exercises.first(where: { $0.id == id }), exercise.canAdjustLoad,
-              let weight = parsedLoad(load) else { return nil }
-        let pending = exercise.target.sets.enumerated().filter { !exercise.isCompletedWorkingSet(at: $0.offset) }
-        if !differentEquipment, rotationRPECap != nil,
-           pending.contains(where: { weight > ($0.element.weightKg ?? 0) }) { return nil }
-        if differentEquipment || weight == 0 {
-            guard !differentEquipment || exercise.canUseNonComparableWeight else { return nil }
-            return EquipmentLoadAlternative(
-                sets: pending.map {
-                    PlannedSet(weightKg: weight, reps: $0.element.reps, targetRPE: $0.element.targetRPE)
-                },
-                changesDemand: !differentEquipment
-            )
-        }
-        return EquipmentLoadAlternative(sets: pending.map(\.element), scheme: exercise.scheme, availableKg: weight)
-    }
-
-    public func equipmentPreview(
-        for id: DraftExercise.ID, load: String, differentEquipment: Bool = false
-    ) -> EquipmentTargetPreview? {
-        guard let alternative = equipmentAlternative(for: id, load: load, differentEquipment: differentEquipment),
-              let first = alternative.sets.first, let weight = first.weightKg else { return nil }
-        let reps = alternative.sets.map { String($0.reps) }.joined(separator: "/")
-        return EquipmentTargetPreview(
-            sets: L10n.format(
-                "{1} × {2} at {3}", format.weight(weight), reps,
-                effortScale.text(rpe: first.targetRPE, format: format)
-            ),
-            changesDemand: alternative.changesDemand
-        )
-    }
-
-    public func useAvailableLoad(_ load: String, for id: DraftExercise.ID, differentEquipment: Bool) {
-        guard !isSavingSession, let index = exercises.firstIndex(where: { $0.id == id }),
-              let alternative = equipmentAlternative(
-                  for: id, load: load, differentEquipment: differentEquipment
-              ) else { return }
-        var exercise = exercises[index]
-        var pending = alternative.sets.makeIterator()
-        let planned = exercise.target.sets.enumerated().map { index, set in
-            exercise.isCompletedWorkingSet(at: index) ? set : pending.next() ?? set
-        }
-        withdrawRewrittenSuggestions(for: exercise)
-        exercise.applyEquipmentTarget(ExerciseTarget(sets: planned, reasons: [.equipmentAdjusted]), confirmsLoad: true)
-        exercise.differentEquipment = differentEquipment
-        if differentEquipment {
-            exercise.status = .notEnoughData
-            exercise.stallFacts = nil
-        }
-        exercises[index] = exercise
-    }
-
-    public func canSaveLoadIncrement(_ text: String, for id: DraftExercise.ID) -> Bool {
-        guard let load = parsedLoad(text), let exercise = exercises.first(where: { $0.id == id }) else { return false }
-        let current = exercise.appliedSettings?.incrementKg
-            ?? ProgressionSettings.defaultIncrement(for: exercise.exercise.equipment, weightUnit: weightUnit)
-        return abs(load - current) > 0.0001
-    }
-
-    public func saveLoadIncrement(_ text: String, for id: DraftExercise.ID) async -> Bool {
-        guard let sessionID, !isSavingSession, !isPreparingSession,
-              let exercise = exercises.first(where: { $0.id == id }), let increment = parsedLoad(text),
-              canSaveLoadIncrement(text, for: id) else { return false }
-        var settings: ProgressionSettings
-        do {
-            let stored = try await progression.progressionSettings(for: exercise.exercise.id)
-            settings = ProgressionTargets.settings(
-                for: exercise.exercise, stored: stored, focus: sessionFocus, weightUnit: weightUnit
-            )
-            settings.incrementKg = increment
-            try await progression.save(settings, for: exercise.exercise.id)
-        } catch {
-            return false
-        }
-
-        let refreshed = await prepare(exercise.exercise, id: id, storedOverride: settings)
-        guard self.sessionID == sessionID, !isSavingSession,
-              let index = exercises.firstIndex(where: { $0.id == id }) else { return true }
-        var current = exercises[index]
-        withdrawRewrittenSuggestions(for: current)
-        current.applyEquipmentTarget(refreshed.target)
-        current.appliedSettings = refreshed.appliedSettings
-        if current.differentEquipment != true {
-            current.status = refreshed.status
-            current.stallFacts = refreshed.stallFacts
-        }
-        current.warmUpPlan = refreshed.warmUpPlan
-        exercises[index] = current
-        return true
-    }
-
-    /// Brings the session up to date after progression settings changed elsewhere. Only affected exercises are
-    /// touched, so typed values survive; exercises with completed sets keep their sets and update the target.
-    public func applySettingsChanges() async {
-        await loadProfilePreferences()
-        guard !canUndoShortening else { return }
-        guard let sessionID, !isSavingSession, !isPreparingSession else { return }
-        for current in exercises {
-            let stored: ProgressionSettings?
-            do {
-                stored = try await progression.progressionSettings(for: current.exercise.id)
-            } catch {
-                continue
-            }
-            guard stored != current.appliedSettings, current.unavailableSetIndices == nil else { continue }
-            var refreshed = await prepare(current.exercise, id: current.id)
-            guard self.sessionID == sessionID, !isSavingSession else { return }
-            guard let position = exercises.firstIndex(where: { $0.id == current.id }) else { continue }
-            refreshed.notes = exercises[position].notes
-            if exercises[position].sets != current.sets || exercises[position].sets.contains(where: \.isDone) {
-                refreshed.sets = exercises[position].sets
-            } else {
-                withdrawRewrittenSuggestions(for: exercises[position])
-            }
-            exercises[position] = refreshed
-        }
-        reconcilePairs()
-    }
-
     // swiftlint:disable:next function_parameter_count
     func performanceDraft(
         _ exercise: Exercise, id: UUID, resolved: RoutineExerciseTargets.Result,
@@ -422,22 +207,6 @@ public final class WorkoutModel {
             appliedSettings: stored, scheme: .default, effortScale: effortScale,
             isReducedDay: context.isReduced || maintenanceActive
         )
-    }
-
-    /// Finishes, or asks first when some exercises are unfinished (`isConfirmingUnfinished`).
-    public func requestFinish() async {
-        guard !isSavingSession, !isPreparingSession else { return }
-        if unfinishedExerciseNames.isEmpty {
-            await finish()
-        } else {
-            isConfirmingUnfinished = true
-        }
-    }
-
-    nonisolated private static func isUnfinished(_ exercise: DraftExercise) -> Bool {
-        let working = exercise.workingSets
-        return working.contains(where: \.isDone)
-            && working.contains { !$0.isDone && $0.isSkipped != true }
     }
 
     /// Saves the completed sets with the notes and closes the session. Returns `false` if saving failed (the draft
@@ -504,152 +273,6 @@ public final class WorkoutModel {
         return true
     }
 
-    private func makeSummary(
-        of session: StrengthSession, targets: [UUID: ExerciseTarget], now: Date
-    ) async -> SessionReport {
-        let history = (try? await workouts.sessions(from: now.addingTimeInterval(-Self.historyWindow), to: now)) ?? []
-        let settings = (try? await progression.allProgressionSettings()) ?? [:]
-        let goal = try? await profiles?.profile().goal
-        let review = SessionReviewer.review(
-            session, targets: targets, history: history, exercises: catalog, settings: settings,
-            routine: sessionRoutine, weightUnit: weightUnit, goal: goal
-        )
-        return SessionReport(
-            review: review, effortScale: effortScale, format: format, goal: goal,
-            routine: routines == nil ? nil : sessionRoutine, settings: settings
-        )
-    }
-
-    public func applyVolumeChange(_ change: RoutineVolumeChange, sets: Int) async -> Bool {
-        guard let routines else { return false }
-        return await change.apply(sets: sets, to: routines, backup: backup, now: clock())
-    }
-
-    @discardableResult
-    public func discard() -> Bool {
-        let mayHavePendingRestAlert = pendingDraft?.rest != nil || isDraftUnreadable
-        guard !isPreparingSession, !isSavingSession, !isRecoveringDraft, clearStoredDraft() else { return false }
-        close(cancelPendingRestAlert: mayHavePendingRestAlert)
-        return true
-    }
-
-    private func close(cancelPendingRestAlert: Bool = false) {
-        startedAt = nil
-        sessionID = nil
-        recommendationLog = nil
-        rest.stop(cancelPendingAlert: cancelPendingRestAlert)
-        exercises = []
-        failure = nil
-    }
-
-    // MARK: Draft recovery
-
-    public func resumeSavedWorkout() async {
-        guard let pendingDraft, !isRecoveringDraft, !isSavingSession, !isSessionActive else { return }
-        isRecoveringDraft = true
-        defer { isRecoveringDraft = false }
-        do {
-            if try await workouts.containsSession(id: pendingDraft.id) {
-                if clearStoredDraft() {
-                    if pendingDraft.rest != nil {
-                        rest.stop(cancelPendingAlert: true)
-                    }
-                    draftNotice = L10n.text("This workout is already saved in History.")
-                }
-                return
-            }
-        } catch {
-            draftErrorMessage = L10n.text("Could not check the saved workout. Try again.")
-            return
-        }
-
-        await loadProfilePreferences()
-        sessionID = pendingDraft.id
-        startedAt = pendingDraft.startedAt
-        sessionName = pendingDraft.name
-        sessionNotes = pendingDraft.notes
-        autoAdjustPendingSets = pendingDraft.autoAdjustPendingSets ?? false
-        sessionFocus = pendingDraft.focus
-        sessionRoutine = pendingDraft.routine
-        rotationRPECap = pendingDraft.rotationRPECap
-        rotationCap = pendingDraft.rotationCap
-        workoutDose = pendingDraft.dose
-        setsBeforeShortening = pendingDraft.setsBeforeShortening
-        startsFromRotationHistory = pendingDraft.startsFromRotationHistory ?? false
-        effortScale = pendingDraft.effortScale
-        pairNotice = pendingDraft.pairNotice
-        pairs = pendingDraft.pairs ?? pendingDraft.routine?.pairs ?? []
-        exercises = pendingDraft.exercises
-        recommendationLog = pendingDraft.recommendationLog
-        dropRecommendationLogIfNotAllowed()
-        reconcilePairs()
-        if let timer = pendingDraft.rest,
-           let exercise = exercises.first(where: { $0.id == timer.exerciseID }),
-           exercise.sets.contains(where: { $0.id == timer.setID && $0.isDone }),
-           timer.pairSuggestion == nil || pairs.contains(where: { $0.contains(exercise.exercise.id) }) {
-            rest.restore(timer, for: exercise)
-        }
-        self.pendingDraft = nil
-        draftErrorMessage = nil
-    }
-
-    public func retryDraftAccess() {
-        if isSessionActive {
-            saveDraft()
-        } else if isDraftUnreadable {
-            readSavedDraft()
-        }
-    }
-
-    var draft: WorkoutDraft? {
-        guard let sessionID, let startedAt else { return nil }
-        return WorkoutDraft(
-            id: sessionID, startedAt: startedAt, name: sessionName, notes: sessionNotes, focus: sessionFocus,
-            routine: sessionRoutine, effortScale: effortScale, exercises: exercises, rest: rest.draft,
-            rotationRPECap: rotationRPECap, startsFromRotationHistory: startsFromRotationHistory ? true : nil,
-            rotationCap: rotationCap, autoAdjustPendingSets: autoAdjustPendingSets, dose: workoutDose,
-            setsBeforeShortening: setsBeforeShortening, pairs: pairs, pairNotice: pairNotice,
-            recommendationLog: recommendationLog
-        )
-    }
-
-    private func readSavedDraft() {
-        do {
-            pendingDraft = try draftStore?.readDraft().map { try JSONDecoder().decode(WorkoutDraft.self, from: $0) }
-            if let pendingDraft, !pendingDraft.isSupported {
-                self.pendingDraft = nil
-                isDraftUnreadable = true
-            } else {
-                isDraftUnreadable = false
-            }
-        } catch {
-            pendingDraft = nil
-            isDraftUnreadable = true
-        }
-        draftErrorMessage = isDraftUnreadable ? L10n.text("Could not open the saved workout.") : nil
-    }
-    func saveDraft() {
-        guard let draftStore, !isPreparingSession, !isRecoveringDraft, !isSavingSession, let draft else { return }
-        do {
-            try draftStore.writeDraft(JSONEncoder().encode(draft))
-            draftErrorMessage = nil
-        } catch {
-            draftErrorMessage = L10n.text("Could not save the draft. Keep the app open and try again.")
-        }
-    }
-
-    private func clearStoredDraft() -> Bool {
-        do {
-            try draftStore?.writeDraft(nil)
-            pendingDraft = nil
-            isDraftUnreadable = false
-            draftErrorMessage = nil
-            return true
-        } catch {
-            draftErrorMessage = L10n.text("Could not remove the saved workout draft. Try again.")
-            return false
-        }
-    }
 
     func recentSessions(now: Date) async -> [StrengthSession] {
         do {
