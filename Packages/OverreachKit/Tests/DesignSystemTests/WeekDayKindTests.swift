@@ -49,6 +49,14 @@ struct WeekDayKindTests {
         #expect(day.displaySymbols == [symbol, Symbols.cycling])
     }
 
+    @Test func aRunBadgeKeepsTheRunOutOfTheCircle() {
+        let day = WeekDay(
+            id: 1, initial: "M", kind: .strengthDone, accessibilityLabel: "",
+            recordedActivitySymbols: [Symbols.strength, Symbols.run], runBadge: .done
+        )
+        #expect(day.displaySymbols == [Symbols.strength])
+    }
+
     @Test func strengthAndRunNeverShareASymbolOrColour() {
         #expect(WeekDayKind.plannedStrength.symbolName != WeekDayKind.plannedRun.symbolName)
         #expect(WeekDayKind.plannedStrength.color != WeekDayKind.plannedRun.color)

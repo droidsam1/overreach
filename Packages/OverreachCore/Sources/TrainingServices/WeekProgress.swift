@@ -40,7 +40,7 @@ public struct WeekProgress: Hashable, Sendable {
         public var state: WeekDayState {
             switch done {
             case .strength: return .strengthDone
-            case .run: return .runDone
+            case .run: return liftState ?? .runDone
             case .both: return .bothDone
             case .restLogged: return .restLogged
             case .nothing:
@@ -53,11 +53,37 @@ public struct WeekProgress: Hashable, Sendable {
             }
         }
 
+        /// The lift still to show on a day whose run is done. A past optional lift that was skipped is not shown.
+        private var liftState: WeekDayState? {
+            if missedStrength { return .missed }
+            if plannedStrength { return .plannedStrength }
+            return plannedOptionalStrength && day >= referenceDay ? .plannedOptionalStrength : nil
+        }
+
+        /// The run of a day whose circle shows a lift; `nil` when the circle already is the run, or there is none.
+        public var runBadge: WeekRunBadge? {
+            let showsLift = switch state {
+            case .strengthDone, .bothDone, .plannedStrength, .plannedOptionalStrength: true
+            case .missed: missedStrength
+            default: false
+            }
+            guard showsLift else { return nil }
+            if done == .run || done == .both { return .done }
+            if missedRun { return .missed }
+            if plannedRun { return .pending }
+            return plannedOptionalRun && day >= referenceDay ? .optional : nil
+        }
+
         public var displayState: WeekDayState {
             if done == .nothing, !isPlanned, !plannedOptionalStrength, !plannedOptionalRun, day < referenceDay {
                 return .restImplied
             }
             return state
+        }
+
+        /// What a day shows given the sports recorded on it: cycling or swimming alone never reads as rest.
+        public func displayState(recorded sports: [RecordedSport]) -> WeekDayState {
+            displayState(recordedCardio: !sports.isEmpty && sports.allSatisfy { $0 == .cycling || $0 == .swimming })
         }
 
         /// Include recorded cardio in the display without crediting it to a strength or running assignment.

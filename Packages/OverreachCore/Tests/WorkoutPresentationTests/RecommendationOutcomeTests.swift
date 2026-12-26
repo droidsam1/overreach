@@ -360,6 +360,21 @@ extension RecommendationOutcomeTests {
         #expect(actions(try await savedLog(session)) == [["ignored"]])
     }
 
+    @Test(arguments: [10, 8.5], [false, true])
+    func theReturningProposalReopensARatedSuggestedSet(sourceRPE: Double, changed: Bool) async throws {
+        let session = try await session()
+        complete(0, rpe: sourceRPE, in: session)
+        try show(session)
+        session.workout.setEffort(7, for: session.sets[1], in: session.exercise)
+        session.workout.setDone(false, set: session.sets[0], in: session.exercise)
+        #expect(actions(session.workout.recommendationLog) == [["withdrawn"]])
+        // 10 proposes a lower target and 8.5 is advice only, so swapping them changes the proposal.
+        complete(0, rpe: changed ? (sourceRPE == 10 ? 8.5 : 10) : sourceRPE, in: session)
+        #expect(actions(session.workout.recommendationLog) == [[changed ? "withdrawn" : "unresolved"]])
+        session.workout.setDone(true, set: session.sets[1], in: session.exercise)
+        #expect(actions(try await savedLog(session)) == [[changed ? "withdrawn" : "ignored"]])
+    }
+
     @Test(arguments: ["unrated", "unticked", "changed"])
     func ratingThenCorrectingTheSourceStillWithdraws(correction: String) async throws {
         let session = try await session()

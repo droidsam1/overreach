@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"$CLAUDE_PROJECT_DIR/scripts/hooks/protect-coaching-files.py\" ] || exit 0; if python3 -c '' 2>/dev/null; then exec python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/protect-coaching-files.py\"; else exec py -3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/protect-coaching-files.py\"; fi",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -25,6 +25,7 @@ public struct TodayWeek: Hashable, Sendable {
         /// Narrow weekday: "M", "T", "W"…
         public let label: String
         public let state: WeekDayState
+        public let runBadge: WeekRunBadge?
         public let recordedSports: [RecordedSport]
         public let isToday: Bool
         /// A small dot: a rest day of the strength rotation that suits an easy run. Nothing is planned for it.
@@ -92,20 +93,16 @@ extension TodayWeek {
             let full = day.day.startDate(in: calendar).formatted(style.weekday(.wide))
             // A window is for days with nothing planned or done; it never hides what the plan says.
             let sports = recordedByDay[day.day]?.recordedSports ?? []
-            let state = day.displayState(recordedCardio: recordedDayKeys.contains(day.day)
-                && sports.allSatisfy { $0 == .cycling || $0 == .swimming })
+            let state = day.displayState(recorded: sports)
             let window = today.runWindowDays.contains(day.day) && day.done == .nothing && !day.isPlanned
                 && sports.isEmpty
-            let cardioNote = state != .cardioDone && !sports.isEmpty
-                ? ". " + recordedLabel(sports) : ""
             let windowNote = window ? ". " + L10n.text("Good day for an easy run") : ""
             return DayCell(
-                id: day.day, label: label, state: state, recordedSports: sports,
+                id: day.day, label: label, state: state, runBadge: day.runBadge, recordedSports: sports,
                 isToday: day.isToday, hasRunWindow: window,
                 accessibilityLabel: state.accessibilityLabel(
-                    weekday: full, isToday: day.isToday,
-                    overridingText: state == .cardioDone ? recordedLabel(sports) : nil
-                ) + cardioNote + windowNote
+                    weekday: full, isToday: day.isToday, recorded: sports, runBadge: day.runBadge
+                ) + windowNote
             )
         }
         let planned = progress.runsPlanned + (strengthAvailable ? progress.strengthPlanned : 0)
@@ -133,10 +130,6 @@ extension TodayWeek {
             session: session(today, progress: progress, format: format),
             completedSessions: completedSessions, plannedOccurrences: plannedOccurrences
         )
-    }
-
-    private static func recordedLabel(_ sports: [RecordedSport]) -> String {
-        L10n.format("Recorded: {1}", sports.map(\.displayName).formatted(.list(type: .and)))
     }
 
     static func recordedCardio(

@@ -268,7 +268,8 @@ struct TodayWeekCard: View {
             id: id, initial: cell.label, kind: kind, accessibilityLabel: cell.accessibilityLabel,
             isToday: cell.isToday,
             marksRunWindow: cell.hasRunWindow,
-            recordedActivitySymbols: cell.recordedSports.map(\.symbolName)
+            recordedActivitySymbols: cell.recordedSports.map(\.symbolName),
+            runBadge: cell.runBadge.map(WeekRunBadgeKind.init)
         )
     }
 }

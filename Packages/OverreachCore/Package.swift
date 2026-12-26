@@ -9,6 +9,7 @@ let package = Package(
         .executable(name: "overreach-coach", targets: ["OverreachCoach"]),
         .executable(name: "muscle-balance-replay", targets: ["MuscleBalanceReplay"]),
         .executable(name: "circadian-replay", targets: ["CircadianReplay"]),
+        .executable(name: "recommendation-replay", targets: ["RecommendationReplay"]),
         .library(name: "Domain", targets: ["Domain"]),
         .library(name: "Analytics", targets: ["Analytics"]),
         .library(name: "StrongImport", targets: ["StrongImport"]),
@@ -36,6 +37,7 @@ let package = Package(
         .executableTarget(name: "OverreachCoach", dependencies: ["AIExchange", "Domain"]),
         .executableTarget(name: "MuscleBalanceReplay", dependencies: ["Analytics", "Domain"]),
         .executableTarget(name: "CircadianReplay", dependencies: ["Analytics", "Domain", "TrainingServices"]),
+        .executableTarget(name: "RecommendationReplay", dependencies: ["Analytics", "Domain"]),
         // Entities and protocols. Depends on nothing.
         .target(name: "Domain"),
         // Deterministic training analytics (load, progression, readiness).
@@ -111,6 +113,7 @@ let package = Package(
         .testTarget(name: "AnalyticsTests", dependencies: ["Analytics", "Domain"]),
         .testTarget(name: "TrainingServicesTests", dependencies: ["TrainingServices", "Analytics", "Domain"]),
         .testTarget(name: "ReportsTests", dependencies: ["Reports", "Domain"]),
+        .testTarget(name: "RecommendationReplayTests", dependencies: ["RecommendationReplay", "Analytics", "Domain"]),
         .testTarget(name: "AIExchangeTests", dependencies: ["AIExchange", "Analytics", "Domain", "Fixtures"]),
         .testTarget(name: "StrongImportTests", dependencies: ["StrongImport", "Domain"]),
         .testTarget(

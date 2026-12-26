@@ -121,6 +121,24 @@ struct WeekReplanTests {
         #expect(propose(inputs) == nil)
     }
 
+    @Test func aMissedWeekWithOnlyRaceDayAvailableKeepsTheRaceAlone() throws {
+        let easy = run(-7, .easy, minutes: 30)
+        let intervals = run(-5, .intervals)
+        let long = run(-3, .long, minutes: 100)
+        let race = PlannedRun(day: day(4), purpose: .race, distanceMeters: 10_000, racePriority: .primary)
+        var inputs = WeekReplanner.Inputs(
+            goal: goal(runs: [easy, intervals, long, race]), recordedRuns: [recording(-10, minutes: 60)],
+            unavailableDays: Set((0...3).map(day))
+        )
+        #expect(propose(inputs) == nil)
+
+        inputs.unavailableDays.remove(today)
+        let proposal = try #require(propose(inputs))
+        #expect(proposal.changes == [.moveRun(id: intervals.id, from: day(-5), target: today)])
+        #expect(proposal.runs.first { $0.id == race.id } == race)
+        #expect(proposal.notMadeUp == [.notMadeUp(id: long.id, day: day(-3), because: .raceSoon)])
+    }
+
     @Test func aMissedLongRunIsNotAddedInRaceWeek() throws {
         let missedLong = run(-3, .long, minutes: 100)
         let missedIntervals = run(-2, .intervals)

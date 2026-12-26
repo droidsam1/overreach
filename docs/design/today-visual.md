@@ -34,7 +34,9 @@ Today and the charts all read it). Green, amber and red are states and never mea
 done, solid outline = required planned, dashed outline and faded symbol = optional, neutral outline = missed, a quiet
 labelled outline = implied rest, teal = logged rest, a tiny dot = empty. The symbol and colour name the activity (a
 planned run is a blue runner, a planned lift a violet dumbbell). Today is a separate halo and bold weekday initial
-around the day's state. A one-line legend names the encodings. Never add a per-screen day enum or map a state in a feature.
+around the day's state. On a day with a lift and a run, the circle shows the lift and a `WeekRunBadge` the run (filled =
+done, solid ring = required, dashed ring = optional, neutral ring = missed). A one-line legend under the strip names the
+encodings. Never add a per-screen day enum or map a state in a feature.
 `scripts/check-repo.py` and the tests in `DomainDisplayTests` and `DesignSystemTests` enforce it.
 
 Done takes the colour of what was done (`StatusTone.completed(_:)`): strength violet, run blue, walk pink, rest teal.

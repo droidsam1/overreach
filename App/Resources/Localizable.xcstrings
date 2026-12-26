@@ -10634,6 +10634,23 @@
         }
       }
     },
+    "Filled = done · Outline = planned · Dashed = optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relleno = hecho · Contorno = planificado · Discontinuo = opcional"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recheo = feito · Contorno = planificado · Descontinuo = opcional"
+          }
+        }
+      }
+    },
     "Filters": {
       "extractionState": "manual",
       "localizations": {
@@ -26681,6 +26698,23 @@
         }
       }
     },
+    "Run missed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera perdida"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira perdida"
+          }
+        }
+      }
+    },
     "Run on {1}, {2} min": {
       "extractionState": "manual",
       "localizations": {
@@ -26694,6 +26728,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreira do {1}, {2} min"
+          }
+        }
+      }
+    },
+    "Run planned": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera planificada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira planificada"
           }
         }
       }
@@ -30574,6 +30625,23 @@
         }
       }
     },
+    "Strength missed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza perdida"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza perdida"
+          }
+        }
+      }
+    },
     "Strength order: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -30621,6 +30689,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plan de forza"
+          }
+        }
+      }
+    },
+    "Strength planned": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza planificada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza planificada"
           }
         }
       }
@@ -42181,6 +42266,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}, hoxe: {2}"
+          }
+        }
+      }
+    },
+    "{1}, {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, {2}"
           }
         }
       }

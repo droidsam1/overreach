@@ -72,8 +72,7 @@ extension RecommendationLog {
                   first.action == Self.unresolved || first.action == Outcome.withdrawn else { continue }
             let exercise = exercises.first { $0.id == record.entryID }
             // Rating the suggested set before ticking it hides the row, but the suggestion still stands.
-            let isRated = first.action == Self.unresolved
-                && exercise?.sets.contains { $0.id == first.setID && $0.rpe != nil } == true
+            let isRated = exercise?.sets.contains { $0.id == first.setID && $0.rpe != nil } == true
             let adjustment = (isRated ? exercise?.clearingEffort(of: first.setID) : exercise).flatMap(current)
             let isSamePair = adjustment.map {
                 !$0.isApplied && $0.setID == first.setID && $0.sourceID == record.sourceSetID
