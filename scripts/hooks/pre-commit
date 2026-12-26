@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Check repository rules against the staged snapshot without changing the index."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+def main():
+    unmerged = subprocess.check_output(["git", "ls-files", "--unmerged"])
+    if unmerged:
+        print("pre-commit: resolve unmerged index entries first.", file=sys.stderr)
+        return 1
+    with tempfile.TemporaryDirectory(prefix="overreach-pre-commit-") as directory:
+        snapshot = Path(directory).resolve()
+        # Git uses the trailing slash literally when prepending the destination.
+        subprocess.run(["git", "checkout-index", "--all", "--prefix=" + snapshot.as_posix() + "/"], check=True)
+        env = os.environ.copy()
+        # Hooks inherit Git variables pointing at the source repository.
+        for key in list(env):
+            if key.startswith("GIT_"):
+                del env[key]
+        subprocess.run(["git", "init", "--quiet"], cwd=snapshot, env=env, check=True)
+        subprocess.run(["git", "-c", "core.autocrlf=false", "add", "--force", "--all"],
+                       cwd=snapshot, env=env, check=True)
+        return subprocess.run([sys.executable, "scripts/check-repo.py"], cwd=snapshot, env=env).returncode
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"pre-commit: {error}", file=sys.stderr)
+        sys.exit(1)

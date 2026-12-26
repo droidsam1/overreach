@@ -28,7 +28,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 23. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
 31. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
 32. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
-35. [#775](https://github.com/droidsam1/overreach/issues/775) — Check repository rules against staged changes before committing.
 36. [#774](https://github.com/droidsam1/overreach/issues/774) — Run fast local checks when Claude Code stops.
 37. [#776](https://github.com/droidsam1/overreach/issues/776) — Wire repository guardrails into Codex hooks.
 38. [#777](https://github.com/droidsam1/overreach/issues/777) — Protect generated coaching fixtures from direct edits.
