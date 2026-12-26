@@ -196,6 +196,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         let identifier = "\(screen)|\(config)"
         var findings: [String] = []
         var unlisted: [String] = []
+        var viewportExceptions: [Int: Int] = [:]
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
                 let element = issue.element
@@ -216,7 +217,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                 let parts = config.split(separator: "/").map(String.init)
                 let match = exceptions.indices.first { index in
                     let exception = exceptions[index]
-                    return usedExceptions[index, default: 0] < exception.maximumOccurrences
+                    return viewportExceptions[index, default: 0] < exception.maximumOccurrences
                         && exception.screen == screen
                         && parts.count == 3 && exception.device == parts[0]
                         && exception.appearance == parts[1] && exception.textSize == parts[2]
@@ -246,6 +247,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                     self.add(screenshot)
                 }
                 if let match {
+                    viewportExceptions[match, default: 0] += 1
                     usedExceptions[match, default: 0] += 1
                 } else {
                     unlisted.append(finding)
