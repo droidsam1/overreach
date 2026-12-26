@@ -103,26 +103,39 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
     public let id: CalendarDay
     public let initial: String
     public let state: WeekDayState
+    public let runBadge: WeekRunBadge?
+    public let recordedSports: [RecordedSport]
     public let isToday: Bool
     public let accessibilityLabel: String
 
-    init(_ day: WeekProgress.Day, calendar: Calendar) {
+    init(_ day: WeekProgress.Day, recorded: [RecordedSport], calendar: Calendar) {
         id = day.day
         let date = day.day.startDate(in: calendar)
         let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
         initial = date.formatted(style.weekday(.narrow))
         let weekday = date.formatted(style.weekday(.wide))
-        state = day.displayState
+        // The sports of the day, as Today lists them: what the week counted as done, and the recorded ones.
+        var sports = Set(recorded)
+        if day.done == .strength || day.done == .both { sports.insert(.strength) }
+        if day.done == .run || day.done == .both { sports.insert(.running) }
+        recordedSports = RecordedSport.orderedUnique(sports)
+        state = day.displayState(recorded: recordedSports)
+        runBadge = day.runBadge
         isToday = day.isToday
-        accessibilityLabel = state.accessibilityLabel(weekday: weekday, isToday: day.isToday)
+        accessibilityLabel = state.accessibilityLabel(
+            weekday: weekday, isToday: day.isToday, recorded: recordedSports, runBadge: day.runBadge
+        )
     }
 
     public init(
-        id: CalendarDay, initial: String, state: WeekDayState, isToday: Bool, accessibilityLabel: String
+        id: CalendarDay, initial: String, state: WeekDayState, isToday: Bool, accessibilityLabel: String,
+        runBadge: WeekRunBadge? = nil, recordedSports: [RecordedSport] = []
     ) {
         self.id = id
         self.initial = initial
         self.state = state
+        self.runBadge = runBadge
+        self.recordedSports = recordedSports
         self.isToday = isToday
         self.accessibilityLabel = accessibilityLabel
     }
@@ -142,7 +155,9 @@ extension PlanModel {
     }
 
     public var weekDays: [PlanWeekDay] {
-        weekProgress?.days.map { PlanWeekDay($0, calendar: calendar) } ?? []
+        weekProgress?.days.map {
+            PlanWeekDay($0, recorded: recordedSports(on: $0.day), calendar: calendar)
+        } ?? []
     }
 
     /// This week's sessions and the block's week, for the top of Plan. `nil` without a plan.
@@ -224,7 +239,8 @@ extension PlanModel {
                 currentBlock: declaredCalendarBlock(at: now),
                 blockPeriodEnd: declaredCalendarBlock(at: now).flatMap {
                     PlanSchedule.effectiveEnd(of: $0, among: profile.declaredBlocks, calendar: calendar)
-                }
+                },
+                recordedCardioDays: recentCardioDays
             ), now: now, sessionsAvailable: weekSessionsAvailable, calendar: calendar
         ).progress
     }
