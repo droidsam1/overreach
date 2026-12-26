@@ -78,8 +78,11 @@ def evidence(repo, pr):
         if initial == final:
             added = 0
         else:
-            comparison = gh(f"{root}/compare/{initial}...{final}")
-            added = comparison["ahead_by"] if comparison["status"] == "ahead" else None
+            try:
+                comparison = gh(f"{root}/compare/{initial}...{final}")
+                added = comparison["ahead_by"] if comparison["status"] == "ahead" else None
+            except (subprocess.CalledProcessError, KeyError, ValueError):
+                added = None
         try:
             required = gh(f"{root}/branches/{quote(pr['base']['ref'], safe='')}/protection/required_status_checks")
             names = set(required["contexts"])

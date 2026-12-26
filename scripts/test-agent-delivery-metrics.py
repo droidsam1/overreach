@@ -54,6 +54,15 @@ class EvidenceTests(unittest.TestCase):
         self.history[0]["created_at"] = "2026-01-01T00:00:03Z"
         self.assertEqual(self.evaluate(), (True, 3))
 
+    def test_compare_failure_preserves_ci_coverage(self):
+        original = self.response
+        def response(path, paginate=False):
+            if "/compare/" in path:
+                raise metrics.subprocess.CalledProcessError(1, "gh")
+            return original(path, paginate)
+        with patch.object(metrics, "gh", side_effect=response):
+            self.assertEqual(metrics.evidence("owner/repo", self.pr), (True, None))
+
     def test_rerun_uses_first_attempt(self):
         self.conclusion = "failure"
         self.assertEqual(self.evaluate(), (False, 3))
