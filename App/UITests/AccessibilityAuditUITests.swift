@@ -175,7 +175,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     private func audit(_ app: XCUIApplication, screen: String, config: String, exceptions: [Exception]) {
         usedExceptions = [:]
         auditViewport(app, screen: screen, config: config, exceptions: exceptions)
-        for (index, exception) in exceptions.enumerated() where exception.matches(screen: screen, config: config) && exception.unattributedReason == nil {
+        for (index, exception) in exceptions.enumerated() where exception.matches(screen: screen, config: config) {
             XCTAssertGreaterThan(usedExceptions[index, default: 0], 0,
                                  "Every exception must match at least once on \(screen)|\(config)")
         }
