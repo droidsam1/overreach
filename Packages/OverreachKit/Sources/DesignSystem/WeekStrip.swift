@@ -102,7 +102,7 @@ public struct WeekStrip: View {
                         .accessibilityIdentifier(["week.strip.day", String(day.id)].joined(separator: "."))
                 }
             }
-            Text("Filled = done · Outline = planned · Dashed = optional")
+            Text("Filled = done Â· Outline = planned Â· Dashed = optional")
                 .font(.subheadline)
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
