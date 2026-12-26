@@ -2,6 +2,8 @@
 
 Reviewed 2026-11-20. This targeted review supports the [hybrid planning backlog](design/readiness-and-hybrid-planning.md). Use the study population, measurement protocol and outcome to judge applicability. Follow the evidence policy when promoting a finding or heuristic into the rule register. [Evidence policy](adr/0012-evidence-based-rules.md) · [Rule register](evidence.md) · [November evidence review](evidence-review-2026-11.md) · [HRV measurement](adr/0025-hrv-one-series-per-metric.md)
 
+See the [paired strength and running replay](recovery-replay.md) for Today actions, workout targets and symptom advice.
+
 ## What several days of low HRV can tell us
 
 Heart rate variability measures how much the time between heartbeats varies. A sustained drop in comparable readings can flag a change in cardiac autonomic regulation. In a training context it can justify considering recovery and asking how the athlete feels. Interpretation depends on the athlete's baseline, the metric and recording conditions, and other events and measurements. Two endurance interventions used individual HRV to guide intensity. A subsequent methodological meta-analysis found uncertain pooled benefits for aerobic capacity and endurance performance versus predetermined training. This supports testing HRV as one input to endurance autoregulation. Transfer to strength prescriptions and the app's specific baseline and traffic-light thresholds requires separate validation. [Kiviniemi et al., endurance intervention](https://pubmed.ncbi.nlm.nih.gov/17849143/) · [Vesterinen et al., recreational runners](https://pubmed.ncbi.nlm.nih.gov/26909534/) · [Manresa-Rocamora et al., meta-analysis](https://doi.org/10.3390/ijerph181910299)
