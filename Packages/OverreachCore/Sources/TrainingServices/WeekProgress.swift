@@ -40,7 +40,7 @@ public struct WeekProgress: Hashable, Sendable {
         public var state: WeekDayState {
             switch done {
             case .strength: return .strengthDone
-            case .run: return .runDone
+            case .run: return liftState ?? .runDone
             case .both: return .bothDone
             case .restLogged: return .restLogged
             case .nothing:
@@ -51,6 +51,27 @@ public struct WeekProgress: Hashable, Sendable {
                 if plannedOptionalRun { return .plannedOptionalRun }
                 return .empty
             }
+        }
+
+        /// The lift still to show on a day whose run is done. A past optional lift that was skipped is not shown.
+        private var liftState: WeekDayState? {
+            if missedStrength { return .missed }
+            if plannedStrength { return .plannedStrength }
+            return plannedOptionalStrength && day >= referenceDay ? .plannedOptionalStrength : nil
+        }
+
+        /// The run of a day whose circle shows a lift; `nil` when the circle already is the run, or there is none.
+        public var runBadge: WeekRunBadge? {
+            let showsLift = switch state {
+            case .strengthDone, .bothDone, .plannedStrength, .plannedOptionalStrength: true
+            case .missed: missedStrength
+            default: false
+            }
+            guard showsLift else { return nil }
+            if done == .run || done == .both { return .done }
+            if missedRun { return .missed }
+            if plannedRun { return .pending }
+            return plannedOptionalRun && day >= referenceDay ? .optional : nil
         }
 
         public var displayState: WeekDayState {

@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- The week strip shows the run on days that also have a lift (a small badge: done, planned, optional or missed) and has a one-line legend.
 - Next-set suggestions are recorded with each workout on the iPhone and in backups: what was shown or applied
   automatically and what you did with it. Settings can turn recording off, and can start each new workout with
   automatic adjustment, which stays off until you choose it. Backups made now need this version or later (#844).

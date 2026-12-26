@@ -103,6 +103,7 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
     public let id: CalendarDay
     public let initial: String
     public let state: WeekDayState
+    public let runBadge: WeekRunBadge?
     public let isToday: Bool
     public let accessibilityLabel: String
 
@@ -113,16 +114,19 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
         initial = date.formatted(style.weekday(.narrow))
         let weekday = date.formatted(style.weekday(.wide))
         state = day.displayState
+        runBadge = day.runBadge
         isToday = day.isToday
-        accessibilityLabel = state.accessibilityLabel(weekday: weekday, isToday: day.isToday)
+        accessibilityLabel = state.accessibilityLabel(weekday: weekday, isToday: day.isToday, runBadge: day.runBadge)
     }
 
     public init(
-        id: CalendarDay, initial: String, state: WeekDayState, isToday: Bool, accessibilityLabel: String
+        id: CalendarDay, initial: String, state: WeekDayState, isToday: Bool, accessibilityLabel: String,
+        runBadge: WeekRunBadge? = nil
     ) {
         self.id = id
         self.initial = initial
         self.state = state
+        self.runBadge = runBadge
         self.isToday = isToday
         self.accessibilityLabel = accessibilityLabel
     }

@@ -20,10 +20,29 @@ extension WeekDayState {
     }
 
     /// "Wednesday, today: Planned" or "Tuesday: Run done".
-    public func accessibilityLabel(weekday: String, isToday: Bool, overridingText: String? = nil) -> String {
-        let description = overridingText ?? text
+    public func accessibilityLabel(
+        weekday: String, isToday: Bool, overridingText: String? = nil, runBadge: WeekRunBadge? = nil
+    ) -> String {
+        let description = overridingText ?? description(runBadge: runBadge)
         return isToday
             ? L10n.format("{1}, today: {2}", weekday, description)
             : L10n.format("{1}: {2}", weekday, description)
+    }
+
+    /// Names both parts of a day with a lift and a run.
+    private func description(runBadge: WeekRunBadge?) -> String {
+        guard let runBadge, self != .bothDone else { return text }
+        let lift = switch self {
+        case .plannedStrength: L10n.text("Strength planned")
+        case .missed: L10n.text("Strength missed")
+        default: text
+        }
+        let run = switch runBadge {
+        case .done: L10n.text("Run done")
+        case .pending: L10n.text("Run planned")
+        case .optional: L10n.text("Optional run")
+        case .missed: L10n.text("Run missed")
+        }
+        return L10n.format("{1}, {2}", lift, run)
     }
 }

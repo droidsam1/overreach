@@ -55,17 +55,19 @@ public struct WeekDay: Identifiable, Sendable {
     /// A small dot under the circle: a day that suits an easy run. It adds no block and no new circle kind.
     public let marksRunWindow: Bool
     public let recordedActivitySymbols: [String]
+    public let runBadge: WeekRunBadgeKind?
 
     /// A planned or logged-rest symbol stays visible alongside any workouts that were recorded.
     var displaySymbols: [String] {
-        let recorded = recordedActivitySymbols
+        // The badge already shows the run, so the circle does not repeat it.
+        let recorded = recordedActivitySymbols.filter { runBadge == nil || $0 != Symbols.run }
         guard let status = kind.symbolName, recorded.isEmpty || !kind.isFilled else { return recorded }
         return recorded.contains(status) ? recorded : [status] + recorded
     }
 
     public init(
         id: Int, initial: String, kind: WeekDayKind, accessibilityLabel: String, isToday: Bool = false,
-        marksRunWindow: Bool = false, recordedActivitySymbols: [String] = []
+        marksRunWindow: Bool = false, recordedActivitySymbols: [String] = [], runBadge: WeekRunBadgeKind? = nil
     ) {
         self.id = id
         self.initial = initial
@@ -73,6 +75,7 @@ public struct WeekDay: Identifiable, Sendable {
         self.isToday = isToday
         self.marksRunWindow = marksRunWindow
         self.recordedActivitySymbols = recordedActivitySymbols
+        self.runBadge = runBadge
         self.accessibilityLabel = accessibilityLabel
     }
 }
@@ -86,10 +89,16 @@ public struct WeekStrip: View {
     }
 
     public var body: some View {
-        HStack(spacing: Spacing.xSmall) {
-            ForEach(days) { day in
-                DayCell(day: day)
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            HStack(spacing: Spacing.xSmall) {
+                ForEach(days) { day in
+                    DayCell(day: day)
+                }
             }
+            Text("Filled = done · Outline = planned · Dashed = optional")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -108,6 +117,11 @@ private struct DayCell: View {
             circle
                 .frame(maxWidth: min(diameter, 60), maxHeight: min(diameter, 60))
                 .aspectRatio(1, contentMode: .fit)
+                .overlay(alignment: .bottomTrailing) {
+                    if let badge = day.runBadge {
+                        WeekRunBadgeView(kind: badge).offset(x: 5, y: 5)
+                    }
+                }
             Circle()
                 .fill(day.marksRunWindow ? ActivityPalette.run : Color.clear)
                 .frame(width: 5, height: 5)
@@ -192,7 +206,10 @@ private let previewDays: [WeekDay] = [
     .init(id: 1, initial: "T", kind: .runDone, accessibilityLabel: "Tuesday: run done"),
     .init(id: 2, initial: "W", kind: .restLogged, accessibilityLabel: "Wednesday: rest logged"),
     .init(id: 3, initial: "T", kind: .plannedRun, accessibilityLabel: "Thursday, today: planned run", isToday: true),
-    .init(id: 4, initial: "F", kind: .plannedStrength, accessibilityLabel: "Friday: strength planned"),
+    .init(
+        id: 4, initial: "F", kind: .plannedStrength, accessibilityLabel: "Friday: strength planned, optional run",
+        runBadge: .optional
+    ),
     .init(id: 5, initial: "S", kind: .plannedRun, accessibilityLabel: "Saturday: run planned"),
     .init(id: 6, initial: "S", kind: .plannedOptionalRun, accessibilityLabel: "Sunday: optional run"),
 ]

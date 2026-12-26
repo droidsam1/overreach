@@ -15,7 +15,7 @@ struct PlanWeekStrip: View {
         let kind = WeekDayKind(day.state, isToday: day.isToday)
         return WeekDay(
             id: day.id.hashValue, initial: day.initial, kind: kind, accessibilityLabel: day.accessibilityLabel,
-            isToday: day.isToday
+            isToday: day.isToday, runBadge: day.runBadge.map(WeekRunBadgeKind.init)
         )
     }
 }

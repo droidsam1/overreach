@@ -25,6 +25,7 @@ public struct TodayWeek: Hashable, Sendable {
         /// Narrow weekday: "M", "T", "W"…
         public let label: String
         public let state: WeekDayState
+        public let runBadge: WeekRunBadge?
         public let recordedSports: [RecordedSport]
         public let isToday: Bool
         /// A small dot: a rest day of the strength rotation that suits an easy run. Nothing is planned for it.
@@ -100,11 +101,11 @@ extension TodayWeek {
                 ? ". " + recordedLabel(sports) : ""
             let windowNote = window ? ". " + L10n.text("Good day for an easy run") : ""
             return DayCell(
-                id: day.day, label: label, state: state, recordedSports: sports,
+                id: day.day, label: label, state: state, runBadge: day.runBadge, recordedSports: sports,
                 isToday: day.isToday, hasRunWindow: window,
                 accessibilityLabel: state.accessibilityLabel(
                     weekday: full, isToday: day.isToday,
-                    overridingText: state == .cardioDone ? recordedLabel(sports) : nil
+                    overridingText: state == .cardioDone ? recordedLabel(sports) : nil, runBadge: day.runBadge
                 ) + cardioNote + windowNote
             )
         }
