@@ -42,6 +42,6 @@ enum ReplayOutput: CaseIterable {
             let rules = MuscleBalanceFinding.Rule.allCases.map(\.rawValue)
             guard rules.contains(values.removeFirst()) else { return false }
         }
-        return values.allSatisfy { $0.isEmpty || $0.wholeMatch(of: /\d{1,6}(\.\d{1,2})?/) != nil }
+        return values.allSatisfy { $0.isEmpty || $0.wholeMatch(of: /-?\d{1,6}(\.\d{1,2})?/) != nil }
     }
 }

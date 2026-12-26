@@ -182,7 +182,7 @@ private func report(_ sessions: [StrengthSession]) throws -> String {
             + "\(MuscleBalanceFinding.Rule.allCases[0].rawValue),1,1,2,6\r\n"
         let circadian = "window,nights,sessions,sri,midpoint_sd_min,weekend_shift_min,training_sd_min,"
             + "effort_assessed,hard,near_bed,irregular_sleep,midpoint_fallback,"
-            + "weekend_shift,variable_training,late_hard\n1,20,8,81.50,,30.00,,6,2,,0,,0,,\n"
+            + "weekend_shift,variable_training,late_hard\n1,20,8,-12.50,,-45.00,,6,2,,0,,0,,\n"
         let files = [
             "b": try backup([]),
             // Windows PowerShell redirection.
@@ -196,7 +196,7 @@ private func report(_ sessions: [StrengthSession]) throws -> String {
         #expect(text.contains("## Muscle-balance replay"))
         #expect(text.contains(",1,1,2,6\n```"))
         #expect(text.contains("## Circadian replay"))
-        #expect(text.contains("1,20,8,81.50,,30.00,,6,2,,0,,0,,\n```"))
+        #expect(text.contains("1,20,8,-12.50,,-45.00,,6,2,,0,,0,,\n```"))
     }
 
     @Test(arguments: [

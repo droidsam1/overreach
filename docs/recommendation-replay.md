@@ -36,6 +36,15 @@ swift run --package-path Packages/OverreachCore recommendation-replay /path/to/b
   --muscle-balance /path/to/muscle.csv --circadian /path/to/circadian.csv
 ```
 
+In Windows PowerShell with Docker, the same three commands are:
+
+```powershell
+function Invoke-Replay { docker run --rm -v "${PWD}:/src" -v "C:\path\to\backup-folder:/backup:ro" -v overreach-swift-build:/build -w /src swift:6.0 swift run --package-path Packages/OverreachCore --scratch-path /build @args }
+Invoke-Replay muscle-balance-replay /backup/Overreach-backup.json > C:\path\to\backup-folder\muscle.csv
+Invoke-Replay circadian-replay Europe/Madrid /backup/Overreach-backup.json > C:\path\to\backup-folder\circadian.csv
+Invoke-Replay recommendation-replay /backup/Overreach-backup.json --muscle-balance /backup/muscle.csv --circadian /backup/circadian.csv
+```
+
 A file that does not have the shape of a replay output is refused. The circadian output has one row per 28-day
 window, newest first, without dates. It does summarise your sleep regularity, so leave it out if you do not want to
 publish that.
