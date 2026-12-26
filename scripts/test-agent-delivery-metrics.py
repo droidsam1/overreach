@@ -59,6 +59,18 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(self.evaluate(), (False, 3))
         self.assertTrue(any("/attempts/1/jobs?" in path for path in self.calls))
 
+    def test_deleted_branch_without_pr_associations(self):
+        self.pr["merged_at"] = "2026-01-02T00:00:00Z"
+        self.pr["head"]["repo"] = {"full_name": "owner/repo"}
+        self.history[0]["pull_requests"] = []
+        self.history[0]["head_repository"] = {"full_name": "owner/repo"}
+        self.assertEqual(self.evaluate(), (True, 3))
+        self.history[0]["head_repository"] = {"full_name": "other/repo"}
+        self.assertEqual(self.evaluate(), (None, None))
+        self.history[0]["head_repository"] = {"full_name": "owner/repo"}
+        self.history[0]["created_at"] = "2026-01-03T00:00:00Z"
+        self.assertEqual(self.evaluate(), (None, None))
+
     def test_force_push_is_unknown(self):
         self.timeline = [{"event": "head_ref_force_pushed"}]
         self.assertEqual(self.evaluate(), (None, None))

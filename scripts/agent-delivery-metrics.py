@@ -47,7 +47,19 @@ def evidence(repo, pr):
             return None, None
         branch = quote(pr["head"]["ref"], safe="")
         history = runs(f"{root}/actions/runs?event=pull_request&branch={branch}&per_page=100")
-        history = [run for run in history if any(p["number"] == number for p in run["pull_requests"])]
+        def belongs(run):
+            associations = run.get("pull_requests", [])
+            if associations:
+                return any(p["number"] == number for p in associations)
+            # GitHub can omit PR associations after the branch is deleted.
+            # The branch filter, repository and PR lifetime constrain fallback
+            # candidates; the opening-head proof below still applies.
+            head_repo = (pr["head"].get("repo") or {}).get("full_name")
+            run_repo = (run.get("head_repository") or {}).get("full_name")
+            return bool(head_repo and head_repo == run_repo and pr.get("merged_at")
+                        and pr["created_at"] <= run["created_at"] <= pr["merged_at"])
+
+        history = [run for run in history if belongs(run)]
         if not history:
             return None, None
         # Runs may start seconds after opening. Accept the earliest run only
