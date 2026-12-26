@@ -15,7 +15,8 @@ struct WeekRunBadgeView: View {
             switch kind {
             case .done: Circle().fill(ActivityPalette.run)
             case .pending: Circle().strokeBorder(ActivityPalette.run, lineWidth: 1.5)
-            case .optional: Circle().strokeBorder(ActivityPalette.run, style: StrokeStyle(lineWidth: 1.5, dash: [2, 1.5]))
+            case .optional:
+                Circle().strokeBorder(ActivityPalette.run, style: StrokeStyle(lineWidth: 1.5, dash: [2, 1.5]))
             case .missed: Circle().strokeBorder(Color.secondary, lineWidth: 1)
             }
             Image(systemName: Symbols.run)

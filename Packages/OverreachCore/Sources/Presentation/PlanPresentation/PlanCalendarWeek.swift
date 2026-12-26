@@ -13,7 +13,9 @@ extension PlanModel {
             let dayRows = rows.filter { $0.day == day && !$0.isRest && !$0.isPostponed }
             let hasStrength = dayRows.contains { if case .strength = $0 { true } else { false } }
             let hasRun = dayRows.contains { if case .run = $0 { true } else { false } }
-            let hasRequiredRun = dayRows.contains { if case let .run(row) = $0 { !row.entry.isOptional } else { false } }
+            let hasRequiredRun = dayRows.contains {
+                if case let .run(row) = $0 { !row.entry.isOptional } else { false }
+            }
             let runBadge: WeekRunBadge? = hasStrength && hasRun ? (hasRequiredRun ? .pending : .optional) : nil
             let state: WeekDayState = if hasStrength {
                 .plannedStrength
