@@ -51,7 +51,8 @@ The Assistant can hold a text conversation with one OpenAI-compatible server tha
    the rules of [ADR-0055](0055-offline-ai-coaching.md) before it is shown as a plan: a rejected one cannot be
    imported, and warnings and unavailable checks appear with it. It then goes through the existing importer, preview
    and explicit confirmation. Training advice given as prose cannot be checked and is labelled as not validated.
-   Running prescriptions also need a check against the longest recorded continuous run, which plan import waits for.
+   Plan import from chat also needs a new check of running prescriptions against the longest recorded continuous
+   run. The evaluation already records that distance and does not yet warn about it.
 8. **Wording.** Replies are shown as model text, apart from the app's recommendations, with the health disclaimer
    of [ADR-0052](0052-evidence-review-instead-of-clinical-sign-off.md). Readiness and pain guidance stay
    deterministic.
