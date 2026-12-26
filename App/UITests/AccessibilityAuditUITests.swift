@@ -184,7 +184,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                         && exception.screen == screen
                         && parts.count == 3 && exception.device == parts[0]
                         && exception.appearance == parts[1] && exception.textSize == parts[2]
-                        && exception.auditType == issue.auditType.rawValue
+                        && exception.auditType == UInt64(issue.auditType.rawValue)
                         && exception.observations.contains {
                             $0.label == label && $0.elementIdentifier == element?.identifier
                         }
@@ -264,7 +264,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         let device: String
         let appearance: String
         let textSize: String
-        let auditType: Int
+        let auditType: UInt64
         let observations: [Observation]
         let detail: String
         let maximumOccurrences: Int
