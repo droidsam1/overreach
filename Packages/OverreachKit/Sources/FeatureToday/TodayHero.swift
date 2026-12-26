@@ -117,6 +117,7 @@ struct TodayHero<Action: View>: View {
                 } else {
                     StatusBadge(title: model.readinessTitle, tone: tone, font: .title3).accessibilitySortPriority(1)
                     Text(displayedTitle)
+                        .foregroundStyle(.primary)
                         .accessibilityIdentifier("today.verdict")
                         .font(.title2.weight(.heavy))
                         .accessibilityAddTraits(.isHeader)
@@ -126,7 +127,7 @@ struct TodayHero<Action: View>: View {
                     if let pain = model.visiblePainGuidance { painLink(pain) }
                 }
                 if let review = model.additionalReviewReason(continuing: continuing) {
-                    Text(verbatim: review).font(.subheadline)
+                    Text(verbatim: review).font(.subheadline).foregroundStyle(.primary)
                 }
                 if let pending = model.pendingRotationSummary {
                     Text(verbatim: pending).font(.subheadline).foregroundStyle(.primary)

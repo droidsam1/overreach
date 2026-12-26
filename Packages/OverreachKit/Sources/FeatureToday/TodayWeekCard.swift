@@ -95,7 +95,7 @@ struct TodayWeekCard: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(session.recordedSports.map(\.accessibilityName).formatted(.list(type: .and)))
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: session.title).font(.headline)
+                Text(verbatim: session.title).font(.headline).foregroundStyle(.primary)
                 Text(verbatim: session.date).font(.subheadline).foregroundStyle(.primary)
             }
             Spacer(minLength: Spacing.small)
@@ -112,7 +112,7 @@ struct TodayWeekCard: View {
         return HStack(spacing: Spacing.small + Spacing.xSmall) {
             IconTile(symbolName: isRun ? Symbols.run : Symbols.strength, color: color)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: occurrence.title).font(.headline)
+                Text(verbatim: occurrence.title).font(.headline).foregroundStyle(.primary)
                 Text(verbatim: occurrence.date).font(.subheadline).foregroundStyle(.primary)
             }
             Spacer(minLength: Spacing.small)
@@ -237,7 +237,7 @@ struct TodayWeekCard: View {
                 Text(verbatim: originalTitle).font(.subheadline).foregroundStyle(.primary).strikethrough()
                     .accessibilityLabel(L10n.format("Planned: {1}", originalTitle))
             }
-            Text(verbatim: title).font(.headline)
+            Text(verbatim: title).font(.headline).foregroundStyle(.primary)
             if let detail {
                 Text(verbatim: detail)
                     .font(.subheadline)
