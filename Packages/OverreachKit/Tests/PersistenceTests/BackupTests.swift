@@ -1,7 +1,9 @@
 import Domain
 import Foundation
-import Persistence
+import SwiftData
 import Testing
+
+@testable import Persistence
 
 /// Keeps the "folder" in memory.
 private actor MemoryDestination: BackupDestination {
@@ -285,5 +287,80 @@ struct RecommendationLogRestoreTests {
         await device.save(off)
         try await restore(try await export(source), into: device)
         #expect(await device.profile() == off)
+    }
+}
+
+/// ADR-0073 against the SwiftData store, which persists each session as an encoded payload.
+@Suite("Recommendation log restore into SwiftData")
+struct RecommendationLogStoreRestoreTests {
+    private let now = Date(timeIntervalSince1970: 1_790_000_000)
+
+    private func service(_ store: SwiftDataStore) -> RepositoryBackupService {
+        RepositoryBackupService(
+            workouts: store, exercises: store, checkIns: store, profiles: store, progression: store, routines: store,
+            destination: MemoryDestination(), appVersion: "test"
+        )
+    }
+
+    private func record(revision: Int) -> RecommendationRecord {
+        RecommendationRecord(
+            shownAt: now, policy: PolicyRevision(family: "strength.next-set-adjustment", revision: revision),
+            entryID: UUID(), sourceSetID: UUID(), base: .init(weightKg: 100, reps: 8, targetRPE: 7),
+            proposed: .init(weightKg: 90, reps: 8, targetRPE: 7),
+            sets: [.init(setID: UUID(), mode: "manual", wasApplied: false, action: "ignored")]
+        )
+    }
+
+    @Test func restoresAVersionTenSessionWithoutALog() async throws {
+        let data = Data("""
+        {"formatVersion":10,"createdAt":0,"sessions":[{"id":"30000000-0000-0000-0000-000000000003",
+        "name":"Push","startedAt":1000,"source":"app","entries":[{"id":"40000000-0000-0000-0000-000000000004",
+        "exerciseID":"50000000-0000-0000-0000-000000000005","sets":[{"id":"60000000-0000-0000-0000-000000000006",
+        "kind":"working","weightKg":100,"reps":8,"rpe":8}]}]}],"profile":{"sex":"female"}}
+        """.utf8)
+        let store = SwiftDataStore.make(container: try PersistenceContainer.make(inMemory: true))
+        _ = try await service(store).restore(from: data)
+
+        let session = try #require(try await store.sessions(from: .distantPast, to: .distantFuture).first)
+        #expect(session.name == "Push")
+        #expect(session.entries.first?.sets.first?.weightKg == 100)
+        #expect(session.recommendationLog == nil)
+        #expect(try await store.profile().recordsRecommendations)
+    }
+
+    @Test func aLogWithTwoPolicyRevisionsSurvivesExportAndRestore() async throws {
+        let log = RecommendationLog(automaticAtStart: true, records: [record(revision: 1), record(revision: 2)])
+        let source = SwiftDataStore.make(container: try PersistenceContainer.make(inMemory: true))
+        try await source.save(StrengthSession(name: "Push", startedAt: now, recommendationLog: log))
+        let data = try await service(source).exportData(now: now)
+
+        let target = SwiftDataStore.make(container: try PersistenceContainer.make(inMemory: true))
+        _ = try await service(target).restore(from: data)
+
+        let restored = try await target.sessions(from: .distantPast, to: .distantFuture)
+        #expect(restored.map(\.recommendationLog) == [log])
+    }
+
+    @Test func aDamagedStoredSessionIsRepairedAndOtherDeviceLogsAreKept() async throws {
+        let container = try PersistenceContainer.make(inMemory: true)
+        let store = SwiftDataStore.make(container: container)
+        let damaged = StrengthSession(name: "Push", startedAt: now)
+        var logged = StrengthSession(
+            name: "Legs", startedAt: now.addingTimeInterval(60),
+            recommendationLog: RecommendationLog(automaticAtStart: false, records: [record(revision: 1)])
+        )
+        let log = logged.recommendationLog
+        try await store.save(logged)
+        let context = ModelContext(container)
+        context.insert(SessionRecord(id: damaged.id, startedAt: damaged.startedAt, payload: Data("damaged".utf8)))
+        try context.save()
+
+        logged.recommendationLog = nil
+        let data = try BackupCodec.encode(BackupDocument(createdAt: now, sessions: [damaged, logged]))
+        _ = try await service(store).restore(from: data)
+
+        let restored = try await store.sessions(from: .distantPast, to: .distantFuture)
+        #expect(restored.map(\.name) == ["Push", "Legs"])
+        #expect(restored.map(\.recommendationLog) == [nil, log])
     }
 }

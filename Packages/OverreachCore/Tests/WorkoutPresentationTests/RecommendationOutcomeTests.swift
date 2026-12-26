@@ -346,8 +346,34 @@ struct RecommendationOutcomeTests {
     }
 }
 
-/// Which workouts keep a log at all, and the per-workout automatic switch.
+/// Rating before ticking, which workouts keep a log at all, and the per-workout automatic switch.
 extension RecommendationOutcomeTests {
+    @Test(arguments: [10, 8.5])
+    func ratingTheSuggestedSetBeforeTickingItIsIgnoredNotWithdrawn(sourceRPE: Double) async throws {
+        let session = try await session()
+        complete(0, rpe: sourceRPE, in: session)
+        try show(session)
+        #expect((records(session).first?.proposed == nil) == (sourceRPE == 8.5))
+        session.workout.setEffort(7, for: session.sets[1], in: session.exercise)
+        #expect(actions(session.workout.recommendationLog) == [["unresolved"]])
+        session.workout.setDone(true, set: session.sets[1], in: session.exercise)
+        #expect(actions(try await savedLog(session)) == [["ignored"]])
+    }
+
+    @Test(arguments: ["unrated", "unticked", "changed"])
+    func ratingThenCorrectingTheSourceStillWithdraws(correction: String) async throws {
+        let session = try await session()
+        complete(0, rpe: 10, in: session)
+        try show(session)
+        session.workout.setEffort(7, for: session.sets[1], in: session.exercise)
+        switch correction {
+        case "unrated": session.workout.setEffort(nil, for: session.sets[0], in: session.exercise)
+        case "unticked": session.workout.setDone(false, set: session.sets[0], in: session.exercise)
+        default: session.workout.setEffort(8.5, for: session.sets[0], in: session.exercise)
+        }
+        #expect(actions(session.workout.recommendationLog) == [["withdrawn"]])
+    }
+
     @Test func aRecordedWorkoutWithoutExposuresKeepsAnEmptyLog() async throws {
         let session = try await session()
         complete(0, rpe: 7, in: session)

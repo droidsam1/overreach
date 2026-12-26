@@ -94,7 +94,11 @@ extension WorkoutModel {
     }
 
     public func nextSetAdjustment(for id: DraftExercise.ID) -> NextSetAdjustment? {
-        guard let exercise = exercises.first(where: { $0.id == id }) else { return nil }
+        exercises.first(where: { $0.id == id }).flatMap { nextSetAdjustment(in: $0) }
+    }
+
+    /// The rule on `exercise` as given, which may not be the one on screen.
+    func nextSetAdjustment(in exercise: DraftExercise) -> NextSetAdjustment? {
         let increment = exercise.appliedSettings?.incrementKg
             ?? ProgressionSettings.defaultIncrement(for: exercise.exercise.equipment, weightUnit: weightUnit)
         var adjustment = exercise.nextSetAdjustment(

@@ -86,7 +86,7 @@ public actor RepositoryBackupService: BackupService {
         for exercise in document.exercises {
             try await exercises.save(exercise)
         }
-        let onDevice = try await workouts.sessions(from: .distantPast, to: .distantFuture)
+        let onDevice = try await workouts.readableSessions()
         try await workouts.save(document.sessions.keepingRecommendationLogs(from: onDevice))
         for checkIn in document.checkIns {
             try await checkIns.save(checkIn)

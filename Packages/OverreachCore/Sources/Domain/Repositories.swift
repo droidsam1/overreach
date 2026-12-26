@@ -10,9 +10,15 @@ public protocol WorkoutRepository: Sendable {
     func save(_ sessions: [StrengthSession]) async throws
     func deleteSession(id: UUID) async throws
     func containsSession(id: UUID) async throws -> Bool
+    /// Every session that can be read. A store skips damaged ones, so that a restore can replace them.
+    func readableSessions() async throws -> [StrengthSession]
 }
 
 extension WorkoutRepository {
+    public func readableSessions() async throws -> [StrengthSession] {
+        try await sessions(from: .distantPast, to: .distantFuture)
+    }
+
     public func containsSession(id: UUID) async throws -> Bool {
         try await sessions(from: .distantPast, to: .distantFuture).contains { $0.id == id }
     }

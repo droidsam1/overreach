@@ -71,7 +71,10 @@ extension RecommendationLog {
             guard let first = record.sets.first,
                   first.action == Self.unresolved || first.action == Outcome.withdrawn else { continue }
             let exercise = exercises.first { $0.id == record.entryID }
-            let adjustment = exercise.flatMap(current)
+            // Rating the suggested set before ticking it hides the row, but the suggestion still stands.
+            let isRated = first.action == Self.unresolved
+                && exercise?.sets.contains { $0.id == first.setID && $0.rpe != nil } == true
+            let adjustment = (isRated ? exercise?.clearingEffort(of: first.setID) : exercise).flatMap(current)
             let isSamePair = adjustment.map {
                 !$0.isApplied && $0.setID == first.setID && $0.sourceID == record.sourceSetID
             } ?? false
@@ -81,7 +84,8 @@ extension RecommendationLog {
                       let position = working.firstIndex(where: { $0.id == first.setID }) {
                 // Completing it or a later set leaves it to resolve as ignored.
                 if working[position...].contains(where: \.isDone) { continue }
-                if isSamePair, let adjustment {
+                // A rated set shows no row, so a corrected input cannot show it a different suggestion.
+                if isSamePair, let adjustment, !isRated || isIdentical(record, adjustment) {
                     update(index, to: adjustment)
                 } else {
                     records[index].sets[0].action = Outcome.withdrawn
@@ -163,5 +167,13 @@ extension RecommendationLog {
                 if let value = action(records[index].sets[position]) { records[index].sets[position].action = value }
             }
         }
+    }
+}
+
+extension DraftExercise {
+    fileprivate func clearingEffort(of setID: DraftSet.ID) -> DraftExercise {
+        var copy = self
+        if let index = copy.sets.firstIndex(where: { $0.id == setID }) { copy.sets[index].rpe = nil }
+        return copy
     }
 }

@@ -30,7 +30,7 @@ extension WorkoutModel {
     func reconcileRecommendations() {
         guard !isPreparingSession, !isRecoveringDraft, !isSavingSession else { return }
         record { log in
-            log.reconcile(exercises) { nextSetAdjustment(for: $0.id) }
+            log.reconcile(exercises) { nextSetAdjustment(in: $0) }
         }
     }
 
