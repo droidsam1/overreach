@@ -123,7 +123,7 @@ CI also runs the Apple packages and the simulator build; read its failures with 
 raw logs.
 
 ```bash
-python3 scripts/check-local.py [--base origin/<branch>] [--fix-eol] [--clean-core]   # local check
+python3 scripts/check-local.py [--base origin/<branch>] [--fix-eol] [--clean-core]   # local check (--fast: line endings, repo rules)
 python3 scripts/ci-failures.py [PR | run id | URL]     # errors of failed CI jobs, by job (default: HEAD's runs)
 python3 scripts/merge-pr.py [PR]                       # wait for checks, squash-merge, delete the PR's branches
 gh workflow run ui-diagnostics.yml --ref <branch> -f ui_test=OverreachUITests/ClassName/testMethod  # targeted UI run
