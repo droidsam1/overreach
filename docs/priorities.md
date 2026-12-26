@@ -37,12 +37,16 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 38. [#777](https://github.com/droidsam1/overreach/issues/777) — Protect generated coaching fixtures from direct edits.
 39. [#778](https://github.com/droidsam1/overreach/issues/778) — Document the repository agent hooks.
 40. [#855](https://github.com/droidsam1/overreach/issues/855) — Audit and replay strength and hypertrophy recommendations.
-42. [#857](https://github.com/droidsam1/overreach/issues/857) — Test recovery signals and strength and running explanations.
 43. [#925](https://github.com/droidsam1/overreach/issues/925) — Add the adapter for a user-run model server.
 44. [#926](https://github.com/droidsam1/overreach/issues/926) — Configure and test that server.
 45. [#927](https://github.com/droidsam1/overreach/issues/927) — Chat with it over the consented context.
-46. [#928](https://github.com/droidsam1/overreach/issues/928) — Import a plan from a chat reply.
-47. [#929](https://github.com/droidsam1/overreach/issues/929) — Score local models on the coaching benchmark.
+46. [#944](https://github.com/droidsam1/overreach/issues/944) — Warn about unsupported continuous running in plans.
+47. [#928](https://github.com/droidsam1/overreach/issues/928) — Import a plan from a chat reply.
+48. [#929](https://github.com/droidsam1/overreach/issues/929) — Score local models on the coaching benchmark.
+49. [#950](https://github.com/droidsam1/overreach/issues/950) — Stop a watch-only planned lift reading as missed.
+50. [#951](https://github.com/droidsam1/overreach/issues/951) — Stop the hybrid calendar calling recorded strength unlogged rest.
+51. [#952](https://github.com/droidsam1/overreach/issues/952) — Show completed lifts as done in the hybrid calendar.
+52. [#954](https://github.com/droidsam1/overreach/issues/954) — Tap a week-strip day to see planned and done activities.
 
 ## Tracking
 
@@ -112,6 +116,7 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 Agents can prepare these but not finish them.
 
+- Choose which activity takes the circle and which the badge for an optional lift with a required run — [#953](https://github.com/droidsam1/overreach/issues/953).
 - Approve the budget for the first coaching benchmark report before #763 — [#794](https://github.com/droidsam1/overreach/issues/794).
 - Choose how to attribute agent sessions to PRs before #771 — [#770](https://github.com/droidsam1/overreach/issues/770).
 

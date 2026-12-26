@@ -1,3 +1,8 @@
+/// The run of a day that also has a lift. The circle shows the lift; this is the small badge on it.
+public enum WeekRunBadge: Hashable, Sendable, CaseIterable {
+    case done, pending, optional, missed
+}
+
 /// What one day of a training week is. The single vocabulary of every surface that draws a week (Today, Plan): a
 /// planned run is never a strength session, and a screen cannot invent a state of its own.
 ///

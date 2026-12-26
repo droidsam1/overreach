@@ -153,4 +153,42 @@ struct WeekProgressTests {
             .strengthDone, .runDone, .restLogged, .plannedOptionalRun, .plannedStrength, .empty, .empty,
         ])
     }
+
+    @Test func aLiftDayKeepsItsRunAsABadge() throws {
+        let week = try #require(progress(.init(
+            strength: [
+                PlannedStrength(day: day(16), routineID: legs), PlannedStrength(day: day(18), routineID: push),
+                PlannedStrength(day: day(20), routineID: legs), PlannedStrength(day: day(21), routineID: push),
+            ],
+            runs: [
+                PlannedRun(day: day(18), purpose: .easy, durationMinutes: 20, isOptional: true),
+                PlannedRun(day: day(20), purpose: .easy, durationMinutes: 20),
+                PlannedRun(day: day(22), purpose: .easy, durationMinutes: 20),
+            ],
+            sessions: [session(legs, on: 16)], recordedRuns: [run(on: 16), run(on: 21)]
+        )))
+
+        #expect(week.days.map(\.runBadge) == [.done, nil, .optional, nil, .pending, nil, nil])
+        #expect(week.days[2].state == .plannedStrength)
+        #expect(week.days[6].state == .plannedRun)
+    }
+
+    @Test func aRunDoneAheadOfTodaysLiftKeepsTheLiftOnTheCircle() throws {
+        let week = try #require(progress(.init(
+            strength: [PlannedStrength(day: day(18), routineID: legs)], recordedRuns: [run(on: 18)]
+        )))
+
+        #expect(week.days[2].state == .plannedStrength)
+        #expect(week.days[2].runBadge == .done)
+    }
+
+    @Test func aMissedRequiredRunBesideAMissedLiftIsAMissedBadge() throws {
+        let week = try #require(progress(.init(
+            strength: [PlannedStrength(day: day(16), routineID: legs)],
+            runs: [PlannedRun(day: day(16), purpose: .easy, durationMinutes: 20)]
+        )))
+
+        #expect(week.days[0].state == .missed)
+        #expect(week.days[0].runBadge == .missed)
+    }
 }
