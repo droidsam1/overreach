@@ -273,7 +273,6 @@ public final class WorkoutModel {
         return true
     }
 
-
     func recentSessions(now: Date) async -> [StrengthSession] {
         do {
             return try await workouts.sessions(from: now.addingTimeInterval(-Self.historyWindow), to: now)
