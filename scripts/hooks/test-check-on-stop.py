@@ -20,9 +20,11 @@ class CheckOnStopTests(unittest.TestCase):
             (scripts / "hooks").mkdir(parents=True)
             hook = shutil.copy(HOOK, scripts / "hooks")
             (scripts / "check-local.py").write_text(
-                "import pathlib, sys\n"
+                "import pathlib, subprocess, sys\n"
                 "pathlib.Path(__file__).with_name('called').write_text(' '.join(sys.argv[1:]))\n"
-                f"print('FAIL repository - broken rule é' if {status} else 'PASS repository')\n"
+                # Printed by a child process, as check-repo.py is: its encoding comes from the hook's environment.
+                f"message = 'FAIL repository - broken rule → é' if {status} else 'PASS repository'\n"
+                "subprocess.run([sys.executable, '-c', f'print({message!a})'], check=True)\n"
                 f"sys.exit({status})\n",
                 encoding="utf-8",
             )
@@ -41,7 +43,7 @@ class CheckOnStopTests(unittest.TestCase):
     def test_failure_returns_the_check_output(self):
         result, called = self.run_hook(1)
         self.assertEqual(result.returncode, 2)
-        self.assertIn("FAIL repository - broken rule é", result.stderr)
+        self.assertIn("FAIL repository - broken rule → é", result.stderr)
         self.assertIn("check-local.py --fast", result.stderr)
         self.assertEqual(called, "--fast")
 
