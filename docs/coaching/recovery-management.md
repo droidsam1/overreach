@@ -12,6 +12,11 @@ they do not diagnose.
   symptom guidance and recommend qualified care for persistent, severe or concerning symptoms.
 - Treat a low-recovery day as context, not a mandate to cancel or push. Offer a conservative, editable option and
   explain which reported facts drove it.
+- When the action changes, name the extra signal. For example, identify both the low weekly HRV and the short night.
+  State comparable days and missing coverage. Use the calendar to describe spacing. Ask how the legs feel.
+- Distinguish the effort cue from the actual session target. Check the first working set and any accepted limit
+  before suggesting a change. A light example can coexist with the original routine. Make the choice explicit.
+  Symptom instructions take priority over both options.
 - Do not prescribe supplement, medication or disease treatment. Overreach is not a medical device.
 
 Use the applicable [evidence register](../evidence.md) entries for readiness, illness return, pain and everyday
