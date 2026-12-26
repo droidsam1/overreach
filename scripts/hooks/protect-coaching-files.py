@@ -4,7 +4,8 @@
 Covered: Edit, Write and MultiEdit; in Bash, output redirections, tee, cp, mv, rm, truncate, dd, install
 and in-place sed, including after a literal `cd`. Not covered: the PowerShell tool, git, scripts and
 interpreters (`python -c`), globs, variables, substitutions, wrappers such as `xargs` or `bash -c`, and
-removing or renaming a parent folder. It guards against slips and is not a sandbox.
+removing or renaming a parent folder, quotes nested inside `$(...)` or `$'...'`, and a `cd` inside a
+subshell is not undone at `)`. It guards against slips and is not a sandbox.
 """
 
 import json
@@ -29,7 +30,9 @@ def resolve(path, cwd):
 
 def protected(path, cwd):
     target = resolve(path, cwd)
-    if os.path.normcase(target) == os.path.normcase(PROTECTED):
+    # Any checkout: sessions often work in sibling worktrees of the one that registered the hook.
+    tail = PROTECTED.parts[-4:]
+    if os.path.normcase(Path(*target.parts[-4:])) == os.path.normcase(Path(*tail)):
         return True
     try:
         return target.samefile(PROTECTED)

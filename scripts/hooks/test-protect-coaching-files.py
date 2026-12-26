@@ -34,6 +34,11 @@ class ProtectCoachingFilesTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 2)
                     self.assertIn("protected", result.stderr)
 
+    def test_the_manifest_of_another_checkout_is_denied(self):
+        sibling = f"{ROOT.parent.as_posix()}/sibling-checkout"
+        self.assertEqual(run("Write", file_path=f"{sibling}/{MANIFEST}").returncode, 2)
+        self.assertEqual(run("Bash", command=f"cd {sibling} && echo x > {MANIFEST}").returncode, 2)
+
     def test_other_files_are_allowed(self):
         for path in ("docs/coaching/manifest.json", f"{FOLDER}/checks.json", "manifest.json"):
             with self.subTest(path=path):
