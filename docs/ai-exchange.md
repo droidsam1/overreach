@@ -238,6 +238,21 @@ Estimated one-rep maxes are the app's per-session best ([`e1rm-estimation`](evid
 with both; its earlier and later values are weekly means of the first and last half of complete weeks (the middle
 week is left out when their number is odd).
 
+**Exposures and exclusions.** An exercise's `exposures` are the sessions that rep-based progression (load, reps and
+estimated one-rep max) is judged on: those with a working or failure set with reps in an entry that counts. Timed and
+distance work never appears there; the app progresses it separately, so it shows as `noRepSets` and does not mean the
+exercise is not progressed. `excludedSessions` lists the other sessions with working sets of the exercise as `reason`
+and `sessions`, so zero exposures is not missing data. It is absent when none are excluded.
+
+| `reason` | Meaning |
+|---|---|
+| `markedNotCounting` | The session has rep sets, but the context has `countsForProgression: false`: the app left the exercise out, as when it was left unfinished or done on a reduced day or under an effort cap. The context does not say which |
+| `noRepSets` | No working or failure set with reps, such as timed, distance or drop sets only. Reported whether or not the entry counts |
+
+Each session counts once, so `exposures` plus these counts is the number of sessions with working sets. Their sets
+stay in `workingSets` and muscle volume. `status` is still the app's one-year assessment, so `notEnoughData` can come
+with exclusions.
+
 **Running.** `distanceMeters` and `longestRunMeters` include walk breaks. `runningDistanceMeters` and
 `longestContinuousRunMeters` come only from runs whose watch split running from walking
 ([`run-walk-progression`](evidence.md#run-walk-progression--heuristic)); `runsWithoutContinuityData` counts the

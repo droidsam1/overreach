@@ -123,9 +123,14 @@ extension AthleteAnalysisBuilder.Context {
                     )
                 }
             }
+            let excluded = ExerciseExposure.excludedSessions(of: id, in: values)
+            let exclusions = ExposureExclusion.allCases.compactMap { reason in
+                excluded[reason].map { AthleteAnalysis.ExcludedSessions(reason: reason.rawValue, sessions: $0) }
+            }
             return .init(
                 exercise: name,
                 exposures: ExerciseExposure.history(of: id, in: values).count,
+                excludedSessions: exclusions.isEmpty ? nil : exclusions,
                 workingSets: working.count, warmupSets: sets.count - working.count,
                 workingSetsWithRPE: working.filter { $0.rpe != nil }.count,
                 unmapped: records.exercises[id] == nil ? true : nil,
