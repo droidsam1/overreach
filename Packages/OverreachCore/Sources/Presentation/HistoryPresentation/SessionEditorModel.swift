@@ -173,7 +173,11 @@ public final class SessionEditorModel: Identifiable {
         guard canSave else { return nil }
         isSaving = true
         defer { isSaving = false }
-        let cleaned = draft.cleanedForSaving()
+        var cleaned = draft.cleanedForSaving()
+        // An exercise removed here takes its suggestion records with it (ADR-0073).
+        cleaned.recommendationLog?.removeRecords(
+            entryIDs: Set(original.entries.map(\.id)).subtracting(cleaned.entries.map(\.id))
+        )
         do {
             try await workouts.save(cleaned)
             errorMessage = nil

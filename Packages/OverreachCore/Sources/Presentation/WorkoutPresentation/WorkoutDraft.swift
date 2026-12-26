@@ -23,6 +23,7 @@ struct WorkoutDraft: Codable {
     var setsBeforeShortening: ShorterSessionUndo?
     var pairs: [ExercisePair]?
     var pairNotice: String?
+    var recommendationLog: RecommendationLog?
 
     var isSupported: Bool {
         (1...Self.currentVersion).contains(version)

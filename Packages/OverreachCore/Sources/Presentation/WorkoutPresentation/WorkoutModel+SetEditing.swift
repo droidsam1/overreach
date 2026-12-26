@@ -97,10 +97,12 @@ extension WorkoutModel {
         guard let exercise = exercises.first(where: { $0.id == id }) else { return nil }
         let increment = exercise.appliedSettings?.incrementKg
             ?? ProgressionSettings.defaultIncrement(for: exercise.exercise.equipment, weightUnit: weightUnit)
-        return exercise.nextSetAdjustment(
+        var adjustment = exercise.nextSetAdjustment(
             incrementKg: increment, allowsIncrease: rotationRPECap == nil && !sessionDose.isReduced,
             format: format
         )
+        if let installedPolicy, adjustment?.policy != nil { adjustment?.policy = installedPolicy }
+        return adjustment
     }
 
     public func appliedNextSetAdjustment(for setID: DraftSet.ID, in id: DraftExercise.ID) -> NextSetAdjustment? {
@@ -131,6 +133,7 @@ extension WorkoutModel {
             return (!adjustment.isApplied && set.id == adjustment.setID)
                 || (matching && adjustment.matchingSetIDs.contains(set.id))
         }
+        var appliedSetIDs: [UUID] = []
         for position in positions {
             var set = exercise.sets[position]
             if automatically, let base = exercise.prescription(for: set) {
@@ -145,6 +148,10 @@ extension WorkoutModel {
             set.adjustmentReason = adjustment.reason
             set.dismissedAdjustmentSource = adjustment.sourceID
             exercise.sets[position] = set
+            appliedSetIDs.append(set.id)
+        }
+        record {
+            $0.apply(adjustment, to: appliedSetIDs, automatically: automatically, entryID: id, at: clock())
         }
         if !positions.isEmpty { exercises[index] = exercise }
     }
@@ -153,6 +160,10 @@ extension WorkoutModel {
         guard !isSavingSession, nextSetAdjustment(for: id) == adjustment, !adjustment.isApplied,
               let exercise = exercises.firstIndex(where: { $0.id == id }),
               let position = exercises[exercise].sets.firstIndex(where: { $0.id == adjustment.setID }) else { return }
+        record {
+            $0.show(adjustment, entryID: id, at: clock())
+            $0.dismiss(adjustment.setID, source: adjustment.sourceID)
+        }
         exercises[exercise].sets[position].dismissedAdjustmentSource = adjustment.sourceID
         exercises[exercise].sets[position].hasManualTarget = true
     }
@@ -163,6 +174,7 @@ extension WorkoutModel {
               let position = exercises[exercise].sets.firstIndex(where: { $0.id == adjustment.setID }) else { return }
         var set = exercises[exercise].sets[position]
         guard let original = exercises[exercise].prescription(for: set) else { return }
+        record { $0.dismiss(adjustment.setID, source: adjustment.sourceID) }
         if set.weightKg == set.effortAdjustedTarget?.weightKg { set.weightKg = original.weightKg }
         if set.reps == set.effortAdjustedTarget?.reps { set.reps = original.reps }
         set.effortAdjustedTarget = nil

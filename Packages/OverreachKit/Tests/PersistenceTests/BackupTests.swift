@@ -203,3 +203,87 @@ struct FolderBackupDestinationTests {
         #expect(files.contains(BackupCodec.fileName))
     }
 }
+
+/// ADR-0073: what a restore does with recommendation logs.
+@Suite("Recommendation log restore")
+struct RecommendationLogRestoreTests {
+    private let now = Date(timeIntervalSince1970: 1_790_000_000)
+    private let id = UUID()
+    private let log = RecommendationLog(automaticAtStart: false, records: [RecommendationRecord(
+            shownAt: Date(timeIntervalSince1970: 1_790_000_000),
+            policy: PolicyRevision(family: "strength.next-set-adjustment", revision: 1),
+            entryID: UUID(), sourceSetID: UUID(), base: .init(weightKg: 100, reps: 8, targetRPE: 7),
+            proposed: .init(weightKg: 90, reps: 8, targetRPE: 7),
+            sets: [.init(setID: UUID(), mode: "manual", wasApplied: true, action: "applied")]
+    )])
+
+    private func session(_ log: RecommendationLog?) -> StrengthSession {
+        StrengthSession(id: id, name: "Push", startedAt: now, recommendationLog: log)
+    }
+
+    private func export(_ store: InMemoryStore) async throws -> Data {
+        try await makeService(store: store, destination: MemoryDestination()).exportData(now: now)
+    }
+
+    private func restore(_ data: Data, into store: InMemoryStore) async throws {
+        _ = try await makeService(store: store, destination: MemoryDestination()).restore(from: data)
+    }
+
+    private func logs(_ store: InMemoryStore) async -> [RecommendationLog?] {
+        await store.sessions(from: .distantPast, to: .distantFuture).map(\.recommendationLog)
+    }
+
+    @Test func logsSurviveExportAndRestoreIntoAnEmptyStoreAndGoWithTheWorkout() async throws {
+        let source = InMemoryStore(exercises: [])
+        await source.save(session(log))
+        let target = InMemoryStore(exercises: [])
+        try await restore(try await export(source), into: target)
+        #expect(await logs(target) == [log])
+
+        await target.deleteSession(id: id)
+        let after = try BackupCodec.decode(try await export(target))
+        #expect(after.sessions.isEmpty)
+    }
+
+    @Test func restoringACopyWithoutALogKeepsTheDeviceLog() async throws {
+        let source = InMemoryStore(exercises: [])
+        await source.save(session(nil))
+        let target = InMemoryStore(exercises: [])
+        await target.save(session(log))
+        try await restore(try await export(source), into: target)
+        #expect(await logs(target) == [log])
+    }
+
+    @Test func aReinstallTakesTheBackupRecordingChoiceOnlyIfItNeverChose() async throws {
+        var off = AthleteProfile()
+        off.setRecordsRecommendations(false, at: now)
+        let source = InMemoryStore(exercises: [])
+        await source.save(off)
+        let data = try await export(source)
+
+        for profile in [AthleteProfile(), AthleteProfile(sex: .female)] {
+            let device = InMemoryStore(exercises: [])
+            await device.save(profile)
+            try await restore(data, into: device)
+            #expect(await device.profile().recordsRecommendations == false)
+        }
+
+        var chosen = AthleteProfile()
+        chosen.setRecordsRecommendations(true, at: now)
+        let device = InMemoryStore(exercises: [])
+        await device.save(chosen)
+        try await restore(data, into: device)
+        #expect(await device.profile() == chosen)
+    }
+
+    @Test func aReinstallWithRecordingOffStaysOff() async throws {
+        let source = InMemoryStore(exercises: [])
+        await source.save(AthleteProfile(sex: .male))
+        var off = AthleteProfile()
+        off.setRecordsRecommendations(false, at: now)
+        let device = InMemoryStore(exercises: [])
+        await device.save(off)
+        try await restore(try await export(source), into: device)
+        #expect(await device.profile() == off)
+    }
+}
