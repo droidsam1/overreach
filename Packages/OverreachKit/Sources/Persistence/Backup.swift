@@ -86,7 +86,8 @@ public actor RepositoryBackupService: BackupService {
         for exercise in document.exercises {
             try await exercises.save(exercise)
         }
-        try await workouts.save(document.sessions)
+        let onDevice = try await workouts.readableSessions()
+        try await workouts.save(document.sessions.keepingRecommendationLogs(from: onDevice))
         for checkIn in document.checkIns {
             try await checkIns.save(checkIn)
         }
@@ -97,8 +98,11 @@ public actor RepositoryBackupService: BackupService {
             try await routines.save(routine)
         }
         // Keep a profile the user already set up on this device; otherwise take the backup's.
-        if try await profiles.profile() == AthleteProfile() {
+        let deviceProfile = try await profiles.profile()
+        if deviceProfile == AthleteProfile() {
             try await profiles.save(document.profile)
+        } else if let inherited = deviceProfile.inheritingRecommendationRecording(from: document.profile) {
+            try await profiles.save(inherited)
         }
         if let backup = document.garmin {
             try await garmin?.restoreBackup(backup)

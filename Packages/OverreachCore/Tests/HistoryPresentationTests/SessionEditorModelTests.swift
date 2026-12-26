@@ -74,6 +74,26 @@ struct SessionEditorModelTests {
         try await store.sessions(from: .distantPast, to: .distantFuture)
     }
 
+    @Test func removingAnExerciseRemovesItsSuggestionRecords() async throws {
+        var session = lowerA()
+        let entries = session.entries.map(\.id)
+        // The last record is of an exercise removed during the workout, so it never had a saved entry.
+        let recorded = entries + [UUID()]
+        session.recommendationLog = RecommendationLog(automaticAtStart: false, records: recorded.map { entryID in
+            RecommendationRecord(
+                shownAt: now, policy: nil, entryID: entryID, sourceSetID: UUID(),
+                base: .init(weightKg: 100, reps: 5, targetRPE: 7), proposed: nil, sets: []
+            )
+        })
+        let (editor, store) = makeEditor(session)
+
+        editor.removeExercise(entries[0])
+        _ = await editor.save()
+
+        let saved = try #require(try await stored(store).first)
+        #expect(saved.recommendationLog?.records.map(\.entryID) == Array(recorded.dropFirst()))
+    }
+
     @Test func startsWithoutChangesAndCannotSave() async {
         let (editor, _) = makeEditor(lowerA())
 

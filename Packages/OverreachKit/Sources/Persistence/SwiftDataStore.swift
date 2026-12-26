@@ -122,6 +122,12 @@ public actor SwiftDataStore: WorkoutRepository, ExerciseRepository, CheckInRepos
         return try modelContext.fetch(descriptor).map { try decoder.decode(StrengthSession.self, from: $0.payload) }
     }
 
+    public func readableSessions() throws -> [StrengthSession] {
+        try modelContext.fetch(FetchDescriptor<SessionRecord>()).compactMap {
+            try? decoder.decode(StrengthSession.self, from: $0.payload)
+        }
+    }
+
     public func save(_ session: StrengthSession) throws {
         let id = session.id
         let payload = try encoder.encode(session)

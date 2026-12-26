@@ -1667,6 +1667,23 @@
         }
       }
     },
+    "Adjust the next set automatically": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustar la siguiente serie automáticamente"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axustar a seguinte serie automaticamente"
+          }
+        }
+      }
+    },
     "Adjust this week?": {
       "extractionState": "manual",
       "localizations": {
@@ -17859,6 +17876,23 @@
         }
       }
     },
+    "New workouts start with your automatic choice, and you can change it during a workout. Recorded outcomes stay with your workouts and backups; turning recording off keeps those already saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los entrenamientos nuevos empiezan con tu opción automática y puedes cambiarla durante el entrenamiento. Los resultados registrados se guardan con tus entrenamientos y copias de seguridad; desactivar el registro conserva los ya guardados."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os adestramentos novos comezan coa túa opción automática e podes cambiala durante o adestramento. Os resultados rexistrados gárdanse cos teus adestramentos e copias de seguranza; desactivar o rexistro conserva os xa gardados."
+          }
+        }
+      }
+    },
     "New: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -18076,6 +18110,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Semana seguinte"
+          }
+        }
+      }
+    },
+    "Next-set suggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sugerencias para la siguiente serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suxestións para a seguinte serie"
           }
         }
       }
@@ -24042,6 +24093,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usa o mesmo obxectivo de repeticións en cada lado."
+          }
+        }
+      }
+    },
+    "Record what you do with suggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar qué haces con las sugerencias"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistrar que fas coas suxestións"
           }
         }
       }

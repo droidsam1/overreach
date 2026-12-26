@@ -9,10 +9,12 @@ public struct NextSetAdjustment: Hashable, Sendable {
     public let detail: String?
     public let isApplied: Bool
     /// `nil` when unknown: a row rebuilt from the draft does not say which revision produced it.
-    public let policy: PolicyRevision?
+    public internal(set) var policy: PolicyRevision?
     public var canApply: Bool { !isApplied && replacement != nil }
     public var canApplyToMatchingSets: Bool { !matchingSetIDs.isEmpty }
     let sourceID: UUID
+    /// The prescription the suggestion would change.
+    let base: PlannedSet
     let replacement: PlannedSet?
     let reason: String?
     let matchingSetIDs: [UUID]
@@ -51,7 +53,7 @@ extension DraftExercise {
             setID: next.id, title: changesTarget ? targetLine(proposal.target, format: format) : detail,
             detail: changesTarget ? [detail, isDifferentLoad ? L10n.text("Apply if this weight is available.") : nil]
                 .compactMap { $0 }.joined(separator: " ") : nil,
-            isApplied: false, policy: proposal.policy, sourceID: source.id,
+            isApplied: false, policy: proposal.policy, sourceID: source.id, base: base,
             replacement: changesTarget ? proposal.target : nil,
             reason: detail, matchingSetIDs: changesTarget ? matchingSets(after: next.id, base: base) : []
         )
@@ -70,7 +72,7 @@ extension DraftExercise {
         return NextSetAdjustment(
             setID: setID, title: wasAutomatic ? L10n.format("Automatically adjusted · {1}", title) : title,
             detail: set.adjustmentReason,
-            isApplied: true, policy: nil, sourceID: sourceID, replacement: accepted,
+            isApplied: true, policy: nil, sourceID: sourceID, base: base, replacement: accepted,
             reason: set.adjustmentReason, matchingSetIDs: match
         )
     }
