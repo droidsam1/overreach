@@ -39,9 +39,15 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 40. [#855](https://github.com/droidsam1/overreach/issues/855) — Audit and replay strength and hypertrophy recommendations.
 41. [#856](https://github.com/droidsam1/overreach/issues/856) — Audit and replay running progression and plan adjustments.
 42. [#857](https://github.com/droidsam1/overreach/issues/857) — Test recovery signals and strength and running explanations.
+43. [#925](https://github.com/droidsam1/overreach/issues/925) — Add the adapter for a user-run model server.
+44. [#926](https://github.com/droidsam1/overreach/issues/926) — Configure and test that server.
+45. [#927](https://github.com/droidsam1/overreach/issues/927) — Chat with it over the consented context.
+46. [#928](https://github.com/droidsam1/overreach/issues/928) — Import a plan from a chat reply.
+47. [#929](https://github.com/droidsam1/overreach/issues/929) — Score local models on the coaching benchmark.
 
 ## Tracking
 
+- [#924](https://github.com/droidsam1/overreach/issues/924) — Chat with a model server the user runs (ADR-0074).
 - [#887](https://github.com/droidsam1/overreach/issues/887) — Training decision reliability and recommendation provenance.
 - [#869](https://github.com/droidsam1/overreach/issues/869) — Cross-screen consistency for training facts and markers.
 
