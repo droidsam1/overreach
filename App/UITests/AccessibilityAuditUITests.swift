@@ -41,9 +41,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         let config = "\(device)/\(appearance)/\(textSize)"
         launch(app, appearance: appearance, category: category, plan: true)
         require(app.staticTexts["today.verdict"], "Today recommendation", app)
+        audit(app, screen: "Today", config: config, exceptions: exceptions)
         let weekSummary = app.descendants(matching: .any)["today.week.progress.summary"]
         reveal(weekSummary, in: app)
-        audit(app, screen: "Today", config: config, exceptions: exceptions)
+        audit(app, screen: "Today week", config: config, exceptions: exceptions)
 
         app.terminate()
         launch(app, appearance: appearance, category: category, plan: true)
@@ -235,7 +236,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         let decoded = try JSONDecoder().decode(Allowlist.self, from: data)
         XCTAssertEqual(decoded.issue, "https://github.com/droidsam1/overreach/issues/837")
         XCTAssertEqual(Set(decoded.exceptions).count, decoded.exceptions.count, "Duplicate audit exceptions are ambiguous")
-        let screens = ["Today", "Train active set", "History", "Plan", "Plan current block",
+        let screens = ["Today", "Today week", "Train active set", "History", "Plan", "Plan current block",
                        "Running intensity", "Trends", "Settings", "Garmin setup"]
         let devices = ["iPhone17,3", "iPhone17,4"]
         for exception in decoded.exceptions {
