@@ -45,6 +45,10 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 46. [#944](https://github.com/droidsam1/overreach/issues/944) — Warn about unsupported continuous running in plans.
 47. [#928](https://github.com/droidsam1/overreach/issues/928) — Import a plan from a chat reply.
 48. [#929](https://github.com/droidsam1/overreach/issues/929) — Score local models on the coaching benchmark.
+49. [#950](https://github.com/droidsam1/overreach/issues/950) — Stop a watch-only planned lift reading as missed.
+50. [#951](https://github.com/droidsam1/overreach/issues/951) — Stop the hybrid calendar calling recorded strength unlogged rest.
+51. [#952](https://github.com/droidsam1/overreach/issues/952) — Show completed lifts as done in the hybrid calendar.
+52. [#954](https://github.com/droidsam1/overreach/issues/954) — Tap a week-strip day to see planned and done activities.
 
 ## Tracking
 
@@ -114,6 +118,7 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 Agents can prepare these but not finish them.
 
+- Choose which activity takes the circle and which the badge for an optional lift with a required run — [#953](https://github.com/droidsam1/overreach/issues/953).
 - Approve the budget for the first coaching benchmark report before #763 — [#794](https://github.com/droidsam1/overreach/issues/794).
 - Choose how to attribute agent sessions to PRs before #771 — [#770](https://github.com/droidsam1/overreach/issues/770).
 
