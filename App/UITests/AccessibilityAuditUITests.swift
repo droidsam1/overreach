@@ -170,11 +170,32 @@ final class AccessibilityAuditUITests: XCTestCase {
         require(element, "Required control is reachable after scrolling", app)
     }
 
+    private var usedExceptions: [Int: Int] = [:]
+
     private func audit(_ app: XCUIApplication, screen: String, config: String, exceptions: [Exception]) {
+        usedExceptions = [:]
+        auditViewport(app, screen: screen, config: config, exceptions: exceptions)
+        var swipes = 0
+        if app.scrollViews.firstMatch.exists {
+            for _ in 0..<12 {
+                let before = app.screenshot().pngRepresentation
+                app.swipeUp()
+                if app.screenshot().pngRepresentation == before { break }
+                swipes += 1
+                auditViewport(app, screen: screen, config: config, exceptions: exceptions)
+            }
+            for _ in 0..<swipes { app.swipeDown() }
+        }
+        for (index, exception) in exceptions.enumerated() where exception.matches(screen: screen, config: config) {
+            XCTAssertGreaterThan(usedExceptions[index, default: 0], 0,
+                                 "Every exception must match at least once on \(screen)|\(config)")
+        }
+    }
+
+    private func auditViewport(_ app: XCUIApplication, screen: String, config: String, exceptions: [Exception]) {
         let identifier = "\(screen)|\(config)"
         var findings: [String] = []
         var unlisted: [String] = []
-        var usedExceptions: [Int: Int] = [:]
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
                 let element = issue.element
@@ -185,7 +206,9 @@ final class AccessibilityAuditUITests: XCTestCase {
                         viewport.size.height = min(viewport.height, tabBar.frame.minY - viewport.minY)
                     }
                     // XCTest also audits offscreen scroll content. It will be checked when revealed.
-                    if !element.frame.intersects(viewport) { return true }
+                    let isTab = !element.label.isEmpty
+                        && app.tabBars.buttons.matching(NSPredicate(format: "label == %@", element.label)).firstMatch.exists
+                    if !isTab && !element.frame.intersects(viewport) { return true }
                 }
                 let identity = element?.identifier ?? ""
                 let label = element?.label ?? ""
@@ -238,10 +261,6 @@ final class AccessibilityAuditUITests: XCTestCase {
             XCTFail("Accessibility audit failed for \(identifier): \(error)")
         }
         XCTAssertTrue(unlisted.isEmpty, "Unlisted accessibility findings on \(identifier):\n" + unlisted.joined(separator: "\n"))
-        for (index, exception) in exceptions.enumerated() where exception.matches(screen: screen, config: config) {
-            XCTAssertGreaterThan(usedExceptions[index, default: 0], 0,
-                                 "Every exception must match at least once on \(identifier)")
-        }
     }
 
     private func loadExceptions() throws -> [Exception] {
