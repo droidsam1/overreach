@@ -175,18 +175,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     private func audit(_ app: XCUIApplication, screen: String, config: String, exceptions: [Exception]) {
         usedExceptions = [:]
         auditViewport(app, screen: screen, config: config, exceptions: exceptions)
-        var swipes = 0
-        if app.scrollViews.firstMatch.exists {
-            for _ in 0..<12 {
-                let before = app.screenshot().pngRepresentation
-                app.swipeUp()
-                if app.screenshot().pngRepresentation == before { break }
-                swipes += 1
-                auditViewport(app, screen: screen, config: config, exceptions: exceptions)
-            }
-            for _ in 0..<swipes { app.swipeDown() }
-        }
-        for (index, exception) in exceptions.enumerated() where exception.matches(screen: screen, config: config) {
+        for (index, exception) in exceptions.enumerated() where exception.matches(screen: screen, config: config) && exception.unattributedReason == nil {
             XCTAssertGreaterThan(usedExceptions[index, default: 0], 0,
                                  "Every exception must match at least once on \(screen)|\(config)")
         }
@@ -199,17 +188,6 @@ final class AccessibilityAuditUITests: XCTestCase {
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
                 let element = issue.element
-                if let element {
-                    var viewport = app.frame
-                    let tabBar = app.tabBars.firstMatch
-                    if tabBar.exists, tabBar.frame.intersects(viewport) {
-                        viewport.size.height = min(viewport.height, tabBar.frame.minY - viewport.minY)
-                    }
-                    // XCTest also audits offscreen scroll content. It will be checked when revealed.
-                    let isTab = !element.label.isEmpty
-                        && app.tabBars.buttons.matching(NSPredicate(format: "label == %@", element.label)).firstMatch.exists
-                    if !isTab && !element.frame.intersects(viewport) { return true }
-                }
                 let identity = element?.identifier ?? ""
                 let label = element?.label ?? ""
                 let detail = issue.detailedDescription

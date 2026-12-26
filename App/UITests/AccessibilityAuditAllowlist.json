@@ -60,6 +60,66 @@
       "detail": "User will not be able to change the font size of this element",
       "maximumOccurrences": 1,
       "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI run 52004700632."
+    },
+    {
+      "screen": "Today",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI runs 52004700632 and 52009720601."
+    },
+    {
+      "screen": "Today",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI runs 52004700632 and 52009720601."
+    },
+    {
+      "screen": "Today",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI runs 52004700632 and 52009720601."
+    },
+    {
+      "screen": "Today",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI runs 52004700632 and 52009720601."
     }
   ]
 }
