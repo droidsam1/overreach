@@ -81,17 +81,22 @@ own data under Garmin's Personal API terms.
 The hook runs `scripts/check-repo.py` against the staged files in a temporary directory.
 It requires Git and Python 3 (`python3` on PATH for the hook). CI continues to run the same rules.
 
-For each checkout, first inspect the configured hooks path with `git config --get core.hooksPath`
-and check the default hooks directory with `git rev-parse --git-path hooks`. If a hooks path is
-configured or the directory contains hooks you use, keep that setup and integrate the check into
-your existing pre-commit hook by invoking `python3 scripts/hooks/pre-commit` and propagating its
-exit status. Otherwise, enable the provided hooks for this checkout with
+For each checkout, inspect the effective hooks path with `git config --show-origin --get core.hooksPath`
+and check the hooks directory with `git rev-parse --git-path hooks`. If hooks are already configured
+or in use, preserve them and invoke `python3 scripts/hooks/pre-commit` from the existing pre-commit
+hook, propagating its exit status.
+
+Otherwise, enable worktree-specific configuration and opt in for this checkout with
 
 ```bash
-git config --local core.hooksPath scripts/hooks
+git config --local extensions.worktreeConfig true
+git config --worktree core.hooksPath scripts/hooks
 ```
 
-To disable this checkout's setting, run `git config --local --unset core.hooksPath`.
+The first command enables worktree configuration for the shared repository. If the repository has
+a shared `core.worktree` or `core.bare=true` setting, follow Git's worktree configuration migration
+guidance before enabling the extension. To disable this checkout's setting, run
+`git config --worktree --unset core.hooksPath`.
 
 ## License
 
