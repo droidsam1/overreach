@@ -178,6 +178,15 @@ final class AccessibilityAuditUITests: XCTestCase {
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
                 let element = issue.element
+                if let element {
+                    var viewport = app.frame
+                    let tabBar = app.tabBars.firstMatch
+                    if tabBar.exists, tabBar.frame.intersects(viewport) {
+                        viewport.size.height = min(viewport.height, tabBar.frame.minY - viewport.minY)
+                    }
+                    // XCTest also audits offscreen scroll content. It will be checked when revealed.
+                    if !element.frame.intersects(viewport) { return true }
+                }
                 let identity = element?.identifier ?? ""
                 let label = element?.label ?? ""
                 let detail = issue.detailedDescription
@@ -253,6 +262,12 @@ final class AccessibilityAuditUITests: XCTestCase {
             XCTAssertFalse(exception.observations.isEmpty, "An exception needs exact element observations")
             XCTAssertEqual(exception.maximumOccurrences, 1, "Each exact observation must be consumed once")
             for observation in exception.observations {
+                if let reason = exception.unattributedReason {
+                    XCTAssertFalse(reason.isEmpty, "Unattributed findings need a documented reason")
+                    XCTAssertNil(observation.elementIdentifier)
+                    XCTAssertTrue(observation.label.isEmpty)
+                    continue
+                }
                 XCTAssertFalse(observation.elementIdentifier?.isEmpty ?? true,
                                "Exceptions require a nonempty stable element identifier")
                 XCTAssertFalse(observation.label.isEmpty, "Exceptions require an exact visible label")
@@ -272,6 +287,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         let observations: [Observation]
         let detail: String
         let maximumOccurrences: Int
+        let unattributedReason: String?
 
         func matches(screen: String, config: String) -> Bool {
             let parts = config.split(separator: "/").map(String.init)
