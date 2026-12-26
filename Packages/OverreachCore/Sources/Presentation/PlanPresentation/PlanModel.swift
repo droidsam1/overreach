@@ -111,7 +111,7 @@ public final class PlanModel {
     var weekSessionsAvailable = false
     private var blockStrengthCandidate: PendingBlockStrength?
     private var pendingRotationName: String?
-    private var strengthRecordedDays: Set<CalendarDay> = []
+    private(set) var strengthRecordedDays: Set<CalendarDay> = []
     public private(set) var muscleBalanceRows: [MuscleBalanceRow] = []
     private var balanceDismissalScope: String?
     private let dismissals: MuscleBalanceDismissals
@@ -148,7 +148,7 @@ public final class PlanModel {
     private let routines: (any RoutineRepository)?
     let clock: @Sendable () -> Date
     let calendar: Calendar
-    private let runSources: [any MetricsSource]
+    let runSources: [any MetricsSource]
     private let activityMatchChoices: @MainActor () -> ActivityMatchChoices
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
     private let recordedStrength: (any RecordedStrengthSource)?
@@ -360,6 +360,8 @@ public final class PlanModel {
                 guard activeLoad == load else { return }
                 recentRuns = reading.activities
                 recentRunHistoryComplete = reading.didRead && !reading.failed
+                recentCardio = await readRecentCardio(from: start, to: now)
+                guard activeLoad == load else { return }
                 throw error
             }
             guard activeLoad == load else { return }
@@ -645,10 +647,11 @@ public final class PlanModel {
         }.value
         guard activeLoad == load else { return }
         let weekStart = CalendarDay(now, calendar: calendar).adding(days: -7, calendar: calendar)
+        let cardio = await readRecentCardio(from: start, to: now)
+        guard activeLoad == load else { return }
+        recentCardio = cardio
         weekSessions = sessions.filter { $0.startedAt >= weekStart.startDate(in: calendar) }
         weekSessionsAvailable = true
-        recentCardio = await SourceReader(sources: runSources).readCardioActivities(from: start, to: now).value
-        guard activeLoad == load else { return }
         let today = CalendarDay(now, calendar: calendar)
         let completedSessions = sessions.filter { $0.isCompleted(through: now) }
         let declaredBlock = PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
@@ -1016,10 +1019,6 @@ extension PlanModel {
 
     public var pendingRotationSummary: String? {
         pendingRotationName.map { L10n.format("Next in your rotation: {1}", $0) }
-    }
-
-    private func recordedRunStatus(on day: CalendarDay) -> String {
-        strengthRecordedDays.contains(day) ? L10n.text("Completed") : L10n.text("Run completed · no strength recorded")
     }
 
     public var upcomingCalendarRows: [HybridCalendarRow] {

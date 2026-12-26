@@ -1,5 +1,7 @@
 import Domain
 import Foundation
+import PresentationKit
+import TrainingServices
 
 extension PlanModel {
     func recordedStrengthDays(
@@ -17,10 +19,20 @@ extension PlanModel {
         Set(recentCardio.map { CalendarDay($0.startedAt, calendar: calendar) })
     }
 
-    /// Cycling and swimming recorded on a day; lifts and runs come from the week's own progress.
-    func cardioSports(on day: CalendarDay) -> [RecordedSport] {
-        RecordedSport.orderedUnique(Set(recentCardio.filter {
+    /// Cycling, swimming and recorded strength (logged or from a watch) on a day, as Today lists them.
+    func recordedSports(on day: CalendarDay) -> [RecordedSport] {
+        var sports = Set(recentCardio.filter {
             CalendarDay($0.startedAt, calendar: calendar) == day
-        }.map(\.kind.recordedSport)))
+        }.map(\.kind.recordedSport))
+        if strengthRecordedDays.contains(day) { sports.insert(.strength) }
+        return RecordedSport.orderedUnique(sports)
+    }
+
+    func readRecentCardio(from start: Date, to end: Date) async -> [CardioActivity] {
+        await SourceReader(sources: runSources).readCardioActivities(from: start, to: end).value
+    }
+
+    func recordedRunStatus(on day: CalendarDay) -> String {
+        strengthRecordedDays.contains(day) ? L10n.text("Completed") : L10n.text("Run completed · no strength recorded")
     }
 }

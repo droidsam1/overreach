@@ -108,14 +108,14 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
     public let isToday: Bool
     public let accessibilityLabel: String
 
-    init(_ day: WeekProgress.Day, cardio: [RecordedSport], calendar: Calendar) {
+    init(_ day: WeekProgress.Day, recorded: [RecordedSport], calendar: Calendar) {
         id = day.day
         let date = day.day.startDate(in: calendar)
         let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
         initial = date.formatted(style.weekday(.narrow))
         let weekday = date.formatted(style.weekday(.wide))
-        // The sports of the day, as Today lists them: what the week counted as done, then cycling and swimming.
-        var sports = Set(cardio)
+        // The sports of the day, as Today lists them: what the week counted as done, and the recorded ones.
+        var sports = Set(recorded)
         if day.done == .strength || day.done == .both { sports.insert(.strength) }
         if day.done == .run || day.done == .both { sports.insert(.running) }
         recordedSports = RecordedSport.orderedUnique(sports)
@@ -156,7 +156,7 @@ extension PlanModel {
 
     public var weekDays: [PlanWeekDay] {
         weekProgress?.days.map {
-            PlanWeekDay($0, cardio: cardioSports(on: $0.day), calendar: calendar)
+            PlanWeekDay($0, recorded: recordedSports(on: $0.day), calendar: calendar)
         } ?? []
     }
 

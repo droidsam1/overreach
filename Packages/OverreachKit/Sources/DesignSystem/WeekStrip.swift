@@ -61,7 +61,8 @@ public struct WeekDay: Identifiable, Sendable {
     var displaySymbols: [String] {
         // The badge already shows the run, so the circle does not repeat it.
         let recorded = recordedActivitySymbols.filter { runBadge == nil || $0 != Symbols.run }
-        guard let status = kind.symbolName, recorded.isEmpty || !kind.isFilled else { return recorded }
+        let symbol = kind == .missed && runBadge != nil ? Symbols.strength : kind.symbolName
+        guard let status = symbol, recorded.isEmpty || !kind.isFilled else { return recorded }
         return recorded.contains(status) ? recorded : [status] + recorded
     }
 

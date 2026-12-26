@@ -181,4 +181,14 @@ struct WeekProgressTests {
         #expect(week.days[2].state == .plannedStrength)
         #expect(week.days[2].runBadge == .done)
     }
+
+    @Test func aMissedRequiredRunBesideAMissedLiftIsAMissedBadge() throws {
+        let week = try #require(progress(.init(
+            strength: [PlannedStrength(day: day(16), routineID: legs)],
+            runs: [PlannedRun(day: day(16), purpose: .easy, durationMinutes: 20)]
+        )))
+
+        #expect(week.days[0].state == .missed)
+        #expect(week.days[0].runBadge == .missed)
+    }
 }
