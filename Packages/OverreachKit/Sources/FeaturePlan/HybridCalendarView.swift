@@ -46,6 +46,7 @@ struct HybridCalendarView: View {
                                 selectedWeek = calendar.date(byAdding: .weekOfYear, value: -1, to: start) ?? start
                             }
                             .labelStyle(.iconOnly)
+                            .frame(minWidth: 44, minHeight: 44)
                             .accessibilityLabel(Text("Previous week"))
                             Spacer()
                             Text("\(start.formatted(range)) – \(end.addingTimeInterval(-1).formatted(range))")
@@ -55,6 +56,7 @@ struct HybridCalendarView: View {
                                 selectedWeek = calendar.date(byAdding: .weekOfYear, value: 1, to: start) ?? start
                             }
                             .labelStyle(.iconOnly)
+                            .frame(minWidth: 44, minHeight: 44)
                             .accessibilityLabel(Text("Next week"))
                         }
                         if calendar.compare(start, to: .now, toGranularity: .weekOfYear) != .orderedSame {
@@ -68,7 +70,8 @@ struct HybridCalendarView: View {
                             PendingBlockStrengthLabel(row: pending)
                         }
                         if plannedRows.isEmpty {
-                            Text("No scheduled training this week.").foregroundStyle(.secondary)
+                            Text("No scheduled training this week.")
+                                .font(.subheadline).foregroundStyle(.primary)
                         } else {
                             rows(plannedRows)
                         }
@@ -196,9 +199,9 @@ private struct CalendarRowLabel: View {
         Label {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).foregroundStyle(.primary)
-                Text(date).font(.footnote).foregroundStyle(.secondary)
-                if isRest { Text("Planned rest").font(.footnote).foregroundStyle(.secondary) }
-                if let status { Text(status).font(.footnote).foregroundStyle(.secondary) }
+                Text(date).font(.subheadline).foregroundStyle(.primary)
+                if isRest { Text("Planned rest").font(.subheadline).foregroundStyle(.primary) }
+                if let status { Text(status).font(.subheadline).foregroundStyle(.primary) }
                 if let warning {
                     InlineNotice(Text(warning), tone: .caution)
                 }

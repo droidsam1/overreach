@@ -56,12 +56,14 @@ public struct SettingsView<Library: View>: View {
             trainingSection
             suggestionsSection
             garminSection
-            Section("Appearance") {
+            Section {
                 Picker("Appearance", selection: $appearance) {
                     ForEach(AppAppearance.allCases) { option in
                         Text(option.title).tag(option)
                     }
                 }
+            } header: {
+                Text("Appearance").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
             }
             backupSection
             Section {
@@ -155,9 +157,10 @@ public struct SettingsView<Library: View>: View {
                 InlineNotice(Text(error), tone: .critical)
             }
         } header: {
-            Text(trainingModel.sectionTitle)
+            Text(trainingModel.sectionTitle).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
         } footer: {
             Text(trainingModel.breaksDetail)
+                .font(.body).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -242,14 +245,18 @@ public struct SettingsView<Library: View>: View {
                     }
                 }
                 if let summary = garminModel.summaryText {
-                    Text(summary).font(.footnote).foregroundStyle(.secondary)
+                    Text(summary).font(.subheadline).foregroundStyle(.primary)
                 }
                 Button("Renew key", systemImage: "key.horizontal") { garminModel.start() }
                 Button("Disconnect", systemImage: "xmark.circle", role: .destructive) {
                     isConfirmingDisconnect = true
                 }
             } else {
-                StatusBadge(title: L10n.text("Not connected"), tone: .neutral)
+                HStack {
+                    StatusLabel(title: L10n.text("Not connected"), tone: .neutral)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 44, alignment: .leading)
                 Button {
                     garminModel.start()
                 } label: {
@@ -266,6 +273,7 @@ public struct SettingsView<Library: View>: View {
             Text("Garmin")
         } footer: {
             Text("Uses Garmin's official Personal API with your own key. Not affiliated with Garmin.")
+                .font(.body).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -273,10 +281,10 @@ public struct SettingsView<Library: View>: View {
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
             StatusBadge(title: L10n.text("Connected"), tone: .positive)
             if let lastSync = garminModel.lastSyncText {
-                Text(lastSync).font(.footnote).foregroundStyle(.secondary)
+                Text(lastSync).font(.subheadline).foregroundStyle(.primary)
             }
             if let expiry = garminModel.expiryText {
-                Text(expiry).font(.footnote).foregroundStyle(.secondary)
+                Text(expiry).font(.subheadline).foregroundStyle(.primary)
             }
         }
         .accessibilityElement(children: .combine)
@@ -310,10 +318,12 @@ public struct SettingsView<Library: View>: View {
                     .font(.footnote)
             }
         } header: {
-            Text("Backup")
+            Text("Backup").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
         } footer: {
             Text("Backs up after every session and when you leave the app. Keeps the last 14 days of copies.")
+                .font(.body).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
             Text("Backups include imported Garmin activities and daily health metrics when available.")
+                .font(.body).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
         }
     }
 

@@ -27582,19 +27582,19 @@
         }
       }
     },
-    "Search exercises, runs, sources": {
+    "Search": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar ejercicios, carreras, fuentes"
+            "value": "Buscar"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar exercicios, carreiras, fontes"
+            "value": "Procurar"
           }
         }
       }

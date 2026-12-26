@@ -18,6 +18,7 @@ fi
 # requested iPhone on the selected Xcode's SDK runtime and wait until it has finished.
 export UI_SIMULATOR_NAME="${UI_SIMULATOR_NAME:-iPhone 16}"
 export UI_SIMULATOR_RUNTIME="${UI_SIMULATOR_RUNTIME:-$(xcrun --sdk iphonesimulator --show-sdk-version)}"
+result_bundle_path="${UI_TEST_RESULT_BUNDLE:-build/UITests.xcresult}"
 simulator=$(xcrun simctl list devices available --json | python3 -c '
 import json, os, sys
 found = [([int(n) for n in runtime.split(".iOS-")[1].split("-")], device["udid"])
@@ -44,7 +45,7 @@ xcrun simctl status_bar "$simulator" override --time '9:41' --dataNetwork wifi -
 exec xcodebuild test \
     -project App/Overreach.xcodeproj \
     -derivedDataPath build \
-    -resultBundlePath build/UITests.xcresult \
+    -resultBundlePath "$result_bundle_path" \
     -scheme Overreach \
     -destination "platform=iOS Simulator,id=$simulator" \
     ${selection[@]+"${selection[@]}"} \

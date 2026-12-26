@@ -138,7 +138,7 @@ public struct TodayView: View {
                 }
                 .padding(Spacing.medium)
             }
-            .navigationTitle("Today")
+            .scrollIndicators(.hidden).navigationTitle("Today")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
             #endif
@@ -266,7 +266,7 @@ public struct TodayView: View {
     private var header: some View {
         Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
             .font(.title3.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.primary)
             .accessibilityAddTraits(.isHeader)
     }
 

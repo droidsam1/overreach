@@ -86,9 +86,15 @@ public struct WeekStrip: View {
     }
 
     public var body: some View {
-        HStack(spacing: Spacing.xSmall) {
+        HStack(spacing: 0) {
             ForEach(days) { day in
                 DayCell(day: day)
+                    .frame(width: 44)
+                    .frame(minHeight: 48)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(day.accessibilityLabel)
+                    .accessibilityIdentifier(["week.strip.day", String(day.id)].joined(separator: "."))
             }
         }
     }
@@ -96,26 +102,27 @@ public struct WeekStrip: View {
 
 private struct DayCell: View {
     let day: WeekDay
+    @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = 34
 
     var body: some View {
         let kind = day.kind
         VStack(spacing: Spacing.xSmall) {
             Text(verbatim: day.initial)
-                .font(.caption.weight(day.isToday ? .heavy : .regular))
-                .foregroundStyle(day.isToday ? Color.primary : Color.secondary)
+                .font(.body.weight(.bold))
+                .accessibilityHidden(true)
+                .accessibilityIdentifier(["week.strip.initial", String(day.id)].joined(separator: "."))
+                .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
             // Shrinks to the cell's width so seven days still fit at accessibility text sizes.
             circle
-                .frame(maxWidth: min(diameter, 60), maxHeight: min(diameter, 60))
+                .frame(maxWidth: min(diameter, 34), maxHeight: min(diameter, 34))
                 .aspectRatio(1, contentMode: .fit)
             Circle()
                 .fill(day.marksRunWindow ? ActivityPalette.run : Color.clear)
                 .frame(width: 5, height: 5)
                 .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(day.accessibilityLabel)
+        .frame(maxWidth: .infinity, minHeight: 48)
     }
 
     @ViewBuilder private var circle: some View {
@@ -125,13 +132,13 @@ private struct DayCell: View {
             if kind.isFilled {
                 Circle().fill(kind.color)
             } else if kind == .empty {
-                Circle().fill(kind.color.opacity(0.28)).frame(width: 4, height: 4)
+                Circle().fill(kind.color).frame(width: 4, height: 4)
             } else if kind.isOptional {
-                Circle().strokeBorder(kind.color.opacity(0.65), style: StrokeStyle(lineWidth: 2, dash: [3, 2]))
+                Circle().strokeBorder(kind.color, style: StrokeStyle(lineWidth: 2, dash: [3, 2]))
             } else if kind.isMissed {
-                Circle().strokeBorder(kind.color.opacity(0.65), lineWidth: 1.5)
+                Circle().strokeBorder(kind.color, lineWidth: 1.5)
             } else if kind.isImpliedRest {
-                Circle().strokeBorder(kind.color.opacity(0.3), lineWidth: 1)
+                Circle().strokeBorder(kind.color, lineWidth: 1)
             } else {
                 Circle().strokeBorder(kind.color, lineWidth: 2)
             }
@@ -145,22 +152,22 @@ private struct DayCell: View {
         case 0:
             EmptyView()
         case 1:
-            icons(symbols, size: 14)
+            icons(symbols, font: .caption.weight(.semibold))
         case 2:
-            icons(symbols, size: 10)
+            icons(symbols, font: .caption2.weight(.semibold))
         default:
             VStack(spacing: 1) {
-                icons(Array(symbols.prefix(2)), size: 8)
-                icons(Array(symbols.dropFirst(2)), size: 8)
+                icons(Array(symbols.prefix(2)), font: .caption2.weight(.semibold))
+                icons(Array(symbols.dropFirst(2)), font: .caption2.weight(.semibold))
             }
         }
     }
 
-    private func icons(_ symbols: [String], size: CGFloat) -> some View {
+    private func icons(_ symbols: [String], font: Font) -> some View {
         HStack(spacing: 1) {
             ForEach(symbols, id: \.self) { symbol in
                 Image(systemName: symbol)
-                    .font(.system(size: size, weight: .semibold))
+                    .font(font)
                     .foregroundStyle(iconColor(for: symbol))
             }
         }
@@ -171,7 +178,7 @@ private struct DayCell: View {
         let kind = day.kind
         if kind.isFilled { return StatusTone.positive.onAccent }
         guard symbol == kind.symbolName else { return .primary }
-        return kind.isOptional ? kind.color.opacity(0.6) : kind.color
+        return kind.color
     }
 }
 

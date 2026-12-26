@@ -17,17 +17,17 @@ struct HistoryRunRow: View {
                 if showsDate {
                     Text(run.startedAt, format: .dateTime.day().month().year())
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Spacing.small) { metrics }
                     VStack(alignment: .leading, spacing: Spacing.xSmall) { metrics }
                 }
                 .font(.subheadline.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
                 Text(run.sourceText)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
             }
         }
         .accessibilityElement(children: .combine)
@@ -77,8 +77,8 @@ public struct HistoryRunDetail: View {
                 Section {
                     ForEach(weather) { metric in
                         VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                            Text(metric.label).font(.subheadline).foregroundStyle(.secondary)
-                            Text(metric.value)
+                            Text(metric.label).font(.subheadline).foregroundStyle(.primary)
+                            Text(metric.value).font(.subheadline).foregroundStyle(.primary)
                         }
                     }
                 } header: {
