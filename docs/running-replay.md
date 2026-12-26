@@ -33,6 +33,8 @@ slot is unknown. The progression tests have no calendar placement or readiness i
 runs are easy examples with walking breaks as listed, without a speed target. The continuous fixtures
 use 400 seconds/km. Pain ratings are during/after on a 0–10 scale. The distances, including the 10%
 session ceiling, are product choices informed by [observational evidence and heuristics](evidence.md#run-walk-progression--heuristic).
+For the 5 km rows, both `aimsForPainFree` and `requiresContinuousRunning` are true. The sparse Today test
+also clears the continuity requirement as a control and shows the same short blocks.
 
 | Case and fixture | Completed dose, goal and constraints | Observed action against dose and slots | Reason to give the runner and verdict |
 | --- | --- | --- | --- |

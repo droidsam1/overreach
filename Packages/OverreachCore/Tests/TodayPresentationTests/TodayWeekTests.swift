@@ -701,9 +701,11 @@ struct TodayWeekTests {
         #expect(!model.hasRunWalkGuidance)
     }
 
-    @Test func aPainFreeGoalShowsTheRunWalkExampleInOneLine() async throws {
+    @Test(arguments: [false, true])
+    func aPainFreeGoalShowsTheRunWalkExampleInOneLine(continuous: Bool) async throws {
         let store = TestStore()
-        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000, aimsForPainFree: true))
+        let running = RunningGoal(distanceMeters: 5_000, aimsForPainFree: true, requiresContinuousRunning: continuous)
+        var goal = TrainingGoal(kind: .hybrid, running: running)
         try await store.save(AthleteProfile(goal: goal))
         let source = WeekSource(days: [day(0, sleepHours: 5, hrv: nil, steps: nil)], activities: [RunActivity(
             id: "past-run", source: .appleHealth, startedAt: now.addingTimeInterval(-2 * 86_400),
