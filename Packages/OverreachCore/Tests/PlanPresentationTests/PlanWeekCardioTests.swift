@@ -41,5 +41,8 @@ struct PlanWeekCardioTests {
         let days = model.weekDays
         let today = try #require(days.first { $0.isToday })
         #expect(today.state == .cardioDone)
+        let calendarDays = model.calendarWeekDays(inWeekStarting: now)
+        let calendarToday = try #require(calendarDays.first { $0.isToday })
+        #expect(calendarToday.state == .cardioDone)
     }
 }
