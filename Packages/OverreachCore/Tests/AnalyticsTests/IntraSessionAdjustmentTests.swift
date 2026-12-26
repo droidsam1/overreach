@@ -21,6 +21,18 @@ struct IntraSessionAdjustmentTests {
         )
     }
 
+    @Test func everyProposalNamesTheRuleRevisionThatMadeIt() {
+        let expected = PolicyRevision(family: "strength.next-set-adjustment", revision: 1)
+        let reduction = suggest([observation(10)])
+        let increase = suggest([observation(7), observation(6.5)])
+        let rest = suggest([observation(9.5)])
+        let manualEdit = suggest([observation(10)], step: 20)
+        #expect(reduction?.policy == expected)
+        #expect(increase?.policy == expected)
+        #expect(rest?.policy == expected)
+        #expect(manualEdit?.policy == expected)
+    }
+
     @Test func immediateReductionDoesNotRequireTwoRatings() {
         for effort: Double? in [10, nil] {
             let result = suggest([observation(effort, reps: 7)])

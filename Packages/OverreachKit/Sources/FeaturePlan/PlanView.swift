@@ -329,7 +329,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                 VStack(alignment: .leading, spacing: Spacing.medium) {
                     SectionHeader(Text("Your week"))
                     PlanWeekStrip(days: days)
-                    if let week = model.progress?.week { progressLine(week) }
+                    if let week = model.progress?.week { PlanWeekProgressLine(line: week) }
                     CalendarRows(
                         rows: model.calendarRows(inWeekStarting: Date.now), review: $occurrenceReview
                     )
@@ -354,18 +354,6 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     }
                 }
             }
-        }
-    }
-
-    private func progressLine(_ line: PlanProgress.Line) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xSmall) {
-            ProgressBar(
-                segments: [.init(fraction: line.fraction, color: StatusTone.done.accent)],
-                accessibilityLabel: line.accessibilityLabel, accessibilityValue: ""
-            )
-            .accessibilityHidden(true)
-            Text(line.title).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(Text(line.accessibilityLabel))
         }
     }
 
@@ -462,7 +450,32 @@ public struct PlanView<Assistant: View, Progress: View>: View {
 
     private var blockSummaryCard: some View {
         let summary = model.blockSummary
-        return PlanBlockSummaryCard(summary: summary)
+        return Card {
+            VStack(alignment: .leading, spacing: Spacing.small) {
+                Text("Current block").font(.footnote).foregroundStyle(.secondary)
+                Text(verbatim: summary.title).font(.title2.weight(.heavy))
+                    .fixedSize(horizontal: false, vertical: true)
+                if let line = summary.blockLine { Text(verbatim: line).font(.subheadline) }
+                if summary.hasBar {
+                    ProgressBar(
+                        segments: [
+                            .init(fraction: summary.strengthSegment, color: ActivityPalette.strength),
+                            .init(fraction: summary.runSegment, color: ActivityPalette.run),
+                        ],
+                        accessibilityLabel: summary.accessibilityLabel, accessibilityValue: ""
+                    )
+                    .accessibilityHidden(true)
+                }
+                if let line = summary.weekLine {
+                    Text(verbatim: line).font(.footnote).foregroundStyle(.secondary)
+                }
+                if let since = summary.since {
+                    Text(verbatim: since).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: summary.accessibilityLabel))
     }
 
     private var recentBreakCard: some View {
@@ -487,7 +500,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: Spacing.xSmall) {
                             Text(line.text)
-                        Text(line.evidence).font(.subheadline).foregroundStyle(.primary)
+                            Text(line.evidence).font(.subheadline).foregroundStyle(.primary)
                             ReadingLinks(items: line.readings.map(ReadingLinkItem.init))
                         }
                         .fixedSize(horizontal: false, vertical: true)
@@ -626,10 +639,10 @@ public struct PlanView<Assistant: View, Progress: View>: View {
             ForEach(model.planRows) { row in
                 AdaptiveStack {
                     Text(row.title)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(row.isDeload ? .secondary : .primary)
                     Spacer()
                     Text(row.start.formatted(.dateTime.day().month()))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.secondary)
                     Text("\(row.weeks) wk").monospacedDigit()
                 }
                 .accessibilityElement(children: .combine)
@@ -642,6 +655,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
     }
 }
 
+/// Goal, target date, priorities, running goal and the calendar: everything that changes what the plan aims at.
 private struct GoalEditView: View {
     let model: PlanModel
 

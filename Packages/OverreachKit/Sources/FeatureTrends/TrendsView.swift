@@ -79,6 +79,7 @@ public struct TrendsView<Progress: View>: View {
                             title: "Progress", symbolName: "chart.line.uptrend.xyaxis", detail: progressSummary
                         )
                     }
+                    .accessibilityIdentifier("recovery.progress")
                 }
                 if let hint = model.unlockHint {
                     ListEmptyState(title: "No data yet", systemImage: "chart.xyaxis.line", description: Text(hint))

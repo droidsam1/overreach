@@ -5,6 +5,13 @@ import Fixtures
 import Foundation
 import Testing
 
+private struct UnavailableCheckIns: CheckInRepository {
+    private struct Failure: Error {}
+    func checkIn(for day: CalendarDay) async throws -> CheckIn? { throw Failure() }
+    func checkIns(in range: ClosedRange<CalendarDay>) async throws -> [CheckIn] { throw Failure() }
+    func save(_ checkIn: CheckIn) async throws { throw Failure() }
+}
+
 @MainActor
 @Suite("Ask AI screen")
 struct AskAIModelTests {
@@ -155,6 +162,19 @@ struct AskAIModelTests {
         #expect(model.message == nil)
         #expect(model.fileURL == nil)
         #expect(model.errorMessage == "Could not prepare your data. Try again.")
+    }
+
+    @Test func unavailableCurrentCheckInClearsPreparedExport() async {
+        let store = TestStore(exercises: [bench], sessions: [session(daysAgo: 3)])
+        let model = AskAIModel(
+            workouts: store, exercises: store, progression: store, profiles: store, routines: store,
+            checkIns: UnavailableCheckIns(), clock: { now }
+        )
+        await model.prepare()
+        #expect(model.previewMessage == nil)
+        model.confirmPreview()
+        #expect(model.message == nil)
+        #expect(model.fileURL == nil)
     }
 
     @Test func timingFromMergedSleepWindowsRequiresHealthOptIn() async throws {

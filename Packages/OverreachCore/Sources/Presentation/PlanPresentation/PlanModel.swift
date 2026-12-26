@@ -233,24 +233,6 @@ public final class PlanModel {
     }
     public var canSaveRunningPlan: Bool { runningDraft.isValid && !isSavingProfile && showsRunningPlan }
 
-    /// Priority lifts only matter for a strength goal.
-    public var showsPriorityLifts: Bool { goalKind == .strength }
-    public var priorityLiftCount: Int { profile.goal?.priorityLifts.count ?? 0 }
-
-    public var priorityLiftRows: [PriorityLiftRow] {
-        let selected = Set(profile.goal?.priorityLifts ?? [])
-        return Exercise.byDisplayName(SearchText.filter(catalog, by: priorityLiftSearch)).map {
-            PriorityLiftRow(id: $0.id, name: $0.displayName, isSelected: selected.contains($0.id))
-        }
-    }
-
-    /// "Hypertrophy (detected)"; `nil` without training.
-    public var currentBlockTitle: String? {
-        currentBlock.map { $0.focus.displayName + ($0.isDeclared ? "" : " " + L10n.text("(detected)")) }
-    }
-
-    public var currentBlockStart: Date? { currentBlock?.start.startDate(in: calendar) }
-
     public var next: NextBlockState? {
         guard let suggestion else { return nil }
         let when = suggestion.switchInWeeks == 0
@@ -341,16 +323,24 @@ public final class PlanModel {
         let load = UUID()
         activeLoad = load
         weekSessionsAvailable = false
+        weekSessions = []
+        recentRuns = []
+        recentRunningTracks = [:]
+        recentRunHistoryComplete = false
+        importedPlanProgress = []
+        currentBlock = nil
         do {
             let loadedProfile = try await profiles.profile()
             guard activeLoad == load else { return }
             profile = loadedProfile
+            let now = clock()
+            currentBlock = declaredCalendarBlock(at: now)
+            importedPlanProgress = ImportedPlanProgressRow.unavailableRows(profile, at: now, in: calendar)
             resetRunningPlanEditor()
             hasTargetDate = profile.goal?.targetDate != nil
             if let day = profile.goal?.targetDate { targetDate = day.startDate(in: calendar) }
             catalog = try await exercises.allExercises()
             exerciseNames = Exercise.displayNames(catalog)
-            let now = clock()
             let day = CalendarDay(now, calendar: calendar)
             let start: Date = profile.countsBreaksAutomatically ? .distantPast
                 : day.adding(days: -TrainingRecordLoader.historyDays, calendar: calendar).startDate(in: calendar)
@@ -358,7 +348,18 @@ public final class PlanModel {
                 $0.isDeclared && !$0.routineIDs.isEmpty && $0.start <= day
             }.map(\.start).min()
             let planStart = firstPlanDay?.startDate(in: calendar) ?? start
-            let sessions = try await workouts.sessions(from: min(planStart, start), to: now)
+            let sessions: [StrengthSession]
+            do {
+                sessions = try await workouts.sessions(from: min(planStart, start), to: now)
+            } catch {
+                let (reading, _) = await SourceReader(sources: runSources).readPlanRuns(
+                    from: start, to: now, choices: activityMatchChoices().runs
+                )
+                guard activeLoad == load else { return }
+                recentRuns = reading.activities
+                recentRunHistoryComplete = reading.didRead && !reading.failed
+                throw error
+            }
             guard activeLoad == load else { return }
             errorMessage = nil
             if showsHybridCalendar { await loadCalendarRoutines() }
@@ -603,17 +604,15 @@ public final class PlanModel {
         let exercises = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let calendar = calendar
         let routines = (try? await routines?.allRoutines()) ?? []
-        let runReading = await SourceReader(sources: runSources).readRuns(
+        let (runReading, eligibleRuns) = await SourceReader(sources: runSources).readPlanRuns(
             from: start, to: now, choices: activityMatchChoices().runs
         )
         guard activeLoad == load else { return }
-        if !runReading.activities.isEmpty {
-            let updated = await RunCompletionSync.reconcile(
-                profile, runs: runReading.activities, repository: profiles, now: now, calendar: calendar
-            )
-            guard activeLoad == load else { return }
-            profile = updated
-        }
+        let updated = await RunCompletionSync.reconcile(
+            profile, runs: eligibleRuns, sessions: sessions, repository: profiles, now: now, calendar: calendar
+        )
+        guard activeLoad == load else { return }
+        profile = updated
         let profile = profile
         let review = await weekReplanLoader?.weekReplan(
             profile: profile, now: now, sessions: sessions, runReading: runReading, calendar: calendar
@@ -663,11 +662,9 @@ public final class PlanModel {
             planned: profile.goal?.scheduledRuns.filter { $0.day == today && !$0.isPostponed } ?? [],
             exercises: catalog, now: now, calendar: calendar
         )
-        importedPlanProgress = blockProgress.map {
-            ImportedPlanProgressRow(block: $0.block, weeks: $0.weeks, calendar: calendar)
-        }
+        importedPlanProgress = ImportedPlanProgressRow.availableRows(blockProgress, in: calendar)
         skillGoalRows = makeSkillGoalRows(routines: routines, sessions: sessions)
-        currentBlock = analysis.currentBlock
+        currentBlock = declaredBlock ?? analysis.currentBlock.flatMap { $0.isDeclared ? nil : $0 }
         updateMuscleBalance(
             block: settingsLoaded ? analysis.currentBlock : nil, routines: routines,
             exercises: exercises, settings: settings
@@ -858,10 +855,12 @@ extension PlanModel {
 
     public func saveRunningEntry(_ draft: RunningCalendarDraft) async -> Bool {
         guard draft.canSave else { return false }
-        return await updateRunningCalendar(
-            id: draft.id, entry: draft.entry(calendar: calendar), isNew: draft.isNew,
-            moveOriginal: draft.moveOriginal
+        let entry = draft.scheduledEntry(calendar: calendar)
+        let saved = await updateRunningCalendar(
+            id: draft.id, entry: entry, isNew: draft.isNew, moveOriginal: draft.moveOriginal
         )
+        if saved, entry.day == CalendarDay(clock(), calendar: calendar) { await load() }
+        return saved
     }
 
     public func removeRunningEntry(_ id: UUID) async -> Bool {
@@ -871,7 +870,7 @@ extension PlanModel {
     public func runningCompletionChoices(for draft: RunningCalendarDraft) async -> [RunningCompletionChoice] {
         let selectedDay = CalendarDay(draft.date, calendar: calendar)
         let now = clock()
-        let start = selectedDay.adding(days: -1, calendar: calendar).startDate(in: calendar)
+        let start = selectedDay.adding(days: -2, calendar: calendar).startDate(in: calendar)
         let end = min(now, selectedDay.adding(days: 2, calendar: calendar).startDate(in: calendar))
         let saved = draft.completion.map {
             RunningCompletionChoice(completion: $0, title: L10n.text("Linked run"))
@@ -1131,10 +1130,10 @@ extension PlanModel {
     public func saveStrengthEntry(_ draft: StrengthCalendarDraft) async -> Bool {
         guard canSaveStrengthEntry(draft) else { return false }
         let day = CalendarDay(draft.date, calendar: calendar)
-        let entry = PlannedStrength(id: draft.id, day: day, routineID: draft.routineID)
         return await updateCalendar { goal in
             var schedule = goal.scheduledStrength
-            let index = schedule.firstIndex { $0.id == entry.id }
+            let index = schedule.firstIndex { $0.id == draft.id }
+            let entry = assignment(draft, on: day, replacing: index.map { schedule[$0] })
             guard draft.isNew == (index == nil) else { return false }
             guard !schedule.contains(where: { $0.day == day && $0.id != entry.id }) else {
                 errorMessage = L10n.text("There is already a strength entry on this date.")

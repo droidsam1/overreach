@@ -28,6 +28,22 @@ struct BackupCodecTests {
         )
     }
 
+    @Test func earlyStrengthDateSurvivesBackupAndIsAbsentFromOlderAssignments() throws {
+        var document = sampleDocument()
+        let day = CalendarDay(year: 2026, month: 12, day: 11)
+        var goal = TrainingGoal(kind: .hybrid)
+        let routine = UUID()
+        goal.setStrengthSchedule([PlannedStrength(day: day, routineID: routine, originalDay: day.adding(days: 2))])
+        document.profile.goal = goal
+        #expect(try BackupCodec.decode(BackupCodec.encode(document)) == document)
+        document.formatVersion = 9
+        goal.setStrengthSchedule([PlannedStrength(day: day, routineID: routine)])
+        document.profile.goal = goal
+        let migrated = try BackupCodec.decode(BackupCodec.encode(document))
+        #expect(migrated.profile.goal == goal)
+        #expect(migrated.formatVersion == BackupDocument.currentFormatVersion)
+    }
+
     @Test func roundTripsExactly() throws {
         let document = sampleDocument()
         let decoded = try BackupCodec.decode(BackupCodec.encode(document))

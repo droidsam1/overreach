@@ -26,6 +26,9 @@ public struct PlanWeek: Hashable, Sendable {
     public let done: Int
     /// The week that contains today, still in progress.
     public let isCurrent: Bool
+    /// Inclusive block-week dates. A prior block's last partial week stops before the next block starts.
+    public let start: CalendarDay
+    public let end: CalendarDay
 }
 
 /// What today's recovery assessment asks of a planned strength session. The same rule as Today's hero
@@ -152,14 +155,16 @@ public enum PlanReviewer {
             let lastDay = end.map { min(today, $0.adding(days: -1, calendar: calendar)) } ?? today
             guard lastDay >= block.start else { return nil }
             let weeks = weeklyCounts(
-                block, sessions: completed, today: lastDay, current: lastDay == today, calendar: calendar
+                block, sessions: completed, today: lastDay, current: lastDay == today,
+                periodEnd: end?.adding(days: -1, calendar: calendar), calendar: calendar
             )
             return (block, weeks)
         }
     }
 
     private static func weeklyCounts(
-        _ block: TrainingBlock, sessions: [StrengthSession], today: CalendarDay, current: Bool, calendar: Calendar
+        _ block: TrainingBlock, sessions: [StrengthSession], today: CalendarDay, current: Bool,
+        periodEnd: CalendarDay? = nil, calendar: Calendar
     ) -> [PlanWeek] {
         let rotation = Set(block.routineIDs)
         let counted = sessions.filter { session in
@@ -175,9 +180,12 @@ public enum PlanReviewer {
             doneByWeek[week(of: day, in: block, calendar: calendar), default: 0] += 1
         }
         return (1...currentWeek).map { number in
-            PlanWeek(
+            let start = block.start.adding(days: (number - 1) * 7, calendar: calendar)
+            let naturalEnd = start.adding(days: 6, calendar: calendar)
+            let end = min(naturalEnd, periodEnd ?? naturalEnd)
+            return PlanWeek(
                 week: number, planned: planned, done: doneByWeek[number] ?? 0,
-                isCurrent: current && number == currentWeek
+                isCurrent: current && number == currentWeek, start: start, end: end
             )
         }
     }

@@ -315,6 +315,75 @@ struct PlanModelTests {
         #expect(model.upcomingRunningEntries.allSatisfy { $0.ceilingWarning == nil })
     }
 
+    @Test func pickingASundayRunForTuesdayCreditsTheRecordingWeek() async throws {
+        var calendar = self.calendar
+        calendar.firstWeekday = 2
+        let sunday = now.addingTimeInterval(-86_400)
+        let day = CalendarDay(sunday, calendar: calendar)
+        let run = RunActivity(id: "watch", source: .garmin, startedAt: sunday.addingTimeInterval(-3_600),
+                              durationSeconds: 1_500, distanceMeters: 3_500)
+        let monday = PlannedRun(day: day.adding(days: 1, calendar: calendar), purpose: .easy, durationMinutes: 25)
+        let tuesday = PlannedRun(day: day.adding(days: 2, calendar: calendar), purpose: .easy, durationMinutes: 25)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([monday, tuesday])
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
+                              clock: { sunday }, calendar: calendar, runSources: [CalendarRunSource(run: run)])
+        await model.load()
+        var draft = model.editRunningEntry(tuesday)
+        let choices = await model.runningCompletionChoices(for: draft)
+        draft.completion = try #require(choices.first?.completion)
+        #expect(await model.saveRunningEntry(draft))
+        let saved = try #require(try await store.profile().goal?.scheduledRuns.last)
+        #expect(saved.day == day)
+        #expect(saved.originalDay == tuesday.day)
+        #expect(saved.completion?.matches(run) == true)
+        #expect(model.progress?.week?.title == "This week: 1 of 1 sessions")
+    }
+
+    @Test func unresolvedSourceCopiesCannotAdvanceAnEasyRun() async throws {
+        let start = now.addingTimeInterval(-3_600)
+        let runs = [
+            RunActivity(id: "watch", source: .garmin, startedAt: start, durationSeconds: 1_800, distanceMeters: 5_000),
+            RunActivity(id: "a", source: .appleHealth, startedAt: start, durationSeconds: 1_200, distanceMeters: 3_200),
+            RunActivity(id: "b", source: .appleHealth, startedAt: start.addingTimeInterval(30),
+                        durationSeconds: 1_200, distanceMeters: 3_200),
+        ]
+        let (model, store) = await model(runSources: runs.map { CalendarRunSource(run: $0) })
+        let day = CalendarDay(now, calendar: calendar).adding(days: 2, calendar: calendar)
+        let entry = PlannedRun(day: day, purpose: .easy, durationMinutes: 30)
+        let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: entry)
+        try await store.save(AthleteProfile(goal: goal))
+        for _ in 0..<2 {
+            await model.load()
+            #expect(try await store.profile().goal == goal)
+        }
+    }
+
+    @Test(arguments: [false, true])
+    func movingAnAmbiguousRunToTodayLinksItOnSave(returningToOriginalDay: Bool) async throws {
+        let day = CalendarDay(now, calendar: calendar)
+        let older = PlannedRun(day: day.adding(days: -1, calendar: calendar), purpose: .easy, durationMinutes: 28)
+        let target = PlannedRun(day: day.adding(days: 1, calendar: calendar), purpose: .easy, durationMinutes: 22,
+                                originalDay: returningToOriginalDay ? day : nil)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([older, target])
+        let run = RunActivity(id: "watch", source: .garmin, startedAt: now.addingTimeInterval(-3_600),
+                              durationSeconds: 1_502, distanceMeters: 3_495)
+        let (model, store) = await model(runSources: [CalendarRunSource(run: run)])
+        try await store.save(AthleteProfile(goal: goal))
+        await model.load()
+        #expect(model.profile.goal == goal)
+        var draft = model.editRunningEntry(target)
+        draft.date = now
+        #expect(await model.saveRunningEntry(draft))
+        #expect(model.profile.goal?.scheduledRuns.last?.completion?.matches(run) == true)
+        await model.load()
+        #expect(model.profile.goal?.scheduledRuns.last?.completion?.matches(run) == true)
+        #expect(model.profile.goal?.scheduledRuns.first == older)
+    }
+
     @Test func optionalRunLinksAcrossDatesAndRespectsUnlink() async throws {
         let day = CalendarDay(now, calendar: calendar)
         let tomorrow = day.adding(days: 1, calendar: calendar)
@@ -330,7 +399,8 @@ struct PlanModelTests {
         let row = try #require(model.upcomingRunningEntries.first)
         let saved = try await store.profile()
         #expect(saved.goal?.scheduledRuns.first?.completion?.matches(run) == true)
-        #expect(row.entry.day == tomorrow)
+        #expect(row.entry.day == day)
+        #expect(row.entry.originalDay == tomorrow)
         #expect(row.entry.completion?.startedAt == run.startedAt)
         #expect(model.nextSessionRows.isEmpty)
 
@@ -369,6 +439,64 @@ struct PlanModelTests {
         second.completion = PlannedRunCompletion(mirror)
         #expect(!(await model.saveRunningEntry(second)))
         #expect(model.errorMessage == "That run is already linked to another entry.")
+    }
+
+    @Test func movingACreditedLiftBackToTomorrowSurvivesRefresh() async throws {
+        let routine = Routine(name: "Lower", exerciseIDs: [squat.id])
+        let session = StrengthSession(name: routine.name, startedAt: now.addingTimeInterval(-3_600),
+                                      endedAt: now.addingTimeInterval(-60), routineID: routine.id)
+        let (model, store) = await model(history: [session])
+        try await store.save(routine)
+        let today = CalendarDay(now, calendar: calendar)
+        let tomorrow = today.adding(days: 1, calendar: calendar)
+        let planned = PlannedStrength(day: tomorrow, routineID: routine.id)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setStrengthSchedule([planned])
+        try await store.save(AthleteProfile(goal: goal))
+        await model.load()
+        let credited = try #require(model.profile.goal?.scheduledStrength.first)
+        #expect(credited.day == today)
+        var draft = model.editStrengthEntry(credited)
+        draft.date = tomorrow.startDate(in: calendar)
+        #expect(await model.saveStrengthEntry(draft))
+        await model.load()
+        #expect(model.profile.goal?.scheduledStrength.first?.day == tomorrow)
+    }
+
+    @Test func movingOneOfTwoMatchingLiftsOntoTheCompletedDayKeepsItsDate() async throws {
+        let routine = Routine(name: "Lower", exerciseIDs: [squat.id])
+        let session = StrengthSession(name: routine.name, startedAt: now.addingTimeInterval(-3_600),
+                                      endedAt: now.addingTimeInterval(-60), routineID: routine.id)
+        let (model, store) = await model(history: [session])
+        try await store.save(routine)
+        let day = CalendarDay(now, calendar: calendar)
+        let first = PlannedStrength(day: day.adding(days: 1, calendar: calendar), routineID: routine.id)
+        let second = PlannedStrength(day: day.adding(days: 2, calendar: calendar), routineID: routine.id)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setStrengthSchedule([first, second])
+        try await store.save(AthleteProfile(goal: goal))
+        await model.load()
+        #expect(model.profile.goal == goal)
+        var draft = model.editStrengthEntry(first)
+        draft.date = now
+        #expect(await model.saveStrengthEntry(draft))
+        let moved = PlannedStrength(id: first.id, day: day, routineID: routine.id, originalDay: first.day)
+        #expect(try await store.profile().goal?.scheduledStrength == [moved, second])
+    }
+
+    @Test func savingAnEarlyLiftKeepsItsOriginalDate() async throws {
+        let (model, store) = await model()
+        let routine = Routine(name: "Lower", exerciseIDs: [squat.id])
+        try await store.save(routine)
+        let day = CalendarDay(now, calendar: calendar)
+        let tomorrow = day.adding(days: 1, calendar: calendar)
+        let entry = PlannedStrength(day: day, routineID: routine.id, originalDay: tomorrow)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setStrengthSchedule([entry])
+        try await store.save(AthleteProfile(goal: goal))
+        await model.load()
+        #expect(await model.saveStrengthEntry(model.editStrengthEntry(entry)))
+        #expect(try await store.profile().goal?.scheduledStrength == [entry])
     }
 
     @Test func strengthAssignmentsShareTheCalendarAndKeepTheirIdentityWhenMoved() async throws {

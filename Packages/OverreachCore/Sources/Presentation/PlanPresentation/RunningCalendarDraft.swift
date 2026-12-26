@@ -1,3 +1,4 @@
+import Analytics
 import Domain
 import Foundation
 import PresentationKit
@@ -21,6 +22,7 @@ public struct RunningCalendarDraft: Identifiable, Hashable, Sendable {
     /// Kept from the entry: the editor does not show them, so saving must not drop them.
     private let structure: PlannedRun.Structure?
     private let isOptional: Bool
+    private let previousCompletion: PlannedRunCompletion?
     private let previousDay: CalendarDay?
     private let originalDay: CalendarDay?
 
@@ -37,6 +39,7 @@ public struct RunningCalendarDraft: Identifiable, Hashable, Sendable {
         intensityTarget = entry?.prescription?.intensityTarget ?? 0
         racePriority = entry?.racePriority
         postponed = entry?.isPostponed ?? false
+        previousCompletion = entry?.completion
         completion = entry?.completion
         confirmedRoadMarathon = entry?.isConfirmedRoadMarathon ?? false
         previousDay = entry?.day
@@ -82,6 +85,14 @@ public struct RunningCalendarDraft: Identifiable, Hashable, Sendable {
         return .init(repetitions: repetitions > 0 ? repetitions : nil,
                      recoverySeconds: recoverySeconds > 0 ? recoverySeconds : nil,
                      intensityBasis: intensityBasis, intensityTarget: intensityTarget, structure: structure)
+    }
+
+    func scheduledEntry(calendar: Calendar) -> PlannedRun {
+        let planned = entry(calendar: calendar)
+        guard let link = planned.completion, previousCompletion?.matches(link) != true,
+              NearbyRunMatching.acceptsDate(link.startedAt, for: planned.day, purpose: planned.purpose,
+                                            calendar: calendar) else { return planned }
+        return EarlyCompletion.run(planned, completion: link, calendar: calendar)
     }
 
     func entry(calendar: Calendar) -> PlannedRun {

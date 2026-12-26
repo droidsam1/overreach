@@ -46,6 +46,36 @@ extension AppContainer {
                 kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: run
             )
         }
+        let ambiguousTodayRun = CommandLine.arguments.contains("-ui-testing-today-ambiguous-run")
+        let ambiguousTodaySource = ambiguousTodayRun ? AmbiguousTodayRunSource() : nil
+        if ambiguousTodayRun {
+            let today = ambiguousTodaySource?.today ?? CalendarDay(Date())
+            var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+            goal.setRunningSchedule([
+                PlannedRun(day: today, purpose: .easy, distanceMeters: 5_000, isOptional: true),
+                PlannedRun(day: today, purpose: .easy, distanceMeters: 5_200, isOptional: true),
+                PlannedRun(day: today, purpose: .long, durationMinutes: 45),
+            ])
+            profile.goal = goal
+        }
+        if CommandLine.arguments.contains("-ui-testing-periods"),
+           let squat = exercises.first(where: { $0.name == "Squat (Barbell)" }) {
+            let routine = Routine(name: "Lower", exerciseIDs: [squat.id])
+            routines = [routine]
+            let calendar = Calendar.current
+            let today = CalendarDay(Date(), calendar: calendar)
+            // Yesterday belongs to exactly one of the two periods, including on the first weekday.
+            let firstDay = calendar.component(.weekday, from: Date()) == calendar.firstWeekday
+            let blockStart = today.adding(days: firstDay ? -15 : -14, calendar: calendar)
+            profile.declaredBlocks = [TrainingBlock(
+                focus: .strength, start: blockStart, plannedWeeks: 4, isDeclared: true, name: "Base",
+                routineIDs: [routine.id], sessionsPerWeek: 2, minSessionsPerWeek: 2, maxSessionsPerWeek: 3
+            )]
+            let optionalRun = PlannedRun(day: today, purpose: .easy, isOptional: true)
+            var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+            goal.setRunningSchedule([optionalRun])
+            profile.goal = goal
+        }
         if CommandLine.arguments.contains("-ui-testing-equipment"),
            let row = exercises.first(where: { $0.name == "Seated Row (Cable)" }) {
             // Pin the prescription so the equipment UI test exercises load adjustment independently of defaults.
@@ -64,12 +94,27 @@ extension AppContainer {
                 entries: [ExerciseEntry(exerciseID: bench.id, sets: [WorkoutSet(weightKg: 50, reps: 8, rpe: 7)])]
             )]
         }
+        if CommandLine.arguments.contains("-ui-testing-periods"), let routine = routines.first {
+            let yesterday = CalendarDay(Date()).adding(days: -1, calendar: .current)
+            let began = yesterday.startDate(in: .current).addingTimeInterval(43_200)
+            let ended = began.addingTimeInterval(1_800)
+            sessions = [StrengthSession(
+                name: routine.name, startedAt: began, endedAt: ended, routineID: routine.id
+            )]
+        }
+        let metricsSources: [any MetricsSource] = if let ambiguousTodaySource {
+            [ambiguousTodaySource]
+        } else if baseline {
+            [VisualBaselineSource()]
+        } else {
+            []
+        }
         let store = InMemoryStore(exercises: exercises, sessions: sessions, profile: profile, routines: routines)
         return AppContainer(
             workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
             routines: store, backupDestination: UITestingSystemServices(),
             restAlerts: UITestingSystemServices(), health: UITestingSystemServices(),
-            onboardingStatus: status, metricsSources: baseline ? [VisualBaselineSource()] : []
+            onboardingStatus: status, metricsSources: metricsSources
         )
     }
 
@@ -87,6 +132,40 @@ extension AppContainer {
             )
         }
         return InMemoryStore(sessions: sessions)
+    }
+}
+
+/// A fixed synthetic activity that matches two optional prescriptions, leaving both links for explicit review.
+private struct AmbiguousTodayRunSource: MetricsSource {
+    let kind = DataSourceKind.appleHealth
+    let today: CalendarDay
+    let activity: RunActivity
+
+    init() {
+        let calendar = Calendar.current
+        let now = Date()
+        let startOfDay = calendar.startOfDay(for: now)
+        let completedAt = max(startOfDay.addingTimeInterval(0.5), now.addingTimeInterval(-1))
+        let startedAt = max(startOfDay, completedAt.addingTimeInterval(-1_800))
+        let duration = max(0.5, completedAt.timeIntervalSince(startedAt))
+        today = CalendarDay(now, calendar: calendar)
+        activity = RunActivity(
+            id: "ui-today-ambiguous-run", source: .appleHealth, name: "Run",
+            startedAt: startedAt, durationSeconds: duration, distanceMeters: 5_000
+        )
+    }
+
+    func isAvailable() async -> Bool { true }
+
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+        guard range.contains(today) else { return [] }
+        var metrics = DailyMetrics(day: today, sources: [.appleHealth])
+        metrics.sleepSeconds = 8 * 3_600
+        return [metrics]
+    }
+
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
+        start <= activity.startedAt && activity.startedAt < end ? [activity] : []
     }
 }
 

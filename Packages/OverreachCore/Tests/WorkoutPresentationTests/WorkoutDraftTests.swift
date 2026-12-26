@@ -1,8 +1,9 @@
 import Domain
 import Fixtures
 import Foundation
+import PresentationKit
 import Testing
-import WorkoutPresentation
+@testable import WorkoutPresentation
 
 @MainActor
 private final class DraftStore: WorkoutDraftStore {
@@ -190,6 +191,77 @@ struct WorkoutDraftTests {
         workout.setDone(true, set: sets[1].id, in: exercise.id)
         #expect(workout.exercises[0].sets[third].reps == 6)
         #expect(workout.appliedNextSetAdjustment(for: sets[2].id, in: exercise.id) == nil)
+    }
+
+    private var firstRevision: PolicyRevision {
+        PolicyRevision(family: "strength.next-set-adjustment", revision: 1)
+    }
+
+    @Test func newSuggestionsCarryTheirRuleRevisionButRebuiltRowsDoNot() async throws {
+        let fixture = await pilotWorkout()
+        let workout = fixture.workout
+        let exercise = try #require(workout.exercises.first)
+        let sets = exercise.workingSets
+        workout.setDone(true, set: sets[0].id, in: exercise.id)
+        workout.setEffort(10, for: sets[0].id, in: exercise.id)
+        let offer = try #require(workout.nextSetAdjustment(for: exercise.id))
+        #expect(offer.policy == firstRevision)
+        workout.applyNextSetAdjustment(offer, to: exercise.id)
+
+        let resumed = model(store: fixture.store, draft: fixture.draft, at: now)
+        await resumed.resumeSavedWorkout()
+        let rebuilt = try #require(resumed.nextSetAdjustment(for: exercise.id))
+        #expect(rebuilt.isApplied)
+        #expect(rebuilt.policy == nil)
+    }
+
+    @Test func automaticAdjustmentKeepsItsTargetAndDoesNotStampTheRebuiltRow() async throws {
+        let workout = await pilotWorkout().workout
+        let exercise = try #require(workout.exercises.first)
+        let sets = exercise.workingSets
+        workout.autoAdjustPendingSets = true
+        for set in sets.prefix(2) {
+            workout.setDone(true, set: set.id, in: exercise.id)
+            workout.setEffort(6, for: set.id, in: exercise.id)
+        }
+        #expect(workout.exercises[0].workingSets.map(\.weightKg) == [100, 100, 102.5, 100])
+        let applied = try #require(workout.appliedNextSetAdjustment(for: sets[2].id, in: exercise.id))
+        #expect(applied.policy == nil)
+    }
+
+    @Test func unitsAndLocaleDoNotChangeTheRuleRevision() async throws {
+        let workout = await pilotWorkout().workout
+        let exercise = try #require(workout.exercises.first)
+        let set = exercise.workingSets[0]
+        workout.setDone(true, set: set.id, in: exercise.id)
+        workout.setEffort(10, for: set.id, in: exercise.id)
+        let formats = [
+            Format(locale: Locale(identifier: "en_US")),
+            Format(locale: Locale(identifier: "es_ES"), weightUnit: .pounds)
+        ]
+        let offers = try formats.map { format in
+            try #require(workout.exercises[0].nextSetAdjustment(
+                incrementKg: 2.5, allowsIncrease: true, format: format
+            ))
+        }
+        #expect(offers[0].title != offers[1].title)
+        #expect(offers.map(\.policy) == [firstRevision, firstRevision])
+        #expect(offers.map(\.replacement?.weightKg) == [90, 90])
+    }
+
+    @Test func aReducedDayStillIdentifiesReductionsAndOffersNoIncrease() async throws {
+        let workout = await pilotWorkout().workout
+        let exercise = try #require(workout.exercises.first)
+        let sets = exercise.workingSets
+        workout.exercises[0].isReducedDay = true
+        for set in sets.prefix(2) {
+            workout.setDone(true, set: set.id, in: exercise.id)
+            workout.setEffort(6, for: set.id, in: exercise.id)
+        }
+        #expect(workout.nextSetAdjustment(for: exercise.id) == nil)
+        workout.setEffort(10, for: sets[1].id, in: exercise.id)
+        let offer = try #require(workout.nextSetAdjustment(for: exercise.id))
+        #expect(offer.policy == firstRevision)
     }
 
     private struct PilotWorkout {

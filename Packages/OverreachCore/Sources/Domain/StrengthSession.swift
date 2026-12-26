@@ -143,6 +143,8 @@ public struct StrengthSession: Identifiable, Hashable, Codable, Sendable {
     public var rotationCap: RotationAdjustment.Outcome?
     /// Explicit paired-set prescription, never inferred from completion timestamps.
     public var pairs: [ExercisePair]?
+    /// Suggestions shown and what the athlete did; absent when the workout was not recorded (ADR-0073).
+    public var recommendationLog: RecommendationLog?
 
     public init(
         id: UUID = UUID(),
@@ -155,7 +157,8 @@ public struct StrengthSession: Identifiable, Hashable, Codable, Sendable {
         source: DataSourceKind = .app,
         focus: TrainingFocus? = nil,
         routineID: UUID? = nil,
-        rotationCap: RotationAdjustment.Outcome? = nil, pairs: [ExercisePair]? = nil
+        rotationCap: RotationAdjustment.Outcome? = nil, pairs: [ExercisePair]? = nil,
+        recommendationLog: RecommendationLog? = nil
     ) {
         self.id = id
         self.name = name
@@ -169,6 +172,7 @@ public struct StrengthSession: Identifiable, Hashable, Codable, Sendable {
         self.routineID = routineID
         self.rotationCap = rotationCap
         self.pairs = pairs
+        self.recommendationLog = recommendationLog
     }
 
     public var durationSeconds: Double? {

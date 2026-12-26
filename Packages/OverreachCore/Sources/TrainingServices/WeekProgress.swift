@@ -74,6 +74,8 @@ public struct WeekProgress: Hashable, Sendable {
         /// 1-based.
         public let week: Int
         public let weeks: Int
+        public let start: CalendarDay
+        public let end: CalendarDay
     }
 
     public struct Inputs: Sendable {
@@ -88,11 +90,14 @@ public struct WeekProgress: Hashable, Sendable {
         /// The block's weekly target and sessions done, used when no entry is dated this week.
         public var blockWeek: (planned: Int, done: Int)?
         public var currentBlock: TrainingBlock?
+        public var blockPeriodEnd: CalendarDay?
+        var sessionsAvailable = true
 
         public init(
             strength: [PlannedStrength] = [], runs: [PlannedRun] = [], sessions: [StrengthSession] = [],
             recordedRuns: [RunActivity] = [], restDays: [CalendarDay] = [], deloadDays: Set<CalendarDay> = [],
             blockWeek: (planned: Int, done: Int)? = nil, currentBlock: TrainingBlock? = nil,
+            blockPeriodEnd: CalendarDay? = nil,
             recordedCardioDays: Set<CalendarDay> = []
         ) {
             self.strength = strength
@@ -104,6 +109,7 @@ public struct WeekProgress: Hashable, Sendable {
             self.deloadDays = deloadDays
             self.blockWeek = blockWeek
             self.currentBlock = currentBlock
+            self.blockPeriodEnd = blockPeriodEnd
         }
     }
 
@@ -181,12 +187,15 @@ public struct WeekProgress: Hashable, Sendable {
                 plannedStrength: requiredStrength,
                 plannedRun: requiredRun,
                 plannedOptionalStrength: optionalStrength,
-                plannedOptionalRun: optionalRun, missedStrength: day < today && requiredStrength,
+                plannedOptionalRun: optionalRun,
+                missedStrength: inputs.sessionsAvailable && day < today && requiredStrength,
                 missedRun: day < today && requiredRun, referenceDay: today,
                 isDeload: inputs.deloadDays.contains(day)
             )
         }
-        let blockWeek = inputs.currentBlock.flatMap { Self.blockWeek($0, today: today, calendar: calendar) }
+        let blockWeek = inputs.currentBlock.flatMap {
+            Self.blockWeek($0, today: today, periodEnd: inputs.blockPeriodEnd, calendar: calendar)
+        }
         let progress = WeekProgress(
             days: days, sessionsPlanned: planned, sessionsDone: done,
             strengthPlanned: strengthTarget.planned, strengthDone: strengthTarget.done,
@@ -221,13 +230,21 @@ public struct WeekProgress: Hashable, Sendable {
         return (block.requiredSessionsPerWeek, done)
     }
 
-    private static func blockWeek(_ block: TrainingBlock, today: CalendarDay, calendar: Calendar) -> BlockWeek? {
+    private static func blockWeek(
+        _ block: TrainingBlock, today: CalendarDay, periodEnd: CalendarDay?, calendar: Calendar
+    ) -> BlockWeek? {
         guard block.isDeclared, let weeks = block.plannedWeeks, weeks > 0, block.start <= today else { return nil }
         let elapsed = calendar.dateComponents(
             [.day], from: block.start.startDate(in: calendar), to: today.startDate(in: calendar)
         ).day ?? 0
         let week = elapsed / 7 + 1
         guard week <= weeks else { return nil }
-        return BlockWeek(focus: block.focus, name: block.name, week: week, weeks: weeks)
+        let start = block.start.adding(days: (week - 1) * 7, calendar: calendar)
+        let naturalEnd = start.adding(days: 6, calendar: calendar)
+        let end = min(naturalEnd, periodEnd ?? naturalEnd)
+        return BlockWeek(
+            focus: block.focus, name: block.name, week: week, weeks: weeks,
+            start: start, end: end
+        )
     }
 }

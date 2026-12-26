@@ -169,7 +169,7 @@ struct TodayWeekProgressTests {
         #expect(week.days.map(\.label) == ["M", "T", "W", "T", "F", "S", "S"])
         #expect(week.days[0].state == .strengthDone)
         #expect(week.days[2].state == .plannedStrength && week.days[2].isToday)
-        #expect(week.blockTitle == "Strength block · week 2 of 4")
+        #expect(week.blockTitle == "Strength block · week 2 of 4 · Nov 16, 2026–Nov 22, 2026")
         #expect(week.fraction == 0.5)
         #expect(week.strengthSegment == 0.5 && week.runSegment == 0)
         #expect(week.summary == "1 of 2 sessions · today completes this week's strength")

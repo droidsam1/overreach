@@ -68,13 +68,19 @@ public final class RoutinesModel {
         }
     }
     /// The plan's next session; `nil` without a plan running today.
+    public private(set) var calendarStrengthProgress: String?
     public private(set) var upNext: UpNextRow?
     /// Proposed changes to the running block (missed sessions, a break, an illness).
     public private(set) var planChecks: [PlanCheckRow] = []
     public private(set) var returnAfterBreakDays: Int?
+    public private(set) var historyUnavailable = false
+    public var historyMessage: String? {
+        historyUnavailable ? L10n.text("Strength history unavailable") : nil
+    }
     /// The routines grouped: the ones in use now first, then later blocks, then the rest by recency.
     public private(set) var sections: [RoutineSection] = []
 
+    @ObservationIgnored private var loadVersion = 0
     private let repository: any RoutineRepository
     private let exerciseRepository: any ExerciseRepository
     private let backup: (any BackupService)?
@@ -176,14 +182,20 @@ public final class RoutinesModel {
     // MARK: Intents
 
     public func load() async {
+        loadVersion += 1
+        let version = loadVersion
         do {
-            catalog = try await exerciseRepository.allExercises()
-            routines = try await repository.allRoutines()
+            let exercises = try await exerciseRepository.allExercises()
+            let saved = try await repository.allRoutines()
+            guard version == loadVersion else { return }
+            catalog = exercises
+            routines = saved
             failure = nil
         } catch {
+            guard version == loadVersion else { return }
             failure = .load
         }
-        await loadUpNext()
+        await loadUpNext(version: version)
     }
 
     /// Accepts a proposed change: the plan in the profile is updated and the follow-up recomputed.
@@ -200,7 +212,7 @@ public final class RoutinesModel {
             return
         }
         await backup?.backUpIfConfigured(now: clock())
-        await loadUpNext()
+        await load()
     }
 
     /// How far back sessions are read: when each routine was last done, and a break before the block.
@@ -208,31 +220,65 @@ public final class RoutinesModel {
 
     /// The plan's next session and its follow-up. Best effort: without a profile or sessions there is simply
     /// nothing up next.
-    private func loadUpNext() async {
+    private func loadUpNext(version: Int) async {
         returnAfterBreakDays = nil
         let now = clock()
         let today = CalendarDay(now, calendar: calendar)
         let profile = try? await profiles?.profile()
         let snapshot = await training?.load(now: now, profile: profile, calendar: calendar)
-        pairPriorities = profile?.goal?.kind == .strength ? Set(profile?.goal?.priorityLifts ?? []) : []
-        pairSettings = snapshot?.record.settings ?? [:]
-        pairContextKnown = (profiles == nil || profile != nil) && snapshot?.settingsFailed != true
+        guard version == loadVersion else { return }
+        updatePairContext(profile: profile, snapshot: snapshot)
         let history = today.adding(days: -Self.historyDays, calendar: calendar)
         let earliest = min(profile?.declaredBlocks.map(\.start).min() ?? today, history)
         let sessions: [StrengthSession]
+        let sessionsAvailable: Bool
+        let sessionsFailed: Bool
         if let snapshot {
             sessions = snapshot.record.sessions
+            sessionsAvailable = snapshot.sessionsConfigured && !snapshot.sessionsFailed
+            sessionsFailed = snapshot.sessionsFailed
         } else {
-            sessions = (try? await workouts?.sessions(from: earliest.startDate(in: calendar), to: now)) ?? []
+            do {
+                sessions = try await workouts?.sessions(from: earliest.startDate(in: calendar), to: now) ?? []
+                sessionsAvailable = workouts != nil
+                sessionsFailed = false
+            } catch {
+                sessions = []
+                sessionsAvailable = false
+                sessionsFailed = true
+            }
         }
+        guard version == loadVersion else { return }
+        historyUnavailable = sessionsFailed
         guard let profile else {
+            calendarStrengthProgress = nil
             upNext = nil
             planChecks = []
-            sections = makeSections(blocks: [], sessions: sessions, now: now)
+            sections = makeSections(blocks: [], sessions: sessions, now: now, sessionsAvailable: sessionsAvailable)
             return
         }
+        calendarStrengthProgress = sessionsAvailable || sessionsFailed
+            ? weeklyStrength(profile: profile, sessions: sessions, available: sessionsAvailable, now: now) : nil
+        guard sessionsAvailable else {
+            upNext = nil
+            planChecks = []
+            sections = makeSections(blocks: profile.declaredBlocks, sessions: [], now: now,
+                                    profile: profile, sessionsAvailable: false)
+            return
+        }
+        let context = GuidanceContext(profile: profile, snapshot: snapshot, sessions: sessions, now: now, today: today)
+        await updateGuidance(context, version: version)
+    }
+
+    private func updateGuidance(_ context: GuidanceContext, version: Int) async {
+        let profile = context.profile
+        let snapshot = context.snapshot
+        let sessions = context.sessions
+        let now = context.now
+        let today = context.today
         let recentCheckIns = (try? await checkIns?.checkIns(in: today.adding(days: -1, calendar: calendar)...today))
             ?? []
+        guard version == loadVersion else { return }
         let planned = PlanSchedule.next(
             blocks: profile.declaredBlocks, routines: routines, sessions: sessions, today: today, calendar: calendar
         )
@@ -248,10 +294,33 @@ public final class RoutinesModel {
         if dueRoutine == nil {
             assessment = nil
         } else if let snapshot {
-            assessment = snapshot.assessment(profile: profile, now: now, calendar: calendar).readiness
+            let daily = snapshot.assessment(profile: profile, now: now, calendar: calendar)
+            assessment = daily.checkInAvailability == .unavailable ? nil : daily.readiness
         } else {
             assessment = await readiness?(now, profile)
         }
+        guard version == loadVersion else { return }
+        publishGuidance(context, recentCheckIns: recentCheckIns, planned: planned, dueRoutine: dueRoutine,
+                        assessment: assessment)
+    }
+
+    private struct GuidanceContext {
+        let profile: AthleteProfile
+        let snapshot: TrainingRecordLoader.Snapshot?
+        let sessions: [StrengthSession]
+        let now: Date
+        let today: CalendarDay
+    }
+
+    private func publishGuidance(
+        _ context: GuidanceContext, recentCheckIns: [CheckIn], planned: PlannedSession?,
+        dueRoutine: Routine?, assessment: Readiness?
+    ) {
+        let profile = context.profile
+        let snapshot = context.snapshot
+        let sessions = context.sessions
+        let now = context.now
+        let today = context.today
         let review = PlanReviewer.review(
             blocks: profile.declaredBlocks, sessions: sessions, checkIns: recentCheckIns, today: today,
             readiness: assessment, sessionDue: dueRoutine != nil, calendar: calendar
@@ -272,22 +341,60 @@ public final class RoutinesModel {
         returnAfterBreakDays = StrengthReturnOption.daysOff(record: record, profile: profile, today: today,
                                                            calendar: calendar)
         upNext = planned.map { planned in
-            let block = planned.block.name ?? planned.block.focus.displayName
-            let detail = planned.totalWeeks.map { L10n.format("{1} · week {2} of {3}", block, planned.week, $0) }
-                ?? L10n.format("{1} · week {2}", block, planned.week)
             let names = exerciseNames
             return UpNextRow(
                 routine: planned.routine,
                 title: planned.routine.name,
-                detail: detail,
+                detail: blockWeekDetail(planned, blocks: profile.declaredBlocks),
                 exerciseList: planned.routine.exerciseIDs.compactMap { names[$0] }.joined(separator: ", "),
-                weekProgress: review.flatMap(PlanFollowUpText.weekProgress)
+                weekProgress: calendarStrengthProgress
             )
         }
         sections = makeSections(
             blocks: profile.declaredBlocks, sessions: sessions, now: now, planNext: upNext?.routine.id,
-            planDetail: upNext?.detail, profile: profile, sessionsAvailable: snapshot?.sessionsFailed != true
+            planDetail: upNext?.detail, profile: profile
         )
+    }
+
+    private func updatePairContext(profile: AthleteProfile?, snapshot: TrainingRecordLoader.Snapshot?) {
+        pairPriorities = profile?.goal?.kind == .strength ? Set(profile?.goal?.priorityLifts ?? []) : []
+        pairSettings = snapshot?.record.settings ?? [:]
+        pairContextKnown = (profiles == nil || profile != nil) && snapshot?.settingsFailed != true
+    }
+
+    private func weeklyStrength(
+        profile: AthleteProfile, sessions: [StrengthSession], available sessionsAvailable: Bool, now: Date
+    ) -> String? {
+        let today = CalendarDay(now, calendar: calendar)
+        let currentBlock = PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
+        let goal = profile.goal.flatMap { $0.kind == .hybrid ? $0 : nil }
+        let calendarProgress = StrengthPlanningAssessment.calendar(
+            .init(
+                strength: goal?.scheduledStrength ?? [], sessions: sessions, currentBlock: currentBlock,
+                blockPeriodEnd: currentBlock.flatMap {
+                    PlanSchedule.effectiveEnd(of: $0, among: profile.declaredBlocks, calendar: calendar)
+                }
+            ),
+            now: now, sessionsAvailable: sessionsAvailable, calendar: calendar
+        )
+        return PlanFollowUpText.weekProgress(calendarProgress)
+    }
+
+    private func blockWeekDetail(_ planned: PlannedSession, blocks: [TrainingBlock]) -> String {
+        let block = planned.block.name ?? planned.block.focus.displayName
+        let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
+            .day().month(.abbreviated).year()
+        let start = planned.block.start.adding(days: (planned.week - 1) * 7, calendar: calendar)
+        let lastDay = PlanSchedule.effectiveEnd(of: planned.block, among: blocks, calendar: calendar)
+            ?? planned.block.end(calendar: calendar)?.adding(days: -1, calendar: calendar)
+            ?? start.adding(days: 6, calendar: calendar)
+        let end = min(start.adding(days: 6, calendar: calendar), lastDay)
+        let firstDate = start.startDate(in: calendar).formatted(style)
+        let lastDate = end.startDate(in: calendar).formatted(style)
+        let range = L10n.format("{1}–{2}", firstDate, lastDate)
+        return planned.totalWeeks.map {
+            L10n.format("{1} · week {2} of {3} · {4}", block, planned.week, $0, range)
+        } ?? L10n.format("{1} · week {2} · {3}", block, planned.week, range)
     }
 
     private func makeSections(
@@ -297,6 +404,7 @@ public final class RoutinesModel {
         let names = exerciseNames
         let input = RoutineSections.Input(
             routines: routines, blocks: blocks, sessions: sessions.filter { $0.startedAt <= now },
+            sessionsAvailable: sessionsAvailable,
             inferredRotation: StrengthPlanningAssessment.InferredRotation.next(
                 in: TrainingRecord(
                     sessions: sessions, exercises: catalog, settings: [:], routines: routines, runs: []

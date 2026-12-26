@@ -191,7 +191,7 @@ public struct WorkoutView: View {
                     ProgressView()
                         .accessibilityLabel("Saving workout…")
                 } else {
-                    FinishWorkoutButton { Task { await model.requestFinish() } }
+                    Button("Finish") { Task { await model.requestFinish() } }
                 }
             }
         } else if !model.needsDraftRecovery && !model.isPreparingSession && !model.isSavingSession {
@@ -430,7 +430,7 @@ private struct SessionList: View {
                             .foregroundStyle(.secondary)
                             .listRowBackground(middle)
                     } else {
-                        TargetSummaryView(summary: model.targetSummary(for: exercise), exerciseID: exercise.id)
+                        TargetSummaryView(summary: model.targetSummary(for: exercise))
                             .listRowBackground(middle)
                         if exercise.usesNonComparableWeight {
                             Text("We'll log these sets and leave them out of your weight progression.")
@@ -444,7 +444,6 @@ private struct SessionList: View {
                             onAdjustLoad(exercise)
                         } label: {
                             Label("Load unavailable", systemImage: "slider.horizontal.3")
-                                .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                 .contentShape(Rectangle())
                         }
@@ -459,11 +458,9 @@ private struct SessionList: View {
                         } label: {
                             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                                 Label("Choose progression", systemImage: "chart.line.uptrend.xyaxis")
-                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(offer.lastSession)
-                                    .font(.title2.bold().monospacedDigit())
-                                    .foregroundStyle(.primary)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         .listRowBackground(middle)
@@ -483,6 +480,8 @@ private struct SessionList: View {
                                 model.keepNextSetTarget(row, in: exercise.id)
                             } undo: {
                                 model.undoNextSetAdjustment(row, in: exercise.id)
+                            } onShow: {
+                                model.nextSetAdjustmentShown(row, in: exercise.id)
                             }
                             .listRowBackground(middle)
                         }
@@ -619,16 +618,13 @@ private struct ProgressionPicker: View {
                 }
             }
             .navigationTitle("Choose progression")
-            .toolbarTitleDisplayMode(.inline)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .inlineTitle(true)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
-                        .frame(minWidth: 44, minHeight: 44)
-                        .disabled(model.isSavingProgression)
+                    Button("Close") { dismiss() }.disabled(model.isSavingProgression)
                 }
             }
         }
@@ -636,34 +632,52 @@ private struct ProgressionPicker: View {
     }
 }
 
-private struct NextSetAdjustmentRow: View {
-    let adjustment: NextSetAdjustment
-    let apply: () -> Void
-    let applyMatching: () -> Void
-    let keep: () -> Void
-    let undo: () -> Void
+/// The engine's target and status for one exercise, with reasons and their evidence level.
+private struct TargetSummaryView: View {
+    let summary: TargetSummary
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xSmall) {
-            Text(adjustment.title).font(.subheadline.weight(.semibold))
-            if let detail = adjustment.detail {
-                Text(detail).font(.caption).foregroundStyle(.secondary)
-            }
-            AdaptiveStack {
-                if adjustment.isApplied {
-                    Button("Undo", action: undo).frame(minHeight: 44)
-                } else {
-                    if adjustment.canApply {
-                        Button("Apply", action: apply).frame(minHeight: 44)
-                    }
-                    Button("Keep target", action: keep).frame(minHeight: 44)
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: Spacing.small) {
+                if !summary.isStalled, let explanation = summary.statusExplanation {
+                    Text(explanation)
                 }
+                ForEach(Array(summary.reasons.enumerated()), id: \.offset) { Text($0.element) }
+                if !summary.stallSuggestions.isEmpty {
+                    Text("Stalled — try, in order:").bold()
+                    ForEach(Array(summary.stallSuggestions.enumerated()), id: \.offset) { Text($0.element) }
+                }
+                ReadingLinks(items: summary.readings.map(ReadingLinkItem.init))
             }
-            .buttonStyle(.borderless)
-            if adjustment.canApplyToMatchingSets {
-                Button("Apply to matching pending sets", action: applyMatching)
-                    .frame(minHeight: 44)
-                    .buttonStyle(.borderless)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+        } label: {
+            VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                AdaptiveStack {
+                    Text(summary.targetLine).font(.subheadline.monospacedDigit())
+                    if let status = summary.status {
+                        if summary.isStalled {
+                            StatusLabel(title: status, tone: .caution)
+                                .font(.caption.weight(.semibold))
+                        } else {
+                            Text(status)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Label(summary.lastTimeLine, systemImage: "clock.arrow.circlepath")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Text(summary.focusLine)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                // A stall is shown with its reason without opening the details.
+                if summary.isStalled, let explanation = summary.statusExplanation {
+                    Text(explanation)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }

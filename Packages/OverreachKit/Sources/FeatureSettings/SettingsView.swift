@@ -54,6 +54,7 @@ public struct SettingsView<Library: View>: View {
         Form {
             Section("Library") { library }
             trainingSection
+            suggestionsSection
             garminSection
             Section {
                 Picker("Appearance", selection: $appearance) {
@@ -117,6 +118,24 @@ public struct SettingsView<Library: View>: View {
         .fileImporter(isPresented: $isPickingFile, allowedContentTypes: filePick.contentTypes) { result in
             handlePicked(result)
         }
+    }
+
+    private var suggestionsSection: some View {
+        Section {
+            Toggle(trainingModel.autoAdjustTitle, isOn: Binding(
+                get: { trainingModel.autoAdjustsNextSet },
+                set: { enabled in Task { await trainingModel.setAutoAdjustsNextSet(enabled) } }
+            ))
+            Toggle(trainingModel.recordingTitle, isOn: Binding(
+                get: { trainingModel.recordsRecommendations },
+                set: { enabled in Task { await trainingModel.setRecordsRecommendations(enabled) } }
+            ))
+        } header: {
+            Text(trainingModel.suggestionsTitle)
+        } footer: {
+            Text(trainingModel.suggestionsDetail)
+        }
+        .disabled(!trainingModel.canEditSettings)
     }
 
     private var trainingSection: some View {

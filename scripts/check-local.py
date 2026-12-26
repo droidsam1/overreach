@@ -6,6 +6,7 @@ PR claims this branch's task (scripts/check-task-claim.py) and stops early when 
 """
 import argparse
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -13,7 +14,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,6 +23,9 @@ LINT_IMAGE = "ghcr.io/realm/swiftlint:0.57.0"
 CHECK_HEARTBEAT_SECONDS = 30
 ERROR = re.compile(r"::error\b|\berror:|expectation failed|recorded an issue", re.I)
 BEHIND_LIMIT = 10
+# Labels on the Docker build volumes, so a later run can tell which checkout each one belongs to.
+CHECKOUT_LABEL = "overreach.checkout"
+PLATFORM_LABEL = "overreach.platform"
 _docker_ready = None
 
 
@@ -171,6 +174,39 @@ def lint(paths, logs, image, base):
     return status or run_check("new-lint-warnings", script, logs)
 
 
+def checkout_gone(path):
+    try:
+        return not (Path(path) / "scripts" / "check-local.py").is_file()
+    except OSError:
+        return False
+
+
+def prune_build_volumes():
+    """Remove the build volumes of checkouts that no longer exist. Best effort: it never fails the check.
+
+    Only volumes labelled by this platform are considered (a path from WSL means nothing on Windows), and Docker
+    refuses to remove a volume that a container is using.
+    """
+    def docker(*args):
+        return subprocess.run(["docker", *args], capture_output=True, encoding="utf-8", errors="replace", timeout=60)
+
+    try:
+        names = docker("volume", "ls", "--quiet", "--filter", f"label={PLATFORM_LABEL}={sys.platform}").stdout.split()
+        if not names:
+            return
+        # A volume removed by a parallel run makes inspect fail, but it still describes the others.
+        volumes = json.loads(docker("volume", "inspect", *names).stdout or "[]")
+        removed = 0
+        for volume in volumes:
+            checkout = (volume.get("Labels") or {}).get(CHECKOUT_LABEL)
+            if checkout and checkout_gone(checkout):
+                removed += docker("volume", "rm", volume["Name"]).returncode == 0
+        if removed:
+            print(f"Removed {removed} Docker build volumes of deleted checkouts.", flush=True)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        print(f"WARN could not clean old Docker build volumes: {error}", flush=True)
+
+
 def core_tests(logs, clean=False):
     if shutil.which("swift"):
         command = ["swift", "test", "--package-path", "Packages/OverreachCore"]
@@ -181,23 +217,26 @@ def core_tests(logs, clean=False):
     if not docker_ready("core"):
         return 1
 
-    # Each checkout gets its own SwiftPM build products when using Docker.
-    checkout = hashlib.sha256(os.fsencode(ROOT)).hexdigest()[:12]
-    volume = f"overreach-swift-build-{checkout}"
+    prune_build_volumes()
+    env = {**os.environ}
     if clean:
-        volume += f"-clean-{uuid.uuid4().hex}"
-        subprocess.run(["docker", "volume", "create", volume], check=True, stdout=subprocess.DEVNULL)
-    env = {**os.environ, "OVERREACH_SWIFT_BUILD_VOLUME": volume}
+        # An anonymous volume: `docker run --rm` removes it, even if this script is killed.
+        env["OVERREACH_SWIFT_BUILD_CLEAN"] = "1"
+    else:
+        # Each checkout gets its own SwiftPM build products. Creating an existing volume changes nothing.
+        checkout = hashlib.sha256(os.fsencode(ROOT)).hexdigest()[:12]
+        volume = f"overreach-swift-build-{checkout}"
+        labels = [f"{CHECKOUT_LABEL}={ROOT}", f"{PLATFORM_LABEL}={sys.platform}"]
+        options = [option for label in labels for option in ("--label", label)]
+        subprocess.run(["docker", "volume", "create", *options, volume], check=True, stdout=subprocess.DEVNULL)
+        env.pop("OVERREACH_SWIFT_BUILD_CLEAN", None)
+        env["OVERREACH_SWIFT_BUILD_VOLUME"] = volume
     if os.name == "nt":
         shell = shutil.which("pwsh") or "powershell"
         command = [shell, "-NoProfile", "-File", str(ROOT / "scripts/test-core.ps1")]
     else:
         command = ["sh", "scripts/test-core.sh"]
-    try:
-        return run_check("core", command, logs, env=env)
-    finally:
-        if clean:
-            subprocess.run(["docker", "volume", "rm", volume], check=True, stdout=subprocess.DEVNULL)
+    return run_check("core", command, logs, env=env)
 
 
 def configure_merge_drivers():
@@ -244,6 +283,8 @@ def main():
     if paths & {"scripts/priority_queue.py", "scripts/claim-task.py", "scripts/check-task-claim.py",
                 "scripts/test-priority-queue.py"}:
         statuses.append(run_check("priority-queue", [sys.executable, "scripts/test-priority-queue.py"], logs))
+    if paths & {"scripts/device-checklist.py", "scripts/test-device-checklist.py"}:
+        statuses.append(run_check("device-checklist", [sys.executable, "scripts/test-device-checklist.py"], logs))
     agent_tool_paths = {
         "scripts/check-local.py", "scripts/pr_checks.py", "scripts/session-usage.py", "scripts/watch-prs.py",
         "scripts/test-agent-tools.py", "scripts/fit-run-walk.py", "scripts/merge-pr.py",

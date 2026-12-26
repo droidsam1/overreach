@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Next-set suggestions are recorded with each workout on the iPhone and in backups: what was shown or applied
+  automatically and what you did with it. Settings can turn recording off, and can start each new workout with
+  automatic adjustment, which stays off until you choose it. Backups made now need this version or later (#844).
 - Compatible MCP clients can query a selected Assistant export and preview plans through the offline CLI (#479).
 - Plan offers an editable, dated strength-maintenance dose for running priorities or busy periods, with a before/after
   preview and review context. It preserves recovery and symptom limits and leaves the base routine unchanged (#581).
@@ -63,6 +66,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Workout labels its strength count as calendar-week progress, while Plan and Recovery & Progress name block weeks
+  with their date intervals. Accumulated counts state the latest block week reached, cap adherence per week and keep
+  extra sessions visible; a failed history read stays unavailable (#906, #907).
+- Today keeps a recorded run and its completed totals visible while ambiguous plan links await review. Safety and
+  active-workout actions keep priority, and reviewing the run exposes each possible plan link (#905).
+- Today and Plan recognize matching runs and routine-based lifts completed up to two days early. Moving a run
+  onto its recording date also resolves nearby alternatives (#901).
 - Today and Plan recognize a compatible easy run on a nearby date, including optional runs done a day early (#629).
 - Train previews the actual weekly target and muscle work before reducing strength sessions, labels lost sets
   explicitly and reports unknown inputs instead of promising equal gains. Routines stay unchanged (#579).
@@ -79,7 +89,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   now say whether you ran it all without walking, and that answer counts for a continuous running goal.
 - Assisted exercises: a deload week or a plan week's `rpeOffset` no longer changes the assistance, which could make a
   lighter week harder, and the effort cap after a run no longer suggests less assistance than last time.
-- Today stops recommending another undated strength session once the block's weekly target is complete.
+- Today stops recommending another undated lift once the calendar week or block week reaches its strength target.
+  A lift explicitly scheduled for today still has its start button.
   Dated sessions still appear, including optional runs.
 - Today, Plan and the hybrid calendar show the same pending strength routine and its block week. Dated runs
   retain their dates and optional labels, and a confirmed strength day appears on its calendar date (#555).

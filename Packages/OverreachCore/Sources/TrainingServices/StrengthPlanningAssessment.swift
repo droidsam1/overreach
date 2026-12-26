@@ -77,8 +77,10 @@ public enum StrengthPlanningAssessment {
         _ inputs: WeekProgress.Inputs, now: Date, sessionsAvailable: Bool = true,
         calendar: Calendar = .current
     ) -> CalendarAnswer {
-        Self.calendar(
-            WeekProgress.make(inputs, now: now, calendar: calendar), sessionsAvailable: sessionsAvailable
+        var snapshot = inputs
+        snapshot.sessionsAvailable = sessionsAvailable
+        return Self.calendar(
+            WeekProgress.make(snapshot, now: now, calendar: calendar), sessionsAvailable: sessionsAvailable
         )
     }
 

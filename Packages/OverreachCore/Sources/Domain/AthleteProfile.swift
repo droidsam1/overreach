@@ -130,6 +130,11 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
     public var timeTrialRuns: [RunMark]?
     /// The strength maintenance overlay, when the athlete has chosen one.
     public var strengthMaintenance: StrengthMaintenanceIntent?
+    /// Local recording of next-set outcomes, and when it was last turned on (ADR-0073). Absent: on.
+    public var recommendationRecording: Bool?
+    public var recommendationRecordingTurnedOnAt: Date?
+    /// Whether new workouts adjust the next set automatically (ADR-0073). Absent: off.
+    public var automaticNextSetAdjustment: Bool?
     private var effortReports: [RunEffortReport]?
 
     public init(
@@ -214,6 +219,7 @@ extension AthleteProfile {
         case declinedWeekReplanKeys, weekReplanUndo, postMarathonReturnUndo, postMarathonReturnHandledFinishDay
         case timeTrialRuns, effortReports
         case bodyMassTrendEnabled, intentionalWeightChangeUntil, fuellingContext, strengthMaintenance
+        case recommendationRecording, recommendationRecordingTurnedOnAt, automaticNextSetAdjustment
     }
 
     /// Tolerant decoding: fields added in later versions fall back to their defaults, so older stores and
@@ -263,6 +269,11 @@ extension AthleteProfile {
         intentionalWeightChangeUntil = try container.decodeIfPresent(
             CalendarDay.self, forKey: .intentionalWeightChangeUntil
         )
+        recommendationRecording = try container.decodeIfPresent(Bool.self, forKey: .recommendationRecording)
+        recommendationRecordingTurnedOnAt = try container.decodeIfPresent(
+            Date.self, forKey: .recommendationRecordingTurnedOnAt
+        )
+        automaticNextSetAdjustment = try container.decodeIfPresent(Bool.self, forKey: .automaticNextSetAdjustment)
     }
 }
 

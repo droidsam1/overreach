@@ -23,6 +23,8 @@ struct StartSessionView: View {
                 notices
                 if let next = routines.upNext {
                     nextSession(next)
+                } else if !routines.historyUnavailable, let progress = routines.calendarStrengthProgress {
+                    Text(progress).font(.subheadline.monospacedDigit())
                 }
                 if emptySessionIsPrimary {
                     emptySession
@@ -39,10 +41,13 @@ struct StartSessionView: View {
     }
 
     @ViewBuilder private var notices: some View {
-        if notice != nil || routines.errorMessage != nil {
+        if notice != nil || routines.errorMessage != nil || routines.historyMessage != nil {
             VStack(alignment: .leading, spacing: Spacing.small) {
                 if let notice {
                     StatusLabel(title: notice, tone: .positive)
+                }
+                if let message = routines.historyMessage {
+                    InlineNotice(Text(verbatim: message), tone: .caution, retry: { Task { await routines.load() } })
                 }
                 if let message = routines.errorMessage {
                     InlineNotice(

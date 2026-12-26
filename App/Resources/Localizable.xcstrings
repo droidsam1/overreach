@@ -783,6 +783,40 @@
         }
       }
     },
+    "A run remains on today's plan. Open Run details to review it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queda una carrera en el plan de hoy. Abre los detalles de la carrera para revisarla."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queda unha carreira no plan de hoxe. Abre os detalles da carreira para revisala."
+          }
+        }
+      }
+    },
+    "A run was recorded. Choose a matching plan entry below, or leave the entries unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una carrera registrada. Elige abajo una sesión del plan que coincida, o deja las sesiones sin cambios."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai unha carreira rexistrada. Escolle abaixo unha sesión do plan que coincida ou deixa as sesións sen cambios."
+          }
+        }
+      }
+    },
     "A running rest day must be the only entry on that date.": {
       "extractionState": "manual",
       "localizations": {
@@ -1629,6 +1663,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Axusta a seguinte serie"
+          }
+        }
+      }
+    },
+    "Adjust the next set automatically": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustar la siguiente serie automáticamente"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axustar a seguinte serie automaticamente"
           }
         }
       }
@@ -3579,6 +3630,23 @@
         }
       }
     },
+    "Block week {1} · {2}–{3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana de bloque {1} · {2}–{3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana de bloque {1} · {2}–{3}"
+          }
+        }
+      }
+    },
     "Block {1} · {2} measured": {
       "extractionState": "manual",
       "localizations": {
@@ -3596,19 +3664,19 @@
         }
       }
     },
-    "Block: week {1} of {2}": {
+    "Block: week {1} of {2} · {3}–{4}": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloque: semana {1} de {2}"
+            "value": "Bloque: semana {1} de {2} · {3}–{4}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloque: semana {1} de {2}"
+            "value": "Bloque: semana {1} de {2} · {3}–{4}"
           }
         }
       }
@@ -17808,6 +17876,23 @@
         }
       }
     },
+    "New workouts start with your automatic choice, and you can change it during a workout. Recorded outcomes stay with your workouts and backups; turning recording off keeps those already saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los entrenamientos nuevos empiezan con tu opción automática y puedes cambiarla durante el entrenamiento. Los resultados registrados se guardan con tus entrenamientos y copias de seguridad; desactivar el registro conserva los ya guardados."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os adestramentos novos comezan coa túa opción automática e podes cambiala durante o adestramento. Os resultados rexistrados gárdanse cos teus adestramentos e copias de seguranza; desactivar o rexistro conserva os xa gardados."
+          }
+        }
+      }
+    },
     "New: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -18025,6 +18110,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Semana seguinte"
+          }
+        }
+      }
+    },
+    "Next-set suggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sugerencias para la siguiente serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suxestións para a seguinte serie"
           }
         }
       }
@@ -23995,6 +24097,23 @@
         }
       }
     },
+    "Record what you do with suggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar qué haces con las sugerencias"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistrar que fas coas suxestións"
+          }
+        }
+      }
+    },
     "Recorded": {
       "extractionState": "manual",
       "localizations": {
@@ -26035,6 +26154,40 @@
         }
       }
     },
+    "Review the run before updating your plan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la carrera antes de actualizar tu plan."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa a carreira antes de actualizar o teu plan."
+          }
+        }
+      }
+    },
+    "Review the saved workout before starting another session.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa el entrenamiento guardado antes de empezar otra sesión."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa o adestramento gardado antes de comezar outra sesión."
+          }
+        }
+      }
+    },
     "Review the weight or reps for the next set.": {
       "extractionState": "manual",
       "localizations": {
@@ -26065,6 +26218,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisar esta semana"
+          }
+        }
+      }
+    },
+    "Review today's planned run.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la carrera prevista para hoy."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa a carreira prevista para hoxe."
           }
         }
       }
@@ -30336,6 +30506,40 @@
         }
       }
     },
+    "Strength history unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de fuerza no disponible"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de forza non dispoñible"
+          }
+        }
+      }
+    },
+    "Strength history unavailable · {1} of {2} runs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de fuerza no disponible · {1} de {2} carreras"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de forza non dispoñible · {1} de {2} carreiras"
+          }
+        }
+      }
+    },
     "Strength maintenance": {
       "extractionState": "manual",
       "localizations": {
@@ -32988,23 +33192,6 @@
         }
       }
     },
-    "This week": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta semana"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta semana"
-          }
-        }
-      }
-    },
     "This week: {1} of {2} sessions": {
       "extractionState": "manual",
       "localizations": {
@@ -33018,6 +33205,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta semana: {1} de {2} sesións"
+          }
+        }
+      }
+    },
+    "This week: {1} of {2} strength sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana: {1} de {2} sesiones de fuerza"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana: {1} de {2} sesións de forza"
           }
         }
       }
@@ -33154,6 +33358,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Limiar: {1} /km"
+          }
+        }
+      }
+    },
+    "Through block week {1}: {2} of {3} planned sessions credited": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta la semana {1} del bloque: {2} de {3} sesiones planificadas acreditadas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ata a semana {1} do bloque: {2} de {3} sesións planificadas acreditadas"
+          }
+        }
+      }
+    },
+    "Through block week {1}: {2} of {3} planned sessions credited · {4} extra sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta la semana {1} del bloque: {2} de {3} sesiones planificadas acreditadas · {4} sesiones extra"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ata a semana {1} do bloque: {2} de {3} sesións planificadas acreditadas · {4} sesións extra"
           }
         }
       }
@@ -36371,23 +36609,6 @@
         }
       }
     },
-    "Week {1}": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semana {1}"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semana {1}"
-          }
-        }
-      }
-    },
     "Week {1} of your plan: {2} working sets at {3}.": {
       "extractionState": "manual",
       "localizations": {
@@ -36405,19 +36626,19 @@
         }
       }
     },
-    "Week {1} of {2} of the block": {
+    "Week {1} of {2} of the block, {3} to {4}": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Semana {1} de {2} del bloque"
+            "value": "Semana {1} de {2} del bloque, del {3} al {4}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Semana {1} de {2} do bloque"
+            "value": "Semana {1} de {2} do bloque, do {3} ao {4}"
           }
         }
       }
@@ -38360,6 +38581,23 @@
         }
       }
     },
+    "Your current workout is still in progress.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu entrenamiento actual sigue en curso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu adestramento actual segue en curso."
+          }
+        }
+      }
+    },
     "Your data is only on this iPhone. Choose an iCloud Drive folder: the app then backs up on its own, and you can restore it if you delete the app.": {
       "extractionState": "manual",
       "localizations": {
@@ -40060,19 +40298,19 @@
         }
       }
     },
-    "{1} block · week {2} of {3}": {
+    "{1} block": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloque de {1} · semana {2} de {3}"
+            "value": "Bloque de {1}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloque de {1} · semana {2} de {3}"
+            "value": "Bloque de {1}"
           }
         }
       }
@@ -40158,6 +40396,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} completadas / {2} planificadas"
+          }
+        }
+      }
+    },
+    "{1} completed early": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión adelantada y completada · {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión adiantada e completada · {1}"
           }
         }
       }
@@ -41641,36 +41896,36 @@
         }
       }
     },
-    "{1} · week {2}": {
+    "{1} · week {2} of {3} · {4}": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2}"
+            "value": "{1} · semana {2} de {3} · {4}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2}"
+            "value": "{1} · semana {2} de {3} · {4}"
           }
         }
       }
     },
-    "{1} · week {2} of {3}": {
+    "{1} · week {2} · {3}": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2} de {3}"
+            "value": "{1} · semana {2} · {3}"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1} · semana {2} de {3}"
+            "value": "{1} · semana {2} · {3}"
           }
         }
       }
@@ -42062,6 +42317,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}: {2} → {3} series/semana (directas + a metade das indirectas)."
+          }
+        }
+      }
+    },
+    "{1}–{2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}–{2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}–{2}"
           }
         }
       }

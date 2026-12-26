@@ -2,6 +2,13 @@ import Analytics
 import Domain
 import Foundation
 
+/// Whether today's check-in is authoritative. Missing voluntary input is distinct from an unreadable source.
+public enum CheckInAvailability: Hashable, Sendable {
+    case unconfigured
+    case available
+    case unavailable
+}
+
 /// Reads the inputs shared by Today and the context export. The export can extend the windows for its own rows.
 public struct TrainingRecordLoader: Sendable {
     public static let historyDays = DeloadDetection.historyDays
@@ -45,6 +52,8 @@ public struct TrainingRecordLoader: Sendable {
         public let allCheckIns: [CheckIn]
         public let checkIn: CheckIn?
         public let checkInHistoryFailed: Bool
+        public let sessionsConfigured: Bool
+        public let currentCheckInAvailability: CheckInAvailability
         public let sessionsFailed: Bool
         public let settingsFailed: Bool
         public let localReadFailed: Bool
@@ -67,7 +76,7 @@ public struct TrainingRecordLoader: Sendable {
             profile: AthleteProfile?, now: Date, readinessSettings: ReadinessRules.Settings = .init(),
             unavailableDays: Set<CalendarDay> = [], calendar: Calendar = .current
         ) -> WeekReplanReview? {
-            guard let profile, !sessionsFailed else { return nil }
+            guard let profile, !sessionsFailed, currentCheckInAvailability != .unavailable else { return nil }
             return record.weekReplan(
                 profile: profile, now: now, settings: readinessSettings,
                 unavailableDays: unavailableDays, calendar: calendar
@@ -80,7 +89,7 @@ public struct TrainingRecordLoader: Sendable {
         ) -> DailyAssessment {
             DailyAssessment(
                 record: record, profile: profile, checkIn: checkIn, now: now,
-                settings: settings, calendar: calendar
+                settings: settings, calendar: calendar, checkInAvailability: currentCheckInAvailability
             )
         }
 
@@ -177,6 +186,8 @@ public struct TrainingRecordLoader: Sendable {
             allSessions: (sessions ?? []).filter { $0.startedAt >= sessionStart },
             allCheckIns: history + (checkIn.map { [$0] } ?? []), checkIn: checkIn,
             checkInHistoryFailed: checkInReading.historyFailed,
+            sessionsConfigured: workouts != nil,
+            currentCheckInAvailability: checkInReading.currentAvailability,
             sessionsFailed: sessionsFailed, settingsFailed: settingsFailed,
             localReadFailed: sessionsFailed || settingsFailed || (self.exercises != nil && exercises == nil)
                 || (self.routines != nil && routines == nil)
@@ -209,6 +220,7 @@ public struct TrainingRecordLoader: Sendable {
         async let checkIns = readCheckIns(in: stressStart...today)
         async let cycleContext = readCycle(profile: profile, today: today, calendar: calendar)
         let checkInReading = await checkIns
+        guard checkInReading.currentAvailability != .unavailable else { return nil }
         let history = checkInReading.history
         let checkIn = checkInReading.current
         let record = await TrainingRecord(
@@ -226,20 +238,45 @@ public struct TrainingRecordLoader: Sendable {
         let history: [CheckIn]
         let current: CheckIn?
         let historyFailed: Bool
+        let currentAvailability: CheckInAvailability
     }
 
     private func readCheckIns(in range: ClosedRange<CalendarDay>) async -> CheckInReading {
-        guard let checkIns else { return CheckInReading(history: [], current: nil, historyFailed: false) }
+        guard let checkIns else {
+            return CheckInReading(history: [], current: nil, historyFailed: false, currentAvailability: .unconfigured)
+        }
         let today = range.upperBound
-        let stored = try? await checkIns.checkIns(in: range)
+        let stored: [CheckIn]?
+        do {
+            stored = try await checkIns.checkIns(in: range)
+        } catch {
+            stored = nil
+        }
         let entries = stored ?? []
         let history = entries.filter { $0.day < today && range.contains($0.day) }
         if let current = entries.last(where: { $0.day == today }) {
-            return CheckInReading(history: history, current: current, historyFailed: false)
+            return CheckInReading(
+                history: history, current: current, historyFailed: false, currentAvailability: .available
+            )
         }
-        let current = try? await checkIns.checkIn(for: today)
+        if stored != nil {
+            return CheckInReading(
+                history: history, current: nil, historyFailed: false, currentAvailability: .available
+            )
+        }
+        let current: CheckIn?
+        let currentReadSucceeded: Bool
+        do {
+            current = try await checkIns.checkIn(for: today)
+            currentReadSucceeded = true
+        } catch {
+            current = nil
+            currentReadSucceeded = false
+        }
         return CheckInReading(
-            history: history, current: current.flatMap { $0.day == today ? $0 : nil }, historyFailed: stored == nil
+            history: history, current: current.flatMap { $0.day == today ? $0 : nil }, historyFailed: true,
+            currentAvailability: currentReadSucceeded && (current == nil || current?.day == today)
+                ? .available : .unavailable
         )
     }
 
