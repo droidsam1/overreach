@@ -102,6 +102,7 @@ public final class PlanModel {
     private(set) var recentRuns: [RunActivity] = []
     private(set) var recentRunningTracks: [String: RunningTrack] = [:]
     private(set) var recentRunHistoryComplete = false
+    private(set) var recentCardio: [CardioActivity] = []
     /// Lifts whose next step was applied on this screen; their stall stays until new sessions show progress.
     private var changedLifts: Set<UUID> = []
     public private(set) var isApplyingLiftChange = false
@@ -326,6 +327,7 @@ public final class PlanModel {
         weekSessions = []
         recentRuns = []
         recentRunningTracks = [:]
+        recentCardio = []
         recentRunHistoryComplete = false
         importedPlanProgress = []
         currentBlock = nil
@@ -645,6 +647,8 @@ public final class PlanModel {
         let weekStart = CalendarDay(now, calendar: calendar).adding(days: -7, calendar: calendar)
         weekSessions = sessions.filter { $0.startedAt >= weekStart.startDate(in: calendar) }
         weekSessionsAvailable = true
+        recentCardio = await SourceReader(sources: runSources).readCardioActivities(from: start, to: now).value
+        guard activeLoad == load else { return }
         let today = CalendarDay(now, calendar: calendar)
         let completedSessions = sessions.filter { $0.isCompleted(through: now) }
         let declaredBlock = PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
@@ -1037,17 +1041,6 @@ extension PlanModel {
             in: block, routines: routines, targetSessions: sessions,
             rotationSessions: rotationSessions, now: now, calendar: calendar
         ).pending
-    }
-
-    private func recordedStrengthDays(
-        _ sessions: [StrengthSession], recordings: [RecordedStrengthActivity], through now: Date
-    ) -> Set<CalendarDay> {
-        let sessionDates = sessions.map(\.startedAt)
-        let recordingDates = recordings.filter { activity in
-            activity.durationSeconds.isFinite && activity.durationSeconds >= 0
-                && activity.startedAt.addingTimeInterval(activity.durationSeconds) <= now
-        }.map(\.startedAt)
-        return Set((sessionDates + recordingDates).map { CalendarDay($0, calendar: calendar) })
     }
 
     public var pastCalendarRows: [HybridCalendarRow] {

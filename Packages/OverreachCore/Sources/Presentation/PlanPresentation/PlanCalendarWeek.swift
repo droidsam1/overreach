@@ -17,7 +17,8 @@ extension PlanModel {
                 if case let .run(row) = $0 { !row.entry.isOptional } else { false }
             }
             let runBadge: WeekRunBadge? = hasStrength && hasRun ? (hasRequiredRun ? .pending : .optional) : nil
-            let state: WeekDayState = if hasStrength {
+            let sports = cardioSports(on: day)
+            var state: WeekDayState = if hasStrength {
                 .plannedStrength
             } else if hasRun {
                 .plannedRun
@@ -26,15 +27,16 @@ extension PlanModel {
             } else {
                 .empty
             }
+            if !sports.isEmpty, state == .restImplied || state == .empty { state = .cardioDone }
             let format = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
             let initial = date.formatted(format.weekday(.narrow))
             let weekday = date.formatted(format.weekday(.wide))
             return PlanWeekDay(
                 id: day, initial: initial, state: state, isToday: day == today,
                 accessibilityLabel: state.accessibilityLabel(
-                    weekday: weekday, isToday: day == today, runBadge: runBadge
+                    weekday: weekday, isToday: day == today, recorded: sports, runBadge: runBadge
                 ),
-                runBadge: runBadge
+                runBadge: runBadge, recordedSports: sports
             )
         }
     }

@@ -81,6 +81,11 @@ public struct WeekProgress: Hashable, Sendable {
             return state
         }
 
+        /// What a day shows given the sports recorded on it: cycling or swimming alone never reads as rest.
+        public func displayState(recorded sports: [RecordedSport]) -> WeekDayState {
+            displayState(recordedCardio: !sports.isEmpty && sports.allSatisfy { $0 == .cycling || $0 == .swimming })
+        }
+
         /// Include recorded cardio in the display without crediting it to a strength or running assignment.
         public func displayState(recordedCardio: Bool) -> WeekDayState {
             let state = displayState

@@ -45,4 +45,16 @@ extension WeekDayState {
         }
         return L10n.format("{1}, {2}", lift, run)
     }
+
+    /// The sentence of a strip day, with the recorded sports the state itself does not name.
+    public func accessibilityLabel(
+        weekday: String, isToday: Bool, recorded sports: [RecordedSport], runBadge: WeekRunBadge?
+    ) -> String {
+        let recorded = L10n.format("Recorded: {1}", sports.map(\.displayName).formatted(.list(type: .and)))
+        let label = accessibilityLabel(
+            weekday: weekday, isToday: isToday, overridingText: self == .cardioDone ? recorded : nil,
+            runBadge: runBadge
+        )
+        return self == .cardioDone || sports.isEmpty ? label : label + ". " + recorded
+    }
 }
