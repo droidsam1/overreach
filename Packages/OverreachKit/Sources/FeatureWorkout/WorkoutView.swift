@@ -191,7 +191,7 @@ public struct WorkoutView: View {
                     ProgressView()
                         .accessibilityLabel("Saving workout…")
                 } else {
-                    Button("Finish") { Task { await model.requestFinish() } }
+                    FinishWorkoutButton { Task { await model.requestFinish() } }
                 }
             }
         } else if !model.needsDraftRecovery && !model.isPreparingSession && !model.isSavingSession {
@@ -430,7 +430,7 @@ private struct SessionList: View {
                             .foregroundStyle(.secondary)
                             .listRowBackground(middle)
                     } else {
-                        TargetSummaryView(summary: model.targetSummary(for: exercise))
+                        TargetSummaryView(summary: model.targetSummary(for: exercise), exerciseID: exercise.id)
                             .listRowBackground(middle)
                         if exercise.usesNonComparableWeight {
                             Text("We'll log these sets and leave them out of your weight progression.")
@@ -629,57 +629,6 @@ private struct ProgressionPicker: View {
             }
         }
         .interactiveDismissDisabled(model.isSavingProgression)
-    }
-}
-
-/// The engine's target and status for one exercise, with reasons and their evidence level.
-private struct TargetSummaryView: View {
-    let summary: TargetSummary
-
-    var body: some View {
-        DisclosureGroup {
-            VStack(alignment: .leading, spacing: Spacing.small) {
-                if !summary.isStalled, let explanation = summary.statusExplanation {
-                    Text(explanation)
-                }
-                ForEach(Array(summary.reasons.enumerated()), id: \.offset) { Text($0.element) }
-                if !summary.stallSuggestions.isEmpty {
-                    Text("Stalled — try, in order:").bold()
-                    ForEach(Array(summary.stallSuggestions.enumerated()), id: \.offset) { Text($0.element) }
-                }
-                ReadingLinks(items: summary.readings.map(ReadingLinkItem.init))
-            }
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-        } label: {
-            VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                AdaptiveStack {
-                    Text(summary.targetLine).font(.subheadline.monospacedDigit())
-                    if let status = summary.status {
-                        if summary.isStalled {
-                            StatusLabel(title: status, tone: .caution)
-                                .font(.caption.weight(.semibold))
-                        } else {
-                            Text(status)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                Label(summary.lastTimeLine, systemImage: "clock.arrow.circlepath")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                Text(summary.focusLine)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                // A stall is shown with its reason without opening the details.
-                if summary.isStalled, let explanation = summary.statusExplanation {
-                    Text(explanation)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
     }
 }
 

@@ -449,33 +449,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
     }
 
     private var blockSummaryCard: some View {
-        let summary = model.blockSummary
-        return Card {
-            VStack(alignment: .leading, spacing: Spacing.small) {
-                Text("Current block").font(.footnote).foregroundStyle(.secondary)
-                Text(verbatim: summary.title).font(.title2.weight(.heavy))
-                    .fixedSize(horizontal: false, vertical: true)
-                if let line = summary.blockLine { Text(verbatim: line).font(.subheadline) }
-                if summary.hasBar {
-                    ProgressBar(
-                        segments: [
-                            .init(fraction: summary.strengthSegment, color: ActivityPalette.strength),
-                            .init(fraction: summary.runSegment, color: ActivityPalette.run),
-                        ],
-                        accessibilityLabel: summary.accessibilityLabel, accessibilityValue: ""
-                    )
-                    .accessibilityHidden(true)
-                }
-                if let line = summary.weekLine {
-                    Text(verbatim: line).font(.footnote).foregroundStyle(.secondary)
-                }
-                if let since = summary.since {
-                    Text(verbatim: since).font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: summary.accessibilityLabel))
+        PlanBlockSummaryCard(summary: model.blockSummary)
     }
 
     private var recentBreakCard: some View {
