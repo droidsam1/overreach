@@ -216,7 +216,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                 let parts = config.split(separator: "/").map(String.init)
                 let match = exceptions.indices.first { index in
                     let exception = exceptions[index]
-                    return usedExceptions[index, default: 0] < exception.maximumOccurrences
+                    return self.usedExceptions[index, default: 0] < exception.maximumOccurrences
                         && exception.screen == screen
                         && parts.count == 3 && exception.device == parts[0]
                         && exception.appearance == parts[1] && exception.textSize == parts[2]
@@ -246,7 +246,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                     self.add(screenshot)
                 }
                 if let match {
-                    usedExceptions[match, default: 0] += 1
+                    self.usedExceptions[match, default: 0] += 1
                 } else {
                     unlisted.append(finding)
                 }
