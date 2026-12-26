@@ -9,11 +9,13 @@ private actor SwitchableHistory: WorkoutRepository {
     private struct ReadFailed: Error {}
     private let stored: [StrengthSession]
     private var failing = false
+    private(set) var successfulReads = 0
 
     init(_ stored: [StrengthSession]) { self.stored = stored }
     func fail(_ value: Bool) { failing = value }
     func sessions(from start: Date, to end: Date) throws -> [StrengthSession] {
         if failing { throw ReadFailed() }
+        successfulReads += 1
         return stored.filter { $0.startedAt >= start && $0.startedAt <= end }
     }
     func save(_ session: StrengthSession) throws {}
@@ -23,6 +25,7 @@ private actor SwitchableHistory: WorkoutRepository {
 private actor PausedCheckIns: CheckInRepository {
     private var paused: CheckedContinuation<Void, Never>?
     private var started: CheckedContinuation<Void, Never>?
+    private var reads = 0
 
     func waitUntilPaused() async {
         if paused != nil { return }
@@ -36,6 +39,9 @@ private actor PausedCheckIns: CheckInRepository {
 
     func checkIn(for day: CalendarDay) -> CheckIn? { nil }
     func checkIns(in range: ClosedRange<CalendarDay>) async -> [CheckIn] {
+        // Only the older load waits; the newer one reads straight through.
+        reads += 1
+        guard reads == 1 else { return [] }
         await withCheckedContinuation {
             paused = $0
             started?.resume()
@@ -173,7 +179,7 @@ struct RoutineHistoryAvailabilityTests {
         let store = TestStore(routines: [firstRoutine, secondRoutine])
         try await store.save(AthleteProfile(declaredBlocks: [block]))
         let loader = TrainingRecordLoader(
-            sources: [], activity: [], checkIns: nil, workouts: history, exercises: store,
+            sources: [], activity: [], checkIns: checkIns, workouts: history, exercises: store,
             recordedStrength: nil, routines: store, progression: nil, cycle: nil
         )
         let fixedNow = now
@@ -183,6 +189,8 @@ struct RoutineHistoryAvailabilityTests {
         )
         let olderLoad = Task { await model.load() }
         await checkIns.waitUntilPaused()
+        // The loader reads history beside the check-ins: the older load must have read it before it starts failing.
+        while await history.successfulReads == 0 { await Task.yield() }
         await history.fail(true)
         await model.load()
         await checkIns.resume()

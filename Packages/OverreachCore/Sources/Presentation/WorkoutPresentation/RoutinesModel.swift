@@ -276,8 +276,7 @@ public final class RoutinesModel {
         let sessions = context.sessions
         let now = context.now
         let today = context.today
-        let recentCheckIns = (try? await checkIns?.checkIns(in: today.adding(days: -1, calendar: calendar)...today))
-            ?? []
+        let recentCheckIns = await recentCheckIns(snapshot, today: today)
         guard version == loadVersion else { return }
         let planned = PlanSchedule.next(
             blocks: profile.declaredBlocks, routines: routines, sessions: sessions, today: today, calendar: calendar
@@ -302,6 +301,14 @@ public final class RoutinesModel {
         guard version == loadVersion else { return }
         publishGuidance(context, recentCheckIns: recentCheckIns, planned: planned, dueRoutine: dueRoutine,
                         assessment: assessment)
+    }
+
+    /// Yesterday's and today's answers, from the snapshot the readiness light reads so both see the same ones (#890).
+    /// Without a loader the model reads them itself.
+    private func recentCheckIns(_ snapshot: TrainingRecordLoader.Snapshot?, today: CalendarDay) async -> [CheckIn] {
+        let range = today.adding(days: -1, calendar: calendar)...today
+        if let snapshot { return snapshot.allCheckIns.filter { range.contains($0.day) } }
+        return (try? await checkIns?.checkIns(in: range)) ?? []
     }
 
     private struct GuidanceContext {

@@ -76,6 +76,28 @@ Overreach is an independent project. It is not affiliated with, endorsed by or s
 or Apple. The Garmin integration uses Garmin's official Connect Personal API with each person's own key, for their
 own data under Garmin's Personal API terms.
 
+## Optional repository pre-commit check
+
+The hook runs `scripts/check-repo.py` against the staged files in a temporary directory.
+It requires Git and Python 3 (`python3` on PATH for the hook). CI continues to run the same rules.
+
+For each checkout, inspect the effective hooks path with `git config --show-origin --get core.hooksPath`
+and check the hooks directory with `git rev-parse --git-path hooks`. If hooks are already configured
+or in use, preserve them and invoke `python3 scripts/hooks/pre-commit` from the existing pre-commit
+hook, propagating its exit status.
+
+Otherwise, enable worktree-specific configuration and opt in for this checkout with
+
+```bash
+git config --local extensions.worktreeConfig true
+git config --worktree core.hooksPath scripts/hooks
+```
+
+The first command enables worktree configuration for the shared repository. If the repository has
+a shared `core.worktree` or `core.bare=true` setting, follow Git's worktree configuration migration
+guidance before enabling the extension. To disable this checkout's setting, run
+`git config --worktree --unset core.hooksPath`.
+
 ## License
 
 To be confirmed (GPLv3 is the current proposal).
