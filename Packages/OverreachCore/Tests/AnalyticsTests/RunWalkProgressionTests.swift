@@ -8,7 +8,7 @@ struct RunWalkProgressionTests {
     private let calendar = Calendar(identifier: .gregorian)
     private let today = CalendarDay(year: 2026, month: 11, day: 20)
     private var now: Date { today.startDate(in: calendar).addingTimeInterval(12 * 3_600) }
-    private let goal = RunningGoal(distanceMeters: 5_000, aimsForPainFree: true)
+    private let goal = RunningGoal(distanceMeters: 5_000, aimsForPainFree: true, requiresContinuousRunning: true)
 
     /// Without `splits`, the watch saw the whole run as one running segment.
     private func run(

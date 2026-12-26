@@ -37,7 +37,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 38. [#777](https://github.com/droidsam1/overreach/issues/777) — Protect generated coaching fixtures from direct edits.
 39. [#778](https://github.com/droidsam1/overreach/issues/778) — Document the repository agent hooks.
 40. [#855](https://github.com/droidsam1/overreach/issues/855) — Audit and replay strength and hypertrophy recommendations.
-41. [#856](https://github.com/droidsam1/overreach/issues/856) — Audit and replay running progression and plan adjustments.
 43. [#925](https://github.com/droidsam1/overreach/issues/925) — Add the adapter for a user-run model server.
 44. [#926](https://github.com/droidsam1/overreach/issues/926) — Configure and test that server.
 45. [#927](https://github.com/droidsam1/overreach/issues/927) — Chat with it over the consented context.
