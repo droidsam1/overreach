@@ -15,7 +15,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="overreach-pre-commit-") as directory:
         snapshot = Path(directory).resolve()
         # Git uses the trailing slash literally when prepending the destination.
-        subprocess.run(["git", "checkout-index", "--all", "--prefix=" + snapshot.as_posix() + "/"], check=True)
+        subprocess.run(["git", "checkout-index", "--all", "--ignore-skip-worktree-bits", "--prefix=" + snapshot.as_posix() + "/"], check=True)
         env = os.environ.copy()
         # Hooks inherit Git variables pointing at the source repository.
         for key in list(env):

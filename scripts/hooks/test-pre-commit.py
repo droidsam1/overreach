@@ -42,6 +42,10 @@ def main():
         run_hook(1)
         value.write_text("valid\n", encoding="utf-8")
         run_hook(1)
+        git("add", "value.txt")
+        git("update-index", "--skip-worktree", "value.txt")
+        value.unlink()
+        run_hook(0)
     print("Pre-commit snapshot tests passed.")
 
 
