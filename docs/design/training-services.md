@@ -84,17 +84,13 @@ for phase matching. Only today's check-in counts. Without an evaluable signal th
 - Trends uses `ReadinessAssessment.assess` for recovery readings in `RecoveryProgressModel.swift`.
   Plan's `PlanModel.swift` and Today use `TrainingRecord.weekReplan` in `TrainingServices/WeekReplanReview.swift`
   for a proposal using seven daily assessments. History supplies no second readiness verdict.
-- Workout's `RoutinesModel.loadUpNext` in `RoutinesModel.swift` takes readiness for a due routine from the
-  snapshot but reads yesterday and today again for `PlanReviewer.review` in `Analytics/PlanReview.swift`.
-  Yesterday's illness deliberately affects follow-up. Losing that information on the second read is a defect.
-
-**Reproducer (#890, static trace).** Fix noon UTC on a day with an active block, one routine due and no session
-done. Inject one scripted check-in repository into both loader and model as in `App/Sources/AppContainer.swift`
-at the repository root. Return yesterday sick and today well on the first range call. Throw on the second.
-The snapshot retains yesterday's illness, but the second call falls back to an empty list and `planChecks`
-loses `restWhileIll`. Return both entries twice as a control. Existing tests isolate the two rules in
-`AnalyticsTests/PlanReviewTests.swift` (`illnessComesFirst`) and `TrainingServicesTests/WeekReplanReviewTests.swift`
-(`consecutiveReadinessUsesTheDailyCheckInRules`). See also `AnalyticsTests/ReadinessRulesTests.swift` (`noDataIsUnknown`).
+- Workout's `RoutinesModel.loadUpNext` in `RoutinesModel.swift` takes readiness for a due routine and
+  yesterday's and today's answers for `PlanReviewer.review` in `Analytics/PlanReview.swift` from one snapshot
+  (#890). Yesterday's illness deliberately affects the follow-up. Without a loader, the model reads those two
+  days itself. See `WorkoutPresentationTests/RoutinesRecoverySnapshotTests.swift`. Existing tests isolate the two
+  rules in `AnalyticsTests/PlanReviewTests.swift` (`illnessComesFirst`) and
+  `TrainingServicesTests/WeekReplanReviewTests.swift` (`consecutiveReadinessUsesTheDailyCheckInRules`). See also
+  `AnalyticsTests/ReadinessRulesTests.swift` (`noDataIsUnknown`).
 
 ### Load — how heavy were the last seven days relative to usual?
 
@@ -177,16 +173,14 @@ cutoff. Two rides keep two references, one cycling marker and one trained day. S
 1. **Incomplete recovery guidance** (unverified risk, [#889](https://github.com/droidsam1/overreach/issues/889)).
    TrainingServices should distinguish an unreadable day from a successful empty check-in. Make both reads
    throw, then recover with a sick check-in. Assert incomplete guidance followed by red, including Assistant.
-2. **Lost illness advice** (confirmed, [#890](https://github.com/droidsam1/overreach/issues/890)).
-   WorkoutPresentation should reuse snapshot history. In the reproducer require one range call and a rest row.
-3. **Partial weekly load** (unverified). TrainingServices should carry strength availability into the comparison.
+2. **Partial weekly load** (unverified). TrainingServices should carry strength availability into the comparison.
    With measured runs in both windows and a throwing workout store, require a gap and no spike. Retry with
    a successful empty store and expect a running-only ratio. #888 covers Workout suggestions separately.
-4. **Missing source run** (unverified, [#869](https://github.com/droidsam1/overreach/issues/869)).
+3. **Missing source run** (unverified, [#869](https://github.com/droidsam1/overreach/issues/869)).
    TrainingServices should define whether snapshot-only runs count as recorded. Add a linked completion with
    no source run to the parity suite. Require agreement or a labelled plan-only entry, then restore the run
    and require one reference per view.
-5. **Lift context after an unfinished entry** (unverified). TrendsPresentation should check prescription
+4. **Lift context after an unfinished entry** (unverified). TrendsPresentation should check prescription
    selection against `LiftStatus.assessAll`. Append an unfinished entry under a different prescription to a
    stalled lift. Require unchanged status for identical settings and eligible history.
 

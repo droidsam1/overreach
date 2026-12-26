@@ -120,6 +120,14 @@ struct RoutinesRecoverySnapshotTests {
         #expect(await empty.dayReads == 0)
     }
 
+    @Test func partialHistoryWithoutTodaysAnswerStillCountsYesterday() async throws {
+        let checkIns = CountingCheckIns([.success([sick(3)])])
+
+        #expect(proposals(try await model(checkIns)) == [rest])
+        #expect(await checkIns.rangeReads.count == 1)
+        #expect(await checkIns.dayReads == 0)
+    }
+
     @Test func aFailedRangeKeepsTodaysAnswerFromThePerDayFallback() async throws {
         let ill = CountingCheckIns([.failure(.init())], today: .success(sick(4)))
         #expect(proposals(try await model(ill)) == [rest])

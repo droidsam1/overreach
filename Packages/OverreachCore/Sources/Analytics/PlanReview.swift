@@ -130,7 +130,8 @@ public enum PlanReviewer {
         let weeks = weeklyCounts(block, sessions: sessions, today: today, current: true, calendar: calendar)
         let yesterday = today.adding(days: -1, calendar: calendar)
         // Yesterday counts here but not in today's readiness light: the light judges today's answer, while this
-        // follows up the plan, and a day without a new report does not yet show the illness is over (`illness-return`).
+        // follows up the plan, where one day reported well, or not reported, does not yet end the rest proposal
+        // (heuristic).
         let isIll = checkIns.contains { $0.isSick && $0.day >= yesterday && $0.day <= today }
         let lastDay = sessions.map { CalendarDay($0.startedAt, calendar: calendar) }.filter { $0 <= today }.max()
         let daysOff = lastDay.map { days(from: $0, to: today, calendar: calendar) }
