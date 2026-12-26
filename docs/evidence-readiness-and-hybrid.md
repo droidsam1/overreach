@@ -23,6 +23,9 @@ Heart rate variability measures how much the time between heartbeats varies. A s
 
 ## Concurrent training and running plans
 
+The [running replay](running-replay.md) checks Today, run/walk progression and week changes against
+completed sessions and available days. It includes a reproducible 10 km plan comparison.
+
 | Decision | What the research supports | Product implication to test |
 | --- | --- | --- |
 | Combine endurance and strength | Schumann et al. found little average interference with muscle size or maximal strength, with more attenuation for explosive strength, particularly within the same session. Other syntheses report some lower-body strength differences in subgroups or protocols. Results vary by athlete, outcome and dose. [Schumann et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC8891239/) · [Sex and training-status analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC10933151/) | Protect the priority stimulus. Keep hypertrophy, maximal strength, power and endurance outcomes distinct. Where practical, separate hard running and hard lower-body power work. Treat spacing as an adjustable scheduling choice. The ≥3-hour subgroup finding is not a universal recovery interval. |

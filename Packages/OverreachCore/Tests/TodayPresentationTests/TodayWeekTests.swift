@@ -673,6 +673,34 @@ struct TodayWeekTests {
         #expect(try await store.profile().goal == goal)
     }
 
+    @Test func anOrdinaryDistanceGoalAfterALongRunUsesRecentMinutes() async throws {
+        let store = TestStore()
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 10_000))
+        func run(daysAgo: Int, kilometers: Double) -> RunActivity {
+            RunActivity(
+                id: "run-\(daysAgo)", source: .appleHealth,
+                startedAt: now.addingTimeInterval(-Double(daysAgo) * 86_400),
+                durationSeconds: kilometers * 360, distanceMeters: kilometers * 1_000
+            )
+        }
+        let long = run(daysAgo: 2, kilometers: 10)
+        var report = RunPainReport(long)
+        report.answer(during: 0, after: 0, settledByMorning: nil)
+        goal.record(report)
+        try await store.save(AthleteProfile(goal: goal))
+        let runs = [run(daysAgo: 7, kilometers: 7), run(daysAgo: 5, kilometers: 7), long]
+        let source = WeekSource(days: [day(0, sleepHours: 8, hrv: nil, steps: nil)], activities: runs)
+        let model = TodayModel(sources: [source], profiles: store, calendar: calendar)
+        await model.load(now: now)
+
+        #expect(model.readinessLevel == .green)
+        let option = try #require(model.runningOption)
+        #expect(option.isOptional)
+        #expect(option.advice == "If you want to run today, try 30 min at a conversational pace.")
+        #expect(option.context?.contains("3 recent runs") == true)
+        #expect(!model.hasRunWalkGuidance)
+    }
+
     @Test func aPainFreeGoalShowsTheRunWalkExampleInOneLine() async throws {
         let store = TestStore()
         var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000, aimsForPainFree: true))
