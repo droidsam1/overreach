@@ -3,8 +3,14 @@ import XCTest
 /// Audits seeded primary screens using XCTest's accessibility diagnostics.
 @MainActor
 final class AccessibilityAuditUITests: XCTestCase {
-    private let exceptionsURL = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().appendingPathComponent("AccessibilityAuditAllowlist.json")
+    private var exceptionsURL: URL {
+        get throws {
+            guard let url = Bundle(for: Self.self).url(forResource: "AccessibilityAuditAllowlist", withExtension: "json") else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            return url
+        }
+    }
 
     func testSeededScreensLightDefault() throws {
         auditSeededScreens(appearance: "light", textSize: "default")
