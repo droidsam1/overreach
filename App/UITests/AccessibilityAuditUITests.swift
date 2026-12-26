@@ -168,6 +168,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     private func audit(_ app: XCUIApplication, screen: String, config: String, exceptions: [Exception]) {
         let identifier = "\(screen)|\(config)"
         var findings: [String] = []
+        var unlisted: [String] = []
         var usedExceptions: [Int: Int] = [:]
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
@@ -209,9 +210,11 @@ final class AccessibilityAuditUITests: XCTestCase {
                 }
                 if let match {
                     usedExceptions[match, default: 0] += 1
-                    return true
+                } else {
+                    unlisted.append(finding)
                 }
-                return false
+                // Report all unlisted findings together after XCTest completes the audit.
+                return true
             }
         } catch {
             let attachment = XCTAttachment(string: findings.joined(separator: "\n"))
@@ -220,6 +223,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             add(attachment)
             XCTFail("Accessibility audit failed for \(identifier): \(error)")
         }
+        XCTAssertTrue(unlisted.isEmpty, "Unlisted accessibility findings on \(identifier):\n" + unlisted.joined(separator: "\n"))
         for (index, exception) in exceptions.enumerated() where exception.matches(screen: screen, config: config) {
             XCTAssertGreaterThan(usedExceptions[index, default: 0], 0,
                                  "Every exception must match at least once on \(identifier)")
