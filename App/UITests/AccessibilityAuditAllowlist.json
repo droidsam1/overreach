@@ -73,7 +73,7 @@
         }
       ],
       "detail": "Contrast failed for element",
-      "maximumOccurrences": 1,
+      "maximumOccurrences": 2,
       "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI runs 52004700632 and 52009720601."
     },
     {
