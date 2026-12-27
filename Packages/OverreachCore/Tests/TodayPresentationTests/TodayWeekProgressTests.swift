@@ -99,6 +99,19 @@ struct TodayWeekProgressTests {
         #expect(mixedDay.accessibilityLabel.contains("Strength and run done"))
     }
 
+    @Test func watchOnlyStrengthOnAnUnplannedDayIsNotUnloggedRestOnTheStrip() async throws {
+        let upper = Routine(name: "Upper")
+        let watch = WatchStrength(activity: RecordedStrengthActivity(
+            id: "lift", source: .garmin, startedAt: day(17).startDate(in: calendar).addingTimeInterval(8 * 3_600),
+            durationSeconds: 3_600
+        ))
+        let loaded = try await model(sessions: [finished(upper, on: 16)], recordedStrength: watch)
+        let cell = try #require(loaded.yourWeek).days[1]
+
+        #expect(cell.state == .strengthDone)
+        #expect(!cell.accessibilityLabel.contains("Rest, not logged"))
+    }
+
     @Test func aWeekWithOnlyCardioShowsRecordedActivitiesOnToday() async throws {
         let ride = CardioActivity(
             id: "1", source: .garmin, kind: .indoorCycling, name: "Evening spin",

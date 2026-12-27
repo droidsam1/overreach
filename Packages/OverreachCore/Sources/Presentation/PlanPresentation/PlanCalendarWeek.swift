@@ -1,6 +1,7 @@
 import Domain
 import Foundation
 import PresentationKit
+import TrainingServices
 
 extension PlanModel {
     public func calendarWeekDays(inWeekStarting start: Date) -> [PlanWeekDay] {
@@ -24,7 +25,7 @@ extension PlanModel {
             } else {
                 .empty
             }
-            if sports.contains(.strength), state == .restImplied || state == .empty { state = .strengthDone }
+            state = WeekProgress.Day.showingUnplannedStrength(state, recorded: sports)
             if sports.contains(where: { $0 != .strength }), !sports.contains(.strength),
                state == .restImplied || state == .empty { state = .cardioDone }
             let format = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)

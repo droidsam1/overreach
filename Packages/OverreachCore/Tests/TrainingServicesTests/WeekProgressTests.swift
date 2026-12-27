@@ -112,6 +112,18 @@ struct WeekProgressTests {
         #expect(week.strengthDone == 0)
     }
 
+    @Test func watchStrengthOnAnUnplannedDayIsNotUnloggedRest() throws {
+        let week = try #require(progress(.init(sessions: [session(legs, on: 17)])))
+        let past = week.days[0]
+        let today = week.days[2]
+
+        #expect(past.displayState(recorded: [.strength]) == .strengthDone)
+        #expect(past.displayState(recorded: [.strength, .cycling]) == .strengthDone)
+        #expect(past.displayState(recorded: [.strength, .swimming]) == .strengthDone)
+        #expect(today.displayState(recorded: [.strength]) == .strengthDone)
+        #expect(past.displayState(recorded: []) == .restImplied)
+    }
+
     @Test func aPlanWithABlockReportsItsWeek() throws {
         let block = TrainingBlock(focus: .strength, start: day(9), plannedWeeks: 4, isDeclared: true, name: nil)
         let week = try #require(progress(.init(blockWeek: (planned: 3, done: 1), currentBlock: block)))

@@ -83,7 +83,8 @@ public struct WeekProgress: Hashable, Sendable {
             return state
         }
 
-        /// What a day shows given the sports recorded on it: cycling or swimming alone never reads as rest.
+        /// What a day shows given the sports recorded on it: recorded strength, cycling or swimming never read
+        /// as unlogged rest.
         public func displayState(recorded sports: [RecordedSport]) -> WeekDayState {
             // A watch cannot identify the planned routine. Show its strength recording on the strip,
             // while keeping the weekly completion count tied to logged sessions.
@@ -91,7 +92,16 @@ public struct WeekProgress: Hashable, Sendable {
                 return sports.contains(.running) ? .bothDone : .strengthDone
             }
             let cardioOnly = !sports.isEmpty && sports.allSatisfy { $0 == .cycling || $0 == .swimming }
-            return displayState(recordedCardio: cardioOnly)
+            return Self.showingUnplannedStrength(displayState(recordedCardio: cardioOnly), recorded: sports)
+        }
+
+        /// A recorded lift on a day with nothing planned shows as strength, on the week strips and the hybrid
+        /// calendar alike.
+        public static func showingUnplannedStrength(
+            _ state: WeekDayState, recorded sports: [RecordedSport]
+        ) -> WeekDayState {
+            let isBlank = state == .restImplied || state == .empty
+            return isBlank && sports.contains(.strength) ? .strengthDone : state
         }
 
         public func displayRunBadge(recorded sports: [RecordedSport]) -> WeekRunBadge? {

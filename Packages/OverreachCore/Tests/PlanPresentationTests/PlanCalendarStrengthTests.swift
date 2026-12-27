@@ -11,10 +11,20 @@ private struct CalendarStrengthSource: RecordedStrengthSource {
     }
 }
 
+private struct CalendarCardioSource: MetricsSource {
+    let kind = DataSourceKind.garmin
+    let cardio: [CardioActivity]
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
+    func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity] { cardio }
+}
+
 @MainActor
 @Suite("Plan calendar: recorded strength")
 struct PlanCalendarStrengthTests {
-    @Test func unplannedRecordedLiftDoesNotReadAsRest() async throws {
+    @Test(arguments: [nil, CardioActivity.Kind.indoorCycling, CardioActivity.Kind.swimming])
+    func unplannedRecordedLiftDoesNotReadAsRest(cardio: CardioActivity.Kind?) async throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
         calendar.firstWeekday = 2
@@ -24,16 +34,23 @@ struct PlanCalendarStrengthTests {
         let source = CalendarStrengthSource(activity: RecordedStrengthActivity(
             id: "lift", source: .garmin, startedAt: start, durationSeconds: 1_800
         ))
+        let rides = cardio.map {
+            CardioActivity(
+                id: "cardio", source: .garmin, kind: $0, name: "Cardio", startedAt: start, durationSeconds: 1_200
+            )
+        }
         let store = TestStore()
         let model = PlanModel(
             profiles: store, workouts: store, exercises: store, progression: store, routines: store,
+            runSources: [CalendarCardioSource(cardio: rides.map { [$0] } ?? [])],
             clock: { now }, calendar: calendar, recordedStrength: source
         )
         await model.load()
 
         let cell = try #require(model.calendarWeekDays(inWeekStarting: now).first { $0.id == day })
         #expect(cell.state == .strengthDone)
-        #expect(cell.recordedSports == [.strength])
+        #expect(cell.recordedSports.contains(.strength))
+        #expect(cell.recordedSports.count == (cardio == nil ? 1 : 2))
         #expect(!cell.accessibilityLabel.contains("Rest, not logged"))
     }
 }
