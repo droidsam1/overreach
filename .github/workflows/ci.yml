@@ -90,6 +90,8 @@ jobs:
       - name: Generate Xcode project
         working-directory: App
         run: xcodegen generate
+      - name: Check generated local network usage description
+        run: /usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' App/Info.plist | grep -q .
       - name: Build app (simulator, unsigned)
         run: |
           xcodebuild build \

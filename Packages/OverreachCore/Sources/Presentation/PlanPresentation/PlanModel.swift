@@ -45,6 +45,10 @@ public final class PlanModel {
     public internal(set) var isApplyingLiftChange = false
     /// Completed and in-progress strength sessions of the last eight days, for this week's progress.
     private(set) var weekSessions: [StrengthSession] = []
+    private(set) var calendarSessions: [StrengthSession] = []
+    var calendarWeekRead: CalendarWeekRead?
+    var calendarWeekReadID = UUID()
+    public private(set) var calendarReadRevision = UUID()
     var weekSessionsAvailable = false
     var blockStrengthCandidate: PendingBlockStrength?
     var pendingRotationName: String?
@@ -88,7 +92,7 @@ public final class PlanModel {
     let runSources: [any MetricsSource]
     let activityMatchChoices: @MainActor () -> ActivityMatchChoices
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
-    private let recordedStrength: (any RecordedStrengthSource)?
+    let recordedStrength: (any RecordedStrengthSource)?
     let weekReplanLoader: TrainingRecordLoader?
     let runTemperature: @Sendable (RunActivity) async -> Double?
     let runEnvironmentalAssessment: @Sendable (RunActivity) async -> RunEnvironmentalAssessment?
@@ -172,10 +176,14 @@ public final class PlanModel {
     public var canSaveRunningPlan: Bool { runningDraft.isValid && !isSavingProfile && showsRunningPlan }
 
     public func load() async {
+        calendarWeekRead = nil
+        calendarWeekReadID = UUID()
+        defer { calendarReadRevision = UUID() }
         let load = UUID()
         activeLoad = load
         weekSessionsAvailable = false
         weekSessions = []
+        calendarSessions = []
         recentRuns = []
         recentRunningTracks = [:]
         recentCardio = []
@@ -200,7 +208,10 @@ public final class PlanModel {
             let firstPlanDay = profile.declaredBlocks.filter {
                 $0.isDeclared && !$0.routineIDs.isEmpty && $0.start <= day
             }.map(\.start).min()
-            let planStart = firstPlanDay?.startDate(in: calendar) ?? start
+            let firstScheduledLift = profile.goal?.scheduledStrength.filter {
+                $0.routineID != nil && $0.day <= day
+            }.map(\.day).min()
+            let planStart = [firstPlanDay, firstScheduledLift].compactMap { $0 }.min()?.startDate(in: calendar) ?? start
             let sessions: [StrengthSession]
             do {
                 sessions = try await workouts.sessions(from: min(planStart, start), to: now)
@@ -386,11 +397,11 @@ public final class PlanModel {
             return (analysis, progress)
         }.value
         guard activeLoad == load else { return }
-        let weekStart = CalendarDay(now, calendar: calendar).adding(days: -7, calendar: calendar)
         let cardio = await readRecentCardio(from: start, to: now)
         guard activeLoad == load else { return }
         recentCardio = cardio
-        weekSessions = sessions.filter { $0.startedAt >= weekStart.startDate(in: calendar) }
+        calendarSessions = sessions
+        weekSessions = sessions
         weekSessionsAvailable = true
         let today = CalendarDay(now, calendar: calendar)
         let completedSessions = sessions.filter { $0.isCompleted(through: now) }

@@ -37,6 +37,9 @@ struct WeekReplanView: View {
 
     private func changes(_ details: WeekReplanDetails) -> some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
+            if details.isReadOnly {
+                Text(verbatim: details.leadingReason).foregroundStyle(.secondary)
+            }
             ForEach(details.changes) { row in
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.small) {
@@ -45,6 +48,9 @@ struct WeekReplanView: View {
                         ExplainedLines(lines: [row.reason])
                     }
                 }
+            }
+            ForEach(Array(details.effortNotes.enumerated()), id: \.offset) { _, note in
+                Text(verbatim: note).foregroundStyle(.secondary)
             }
             if !details.missed.isEmpty {
                 Card {
@@ -62,14 +68,30 @@ struct WeekReplanView: View {
             if let disclaimer = details.disclaimer {
                 Text(verbatim: disclaimer).font(.footnote).foregroundStyle(.secondary)
             }
-            VStack(spacing: Spacing.small) {
+            if !details.isReadOnly {
+                actions(details)
+            }
+        }
+    }
+
+    private func actions(_ details: WeekReplanDetails) -> some View {
+        VStack(spacing: Spacing.small) {
+            if details.requiresEasierChoice {
+                Button("Apply easier option") { Task { await model.applyEasierWeekReplan(details) } }
+                    .buttonStyle(PrimaryButtonStyle())
+            } else {
                 Button("Apply week changes") { Task { await model.applyWeekReplan(details) } }
                     .buttonStyle(PrimaryButtonStyle())
+            }
+            if details.requiresEasierChoice {
+                Button("Leave session out") { Task { await model.declineWeekReplan(details) } }
+                    .buttonStyle(SecondaryButtonStyle())
+            } else {
                 Button("Keep current plan") { Task { await model.declineWeekReplan(details) } }
                     .buttonStyle(SecondaryButtonStyle())
             }
-            .disabled(model.isSavingProfile)
         }
+        .disabled(model.isSavingProfile)
     }
 
     private func scheduleLine(label: Text, value: String) -> some View {

@@ -65,7 +65,10 @@ struct HybridCalendarView: View {
                             }
                         }
                         SectionHeader(Text("Scheduled training"))
-                        PlanWeekStrip(days: model.calendarWeekDays(inWeekStarting: start))
+                        PlanWeekStrip(
+                            days: model.calendarWeekDays(inWeekStarting: start),
+                            details: model.weekDayDetails(inWeekStarting: start)
+                        )
                         if isCurrentWeek, let pending = model.pendingBlockStrength {
                             PendingBlockStrengthLabel(row: pending)
                         }
@@ -116,6 +119,10 @@ struct HybridCalendarView: View {
             }
         }
         .task { await model.loadCalendarRoutines() }
+        .task(id: start) { await model.loadCalendarWeek(starting: start) }
+        .onChange(of: model.calendarReadRevision) {
+            Task { await model.loadCalendarWeek(starting: start) }
+        }
         .calendarEditors(model: model, run: $runEditor, strength: $strengthEditor)
         .sheet(item: $occurrenceReview, onDismiss: openPendingEdit) { row in
             NavigationStack {

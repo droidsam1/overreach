@@ -193,3 +193,5 @@ spacing rules ([ADR-0057](../adr/0057-adaptive-week-replanning.md)). Today's pro
   priority, and a week with a race and two hard lower-body demands. Each proposed change explains the competing
   sessions and intended adaptation. Record expected and actual output, missing-data behavior, unnecessary prompts,
   skips and adverse recommendations. Use opt-in feedback for ongoing calibration when available.
+
+Race-week moves also compare recorded session effort and duration with the proposed quality run. When comparable effort is unknown, the review offers an easy option or leaving the current plan intact. The athlete confirms any change. Race spacing remains protected. See [week-replan](../evidence.md#week-replan--heuristic) for the heuristic and limitations.

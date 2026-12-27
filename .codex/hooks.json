@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -X utf8 -c \"import runpy,subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip()+'/scripts/hooks/codex-hooks.py',run_name='__main__')\"",
+            "commandWindows": "py -3 -X utf8 -c \"import runpy,subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip()+'/scripts/hooks/codex-hooks.py',run_name='__main__')\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -X utf8 -c \"import runpy,subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip()+'/scripts/hooks/codex-hooks.py',run_name='__main__')\"",
+            "commandWindows": "py -3 -X utf8 -c \"import runpy,subprocess; runpy.run_path(subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip()+'/scripts/hooks/codex-hooks.py',run_name='__main__')\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

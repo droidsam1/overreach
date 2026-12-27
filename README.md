@@ -76,6 +76,24 @@ Overreach is an independent project. It is not affiliated with, endorsed by or s
 or Apple. The Garmin integration uses Garmin's official Connect Personal API with each person's own key, for their
 own data under Garmin's Personal API terms.
 
+## Codex repository hooks
+
+Codex can load `.codex/hooks.json` in a trusted project. Review the hook definitions in
+`/hooks` before trusting them. Changed definitions require review again. The hooks use
+Python 3 and Git from PATH and leave personal Codex settings untouched.
+
+The PreToolUse hook checks apply_patch file headers and supported Bash writes against
+the coaching manifest protection. The Stop hook runs the shared fast local check and
+requests one retry on failure. The retry guard prevents a continuation loop. The
+[shared pre-commit hook](scripts/hooks/pre-commit) checks the staged snapshot when
+installed using the opt-in instructions below. Codex trust does not install Git hooks.
+
+Coverage is limited to the supported patch and shell forms. Shell scripts, interpreter
+commands, expansions, other tools and direct filesystem access can bypass the check.
+Hooks provide guardrails against mistakes and cannot enforce a security boundary.
+Run `python3 scripts/hooks/test-codex-hooks.py` for the offline adapter tests and
+`python3 scripts/hooks/test-pre-commit.py` for staged snapshot tests.
+
 ## Optional repository pre-commit check
 
 The hook runs `scripts/check-repo.py` against the staged files in a temporary directory.

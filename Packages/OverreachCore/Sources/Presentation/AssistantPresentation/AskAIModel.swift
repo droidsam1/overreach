@@ -287,6 +287,19 @@ public final class AskAIModel {
         }
     }
 
+    /// The chat analysis is derived exclusively from the same selected pack as the report.
+    public var chatContext: ChatContext? {
+        guard !isPreparing, fuellingGuidance?.needsClinician != true,
+              let context, let json else { return nil }
+        let pack = context.selectingMetrics(metricGroups, cycle: includesCycle, bodyMass: includesBodyMass)
+        let analysis = AthleteAnalysisBuilder.build(pack, calendar: calendar, sharedGroups: metricGroups)
+        guard let data = try? AthleteAnalysisMessage.json(analysis),
+              let analysisText = String(data: data, encoding: .utf8) else { return nil }
+        return ChatContext(report: ContextMessage.text(json: json, request: nil),
+                           analysis: analysisText, groups: metricGroups, includesCycle: includesCycle,
+                           includesBodyMass: includesBodyMass, periodWeeks: period.weeks)
+    }
+
     public func confirmPreview() {
         guard let previewMessage else { return }
         let url = directory.appendingPathComponent("overreach-context-\(UUID().uuidString).md")

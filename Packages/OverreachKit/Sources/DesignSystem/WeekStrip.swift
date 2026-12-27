@@ -84,27 +84,28 @@ public struct WeekDay: Identifiable, Sendable {
 /// Seven day cells: weekday initial over a circle that shows what was done or is planned. Display values only.
 public struct WeekStrip: View {
     private let days: [WeekDay]
+    private let onSelect: ((Int) -> Void)?
 
-    public init(days: [WeekDay]) {
+    public init(days: [WeekDay], onSelect: ((Int) -> Void)? = nil) {
         self.days = days
+        self.onSelect = onSelect
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
-            HStack(spacing: 0) {
-                ForEach(days) { day in
-                    DayCell(day: day)
-                        .frame(width: 44)
-                        .frame(minHeight: 48)
-                        .contentShape(Rectangle())
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(day.accessibilityLabel)
-                        .accessibilityIdentifier(["week.strip.day", String(day.id)].joined(separator: "."))
+            HStack(spacing: Spacing.xSmall) {
+                ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
+                    if let onSelect {
+                        Button { onSelect(index) } label: { DayCell(day: day) }
+                            .buttonStyle(.plain)
+                    } else {
+                        DayCell(day: day)
+                    }
                 }
             }
             Text("Filled = done · Outline = planned · Dashed = optional")
-                .font(.subheadline)
-                .foregroundStyle(.primary)
+                .font(.caption)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -137,6 +138,7 @@ private struct DayCell: View {
         .frame(maxWidth: .infinity, minHeight: 44)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.accessibilityLabel)
+        .accessibilityIdentifier(["week.strip.day", String(day.id)].joined(separator: "."))
     }
 
     @ViewBuilder private var circle: some View {

@@ -328,7 +328,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.medium) {
                     SectionHeader(Text("Your week"))
-                    PlanWeekStrip(days: days)
+                    PlanWeekStrip(days: days, details: model.weekDayDetails(inWeekStarting: Date.now))
                     if let week = model.progress?.week { PlanWeekProgressLine(line: week) }
                     CalendarRows(
                         rows: model.calendarRows(inWeekStarting: Date.now), review: $occurrenceReview

@@ -45,7 +45,7 @@ extension TodayModel {
             ),
             completedSessions: completedWeekSessions,
             plannedOccurrences: plannedWeekOccurrences,
-            recordedDays: recordedDaysThisWeek,
+            recordedDays: recordedDaysThisWeek, cardio: recordedCardioThisWeek,
             calendar: calendar, format: format, strengthAvailable: calendarWeekStrengthTargetMet != nil
         )
     }
@@ -77,7 +77,8 @@ extension TodayModel {
                 currentBlock: currentBlock,
                 blockPeriodEnd: currentBlock.flatMap {
                     PlanSchedule.effectiveEnd(of: $0, among: profile?.declaredBlocks ?? [], calendar: calendar)
-                }, recordedCardioDays: cardioDays
+                }, recordedCardioDays: cardioDays, declaredBlocks: profile?.declaredBlocks,
+                calendar: calendar
             ), now: now, sessionsAvailable: !snapshot.sessionsFailed, calendar: calendar
         )
     }

@@ -304,6 +304,8 @@ def main():
     if paths & {".claude/settings.json", "scripts/hooks/protect-coaching-files.py",
                 "scripts/hooks/test-protect-coaching-files.py"}:
         statuses.append(run_check("hooks", [sys.executable, "scripts/hooks/test-protect-coaching-files.py"], logs))
+    if paths & {".codex/hooks.json", "scripts/hooks/codex-hooks.py", "scripts/hooks/test-codex-hooks.py"}:
+        statuses.append(run_check("codex-hooks", [sys.executable, "scripts/hooks/test-codex-hooks.py"], logs))
     if paths & {".claude/settings.json", "scripts/hooks/check-on-stop.py", "scripts/hooks/test-check-on-stop.py"}:
         statuses.append(run_check("stop-hook", [sys.executable, "scripts/hooks/test-check-on-stop.py"], logs))
     fix_tests = [sys.executable, "scripts/check-fix-tests.py", "--base", base]

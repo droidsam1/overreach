@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Tap a day in Today or Plan to read its planned, optional, completed and missed activities, including recorded rides and swims (#954).
 - The week strip shows the run on days that also have a lift (a small badge: done, planned, optional or missed) and has a one-line legend. Plan shows recorded cycling and
   swimming on their days, as Today does.
 - Next-set suggestions are recorded with each workout on the iPhone and in backups: what was shown or applied
@@ -70,6 +71,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- The hybrid calendar shows completed lifts and missed assignments using the same rules as the week strip (#952).
 - A strength workout recorded by a watch on a day with no planned lift no longer reads as unlogged rest, and the
   Today and Plan week strips and the hybrid calendar show it alike, together with any recorded run (#951).
 - Workout labels its strength count as calendar-week progress, while Plan and Recovery & Progress name block weeks

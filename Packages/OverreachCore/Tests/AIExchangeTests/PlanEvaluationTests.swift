@@ -52,7 +52,7 @@ struct PlanEvaluationTests {
         #expect(triceps?.direct == 0 && triceps?.fractional == 1)
         #expect(block.weeks[1].optionalRoutines.map(\.name) == ["C"])
         #expect(block.weeks[1].requiredRunning.count == 1 && block.weeks[1].optionalRunning.count == 1)
-        #expect(result.warnings.map(\.code) == ["runAvailability", "strengthAvailability"])
+        #expect(result.warnings.map(\.code) == ["runAvailability", "strengthAvailability", "continuousRunUnavailable"])
         #expect(result.actualRunning == nil)
 
         let encoder = JSONEncoder()

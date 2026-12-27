@@ -16,6 +16,7 @@ struct WeekReplanPlan {
     let today: CalendarDay
     let calendar: Calendar
     let settings: Settings
+    var effortReviews: [WeekReplanner.EffortReview] = []
     var triggers: [Trigger] = []
     var changes: [Change] = []
     var reasons: [Change: Reason] = [:]
@@ -235,6 +236,31 @@ struct WeekReplanPlan {
     // MARK: Changes
 
     mutating func move(_ run: PlannedRun, to target: CalendarDay, reason: Reason) {
+        let raceWeek = races.contains { $0 >= target && $0 <= day(settings.raceLongRunDays, from: target) }
+        let replaced = goal.scheduledRuns.first {
+            $0.day == target && $0.id != run.id && !$0.isPostponed && $0.completion == nil
+        }?.durationMinutes
+        if WeekReplanner.isQuality(run), raceWeek || replaced != nil {
+            let recent = inputs.recordedRuns.filter {
+                let date = CalendarDay($0.startedAt, calendar: calendar)
+                return date < today && date >= day(-settings.effortHistoryDays)
+            }
+            let latest = recent.map { CalendarDay($0.startedAt, calendar: calendar) }.max()
+            let comparable = recent.filter { activity in
+                guard CalendarDay(activity.startedAt, calendar: calendar) >= day(-settings.comparableEffortDays),
+                      let report = inputs.effortReports.first(where: { $0.matches(activity) }),
+                      let effort = report.validRPE, effort >= settings.comparableRPE,
+                      let minutes = run.durationMinutes else { return false }
+                return activity.durationSeconds >= Double(minutes * 60)
+            }.map { Int($0.durationSeconds / 60) }.max()
+            let gap = latest.flatMap {
+                calendar.dateComponents([.day], from: $0.startDate(in: calendar),
+                                        to: today.startDate(in: calendar)).day
+            }
+            effortReviews.append(.init(runID: run.id, raceWeek: raceWeek, daysSinceRun: gap,
+                                       comparableMinutes: comparable,
+                                       proposedMinutes: run.durationMinutes, replacedMinutes: replaced))
+        }
         var runs = goal.scheduledRuns
         for index in runs.indices where runs[index].day == target && runs[index].id != run.id
             && runs[index].completion == nil && !runs[index].isPostponed

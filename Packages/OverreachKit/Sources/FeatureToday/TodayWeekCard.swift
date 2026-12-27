@@ -20,13 +20,16 @@ struct TodayWeekCard: View {
     var startExtra: (Routine) -> Void = { _ in }
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var selectedDay: WeekDayDetail?
 
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 if let week {
                     header(week)
-                    WeekStrip(days: week.days.enumerated().map { Self.day($0.element, id: $0.offset) })
+                    WeekStrip(days: week.days.map(Self.day)) { index in
+                        selectedDay = week.days[index].detail
+                    }
                     progress(week)
                     ForEach(week.completedSessions) { session in
                         Button { reviewCompleted(session.reference) } label: {
@@ -61,11 +64,7 @@ struct TodayWeekCard: View {
                 }
                 if !cardio.isEmpty {
                     if week == nil {
-                        SectionHeader(
-                            Text("Your week"),
-                            font: .title3.weight(.semibold)
-                        )
-                        .accessibilityIdentifier("today.week.header")
+                        SectionHeader(Text("Your week"), font: .title3.weight(.semibold))
                     } else {
                         Divider()
                     }
@@ -79,6 +78,9 @@ struct TodayWeekCard: View {
                     ForEach(extras) { extra in extraRow(extra) }
                 }
             }
+        }
+        .sheet(item: $selectedDay) { day in
+            WeekDayDetailsView(title: day.title, rows: day.activities.map { "\($0.title) · \($0.state)" })
         }
     }
 
@@ -95,14 +97,14 @@ struct TodayWeekCard: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(session.recordedSports.map(\.accessibilityName).formatted(.list(type: .and)))
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: session.title).font(.headline).foregroundStyle(.primary)
-                Text(verbatim: session.date).font(.subheadline).foregroundStyle(.primary)
+                Text(verbatim: session.title).font(.headline)
+                Text(verbatim: session.date).font(.footnote).foregroundStyle(.secondary)
             }
             Spacer(minLength: Spacing.small)
             Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
                 .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(.rect)
     }
 
@@ -112,13 +114,13 @@ struct TodayWeekCard: View {
         return HStack(spacing: Spacing.small + Spacing.xSmall) {
             IconTile(symbolName: isRun ? Symbols.run : Symbols.strength, color: color)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: occurrence.title).font(.headline).foregroundStyle(.primary)
-                Text(verbatim: occurrence.date).font(.subheadline).foregroundStyle(.primary)
+                Text(verbatim: occurrence.title).font(.headline)
+                Text(verbatim: occurrence.date).font(.footnote).foregroundStyle(.secondary)
             }
             Spacer(minLength: Spacing.small)
             Text("Planned").font(.caption.weight(.semibold)).foregroundStyle(color)
         }
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(.rect)
     }
 
@@ -129,13 +131,13 @@ struct TodayWeekCard: View {
                 IconTile(symbolName: Symbols.rest, color: .secondary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: extra.title).font(.subheadline.weight(.semibold))
-                    Text(verbatim: extra.detail).font(.subheadline).foregroundStyle(.primary)
+                    Text(verbatim: extra.detail).font(.footnote).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: Spacing.small)
                 Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -159,14 +161,11 @@ struct TodayWeekCard: View {
     }
 
     private func header(_ week: TodayWeek) -> some View {
-        SectionHeader(
-            Text("Your week"), font: .title3.weight(.semibold)
-        ) {
+        SectionHeader(Text("Your week"), font: .title3.weight(.semibold)) {
             if let block = week.blockTitle {
-                Text(verbatim: block).font(.subheadline).foregroundStyle(.primary)
+                Text(verbatim: block).font(.footnote).foregroundStyle(.secondary)
             }
         }
-        .accessibilityIdentifier("today.week.header")
     }
 
     /// The bar and its summary are read once, as the summary; the days follow one by one.
@@ -231,23 +230,20 @@ struct TodayWeekCard: View {
         return { reviewPlanned(occurrence) }
     }
 
+    /// VoiceOver cannot hear the strikethrough, so the replaced session is read as "Planned: …".
     private func sessionText(title: String, detail: String?, originalTitle: String?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if let originalTitle {
-                Text(verbatim: originalTitle).font(.subheadline).foregroundStyle(.primary).strikethrough()
+                Text(verbatim: originalTitle).font(.caption).foregroundStyle(.secondary).strikethrough()
                     .accessibilityLabel(L10n.format("Planned: {1}", originalTitle))
             }
-            Text(verbatim: title).font(.headline).foregroundStyle(.primary)
+            Text(verbatim: title).font(.headline)
             if let detail {
-                Text(verbatim: detail)
-                    .font(.subheadline)
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary)
             }
         }
     }
 
-    /// VoiceOver cannot hear the strikethrough, so the replaced session is read as "Planned: …".
     @ViewBuilder private func tagLabel(_ tag: TodayWeek.SessionTag, color: Color) -> some View {
         Group {
             switch tag {
@@ -262,10 +258,10 @@ struct TodayWeekCard: View {
         .background(color.opacity(0.15), in: .capsule)
     }
 
-    static func day(_ cell: TodayWeek.DayCell, id: Int) -> WeekDay {
+    static func day(_ cell: TodayWeek.DayCell) -> WeekDay {
         let kind = WeekDayKind(cell.state, isToday: cell.isToday)
         return WeekDay(
-            id: id, initial: cell.label, kind: kind, accessibilityLabel: cell.accessibilityLabel,
+            id: cell.id.hashValue, initial: cell.label, kind: kind, accessibilityLabel: cell.accessibilityLabel,
             isToday: cell.isToday,
             marksRunWindow: cell.hasRunWindow,
             recordedActivitySymbols: cell.recordedSports.map(\.symbolName),

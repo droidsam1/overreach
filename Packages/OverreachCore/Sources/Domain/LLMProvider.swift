@@ -56,6 +56,7 @@ public enum LLMError: Error, Equatable, Sendable {
     case httpStatus(Int)
     case invalidResponse
     case transport
+    case tls
     case timedOut
 }
 
@@ -63,4 +64,30 @@ public enum LLMError: Error, Equatable, Sendable {
 public protocol LLMProvider: Sendable {
     var kind: LLMProviderKind { get }
     func complete(_ request: LLMRequest) async throws -> LLMResponse
+}
+
+/// Device-local configuration. Never include this value in backups or reports.
+public struct ModelServerConfiguration: Codable, Equatable, Sendable {
+    public var address: String
+    public var model: String
+    public var token: String?
+
+    public init(address: String, model: String, token: String? = nil) {
+        self.address = address
+        self.model = model
+        self.token = token
+    }
+
+    public static func endpoint(_ address: String) -> URL? {
+        guard let parts = URLComponents(string: address), parts.scheme?.lowercased() == "https",
+              let host = parts.host, !host.isEmpty, parts.user == nil, parts.password == nil,
+              parts.query == nil, parts.fragment == nil, let url = parts.url else { return nil }
+        return url
+    }
+}
+
+public protocol ModelServerStore: Sendable {
+    func load() async throws -> ModelServerConfiguration?
+    func save(_ configuration: ModelServerConfiguration) async throws
+    func remove() async throws
 }
