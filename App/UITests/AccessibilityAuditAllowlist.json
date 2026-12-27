@@ -312,8 +312,9 @@
       "auditType": 1,
       "observations": [
         {
-          "label": "Block: week 1 of 6 · Dec 27, 2026–Jan 2, 2027",
-          "elementIdentifier": ""
+          "label": "",
+          "elementIdentifier": "",
+          "labelPattern": "^Block: week [0-9]+ of [0-9]+ · [A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}–[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}$"
         }
       ],
       "detail": "Contrast failed for element",
@@ -546,8 +547,9 @@
       "auditType": 1,
       "observations": [
         {
-          "label": "Dec 30, 2026",
-          "elementIdentifier": ""
+          "label": "",
+          "elementIdentifier": "",
+          "labelPattern": "^[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}$"
         }
       ],
       "detail": "Contrast failed for element",
@@ -861,8 +863,9 @@
       "auditType": 1,
       "observations": [
         {
-          "label": "Dec 30, 2026",
-          "elementIdentifier": ""
+          "label": "",
+          "elementIdentifier": "",
+          "labelPattern": "^[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}$"
         }
       ],
       "detail": "Contrast failed for element",

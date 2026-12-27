@@ -218,7 +218,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                         && exception.appearance == parts[1] && exception.textSize == parts[2]
                         && exception.auditType == UInt64(issue.auditType.rawValue)
                         && exception.observations.contains {
-                            $0.label == label && $0.elementIdentifier == element?.identifier
+                            $0.matches(label: label) && $0.elementIdentifier == element?.identifier
                         }
                         && exception.detail == detail
                 }
@@ -326,5 +326,13 @@ final class AccessibilityAuditUITests: XCTestCase {
     private struct Observation: Decodable, Hashable {
         let elementIdentifier: String?
         let label: String
+        let labelPattern: String?
+
+        func matches(label actual: String) -> Bool {
+            if let labelPattern {
+                return actual.range(of: labelPattern, options: .regularExpression) != nil
+            }
+            return label == actual
+        }
     }
 }
