@@ -43,7 +43,8 @@ extension PlanProjection {
 
     private func isPainful(_ run: RunActivity) -> Bool {
         let goal = snapshot.profile?.goal
-        let reports = (goal?.runPainReports ?? []) + (goal?.scheduledRuns.compactMap(\.completion).map(\.painReport) ?? [])
+        let linked = goal?.scheduledRuns.compactMap(\.completion).map(\.painReport) ?? []
+        let reports = (goal?.runPainReports ?? []) + linked
         return reports.contains { $0.matches(run) && !$0.isTolerated() }
     }
 
