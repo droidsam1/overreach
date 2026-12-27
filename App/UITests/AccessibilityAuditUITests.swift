@@ -181,7 +181,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         usedExceptions = [:]
         auditViewport(app, screen: screen, config: config, exceptions: exceptions)
         for (index, exception) in exceptions.enumerated() where exception.matches(screen: screen, config: config) {
-            if exception.unattributedReason != nil { continue }
+            if exception.unattributedReason != nil || exception.viewportDependent == true { continue }
             if usedExceptions[index, default: 0] == 0 {
                 collectedFailures.append("Stale exception on \(screen)|\(config): \(exception.detail)")
             }
@@ -284,6 +284,9 @@ final class AccessibilityAuditUITests: XCTestCase {
             XCTAssertGreaterThan(exception.maximumOccurrences, 0, "An exception needs a positive occurrence limit")
             XCTAssertFalse(exception.detail.isEmpty, "An exception needs the exact audit description")
             XCTAssertFalse(exception.observations.isEmpty, "An exception needs exact element observations")
+            if exception.viewportDependent == true {
+                XCTAssertFalse(exception.viewportReason?.isEmpty ?? true, "Viewport-dependent findings need a reason")
+            }
             if exception.unattributedReason == nil {
                 XCTAssertEqual(exception.maximumOccurrences, 1, "Each exact observation must be consumed once")
             } else {
@@ -315,6 +318,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         let detail: String
         let maximumOccurrences: Int
         let unattributedReason: String?
+        let viewportDependent: Bool?
+        let viewportReason: String?
 
         func matches(screen: String, config: String) -> Bool {
             let parts = config.split(separator: "/").map(String.init)

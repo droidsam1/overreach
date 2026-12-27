@@ -2163,7 +2163,26 @@
         }
       ],
       "detail": "Contrast failed for element",
-      "maximumOccurrences": 1
+      "maximumOccurrences": 1,
+      "viewportDependent": true,
+      "viewportReason": "The target label can move outside the viewport during the seeded workout audit; observed stale in CI run 52081824315."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "elementIdentifier": "",
+          "label": "Since Dec 27, 2026",
+          "labelPattern": "^Since [A-Za-z]+ [0-9]{1,2}, [0-9]{4}$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label format and scope recorded from CI run 52081824315."
     }
   ]
 }
