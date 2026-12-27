@@ -10,7 +10,8 @@ struct ContinuousRunReviewTests {
 
     private func review(
         distance: Int, known: Bool = true, repetitions: Int? = nil, total: Double = 1_000,
-        purpose: PlannedRun.Purpose = .easy, warmUp: Int? = nil, coolDown: Int? = nil
+        purpose: PlannedRun.Purpose = .easy, warmUp: Int? = nil, coolDown: Int? = nil,
+        hasGoal: Bool = true, painful: Bool = false
     ) -> [PlanEvaluation.Diagnostic] {
         let start = today.adding(days: -3, calendar: calendar).startDate(in: calendar)
         let splits = RunWalkSplits.Part(distanceMeters: 1_000, durationSeconds: 400, segments: 1,
@@ -22,7 +23,12 @@ struct ContinuousRunReviewTests {
             structure: .init(warmUpMinutes: warmUp, coolDownMinutes: coolDown)
         )
         let planned = PlannedRun(day: today, purpose: purpose, distanceMeters: distance, prescription: prescription)
-        var goal = TrainingGoal(kind: .hybrid)
+        var goal = TrainingGoal(kind: .hybrid, running: hasGoal ? RunningGoal(distanceMeters: 1_000_000) : nil)
+        if painful {
+            var report = RunPainReport(run)
+            report.answer(during: 8, after: 8, settledByMorning: false)
+            goal.record(report)
+        }
         goal.setRunningSchedule([planned])
         let snapshot = PlanEvaluationSnapshot(today: today, calendar: calendar, exercises: [],
                                               profile: AthleteProfile(goal: goal), runs: [run])
@@ -54,5 +60,10 @@ struct ContinuousRunReviewTests {
         #expect(review(distance: 2_000, purpose: .intervals).isEmpty)
         #expect(review(distance: 2_000, warmUp: 10).isEmpty)
         #expect(review(distance: 2_000, coolDown: 5).isEmpty)
+    }
+
+    @Test func progressionRequiresGoalAndAccountsForStandalonePain() {
+        #expect(review(distance: 1_400, total: 1_300, painful: true).first?.code == "continuousRunIncrease")
+        #expect(review(distance: 1_400, total: 1_300, hasGoal: false).first?.code == "continuousRunIncrease")
     }
 }

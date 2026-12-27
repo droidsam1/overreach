@@ -27,12 +27,14 @@ extension PlanProjection {
     }
     /// The progression can remove the last walk break when the session ceiling is close.
     private var nextContinuousStretch: Double? {
-        guard let runs = history.runs else { return nil }
+        guard let runs = history.runs, let runningGoal = goal?.running, runningGoal.aimsForPainFree else { return nil }
         let outcomes = snapshot.profile?.goal?.scheduledRuns.compactMap(\.completion) ?? []
-        let goal = goal?.running ?? RunningGoal(distanceMeters: 1_000_000)
+        
         let now = snapshot.today.startDate(in: snapshot.calendar).addingTimeInterval(-1)
-        guard let advice = RunWalkProgression.advise(goal: goal, runs: runs, outcomes: outcomes,
-                                                     now: now, calendar: snapshot.calendar),
+        guard let advice = RunWalkProgression.advise(
+            goal: runningGoal, runs: runs, outcomes: outcomes, painReports: goal?.runPainReports ?? [],
+            now: now, calendar: snapshot.calendar
+        ),
               advice.phase == .progress else { return nil }
         let stretch = advice.blocks.compactMap { block -> Double? in
             if case let .run(meters) = block { return Double(meters) }
