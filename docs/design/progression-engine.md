@@ -370,8 +370,9 @@ its own rating. [RPE-based volume study](https://pubmed.ncbi.nlm.nih.gov/2978662
 An exercise is **stalled** when, over its last 3 exposures (or 3 weeks), the e1RM has not improved by more than
 ~1 % *and* targets were missed at least twice. Suggestions, in order of preference, with the reason shown:
 
-1. Microload (smaller increment) if the miss was by 1 rep.
-2. Change the rep range or switch scheme (e.g. linear → double progression).
+1. Change the rep range or switch scheme (e.g. linear → double progression).
+2. Ask whether smaller load increments are available, if the last miss was by exactly 1 rep, the configured step is
+   at least 2 kg and no recent target was adjusted to the equipment. Advice only: no setting changes.
 3. Add a set (if weekly volume for the muscle is below its target range) or remove one (if above).
 4. Swap to a close variation for 3–4 weeks.
 5. Deload the lift (−10 % for a week) — or the whole program, if several lifts stall at once (see below).
