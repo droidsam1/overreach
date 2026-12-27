@@ -3887,6 +3887,36 @@
       "detail": "User will not be able to change the font size of this element",
       "maximumOccurrences": 1,
       "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame. One occurrence observed in CI run 52167034411."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame. One occurrence observed in CI run 52167034411."
     }
   ]
 }
