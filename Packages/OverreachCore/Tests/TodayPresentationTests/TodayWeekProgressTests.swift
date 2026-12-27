@@ -52,13 +52,14 @@ struct TodayWeekProgressTests {
     private func model(
         strength: [PlannedStrength] = [], runs: [PlannedRun] = [], routines: [Routine] = [],
         sessions: [StrengthSession] = [], restDays: [CalendarDay] = [], block: TrainingBlock? = nil,
-        sources: [any MetricsSource] = [QuietSource()], recordedStrength: (any RecordedStrengthSource)? = nil
+        sources: [any MetricsSource] = [QuietSource()], recordedStrength: (any RecordedStrengthSource)? = nil,
+        blocks: [TrainingBlock]? = nil
     ) async throws -> TodayModel {
         var goal = TrainingGoal(kind: .hybrid)
         goal.setStrengthSchedule(strength)
         goal.setRunningSchedule(runs)
         let store = TestStore(sessions: sessions, routines: routines)
-        try await store.save(AthleteProfile(goal: goal, declaredBlocks: block.map { [$0] } ?? [], restDays: restDays))
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: blocks ?? block.map { [$0] } ?? [], restDays: restDays))
         let model = TodayModel(
             sources: sources, profiles: store, workouts: store, recordedStrength: recordedStrength,
             routines: store, calendar: calendar,
@@ -324,5 +325,17 @@ struct TodayWeekProgressTests {
         )
 
         #expect(try #require(loaded.yourWeek).days[4].state == .plannedStrength)
+    }
+
+    @Test func optionalStrengthUsesTheBlockOnItsDate() async throws {
+        let routine = Routine(name: "Mobility")
+        let blocks = [
+            TrainingBlock(focus: .strength, start: day(10), isDeclared: true, optionalRoutineIDs: [routine.id]),
+            TrainingBlock(focus: .strength, start: day(18), isDeclared: true)
+        ]
+        let loaded = try await model(strength: [PlannedStrength(day: day(16), routineID: routine.id)],
+                                     routines: [routine], blocks: blocks)
+        let week = try #require(loaded.yourWeek)
+        #expect(week.days[0].state == .plannedOptionalStrength)
     }
 }
