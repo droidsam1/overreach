@@ -27,21 +27,31 @@ extension TodayWeek {
         var matchedOccurrences = Set<Int>()
         for session in completed where session.day == day {
             let match = occurrences.enumerated().first { index, occurrence in
-                guard !matchedOccurrences.contains(index), occurrence.status != nil else { return false }
-                switch (occurrence.reference, session.reference) {
-                case let (.strength(entry), .strength):
-                    return entry.day == day && entry.routineID != nil && entry.routineID == session.routineID
-                case let (.run(entry), .run(run)):
-                    return entry.completion?.matches(run) == true
-                default: return false
-                }
+                !matchedOccurrences.contains(index) && matches(occurrence, session: session, day: day)
             }
-            if let match { matchedOccurrences.insert(match.offset) }
-            else { rows.append(.init(title: session.title, state: .done)) }
+            if let match {
+                matchedOccurrences.insert(match.offset)
+            } else {
+                rows.append(.init(title: session.title, state: .done))
+            }
         }
         for activity in cardio where CalendarDay(activity.startedAt, calendar: calendar) == day {
             rows.append(.init(title: activity.title, state: .done))
         }
         return WeekDayDetail(day: day, activities: rows, calendar: calendar)
+    }
+
+    private static func matches(
+        _ occurrence: TodayPlannedOccurrence, session: TodayCompletedSession, day: CalendarDay
+    ) -> Bool {
+        guard occurrence.status != nil else { return false }
+        switch (occurrence.reference, session.reference) {
+        case let (.strength(entry), .strength):
+            return entry.day == day && entry.routineID != nil && entry.routineID == session.routineID
+        case let (.run(entry), .run(run)):
+            return entry.completion?.matches(run) == true
+        default:
+            return false
+        }
     }
 }

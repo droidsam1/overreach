@@ -18,7 +18,7 @@ extension PlanModel {
             let day = CalendarDay(date, calendar: calendar)
             var activities: [WeekDayDetail.Activity] = []
             var linkedSessions = Set<UUID>()
-            
+
             for row in rows where row.day == day {
                 switch row {
                 case let .strength(item):
