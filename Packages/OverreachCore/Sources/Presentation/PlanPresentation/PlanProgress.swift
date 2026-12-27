@@ -120,10 +120,10 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
         if day.done == .run || day.done == .both { sports.insert(.running) }
         recordedSports = RecordedSport.orderedUnique(sports)
         state = day.displayState(recorded: recordedSports)
-        runBadge = day.runBadge
+        runBadge = day.displayRunBadge(recorded: recordedSports)
         isToday = day.isToday
         accessibilityLabel = state.accessibilityLabel(
-            weekday: weekday, isToday: day.isToday, recorded: recordedSports, runBadge: day.runBadge
+            weekday: weekday, isToday: day.isToday, recorded: recordedSports, runBadge: runBadge
         )
     }
 
