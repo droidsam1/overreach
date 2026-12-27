@@ -63,6 +63,12 @@ public struct OpenAICompatibleProvider: LLMProvider {
                 if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
                     throw CancellationError()
                 }
+                if let error = error as? URLError,
+                   [.secureConnectionFailed, .serverCertificateHasBadDate, .serverCertificateUntrusted,
+                    .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid,
+                    .clientCertificateRejected, .clientCertificateRequired].contains(error.code) {
+                    throw LLMError.tls
+                }
                 if let error = error as? LLMError { throw error }
                 throw LLMError.transport
             }
