@@ -23,19 +23,21 @@ extension TodayWeek {
                 : optional ? .optional : day < reference ? .missed : .planned
             rows.append(.init(title: occurrence.title, state: state))
         }
-        // Completed recordings may also be linked to a scheduled occurrence.
+        // Each scheduled occurrence can account for one completed recording.
+        var matchedOccurrences = Set<Int>()
         for session in completed where session.day == day {
-            let linked = occurrences.contains { occurrence in
+            let match = occurrences.enumerated().first { index, occurrence in
+                guard !matchedOccurrences.contains(index), occurrence.status != nil else { return false }
                 switch (occurrence.reference, session.reference) {
                 case let (.strength(entry), .strength):
-                    return entry.day == day && occurrence.status != nil && entry.routineID != nil
-                        && entry.routineID == session.routineID
+                    return entry.day == day && entry.routineID != nil && entry.routineID == session.routineID
                 case let (.run(entry), .run(run)):
                     return entry.completion?.matches(run) == true
                 default: return false
                 }
             }
-            if !linked { rows.append(.init(title: session.title, state: .done)) }
+            if let match { matchedOccurrences.insert(match.offset) }
+            else { rows.append(.init(title: session.title, state: .done)) }
         }
         for activity in cardio where CalendarDay(activity.startedAt, calendar: calendar) == day {
             rows.append(.init(title: activity.title, state: .done))

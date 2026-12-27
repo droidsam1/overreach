@@ -48,6 +48,7 @@ public final class PlanModel {
     private(set) var calendarSessions: [StrengthSession] = []
     var calendarWeekRead: CalendarWeekRead?
     var calendarWeekReadID = UUID()
+    public private(set) var calendarReadRevision = UUID()
     var weekSessionsAvailable = false
     var blockStrengthCandidate: PendingBlockStrength?
     var pendingRotationName: String?
@@ -175,6 +176,9 @@ public final class PlanModel {
     public var canSaveRunningPlan: Bool { runningDraft.isValid && !isSavingProfile && showsRunningPlan }
 
     public func load() async {
+        calendarWeekRead = nil
+        calendarWeekReadID = UUID()
+        defer { calendarReadRevision = UUID() }
         let load = UUID()
         activeLoad = load
         weekSessionsAvailable = false
