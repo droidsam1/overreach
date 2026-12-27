@@ -1892,6 +1892,22 @@
       "detail": "Contrast failed for element",
       "maximumOccurrences": 1,
       "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52062803623."
     }
   ]
 }
