@@ -17,7 +17,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-20. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
 21. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
 22. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
 23. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
@@ -31,10 +30,8 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 45. [#944](https://github.com/droidsam1/overreach/issues/944) — Warn about unsupported continuous running in plans.
 46. [#928](https://github.com/droidsam1/overreach/issues/928) — Import a plan from a chat reply.
 47. [#929](https://github.com/droidsam1/overreach/issues/929) — Score local models on the coaching benchmark.
-49. [#951](https://github.com/droidsam1/overreach/issues/951) — Stop the hybrid calendar calling recorded strength unlogged rest.
 50. [#952](https://github.com/droidsam1/overreach/issues/952) — Show completed lifts as done in the hybrid calendar.
 51. [#954](https://github.com/droidsam1/overreach/issues/954) — Tap a week-strip day to see planned and done activities.
-52. [#957](https://github.com/droidsam1/overreach/issues/957) — Explain completed reps and equipment limits in strength targets.
 55. [#960](https://github.com/droidsam1/overreach/issues/960) — Explain a race week with no room to move missed runs.
 56. [#961](https://github.com/droidsam1/overreach/issues/961) — Review recent intensity before moving race-week intervals.
 57. [#962](https://github.com/droidsam1/overreach/issues/962) — Show which signals changed the action and which HRV readings were usable.

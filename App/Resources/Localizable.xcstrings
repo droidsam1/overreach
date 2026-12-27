@@ -9597,6 +9597,40 @@
         }
       }
     },
+    "Effort was high. Do fewer reps if you need more reps in reserve.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El esfuerzo fue alto. Haz menos repeticiones si necesitas más repeticiones en reserva."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esforzo foi alto. Fai menos repeticións se precisas máis repeticións en reserva."
+          }
+        }
+      }
+    },
+    "Effort was high. Do fewer reps or use less weight if you need more reps in reserve.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El esfuerzo fue alto. Haz menos repeticiones o usa menos peso si necesitas más repeticiones en reserva."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esforzo foi alto. Fai menos repeticións ou usa menos peso se precisas máis repeticións en reserva."
+          }
+        }
+      }
+    },
     "Effort your way": {
       "extractionState": "manual",
       "localizations": {
@@ -33838,6 +33872,23 @@
         }
       }
     },
+    "Today: drop to {1}, about {2} less, after {3} sessions in a row with high effort or missing reps. Build back up from there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy: baja a {1}, unos {2} menos, tras {3} sesiones seguidas con esfuerzo alto o repeticiones sin completar. Vuelve a subir desde ahí."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe: baixa a {1}, uns {2} menos, tras {3} sesións seguidas con esforzo alto ou repeticións sen completar. Volve subir desde aí."
+          }
+        }
+      }
+    },
     "Today: drop to {1}, about {2} less, after {3} sessions in a row with missing reps. Build back up from there.": {
       "extractionState": "manual",
       "localizations": {
@@ -33923,19 +33974,19 @@
         }
       }
     },
-    "Today: try {1} reps with {2}. When every set reaches {3} reps, the weight goes up.": {
+    "Today: try {1} reps with {2}. At {3} reps on every set, increase the weight if the available step is manageable.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoy: intenta {1} repeticiones con {2}. Cuando todas las series lleguen a {3}, subirá el peso."
+            "value": "Hoy: intenta {1} repeticiones con {2}. Al llegar a {3} repeticiones en cada serie, aumenta el peso si el salto disponible es asumible."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoxe: intenta {1} repeticións con {2}. Cando todas as series cheguen a {3}, subirá o peso."
+            "value": "Hoxe: intenta {1} repeticións con {2}. Ao chegar a {3} repeticións en cada serie, aumenta o peso se o salto dispoñible é asumible."
           }
         }
       }
@@ -35398,23 +35449,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usa as notas para o que non din os números: molestias, técnica, sono ou axustes da máquina. Gárdanse coa sesión e inclúense nas copias."
-          }
-        }
-      }
-    },
-    "Use the last session as a starting point. Do fewer reps or use less weight if you need more reps in reserve.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa la última sesión como referencia. Haz menos repeticiones o baja el peso si necesitas dejar más repeticiones en reserva."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa a última sesión como referencia. Fai menos repeticións ou baixa o peso se precisas deixar máis repeticións en reserva."
           }
         }
       }

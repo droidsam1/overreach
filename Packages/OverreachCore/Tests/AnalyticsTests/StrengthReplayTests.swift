@@ -70,9 +70,8 @@ struct StrengthReplayTests {
             target(100), settings: bench, efforts: [10, 8, 8], reps: [5, 6, 6],
             offers: [.init(target: target(90), reason: .immediateReduction), nil]
         )
-        for sets in [hard, miss] {
-            checkNext(sets, settings: bench, expected: target(100), reason: .repeatAfterMiss(consecutiveMisses: 1))
-        }
+        checkNext(hard, settings: bench, expected: target(100), reason: .holdLoadAfterHighEffort)
+        checkNext(miss, settings: bench, expected: target(100), reason: .repeatAfterMiss(consecutiveMisses: 1))
         let missing = replay(target(100), settings: bench, efforts: [nil, nil, nil], offers: [nil, nil])
         checkNext(missing, settings: bench, expected: target(100), reason: .repeatWithoutEffort)
     }
@@ -108,6 +107,28 @@ struct StrengthReplayTests {
             offers: [nil, .init(target: target(20, 12), reason: .editNextSet)]
         )
         checkNext(ceiling, settings: accessory, expected: target(20, 12), reason: .repeatBeforeLargeRepRangeJump)
+    }
+
+    @Test func availableIncrementAndDemandDetermineTheCeilingTarget() {
+        let inside = Array(repeating: WorkoutSet(weightKg: 20, reps: 10, rpe: 8), count: 3)
+        checkNext(inside, settings: accessory, expected: target(20, 11), reason: .addRepsBeforeLoad)
+        let ceiling = Array(repeating: WorkoutSet(weightKg: 20, reps: 12, rpe: 8), count: 3)
+        checkNext(ceiling, settings: accessory, expected: target(20, 12), reason: .repeatBeforeLargeRepRangeJump)
+        let fine = ProgressionSettings(incrementKg: 1, focus: .hypertrophy)
+        checkNext(ceiling, settings: fine, expected: target(21, 8), reason: .topOfRangeReached(reps: 12))
+    }
+
+    @Test(arguments: [[9.5, 9.5, 9.5], [9.5, 9.5, 8]])
+    func resetAfterHighEffortDoesNotReportMissingRepsOnly(lastRPE: [Double]) {
+        // The second case ends in a real miss after two sessions with every rep done at high effort.
+        let history = lastRPE.enumerated().map { week, rpe in
+            let reps = rpe > 8 ? 6 : 5
+            let sets = Array(repeating: WorkoutSet(weightKg: 100, reps: reps, rpe: rpe), count: 3)
+            return ExerciseExposure(date: Date(timeIntervalSince1970: Double((week + 1) * 604_800)), sets: sets)
+        }
+        let next = ProgressionTargets.next(history: history, settings: bench)
+        #expect(next.sets == Array(repeating: target(90), count: 3))
+        #expect(next.reasons == [.resetAfterHighEffortOrMisses(consecutiveSessions: 3)])
     }
 
     @Test func fourIdenticalWeeksAtTheSameLoad() {
