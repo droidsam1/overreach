@@ -17,7 +17,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-17. [#815](https://github.com/droidsam1/overreach/issues/815) — Extract Plan running and hybrid calendar extensions.
 18. [#816](https://github.com/droidsam1/overreach/issues/816) — Extract Plan display rows, recovery and replanning.
 19. [#817](https://github.com/droidsam1/overreach/issues/817) — Extract Today view prompts and deload sections.
 20. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
@@ -26,22 +25,18 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 23. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
 31. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
 32. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
-36. [#774](https://github.com/droidsam1/overreach/issues/774) — Run fast local checks when Claude Code stops.
 37. [#776](https://github.com/droidsam1/overreach/issues/776) — Wire repository guardrails into Codex hooks.
 38. [#777](https://github.com/droidsam1/overreach/issues/777) — Protect generated coaching fixtures from direct edits.
 39. [#778](https://github.com/droidsam1/overreach/issues/778) — Document the repository agent hooks.
-42. [#925](https://github.com/droidsam1/overreach/issues/925) — Add the adapter for a user-run model server.
 43. [#926](https://github.com/droidsam1/overreach/issues/926) — Configure and test that server.
 44. [#927](https://github.com/droidsam1/overreach/issues/927) — Chat with it over the consented context.
 45. [#944](https://github.com/droidsam1/overreach/issues/944) — Warn about unsupported continuous running in plans.
 46. [#928](https://github.com/droidsam1/overreach/issues/928) — Import a plan from a chat reply.
 47. [#929](https://github.com/droidsam1/overreach/issues/929) — Score local models on the coaching benchmark.
-48. [#950](https://github.com/droidsam1/overreach/issues/950) — Stop a watch-only planned lift reading as missed.
 50. [#952](https://github.com/droidsam1/overreach/issues/952) — Show completed lifts as done in the hybrid calendar.
 51. [#954](https://github.com/droidsam1/overreach/issues/954) — Tap a week-strip day to see planned and done activities.
 52. [#957](https://github.com/droidsam1/overreach/issues/957) — Explain completed reps and equipment limits in strength targets.
 53. [#958](https://github.com/droidsam1/overreach/issues/958) — Offer a feasible smaller step for stalled lifts.
-54. [#959](https://github.com/droidsam1/overreach/issues/959) — Explain repeated run blocks when splits or symptom reports are missing.
 55. [#960](https://github.com/droidsam1/overreach/issues/960) — Explain a race week with no room to move missed runs.
 56. [#961](https://github.com/droidsam1/overreach/issues/961) — Review recent intensity before moving race-week intervals.
 57. [#962](https://github.com/droidsam1/overreach/issues/962) — Show which signals changed the action and which HRV readings were usable.

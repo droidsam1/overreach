@@ -94,14 +94,15 @@ extension TodayWeek {
             // A window is for days with nothing planned or done; it never hides what the plan says.
             let sports = recordedByDay[day.day]?.recordedSports ?? []
             let state = day.displayState(recorded: sports)
+            let badge = day.displayRunBadge(recorded: sports)
             let window = today.runWindowDays.contains(day.day) && day.done == .nothing && !day.isPlanned
                 && sports.isEmpty
             let windowNote = window ? ". " + L10n.text("Good day for an easy run") : ""
             return DayCell(
-                id: day.day, label: label, state: state, runBadge: day.runBadge, recordedSports: sports,
+                id: day.day, label: label, state: state, runBadge: badge, recordedSports: sports,
                 isToday: day.isToday, hasRunWindow: window,
                 accessibilityLabel: state.accessibilityLabel(
-                    weekday: full, isToday: day.isToday, recorded: sports, runBadge: day.runBadge
+                    weekday: full, isToday: day.isToday, recorded: sports, runBadge: badge
                 ) + windowNote
             )
         }

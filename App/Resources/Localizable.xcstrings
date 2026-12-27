@@ -16414,6 +16414,23 @@
         }
       }
     },
+    "Longest recent session used: {1} km.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión reciente más larga utilizada: {1} km."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión recente máis longa utilizada: {1} km."
+          }
+        }
+      }
+    },
     "Longest run without walking: {1} km": {
       "extractionState": "manual",
       "localizations": {
@@ -24828,6 +24845,23 @@
         }
       }
     },
+    "Repeat your current running stretches.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repite tus tramos actuales de carrera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repite os teus tramos actuais de carreira."
+          }
+        }
+      }
+    },
     "Repeated cycles longer than 35 days.": {
       "extractionState": "manual",
       "localizations": {
@@ -26915,6 +26949,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mellores tempos de carreira"
+          }
+        }
+      }
+    },
+    "Running continuity and symptom answers are missing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan datos de continuidad y respuestas sobre síntomas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan datos de continuidade e respostas sobre síntomas."
+          }
+        }
+      }
+    },
+    "Running continuity was not recorded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se registró la continuidad de la carrera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se rexistrou a continuidade da carreira."
           }
         }
       }
@@ -31250,6 +31318,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inchado"
+          }
+        }
+      }
+    },
+    "Symptom answers are missing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan respuestas sobre síntomas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan respostas sobre síntomas."
           }
         }
       }
@@ -39074,23 +39159,6 @@
         }
       }
     },
-    "Your last run had no reported pain, so this adds one small step.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu última carrera no tuvo dolor indicado, así que se añade un pequeño paso."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A túa última carreira non tivo dor indicada, así que se engade un pequeno paso."
-          }
-        }
-      }
-    },
     "Your last strength rest period ended on {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -39495,6 +39563,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A túa rotación"
+          }
+        }
+      }
+    },
+    "Your running stretch grows by a small step.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu tramo de carrera aumenta un poco."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu tramo de carreira aumenta un pouco."
           }
         }
       }

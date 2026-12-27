@@ -99,6 +99,7 @@ let package = Package(
         ]),
 
         // MARK: Tests
+        .testTarget(name: "AIKitTests", dependencies: ["AIKit", .product(name: "Domain", package: core)]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
         .testTarget(name: "DomainDisplayTests", dependencies: [
             "DomainDisplay", "DesignSystem", .product(name: "Domain", package: core),

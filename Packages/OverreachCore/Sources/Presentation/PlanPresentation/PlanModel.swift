@@ -72,15 +72,15 @@ public struct SkillGoalRow: Identifiable, Hashable, Sendable {
 @MainActor
 @Observable
 public final class PlanModel {
-    public private(set) var savedChangeCount = 0
-    public private(set) var profile = AthleteProfile()
+    public internal(set) var savedChangeCount = 0
+    public internal(set) var profile = AthleteProfile()
     public private(set) var currentBlock: TrainingBlock?
     public private(set) var suggestion: BlockSuggestion?
     public private(set) var plan: [PlannedBlock] = []
     public private(set) var findings: [BalanceFinding] = []
     public private(set) var exerciseNames: [UUID: String] = [:]
     public private(set) var catalog: [Exercise] = []
-    public private(set) var errorMessage: String?
+    public internal(set) var errorMessage: String?
     /// True while the history is being analysed (off the main actor).
     public private(set) var isAnalysing = false
     public private(set) var importedPlanProgress: [ImportedPlanProgressRow] = []
@@ -109,8 +109,8 @@ public final class PlanModel {
     /// Completed and in-progress strength sessions of the last eight days, for this week's progress.
     private(set) var weekSessions: [StrengthSession] = []
     var weekSessionsAvailable = false
-    private var blockStrengthCandidate: PendingBlockStrength?
-    private var pendingRotationName: String?
+    var blockStrengthCandidate: PendingBlockStrength?
+    var pendingRotationName: String?
     private(set) var strengthRecordedDays: Set<CalendarDay> = []
     public private(set) var muscleBalanceRows: [MuscleBalanceRow] = []
     private var balanceDismissalScope: String?
@@ -136,20 +136,20 @@ public final class PlanModel {
     /// Text typed in the priority-lift search.
     public var priorityLiftSearch = ""
     public var runningDraft: RunningPlanDraft
-    public private(set) var isSavingProfile = false
+    public internal(set) var isSavingProfile = false
     public var isSavingRunningPain: Bool { isSavingProfile }
-    private var availableRoutines: [Routine] = []
+    var availableRoutines: [Routine] = []
 
-    private let profiles: any ProfileRepository
-    private var dayTraining = DayTraining()
+    let profiles: any ProfileRepository
+    var dayTraining = DayTraining()
     private let workouts: any WorkoutRepository
     private let exercises: any ExerciseRepository
     private let progression: any ProgressionSettingsRepository
-    private let routines: (any RoutineRepository)?
+    let routines: (any RoutineRepository)?
     let clock: @Sendable () -> Date
     let calendar: Calendar
     let runSources: [any MetricsSource]
-    private let activityMatchChoices: @MainActor () -> ActivityMatchChoices
+    let activityMatchChoices: @MainActor () -> ActivityMatchChoices
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
     private let recordedStrength: (any RecordedStrengthSource)?
     private let weekReplanLoader: TrainingRecordLoader?
@@ -737,393 +737,5 @@ extension PlanModel {
         } catch {
             errorMessage = L10n.text("Could not save the exercise settings. Try again.")
         }
-    }
-}
-
-extension PlanModel {
-    public var runningGoalProgress: RunningGoalProgress? {
-        guard showsRunningCalendar, let goal = profile.goal, let running = goal.running else { return nil }
-        return RunningGoalProgress(goal: running, schedule: goal.scheduledRuns, calendar: calendar)
-    }
-
-    public func saveRunningPain(_ row: RunningGoalResultRow, during: Bool?, after: Bool?) async -> Bool {
-        await saveRunningPain(row, during: during, after: after, report: nil,
-                              continuous: row.result.declaredContinuous)
-    }
-
-    private func saveRunningPain(
-        _ row: RunningGoalResultRow, during: Bool?, after: Bool?, report: RunPainReport?, continuous: Bool?
-    ) async -> Bool {
-        guard showsRunningCalendar, !isSavingProfile else { return false }
-        isSavingProfile = true
-        defer { isSavingProfile = false }
-        do {
-            var updated = try await profiles.profile()
-            guard var goal = updated.goal, goal.kind == .hybrid, goal.running != nil else { return false }
-            var schedule = goal.scheduledRuns
-            guard let index = schedule.firstIndex(where: { $0.id == row.id }), var result = schedule[index].completion,
-                  result.activityID == row.result.activityID, result.source == row.result.source,
-                  result.startedAt == row.result.startedAt else {
-                errorMessage = L10n.text("The linked run changed. Open progress again and retry.")
-                return false
-            }
-            result.painDuring = during
-            result.painAfter = after
-            // Yes/no answers have no severity: drop an older one so it never contradicts them.
-            result.severityDuring = report?.severityDuring
-            result.severityAfter = report?.severityAfter
-            result.settledByMorning = report?.settledByMorning
-            result.declaredContinuous = continuous
-            schedule[index] = schedule[index].updatingCompletion(result)
-            goal.setRunningSchedule(schedule)
-            updated.goal = goal
-            try await profiles.save(updated)
-            savedChangeCount += 1
-            profile = updated
-            errorMessage = nil
-            return true
-        } catch {
-            errorMessage = L10n.text("Could not save your plan. Try again.")
-            return false
-        }
-    }
-
-    /// Saves 0–10 pain for the run, whether it settled by the next morning (#256) and, for a recording without
-    /// run/walk data, whether the athlete ran it all without walking.
-    public func saveRunningPain(
-        _ row: RunningGoalResultRow, severityDuring: Int?, severityAfter: Int?, settledByMorning: Bool?,
-        declaredContinuous: Bool? = nil
-    ) async -> Bool {
-        var report = row.result.painReport
-        report.answer(during: severityDuring, after: severityAfter, settledByMorning: settledByMorning)
-        return await saveRunningPain(row, during: report.painDuring, after: report.painAfter, report: report,
-                                     continuous: row.asksContinuity ? declaredContinuous
-                                         : row.result.declaredContinuous)
-    }
-
-    /// Marks a recent run as the athlete's 12-minute time trial. Paces then come from it (ADR-0062).
-    public func markTimeTrial(_ candidate: TimeTrialOffer.Candidate) async {
-        await saveTimeTrials { marks in
-            if !marks.contains(candidate.mark) { marks.append(candidate.mark) }
-        }
-    }
-
-    /// Takes back every time-trial mark.
-    public func clearTimeTrials() async {
-        await saveTimeTrials { $0.removeAll() }
-    }
-
-    private func saveTimeTrials(_ change: (inout [RunMark]) -> Void) async {
-        guard showsRunningCalendar, !isSavingProfile else { return }
-        isSavingProfile = true
-        defer { isSavingProfile = false }
-        do {
-            var updated = try await profiles.profile()
-            var marks = updated.timeTrialRuns ?? []
-            change(&marks)
-            updated.timeTrialRuns = marks.isEmpty ? nil : marks
-            try await profiles.save(updated)
-            savedChangeCount += 1
-            profile = updated
-            errorMessage = nil
-        } catch {
-            errorMessage = L10n.text("Could not save your plan. Try again.")
-        }
-    }
-
-    public var upcomingRunningEntries: [RunningCalendarRow] {
-        let today = CalendarDay(clock(), calendar: calendar)
-        let warnings = sessionCeilingWarnings
-        return (profile.goal?.scheduledRuns ?? []).filter { $0.day >= today }.sorted { $0.day < $1.day }
-            .map { calendarRow(for: $0, isPast: false, exceedsCeiling: warnings[$0.id] != nil) }
-    }
-
-    public var pastRunningEntries: [RunningCalendarRow] {
-        let today = CalendarDay(clock(), calendar: calendar)
-        return (profile.goal?.scheduledRuns ?? []).filter { $0.day < today }.sorted { $0.day > $1.day }
-            .map { calendarRow(for: $0, isPast: true) }
-    }
-
-    public func editRunningEntry(_ entry: PlannedRun? = nil) -> RunningCalendarDraft {
-        errorMessage = nil
-        // A new run is not proposed for today once training or tired legs hold back an unplanned one (ADR-0035).
-        let now = clock()
-        let day = dayTraining.holdsBackUnplannedRun
-            ? CalendarDay(now, calendar: calendar).adding(days: 1, calendar: calendar).startDate(in: calendar) : now
-        return RunningCalendarDraft(entry: entry, today: day, calendar: calendar)
-    }
-
-    public func reviewRunMove(_ original: PlannedRun, to day: CalendarDay) -> RunningCalendarDraft {
-        var draft = editRunningEntry(original)
-        draft.moveOriginal = original
-        draft.date = day.startDate(in: calendar)
-        return draft
-    }
-
-    public func saveRunningEntry(_ draft: RunningCalendarDraft) async -> Bool {
-        guard draft.canSave else { return false }
-        let entry = draft.scheduledEntry(calendar: calendar)
-        let saved = await updateRunningCalendar(
-            id: draft.id, entry: entry, isNew: draft.isNew, moveOriginal: draft.moveOriginal
-        )
-        if saved, entry.day == CalendarDay(clock(), calendar: calendar) { await load() }
-        return saved
-    }
-
-    public func removeRunningEntry(_ id: UUID) async -> Bool {
-        await updateRunningCalendar(id: id, entry: nil, isNew: false)
-    }
-
-    public func runningCompletionChoices(for draft: RunningCalendarDraft) async -> [RunningCompletionChoice] {
-        let selectedDay = CalendarDay(draft.date, calendar: calendar)
-        let now = clock()
-        let start = selectedDay.adding(days: -2, calendar: calendar).startDate(in: calendar)
-        let end = min(now, selectedDay.adding(days: 2, calendar: calendar).startDate(in: calendar))
-        let saved = draft.completion.map {
-            RunningCompletionChoice(completion: $0, title: L10n.text("Linked run"))
-        }
-        guard start <= now else { return [] }
-        let activities = await SourceReader(sources: runSources).readRuns(
-            from: start, to: end, choices: activityMatchChoices().runs
-        ).activities
-        let otherLinks = (profile.goal?.scheduledRuns ?? []).filter { $0.id != draft.id }.compactMap(\.completion)
-        let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
-            .weekday().day().month(.abbreviated).hour().minute()
-        let choices = activities.filter { activity in
-            NearbyRunMatching.acceptsDate(activity.startedAt, for: selectedDay, purpose: draft.purpose,
-                                          calendar: calendar)
-                && activity.durationSeconds.isFinite && activity.durationSeconds >= 0
-                && activity.startedAt.addingTimeInterval(activity.durationSeconds) <= now
-                && !otherLinks.contains { $0.matches(activity) }
-                && !(draft.completion?.matches(activity) ?? false)
-        }.map { activity in
-            let title = (activity.name ?? L10n.text("Run")) + " · " + activity.startedAt.formatted(style)
-            return RunningCompletionChoice(completion: PlannedRunCompletion(activity), title: title)
-        }
-        return (saved.map { [$0] } ?? []) + choices
-    }
-
-    private func calendarRow(for entry: PlannedRun, isPast: Bool, exceedsCeiling: Bool = false) -> RunningCalendarRow {
-        let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).day().month(.abbreviated).year()
-        let status: String?
-        if let completion = entry.completion {
-            let recordedDay = CalendarDay(completion.startedAt, calendar: calendar)
-            status = recordedDay == entry.day ? recordedRunStatus(on: recordedDay)
-                : L10n.format("Completed on {1}", completion.startedAt.formatted(style))
-        } else if entry.isPostponed {
-            status = L10n.text("Postponed")
-        } else if isPast, entry.purpose != .rest {
-            status = L10n.text("No recorded run linked")
-        } else if entry.isAdjusted {
-            status = L10n.text("Rescheduled")
-        } else {
-            status = nil
-        }
-        let increase = SessionCeiling.Settings().increaseFraction.formatted(.percent)
-        let ceiling = exceedsCeiling ? L10n.format("More than {1} over your longest recent run", increase) : nil
-        return RunningCalendarRow(entry: entry, date: entry.day.startDate(in: calendar).formatted(style),
-                                  title: entry.calendarTitle(), status: status, ceilingWarning: ceiling)
-    }
-
-    private func updateRunningCalendar(
-        id: UUID, entry: PlannedRun?, isNew: Bool, moveOriginal: PlannedRun? = nil
-    ) async -> Bool {
-        guard showsRunningCalendar else { return false }
-        return await updateCalendar { goal in
-            guard goal.running != nil else { return false }
-            var schedule = goal.scheduledRuns
-            let index = schedule.firstIndex { $0.id == id }
-            if let entry {
-                if let original = moveOriginal,
-                   !canApplyRunMove(original, updated: entry, goal: goal) {
-                    errorMessage = L10n.text("Your schedule has changed. Review the current plan and try again.")
-                    return false
-                }
-                // An edit prepared against an entry that was removed cannot recreate it.
-                guard isNew == (index == nil), canSchedule(entry, among: schedule) else { return false }
-                if let index {
-                    let existing = schedule[index]
-                    let unlinked = existing.completion != nil && entry.completion == nil
-                    schedule[index] = unlinked || existing.skipsAutomaticLink == true
-                        ? entry.skippingAutomaticLink() : entry
-                } else {
-                    schedule.append(entry)
-                }
-            } else {
-                guard let index else { return true }
-                schedule.remove(at: index)
-            }
-            goal.setRunningSchedule(schedule)
-            return true
-        }
-    }
-
-    private func canApplyRunMove(_ original: PlannedRun, updated: PlannedRun, goal: TrainingGoal) -> Bool {
-        let today = CalendarDay(clock(), calendar: calendar)
-        guard original.day == today, goal.scheduledRuns.contains(original),
-              updated.day > today, updated.completion == nil, !updated.isPostponed else { return false }
-        return EasyRunAdvisor.canReschedule(original, to: updated.day, goal: goal, calendar: calendar)
-    }
-
-    private func updateCalendar(_ change: (inout TrainingGoal) -> Bool) async -> Bool {
-        guard showsHybridCalendar, !isSavingProfile else { return false }
-        isSavingProfile = true
-        defer { isSavingProfile = false }
-        do {
-            var updated = try await profiles.profile()
-            guard var goal = updated.goal, goal.kind == .hybrid, change(&goal) else { return false }
-            updated.goal = goal
-            try await profiles.save(updated)
-            savedChangeCount += 1
-            profile = updated
-            errorMessage = nil
-            return true
-        } catch {
-            errorMessage = L10n.text("Could not save your plan. Try again.")
-            return false
-        }
-    }
-
-    private func canSchedule(_ entry: PlannedRun, among entries: [PlannedRun]) -> Bool {
-        if entry.isPostponed { return true }
-        let others = entries.filter { $0.id != entry.id && !$0.isPostponed }
-        if others.contains(where: { $0.day == entry.day && ($0.purpose == .rest || entry.purpose == .rest) }) {
-            errorMessage = L10n.text("A running rest day must be the only entry on that date.")
-            return false
-        }
-        if let completion = entry.completion {
-            guard NearbyRunMatching.acceptsDate(completion.startedAt, for: entry.day,
-                                               purpose: entry.purpose, calendar: calendar),
-                  completion.durationSeconds.isFinite, completion.durationSeconds >= 0,
-                  completion.startedAt.addingTimeInterval(completion.durationSeconds) <= clock() else {
-                errorMessage = L10n.text("Choose a completed run within the allowed dates.")
-                return false
-            }
-            if others.compactMap(\.completion).contains(where: { $0.matches(completion) }) {
-                errorMessage = L10n.text("That run is already linked to another entry.")
-                return false
-            }
-        }
-        return true
-    }
-}
-
-extension PlanModel {
-    public func strengthRoutineOptions(for draft: StrengthCalendarDraft) -> [Option<UUID>] {
-        var options = availableRoutines.map { Option(value: $0.id, name: $0.name) }
-        if let id = draft.routineID, !options.contains(where: { $0.value == id }) {
-            options.append(Option(value: id, name: L10n.text("Scheduled routine unavailable")))
-        }
-        return options
-    }
-
-    public var pendingRotationSummary: String? {
-        pendingRotationName.map { L10n.format("Next in your rotation: {1}", $0) }
-    }
-
-    public var upcomingCalendarRows: [HybridCalendarRow] {
-        calendarRows(runs: showsRunningCalendar ? upcomingRunningEntries : [], isPast: false)
-    }
-
-    public var pendingBlockStrength: PendingBlockStrengthRow? {
-        let today = CalendarDay(clock(), calendar: calendar)
-        guard let candidate = blockStrengthCandidate, candidate.week.contains(today),
-              !candidate.isScheduled(in: profile.goal?.scheduledStrength ?? [], from: today) else { return nil }
-        return PendingBlockStrengthRow(candidate, calendar: calendar)
-    }
-
-    private func makePendingBlockStrengthCandidate(
-        block: TrainingBlock?, routines: [Routine], sessions: [StrengthSession],
-        rotationSessions: [StrengthSession], now: Date
-    ) -> PendingBlockStrength? {
-        StrengthPlanningAssessment.block(
-            in: block, routines: routines, targetSessions: sessions,
-            rotationSessions: rotationSessions, now: now, calendar: calendar
-        ).pending
-    }
-
-    public var pastCalendarRows: [HybridCalendarRow] {
-        calendarRows(runs: showsRunningCalendar ? pastRunningEntries : [], isPast: true)
-    }
-
-    public func calendarRows(inWeekStarting start: Date) -> [HybridCalendarRow] {
-        let interval = calendar.dateInterval(of: .weekOfYear, for: start)
-        let weekStart = interval?.start ?? start
-        let weekEnd = interval?.end ?? calendar.date(byAdding: .day, value: 7, to: weekStart) ?? weekStart
-        return (upcomingCalendarRows + pastCalendarRows).filter { row in
-            let date = row.day.startDate(in: calendar)
-            return date >= weekStart && date < weekEnd
-        }
-    }
-
-    public func isCurrentCalendarWeek(_ start: Date) -> Bool {
-        calendar.compare(start, to: now, toGranularity: .weekOfYear) == .orderedSame
-    }
-
-    public func occurrenceDetail(for row: HybridCalendarRow) -> String? {
-        guard case let .strength(strength) = row else { return nil }
-        return occurrenceDetail(for: strength.entry)
-    }
-
-    public func occurrenceDetail(for strength: PlannedStrength) -> String? {
-        guard let routineID = strength.routineID,
-              let routine = availableRoutines.first(where: { $0.id == routineID }) else { return nil }
-        let names = routine.exerciseIDs.compactMap { exerciseNames[$0] }
-        guard !names.isEmpty else { return nil }
-        return L10n.format("Exercises: {1}", names.joined(separator: " · "))
-    }
-
-    public func loadCalendarRoutines() async {
-        do {
-            availableRoutines = try await routines?.allRoutines() ?? []
-        } catch {
-            errorMessage = L10n.text("Could not load your routines.")
-        }
-    }
-
-    public func editStrengthEntry(_ entry: PlannedStrength? = nil) -> StrengthCalendarDraft {
-        errorMessage = nil
-        return StrengthCalendarDraft(entry: entry, today: clock(), calendar: calendar)
-    }
-
-    public func canSaveStrengthEntry(_ draft: StrengthCalendarDraft) -> Bool {
-        !isSavingProfile && (draft.routineID.map { id in availableRoutines.contains { $0.id == id } } ?? true)
-    }
-
-    public func saveStrengthEntry(_ draft: StrengthCalendarDraft) async -> Bool {
-        guard canSaveStrengthEntry(draft) else { return false }
-        let day = CalendarDay(draft.date, calendar: calendar)
-        return await updateCalendar { goal in
-            var schedule = goal.scheduledStrength
-            let index = schedule.firstIndex { $0.id == draft.id }
-            let entry = assignment(draft, on: day, replacing: index.map { schedule[$0] })
-            guard draft.isNew == (index == nil) else { return false }
-            guard !schedule.contains(where: { $0.day == day && $0.id != entry.id }) else {
-                errorMessage = L10n.text("There is already a strength entry on this date.")
-                return false
-            }
-            if let index { schedule[index] = entry } else { schedule.append(entry) }
-            goal.setStrengthSchedule(schedule)
-            return true
-        }
-    }
-
-    public func removeStrengthEntry(_ id: UUID) async -> Bool {
-        await updateCalendar { goal in
-            goal.setStrengthSchedule(goal.scheduledStrength.filter { $0.id != id })
-            return true
-        }
-    }
-
-    private func calendarRows(runs: [RunningCalendarRow], isPast: Bool) -> [HybridCalendarRow] {
-        let today = CalendarDay(clock(), calendar: calendar)
-        let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).day().month(.abbreviated).year()
-        let strength = (profile.goal?.scheduledStrength ?? []).filter { ($0.day < today) == isPast }.map { entry in
-            let name = availableRoutines.first { $0.id == entry.routineID }?.name
-            let date = entry.day.startDate(in: calendar).formatted(style)
-            let row = StrengthCalendarRow(entry: entry, date: date, title: entry.displayName(routineName: name))
-            return HybridCalendarRow.strength(row)
-        }
-        return (strength + runs.map(HybridCalendarRow.run)).sorted { isPast ? $0.day > $1.day : $0.day < $1.day }
     }
 }
