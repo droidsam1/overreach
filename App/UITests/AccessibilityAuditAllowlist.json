@@ -1731,6 +1731,167 @@
       "detail": "Contrast failed for element",
       "maximumOccurrences": 1,
       "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52052770715."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "",
+          "elementIdentifier": "",
+          "labelPattern": "^[0-9]+ of [0-9]+ sessions done this week$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Easy run",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Lower",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Strength pending this week",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "View progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Create your key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Easy run",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Lower",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Strength pending this week",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "View progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
     }
   ]
 }
