@@ -29,7 +29,7 @@ extension PlanProjection {
     private var nextContinuousStretch: Double? {
         guard let runs = history.runs, let runningGoal = goal?.running, runningGoal.aimsForPainFree else { return nil }
         let outcomes = snapshot.profile?.goal?.scheduledRuns.compactMap(\.completion) ?? []
-        
+
         let now = snapshot.today.startDate(in: snapshot.calendar).addingTimeInterval(-1)
         guard let advice = RunWalkProgression.advise(
             goal: runningGoal, runs: runs, outcomes: outcomes, painReports: goal?.runPainReports ?? [],

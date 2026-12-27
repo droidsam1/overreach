@@ -23,7 +23,7 @@ struct ContinuousRunReviewTests {
             structure: .init(warmUpMinutes: warmUp, coolDownMinutes: coolDown)
         )
         let planned = PlannedRun(day: today, purpose: purpose, distanceMeters: distance, prescription: prescription)
-        var goal = TrainingGoal(kind: .hybrid, running: hasGoal ? RunningGoal(distanceMeters: 1_000_000) : nil)
+        var goal = TrainingGoal(kind: .hybrid, running: hasGoal ? RunningGoal(distanceMeters: 1_000_000, aimsForPainFree: true) : nil)
         if painful {
             var report = RunPainReport(run)
             report.answer(during: 8, after: 8, settledByMorning: false)
