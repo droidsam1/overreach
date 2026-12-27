@@ -16,9 +16,11 @@ struct PlanWeekReplanTests {
         return calendar
     }
 
-    private func loadedModel(goal: TrainingGoal, checkIn: CheckIn? = nil) async throws -> PlanModel {
+    private func loadedModel(
+        goal: TrainingGoal, checkIn: CheckIn? = nil, restDays: [CalendarDay] = []
+    ) async throws -> PlanModel {
         let store = TestStore()
-        try await store.save(AthleteProfile(goal: goal))
+        try await store.save(AthleteProfile(goal: goal, restDays: restDays))
         let fixedNow = now
         let loader = TrainingRecordLoader(
             sources: [], activity: [], checkIns: checkIn.map(FixedCheckIn.init), workouts: nil,
@@ -30,6 +32,45 @@ struct PlanWeekReplanTests {
         )
         await model.load()
         return model
+    }
+
+    @Test func constrainedRaceWeekExplainsMissesWithoutOfferingAnEdit() async throws {
+        let today = CalendarDay(now, calendar: calendar)
+        func day(_ offset: Int) -> CalendarDay { today.adding(days: offset, calendar: calendar) }
+        let intervals = PlannedRun(day: day(-5), purpose: .intervals)
+        let easy = PlannedRun(day: day(-4), purpose: .easy)
+        let long = PlannedRun(day: day(-3), purpose: .long)
+        let race = PlannedRun(day: day(4), purpose: .race, distanceMeters: 10_000, racePriority: .primary)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 10_000))
+        goal.setRunningSchedule([intervals, easy, long, race])
+        let blocked = (0...3).map(day)
+        let model = try await loadedModel(goal: goal, restDays: blocked)
+        let details = try #require(model.weekReplanDetails)
+        #expect(details.isReadOnly)
+        #expect(details.changes.isEmpty)
+        #expect(details.missed.count == 3)
+        #expect(details.leadingReason.contains("no suitable day"))
+        await model.applyWeekReplan(details)
+        await model.declineWeekReplan(details)
+        #expect(model.profile.goal == goal)
+        #expect(!model.canUndoWeekReplan)
+
+        let reopened = try await loadedModel(goal: goal, restDays: Array(blocked.dropFirst()))
+        let editable = try #require(reopened.weekReplanDetails)
+        #expect(!editable.isReadOnly)
+        #expect(editable.changes.contains { $0.id == .run(intervals.id) })
+        #expect(reopened.profile.goal == goal)
+    }
+
+    @Test func ordinaryWeekAndOptionalMissHaveNoReview() async throws {
+        let today = CalendarDay(now, calendar: calendar)
+        let optional = PlannedRun(
+            day: today.adding(days: -1, calendar: calendar), purpose: .easy, isOptional: true
+        )
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 10_000))
+        goal.setRunningSchedule([optional, PlannedRun(day: today, purpose: .easy)])
+        let model = try await loadedModel(goal: goal)
+        #expect(model.weekReplanDetails == nil)
     }
 
     @Test func returningFromIllnessShowsTheOriginalAndEasedRunPlusMissedSessions() async throws {

@@ -22,7 +22,7 @@ extension DraftExercise {
         guard let choices = firstProgressionChoices, !choices.isEmpty, sets == setsBeforeProgressionChoice else {
             return nil
         }
-        return ProgressionOffer.make(baseline: target, choices: choices,
+        return ProgressionOffer.make(exercise: exercise, baseline: target, choices: choices,
                                      effortScale: effortScale, format: format)
     }
 
@@ -45,7 +45,9 @@ extension DraftExercise {
         var evidence = target.reasons.map(\.evidence)
         if case let .stalled(list) = status { evidence += list.map(\.evidence) }
         var reasons = target.reasons.map { reason in
-            let context = ReasonContext(target: target, scheme: scheme, format: format, effortScale: effortScale)
+            let context = ReasonContext(
+                exercise: exercise, target: target, scheme: scheme, format: format, effortScale: effortScale
+            )
             return "\(reason.instruction(context)) (\(reason.evidence.level.displayName))"
         }
         if appliedSettings == nil, !isPrescribedByRoutine, exercise.effectiveProgressionProfile != nil {

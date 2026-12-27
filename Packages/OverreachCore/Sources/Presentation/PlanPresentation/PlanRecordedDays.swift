@@ -24,7 +24,8 @@ extension PlanModel {
         var sports = Set(recentCardio.filter {
             CalendarDay($0.startedAt, calendar: calendar) == day
         }.map(\.kind.recordedSport))
-        if strengthRecordedDays.contains(day) { sports.insert(.strength) }
+        // Days kept from an earlier read are not shown while the session history is unavailable, as on Today.
+        if weekSessionsAvailable, strengthRecordedDays.contains(day) { sports.insert(.strength) }
         return RecordedSport.orderedUnique(sports)
     }
 

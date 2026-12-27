@@ -69,6 +69,7 @@ targets:
         NSHealthShareUsageDescription: >-
           Overreach reads your heart rate, HRV, sleep and workouts to recommend how hard to train.
         NSHealthUpdateUsageDescription: Overreach saves your strength workouts to Apple Health.
+        NSLocalNetworkUsageDescription: Overreach connects to the model server you choose on your local network.
         NSLocationDefaultAccuracyReduced: true
         NSLocationWhenInUseUsageDescription: >-
           Overreach uses an approximate area to show an hourly forecast for running and walks.
@@ -132,6 +133,8 @@ targets:
         product: HistoryPresentation
       - package: OverreachCore
         product: PlanPresentation
+      - package: OverreachKit
+        product: AIKit
       - package: OverreachCore
         product: SettingsPresentation
       - package: OverreachCore

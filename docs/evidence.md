@@ -203,6 +203,20 @@ Refs: [ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/),
 [Plotkin et al. 2022](https://doi.org/10.7717/peerj.14142),
 [Chaves et al. 2024](https://pubmed.ncbi.nlm.nih.gov/38286426/). Reviewed 2026-11-20.
 
+### `linear-effort-hold` — heuristic
+In a linear-load scheme with an ongoing history, keep the load when every planned rep was done but a set was more
+than 0.5 RPE above the target. Such a session still counts towards the 3-session, 10 % reset in
+[`stall-heuristics`](#stall-heuristics--heuristic), and the reset then names high effort or missing reps. The
+tolerance, the session count and the reset size are product heuristics; no source checked validates them.
+Helms et al. changed the load of the next set by 2 % for each 0.5 RPE outside a target range, within a supervised
+8-week trial in 21 trained men; that is a between-set rule, so it only supports using effort to guide load.
+ACSM 2026 reports insufficient data on whether intrasession autoregulation affects strength. The wording reports
+what was logged and names no cause. It remains uncertain whether holding beats a smaller increase, and logged RPE
+can be wrong (`rir-estimation`).
+Refs: [Helms et al. 2018, load trial](https://doi.org/10.3389/fphys.2018.00247) (read),
+[ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/) (first part of the full text read).
+Reviewed 2026-12-27.
+
 ### `equipment-adjusted-target` — heuristic
 For a selectable load, match the estimated demand of each planned set at its target effort, within the
 active rep range. Keep fixed reps in fixed-rep schemes and label differences in demand. The strength estimate
@@ -460,8 +474,11 @@ Reviewed 2026-11-21.
 
 ### `stall-heuristics` — heuristic
 Stall = no e1RM gain > 1 % over the last 3 exposures vs the 6 before, with ≥ 2 missed targets. Linear reset
-−10 % after 3 misses. Suggest microloading when all target loads were reached and the miss was by one rep.
-Skip that suggestion after a recent equipment adjustment. Variation swap is 3–4 weeks.
+−10 % after 3 misses. A stalled lift leads with a rep-range option (linear → double progression, else a new rep
+range). After it, ask whether smaller load increments are available, only when the latest miss reached every target
+load and was exactly one rep short, the configured step is at least 2 kg, and no target in the last 3 exposures was
+adjusted to the equipment. The question is advice: a configured step does not show that smaller plates exist, so no
+setting changes. The order, the one-rep and 2 kg conditions are product heuristics. Variation swap is 3–4 weeks.
 Applying a suggestion from Plan: linear → double progression keeps the sets and uses the current reps as the floor
 (5 → 5–7, 8 → 8–12); a new rep range moves 2 reps heavier when the floor stays at 3 or more (8–12 → 6–10), else lighter.
 Current stall assessments require a progression-eligible exposure in the last 28 days. Deload and Plan signals
@@ -476,7 +493,16 @@ for a threshold. Refs: [Nuckols 2023](https://www.strongerbyscience.com/plateaus
 [RP volume landmarks](https://rpstrength.com/blogs/articles/training-volume-landmarks-muscle-growth).
 Reviewed 2026-12-11: confirmed heuristic status, recorded alternative explanations; see the
 [source pass](#strength-source-pass-2026-12-11).
-**Equipment check.** A repeat at 100 kg and a 10% reset to 90 kg both fit a 2.5 kg grid. A conditional 1.25 kg suggestion in Plan requires different equipment. Distinguish the existing suggestion from the load the logger can prescribe. See [S.P](coaching-findings.md#strength).
+**Equipment check.** A repeat at 100 kg and a 10% reset to 90 kg both fit a 2.5 kg grid, while a 1.25 kg step
+needs equipment the app cannot verify. Plan therefore asks before reducing the jump and offers the rep range first.
+See [S.P](coaching-findings.md#strength).
+Reviewed 2026-12-27 (increment check). Read for this change: most of the
+[Plotkin et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9528903/) full text (load versus rep progression in
+trained adults over 8 weeks, 38 completing; both worked, and it did not test stalled lifters or increment size); the
+first part of the [ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/) full text, which does not settle how
+to size a load step in that part; and [Nuckols 2023](https://www.strongerbyscience.com/plateaus-training-intensity/),
+which discusses muscle-growth plateaus and does not address small increments. One web search found no trial of
+microloading. Which option gets a stalled lifter progressing sooner remains uncertain.
 
 ### `rpe-creep` — heuristic
 Same load and reps over 3 exposures with RPE up ≥ 1 point → accumulated fatigue signal (weight 1).

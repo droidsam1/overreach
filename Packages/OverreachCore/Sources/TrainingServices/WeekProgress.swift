@@ -7,6 +7,8 @@ import Foundation
 /// Counting rules (the ones Plan already used):
 /// - A dated run is done only when a recording is linked to it (ADR-0040); a dated strength entry when a completed
 ///   session of its routine was logged that day.
+/// - The strip shows watch-recorded strength on its actual day even without a logged routine. A watch cannot
+///   identify the routine, so this display does not credit the dated entry or the weekly session count.
 /// - Rest entries, postponed runs and optional runs are not planned sessions, so a missed day never shows as a
 ///   failure. An optional run that was done still shows on its day.
 /// - Without dated strength the current block's weekly minimum counts (its target when it gives no range), next to
@@ -81,9 +83,40 @@ public struct WeekProgress: Hashable, Sendable {
             return state
         }
 
-        /// What a day shows given the sports recorded on it: cycling or swimming alone never reads as rest.
+        /// What a day shows given the sports recorded on it: recorded strength, cycling or swimming never read
+        /// as unlogged rest.
         public func displayState(recorded sports: [RecordedSport]) -> WeekDayState {
-            displayState(recordedCardio: !sports.isEmpty && sports.allSatisfy { $0 == .cycling || $0 == .swimming })
+            if showsRecordedLift(sports) {
+                let ran = done == .run || done == .both
+                return Self.showingRecordings(displayState, recorded: ran ? sports + [.running] : sports)
+            }
+            let cardioOnly = !sports.isEmpty && sports.allSatisfy { $0 == .cycling || $0 == .swimming }
+            return displayState(recordedCardio: cardioOnly)
+        }
+
+        /// A watch cannot identify the planned routine. Show its strength recording when the day has no lift
+        /// planned or the planned one was missed, while keeping the weekly count tied to logged sessions.
+        private func showsRecordedLift(_ sports: [RecordedSport]) -> Bool {
+            let isLogged = done == .strength || done == .both
+            return !isLogged && sports.contains(.strength) && (missedStrength || !plannedStrength)
+        }
+
+        /// The recorded sports of a day with no logged or pending lift, on the week strips and the hybrid
+        /// calendar alike. A lift shows over any run plan, together with a recorded run.
+        public static func showingRecordings(
+            _ state: WeekDayState, recorded sports: [RecordedSport]
+        ) -> WeekDayState {
+            if sports.contains(.strength) { return sports.contains(.running) ? .bothDone : .strengthDone }
+            guard state == .restImplied || state == .empty, !sports.isEmpty else { return state }
+            return sports.contains(.running) ? .runDone : .cardioDone
+        }
+
+        public func displayRunBadge(recorded sports: [RecordedSport]) -> WeekRunBadge? {
+            guard showsRecordedLift(sports) else { return runBadge }
+            if displayState(recorded: sports) == .bothDone { return nil }
+            if missedRun { return .missed }
+            if plannedRun { return .pending }
+            return plannedOptionalRun && day >= referenceDay ? .optional : nil
         }
 
         /// Include recorded cardio in the display without crediting it to a strength or running assignment.

@@ -21,6 +21,8 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     case lighterStartForProfile
     case repeatWithoutEffort
     case repeatAfterHighEffort
+    /// Linear load: every rep was done, but above the target effort.
+    case holdLoadAfterHighEffort
     case repeatBeforeLoadJump
     case repeatBeforeLargeRepRangeJump
     case topOfRangeReached(reps: Int)
@@ -29,6 +31,8 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     case allRepsCompleted
     case repeatAfterMiss(consecutiveMisses: Int)
     case resetAfterMisses(consecutiveMisses: Int)
+    /// A linear-load reset where at least one of the counted sessions completed its reps at high effort.
+    case resetAfterHighEffortOrMisses(consecutiveSessions: Int)
     case nextRepBlock(reps: Int)
     case loadFromEstimatedOneRepMax(estimateKg: Double, percent: Double)
     case noLoadIncrementAvailable
@@ -48,6 +52,8 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
             ProgressionEvidence.firstExposure
         case .noHistory, .repeatAfterMiss, .resetAfterMisses, .belowRangeTwice, .nextRepBlock:
             ProgressionEvidence.stallHeuristics
+        case .holdLoadAfterHighEffort, .resetAfterHighEffortOrMisses:
+            ProgressionEvidence.linearEffortHold
         case .topOfRangeReached, .addRepsBeforeLoad, .allRepsCompleted, .noLoadIncrementAvailable:
             ProgressionEvidence.loadOrRepProgression
         case .equipmentAdjusted, .repeatBeforeLargeRepRangeJump:
@@ -296,9 +302,13 @@ public enum ProgressionTargets {
         history: [ExerciseExposure], last: ExerciseExposure, sets: Int, reps: Int, rpe: Double, increment: Double
     ) -> ExerciseTarget {
         let weight = last.workingWeightKg
-        let succeeded = { (exposure: ExerciseExposure) -> Bool in
+        let completedReps = { (exposure: ExerciseExposure) -> Bool in
             let done = exposure.setsAtWorkingWeight
-            return done.count >= sets && done.allSatisfy { ($0.reps ?? 0) >= reps && rpeAllowsProgress($0.rpe, target: rpe) }
+            return done.count >= sets && done.allSatisfy { ($0.reps ?? 0) >= reps }
+        }
+        let succeeded = { (exposure: ExerciseExposure) -> Bool in
+            completedReps(exposure)
+                && exposure.setsAtWorkingWeight.allSatisfy { rpeAllowsProgress($0.rpe, target: rpe) }
         }
 
         if succeeded(last) {
@@ -310,15 +320,22 @@ public enum ProgressionTargets {
         }
 
         var misses = 0
+        var includesHighEffort = false
         for exposure in history.reversed() {
             guard abs(exposure.workingWeightKg - weight) < 0.001, !succeeded(exposure) else { break }
             misses += 1
+            includesHighEffort = includesHighEffort || completedReps(exposure)
         }
         if misses >= missesBeforeReset {
             let reset = LoadPrescription.round(weight * resetFactor, toIncrement: increment)
-            return uniform(sets: sets, weight: reset, reps: reps, rpe: rpe, reasons: [.resetAfterMisses(consecutiveMisses: misses)])
+            let reason: ProgressionReason = includesHighEffort
+                ? .resetAfterHighEffortOrMisses(consecutiveSessions: misses)
+                : .resetAfterMisses(consecutiveMisses: misses)
+            return uniform(sets: sets, weight: reset, reps: reps, rpe: rpe, reasons: [reason])
         }
-        return uniform(sets: sets, weight: weight, reps: reps, rpe: rpe, reasons: [.repeatAfterMiss(consecutiveMisses: misses)])
+        let reason: ProgressionReason = completedReps(last)
+            ? .holdLoadAfterHighEffort : .repeatAfterMiss(consecutiveMisses: misses)
+        return uniform(sets: sets, weight: weight, reps: reps, rpe: rpe, reasons: [reason])
     }
 
     private static func repCycle(

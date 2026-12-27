@@ -59,4 +59,21 @@ struct PlanCalendarLiftTests {
         let future = model.calendarWeekDays(inWeekStarting: day(20).startDate(in: calendar))
         #expect(future.first { $0.id == day(20) }?.state == .plannedStrength)
     }
+
+    @Test func completionBeforeHistoryWindowIsVisible() async throws {
+        let routine = Routine(name: "Lower")
+        let now = day(18).startDate(in: calendar).addingTimeInterval(12 * 3_600)
+        let old = CalendarDay(now, calendar: calendar).adding(days: -150, calendar: calendar)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setStrengthSchedule([PlannedStrength(day: old, routineID: routine.id)])
+        let store = TestStore(routines: [routine])
+        try await store.save(AthleteProfile(goal: goal))
+        let start = old.startDate(in: calendar).addingTimeInterval(8 * 3_600)
+        try await store.save(StrengthSession(name: routine.name, startedAt: start,
+                                             endedAt: start.addingTimeInterval(3_600), routineID: routine.id))
+        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
+                              routines: store, clock: { now }, calendar: calendar)
+        await model.load()
+        #expect(model.calendarWeekDays(inWeekStarting: start).first { $0.id == old }?.state == .strengthDone)
+    }
 }

@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import shutil
+import tempfile
 import unittest
 
 HOOK = Path(__file__).with_name("protect-coaching-files.py")
@@ -43,6 +45,42 @@ class ProtectCoachingFilesTests(unittest.TestCase):
         for path in ("docs/coaching/manifest.json", f"{FOLDER}/checks.json", "manifest.json"):
             with self.subTest(path=path):
                 self.assertEqual(run("Write", file_path=path).returncode, 0)
+
+    def test_generated_contexts_are_protected(self):
+        context = f"{FOLDER}/contexts/example.json"
+        sibling = ROOT.parent / "sibling-checkout" / context
+        for path, cwd in ((context, ROOT), (str(sibling), ROOT / "docs"),
+                          ("contexts/nested/example.json", ROOT / FOLDER)):
+            for tool in ("Edit", "Write", "MultiEdit"):
+                with self.subTest(path=path, tool=tool):
+                    result = run(tool, cwd, file_path=path)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("build-benchmark-contexts.py", result.stderr)
+        for command in (f"echo x > {context}", f"cp a.json {context}",
+                        f"cd {FOLDER}/contexts && rm example.json"):
+            with self.subTest(command=command):
+                self.assertEqual(run("Bash", command=command).returncode, 2)
+
+    def test_generator_and_unrelated_paths_are_allowed(self):
+        for path in (f"{FOLDER}/availability/example.json", "docs/contexts/example.json",
+                     "scripts/build-benchmark-contexts.py"):
+            self.assertEqual(run("Write", file_path=path).returncode, 0)
+        for command in ("py -3 scripts/build-benchmark-contexts.py",
+                        "python3 scripts/build-benchmark-contexts.py",
+                        f"cat {FOLDER}/contexts/example.json"):
+            self.assertEqual(run("Bash", command=command).returncode, 0)
+
+    def test_contexts_are_not_protected_without_generator(self):
+        with tempfile.TemporaryDirectory() as directory:
+            hooks = Path(directory) / "scripts/hooks"
+            hooks.mkdir(parents=True)
+            hook = hooks / HOOK.name
+            shutil.copy(HOOK, hook)
+            for path, expected in ((f"{FOLDER}/contexts/example.json", 0), (MANIFEST, 2)):
+                event = {"tool_name": "Write", "tool_input": {"file_path": path}, "cwd": directory}
+                result = subprocess.run([sys.executable, str(hook)], input=json.dumps(event),
+                                        capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, expected)
 
     def test_bash_writes_are_denied(self):
         absolute = (ROOT / MANIFEST).as_posix()

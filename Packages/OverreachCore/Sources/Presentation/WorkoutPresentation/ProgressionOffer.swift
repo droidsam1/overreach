@@ -18,7 +18,8 @@ public struct ProgressionOffer: Hashable, Sendable {
     public let options: [Option]
 
     static func make(
-        baseline: ExerciseTarget, choices: [FirstProgression.Choice], effortScale: EffortScale, format: Format
+        exercise: Exercise, baseline: ExerciseTarget,
+        choices: [FirstProgression.Choice], effortScale: EffortScale, format: Format
     ) -> Self {
         let options = choices.map { choice in
             let title: String
@@ -45,7 +46,7 @@ public struct ProgressionOffer: Hashable, Sendable {
             let reason = first.target.reasons.first
             switch reason {
             case .repeatWithoutEffort, .repeatAfterHighEffort:
-                let context = ReasonContext(target: first.target, scheme: first.settings.scheme,
+                let context = ReasonContext(exercise: exercise, target: first.target, scheme: first.settings.scheme,
                                             format: format, effortScale: effortScale)
                 return reason?.instruction(context)
             default:

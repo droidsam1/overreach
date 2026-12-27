@@ -11,6 +11,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"$CLAUDE_PROJECT_DIR/scripts/hooks/check-on-stop.py\" ] || exit 0; if python3 -c '' 2>/dev/null; then exec python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/check-on-stop.py\"; else exec py -3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/check-on-stop.py\"; fi",
+            "timeout": 120
+          }
+        ]
+      }
     ]
   }
 }
