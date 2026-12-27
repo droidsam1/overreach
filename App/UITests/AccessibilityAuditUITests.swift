@@ -28,7 +28,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         let category = textSize == "accessibility" ? "UICTContentSizeCategoryAccessibilityXXXL" : "UICTContentSizeCategoryL"
         let device = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? "simulator"
         let config = "\(device)/\(appearance)/\(textSize)"
-        launch(app, appearance: appearance, category: category, plan: true)
+        launch(app, appearance: appearance, category: category)
         require(app.staticTexts["today.verdict"], "Today recommendation", app)
         report(app, screen: "Today", config: config)
         let weekSummary = app.descendants(matching: .any)["today.week.progress.summary"]
@@ -36,7 +36,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertFalse(weekSummary.label.isEmpty, "Week progress must have an accessible summary")
 
         app.terminate()
-        launch(app, appearance: appearance, category: category, plan: true)
+        launch(app, appearance: appearance, category: category)
         tap(app.tabBars.buttons["Train"], app)
         let startSession = app.buttons["Start empty session"]
         XCTAssertTrue(
@@ -58,14 +58,14 @@ final class AccessibilityAuditUITests: XCTestCase {
         report(app, screen: "Train active set", config: config)
 
         app.terminate()
-        launch(app, appearance: appearance, category: category, plan: true)
+        launch(app, appearance: appearance, category: category)
         tap(app.tabBars.buttons["History"], app)
         require(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Baseline strength")).firstMatch,
                 "Seeded History session", app)
         report(app, screen: "History", config: config)
 
         app.terminate()
-        launch(app, appearance: appearance, category: category, plan: true)
+        launch(app, appearance: appearance, category: category)
         tap(app.tabBars.buttons["Plan"], app)
         let currentBlock = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Current block")).firstMatch
         reveal(currentBlock, in: app)
@@ -83,7 +83,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         report(app, screen: "Plan current block", config: config)
 
         app.terminate()
-        launch(app, appearance: appearance, category: category, plan: true)
+        launch(app, appearance: appearance, category: category)
         tap(app.tabBars.buttons["Plan"], app)
         let goal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Goal")).firstMatch
         reveal(goal, in: app)
@@ -111,14 +111,14 @@ final class AccessibilityAuditUITests: XCTestCase {
         report(app, screen: "Running intensity", config: config)
 
         app.terminate()
-        launch(app, appearance: appearance, category: category, plan: true)
+        launch(app, appearance: appearance, category: category)
         tap(app.tabBars.buttons["Recovery"], app)
         require(app.scrollViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Recovery")).firstMatch,
                 "Loaded recovery summary", app)
         report(app, screen: "Trends", config: config)
 
         app.terminate()
-        launch(app, appearance: appearance, category: category, plan: true)
+        launch(app, appearance: appearance, category: category)
         tap(app.buttons["Settings"], app)
         require(app.navigationBars["Settings"], "Settings screen", app)
         report(app, screen: "Settings", config: config)
@@ -149,7 +149,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.terminate()
     }
 
-    private func launch(_ app: XCUIApplication, appearance: String, category: String, plan: Bool) {
+    private func launch(_ app: XCUIApplication, appearance: String, category: String) {
         app.launchArguments = [
             "-ui-testing", "-ui-testing-baseline", "-ui-testing-plan", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
             "-settings.appearance", appearance, "-UIPreferredContentSizeCategoryName", category,
