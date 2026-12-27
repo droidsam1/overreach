@@ -41,6 +41,8 @@ final class AppContainer {
     let restAlerts: any RestAlertScheduler
     let health: any HealthWorkoutWriter
     let onboardingStatus: any OnboardingStatusStore
+    /// Operation boundaries record here; nothing else logs (ADR-0075).
+    let diagnostics: any DiagnosticJournal
     /// In priority order: when two sources report the same value, the first wins.
     let metricsSources: [any MetricsSource]
     /// Walks for Today (ADR-0010): Garmin's walking activities and Apple Health's walks, each walk once.
@@ -86,7 +88,8 @@ final class AppContainer {
         weatherCredentials: (any WeatherCredentials)? = nil,
         weatherSelection: (any WeatherProviderSelection)? = nil,
         recordedStrength: (any RecordedStrengthSource)? = nil,
-        historyRecordedStrength: (any RecordedStrengthSource)? = nil
+        historyRecordedStrength: (any RecordedStrengthSource)? = nil,
+        diagnostics: any DiagnosticJournal = DiscardingDiagnosticJournal()
     ) {
         self.workouts = workouts
         self.workoutDraftStore = workoutDraftStore
@@ -99,6 +102,7 @@ final class AppContainer {
         self.restAlerts = restAlerts
         self.health = health
         self.onboardingStatus = onboardingStatus
+        self.diagnostics = diagnostics
         self.backup = RepositoryBackupService(
             workouts: workouts, exercises: exercises, checkIns: checkIns, profiles: profiles, progression: progression,
             routines: routines, destination: backupDestination, appVersion: Self.appVersion,
@@ -128,6 +132,7 @@ final class AppContainer {
         let strengthSources: [any RecordedStrengthSource] = [garmin, HealthKitWorkoutWriter()]
         let recordedStrength = CombinedRecordedStrengthSource(strengthSources)
         let historyRecordedStrength = CombinedRecordedStrengthSource(strengthSources, preserveOriginals: true)
+        let diagnostics = liveDiagnostics()
         do {
             let store = SwiftDataStore.make(container: try PersistenceContainer.make())
             return AppContainer(
@@ -136,7 +141,8 @@ final class AppContainer {
                 metricsSources: sources, activitySources: [garmin, healthKit],
                 cycleSource: healthKit, bodyMassSource: healthKit, garmin: garmin, weather: weather.source,
                 weatherCredentials: weather.credentials, weatherSelection: weather.selection,
-                recordedStrength: recordedStrength, historyRecordedStrength: historyRecordedStrength
+                recordedStrength: recordedStrength, historyRecordedStrength: historyRecordedStrength,
+                diagnostics: diagnostics
             )
         } catch {
             let store = InMemoryStore(exercises: ExerciseCatalog.builtIn)
@@ -146,7 +152,8 @@ final class AppContainer {
                 metricsSources: sources, activitySources: [garmin, healthKit],
                 cycleSource: healthKit, bodyMassSource: healthKit, garmin: garmin, weather: weather.source,
                 weatherCredentials: weather.credentials, weatherSelection: weather.selection,
-                recordedStrength: recordedStrength, historyRecordedStrength: historyRecordedStrength
+                recordedStrength: recordedStrength, historyRecordedStrength: historyRecordedStrength,
+                diagnostics: diagnostics
             )
         }
     }
@@ -500,18 +507,4 @@ final class AppContainer {
     func makeImportModel() -> ImportModel {
         ImportModel(importer: importer, workouts: workouts, exercises: exercises, profiles: profiles)
     }
-}
-
-/// Stands in when the app runs without Garmin (previews, tests): nothing is connected.
-private struct NoGarminAccount: GarminAccount {
-    func connection() async -> GarminConnectionInfo? { nil }
-    func connect(key: String, lifetime: GarminKeyLifetime) async throws(GarminAccountError) {
-        throw .garminUnavailable
-    }
-    func sync(
-        progress: @escaping @Sendable (GarminSyncProgress) -> Void
-    ) async throws(GarminAccountError) -> GarminSyncSummary {
-        throw .notConnected
-    }
-    func disconnect() async {}
 }

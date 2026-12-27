@@ -45,6 +45,7 @@ Packages/
     GarminSource          Garmin Connect Personal API client (optional, isolated; ADR-0022)
     AIKit                 Model server adapters for the Domain LLMProvider protocol
     LocalAlerts           Local notifications (rest timer, Garmin key expiry reminder)
+    DiagnosticsStore      Bounded local diagnostic journal (ADR-0075)
     DesignSystem          Colors, spacing, reusable components and charts. No domain types.
     DomainDisplay         The only place domain states become DesignSystem values (for example `WeekDayKind`).
     Feature*              SwiftUI views of one screen/flow (Today, Workout, History, Trends,
@@ -58,7 +59,8 @@ scripts/                  Local checks, merge drivers and test helpers
 
 1. `Domain` depends on nothing.
 2. `Analytics`, `StrongImport`, `GarminImport`, `Reports` depend only on `Domain` (and `Reports` on `Analytics`).
-3. Data modules (`Persistence`, `HealthKitSource`, `GarminSource`, `AIKit`, `LocalAlerts`) depend on `Domain`
+3. Data modules (`Persistence`, `HealthKitSource`, `GarminSource`, `AIKit`, `LocalAlerts`,
+   `DiagnosticsStore`) depend on `Domain`
    (+ `Reports` for `AIKit`) and implement its protocols.
 4. `FeatureX` depends on `XPresentation`, `PresentationKit`, `DesignSystem`, `DomainDisplay` and `Domain` (value types only;
    `AIKit` only for Today and Assistant). It imports no `Analytics`, no other feature and no concrete data module.

@@ -1,0 +1,83 @@
+import Foundation
+
+// The local diagnostic journal (ADR-0075). Events hold fixed cases, a random attempt ID and a time, and nothing else:
+// there is no free-text field, so secrets, URLs, response bodies, personal and health data cannot enter it.
+
+/// The operation that was attempted. Add a case when a new boundary is recorded; never rename a raw value.
+public enum DiagnosticOperation: String, Codable, CaseIterable, Sendable {
+    case weatherForecast, weatherSetup, garminSync, healthRead, healthWrite, trainingAssessment
+    case workoutDraftSave, workoutCompletion, restAlert
+}
+
+/// Why an operation failed. Callers map errors to a case; error text is never stored.
+public enum DiagnosticFailure: String, Codable, CaseIterable, Sendable {
+    case notConfigured, unauthorized, permissionDenied, rateLimited, transport, decoding, persistence
+    case unavailable, unknown
+}
+
+public enum DiagnosticOutcome: Codable, Hashable, Sendable {
+    case succeeded
+    /// The operation worked and had nothing to return.
+    case empty
+    case partial
+    /// Stored data was shown because the fresh read failed.
+    case usedFallback(reason: DiagnosticFailure)
+    case failed(reason: DiagnosticFailure)
+    case cancelled
+}
+
+public struct DiagnosticEvent: Codable, Hashable, Sendable {
+    /// Correlates the events of one attempt with the notice the app shows for it.
+    public let attemptID: UUID
+    public let operation: DiagnosticOperation
+    public let outcome: DiagnosticOutcome
+    public let date: Date
+
+    public init(attemptID: UUID, operation: DiagnosticOperation, outcome: DiagnosticOutcome, date: Date) {
+        self.attemptID = attemptID
+        self.operation = operation
+        self.outcome = outcome
+        self.date = date
+    }
+}
+
+/// Where operation boundaries record. Recording never throws: diagnostics must not change what the operation does.
+public protocol DiagnosticSink: Sendable {
+    func record(_ event: DiagnosticEvent) async
+}
+
+public protocol DiagnosticJournal: DiagnosticSink {
+    /// Retained events, oldest first.
+    func events() async -> [DiagnosticEvent]
+    func clear() async throws
+}
+
+/// For previews and tests that do not look at diagnostics.
+public struct DiscardingDiagnosticJournal: DiagnosticJournal {
+    public init() {}
+    public func record(_ event: DiagnosticEvent) async {}
+    public func events() async -> [DiagnosticEvent] { [] }
+    public func clear() async throws {}
+}
+
+/// One attempt of an operation. Its `id` goes to the notice; `finish` records the outcome under the same ID.
+public struct DiagnosticAttempt: Sendable {
+    public let id: UUID
+    public let operation: DiagnosticOperation
+    private let sink: any DiagnosticSink
+    private let now: @Sendable () -> Date
+
+    public init(
+        _ operation: DiagnosticOperation, sink: any DiagnosticSink, id: UUID = UUID(),
+        now: @escaping @Sendable () -> Date = { Date() }
+    ) {
+        self.id = id
+        self.operation = operation
+        self.sink = sink
+        self.now = now
+    }
+
+    public func finish(_ outcome: DiagnosticOutcome) async {
+        await sink.record(DiagnosticEvent(attemptID: id, operation: operation, outcome: outcome, date: now()))
+    }
+}
