@@ -216,6 +216,12 @@ final class AccessibilityAuditUITests: XCTestCase {
                 let element = issue.element
                 if let element {
                     var viewport = app.frame
+                    let statusBar = app.statusBars.firstMatch
+                    if statusBar.exists, statusBar.frame.intersects(viewport) {
+                        let top = max(viewport.minY, statusBar.frame.maxY)
+                        viewport.size.height -= top - viewport.minY
+                        viewport.origin.y = top
+                    }
                     let tabBar = app.tabBars.firstMatch
                     let isTab = !element.label.isEmpty
                         && app.tabBars.buttons.matching(NSPredicate(format: "label == %@", element.label)).firstMatch.exists
