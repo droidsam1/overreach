@@ -138,7 +138,8 @@ struct TodayRunOfferTests {
         let learned = try await model(routine: routine, runs: runs, answers: answers)
         let weekday = today.adding(days: 4, calendar: calendar).startDate(in: calendar)
         let weekdayStyle = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
-        let fallback = "Another calendar window: \(weekday.formatted(weekdayStyle.weekday(.wide)))"
+        let date = weekday.formatted(weekdayStyle.weekday(.wide).month(.abbreviated).day())
+        let fallback = "Another calendar window: \(date)"
         #expect(baseline.runOffer?.fallback != fallback)
         #expect(learned.runOffer?.fallback == fallback)
         #expect(learned.runOffer?.title == "Optional easy run")

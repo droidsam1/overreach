@@ -71,8 +71,8 @@ public struct RunOffer: Hashable, Sendable {
         let future = usable.filter { $0.day > facts.today }
         let preferred = future.first { facts.companionSlots?.prefersDog(on: $0.day, calendar: facts.calendar) == true }
         let fallback = (preferred ?? future.first).map {
-            let weekday = $0.day.startDate(in: facts.calendar).formatted(style.weekday(.wide))
-            return L10n.format("Another calendar window: {1}", weekday)
+            let date = $0.day.startDate(in: facts.calendar).formatted(style.weekday(.wide).month(.abbreviated).day())
+            return L10n.format("Another calendar window: {1}", date)
         }
         let progression = facts.progression.flatMap { $0.phase == .goalReached || $0.blocks.isEmpty ? nil : $0 }
         return RunOffer(
