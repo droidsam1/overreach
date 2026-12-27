@@ -16,7 +16,7 @@ struct PlanEvaluationHistory {
         let dated = (actual ?? []).map { ($0, CalendarDay($0.startedAt, calendar: calendar)) }
         let recent = dated.filter { $0.1 >= from }.map(\.0)
         let completions = snapshot.profile?.goal?.scheduledRuns.compactMap(\.completion) ?? []
-        let stretches = recent.compactMap { RunWalkProgression.knownStretch($0, outcomes: completions) }
+        let stretches = recent.compactMap { Self.knownStretch($0, outcomes: completions) }
             .filter { $0.isFinite && $0 > 0 }
         let weeks = (0..<4).map { offset in
             let start = from.adding(days: offset * 7, calendar: calendar)
@@ -31,6 +31,15 @@ struct PlanEvaluationHistory {
             .init(from: from, toExclusive: today, weeks: weeks, longestKnownContinuousMeters: stretches.max(),
                   activitiesWithKnownContinuity: stretches.count, unmatchedActivities: unmatched)
         }
+    }
+
+    static func knownStretch(_ run: RunActivity, outcomes: [PlannedRunCompletion]) -> Double? {
+        if let splits = run.runWalk {
+            guard let running = splits.running, running.segments > 0 else { return nil }
+            if let longest = running.longestSegmentMeters { return longest }
+            return running.segments == 1 ? running.distanceMeters : nil
+        }
+        return RunWalkProgression.knownStretch(run, outcomes: outcomes)
     }
 
     func planned(_ runs: [PlannedRun]) -> PlanEvaluation.RunDose {
