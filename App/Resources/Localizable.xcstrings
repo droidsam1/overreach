@@ -2840,6 +2840,23 @@
         }
       }
     },
+    "Are smaller load increments available? Check your equipment before reducing the jump.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Hay incrementos de carga más pequeños disponibles? Comprueba tu equipo antes de reducir el salto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai incrementos de carga máis pequenos dispoñibles? Comproba o teu equipo antes de reducir o salto."
+          }
+        }
+      }
+    },
     "As usual": {
       "extractionState": "manual",
       "localizations": {

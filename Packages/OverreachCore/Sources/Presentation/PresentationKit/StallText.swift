@@ -7,6 +7,8 @@ extension StallSuggestion {
 
     public func text(format: Format) -> String {
         switch self {
+        case .checkSmallerIncrement:
+            L10n.text("Are smaller load increments available? Check your equipment before reducing the jump.")
         case let .microload(increment):
             L10n.format(
                 "If the equipment allows it, try a smaller jump ({1}). You were only 1 rep short.",

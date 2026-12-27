@@ -25,7 +25,7 @@ public struct StalledLift: Hashable, Sendable {
         case .switchToDoubleProgression, .changeRepRange:
             guard !schemeFromRoutine, let scheme = suggestion.scheme(replacing: settings.scheme) else { return nil }
             result.scheme = scheme
-        case .addSet, .removeSet, .swapVariation, .deloadLift:
+        case .checkSmallerIncrement, .addSet, .removeSet, .swapVariation, .deloadLift:
             return nil
         }
         return result

@@ -124,8 +124,37 @@ struct StrengthReplayTests {
             #expect(next.reasons == [reason])
         }
         #expect(StallDetection.status(history: history, settings: bench) == .stalled(suggestions: [
-            .microload(incrementKg: 1.25), .switchToDoubleProgression, .swapVariation(weeks: 3...4),
+            .switchToDoubleProgression, .checkSmallerIncrement, .swapVariation(weeks: 3...4),
             .deloadLift(loadReduction: 0.1)
         ]))
+    }
+    @Test func stallAdviceRespectsTheConfiguredGridAndRecentEquipment() {
+        let history = (0..<4).map { day in
+            ExerciseExposure(date: Date(timeIntervalSince1970: Double(day) * 604_800),
+                             sets: [6, 6, 5].map { WorkoutSet(weightKg: 100, reps: $0, rpe: 8) })
+        }
+        for increment in [2.5, 1.25, 0] {
+            var settings = bench
+            settings.incrementKg = increment
+            guard case let .stalled(options) = StallDetection.status(history: history, settings: settings) else {
+                Issue.record("Expected a stall")
+                continue
+            }
+            #expect(options.first == .switchToDoubleProgression)
+            #expect(options.contains(.checkSmallerIncrement) == (increment == 2.5))
+            #expect(!options.contains { if case .microload = $0 { return true }; return false })
+        }
+        var adjusted = history
+        let last = history[3]
+        let target = RecordedExerciseTarget(
+            sets: [6, 6, 6].map { _ in .init(weightKg: 100, reps: 6, targetRPE: 8) },
+            unavailableSetIndices: []
+        )
+        adjusted[3] = ExerciseExposure(date: last.date, sets: last.sets, adjustedTargets: [target])
+        guard case let .stalled(options) = StallDetection.status(history: adjusted, settings: bench) else {
+            Issue.record("Expected a stall with the recorded target")
+            return
+        }
+        #expect(!options.contains(.checkSmallerIncrement))
     }
 }

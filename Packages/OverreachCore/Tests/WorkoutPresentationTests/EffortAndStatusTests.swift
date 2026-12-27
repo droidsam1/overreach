@@ -85,7 +85,8 @@ struct EffortAndStatusTests {
         #expect(explanation.contains("you missed the target in 3 of them."))
         #expect(explanation.contains("Last time you were 1 rep short."))
         #expect(explanation.hasSuffix("(coaching heuristic)"))
-        #expect(summary.stallSuggestions.first?.contains("If the equipment allows it, try a smaller jump") == true)
+        #expect(summary.stallSuggestions.first?.contains("Change the rep range") == true)
+        #expect(summary.stallSuggestions.contains { $0.contains("Are smaller load increments available?") })
         #expect(summary.stallSuggestions.first?.hasSuffix("(coaching heuristic)") == true)
     }
 
