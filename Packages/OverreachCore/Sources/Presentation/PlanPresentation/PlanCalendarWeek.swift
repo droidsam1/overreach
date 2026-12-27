@@ -11,6 +11,8 @@ extension PlanModel {
             through: now, runs: completedCalendarRuns(through: now, recordings: read?.runs),
             weekContaining: weekStart, read: read
         )
-        return progress?.days.map { PlanWeekDay($0, recorded: recordedSports(on: $0.day, read: read), calendar: calendar) } ?? []
+        return progress?.days.map {
+            PlanWeekDay($0, recorded: recordedSports(on: $0.day, read: read), calendar: calendar)
+        } ?? []
     }
 }
