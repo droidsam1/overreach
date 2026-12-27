@@ -9,15 +9,19 @@ struct ContinuousRunReviewTests {
     private let today = CalendarDay(year: 2027, month: 1, day: 4)
 
     private func review(
-        distance: Int, known: Bool = true, repetitions: Int? = nil, total: Double = 1_000
+        distance: Int, known: Bool = true, repetitions: Int? = nil, total: Double = 1_000,
+        purpose: PlannedRun.Purpose = .easy, warmUp: Int? = nil, coolDown: Int? = nil
     ) -> [PlanEvaluation.Diagnostic] {
         let start = today.adding(days: -3, calendar: calendar).startDate(in: calendar)
         let splits = RunWalkSplits.Part(distanceMeters: 1_000, durationSeconds: 400, segments: 1,
                                        longestSegmentMeters: 1_000)
         let run = RunActivity(id: "run", source: .garmin, startedAt: start, durationSeconds: 400,
                               distanceMeters: total, runWalk: known ? .init(running: splits) : nil)
-        let prescription = PlannedRun.Prescription(repetitions: repetitions)
-        let planned = PlannedRun(day: today, purpose: .easy, distanceMeters: distance, prescription: prescription)
+        let prescription = PlannedRun.Prescription(
+            repetitions: repetitions, recoverySeconds: nil, intensityBasis: nil, intensityTarget: nil,
+            structure: .init(warmUpMinutes: warmUp, coolDownMinutes: coolDown)
+        )
+        let planned = PlannedRun(day: today, purpose: purpose, distanceMeters: distance, prescription: prescription)
         var goal = TrainingGoal(kind: .hybrid)
         goal.setRunningSchedule([planned])
         let snapshot = PlanEvaluationSnapshot(today: today, calendar: calendar, exercises: [],
@@ -44,5 +48,11 @@ struct ContinuousRunReviewTests {
     @Test func missingContinuityIsUnavailableAndIntervalsAreSkipped() {
         #expect(review(distance: 2_000, known: false).first?.code == "continuousRunUnavailable")
         #expect(review(distance: 2_000, repetitions: 4).isEmpty)
+    }
+
+    @Test func ambiguousIntervalsAndSessionTotalsAreSkipped() {
+        #expect(review(distance: 2_000, purpose: .intervals).isEmpty)
+        #expect(review(distance: 2_000, warmUp: 10).isEmpty)
+        #expect(review(distance: 2_000, coolDown: 5).isEmpty)
     }
 }

@@ -5,7 +5,10 @@ extension PlanProjection {
     /// Compare only prescriptions whose continuous distance is explicit. Intervals can include walking or standing.
     var continuousRunReview: [PlanEvaluation.Diagnostic] {
         let continuous = pendingRuns.filter {
-            $0.distanceMeters.map { $0 > 0 } == true && ($0.prescription?.repetitions ?? 0) <= 1
+            $0.purpose != .intervals && $0.distanceMeters.map { $0 > 0 } == true
+                && ($0.prescription?.repetitions ?? 0) <= 1
+                && ($0.prescription?.warmUpMinutes ?? 0) == 0
+                && ($0.prescription?.coolDownMinutes ?? 0) == 0
         }
         guard !continuous.isEmpty else { return [] }
         guard let known = history.value?.longestKnownContinuousMeters else {
