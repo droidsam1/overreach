@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from priority_queue import ready_issues
+from priority_queue import ready_issues, unlisted_issues
 
 spec = importlib.util.spec_from_file_location("claim_task", Path(__file__).with_name("claim-task.py"))
 selector = importlib.util.module_from_spec(spec)
@@ -112,7 +112,7 @@ class PriorityQueueTests(unittest.TestCase):
             selector, "next_task", side_effect=[(first, []), (second, [])]
         ), patch.object(selector, "claim", side_effect=[initial, next_claim]), patch.object(
             selector, "open_pulls", return_value=[]
-        ), patch.object(selector.claims, "gh", side_effect=[{"state": "closed"}, {"state": "open"}]), patch.object(
+        ), patch.object(selector.claims, "gh", side_effect=[[], {"state": "closed"}, {"state": "open"}]), patch.object(
             selector, "withdraw"
         ) as withdraw:
             self.assertEqual(selector.main(), 0)
@@ -122,6 +122,19 @@ class PriorityQueueTests(unittest.TestCase):
     def test_ready_rows_keep_their_order_and_ignore_delivery_history(self):
         markdown = queue(row(1, 8), row(2, 2), "", "## Shipped", row(1, 9))
         self.assertEqual([task.number for task in ready_issues(markdown)], ["8", "2"])
+
+    def test_unlisted_open_issues_follow_the_queue_unless_held(self):
+        held = "- [#9](https://github.com/droidsam1/overreach/issues/9) - Later."
+        markdown = queue(row(1, 8), "", "## Deferred", "", held)
+        opened = [
+            {"number": 12, "title": "Newer"},
+            {"number": 8, "title": "Queued"},
+            {"number": 9, "title": "Held"},
+            {"number": 10, "title": "Decide", "labels": [{"name": "question"}]},
+            {"number": 11, "title": "A pull", "pull_request": {}},
+            {"number": 7, "title": "Older"},
+        ]
+        self.assertEqual([issue.number for issue in unlisted_issues(markdown, opened)], ["7", "12"])
 
     def test_rejects_rows_with_ambiguous_or_duplicate_issues(self):
         invalid = (

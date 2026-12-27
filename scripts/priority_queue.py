@@ -17,6 +17,23 @@ class ReadyIssue(NamedTuple):
     row: str
 
 
+ISSUE_LINK = re.compile(r"\]\(https://github\.com/droidsam1/overreach/issues/([0-9]+)\)")
+
+
+def unlisted_issues(markdown, open_issues):
+    """Open issues that no section of the priorities links, oldest first, so none is left out of the queue."""
+    linked = set(ISSUE_LINK.findall(markdown))
+    found = []
+    for issue in sorted(open_issues, key=lambda item: item["number"]):
+        number = str(issue["number"])
+        labels = {label["name"] for label in issue.get("labels", [])}
+        if number in linked or "pull_request" in issue or "question" in labels:
+            continue
+        url = f"https://github.com/droidsam1/overreach/issues/{number}"
+        found.append(ReadyIssue(number, url, f"UNLISTED [#{number}]({url}) — {issue['title']}"))
+    return found
+
+
 def ready_issues(markdown):
     lines = markdown.splitlines()
     if READY_HEADING not in lines:
