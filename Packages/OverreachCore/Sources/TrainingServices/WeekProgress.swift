@@ -149,6 +149,7 @@ public struct WeekProgress: Hashable, Sendable {
         /// The block's weekly target and sessions done, used when no entry is dated this week.
         public var blockWeek: (planned: Int, done: Int)?
         public var currentBlock: TrainingBlock?
+        public var optionalStrengthByDay: [CalendarDay: Set<UUID>]?
         public var blockPeriodEnd: CalendarDay?
         public var sessionsAvailable = true
 
@@ -202,7 +203,7 @@ public struct WeekProgress: Hashable, Sendable {
             $0.isCompleted(through: now) && inWeek.contains(CalendarDay($0.startedAt, calendar: calendar))
         }
         let allStrength = inputs.strength.filter { inWeek.contains($0.day) && $0.routineID != nil }
-        let plannedStrength = allStrength.filter { !isOptional($0, in: inputs.currentBlock) }
+        let plannedStrength = allStrength.filter { !isOptional($0, inputs: inputs) }
         let scheduledRuns = inputs.runs.filter { inWeek.contains($0.day) && $0.purpose != .rest && !$0.isPostponed }
         let plannedRuns = scheduledRuns.filter { !$0.isOptional }
 
@@ -254,7 +255,7 @@ public struct WeekProgress: Hashable, Sendable {
         let sessionDays = Set(completed.map { CalendarDay($0.startedAt, calendar: calendar) })
         let inWeek = Set(weekDays)
         let allStrength = inputs.strength.filter { inWeek.contains($0.day) && $0.routineID != nil }
-        let plannedStrength = allStrength.filter { !isOptional($0, in: inputs.currentBlock) }
+        let plannedStrength = allStrength.filter { !isOptional($0, inputs: inputs) }
         let scheduledRuns = inputs.runs.filter { inWeek.contains($0.day) && $0.purpose != .rest && !$0.isPostponed }
         return weekDays.map { day -> Day in
             let strength = sessionDays.contains(day)
@@ -282,9 +283,12 @@ public struct WeekProgress: Hashable, Sendable {
         }
     }
 
-    private static func isOptional(_ planned: PlannedStrength, in block: TrainingBlock?) -> Bool {
-        guard let block, let routineID = planned.routineID else { return false }
-        return block.optionalRoutineIDs.contains(routineID)
+    private static func isOptional(_ planned: PlannedStrength, inputs: Inputs) -> Bool {
+        guard let routineID = planned.routineID else { return false }
+        if let byDay = inputs.optionalStrengthByDay {
+            return byDay[planned.day]?.contains(routineID) == true
+        }
+        return inputs.currentBlock?.optionalRoutineIDs.contains(routineID) == true
     }
 
     /// The weekly target of the running block and the sessions of its routines done this week (any strength

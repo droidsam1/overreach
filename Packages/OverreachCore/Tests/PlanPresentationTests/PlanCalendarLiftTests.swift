@@ -76,4 +76,27 @@ struct PlanCalendarLiftTests {
         await model.load()
         #expect(model.calendarWeekDays(inWeekStarting: start).first { $0.id == old }?.state == .strengthDone)
     }
+
+    @Test func optionalLiftsFollowTheirOwnBlock() async throws {
+        let routine = Routine(name: "Mobility")
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setStrengthSchedule([9, 20].map { PlannedStrength(day: day($0), routineID: routine.id) })
+        let blocks = [
+            TrainingBlock(focus: .strength, start: day(1), isDeclared: true, optionalRoutineIDs: [routine.id]),
+            TrainingBlock(focus: .strength, start: day(15), isDeclared: true),
+            TrainingBlock(focus: .strength, start: day(20), isDeclared: true, optionalRoutineIDs: [routine.id])
+        ]
+        let store = TestStore(routines: [routine])
+        var profile = AthleteProfile(goal: goal)
+        profile.declaredBlocks = blocks
+        try await store.save(profile)
+        let now = day(18).startDate(in: calendar)
+        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
+                              routines: store, clock: { now }, calendar: calendar)
+        await model.load()
+        for number in [9, 20] {
+            let days = model.calendarWeekDays(inWeekStarting: day(number).startDate(in: calendar))
+            #expect(days.first { $0.id == day(number) }?.state == .optionalStrength)
+        }
+    }
 }
