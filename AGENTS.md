@@ -43,7 +43,7 @@ Packages/
     Persistence           SwiftData repositories, device-local drafts and portable backups (ADR-0004/0018)
     HealthKitSource       Apple Health reader/writer
     GarminSource          Garmin Connect Personal API client (optional, isolated; ADR-0022)
-    AIKit                 LLMProvider protocol + adapters
+    AIKit                 Model server adapters for the Domain LLMProvider protocol
     LocalAlerts           Local notifications (rest timer, Garmin key expiry reminder)
     DesignSystem          Colors, spacing, reusable components and charts. No domain types.
     DomainDisplay         The only place domain states become DesignSystem values (for example `WeekDayKind`).
@@ -123,7 +123,7 @@ CI also runs the Apple packages and the simulator build; read its failures with 
 raw logs.
 
 ```bash
-python3 scripts/check-local.py [--base origin/<branch>] [--fix-eol] [--clean-core]   # local check
+python3 scripts/check-local.py [--base origin/<branch>] [--fix-eol] [--clean-core]   # local check (--fast: line endings, repo rules)
 python3 scripts/ci-failures.py [PR | run id | URL]     # errors of failed CI jobs, by job (default: HEAD's runs)
 python3 scripts/merge-pr.py [PR]                       # wait for checks, squash-merge, delete the PR's branches
 gh workflow run ui-diagnostics.yml --ref <branch> -f ui_test=OverreachUITests/ClassName/testMethod  # targeted UI run
