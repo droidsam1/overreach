@@ -127,6 +127,9 @@ struct TodayWeekProgressTests {
 
         #expect(cell.state == .bothDone)
         #expect(cell.accessibilityLabel.contains("Strength and run done"))
+        let titles = cell.detail.activities.map(\.title)
+        #expect(titles.contains(RecordedSport.strength.displayName))
+        #expect(titles.count == 2)
     }
 
     @Test func aWeekWithOnlyCardioShowsRecordedActivitiesOnToday() async throws {

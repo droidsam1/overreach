@@ -104,7 +104,11 @@ extension TodayWeek {
             let windowNote = window ? ". " + L10n.text("Good day for an easy run") : ""
             var detail = dayDetail(day, occurrences: plannedOccurrences, completed: completedSessions,
                                    cardio: cardio, calendar: calendar)
-            if sports.contains(.strength), !completedSessions.contains(where: { $0.day == day.day }) {
+            if sports.contains(.strength), !completedSessions.contains(where: {
+                guard $0.day == day.day else { return false }
+                if case .strength = $0.reference { return true }
+                return false
+            }) {
                 detail = WeekDayDetail(
                     day: day.day, activities: detail.activities + [.init(title: RecordedSport.strength.displayName,
                                                                           state: .done)], calendar: calendar
