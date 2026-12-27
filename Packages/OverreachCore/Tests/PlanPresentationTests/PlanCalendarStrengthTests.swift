@@ -42,8 +42,9 @@ struct PlanCalendarStrengthTests {
         let store = TestStore()
         let model = PlanModel(
             profiles: store, workouts: store, exercises: store, progression: store, routines: store,
+            clock: { now }, calendar: calendar,
             runSources: [CalendarCardioSource(cardio: rides.map { [$0] } ?? [])],
-            clock: { now }, calendar: calendar, recordedStrength: source
+            recordedStrength: source
         )
         await model.load()
 
