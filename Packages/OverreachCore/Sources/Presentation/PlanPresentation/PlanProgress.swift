@@ -142,13 +142,6 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
 }
 
 extension PlanModel {
-    /// "Hypertrophy (detected)"; `nil` without training.
-    public var currentBlockTitle: String? {
-        currentBlock.map { $0.focus.displayName + ($0.isDeclared ? "" : " " + L10n.text("(detected)")) }
-    }
-
-    public var currentBlockStart: Date? { currentBlock?.start.startDate(in: calendar) }
-
     func declaredCalendarBlock(at date: Date) -> TrainingBlock? {
         let today = CalendarDay(date, calendar: calendar)
         return PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
