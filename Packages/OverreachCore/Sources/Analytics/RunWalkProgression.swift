@@ -184,7 +184,11 @@ public enum RunWalkProgression {
 
     /// Measured run/walk data takes precedence over a recorded continuity answer.
     public static func knownStretch(_ run: RunActivity, outcomes: [PlannedRunCompletion]) -> Double? {
-        if run.runWalk != nil { return run.longestContinuousRunMeters }
+        if let splits = run.runWalk {
+            guard let running = splits.running, running.segments > 0 else { return nil }
+            if let longest = running.longestSegmentMeters { return longest }
+            return running.segments == 1 ? running.distanceMeters : nil
+        }
         return outcomes.contains { $0.declaredContinuous == true && $0.matches(run) } ? run.distanceMeters : nil
     }
 
