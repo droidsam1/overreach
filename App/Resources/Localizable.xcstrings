@@ -33736,6 +33736,23 @@
         }
       }
     },
+    "The easy-run example uses a coaching heuristic.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ejemplo de rodaje suave se basa en una regla orientativa de entrenamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O exemplo de carreira suave baséase nunha regra orientativa de adestramento."
+          }
+        }
+      }
+    },
     "The end time is before the start time.": {
       "extractionState": "manual",
       "localizations": {
@@ -40315,19 +40332,19 @@
         }
       }
     },
-    "You reported heavy legs today. If you run, keep it conversational and stop if movement feels limited.": {
+    "You reported heavy legs today.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoy has indicado que tienes las piernas pesadas. Si corres, mantén un ritmo que permita conversar y para si te cuesta moverte."
+            "value": "Hoy has indicado que tienes las piernas pesadas."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoxe indicaches que tes as pernas pesadas. Se corres, mantén un ritmo que permita conversar e para se che custa moverte."
+            "value": "Hoxe indicaches que tes as pernas pesadas."
           }
         }
       }
@@ -40383,6 +40400,23 @@
         }
       }
     },
+    "You reported unusual fatigue. Amber examples also need a usable HRV, resting pulse or sleep signal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has indicado fatiga inusual. En ámbar también se necesita una señal utilizable de VFC, pulso en reposo o sueño."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicaches fatiga inusual. En ámbar tamén se precisa un sinal utilizable de VFC, pulso en repouso ou sono."
+          }
+        }
+      }
+    },
     "You reported unusual stress.": {
       "extractionState": "manual",
       "localizations": {
@@ -40396,6 +40430,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Indicabas que tiñas máis estrés do habitual."
+          }
+        }
+      }
+    },
+    "You reported {1}/5 energy. Amber examples also need a usable HRV, resting pulse or sleep signal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has indicado una energía de {1}/5. En ámbar también se necesita una señal utilizable de VFC, pulso en reposo o sueño."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicaches unha enerxía de {1}/5. En ámbar tamén se precisa un sinal utilizable de VFC, pulso en repouso ou sono."
           }
         }
       }
@@ -40838,23 +40889,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "A túa resposta actualiza o teu historial de recuperación na carreira."
-          }
-        }
-      }
-    },
-    "Your check-in reported low energy or unusual fatigue, so no extra run is suggested.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En tu registro has indicado poca energía o fatiga inusual, así que no se sugiere un rodaje extra."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No teu rexistro indicaches pouca enerxía ou fatiga inusual, así que non se suxire unha carreira extra."
           }
         }
       }

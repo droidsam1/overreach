@@ -86,9 +86,13 @@ extension TodayModel {
                     painReports: goal?.runPainReports ?? [], now: now, calendar: calendar
                 ) : nil
             runProgression = progression
+            let windowReason = runWindows.first { $0.day == today && $0.quality != .avoid }.map {
+                RunOffer.windowReason($0.reason, legResponse: checkIn?.legResponse)
+            }
             runningOption = RunningOption(
                 goal: goal, decision: decision, hasRunToday: !scheduledRunsToday.isEmpty,
-                lowerBody: lowerBody, progression: progression, calendar: calendar, format: format, rotation: rotation
+                lowerBody: lowerBody, progression: progression, windowReason: windowReason,
+                calendar: calendar, format: format, rotation: rotation
             )
         }
     }

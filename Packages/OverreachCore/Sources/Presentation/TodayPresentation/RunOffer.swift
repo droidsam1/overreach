@@ -48,13 +48,10 @@ public struct RunOffer: Hashable, Sendable {
             return L10n.format("Another calendar window: {1}", weekday)
         }
         let progression = facts.progression.flatMap { $0.phase == .goalReached || $0.blocks.isEmpty ? nil : $0 }
-        let legNote = facts.legResponse == .heavy ? L10n.text(
-            "You reported heavy legs today. If you run, keep it conversational and stop if movement feels limited."
-        ) : nil
         return RunOffer(
             title: title(facts),
             plan: progression.map { RunningOption.progressionLine($0.blocks, format: facts.format) },
-            reason: [reason(window.reason), legNote].compactMap { $0 }.joined(separator: " "),
+            reason: windowReason(window.reason, legResponse: facts.legResponse),
             explanation: progression.map { RunningOption.progressionExplanation($0, format: facts.format) },
             fallback: fallback, dismissTitle: L10n.text("Not today")
         )
@@ -73,7 +70,12 @@ public struct RunOffer: Hashable, Sendable {
             : L10n.format("Optional easy run with {1}", name)
     }
 
-    private static func reason(_ reason: RunWindow.Reason) -> String {
+    static func windowReason(_ reason: RunWindow.Reason, legResponse: CheckIn.LegResponse?) -> String {
+        let legNote = legResponse == .heavy ? L10n.text("You reported heavy legs today.") : nil
+        return [calendarReason(reason), legNote].compactMap { $0 }.joined(separator: " ")
+    }
+
+    private static func calendarReason(_ reason: RunWindow.Reason) -> String {
         switch reason {
         case .awayFromLowerBody:
             L10n.text("No leg-heavy strength session is projected for the day before or after this run.")

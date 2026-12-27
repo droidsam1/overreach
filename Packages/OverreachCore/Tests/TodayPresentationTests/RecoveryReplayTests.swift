@@ -222,14 +222,15 @@ struct RecoveryReplayTests {
             if signal == .tired {
                 #expect(model.nextAction == .train)
                 #expect(model.runOffer == nil)
-                #expect(model.runningOption?.context?.contains("low energy or unusual fatigue") == true)
-                #expect(model.heroReason.contains("low energy or unusual fatigue"))
+                #expect(model.runningOption?.context?.contains("1/5 energy") == true)
+                #expect(model.heroReason.contains("usable HRV, resting pulse or sleep signal"))
             } else {
                 #expect(model.nextAction == .runEasy(minutes: 15))
                 let offer = try #require(model.runOffer)
                 #expect(offer.reason.contains("projected for tomorrow"))
                 #expect(!offer.reason.contains("fresh"))
                 #expect(offer.reason.contains("reported heavy legs") == (signal == .heavy))
+                #expect(model.runningOption?.context?.contains(offer.reason) == true)
             }
             return
         }

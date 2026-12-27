@@ -28,7 +28,7 @@ public enum EasyRunAdvisor {
         case strengthConflict(plan: PlannedRun)
         case familiarEffort
         /// A low-energy or unusual-fatigue report withholds an extra run.
-        case withheldForFatigue
+        case withheldForFatigue(ReadinessReason)
         case multipleToday
         /// Lower-body strength today or a heavy session yesterday, and no run planned for today.
         case lowerBodyRecovery(LowerBodyLoad.Level)
@@ -98,16 +98,18 @@ public enum EasyRunAdvisor {
             Self.qualityPurposes.contains($0.purpose) && legSpacedRuns.contains($0.id)
                 && hasStrengthConflict(on: today, strength: strength, rotation: rotation, calendar: calendar)
         } == true
-        if !scheduledToday, readiness.reasons.contains(where: {
-            switch $0 {
-            case .lowEnergy, .unusualFatigue: true
-            default: false
-            }
-        }) {
-            return .withheldForFatigue
-        }
         guard hasBiometricSupport(readiness, metrics: metrics, today: today, calendar: calendar)
-            || explainSpacingConflict || heavyLegsPlan != nil else { return nil }
+            || explainSpacingConflict || heavyLegsPlan != nil else {
+            if !scheduledToday, let reason = readiness.reasons.first(where: {
+                switch $0 {
+                case .lowEnergy, .unusualFatigue: true
+                default: false
+                }
+            }) {
+                return .withheldForFatigue(reason)
+            }
+            return nil
+        }
         let protectStrength = priority != .running && (liftingToday || liftingTomorrow)
         let protectNearby = qualityTomorrow || protectStrength || legsWorked
         let returnRuns = DeloadDetection.BreakSettings().runningReturnRuns
