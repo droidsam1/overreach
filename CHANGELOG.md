@@ -73,6 +73,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   extra sessions visible; a failed history read stays unavailable (#906, #907).
 - Today keeps a recorded run and its completed totals visible while ambiguous plan links await review. Safety and
   active-workout actions keep priority, and reviewing the run exposes each possible plan link (#905).
+- Train's plan follow-up reads illness answers from the same snapshot as today's readiness, so a second read
+  that fails can no longer drop an illness rest proposal (#890).
 - Today and Plan recognize matching runs and routine-based lifts completed up to two days early. Moving a run
   onto its recording date also resolves nearby alternatives (#901).
 - Today and Plan recognize a compatible easy run on a nearby date, including optional runs done a day early (#629).

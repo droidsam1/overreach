@@ -34,7 +34,7 @@ behind it. Use [the training evidence umbrella](https://github.com/droidsam1/ove
 | [#855 Strength and hypertrophy](https://github.com/droidsam1/overreach/issues/855) | When to change weight, reps or rest within a workout and at the next exposure | Replay against applicable Liftoscript, Stronger by Science and Helms protocols. Check the rules against ACSM and IUSCA. |
 | [#856 Running](https://github.com/droidsam1/overreach/issues/856) | When to progress, repeat, shorten, ease or move a run | Replay current app behavior, compare applicable Run Coach outputs, and use the 92-plan dataset to describe marathon plan structure. |
 | [#857 Recovery](https://github.com/droidsam1/overreach/issues/857) | Which biometric, training and check-in signals should change advice | Replay matched cases that differ in one input. Record the change and the reason shown to the athlete. |
-| [#858 Findings](https://github.com/droidsam1/overreach/issues/858) | Which rules, guidance and evidence entries warrant a change | Score the three reports, update approved evidence and guides, and file implementation tasks with regression cases. |
+| [#858 Findings](https://github.com/droidsam1/overreach/issues/858) | Which rules, guidance and evidence entries warrant a change | [Decision matrix and case scores](coaching-findings.md) with corrections and regression issues. |
 
 The three reviews can proceed independently. The findings depend on all three reports. These reviews run offline
 with synthetic athlete histories. The provider benchmark above and the

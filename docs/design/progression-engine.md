@@ -60,11 +60,11 @@ Multi-week block periodization and goal-specific programming belong in Plan. For
 estimated from effort, the existing RPE-based scheme is available in exercise settings. See the [evidence
 register](../evidence.md#progression-engine) for effect sizes, sources and the basis for the starting rules.
 
-## Adjusting sets during the workout (proposed)
+## Adjusting sets during the workout
 
 First implementation: [#471](https://github.com/droidsam1/overreach/pull/471), covering
-[#467](https://github.com/droidsam1/overreach/issues/467). It offers an explicit change to the next pending
-set only. Automatic changes and applying a change to all remaining sets remain later work.
+[#467](https://github.com/droidsam1/overreach/issues/467). The [opt-in pilot](#opt-in-pilot) also covers
+automatic changes and applying a change to matching pending sets.
 
 Train already prefills work from `ProgressionTargets` and starts the rest timer when `WorkoutModel` completes
 a working set. Recording effort gives the athlete a way to recalibrate the next set during that rest. The
@@ -160,6 +160,172 @@ when participating in the [iPhone pilot review](https://github.com/droidsam1/ove
 Evaluate measured rest and repeated overshoots after a reduction before proposing longer rest or one fewer set.
 A small powerlifting study provides limited support for testing a separate volume decision.
 [Helms et al. 2018, volume study](https://pubmed.ncbi.nlm.nih.gov/29786623/)
+
+## Strength and hypertrophy replay
+
+**Keep the load after one hard but complete set and use the scheduled rest.** A miss changes the next
+set immediately. Two easy sets can earn one available step. At the next workout the selected scheme
+decides whether to add kilos or reps. Two explanations need work. Completing every rep at high effort
+can produce a message about missing reps. At the top of a range the app can also predict an increase
+that the equipment rule then blocks.
+
+### Reproduce the comparison
+
+[Issue #855](https://github.com/droidsam1/overreach/issues/855). Synthetic fixtures dated 2026-12-26. Production baseline `5eab1285e5a80bc0a7a92e6ac04de732f02dffb3`, next-set policy
+revision 1. Run the [replay tests](../../Packages/OverreachCore/Tests/AnalyticsTests/StrengthReplayTests.swift)
+from the checkout containing this report. For a baseline replay, copy that test file into the same
+path in a detached checkout of the baseline. The production paths are identical.
+
+```sh
+swift test --package-path Packages/OverreachCore --filter StrengthReplayTests
+swift test --package-path Packages/OverreachCore --filter aReducedDayStillIdentifiesReductionsAndOffersNoIncrease
+```
+
+Ask `IntraSessionAdjustment.suggest` after sets one and two. Decline all offers, finish the scripted
+work and call `ProgressionTargets.next` with that history. This holds observations fixed even when
+the policies disagree. The test starts at the planned set and history boundaries. Train supplies
+the explicit ratings, order and reduced-day gate through `NextSetAdjustment` and `WorkoutModel`.
+The reduced case also runs `ExerciseExposure.history`. Reasons below paraphrase the English strings
+in `NextSetAdjustment`, `ProgressionText` and `StallText`. They were checked in source.
+The test checks targets and reason codes. Acceptance, actual rest, symptoms and performance after
+taking the advice are unavailable.
+
+Use the same inputs for the hand calculations below. These are isolated rules, with no simulation
+of subsequent compliance or proprietary spreadsheet formulas.
+
+- [Liftoscript progression examples](https://github.com/astashov/liftosaur/blob/77df491f3d33d331337b987776bd100a318ade7c/docs/content/liftoscript.md#L356-L406)
+  at `77df491f3d33d331337b987776bd100a318ade7c`. Adapt the one-step linear and double examples to
+  `Bench Press / 3x6 100kg / progress: lp(2.5kg)`, `Bench Press / 3x6 100kg / progress: dp(2.5kg, 6, 10)`
+  and `Bicep Curl / 3x10 20kg / progress: dp(5kg, 8, 12)` (start at 12 for C).
+  Check every set against the prescribed reps. On failure repeat, with no optional decrease.
+  On success add one step for linear, or one rep per set for double until the ceiling, then add
+  one step and restart at the floor. No RPE, day flag, equipment guard or live update in these examples.
+- [SBS Program Bundle](https://www.strongerbyscience.com/program-bundle/), public six-program overview,
+  2026-12-26, items 1–6. Compare each set's reserve with the stop target for Strength. Read the
+  last set for Last Set RIR and Linear Progression. Compare completed reps for Novice Hypertrophy.
+  The two failure templates need an intentional final test to failure. The public page links to a separate download.
+  The workbook could not be retrieved. Exact training-max updates, bounds on set counts, rounding and athlete copy are
+  **unavailable** from this overview. The configurable builder needs a chosen program.
+- [Helms et al. 2018](https://doi.org/10.3389/fphys.2018.00247), Tables 2–3 and training methods.
+  Use week 2 or 3, second day, bench 3 × 6 at RPE 6–8. Also test week 6, first day, 8–10.
+  Inside the band allow discretion. Outside it change the actual load by 2% per half point
+  toward the nearest boundary. For a miss use 10 plus one point per missing rep. For example,
+  `100 × (1 − 0.04 × (10 + 1 − 8)) = 88`. Check raw kg against the grid before rounding.
+  The study used 5–7 minutes between sets and previous records to inform selection. It supplies
+  no unique next-session load. Applying its math to curls is an extrapolation.
+
+### Prescriptions and observed decisions
+
+All sets target RPE 8. B is a strength bench press, linear 3 × 6 at 100 kg, 2.5 kg steps.
+H repeats B's work with hypertrophy double progression (6–10). A and C are curls on a 5 kg
+grid at 20 kg, three sets in the 8–12 range. Use the specified scheme, regular metric grid,
+ordinary progression settings and no other plan overrides. A row is one independent session
+unless stated. All reps are completed at the planned weight except the explicit misses.
+Each live column gives one pending set. The last column gives all three sets for the next visit.
+“Keep” means no new prompt. All proposed targets fit the grid unless marked **fail**.
+
+| Case and logged RPE in order | Before set 2 | Before set 3 | Next visit and displayed reason |
+| --- | --- | --- | --- |
+| E · B 7/7/8 | Keep | 102.5 × 6, two easier sets | 102.5 × 6 each, all reps completed |
+| H · same 7/7/8 | Keep | 102.5 × 6, same reason | 100 × 7 each, add reps toward 10 |
+| T · B 9.5/8/8 | 100 × 6, use suggested rest because harder than planned | Keep | 100 × 6 each, says reps were missing **(clarity fail)** |
+| M · B 5/6/6 reps, 10/8/8 | 90 × 6, logged 5 of 6 | Keep | 100 × 6 each, retry missed reps |
+| U · B all effort blank | Keep | Keep | 100 × 6 each, log reserve before adding load |
+| R · reduced B 7/7/8 after full 97.5 × 6 × 3 at 8 | Keep | Keep, increases disabled | 100 × 6 each, completed the prior full prescription. Reduced entry excluded |
+| P · B 6/6/5 reps at 8/8/10 for four weeks | Keep each week | Keep each week, miss comes last | Repeat 100 after weeks 1–2, reset to 90 after weeks 3–4 for consecutive misses |
+| A · curls 10 reps, 7/7/8 | Keep | 20 × 11, two easier sets | 20 × 11 each, build reps toward 12 |
+| C · curls 12 reps, 7/7/8 | Keep | Review weight or reps, no replacement | 20 × 12 each, jump too large even at 8 reps |
+
+No timer extension follows T. The athlete sees a cue to take the existing rest. On load changes
+Train asks the athlete to check availability. C cannot add a rep within range or take the 25% step
+within the 5% live limit. The next-session check separately compares estimated demand at 25 × 8
+with 20 × 12. In A the explanation predicts a weight increase at 12 that C blocks.
+
+P deliberately ignores the first reset. `StallDetection` compares weeks 2–4 with week 1.
+The best estimated maximum stays flat and the last set misses by one rep each week.
+Plan's first suggestion is conditional on equipment, a 1.25 kg jump **(feasibility fail)**.
+The 90 kg target fits. The other stall options are double progression, a variation for 3–4 weeks
+and a 10% lift reduction. The suggestion list and the logger's reset answer different questions.
+
+### Same work through the comparators
+
+Each pair of Helms entries gives the load before sets 2 and 3. “Free” means the current weight
+is allowed and the athlete can choose another in range. For an explicit comparison use the
+same 100 kg when free. Each calculation starts from the actual set at 100 kg even after a
+declined reduction. Liftoscript outputs are per set for the following exposure. SBS reserve
+values use 10 minus RPE, counting 9.5 as zero per Helms. We choose a stop
+threshold of two reps in reserve for the SBS Strength example and stop on reaching it or lower.
+The first stop ends that path. The final-set variants independently read the actual third set.
+
+| Case | Helms 6–8 / 8–10 (kg) | Liftoscript next | SBS Strength first stop / last reserve / fixed reps |
+| --- | --- | --- | --- |
+| E, H | Free, free / 104, 104 **off grid** | Linear 102.5 × 6, double 100 × 7 | Set 3 / 2 / complete |
+| T | 94 **off grid**, free / free, free | 102.5 × 6, reps met | Set 1 / 2 / complete |
+| M | 88 **off grid**, free / 96 **off grid**, free | 100 × 6, one short | Set 1 / 2 / short |
+| U | Unavailable both sets, no effort | 102.5 × 6, reps met | Unknown / unknown / complete |
+| R | Same arithmetic as E if treated as normal | 102.5 × 6 if counted | Set 3 / 2 / complete if counted |
+| P | Free, free in both bands each week | 100 × 6 after every miss | Set 1 / 0 / short each week |
+| A | Outside trial. Same arithmetic as E on 20 kg gives free or 20.8 **off grid** twice | 20 × 11 | Set 3 / 2 / complete |
+| C | Same extrapolation as A | 25 × 8, ceiling cleared, fits | Set 3 / 2 / complete |
+
+H uses the bench prescription for the within-session calculation. Exercise priority and the rep
+range do not enter the trial's formula. P ends on a miss, so no fourth set exists to adjust.
+The two Helms schedules illustrate sensitivity to the band. Only the 6–8 schedule matches the
+early week and only the 8–10 schedule matches week 6. The fixed four-week plateau, reduced-day
+flag and accessory prescription have no equivalent in that trial.
+
+The SBS last reserve column supplies the input for both Last Set RIR and Linear Progression.
+For E and T it is identical despite opposite first sets. The fixed-rep column tests the Novice
+Hypertrophy completion criterion with the same prescription. A final miss in P does not establish
+a programmed failure test. Both failure variants are unavailable throughout. SBS publishes no
+reduced-day exclusion on the overview. No SBS row determines an exact next weight, rep change,
+rest duration or equipment fit from these inputs alone. The SBS summary and pinned Liftoscript examples
+leave between-set load decisions open. A missing comparison earns no agreement credit.
+
+### Decisions for the findings review
+
+**Pass** means the proposal fits the stated constraint. **Fail** identifies a specific mismatch.
+**Unavailable** means the observation or rule is missing. The nine cases pass the grid check for
+the live and following workout targets. Plan's conditional microload in P fails on this grid.
+T and A → C fail the explanation check. Symptoms and effects on strength and size are unavailable
+in every case. These checks cover healthy adults who can complete straight working sets.
+
+- **Keep E/H's next-visit distinction and A/C's equipment limits.** The
+  [ACSM overview](https://pubmed.ncbi.nlm.nih.gov/41843416/) in healthy adults favors relatively
+  heavy loads for maximal strength and higher weekly volume for growth. No maximum or weekly dose
+  was supplied, so whether these lifters meet those conditions is unavailable. The matched pair
+  changes focus and scheme together. The next-target calculation uses the scheme. Both get the same live offer. A curl can add a rep where a 25% jump is too
+  large. The pinned double example would take that jump at C. The [progression evidence](../evidence.md#progression-engine)
+  supports both ways to progress. The exact rep ranges, effort tolerance of 0.5 and 5% demand limit
+  are coaching choices.
+- **Test further before changing E/H increases or M reductions.** Helms studied trained men
+  performing squat and bench under supervision. A 7 can be within range or too easy. The miss rule
+  also depends on the band. The two-set gate, 5% increase ceiling, 10% immediate cut and RPE 8
+  default are [coaching choices](../evidence.md#intra-session-adjustment--heuristic).
+  Compare overrides, misses and subsequent effort for increases and decreases separately in the
+  [iPhone pilot](https://github.com/droidsam1/overreach/issues/520) and [aggregate replay](https://github.com/droidsam1/overreach/issues/845).
+- **Keep T's rest cue and M's immediate option.** The
+  [IUSCA position stand](https://journal.iusca.org/index.php/Journal/article/download/81/140/5323#page=11)
+  for athletic hypertrophy allows shorter recovery for isolation work than multi-joint work.
+  With no elapsed rest in the input, T provides no basis for adding a specific duration.
+  Test longer rest against load reduction in comparable trained lifters with measured rest.
+  [Pilot](https://github.com/droidsam1/overreach/issues/520) and [aggregate outcomes](https://github.com/droidsam1/overreach/issues/845)
+  can flag repeated overshoots. A timed comparison needs additional observations.
+- **Keep U and R conservative.** Rep completion alone advances the pinned linear example.
+  SBS's reserve-based programs depend on an effort estimate. An unrated set leaves that input
+  unknown. A deliberately easier day also makes an unreliable baseline for a regular day.
+  Both guards are product choices for athletes who omit ratings or shorten a session.
+- **Propose clearer advice for T and A → C.** For linear lifters who completed all reps, name the
+  high effort that prevented progression. For athletes on coarse stacks, qualify the increase
+  by the available step. The replay contradicts the current explanations even before field testing.
+- **Propose checking the increment before offering P's smaller step in Plan.** Show the feasible
+  rep-range option first when the grid is known to exclude microloading. Keep the conditional
+  wording for unknown equipment. **Test further** before changing the three-miss, 10% reset.
+  The pinned linear example can repeat indefinitely. Neither it nor the
+  [stall heuristics](../evidence.md#stall-heuristics) establish which choice gets stalled lifters
+  progressing sooner. Follow comparable exposures longitudinally. The
+  [pilot](https://github.com/droidsam1/overreach/issues/520) and [aggregate replay](https://github.com/droidsam1/overreach/issues/845)
+  cover immediate outcomes only.
 
 ## Repeated effort differences between sessions
 
