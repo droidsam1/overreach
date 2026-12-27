@@ -2891,6 +2891,23 @@
         }
       }
     },
+    "Ask a training question": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta sobre tu entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta sobre o teu adestramento"
+          }
+        }
+      }
+    },
     "Asks the AI to send the whole plan again with your note. Nothing was saved.": {
       "extractionState": "manual",
       "localizations": {
@@ -4021,6 +4038,23 @@
         }
       }
     },
+    "Cancel request": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar solicitud"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar solicitude"
+          }
+        }
+      }
+    },
     "Card": {
       "extractionState": "manual",
       "localizations": {
@@ -4238,6 +4272,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambia a énfase muscular principal. Non se confirmou que manteña o obxectivo."
+          }
+        }
+      }
+    },
+    "Chat with your server (Beta)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chatear con tu servidor (Beta)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chatear co teu servidor (Beta)"
           }
         }
       }
@@ -5734,6 +5785,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirmar informe"
+          }
+        }
+      }
+    },
+    "Confirm server and context": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar servidor y contexto"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar servidor e contexto"
           }
         }
       }
@@ -8097,6 +8165,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Declarar un bloque indica á app que unha serie de sesións parecidas é intencionada."
+          }
+        }
+      }
+    },
+    "Decline": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexeitar"
           }
         }
       }
@@ -17383,6 +17468,23 @@
         }
       }
     },
+    "Model reply": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respuesta del modelo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resposta do modelo"
+          }
+        }
+      }
+    },
     "Model server (Beta)": {
       "extractionState": "manual",
       "localizations": {
@@ -22992,6 +23094,23 @@
         }
       }
     },
+    "Preview shared context": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa del contexto compartido"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa do contexto compartido"
+          }
+        }
+      }
+    },
     "Previous leg session: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -23481,6 +23600,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proposta: {1} das series de traballo habituais, arredor dun {2} menos de carga, RPE máximo {3}."
+          }
+        }
+      }
+    },
+    "Prose training advice has not been validated.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los consejos de entrenamiento en prosa no se han validado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os consellos de adestramento en prosa non se validaron."
           }
         }
       }
@@ -26426,6 +26562,23 @@
         }
       }
     },
+    "Review the data and instructions sent to this server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa los datos e instrucciones que se enviarán a este servidor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa os datos e instrucións que se enviarán a este servidor."
+          }
+        }
+      }
+    },
     "Review the localized pain or soreness I reported in my check-ins. Weigh it with my HRV, resting heart rate, sleep, check-ins and recent strength sessions and runs. Tell me whether to train, modify exercises, pause running or see a clinician. Do not diagnose. If painGuidance in the data is more cautious than your reading, follow it.": {
       "extractionState": "manual",
       "localizations": {
@@ -28177,6 +28330,23 @@
         }
       }
     },
+    "Send question": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar pregunta"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar pregunta"
+          }
+        }
+      }
+    },
     "Separate other names with commas. Search and imports use them too.": {
       "extractionState": "manual",
       "localizations": {
@@ -28190,6 +28360,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Separa os outros nomes con comas. Tamén se usan na busca e nas importacións."
+          }
+        }
+      }
+    },
+    "Server chat (Beta)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat del servidor (Beta)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat do servidor (Beta)"
           }
         }
       }
@@ -28755,6 +28942,23 @@
         }
       }
     },
+    "Share with your server": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir con tu servidor"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir co teu servidor"
+          }
+        }
+      }
+    },
     "Share your data with ChatGPT or Claude and bring routines back.": {
       "extractionState": "manual",
       "localizations": {
@@ -28802,6 +29006,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comparte o teu adestramento ou importa un plan"
+          }
+        }
+      }
+    },
+    "Shared context": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto compartido"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto compartido"
           }
         }
       }
@@ -32597,6 +32818,40 @@
         }
       }
     },
+    "The model on your server wrote these replies. Overreach did not check them. They are not a diagnosis or medical advice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo de tu servidor escribió estas respuestas. Overreach no las verificó. No son un diagnóstico ni consejos médicos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modelo do teu servidor escribiu estas respostas. Overreach non as comprobou. Non son un diagnóstico nin consellos médicos."
+          }
+        }
+      }
+    },
+    "The model server could not answer. Check the connection and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor del modelo no pudo responder. Comprueba la conexión e inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor do modelo non puido responder. Comproba a conexión e téntao de novo."
+          }
+        }
+      }
+    },
     "The next load is a large jump even at the low end of the range. Repeat or adjust your rep range.": {
       "extractionState": "manual",
       "localizations": {
@@ -32950,6 +33205,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O servidor non ten modelos dispoñibles. Carga primeiro un modelo."
+          }
+        }
+      }
+    },
+    "The server may have received only part of the context. Increase the server's context size and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que el servidor solo recibiera parte del contexto. Aumenta su tamaño de contexto e inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É posible que o servidor só recibise parte do contexto. Aumenta o seu tamaño de contexto e téntao de novo."
           }
         }
       }
@@ -39767,6 +40039,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O teu progreso"
+          }
+        }
+      }
+    },
+    "Your question": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu pregunta"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa pregunta"
           }
         }
       }

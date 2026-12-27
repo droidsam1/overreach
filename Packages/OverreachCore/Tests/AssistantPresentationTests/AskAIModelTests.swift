@@ -250,6 +250,12 @@ struct AskAIModelTests {
         #expect(model.fileURL == nil)
         model.confirmPreview()
         let selected = try sharedPack(#require(model.fileURL))
+        let selectedChat = try #require(model.chatContext)
+        #expect(selectedChat.report == model.previewMessage)
+        let expectedAnalysis = AthleteAnalysisBuilder.build(
+            selected, calendar: calendar, sharedGroups: model.metricGroups
+        )
+        #expect(try AthleteAnalysisMessage.decode(Data(selectedChat.analysis.utf8)) == expectedAnalysis)
         #expect(selected.dailyMetrics.first?.hrvMs == 47)
         #expect(selected.dailyMetrics.first?.sleepSeconds == nil)
         #expect(selected.dailyMetrics.first?.acuteLoad == nil)
@@ -262,6 +268,13 @@ struct AskAIModelTests {
         #expect(model.fileURL == nil)
         model.confirmPreview()
         let movement = try sharedPack(#require(model.fileURL))
+        let withheldChat = try #require(model.chatContext)
+        #expect(withheldChat != selectedChat)
+        #expect(withheldChat.report == model.previewMessage)
+        let withheldAnalysis = AthleteAnalysisBuilder.build(
+            movement, calendar: calendar, sharedGroups: model.metricGroups
+        )
+        #expect(try AthleteAnalysisMessage.decode(Data(withheldChat.analysis.utf8)) == withheldAnalysis)
         #expect(movement.walks?.first?.distanceMeters == 800)
         #expect(movement.walks?.first?.averageHeartRate == nil)
         #expect(movement.strengthRecordings == nil)
