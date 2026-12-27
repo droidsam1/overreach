@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude Code PreToolUse hook: deny direct writes to the coaching benchmark manifest.
+"""Claude Code PreToolUse hook: deny direct writes to protected coaching benchmark files.
 
 Covered: Edit, Write and MultiEdit; in Bash, output redirections, tee, cp, mv, rm, truncate, dd, install
 and in-place sed, including after a literal `cd`. Not covered: the PowerShell tool, git, scripts and
@@ -16,8 +16,10 @@ import shlex
 import sys
 
 PROTECTED = Path(__file__).resolve().parents[2] / "scripts/fixtures/coaching-benchmark/manifest.json"
-REASON = ("Denied: scripts/fixtures/coaching-benchmark/manifest.json is protected from direct edits. "
+REASON = ("Denied: coaching benchmark files are protected from direct edits. "
+          "For contexts, edit and run scripts/build-benchmark-contexts.py. "
           "Ask the user before changing the benchmark manifest.")
+GENERATOR = PROTECTED.parents[2] / "build-benchmark-contexts.py"
 PUNCTUATION = "();<>|&\n"
 KEYWORDS = {"{", "!", "if", "then", "elif", "else", "while", "until", "do"}
 
@@ -33,6 +35,14 @@ def protected(path, cwd):
     # Any checkout: sessions often work in sibling worktrees of the one that registered the hook.
     tail = PROTECTED.parts[-4:]
     if os.path.normcase(Path(*target.parts[-4:])) == os.path.normcase(Path(*tail)):
+        return True
+    # Match contexts in any checkout, but only when this hook's generator exists.
+    parts = tuple(os.path.normcase(part) for part in target.parts)
+    contexts = tuple(os.path.normcase(part) for part in (*PROTECTED.parts[-4:-1], "contexts"))
+    if GENERATOR.is_file() and any(
+        parts[index:index + len(contexts)] == contexts
+        for index in range(len(parts) - len(contexts))
+    ):
         return True
     try:
         return target.samefile(PROTECTED)

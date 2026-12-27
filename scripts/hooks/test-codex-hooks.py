@@ -22,12 +22,15 @@ class CodexHooksTests(unittest.TestCase):
             (f"*** Begin Patch\n*** Update File: {MANIFEST}\n*** End Patch", 2),
             (f"*** Add File: other.json\n*** Move to: {MANIFEST}", 2),
             (f"*** Delete File: {MANIFEST}", 2),
+            ("*** Update File: scripts/fixtures/coaching-benchmark/contexts/test.json", 2),
             ("*** Add File: docs/example.md\n+hello", 0),
         ):
             with self.subTest(command=command):
                 result = self.run_event({"tool_name": "apply_patch", "tool_input": {"command": command}})
                 self.assertEqual(result.returncode, expected, result.stderr)
-        for command, expected in ((f"echo x > {MANIFEST}", 2), (f"cat {MANIFEST}", 0)):
+        for command, expected in ((f"echo x > {MANIFEST}", 2), (f"cat {MANIFEST}", 0),
+                                  ("echo x > scripts/fixtures/coaching-benchmark/contexts/test.json", 2),
+                                  ("python3 scripts/build-benchmark-contexts.py", 0)):
             result = self.run_event({"tool_name": "Bash", "tool_input": {"command": command}})
             self.assertEqual(result.returncode, expected, result.stderr)
 
