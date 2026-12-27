@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from priority_queue import ready_issues
+from priority_queue import ready_issues, unlisted_issues
 
 spec = importlib.util.spec_from_file_location("claim_task", Path(__file__).with_name("claim-task.py"))
 selector = importlib.util.module_from_spec(spec)
@@ -112,7 +112,7 @@ class PriorityQueueTests(unittest.TestCase):
             selector, "next_task", side_effect=[(first, []), (second, [])]
         ), patch.object(selector, "claim", side_effect=[initial, next_claim]), patch.object(
             selector, "open_pulls", return_value=[]
-        ), patch.object(selector.claims, "gh", side_effect=[{"state": "closed"}, {"state": "open"}]), patch.object(
+        ), patch.object(selector.claims, "gh", side_effect=[[], {"state": "closed"}, {"state": "open"}]), patch.object(
             selector, "withdraw"
         ) as withdraw:
             self.assertEqual(selector.main(), 0)
@@ -122,6 +122,21 @@ class PriorityQueueTests(unittest.TestCase):
     def test_ready_rows_keep_their_order_and_ignore_delivery_history(self):
         markdown = queue(row(1, 8), row(2, 2), "", "## Shipped", row(1, 9))
         self.assertEqual([task.number for task in ready_issues(markdown)], ["8", "2"])
+
+    def test_unlisted_open_issues_follow_the_queue_unless_held(self):
+        held = "- [#9](https://github.com/droidsam1/overreach/issues/9) - Later."
+        markdown = queue(row(1, 8), "", "## Deferred", "", held)
+        opened = [
+            {"number": 12, "title": "Newer", "author_association": "COLLABORATOR"},
+            {"number": 8, "title": "Queued", "author_association": "OWNER"},
+            {"number": 9, "title": "Held", "author_association": "OWNER"},
+            {"number": 10, "title": "Decide", "labels": [{"name": "question"}], "author_association": "OWNER"},
+            {"number": 11, "title": "A pull", "pull_request": {}, "author_association": "OWNER"},
+            {"number": 7, "title": "Older", "author_association": "OWNER"},
+            {"number": 13, "title": "Outside", "author_association": "NONE"},
+            {"number": 14, "title": "Device check: iPhone", "author_association": "OWNER"},
+        ]
+        self.assertEqual([issue.number for issue in unlisted_issues(markdown, opened)], ["7", "12"])
 
     def test_rejects_rows_with_ambiguous_or_duplicate_issues(self):
         invalid = (
@@ -170,6 +185,8 @@ class PriorityQueueTests(unittest.TestCase):
             with self.subTest(status=status), contextlib.redirect_stdout(io.StringIO()) as output, patch.object(
                 sys, "argv", ["claim-task.py", "--next", "--dry-run"]
             ), patch.object(selector.claims, "repository", return_value=("droidsam1", "overreach")), patch.object(
+                selector.claims, "gh", return_value=[]
+            ), patch.object(
                 selector, "git", return_value=queue(row(1, 8))
             ), patch.object(selector, "stale_selector_files", return_value=[]), patch.object(
                 selector, "next_task", return_value=(selection, ["SKIP #7 - closed"])
@@ -180,6 +197,24 @@ class PriorityQueueTests(unittest.TestCase):
                 self.assertTrue(output.getvalue().startswith(first_line))
                 self.assertIn("SKIP #7 - closed", output.getvalue())
                 claim.assert_not_called()
+
+    def test_dry_run_offers_an_unlisted_issue_when_the_queue_is_empty(self):
+        opened = [{"number": 7, "title": "Unlisted", "author_association": "OWNER"}]
+
+        def github(path, paginate=False):
+            if path == f"{ISSUES}/7":
+                return {"state": "open"}
+            return opened if path == "repos/droidsam1/overreach/issues?state=open&per_page=100" else []
+
+        with contextlib.redirect_stdout(io.StringIO()) as output, patch.object(
+            sys, "argv", ["claim-task.py", "--next", "--dry-run"]
+        ), patch.object(selector.claims, "repository", return_value=("droidsam1", "overreach")), patch.object(
+            selector, "git", return_value=queue()
+        ), patch.object(selector, "stale_selector_files", return_value=[]), patch.object(
+            selector, "open_pulls", return_value=[]
+        ), patch.object(selector.claims, "gh", side_effect=github):
+            self.assertEqual(selector.main(), 0)
+        self.assertIn("NEXT #7", output.getvalue())
 
     def test_dry_run_rejects_an_explicit_claim_before_running_git(self):
         with patch.object(sys, "argv", ["claim-task.py", "--none", "maintenance", "--dry-run"]), patch.object(

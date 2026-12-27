@@ -6,7 +6,7 @@ This script keeps it to seconds and resolves the race the same way for everyone:
 (scripts/check-task-claim.py applies the same rule in CI).
 
 Usage:
-  scripts/claim-task.py --next                 # first unclaimed task in "Ready to implement"
+  scripts/claim-task.py --next                 # first unclaimed "Ready to implement" task, then unlisted issues
   scripts/claim-task.py <issue URL | #N | docs/<file>.md#anchor>
   scripts/claim-task.py --none "<reason>"      # work outside the backlog (a user request)
 Options:
@@ -32,7 +32,7 @@ import sys
 import time
 from pathlib import Path
 
-from priority_queue import ready_issues
+from priority_queue import ready_issues, unlisted_issues
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("check_task_claim", ROOT / "scripts/check-task-claim.py")
@@ -218,7 +218,11 @@ def main():
             pull = claim(owner, repo, f"none — {args.none}", args, slugify(args.none))
             print(f"CLAIMED none #{pull['number']} {pull['branch']}")
             return 0
-        priorities = ready_issues(git("show", "origin/main:docs/priorities.md")) if args.next else []
+        priorities = []
+        if args.next:
+            markdown = git("show", "origin/main:docs/priorities.md")
+            open_issues = claims.gh(f"repos/{owner}/{repo}/issues?state=open&per_page=100", paginate=True)
+            priorities = ready_issues(markdown) + unlisted_issues(markdown, open_issues)
         skip = set()
         remaining = args.batch or 1
         races = 0
@@ -228,7 +232,7 @@ def main():
                 task, skipped = next_task(owner, repo, priorities, skip)
                 if args.dry_run or task is None:
                     if task is None:
-                        print("NONE - no task is currently available in docs/priorities.md.")
+                        print("NONE - nothing claimable: open issues are claimed, blocked, umbrellas, held or excluded (docs/priorities.md).")
                     else:
                         print(f"NEXT #{task.number}\n{task.row}")
                     for reason in skipped:
