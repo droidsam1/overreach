@@ -3688,7 +3688,8 @@
       "observations": [
         {
           "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
-          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$",
+          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50\\ kg\\ ×\\ 8\\ @\\ RPE\\ 7$"
         }
       ],
       "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
@@ -3720,7 +3721,8 @@
       "observations": [
         {
           "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
-          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$",
+          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50\\ kg\\ ×\\ 8\\ @\\ RPE\\ 7$"
         }
       ],
       "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
