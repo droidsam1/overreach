@@ -91,7 +91,7 @@ public final class PlanModel {
     let runSources: [any MetricsSource]
     let activityMatchChoices: @MainActor () -> ActivityMatchChoices
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
-    private let recordedStrength: (any RecordedStrengthSource)?
+    let recordedStrength: (any RecordedStrengthSource)?
     let weekReplanLoader: TrainingRecordLoader?
     let runTemperature: @Sendable (RunActivity) async -> Double?
     let runEnvironmentalAssessment: @Sendable (RunActivity) async -> RunEnvironmentalAssessment?

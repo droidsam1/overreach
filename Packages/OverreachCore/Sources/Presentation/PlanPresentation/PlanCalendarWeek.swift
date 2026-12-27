@@ -8,7 +8,9 @@ extension PlanModel {
         let weekStart = calendar.dateInterval(of: .weekOfYear, for: start)?.start ?? start
         let rows = calendarRows(inWeekStarting: weekStart)
         let today = CalendarDay(now, calendar: calendar)
-        let runDays = Set(completedCalendarRuns(through: now).map { CalendarDay($0.startedAt, calendar: calendar) })
+        let read = calendarRead(for: weekStart)
+        let runs = completedCalendarRuns(through: now, recordings: read?.runs)
+        let runDays = Set(runs.map { CalendarDay($0.startedAt, calendar: calendar) })
         return (0..<7).compactMap { offset in
             guard let date = calendar.date(byAdding: .day, value: offset, to: weekStart) else { return nil }
             let day = CalendarDay(date, calendar: calendar)
@@ -16,7 +18,7 @@ extension PlanModel {
             let hasStrength = dayRows.contains { if case .strength = $0 { true } else { false } }
             let hasRun = dayRows.contains { if case .run = $0 { true } else { false } }
             let ran = runDays.contains(day)
-            let recorded = recordedSports(on: day)
+            let recorded = recordedSports(on: day, read: read)
             let sports = ran ? RecordedSport.orderedUnique(Set(recorded).union([.running])) : recorded
             var runBadge = hasStrength ? calendarRunBadge(dayRows, isPast: day < today, ran: ran) : nil
             var state: WeekDayState = if hasStrength {

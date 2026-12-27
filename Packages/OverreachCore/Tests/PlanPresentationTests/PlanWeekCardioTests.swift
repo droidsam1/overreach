@@ -66,5 +66,7 @@ struct PlanWeekCardioTests {
         let day = CalendarDay(old, calendar: calendar)
         let detail = model.weekDayDetails(inWeekStarting: old).first { $0.id == day }
         #expect(detail?.activities.first?.title == CardioActivity.Kind.cycling.recordedSport.displayName)
+        let cell = model.calendarWeekDays(inWeekStarting: old).first { $0.id == day }
+        #expect(cell?.state == .cardioDone)
     }
 }

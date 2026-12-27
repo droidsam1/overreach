@@ -8,6 +8,7 @@ struct CalendarWeekRead {
     let runs: [RunActivity]
     let cardio: [CardioActivity]
     let sessions: [StrengthSession]
+    let strengthDays: Set<CalendarDay>
 }
 
 extension PlanModel {
@@ -24,14 +25,26 @@ extension PlanModel {
         )
         let cardio = await reader.readCardioActivities(from: interval.start, to: end)
         let sessions = try? await workouts.sessions(from: interval.start, to: end)
+        let recordings = await recordedStrength?.strengthActivities(from: interval.start, to: end) ?? []
         guard !Task.isCancelled, calendarWeekReadID == id else { return }
+        let completed = (sessions ?? []).filter { $0.isCompleted(through: now) }
+        let strengthDays = recordedStrengthDays(completed, recordings: recordings, through: now)
         calendarWeekRead = CalendarWeekRead(start: interval.start, end: interval.end,
                                             runs: runs.activities, cardio: cardio.value,
-                                            sessions: sessions ?? [])
+                                            sessions: sessions ?? [], strengthDays: strengthDays)
     }
 
     func calendarRead(for date: Date) -> CalendarWeekRead? {
         guard let read = calendarWeekRead, date >= read.start, date < read.end else { return nil }
         return read
+    }
+
+    func recordedSports(on day: CalendarDay, read: CalendarWeekRead?) -> [RecordedSport] {
+        guard let read else { return recordedSports(on: day) }
+        var sports = Set(read.cardio.filter {
+            CalendarDay($0.startedAt, calendar: calendar) == day
+        }.map(\.kind.recordedSport))
+        if read.strengthDays.contains(day) { sports.insert(.strength) }
+        return RecordedSport.orderedUnique(sports)
     }
 }

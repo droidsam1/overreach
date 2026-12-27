@@ -195,17 +195,18 @@ extension PlanModel {
             .map { $0.1 }
     }
 
-    func completedCalendarRuns(through now: Date) -> [RunActivity] {
+    func completedCalendarRuns(through now: Date, recordings: [RunActivity]? = nil) -> [RunActivity] {
+        let recordings = recordings ?? recentRuns
         let linked = profile.goal?.scheduledRuns.filter { $0.purpose != .rest && !$0.isPostponed }
             .compactMap(\.completion) ?? []
-        let missing = linked.filter { completion in !recentRuns.contains(where: { completion.matches($0) }) }
+        let missing = linked.filter { completion in !recordings.contains(where: { completion.matches($0) }) }
         let snapshots = missing.map { completion in
             RunActivity(
                 id: completion.activityID, source: completion.source, startedAt: completion.startedAt,
                 durationSeconds: completion.durationSeconds, distanceMeters: completion.distanceMeters ?? 0
             )
         }
-        return (recentRuns + snapshots).filter { run in
+        return (recordings + snapshots).filter { run in
             run.durationSeconds.isFinite && run.durationSeconds >= 0
                 && run.startedAt.addingTimeInterval(run.durationSeconds) <= now
         }

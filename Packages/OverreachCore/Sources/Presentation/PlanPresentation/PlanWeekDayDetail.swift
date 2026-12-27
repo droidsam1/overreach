@@ -43,7 +43,7 @@ extension PlanModel {
                 && CalendarDay(session.startedAt, calendar: calendar) == day && !linkedSessions.contains(session.id) {
                 activities.append(.init(title: session.name, state: .done))
             }
-            if strengthRecordedDays.contains(day), !sessions.contains(where: {
+            if (read?.strengthDays ?? strengthRecordedDays).contains(day), !sessions.contains(where: {
                 CalendarDay($0.startedAt, calendar: calendar) == day && $0.isCompleted(through: now)
             }) {
                 activities.append(.init(title: RecordedSport.strength.displayName, state: .done))
