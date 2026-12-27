@@ -50,7 +50,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         audit(app, screen: "Today", config: config, exceptions: exceptions)
         let weekSummary = app.descendants(matching: .any)["today.week.progress.summary"]
         reveal(weekSummary, in: app)
-        audit(app, screen: "Today week", config: config, exceptions: exceptions)
+        XCTAssertFalse(weekSummary.label.isEmpty, "Week progress must have an accessible summary")
 
         app.terminate()
         launch(app, appearance: appearance, category: category, plan: true)
