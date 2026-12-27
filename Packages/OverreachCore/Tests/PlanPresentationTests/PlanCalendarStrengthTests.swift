@@ -14,9 +14,10 @@ private struct CalendarStrengthSource: RecordedStrengthSource {
 private struct CalendarCardioSource: MetricsSource {
     let kind = DataSourceKind.garmin
     let cardio: [CardioActivity]
+    var recordedRuns: [RunActivity] = []
     func isAvailable() async -> Bool { true }
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
-    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { recordedRuns }
     func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity] { cardio }
 }
 
@@ -53,5 +54,42 @@ struct PlanCalendarStrengthTests {
         #expect(cell.recordedSports.contains(.strength))
         #expect(cell.recordedSports.count == (cardio == nil ? 1 : 2))
         #expect(!cell.accessibilityLabel.contains("Rest, not logged"))
+    }
+
+    /// The calendar and the Plan week strip answer alike, with and without a recorded ride.
+    @Test(arguments: [false, true])
+    func recordedLiftAndRunShowBothOnTheCalendarAndTheStrip(rides: Bool) async throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        calendar.firstWeekday = 2
+        let now = Date(timeIntervalSince1970: 1_790_172_800)
+        let day = CalendarDay(now, calendar: calendar).adding(days: -1, calendar: calendar)
+        let start = day.startDate(in: calendar).addingTimeInterval(10 * 3_600)
+        let lift = CalendarStrengthSource(activity: RecordedStrengthActivity(
+            id: "lift", source: .garmin, startedAt: start, durationSeconds: 1_800
+        ))
+        let run = RunActivity(
+            id: "run", source: .garmin, startedAt: start, durationSeconds: 1_500, distanceMeters: 4_000
+        )
+        let ride = CardioActivity(
+            id: "ride", source: .garmin, kind: .cycling, name: "Ride", startedAt: start, durationSeconds: 1_200
+        )
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: TrainingGoal(kind: .hybrid)))
+        let model = PlanModel(
+            profiles: store, workouts: store, exercises: store, progression: store, routines: store,
+            clock: { now }, calendar: calendar,
+            runSources: [CalendarCardioSource(cardio: rides ? [ride] : [], recordedRuns: [run])],
+            recordedStrength: lift
+        )
+        await model.load()
+
+        let cell = try #require(model.calendarWeekDays(inWeekStarting: now).first { $0.id == day })
+        let strip = try #require(model.weekDays.first { $0.id == day })
+        for shown in [cell, strip] {
+            #expect(shown.state == .bothDone)
+            #expect(shown.recordedSports.contains(.running))
+            #expect(shown.accessibilityLabel.contains("Strength and run done"))
+        }
     }
 }

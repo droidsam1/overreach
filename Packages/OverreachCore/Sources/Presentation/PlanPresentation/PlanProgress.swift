@@ -195,7 +195,7 @@ extension PlanModel {
             .map { $0.1 }
     }
 
-    private func completedCalendarRuns(through now: Date) -> [RunActivity] {
+    func completedCalendarRuns(through now: Date) -> [RunActivity] {
         let linked = profile.goal?.scheduledRuns.filter { $0.purpose != .rest && !$0.isPostponed }
             .compactMap(\.completion) ?? []
         let missing = linked.filter { completion in !recentRuns.contains(where: { completion.matches($0) }) }
