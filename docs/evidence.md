@@ -2236,3 +2236,18 @@ pace from these methods as fact.
 An athlete can opt into a named repeat-easy protocol and confirm similar route, grade and weather, and that the run was not part of intentional progression, when recording whole-session CR-10 effort. Compare at least four earlier ratings from days 15–42 with at least two recent ratings from the last 14 days; recent median must be at least 2 points higher. Reports without a confirmed protocol, a valid self-reported RPE, or conditions/progression confirmation do not count. Duplicate source recordings are merged; races, time trials, run/walk sessions, and mismatched duration, distance, run kind or known treadmill grade are excluded. Missing grade metadata is only comparable when missing on both runs. No weather or route measurement is available, so athlete confirmation remains a weak comparability claim and the cue asks the runner to review conditions. These sample counts, windows and threshold are unvalidated heuristics; the cue does not diagnose fatigue or change a plan.
 
 The evidence is indirect: Roete et al. (2021) found possible RPE changes in small overload studies, with mixed results across running intensities; it does not validate this everyday comparison. See [the systematic review](https://pure.rug.nl/ws/files/179018414/A_Systematic_Review_on_Markers_of_Functional_Overreaching_in_Endurance_Athletes.pdf), [Saw et al.](https://bjsm.bmj.com/content/50/5/281), and [Duignan et al.](https://doi.org/10.4085/1062-6050-0528.19). Reviewed 2026-12-12.
+
+### `continuous-run-plan-step` — heuristic
+
+Plan evaluation compares a prescribed continuous distance with the longest known continuous stretch in the previous
+28 days plus the 250 m step used by `run-walk-progression`. It warns above that step and reports the check as
+unavailable without measured splits or a declared continuous run. Structured repetitions and duration-only
+prescriptions are left unchecked because their continuous distance is unknown.
+
+**Evidence review.** The [2025 cohort](https://doi.org/10.1136/bjsports-2024-109380) studied total session distance
+over 30 days, so it cannot validate this continuous-stretch threshold. The [systematic review](https://pubmed.ncbi.nlm.nih.gov/30534459/)
+found limited evidence for load changes and injury. The 250 m step and 28-day comparison remain product heuristics,
+not a demonstrated safe increase. The warning is advisory and does not change progression or readiness.
+Reviewed 2026-12-27.
+
+The next progression stretch is also accepted when the app removes the last walk break.

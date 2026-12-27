@@ -1,0 +1,48 @@
+@testable import AIExchange
+import Analytics
+import Domain
+import Foundation
+import Testing
+
+struct ContinuousRunReviewTests {
+    private let calendar = Calendar(identifier: .gregorian)
+    private let today = CalendarDay(year: 2027, month: 1, day: 4)
+
+    private func review(
+        distance: Int, known: Bool = true, repetitions: Int? = nil, total: Double = 1_000
+    ) -> [PlanEvaluation.Diagnostic] {
+        let start = today.adding(days: -3, calendar: calendar).startDate(in: calendar)
+        let splits = RunWalkSplits.Part(distanceMeters: 1_000, durationSeconds: 400, segments: 1,
+                                       longestSegmentMeters: 1_000)
+        let run = RunActivity(id: "run", source: .garmin, startedAt: start, durationSeconds: 400,
+                              distanceMeters: total, runWalk: known ? .init(running: splits) : nil)
+        let prescription = PlannedRun.Prescription(repetitions: repetitions)
+        let planned = PlannedRun(day: today, purpose: .easy, distanceMeters: distance, prescription: prescription)
+        var goal = TrainingGoal(kind: .hybrid)
+        goal.setRunningSchedule([planned])
+        let snapshot = PlanEvaluationSnapshot(today: today, calendar: calendar, exercises: [],
+                                              profile: AthleteProfile(goal: goal), runs: [run])
+        return PlanProjection(snapshot, history: PlanEvaluationHistory(snapshot)).continuousRunReview
+    }
+
+    @Test(arguments: [999, 1_250])
+    func atOrBelowTheStepPasses(_ distance: Int) {
+        #expect(review(distance: distance).isEmpty)
+    }
+
+    @Test func aboveTheStepWarns() {
+        let warnings = review(distance: 1_251)
+        #expect(warnings.first?.code == "continuousRunIncrease")
+        #expect(warnings.first?.evidence?.key == "continuous-run-plan-step")
+    }
+
+    @Test func appCanRemoveTheLastWalkBreak() {
+        #expect(review(distance: 1_400, total: 1_300).isEmpty)
+        #expect(review(distance: 1_401, total: 1_300).first?.code == "continuousRunIncrease")
+    }
+
+    @Test func missingContinuityIsUnavailableAndIntervalsAreSkipped() {
+        #expect(review(distance: 2_000, known: false).first?.code == "continuousRunUnavailable")
+        #expect(review(distance: 2_000, repetitions: 4).isEmpty)
+    }
+}

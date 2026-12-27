@@ -33,7 +33,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 42. [#925](https://github.com/droidsam1/overreach/issues/925) — Add the adapter for a user-run model server.
 43. [#926](https://github.com/droidsam1/overreach/issues/926) — Configure and test that server.
 44. [#927](https://github.com/droidsam1/overreach/issues/927) — Chat with it over the consented context.
-45. [#944](https://github.com/droidsam1/overreach/issues/944) — Warn about unsupported continuous running in plans.
 46. [#928](https://github.com/droidsam1/overreach/issues/928) — Import a plan from a chat reply.
 47. [#929](https://github.com/droidsam1/overreach/issues/929) — Score local models on the coaching benchmark.
 48. [#950](https://github.com/droidsam1/overreach/issues/950) — Stop a watch-only planned lift reading as missed.
