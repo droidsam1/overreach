@@ -11,6 +11,8 @@ public actor FileDiagnosticJournal: DiagnosticJournal {
     private var stored: [DiagnosticEvent]?
     /// Recorded while the file could not be read, so that it is not overwritten.
     private var pending: [DiagnosticEvent] = []
+    /// A file read from disk is rewritten once, so that junk or entries this build skips do not outlive the bounds.
+    private var rewritesFile = false
 
     public init(directory: URL? = nil, now: @escaping @Sendable () -> Date = { Date() }) {
         let support = URL.applicationSupportDirectory
@@ -48,7 +50,8 @@ public actor FileDiagnosticJournal: DiagnosticJournal {
         let all = current + pending
         let bounded = DiagnosticRetention.bounded(all, now: now())
         stored = bounded.events
-        if !pending.isEmpty || bounded.events.count != all.count {
+        if rewritesFile || !pending.isEmpty || bounded.events.count != all.count {
+            rewritesFile = false
             pending = []
             write(bounded.data)
         }
@@ -58,7 +61,9 @@ public actor FileDiagnosticJournal: DiagnosticJournal {
     /// `nil` when an existing file cannot be read now. A missing or corrupt file is an empty journal.
     private func read() -> [DiagnosticEvent]? {
         do {
-            return DiagnosticRetention.decode(try Data(contentsOf: file)) ?? []
+            let data = try Data(contentsOf: file)
+            rewritesFile = true
+            return DiagnosticRetention.decode(data) ?? []
         } catch CocoaError.fileReadNoSuchFile {
             return []
         } catch {

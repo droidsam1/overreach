@@ -52,31 +52,48 @@ private func journal(_ directory: URL, at date: Date = now) -> FileDiagnosticJou
     #expect(await journal(directory).events() == [recorded])
 }
 
-@Test func journalKeepsEventsWhenWritingFails() async throws {
-    // A regular file where the directory should be: nothing can be written.
+private func setPermissions(_ permissions: Int, of url: URL) throws {
+    try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: url.path)
+}
+
+@Test func journalRewritesAFileItCannotUse() async throws {
     let directory = temporaryDirectory()
-    try Data().write(to: URL(filePath: directory.path))
+    let file = directory.appending(path: "journal.json")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    try Data(repeating: 0x20, count: 300 * 1024).write(to: file)
+    #expect(await journal(directory).events().isEmpty)
+    #expect(try Data(contentsOf: file) == Data("[]".utf8))
+}
+
+@Test func journalKeepsEventsWhenWritingFails() async throws {
+    // A read-only directory: the file is reported missing and cannot be created.
+    let directory = temporaryDirectory()
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    try setPermissions(0o500, of: directory)
     let sut = journal(directory)
     let first = event(ago: 1), second = event()
     await sut.record(first)
     await sut.record(second)
     #expect(await sut.events() == [first, second])
-    try FileManager.default.removeItem(at: directory)
+    #expect(!FileManager.default.fileExists(atPath: directory.appending(path: "journal.json").path))
+    try setPermissions(0o700, of: directory)
     let third = event()
     await sut.record(third)
     #expect(await journal(directory).events() == [first, second, third])
 }
 
 @Test func journalDoesNotOverwriteAFileItCannotRead() async throws {
-    // A directory where the file should be: reading fails without the file being missing or corrupt.
     let directory = temporaryDirectory()
     let file = directory.appending(path: "journal.json")
-    try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+    let first = event(ago: 1), second = event()
+    await journal(directory).record(first)
+    try setPermissions(0o000, of: file)
     let sut = journal(directory)
-    let recorded = event()
-    await sut.record(recorded)
-    #expect(await sut.events() == [recorded])
-    #expect(FileManager.default.fileExists(atPath: file.path))
+    await sut.record(second)
+    #expect(await sut.events() == [second])
+    try setPermissions(0o600, of: file)
+    #expect(await sut.events() == [first, second])
+    #expect(await journal(directory).events() == [first, second])
 }
 
 @Test func journalClears() async throws {
