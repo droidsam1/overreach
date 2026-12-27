@@ -73,7 +73,7 @@ public struct PlanProgress: Hashable, Sendable {
         let hasSplit = progress.strengthPlanned + progress.runsPlanned > 0
         let title = strengthAvailable
             ? L10n.format("This week: {1} of {2} sessions", done, planned)
-            : L10n.format("Strength history unavailable Â· {1} of {2} runs", done, planned)
+            : L10n.format("Strength history unavailable · {1} of {2} runs", done, planned)
         return Line(
             title: title,
             accessibilityLabel: strengthAvailable
@@ -90,7 +90,7 @@ public struct PlanProgress: Hashable, Sendable {
         let start = block.start.startDate(in: calendar).formatted(style)
         let end = block.end.startDate(in: calendar).formatted(style)
         return Line(
-            title: L10n.format("Block: week {1} of {2} Â· {3}â€“{4}", block.week, block.weeks, start, end),
+            title: L10n.format("Block: week {1} of {2} · {3}–{4}", block.week, block.weeks, start, end),
             accessibilityLabel: L10n.format(
                 "Week {1} of {2} of the block, {3} to {4}", block.week, block.weeks, start, end
             ),
