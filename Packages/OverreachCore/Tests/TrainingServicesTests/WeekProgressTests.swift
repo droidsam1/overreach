@@ -96,6 +96,59 @@ struct WeekProgressTests {
         #expect(week.days[0].displayState == .missed)
     }
 
+    @Test func watchStrengthShowsOnTheStripWithoutCompletingTheLoggedRoutine() throws {
+        let week = try #require(progress(.init(
+            strength: [PlannedStrength(day: day(16), routineID: legs), PlannedStrength(day: day(17), routineID: push)],
+            runs: [PlannedRun(day: day(17), purpose: .easy, completion: PlannedRunCompletion(run(on: 17)))],
+            recordedRuns: [run(on: 17)]
+        )))
+        let lift = week.days[0]
+        let mixed = week.days[1]
+        #expect(lift.displayState(recorded: [.strength]) == .strengthDone)
+        #expect(lift.displayRunBadge(recorded: [.strength]) == nil)
+        #expect(mixed.displayState(recorded: [.strength, .running]) == .bothDone)
+        #expect(mixed.displayRunBadge(recorded: [.strength, .running]) == nil)
+        #expect(lift.displayState(recorded: []) == .missed)
+        #expect(week.strengthDone == 0)
+    }
+
+    @Test func watchStrengthOnAnUnplannedDayIsNotUnloggedRest() throws {
+        let week = try #require(progress(.init(sessions: [session(legs, on: 17)])))
+        let past = week.days[0]
+        let today = week.days[2]
+
+        #expect(past.displayState(recorded: [.strength]) == .strengthDone)
+        #expect(past.displayState(recorded: [.strength, .cycling]) == .strengthDone)
+        #expect(past.displayState(recorded: [.strength, .swimming]) == .strengthDone)
+        #expect(today.displayState(recorded: [.strength]) == .strengthDone)
+        #expect(past.displayState(recorded: []) == .restImplied)
+    }
+
+    @Test func watchStrengthAndRunOnAnUnplannedDayShowBoth() throws {
+        let week = try #require(progress(.init(recordedRuns: [run(on: 16)], restDays: [day(17)])))
+        let ran = week.days[0]
+        let rested = week.days[1]
+
+        #expect(ran.displayState(recorded: [.strength]) == .bothDone)
+        #expect(ran.displayState(recorded: [.strength, .running, .cycling]) == .bothDone)
+        #expect(ran.displayRunBadge(recorded: [.strength]) == nil)
+        #expect(rested.displayState(recorded: [.strength]) == .strengthDone)
+        #expect(rested.displayState(recorded: []) == .restLogged)
+    }
+
+    @Test func watchStrengthOnARunOnlyDayShowsTheLiftAndKeepsTheRun() throws {
+        let week = try #require(progress(.init(runs: [
+            PlannedRun(day: day(16), purpose: .easy), PlannedRun(day: day(18), purpose: .easy),
+            PlannedRun(day: day(20), purpose: .easy, isOptional: true),
+        ])))
+        let cases: [(Int, WeekRunBadge)] = [(0, .missed), (2, .pending), (4, .optional)]
+
+        for (index, badge) in cases {
+            #expect(week.days[index].displayState(recorded: [.strength]) == .strengthDone)
+            #expect(week.days[index].displayRunBadge(recorded: [.strength]) == badge)
+        }
+    }
+
     @Test func aPlanWithABlockReportsItsWeek() throws {
         let block = TrainingBlock(focus: .strength, start: day(9), plannedWeeks: 4, isDeclared: true, name: nil)
         let week = try #require(progress(.init(blockWeek: (planned: 3, done: 1), currentBlock: block)))

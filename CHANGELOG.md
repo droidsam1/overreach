@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Next-set suggestions are recorded with each workout on the iPhone and in backups: what was shown or applied
   automatically and what you did with it. Settings can turn recording off, and can start each new workout with
   automatic adjustment, which stays off until you choose it. Backups made now need this version or later (#844).
+- The athlete analysis says how many sessions of each exercise are left out of its progression exposures, and why, so
+  a lift done only on reduced days does not read as missing data (#940).
 - Compatible MCP clients can query a selected Assistant export and preview plans through the offline CLI (#479).
 - Plan offers an editable, dated strength-maintenance dose for running priorities or busy periods, with a before/after
   preview and review context. It preserves recovery and symptom limits and leaves the base routine unchanged (#581).
@@ -68,6 +70,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- A strength workout recorded by a watch on a day with no planned lift no longer reads as unlogged rest, and the
+  Today and Plan week strips and the hybrid calendar show it alike, together with any recorded run (#951).
 - Workout labels its strength count as calendar-week progress, while Plan and Recovery & Progress name block weeks
   with their date intervals. Accumulated counts state the latest block week reached, cap adherence per week and keep
   extra sessions visible; a failed history read stays unavailable (#906, #907).

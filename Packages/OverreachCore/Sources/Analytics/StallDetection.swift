@@ -3,8 +3,8 @@ import Foundation
 
 /// Ways to get a stalled exercise moving again, in order of preference.
 public enum StallSuggestion: Hashable, Codable, Sendable {
-    /// The last miss was by one rep: use a smaller load jump.
-    case microload(incrementKg: Double)
+    /// Ask whether a smaller equipment increment is available.
+    case checkSmallerIncrement
     /// Linear load stopped working: switch to double progression (rep progression works as well; Plotkin 2022).
     case switchToDoubleProgression
     /// Change the rep range (e.g. 8–12 → 6–10) to vary the stimulus.
@@ -23,7 +23,7 @@ public enum StallSuggestion: Hashable, Codable, Sendable {
         case .switchToDoubleProgression: ProgressionEvidence.loadOrRepProgression
         case .addSet, .removeSet: ProgressionEvidence.volumeDoseResponse
         case .deloadLift: ProgressionEvidence.deloadDesign
-        case .microload, .changeRepRange, .swapVariation: ProgressionEvidence.stallHeuristics
+        case .checkSmallerIncrement, .changeRepRange, .swapVariation: ProgressionEvidence.stallHeuristics
         }
     }
 }
@@ -74,23 +74,23 @@ public enum StallDetection {
         guard let facts = facts(history: history, settings: settings, thresholds: thresholds) else {
             return (.notEnoughData, nil)
         }
-        let canSuggestMicroloading = history.suffix(facts.recentSessions).allSatisfy { $0.adjustedTargets.isEmpty }
+        let canAskAboutIncrement = history.suffix(facts.recentSessions).allSatisfy { $0.adjustedTargets.isEmpty }
         let status = Self.status(
             facts: facts, settings: settings, weeklyFractionalSets: weeklyFractionalSets,
-            thresholds: thresholds, canSuggestMicroloading: canSuggestMicroloading
+            thresholds: thresholds, canAskAboutIncrement: canAskAboutIncrement
         )
         return (status, facts)
     }
 
     private static func status(
         facts: StallFacts, settings: ProgressionSettings, weeklyFractionalSets: Double?,
-        thresholds: Thresholds, canSuggestMicroloading: Bool
+        thresholds: Thresholds, canAskAboutIncrement: Bool
     ) -> ExerciseStatus {
         if facts.recentBestKg > facts.previousBestKg * (1 + thresholds.minimumImprovement) { return .progressing }
         guard facts.misses >= thresholds.minimumMisses else { return .holding }
 
         return .stalled(suggestions: suggestions(
-            settings: settings, lastShortfall: canSuggestMicroloading ? facts.lastShortfall : nil,
+            settings: settings, lastShortfall: canAskAboutIncrement ? facts.lastShortfall : nil,
             weeklyFractionalSets: weeklyFractionalSets, range: thresholds.weeklySetRange
         ))
     }
@@ -176,14 +176,14 @@ public enum StallDetection {
         weeklyFractionalSets: Double?, range: ClosedRange<Double>
     ) -> [StallSuggestion] {
         var result: [StallSuggestion] = []
-        // Half the step, down to 1 kg: smaller plates are rare, and a repeated suggestion would keep halving it.
-        if let lastShortfall, lastShortfall <= 1, settings.incrementKg >= 2 {
-            result.append(.microload(incrementKg: settings.incrementKg / 2))
-        }
         if case .linearLoad = settings.scheme {
             result.append(.switchToDoubleProgression)
         } else {
             result.append(.changeRepRange)
+        }
+        // A configured step does not establish that smaller plates are available.
+        if let lastShortfall, lastShortfall == 1, settings.incrementKg >= 2 {
+            result.append(.checkSmallerIncrement)
         }
         if let weeklyFractionalSets {
             if weeklyFractionalSets < range.lowerBound {

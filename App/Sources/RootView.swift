@@ -378,7 +378,6 @@ struct RootView: View {
             if !garminModel.isPresented { planDocumentRetryToken += 1 }
         }
     }
-
     private var settings: some View {
         SettingsView(
             importModel: importModel, backupModel: backupModel, garminModel: garminModel,
@@ -390,6 +389,7 @@ struct RootView: View {
                 Label("Exercises", systemImage: "figure.strengthtraining.traditional")
             }
             .badge(exercisesModel.needsMappingCount)
+            ModelServerSettingsLink(model: container.makeModelServerSettingsModel())
             if let bodyMassModel = container.makeBodyMassSettingsModel() {
                 NavigationLink {
                     BodyMassSettingsView(model: bodyMassModel)

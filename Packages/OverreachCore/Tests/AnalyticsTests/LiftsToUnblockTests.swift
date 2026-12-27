@@ -66,19 +66,19 @@ struct LiftsToUnblockTests {
         #expect(lift.applying(.deloadLift(loadReduction: 0.1)) == nil)
     }
 
-    @Test func aOneRepMissMicroloadsWithHalfTheIncrement() throws {
+    @Test func aOneRepMissOffersTheRepRangeBeforeCheckingEquipment() throws {
         let lift = try #require(find(stalledSessions(lastReps: [4, 4, 4]), stored: linear).first)
-        #expect(lift.nextStep == .microload(incrementKg: 1.25))
-        let changed = try #require(lift.applying(.microload(incrementKg: 1.25)))
-        #expect(changed.incrementKg == 1.25)
-        #expect(changed.scheme == linear.scheme)
+        #expect(lift.nextStep == .switchToDoubleProgression)
+        #expect(lift.explanation.suggestions.contains(.checkSmallerIncrement))
+        #expect(lift.applying(.checkSmallerIncrement) == nil)
     }
 
-    @Test func microloadingStopsAtOneKilogram() throws {
+    @Test func aStepUnderTwoKilogramsDoesNotAskAboutSmallerIncrements() throws {
         var small = linear
         small.incrementKg = 1.25
         let lift = try #require(find(stalledSessions(lastReps: [4, 4, 4]), stored: small).first)
         #expect(lift.nextStep == .switchToDoubleProgression)
+        #expect(!lift.explanation.suggestions.contains(.checkSmallerIncrement))
     }
 
     @Test func aRepRangeMovesHeavierWhenThereIsRoom() {
@@ -100,6 +100,5 @@ struct LiftsToUnblockTests {
         #expect(lift.schemeFromRoutine)
         #expect(lift.nextStep == .switchToDoubleProgression)
         #expect(lift.applying(.switchToDoubleProgression) == nil)
-        #expect(lift.applying(.microload(incrementKg: 1.25))?.incrementKg == 1.25)
     }
 }

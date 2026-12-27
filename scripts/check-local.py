@@ -252,7 +252,13 @@ def main():
     parser.add_argument("--lint-image", default=LINT_IMAGE, help="Docker image to use when SwiftLint is unavailable locally")
     parser.add_argument("--fix-eol", action="store_true", help="Rewrite CRLF working copies of tracked files with LF")
     parser.add_argument("--clean-core", action="store_true", help="Run Core tests with temporary build products")
+    parser.add_argument("--fast", action="store_true", help="Only check line endings and repository rules")
     args = parser.parse_args()
+    if args.fast:
+        logs = Path(tempfile.mkdtemp(prefix="overreach-check-"))
+        statuses = [line_endings(args.fix_eol),
+                    run_check("repository", [sys.executable, "scripts/check-repo.py"], logs)]
+        return next((status for status in statuses if status != 0), 0)
     configure_merge_drivers()
 
     base = args.base
@@ -293,9 +299,15 @@ def main():
     if paths & agent_tool_paths or any(
             p.startswith("scripts/fixtures/run-walk/") for p in paths):
         statuses.append(run_check("agent-tools", [sys.executable, "scripts/test-agent-tools.py"], logs))
+    if paths & {"scripts/hooks/pre-commit", "scripts/hooks/test-pre-commit.py"}:
+        statuses.append(run_check("pre-commit-hook", [sys.executable, "scripts/hooks/test-pre-commit.py"], logs))
     if paths & {".claude/settings.json", "scripts/hooks/protect-coaching-files.py",
                 "scripts/hooks/test-protect-coaching-files.py"}:
         statuses.append(run_check("hooks", [sys.executable, "scripts/hooks/test-protect-coaching-files.py"], logs))
+    if paths & {".codex/hooks.json", "scripts/hooks/codex-hooks.py", "scripts/hooks/test-codex-hooks.py"}:
+        statuses.append(run_check("codex-hooks", [sys.executable, "scripts/hooks/test-codex-hooks.py"], logs))
+    if paths & {".claude/settings.json", "scripts/hooks/check-on-stop.py", "scripts/hooks/test-check-on-stop.py"}:
+        statuses.append(run_check("stop-hook", [sys.executable, "scripts/hooks/test-check-on-stop.py"], logs))
     fix_tests = [sys.executable, "scripts/check-fix-tests.py", "--base", base]
     statuses.append(subprocess.run(fix_tests, cwd=ROOT).returncode)
     # Its own PASS/WARN/FAIL lines: another agent working on the same task stops this one early.

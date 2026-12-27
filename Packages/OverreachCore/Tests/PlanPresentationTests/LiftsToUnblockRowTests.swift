@@ -66,12 +66,13 @@ struct LiftsToUnblockRowTests {
     @Test func applyingTheNextStepSavesTheExerciseSettings() async throws {
         let (model, store) = try await model(lastReps: [4, 4, 4])
         let row = try #require(model.liftsToUnblockRows.first)
-        #expect(row.change?.title == "Use 1.25 kg jumps")
+        #expect(row.change?.title == "Switch to 5–7 reps")
+        #expect(row.otherSteps.contains { $0.text.hasPrefix("Are smaller load increments available?") })
 
         await model.applyNextStep(for: row.id)
         let saved = try await store.progressionSettings(for: squat.id)
-        #expect(saved?.incrementKg == 1.25)
-        #expect(saved?.scheme == linear.scheme)
+        #expect(saved?.incrementKg == 2.5)
+        #expect(saved?.scheme == .doubleProgression(sets: 3, minReps: 5, maxReps: 7, targetRPE: 8))
         let applied = try #require(model.liftsToUnblockRows.first)
         #expect(applied.change == nil)
         #expect(applied.note == "Changed. Give it three sessions before judging it.")

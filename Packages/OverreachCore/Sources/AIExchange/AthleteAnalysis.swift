@@ -186,6 +186,9 @@ public struct AthleteAnalysis: Codable, Hashable, Sendable {
         public var exercise: String
         /// Sessions with counted sets of this exercise.
         public var exposures: Int
+        /// Sessions with working sets of this exercise that are not in `exposures`, by reason; absent when there are
+        /// none. Optional, added after v1 shipped.
+        public var excludedSessions: [ExcludedSessions]?
         public var workingSets: Int
         public var warmupSets: Int
         public var workingSetsWithRPE: Int
@@ -198,6 +201,19 @@ public struct AthleteAnalysis: Codable, Hashable, Sendable {
         /// `notEnoughData`); not limited to the window.
         public var status: String?
         public var evidenceKey: String
+    }
+
+    public struct ExcludedSessions: Codable, Hashable, Sendable {
+        /// `markedNotCounting` (the app left the exercise out of progression, as when it was left unfinished or done
+        /// on a reduced day or under an effort cap; the context does not say which) or `noRepSets` (no working or
+        /// failure set with reps).
+        public var reason: String
+        public var sessions: Int
+
+        public init(reason: String, sessions: Int) {
+            self.reason = reason
+            self.sessions = sessions
+        }
     }
 
     public struct Point: Codable, Hashable, Sendable {

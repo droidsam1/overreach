@@ -294,6 +294,11 @@ extension SessionReport {
             let next = sets.contains { $0.weightKg != first.weightKg }
                 ? format.groupedSets(sets)
                 : setsText(weight: first.weightKg ?? 0, reps: sets.map(\.reps), format: format)
+            if let explanation = review.nextTarget.reasons.lazy.compactMap({
+                $0.holdExplanation(for: review.exercise, target: review.nextTarget)
+            }).first {
+                lines.append(explanation)
+            }
             lines.append(L10n.format(
                 "Next time: {1} @ {2}.", next, effortScale.text(rpe: first.targetRPE, format: format)
             ))

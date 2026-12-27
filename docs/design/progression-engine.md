@@ -173,8 +173,11 @@ that the equipment rule then blocks.
 
 [Issue #855](https://github.com/droidsam1/overreach/issues/855). Synthetic fixtures dated 2026-12-26. Production baseline `5eab1285e5a80bc0a7a92e6ac04de732f02dffb3`, next-set policy
 revision 1. Run the [replay tests](../../Packages/OverreachCore/Tests/AnalyticsTests/StrengthReplayTests.swift)
-from the checkout containing this report. For a baseline replay, copy that test file into the same
-path in a detached checkout of the baseline. The production paths are identical.
+from the checkout containing this report. For a baseline replay, run the same commands in a detached
+checkout of `06789c2f`, which added the test with production paths identical to the baseline. The current
+test file uses reason codes the baseline lacks.
+[#957](https://github.com/droidsam1/overreach/issues/957) has since addressed the two explanation failures
+(T and A → C); the findings below describe the baseline.
 
 ```sh
 swift test --package-path Packages/OverreachCore --filter StrengthReplayTests
@@ -370,8 +373,9 @@ its own rating. [RPE-based volume study](https://pubmed.ncbi.nlm.nih.gov/2978662
 An exercise is **stalled** when, over its last 3 exposures (or 3 weeks), the e1RM has not improved by more than
 ~1 % *and* targets were missed at least twice. Suggestions, in order of preference, with the reason shown:
 
-1. Microload (smaller increment) if the miss was by 1 rep.
-2. Change the rep range or switch scheme (e.g. linear → double progression).
+1. Change the rep range or switch scheme (e.g. linear → double progression).
+2. Ask whether smaller load increments are available, if the last miss was by exactly 1 rep, the configured step is
+   at least 2 kg and no recent target was adjusted to the equipment. Advice only: no setting changes.
 3. Add a set (if weekly volume for the muscle is below its target range) or remove one (if above).
 4. Swap to a close variation for 3–4 weeks.
 5. Deload the lift (−10 % for a week) — or the whole program, if several lifts stall at once (see below).

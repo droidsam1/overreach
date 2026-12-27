@@ -179,6 +179,15 @@ public enum WeekReplanner {
     public static func propose(
         _ inputs: Inputs, today: CalendarDay, calendar: Calendar = .current, settings: Settings = .init()
     ) -> Proposal? {
+        guard let result = assessment(inputs, today: today, calendar: calendar, settings: settings),
+              !result.changes.isEmpty else { return nil }
+        return result
+    }
+
+    /// Includes a read-only result when missed sessions cannot be placed.
+    public static func assessment(
+        _ inputs: Inputs, today: CalendarDay, calendar: Calendar = .current, settings: Settings = .init()
+    ) -> Proposal? {
         guard !inputs.sickDays.contains(today) else { return nil }
         var plan = WeekReplanPlan(
             goal: inputs.goal, inputs: inputs, today: today, calendar: calendar, settings: settings
@@ -186,7 +195,13 @@ public enum WeekReplanner {
         plan.handleIllnessEnd()
         plan.handleLowReadiness()
         plan.handleMissedSessions()
-        guard !plan.changes.isEmpty else { return nil }
+        let constrained = plan.notMadeUp.contains { reason in
+            switch reason {
+            case .notMadeUp(_, _, .noFreeDay), .notMadeUp(_, _, .raceSoon): true
+            default: false
+            }
+        }
+        guard !plan.changes.isEmpty || constrained else { return nil }
         return Proposal(
             triggers: plan.triggers, changes: plan.changes, reasons: plan.reasons, notMadeUp: plan.notMadeUp,
             runs: plan.goal.scheduledRuns, strength: plan.goal.scheduledStrength
