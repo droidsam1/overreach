@@ -128,6 +128,15 @@ struct StrengthReplayTests {
             .deloadLift(loadReduction: 0.1)
         ]))
     }
+
+    @Test func anIsolatedMissIsNotAStall() {
+        let history = [6, 6, 6, 5].enumerated().map { week, last in
+            ExerciseExposure(date: Date(timeIntervalSince1970: Double(week) * 604_800),
+                             sets: [6, 6, last].map { WorkoutSet(weightKg: 100, reps: $0, rpe: 9) })
+        }
+        #expect(StallDetection.status(history: history, settings: bench) == .holding)
+    }
+
     @Test func stallAdviceRespectsTheConfiguredGridAndRecentEquipment() {
         let history = (0..<4).map { day in
             ExerciseExposure(date: Date(timeIntervalSince1970: Double(day) * 604_800),
@@ -142,7 +151,22 @@ struct StrengthReplayTests {
             }
             #expect(options.first == .switchToDoubleProgression)
             #expect(options.contains(.checkSmallerIncrement) == (increment == 2.5))
-            #expect(!options.contains { if case .microload = $0 { return true }; return false })
+            // Stall advice never changes the reset: two misses repeat the load, the third resets on the grid.
+            let repeated = ProgressionTargets.next(history: Array(history.prefix(2)), settings: settings)
+            #expect(repeated.sets == Array(repeating: target(100), count: 3))
+            let reset = ProgressionTargets.next(history: history, settings: settings)
+            #expect(reset.sets == Array(repeating: target(90), count: 3))
+            #expect(reset.reasons == [.resetAfterMisses(consecutiveMisses: 4)])
+            let lift = StalledLift(
+                explanation: StallExplanation(
+                    exerciseID: UUID(), stalledSince: history[1].date, bestEstimatedOneRepMax: 120,
+                    bestSet: history[3].sets[0], lastExposure: history[3].date, suggestions: options
+                ),
+                settings: settings, stored: nil, schemeFromRoutine: false
+            )
+            let applied = options.compactMap(lift.applying)
+            #expect(applied.map(\.incrementKg) == [increment])
+            #expect(applied.map(\.scheme) == [.doubleProgression(sets: 3, minReps: 6, maxReps: 9, targetRPE: 8)])
         }
         var adjusted = history
         let last = history[3]

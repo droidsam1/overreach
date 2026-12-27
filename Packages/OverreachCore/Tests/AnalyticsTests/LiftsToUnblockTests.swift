@@ -71,12 +71,9 @@ struct LiftsToUnblockTests {
         #expect(lift.nextStep == .switchToDoubleProgression)
         #expect(lift.explanation.suggestions.contains(.checkSmallerIncrement))
         #expect(lift.applying(.checkSmallerIncrement) == nil)
-        let changed = try #require(lift.applying(.microload(incrementKg: 1.25)))
-        #expect(changed.incrementKg == 1.25)
-        #expect(changed.scheme == linear.scheme)
     }
 
-    @Test func microloadingStopsAtOneKilogram() throws {
+    @Test func aStepUnderTwoKilogramsDoesNotAskAboutSmallerIncrements() throws {
         var small = linear
         small.incrementKg = 1.25
         let lift = try #require(find(stalledSessions(lastReps: [4, 4, 4]), stored: small).first)
@@ -103,6 +100,5 @@ struct LiftsToUnblockTests {
         #expect(lift.schemeFromRoutine)
         #expect(lift.nextStep == .switchToDoubleProgression)
         #expect(lift.applying(.switchToDoubleProgression) == nil)
-        #expect(lift.applying(.microload(incrementKg: 1.25))?.incrementKg == 1.25)
     }
 }

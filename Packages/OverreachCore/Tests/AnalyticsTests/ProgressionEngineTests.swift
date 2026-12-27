@@ -273,7 +273,7 @@ struct StallDetectionTests {
         }
         #expect(suggestions.first == .switchToDoubleProgression)
         #expect(suggestions.contains(.addSet(weeklySets: 8)))
-        #expect(!suggestions.contains(.microload(incrementKg: 1.25)))
+        #expect(!suggestions.contains(.checkSmallerIncrement))
         #expect(suggestions.last == .deloadLift(loadReduction: 0.1))
     }
 
