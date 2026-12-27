@@ -158,7 +158,7 @@ public struct RunningOption: Hashable, Sendable {
             )
         default:
             L10n.text(
-                "You reported unusual fatigue. No active HRV, resting pulse or sleep change supports an amber example."
+                "You reported unusual fatigue. Amber run examples need an active HRV, resting pulse or sleep change."
             )
         }
     }

@@ -20,6 +20,13 @@ struct TodayRunOfferTests {
     private let format = Format(locale: Locale(identifier: "en_US"))
     private var today: CalendarDay { CalendarDay(now, calendar: calendar) }
 
+    @Test func unusualFatigueNamesTheWithheldRunExample() {
+        let option = RunningOption(goal: nil, decision: .withheldForFatigue(.unusualFatigue), hasRunToday: false,
+                                   calendar: calendar, format: format)
+        #expect(option.context?.contains("unusual fatigue") == true)
+        #expect(option.context?.contains("Amber run examples") == true)
+    }
+
     @Test func datedCommitmentsOverrideProjectedWindows() {
         let days = (0...4).map { today.adding(days: $0, calendar: calendar) }
         let slot = SessionRotation.Slot(id: "squat", name: "Squat")
