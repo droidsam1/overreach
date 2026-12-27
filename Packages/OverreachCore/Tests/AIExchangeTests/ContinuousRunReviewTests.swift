@@ -11,9 +11,9 @@ struct ContinuousRunReviewTests {
     private func review(
         distance: Int, known: Bool = true, repetitions: Int? = nil, total: Double = 1_000,
         purpose: PlannedRun.Purpose = .easy, warmUp: Int? = nil, coolDown: Int? = nil,
-        hasGoal: Bool = true, painful: Bool = false, segments: Int = 1
+        hasGoal: Bool = true, painful: Bool = false, segments: Int = 1, daysAgo: Int = 3
     ) -> [PlanEvaluation.Diagnostic] {
-        let start = today.adding(days: -3, calendar: calendar).startDate(in: calendar)
+        let start = today.adding(days: -daysAgo, calendar: calendar).startDate(in: calendar)
         let splits = RunWalkSplits.Part(distanceMeters: 1_000, durationSeconds: 400, segments: segments,
                                        longestSegmentMeters: segments == 1 ? 1_000 : nil)
         let run = RunActivity(id: "run", source: .garmin, startedAt: start, durationSeconds: 400,
@@ -64,11 +64,15 @@ struct ContinuousRunReviewTests {
     }
 
     @Test func progressionRequiresGoalAndAccountsForStandalonePain() {
-        #expect(review(distance: 1_400, total: 1_300, painful: true).first?.code == "continuousRunIncrease")
+        #expect(review(distance: 1_400, total: 1_300, painful: true).first?.code == "continuousRunUnavailable")
         #expect(review(distance: 1_400, total: 1_300, hasGoal: false).first?.code == "continuousRunIncrease")
     }
 
     @Test func aggregateDistanceCannotProveContinuousStretch() {
         #expect(review(distance: 3_000, segments: 4).first?.code == "continuousRunUnavailable")
+    }
+
+    @Test func aLongGapDoesNotAllowAnotherStep() {
+        #expect(review(distance: 1_250, daysAgo: 20).first?.code == "continuousRunIncrease")
     }
 }
