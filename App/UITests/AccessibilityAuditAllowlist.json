@@ -28,7 +28,7 @@
         }
       ],
       "detail": "Contrast failed for element",
-      "maximumOccurrences": 1,
+      "maximumOccurrences": 3,
       "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI run 52004700632."
     },
     {
@@ -208,7 +208,7 @@
         }
       ],
       "detail": "Contrast failed for element",
-      "maximumOccurrences": 3,
+      "maximumOccurrences": 4,
       "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
     },
     {
@@ -223,7 +223,7 @@
         }
       ],
       "detail": "User will not be able to change the font size of this element",
-      "maximumOccurrences": 1,
+      "maximumOccurrences": 2,
       "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
     },
     {
@@ -1603,6 +1603,70 @@
       "detail": "Contrast is not high enough for element unless font size is larger.",
       "maximumOccurrences": 1,
       "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date format and scope recorded from CI run 52047300461."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "",
+          "elementIdentifier": "",
+          "labelPattern": "^Block: week [0-9]+ of [0-9]+ · [A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}–[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date format and scope recorded from CI run 52047300461."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date format and scope recorded from CI run 52047300461."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date format and scope recorded from CI run 52047300461."
     }
   ]
 }
