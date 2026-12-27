@@ -1,0 +1,87 @@
+import Analytics
+import Domain
+import Foundation
+import Observation
+import PresentationKit
+import TrainingServices
+
+extension PlanModel {
+    public func toggleSpecialization(_ muscle: MuscleGroup) async {
+        guard let currentBlock, specializationOptions.contains(where: { $0.value == muscle }),
+              let index = profile.declaredBlocks.lastIndex(of: currentBlock) else { return }
+        var updated = profile
+        var muscles = specializedMuscles
+        if muscles.remove(muscle) == nil { muscles.insert(muscle) }
+        updated.declaredBlocks[index].specializedMuscles = muscles.isEmpty ? nil : muscles
+        await persist(updated)
+    }
+
+    public func dismissMuscleBalance(_ id: String) {
+        guard let scope = balanceDismissalScope else { return }
+        dismissals.dismiss(id, in: scope)
+        muscleBalanceRows.removeAll { $0.id == id }
+    }
+
+    public func reviewDeload(id: DeloadRow.Identifier, accepted: Bool) async {
+        guard !isReviewingDeload, let period = deloads.first(where: {
+            $0.start == id.start && $0.discipline == id.discipline && $0.needsConfirmation
+        }) else { return }
+        isReviewingDeload = true
+        defer { isReviewingDeload = false }
+        do {
+            var updated = try await profiles.profile()
+            updated.recordDeloadDecision(DeloadDecision(
+                start: period.start, end: period.end, reason: period.reason, accepted: accepted,
+                discipline: period.discipline
+            ))
+            try await profiles.save(updated)
+            savedChangeCount += 1
+            await load()
+        } catch {
+            errorMessage = L10n.text("Could not save your plan. Try again.")
+        }
+    }
+
+    /// Current stalled lifts, the longest-stalled first, each with one next step.
+    public var liftsToUnblockRows: [LiftToUnblockRow] {
+        stalledLifts.map { lift in
+            LiftToUnblockRow(
+                lift: lift, name: exerciseNames[lift.exerciseID] ?? L10n.text("An exercise"),
+                applied: changedLifts.contains(lift.exerciseID), calendar: calendar,
+                format: Format(weightUnit: profile.weightUnit)
+            )
+        }
+    }
+
+    func updateMuscleBalance(
+        block: TrainingBlock?, routines: [Routine], exercises: [UUID: Exercise], settings: [UUID: ProgressionSettings]
+    ) {
+        muscleBalanceRows = []
+        balanceDismissalScope = nil
+        guard let block, block.isDeclared else { return }
+        let scope = "plan.\(block.start)"
+        balanceDismissalScope = scope
+        let findings = MuscleBalance.findings(
+            plan: block, routines: routines, exercises: exercises, exerciseSettings: settings, profile: profile,
+            evaluationDay: CalendarDay(clock(), calendar: calendar)
+        )
+        muscleBalanceRows = dismissals.visible(MuscleBalanceAudit.rows(for: findings), in: scope)
+    }
+
+    /// Saves the setting change behind the lift's next step (after the user confirmed `LiftChange`).
+    public func applyNextStep(for exerciseID: UUID) async {
+        guard !isApplyingLiftChange, !changedLifts.contains(exerciseID),
+              let lift = stalledLifts.first(where: { $0.exerciseID == exerciseID }),
+              let step = lift.nextStep, let settings = lift.applying(step) else { return }
+        isApplyingLiftChange = true
+        defer { isApplyingLiftChange = false }
+        do {
+            try await progression.save(settings, for: exerciseID)
+            savedChangeCount += 1
+            changedLifts.insert(exerciseID)
+            errorMessage = nil
+        } catch {
+            errorMessage = L10n.text("Could not save the exercise settings. Try again.")
+        }
+    }
+}
