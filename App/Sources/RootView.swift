@@ -51,6 +51,7 @@ struct RootView: View {
     @State private var exercisesModel: ExercisesModel
     @State private var onboardingModel: OnboardingModel
     @State private var whatsNewModel: WhatsNewModel
+    @State private var trainingChat: TrainingChatModel
     @State private var askAIModel: AskAIModel
     @State private var planImportModel: PlanImportModel
     @State private var suggestedRun: RunningCalendarDraft?
@@ -63,7 +64,6 @@ struct RootView: View {
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system
     @Environment(\.scenePhase) private var scenePhase
     private let container: AppContainer
-
     private var garminSetupInSetup: Binding<Bool> {
         Binding(
             get: { garminModel.isPresented && onboardingModel.isPresented },
@@ -95,10 +95,10 @@ struct RootView: View {
         _exercisesModel = State(initialValue: container.makeExercisesModel())
         _onboardingModel = State(initialValue: container.makeOnboardingModel())
         _whatsNewModel = State(initialValue: container.makeWhatsNewModel())
+        _trainingChat = State(initialValue: container.makeTrainingChatModel())
         _askAIModel = State(initialValue: container.makeAskAIModel())
         _planImportModel = State(initialValue: container.makePlanImportModel())
     }
-
     private var workoutContinuation: TodayModel.WorkoutContinuation? {
         if workoutModel.isSessionActive { return .resume(workoutModel.sessionName) }
         if let name = workoutModel.recoverableWorkoutName { return .resume(name) }
@@ -240,7 +240,7 @@ struct RootView: View {
     private var planTab: some View {
         PlanView(
             model: planModel, suggestedRun: $suggestedRun, showsWeekReplan: $showsWeekReplan,
-            assistant: { AskAIView(model: askAIModel, importer: planImportModel) },
+            assistant: { AskAIView(model: askAIModel, importer: planImportModel, chat: trainingChat) },
             progress: { recoveryProgress(section: .progress) }
         )
         .onOpenCompletedTraining { reference in
