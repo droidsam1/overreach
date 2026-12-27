@@ -46,6 +46,8 @@ public final class PlanModel {
     /// Completed and in-progress strength sessions of the last eight days, for this week's progress.
     private(set) var weekSessions: [StrengthSession] = []
     private(set) var calendarSessions: [StrengthSession] = []
+    var calendarWeekRead: CalendarWeekRead?
+    var calendarWeekReadID = UUID()
     var weekSessionsAvailable = false
     var blockStrengthCandidate: PendingBlockStrength?
     var pendingRotationName: String?

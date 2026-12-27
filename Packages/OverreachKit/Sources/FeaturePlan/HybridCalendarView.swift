@@ -116,6 +116,7 @@ struct HybridCalendarView: View {
             }
         }
         .task { await model.loadCalendarRoutines() }
+        .task(id: start) { await model.loadCalendarWeek(starting: start) }
         .calendarEditors(model: model, run: $runEditor, strength: $strengthEditor)
         .sheet(item: $occurrenceReview, onDismiss: openPendingEdit) { row in
             NavigationStack {
