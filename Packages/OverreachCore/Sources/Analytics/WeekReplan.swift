@@ -40,6 +40,7 @@ public enum WeekReplanner {
         /// Heuristic comparison window and minimum reported session effort for race-week moves.
         public var effortHistoryDays = 28
         public var comparableRPE = 7.0
+        public var comparableEffortDays = 7
 
         public init() {}
     }

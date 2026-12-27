@@ -90,7 +90,7 @@ public struct WeekReplanDetails: Sendable {
                 )
             )
         }
-        disclaimer = proposal.triggers.contains { trigger in
+        disclaimer = proposal.effortReviews.contains { $0.raceWeek } || proposal.triggers.contains { trigger in
             switch trigger {
             case .lowReadiness, .illnessEnded: true
             case .missedRun, .missedStrength: false

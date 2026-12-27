@@ -156,6 +156,10 @@ struct WeekReplanTests {
         #expect(proposal.easierApplied(to: inputs.goal).scheduledRuns.first { $0.id == intervals.id }?.purpose == .easy)
         #expect(proposal.runs.first { $0.id == race.id } == race)
         inputs.effortReports = [RunEffortReport(previous, sessionRPE: 8)]
+        #expect(propose(inputs)?.requiresEasierChoice == true)
+        let recent = recording(-2)
+        inputs.recordedRuns = [recent]
+        inputs.effortReports = [RunEffortReport(recent, sessionRPE: 8)]
         #expect(propose(inputs)?.requiresEasierChoice == false)
         inputs.recordedRuns = []
         #expect(propose(inputs)?.requiresEasierChoice == true)

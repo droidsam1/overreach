@@ -1169,7 +1169,8 @@ re-plans a whole hybrid week, and none uses a traffic-light streak, so the strea
 Refs: [Düking et al. 2021](https://doi.org/10.1016/j.jsams.2021.04.012) ·
 [Manresa-Rocamora et al. 2021](https://doi.org/10.3390/ijerph181910299). Reviewed 2026-12-08.
 **Race-week effort review (#961).** Compare proposed quality sessions with recorded runs in the last
-28 days with athlete-reported RPE of at least 7 and at least the proposed duration. Whole-session
+28 days with athlete-reported RPE of at least 7 and at least the proposed duration. Comparable effort
+must be within the last 7 days to support an unchanged race-week move. Whole-session
 RPE and duration are imperfect proxies for interval work. Unknown effort or missing history prompts an
 easier option or keeping the current plan. These thresholds are product heuristics, not validated
 tolerance limits. A taper meta-analysis supports retaining intensity while reducing volume in trained

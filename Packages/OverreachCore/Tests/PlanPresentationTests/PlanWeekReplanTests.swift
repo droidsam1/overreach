@@ -73,6 +73,7 @@ struct PlanWeekReplanTests {
         let model = try await loadedModel(goal: goal)
         let details = try #require(model.weekReplanDetails)
         #expect(details.requiresEasierChoice)
+        #expect(details.disclaimer == HealthAdviceText.disclaimer)
         #expect(details.effortNotes.contains { $0.contains("unknown") })
         #expect(details.effortNotes.contains { $0.contains("15 min") })
         await model.applyEasierWeekReplan(details)

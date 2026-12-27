@@ -247,7 +247,8 @@ struct WeekReplanPlan {
             }
             let latest = recent.map { CalendarDay($0.startedAt, calendar: calendar) }.max()
             let comparable = recent.filter { activity in
-                guard let report = inputs.effortReports.first(where: { $0.matches(activity) }),
+                guard CalendarDay(activity.startedAt, calendar: calendar) >= day(-settings.comparableEffortDays),
+                      let report = inputs.effortReports.first(where: { $0.matches(activity) }),
                       let effort = report.validRPE, effort >= settings.comparableRPE,
                       let minutes = run.durationMinutes else { return false }
                 return activity.durationSeconds >= Double(minutes * 60)
