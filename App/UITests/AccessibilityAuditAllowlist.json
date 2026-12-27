@@ -3680,24 +3680,6 @@
       "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
     },
     {
-      "screen": "Train active set",
-      "device": "iPhone17,4",
-      "appearance": "dark",
-      "textSize": "default",
-      "auditType": 131072,
-      "observations": [
-        {
-          "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
-          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$",
-          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50\\ kg\\ ×\\ 8\\ @\\ RPE\\ 7$"
-        }
-      ],
-      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
-      "maximumOccurrences": 1,
-      "viewportDependent": true,
-      "viewportReason": "The target label uses a runtime exercise UUID and can move outside the viewport during the seeded workout audit."
-    },
-    {
       "screen": "Settings",
       "device": "iPhone17,4",
       "appearance": "dark",
@@ -3711,24 +3693,6 @@
       "detail": "Contrast failed for element",
       "maximumOccurrences": 2,
       "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
-    },
-    {
-      "screen": "Train active set",
-      "device": "iPhone17,4",
-      "appearance": "light",
-      "textSize": "default",
-      "auditType": 131072,
-      "observations": [
-        {
-          "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
-          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$",
-          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50\\ kg\\ ×\\ 8\\ @\\ RPE\\ 7$"
-        }
-      ],
-      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
-      "maximumOccurrences": 1,
-      "viewportDependent": true,
-      "viewportReason": "The target label uses a runtime exercise UUID and can move outside the viewport during the seeded workout audit."
     },
     {
       "screen": "Settings",
