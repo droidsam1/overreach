@@ -112,7 +112,8 @@ jobs:
           UI_TEST_RESULT_BUNDLE: build/UITests-iPhone16Plus.xcresult
         run: bash scripts/test-ui.sh OverreachUITests/AccessibilityAuditUITests
       - name: Upload UI test results
-        if: failure() && (steps.ui-tests.outcome == 'failure' || steps.plus_ui_tests.outcome == 'failure')
+        # Also on success: the accessibility findings are only attached to these bundles.
+        if: always() && steps.ui-tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: ui-test-results
