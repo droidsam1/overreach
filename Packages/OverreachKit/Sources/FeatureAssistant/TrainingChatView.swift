@@ -1,4 +1,5 @@
 import AssistantPresentation
+import DesignSystem
 import Domain
 import SwiftUI
 
@@ -8,6 +9,7 @@ struct TrainingChatView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var question = ""
     @State private var sending: Task<Void, Never>?
+    @State private var asksForPlan = false
 
     var body: some View {
         NavigationStack {
@@ -16,6 +18,14 @@ struct TrainingChatView: View {
                     conversation
                 } else {
                     consent
+                }
+            }
+            .sheet(isPresented: Binding(
+                get: { chat.planner?.importer.isShowingPreview ?? false },
+                set: { chat.planner?.importer.isShowingPreview = $0 }
+            )) {
+                if let importer = chat.planner?.importer {
+                    PlanImportPreviewView(model: importer)
                 }
             }
             .navigationTitle("Server chat (Beta)")
@@ -78,9 +88,12 @@ struct TrainingChatView: View {
             }
             ForEach(chat.replies) { reply in
                 Section {
-                    Text(reply.message.content).textSelection(.enabled)
+                    Text(reply.text).textSelection(.enabled)
                     if reply.possiblyTruncated {
                         Text(TrainingChatModel.truncationNotice)
+                    }
+                    if let plan = reply.plan {
+                        planCheck(plan, reply: reply.message.content)
                     }
                 } header: {
                     if reply.message.role == .assistant {
@@ -90,9 +103,16 @@ struct TrainingChatView: View {
                     }
                 }
             }
+            if let message = chat.planner?.importer.errorMessage {
+                Section { InlineNotice(Text(message), tone: .critical) }
+            }
+            if let result = chat.planner?.importer.resultMessage {
+                Section { InlineNotice(Text(result), tone: .positive) }
+            }
             Section {
                 TextField("Ask a training question", text: $question, axis: .vertical)
                     .lineLimit(1...6)
+                Toggle("Ask for a plan I can import", isOn: $asksForPlan)
                 if chat.isSending {
                     Button("Cancel request") {
                         sending?.cancel()
@@ -102,9 +122,13 @@ struct TrainingChatView: View {
                     Button("Send question") {
                         let text = question
                         let count = chat.replies.count
+                        let wantsPlan = asksForPlan
                         sending = Task { @MainActor in
-                            await chat.send(text, context: report.chatContext)
-                            if chat.replies.count > count { question = "" }
+                            await chat.send(text, context: report.chatContext, asksForPlan: wantsPlan)
+                            if chat.replies.count > count {
+                                question = ""
+                                asksForPlan = false
+                            }
                         }
                     }
                     .disabled(question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -112,6 +136,22 @@ struct TrainingChatView: View {
                 if let error = chat.errorMessage {
                     Text(error).foregroundStyle(.secondary)
                 }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func planCheck(_ plan: ChatPlan, reply: String) -> some View {
+        ForEach(plan.issues, id: \.self) { InlineNotice(Text($0), tone: .critical) }
+        ForEach(plan.warnings, id: \.self) { InlineNotice(Text($0), tone: .caution) }
+        if plan.canImport {
+            Button("Review plan import") {
+                Task { await chat.planner?.preview(reply) }
+            }
+        } else if let correction = plan.correction {
+            Button("Use the correction as your next message") {
+                question = correction
+                asksForPlan = true
             }
         }
     }

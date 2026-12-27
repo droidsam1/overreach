@@ -41,6 +41,17 @@ public final class TrainingChatModel {
         public let id = UUID()
         public let message: LLMMessage
         public let possiblyTruncated: Bool
+        /// The question as typed, without the reply format sent with a plan request.
+        public let text: String
+        /// The check of a plan in the model's reply.
+        public let plan: ChatPlan?
+
+        init(message: LLMMessage, possiblyTruncated: Bool, text: String? = nil, plan: ChatPlan? = nil) {
+            self.message = message
+            self.possiblyTruncated = possiblyTruncated
+            self.text = text ?? message.content
+            self.plan = plan
+        }
     }
 
     public static var replyNotice: String {
@@ -71,7 +82,14 @@ public final class TrainingChatModel {
     private let store: any ModelServerStore
     private let provider: @Sendable (URL, String?) -> any LLMProvider
 
-    public init(store: any ModelServerStore, provider: @escaping @Sendable (URL, String?) -> any LLMProvider) {
+    /// Checks and imports plans from replies. Without it, replies are only text.
+    public let planner: ChatPlanner?
+
+    public init(
+        store: any ModelServerStore, planner: ChatPlanner? = nil,
+        provider: @escaping @Sendable (URL, String?) -> any LLMProvider
+    ) {
+        self.planner = planner
         self.store = store
         self.provider = provider
     }
@@ -126,7 +144,8 @@ public final class TrainingChatModel {
         errorMessage = nil
     }
 
-    public func send(_ question: String, context: ChatContext?) async {
+    /// - Parameter asksForPlan: sends the importable reply format with the question.
+    public func send(_ question: String, context: ChatContext?, asksForPlan: Bool = false) async {
         let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !isSending, !question.isEmpty, let context, approvedContext == context,
               let config = configuration, let url = ModelServerConfiguration.endpoint(config.address) else { return }
@@ -140,9 +159,10 @@ public final class TrainingChatModel {
             return
         }
         let history = replies.map(\.message)
+        let sent = asksForPlan ? question + "\n\n" + PlanMessage.formatGuide : question
         let messages = [LLMMessage(role: .system, content: ChatContext.instructions),
                         LLMMessage(role: .user, content: context.report + "\n\n" + context.analysis)] + history
-            + [LLMMessage(role: .user, content: question)]
+            + [LLMMessage(role: .user, content: sent)]
         let client = provider(url, config.token)
         let task = Task { @MainActor in
             defer {
@@ -156,9 +176,12 @@ public final class TrainingChatModel {
                 guard !Task.isCancelled, self.generation == id else { return }
                 let estimate = max(1, messages.reduce(0) { $0 + $1.content.utf8.count } / 4)
                 let truncated = response.inputTokens.map { $0 < estimate / 2 } ?? false
-                self.replies.append(Reply(message: .init(role: .user, content: question), possiblyTruncated: false))
+                let plan = await self.planner?.review(response.text, requested: asksForPlan)
+                guard !Task.isCancelled, self.generation == id else { return }
+                self.replies.append(Reply(message: .init(role: .user, content: sent), possiblyTruncated: false,
+                                          text: question))
                 self.replies.append(Reply(message: .init(role: .assistant, content: response.text),
-                                          possiblyTruncated: truncated))
+                                          possiblyTruncated: truncated, plan: plan))
                 self.errorMessage = nil
             } catch {
                 guard !Task.isCancelled, self.generation == id else { return }

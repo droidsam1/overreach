@@ -579,6 +579,23 @@
         }
       }
     },
+    "A continuous run is longer than your recent runs support. Shorten it or add walk breaks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una carrera continua es más larga de lo que permiten tus carreras recientes. Acórtala o añade pausas caminando."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unha carreira continua é máis longa do que permiten as túas carreiras recentes. Acúrtaa ou engade pausas camiñando."
+          }
+        }
+      }
+    },
     "A conversational pace keeps the effort easy. The duration is a coaching estimate.": {
       "extractionState": "manual",
       "localizations": {
@@ -592,6 +609,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un ritmo que che permita falar mantén o esforzo suave. A duración é unha estimación práctica."
+          }
+        }
+      }
+    },
+    "A day has two required runs, or a run on a rest day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay un día con dos carreras obligatorias, o con una carrera en un día de descanso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai un día con dúas carreiras obrigatorias, ou cunha carreira nun día de descanso."
           }
         }
       }
@@ -694,6 +728,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unha sesión máis lixeira do habitual, cos teus exercicios e cargas."
+          }
+        }
+      }
+    },
+    "A long run is longer than about 150 minutes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una tirada larga de más de unos 150 minutos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai unha tirada longa de máis duns 150 minutos."
           }
         }
       }
@@ -932,6 +983,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "A tendencia precisa polo menos catro medicións repartidas entre as dúas últimas quincenas en Apple Saúde."
+          }
+        }
+      }
+    },
+    "A week has a large share of hard running.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una semana tiene mucha carrera intensa."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unha semana ten moita carreira intensa."
+          }
+        }
+      }
+    },
+    "A week has more than two hard runs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una semana tiene más de dos carreras intensas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unha semana ten máis de dúas carreiras intensas."
           }
         }
       }
@@ -2925,6 +3010,23 @@
         }
       }
     },
+    "Ask for a plan I can import": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedir un plan que pueda importar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedir un plan que poida importar"
+          }
+        }
+      }
+    },
     "Asks the AI to send the whole plan again with your note. Nothing was saved.": {
       "extractionState": "manual",
       "localizations": {
@@ -4357,6 +4459,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Completa o rexistro diario"
+          }
+        }
+      }
+    },
+    "Check this plan against your recent marathon before importing it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrasta este plan con tu maratón reciente antes de importarlo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrasta este plan co teu maratón recente antes de importalo."
           }
         }
       }
@@ -6350,6 +6469,23 @@
         }
       }
     },
+    "Continuous running was not checked: no recent run shows how far you run without walking.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha comprobado la carrera continua: ninguna carrera reciente muestra cuánto corres sin caminar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se comprobou a carreira continua: ningunha carreira recente mostra canto corres sen camiñar."
+          }
+        }
+      }
+    },
     "Continuous stretches in comparable linked runs: {1} km, then {2} km.": {
       "extractionState": "manual",
       "localizations": {
@@ -6635,6 +6771,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puido comprobar o adestramento gardado. Téntao de novo."
+          }
+        }
+      }
+    },
+    "Could not check this plan against your data. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido comprobar este plan con tus datos. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido comprobar este plan cos teus datos. Téntao de novo."
           }
         }
       }
@@ -26528,6 +26681,23 @@
         }
       }
     },
+    "Review plan import": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar la importación del plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar a importación do plan"
+          }
+        }
+      }
+    },
     "Review recovery": {
       "extractionState": "manual",
       "localizations": {
@@ -27748,6 +27918,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Día de descanso de carreira"
+          }
+        }
+      }
+    },
+    "Running volume does not drop before the race.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El volumen de carrera no baja antes de la competición."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O volume de carreira non baixa antes da competición."
           }
         }
       }
@@ -30264,6 +30451,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "É posible que falten algunhas lecturas de recuperación. As lecturas dispoñibles seguen visibles."
+          }
+        }
+      }
+    },
+    "Some running checks could not run: runs have no duration.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunas comprobaciones de carrera no se han podido hacer: hay carreras sin duración."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunhas comprobacións de carreira non se puideron facer: hai carreiras sen duración."
           }
         }
       }
@@ -32920,6 +33124,23 @@
         }
       }
     },
+    "The long run is a large share of a week’s running.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tirada larga es una gran parte de la carrera de una semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tirada longa é unha gran parte da carreira dunha semana."
+          }
+        }
+      }
+    },
     "The meet had a drug-tested, unequipped category matching my selection.": {
       "extractionState": "manual",
       "localizations": {
@@ -33273,6 +33494,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A rutina cambiou noutro lugar. Vólvea abrir antes de gardar esta orde."
+          }
+        }
+      }
+    },
+    "The running goal is far beyond your recent running.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El objetivo de carrera está muy lejos de lo que corres últimamente."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O obxectivo de carreira está moi lonxe do que corres ultimamente."
           }
         }
       }
@@ -36252,6 +36490,23 @@
         }
       }
     },
+    "Use the correction as your next message": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar la corrección como tu próximo mensaje"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar a corrección como a túa próxima mensaxe"
+          }
+        }
+      }
+    },
     "Use the same route, or name the same treadmill protocol.": {
       "extractionState": "manual",
       "localizations": {
@@ -37676,6 +37931,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proxección semanal non dispoñible. Configura unha rotación ou sesións de forza con data en Plan."
+          }
+        }
+      }
+    },
+    "Weekly running time rises quickly.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El tiempo semanal de carrera sube rápido."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tempo semanal de carreira sobe rápido."
           }
         }
       }

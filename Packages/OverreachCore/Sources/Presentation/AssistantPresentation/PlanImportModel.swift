@@ -84,16 +84,16 @@ public final class PlanImportModel {
         /// Why it cannot be imported, in the user's language.
         public let issues: [String]
         /// Parts of the answer the app leaves out ("Ignored: routines[0].reps"). They do not block the import.
-        public let warnings: [String]
+        public var warnings: [String]
         /// The issues and warnings as a message for the AI, to paste back into the chat.
-        public let correction: String?
+        public var correction: String?
         public let canImport: Bool
     }
 
-    public private(set) var preview: Preview?
+    public internal(set) var preview: Preview?
     /// "Imported 2 routines and 3 exercise settings."
     public private(set) var resultMessage: String?
-    public private(set) var errorMessage: String?
+    public internal(set) var errorMessage: String?
     /// The format, an example and the rules, for the user to paste into the chat.
     public let formatGuide = PlanMessage.formatGuide
 
@@ -105,15 +105,15 @@ public final class PlanImportModel {
 
     private var pending: PlanImport?
     private var outcome: PlanOutcome?
-    private let exercises: any ExerciseRepository
-    private let routines: any RoutineRepository
-    private let progression: any ProgressionSettingsRepository
-    private let profiles: (any ProfileRepository)?
+    let exercises: any ExerciseRepository
+    let routines: any RoutineRepository
+    let progression: any ProgressionSettingsRepository
+    let profiles: (any ProfileRepository)?
     /// Where recorded runs come from, for the single-session ceiling of imported runs.
-    private let runSources: [any MetricsSource]
+    let runSources: [any MetricsSource]
     private let backup: (any BackupService)?
-    private let clock: @Sendable () -> Date
-    private let calendar: Calendar
+    let clock: @Sendable () -> Date
+    let calendar: Calendar
     var format: Format
 
     /// - Parameter profiles: where a plan's blocks are saved. Without it, plans with blocks cannot be imported.
