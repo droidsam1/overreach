@@ -11,6 +11,11 @@ extension PlanModel {
         await saveWeekReplan { try await $0.apply(details.review) }
     }
 
+    public func applyEasierWeekReplan(_ details: WeekReplanDetails) async {
+        guard weekReplanDetails?.review == details.review else { return }
+        await saveWeekReplan { try await $0.apply(details.review, easier: true) }
+    }
+
     public func declineWeekReplan(_ details: WeekReplanDetails) async {
         guard weekReplanDetails?.review == details.review else { return }
         await saveWeekReplan { try await $0.decline(details.review) }

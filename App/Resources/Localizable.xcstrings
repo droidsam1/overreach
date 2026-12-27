@@ -2670,6 +2670,23 @@
         }
       }
     },
+    "Apply easier option": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar la opción más fácil"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar a opción máis fácil"
+          }
+        }
+      }
+    },
     "Apply easier plan": {
       "extractionState": "manual",
       "localizations": {
@@ -5139,6 +5156,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Próximo bloque: {1}"
+          }
+        }
+      }
+    },
+    "Comparable effort is unknown. Review an easier option or leave the session out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se desconoce el esfuerzo comparable. Revisa una opción más fácil o deja fuera la sesión."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descoñécese o esforzo comparable. Revisa unha opción máis fácil ou deixa fóra a sesión."
+          }
+        }
+      }
+    },
+    "Comparable hard run: {1} min.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera intensa comparable: {1} min."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira intensa comparable: {1} min."
           }
         }
       }
@@ -15802,6 +15853,23 @@
         }
       }
     },
+    "Leave session out": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar fuera la sesión"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixar fóra a sesión"
+          }
+        }
+      }
+    },
     "Leave sets to failure and personal-record attempts for when you feel steadier.": {
       "extractionState": "manual",
       "localizations": {
@@ -24335,6 +24403,23 @@
         }
       }
     },
+    "Recent running history is unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El historial reciente de carrera no está disponible."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O historial recente de carreira non está dispoñible."
+          }
+        }
+      }
+    },
     "Record": {
       "extractionState": "manual",
       "localizations": {
@@ -25283,6 +25368,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Substitúe o teu plan desde o {1}: a partir dese día, o plan é o de abaixo."
+          }
+        }
+      }
+    },
+    "Replacing {1} min with {2} min ({3} min difference).": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sustituir {1} min por {2} min (diferencia de {3} min)."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituír {1} min por {2} min (diferenza de {3} min)."
           }
         }
       }
@@ -41008,6 +41110,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} días"
+          }
+        }
+      }
+    },
+    "{1} days since the last recorded run.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} días desde la última carrera registrada."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} días desde a última carreira rexistrada."
           }
         }
       }
