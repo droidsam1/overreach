@@ -2840,6 +2840,23 @@
         }
       }
     },
+    "Are smaller load increments available? Check your equipment before reducing the jump.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Hay incrementos de carga más pequeños disponibles? Comprueba tu equipo antes de reducir el salto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai incrementos de carga máis pequenos dispoñibles? Comproba o teu equipo antes de reducir o salto."
+          }
+        }
+      }
+    },
     "As usual": {
       "extractionState": "manual",
       "localizations": {
@@ -13231,23 +13248,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se o malestar no peito non cede ou che custa moito respirar, busca axuda de urxencia agora."
-          }
-        }
-      }
-    },
-    "If the equipment allows it, try a smaller jump ({1}). You were only 1 rep short.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si el equipo lo permite, prueba un salto menor ({1}). Solo te faltó 1 repetición."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se o equipo o permite, proba un salto menor ({1}). Só che faltou 1 repetición."
           }
         }
       }
@@ -35470,23 +35470,6 @@
         }
       }
     },
-    "Use {1} jumps": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar saltos de {1}"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar saltos de {1}"
-          }
-        }
-      }
-    },
     "Used only to remind you before the key expires.": {
       "extractionState": "manual",
       "localizations": {
@@ -41773,23 +41756,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quedan {1} semanas para a túa data obxectivo: considera traballo específico de forza e unha posta a punto. Os prazos son heurísticos."
-          }
-        }
-      }
-    },
-    "{1} will add {2} at a time from its next session.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{1} subirá {2} cada vez desde su próxima sesión."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{1} subirá {2} cada vez desde a súa próxima sesión."
           }
         }
       }

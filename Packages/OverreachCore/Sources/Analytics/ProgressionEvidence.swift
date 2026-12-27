@@ -25,7 +25,7 @@ public enum ProgressionEvidence {
     public static let returnSessionDose = EvidenceReference(key: "return-session-dose", level: .heuristic)
     /// A 1-week training break mid-programme reduced strength gains, no effect on hypertrophy (Coleman 2024).
     public static let deloadCost = EvidenceReference(key: "deload-cost", level: .moderate)
-    /// Stall window, miss counts, resets, microloading, variation swaps: coaching defaults.
+    /// Stall window, miss counts, resets, increment checks, variation swaps: coaching defaults.
     public static let equipmentAdjustedTarget = EvidenceReference(key: "equipment-adjusted-target", level: .heuristic)
 
     public static let stallHeuristics = EvidenceReference(key: "stall-heuristics", level: .heuristic)
