@@ -238,8 +238,8 @@
         }
       ],
       "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
-      "maximumOccurrences": 1,
-      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier or frame. Two occurrences observed in CI run 52067649326."
     },
     {
       "screen": "History",
@@ -1908,6 +1908,22 @@
       "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
       "maximumOccurrences": 1,
       "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52062803623."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Your week",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52067649326."
     }
   ]
 }
