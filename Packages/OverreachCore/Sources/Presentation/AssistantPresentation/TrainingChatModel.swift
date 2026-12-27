@@ -135,6 +135,7 @@ public final class TrainingChatModel {
 
     public func reset() {
         cancel()
+        planner?.clear()
         approvedContext = nil
         configuration = nil
         host = nil

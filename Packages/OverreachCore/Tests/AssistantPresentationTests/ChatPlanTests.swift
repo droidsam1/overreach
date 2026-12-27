@@ -48,6 +48,11 @@ struct ChatPlanTests {
         #expect(await planner.review("Train easy today.", requested: false) == nil)
     }
 
+    @Test func proseWithBracesIsNotABrokenPlan() async {
+        let (planner, _) = makePlanner()
+        #expect(await planner.review("Use the {RPE} scale.", requested: false) == nil)
+    }
+
     @Test func aRequestAnsweredWithProseComesWithACorrection() async throws {
         let (planner, _) = makePlanner()
         let plan = try #require(await planner.review("Train easy today.", requested: true))
@@ -83,6 +88,7 @@ struct ChatPlanTests {
         #expect(plan.canImport, "\(plan.issues)")
         #expect(plan.warnings.contains { $0.hasPrefix("Continuous running was not checked") })
         #expect(plan.warnings.contains { $0.contains("extra") })
+        #expect(plan.warnings.last == HealthAdviceText.disclaimer)
 
         await planner.preview(reply)
         let preview = try #require(planner.importer.preview)

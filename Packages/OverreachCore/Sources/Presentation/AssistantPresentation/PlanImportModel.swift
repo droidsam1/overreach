@@ -92,7 +92,7 @@ public final class PlanImportModel {
 
     public internal(set) var preview: Preview?
     /// "Imported 2 routines and 3 exercise settings."
-    public private(set) var resultMessage: String?
+    public internal(set) var resultMessage: String?
     public internal(set) var errorMessage: String?
     /// The format, an example and the rules, for the user to paste into the chat.
     public let formatGuide = PlanMessage.formatGuide

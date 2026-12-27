@@ -25,7 +25,7 @@ struct TrainingChatView: View {
                 set: { chat.planner?.importer.isShowingPreview = $0 }
             )) {
                 if let importer = chat.planner?.importer {
-                    PlanImportPreviewView(model: importer)
+                    PlanImportPreviewView(model: importer, offersAssistants: false)
                 }
             }
             .navigationTitle("Server chat (Beta)")

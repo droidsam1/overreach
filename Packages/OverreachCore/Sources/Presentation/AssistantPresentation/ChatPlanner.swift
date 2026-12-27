@@ -35,7 +35,9 @@ public final class ChatPlanner {
         if case let .failure(failure) = read, !requested {
             switch failure {
             case .noJSON, .notAPlan: return nil
-            case .newerVersion, .unsupportedVersion, .invalid: break
+            // Prose with braces also reads as broken JSON; only a reply naming the format is a broken plan.
+            case .newerVersion, .unsupportedVersion, .invalid:
+                guard reply.contains(PlanMessage.formatName) else { return nil }
             }
         }
         guard let snapshot = try? await snapshot() else {
@@ -55,7 +57,7 @@ public final class ChatPlanner {
         return ChatPlan(
             canImport: planned.canImport,
             issues: planned.issues.map(importer.text),
-            warnings: planned.warnings.map(importer.text) + extra.map(\.text),
+            warnings: planned.warnings.map(importer.text) + Self.notes(extra),
             correction: planned.canImport ? nil : Self.correction(
                 PlanImporter.correctionPrompt(for: planned.issues, warnings: planned.warnings), extra
             )
@@ -71,9 +73,23 @@ public final class ChatPlanner {
         await importer.read(text: reply)
         let extra = Self.checks(reply, snapshot: snapshot)
         guard !extra.isEmpty, var preview = importer.preview else { return }
-        preview.warnings += extra.map(\.text)
+        preview.warnings += Self.notes(extra)
         preview.correction = Self.correction(preview.correction ?? PlanImporter.correctionPrompt(for: []), extra)
         importer.preview = preview
+    }
+
+    /// Drops the preview and the messages of an earlier conversation.
+    func clear() {
+        importer.cancel()
+        importer.resultMessage = nil
+        importer.errorMessage = nil
+    }
+
+    /// Each check once, followed by the evidence disclaimer when there is any.
+    private static func notes(_ checks: [Check]) -> [String] {
+        var seen = Set<String>()
+        let texts = checks.map(\.text).filter { seen.insert($0).inserted }
+        return texts.isEmpty ? [] : texts + [HealthAdviceText.disclaimer]
     }
 
     private static var unreadableData: String {
@@ -121,7 +137,8 @@ public final class ChatPlanner {
         "runGoalFarBeyond":
             L10n.text("The running goal is far beyond your recent running."),
         "postMarathonReturn":
-            L10n.text("Check this plan against your recent marathon before importing it."),
+            L10n.text("Running or leg strength may come too soon after your marathon. Rest or walk; "
+                + "run easy only if you move normally and soreness is settling."),
         ]
     }
 

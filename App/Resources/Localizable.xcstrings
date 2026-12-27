@@ -4463,23 +4463,6 @@
         }
       }
     },
-    "Check this plan against your recent marathon before importing it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contrasta este plan con tu maratón reciente antes de importarlo."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contrasta este plan co teu maratón recente antes de importalo."
-          }
-        }
-      }
-    },
     "Check-in": {
       "extractionState": "manual",
       "localizations": {
@@ -27833,6 +27816,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O historial de carreiras está incompleto."
+          }
+        }
+      }
+    },
+    "Running or leg strength may come too soon after your marathon. Rest or walk; run easy only if you move normally and soreness is settling.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carrera o la fuerza de piernas pueden llegar demasiado pronto tras tu maratón. Descansa o camina; corre suave solo si te mueves con normalidad y las agujetas van remitiendo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A carreira ou a forza de pernas poden chegar demasiado cedo tras o teu maratón. Descansa ou camiña; corre suave só se te moves con normalidade e as maniotas van remitindo."
           }
         }
       }

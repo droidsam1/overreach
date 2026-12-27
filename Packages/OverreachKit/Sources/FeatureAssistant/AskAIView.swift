@@ -290,7 +290,13 @@ public struct PlanImportPreviewView: View {
     @State private var note = ""
     @State private var didCopyRevision = false
 
-    public init(model: PlanImportModel) { self.model = model }
+    /// Offers to open a hosted chat app with the correction. Off for plans from the user's own server.
+    private let offersAssistants: Bool
+
+    public init(model: PlanImportModel, offersAssistants: Bool = true) {
+        self.model = model
+        self.offersAssistants = offersAssistants
+    }
 
     public var body: some View {
         NavigationStack {
@@ -308,9 +314,9 @@ public struct PlanImportPreviewView: View {
                                 Button {
                                     copyToClipboard(correction)
                                     didCopyCorrection = true
-                                    showsAssistantPicker = true
+                                    showsAssistantPicker = offersAssistants
                                 } label: {
-                                    if didCopyCorrection {
+                                    if didCopyCorrection && offersAssistants {
                                         Label(
                                             "Copy correction and return to the AI",
                                             systemImage: "arrowshape.turn.up.right"
