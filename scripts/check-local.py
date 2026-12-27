@@ -299,6 +299,8 @@ def main():
     if paths & agent_tool_paths or any(
             p.startswith("scripts/fixtures/run-walk/") for p in paths):
         statuses.append(run_check("agent-tools", [sys.executable, "scripts/test-agent-tools.py"], logs))
+    if paths & {"scripts/hooks/pre-commit", "scripts/hooks/test-pre-commit.py"}:
+        statuses.append(run_check("pre-commit-hook", [sys.executable, "scripts/hooks/test-pre-commit.py"], logs))
     if paths & {".claude/settings.json", "scripts/hooks/protect-coaching-files.py",
                 "scripts/hooks/test-protect-coaching-files.py"}:
         statuses.append(run_check("hooks", [sys.executable, "scripts/hooks/test-protect-coaching-files.py"], logs))
