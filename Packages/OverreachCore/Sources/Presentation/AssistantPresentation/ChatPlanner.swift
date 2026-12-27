@@ -138,7 +138,8 @@ public final class ChatPlanner {
             L10n.text("The running goal is far beyond your recent running."),
         "postMarathonReturn":
             L10n.text("Running or leg strength may come too soon after your marathon. Rest or walk; "
-                + "run easy only if you move normally and soreness is settling."),
+                + "if you had pain or feel ill, rest. "
+                + "Run easy only if you move normally and soreness is settling."),
         ]
     }
 

@@ -27820,19 +27820,19 @@
         }
       }
     },
-    "Running or leg strength may come too soon after your marathon. Rest or walk; run easy only if you move normally and soreness is settling.": {
+    "Running or leg strength may come too soon after your marathon. Rest or walk; if you had pain or feel ill, rest. Run easy only if you move normally and soreness is settling.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La carrera o la fuerza de piernas pueden llegar demasiado pronto tras tu maratón. Descansa o camina; corre suave solo si te mueves con normalidad y las agujetas van remitiendo."
+            "value": "La carrera o la fuerza de piernas pueden llegar demasiado pronto tras tu maratón. Descansa o camina; si tuviste dolor o te encuentras mal, descansa. Corre suave solo si te mueves con normalidad y las agujetas van remitiendo."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "A carreira ou a forza de pernas poden chegar demasiado cedo tras o teu maratón. Descansa ou camiña; corre suave só se te moves con normalidade e as maniotas van remitindo."
+            "value": "A carreira ou a forza de pernas poden chegar demasiado cedo tras o teu maratón. Descansa ou camiña; se tiveches dor ou te atopas mal, descansa. Corre suave só se te moves con normalidade e as maniotas van remitindo."
           }
         }
       }
