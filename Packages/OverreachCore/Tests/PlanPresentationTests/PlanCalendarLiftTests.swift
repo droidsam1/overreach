@@ -1,0 +1,62 @@
+import Domain
+import Fixtures
+import Foundation
+import PlanPresentation
+import Testing
+
+@MainActor
+@Suite("Plan calendar: lift completion")
+struct PlanCalendarLiftTests {
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        calendar.firstWeekday = 2
+        return calendar
+    }
+
+    private func day(_ number: Int) -> CalendarDay {
+        let date = calendar.date(from: DateComponents(year: 2026, month: 11, day: number)) ?? .distantPast
+        return CalendarDay(date, calendar: calendar)
+    }
+
+    @Test func completedMissedAndPendingFollowWeekProgress() async throws {
+        let routine = Routine(name: "Lower")
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setStrengthSchedule([16, 17, 20].map { PlannedStrength(day: day($0), routineID: routine.id) })
+        let store = TestStore(routines: [routine])
+        try await store.save(AthleteProfile(goal: goal))
+        let start = day(16).startDate(in: calendar).addingTimeInterval(8 * 3_600)
+        try await store.save(StrengthSession(name: routine.name, startedAt: start,
+                                             endedAt: start.addingTimeInterval(3_600), routineID: routine.id))
+        let now = day(18).startDate(in: calendar).addingTimeInterval(12 * 3_600)
+        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
+                              routines: store, clock: { now }, calendar: calendar)
+        await model.load()
+        let days = model.calendarWeekDays(inWeekStarting: now)
+        for (number, state) in [(16, WeekDayState.strengthDone), (17, .missed), (20, .plannedStrength)] {
+            let cell = try #require(days.first { $0.id == day(number) })
+            #expect(cell.state == state)
+            #expect(cell.state == model.weekDays.first { $0.id == day(number) }?.state)
+        }
+    }
+
+    @Test func earlierWeeksUseActualCompletionAndTodayAsTheReference() async throws {
+        let routine = Routine(name: "Lower")
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setStrengthSchedule([9, 10, 20].map { PlannedStrength(day: day($0), routineID: routine.id) })
+        let store = TestStore(routines: [routine])
+        try await store.save(AthleteProfile(goal: goal))
+        let start = day(9).startDate(in: calendar).addingTimeInterval(8 * 3_600)
+        try await store.save(StrengthSession(name: routine.name, startedAt: start,
+                                             endedAt: start.addingTimeInterval(3_600), routineID: routine.id))
+        let now = day(18).startDate(in: calendar).addingTimeInterval(12 * 3_600)
+        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
+                              routines: store, clock: { now }, calendar: calendar)
+        await model.load()
+        let past = model.calendarWeekDays(inWeekStarting: start)
+        #expect(past.first { $0.id == day(9) }?.state == .strengthDone)
+        #expect(past.first { $0.id == day(10) }?.state == .missed)
+        let future = model.calendarWeekDays(inWeekStarting: day(20).startDate(in: calendar))
+        #expect(future.first { $0.id == day(20) }?.state == .plannedStrength)
+    }
+}

@@ -202,7 +202,7 @@ extension PlanModel {
             .map { $0.1 }
     }
 
-    private func completedCalendarRuns(through now: Date) -> [RunActivity] {
+    func completedCalendarRuns(through now: Date) -> [RunActivity] {
         let linked = profile.goal?.scheduledRuns.filter { $0.purpose != .rest && !$0.isPostponed }
             .compactMap(\.completion) ?? []
         let missing = linked.filter { completion in !recentRuns.contains(where: { completion.matches($0) }) }
@@ -230,19 +230,19 @@ extension PlanModel {
         return StrengthPlanningAssessment.calendar(weekProgress).strength.undatedRequiredRemaining
     }
 
-    private func weekProgress(through now: Date, runs: [RunActivity]) -> WeekProgress? {
+    func weekProgress(through now: Date, runs: [RunActivity], weekContaining: Date? = nil) -> WeekProgress? {
         let goal = profile.goal.flatMap { $0.kind == .hybrid ? $0 : nil }
-        return StrengthPlanningAssessment.calendar(
-            .init(
-                strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
-                sessions: weekSessions, recordedRuns: runs, restDays: profile.restDays,
-                currentBlock: declaredCalendarBlock(at: now),
-                blockPeriodEnd: declaredCalendarBlock(at: now).flatMap {
-                    PlanSchedule.effectiveEnd(of: $0, among: profile.declaredBlocks, calendar: calendar)
-                },
-                recordedCardioDays: recentCardioDays
-            ), now: now, sessionsAvailable: weekSessionsAvailable, calendar: calendar
-        ).progress
+        var inputs = WeekProgress.Inputs(
+            strength: goal?.scheduledStrength ?? [], runs: goal?.scheduledRuns ?? [],
+            sessions: weekSessions, recordedRuns: runs, restDays: profile.restDays,
+            currentBlock: declaredCalendarBlock(at: now),
+            blockPeriodEnd: declaredCalendarBlock(at: now).flatMap {
+                PlanSchedule.effectiveEnd(of: $0, among: profile.declaredBlocks, calendar: calendar)
+            },
+            recordedCardioDays: recentCardioDays
+        )
+        inputs.sessionsAvailable = weekSessionsAvailable
+        return WeekProgress.make(inputs, now: now, calendar: calendar, weekContaining: weekContaining)
     }
 }
 

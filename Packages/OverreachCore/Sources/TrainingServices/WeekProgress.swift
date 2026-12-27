@@ -117,7 +117,7 @@ public struct WeekProgress: Hashable, Sendable {
         public var blockWeek: (planned: Int, done: Int)?
         public var currentBlock: TrainingBlock?
         public var blockPeriodEnd: CalendarDay?
-        var sessionsAvailable = true
+        public var sessionsAvailable = true
 
         public init(
             strength: [PlannedStrength] = [], runs: [PlannedRun] = [], sessions: [StrengthSession] = [],
@@ -154,16 +154,20 @@ public struct WeekProgress: Hashable, Sendable {
     public var hasActivity: Bool { hasEntries }
     private let hasEntries: Bool
 
-    public static func make(_ inputs: Inputs, now: Date, calendar: Calendar = .current) -> WeekProgress? {
+    /// An explicit week includes empty days even without activity. Completion is always evaluated through `now`.
+    public static func make(
+        _ inputs: Inputs, now: Date, calendar: Calendar = .current, weekContaining: Date? = nil
+    ) -> WeekProgress? {
         let today = CalendarDay(now, calendar: calendar)
-        guard let interval = calendar.dateInterval(of: .weekOfYear, for: today.startDate(in: calendar)) else {
+        guard let interval = calendar.dateInterval(of: .weekOfYear, for: weekContaining ?? now) else {
             return nil
         }
         let start = CalendarDay(interval.start, calendar: calendar)
         let weekDays = (0..<7).map { start.adding(days: $0, calendar: calendar) }
         let inWeek = Set(weekDays)
-        let completed = inputs.sessions.filter { $0.isCompleted(through: now) }
-        let sessionDays = Set(completed.map { CalendarDay($0.startedAt, calendar: calendar) })
+        let completed = inputs.sessions.filter {
+            $0.isCompleted(through: now) && inWeek.contains(CalendarDay($0.startedAt, calendar: calendar))
+        }
         let allStrength = inputs.strength.filter { inWeek.contains($0.day) && $0.routineID != nil }
         let plannedStrength = allStrength.filter { !isOptional($0, in: inputs.currentBlock) }
         let scheduledRuns = inputs.runs.filter { inWeek.contains($0.day) && $0.purpose != .rest && !$0.isPostponed }
@@ -184,6 +188,27 @@ public struct WeekProgress: Hashable, Sendable {
         let planned = strengthTarget.planned + plannedRuns.count
         let done = strengthTarget.done + runsDone
 
+        let days = makeDays(inputs, weekDays: weekDays, completed: completed, now: now, calendar: calendar)
+        let blockWeek = inputs.currentBlock.flatMap {
+            Self.blockWeek($0, today: today, periodEnd: inputs.blockPeriodEnd, calendar: calendar)
+        }
+        let progress = WeekProgress(
+            days: days, sessionsPlanned: planned, sessionsDone: done,
+            strengthPlanned: strengthTarget.planned, strengthDone: strengthTarget.done,
+            runsPlanned: plannedRuns.count, runsDone: runsDone,
+            block: blockWeek,
+            hasEntries: planned > 0 || blockWeek != nil
+                || !inWeek.isDisjoint(with: inputs.recordedCardioDays)
+                || days.contains { $0.done != .nothing }
+                || days.contains(where: \.isPlanned)
+        )
+        return progress.hasActivity || weekContaining != nil ? progress : nil
+    }
+
+    private static func makeDays(
+        _ inputs: Inputs, weekDays: [CalendarDay], completed: [StrengthSession], now: Date, calendar: Calendar
+    ) -> [Day] {
+        let today = CalendarDay(now, calendar: calendar)
         let recorded = inputs.recordedRuns.filter { $0.startedAt <= now }
         let linkedRuns = inputs.runs.compactMap(\.completion).filter {
             $0.durationSeconds.isFinite && $0.durationSeconds >= 0
@@ -193,7 +218,12 @@ public struct WeekProgress: Hashable, Sendable {
             CalendarDay($0, calendar: calendar)
         })
         let rests = Set(inputs.restDays)
-        let days = weekDays.map { day -> Day in
+        let sessionDays = Set(completed.map { CalendarDay($0.startedAt, calendar: calendar) })
+        let inWeek = Set(weekDays)
+        let allStrength = inputs.strength.filter { inWeek.contains($0.day) && $0.routineID != nil }
+        let plannedStrength = allStrength.filter { !isOptional($0, in: inputs.currentBlock) }
+        let scheduledRuns = inputs.runs.filter { inWeek.contains($0.day) && $0.purpose != .rest && !$0.isPostponed }
+        return weekDays.map { day -> Day in
             let strength = sessionDays.contains(day)
             let run = runDays.contains(day)
             let outcome: Done = switch (strength, run) {
@@ -206,10 +236,8 @@ public struct WeekProgress: Hashable, Sendable {
             let requiredStrength = plannedStrength.contains { $0.day == day }
             let optionalStrength = allStrength.contains { $0.day == day } && !requiredStrength
             let requiredRun = scheduledRuns.contains { $0.day == day && !$0.isOptional && $0.completion == nil }
-            let stateOutcome: Done = outcome == .nothing && day < today && (requiredStrength || requiredRun)
-                ? .nothing : outcome
             return Day(
-                day: day, isToday: day == today, done: stateOutcome,
+                day: day, isToday: day == today, done: outcome,
                 plannedStrength: requiredStrength,
                 plannedRun: requiredRun,
                 plannedOptionalStrength: optionalStrength,
@@ -219,20 +247,6 @@ public struct WeekProgress: Hashable, Sendable {
                 isDeload: inputs.deloadDays.contains(day)
             )
         }
-        let blockWeek = inputs.currentBlock.flatMap {
-            Self.blockWeek($0, today: today, periodEnd: inputs.blockPeriodEnd, calendar: calendar)
-        }
-        let progress = WeekProgress(
-            days: days, sessionsPlanned: planned, sessionsDone: done,
-            strengthPlanned: strengthTarget.planned, strengthDone: strengthTarget.done,
-            runsPlanned: plannedRuns.count, runsDone: runsDone,
-            block: blockWeek,
-            hasEntries: planned > 0 || blockWeek != nil
-                || !inWeek.isDisjoint(with: inputs.recordedCardioDays)
-                || weekDays.contains { sessionDays.contains($0) || runDays.contains($0) || rests.contains($0) }
-                || days.contains(where: \.isPlanned)
-        )
-        return progress.hasActivity ? progress : nil
     }
 
     private static func isOptional(_ planned: PlannedStrength, in block: TrainingBlock?) -> Bool {
