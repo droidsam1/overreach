@@ -2148,6 +2148,22 @@
       "detail": "User will not be able to change the font size of this element",
       "maximumOccurrences": 1,
       "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "elementIdentifier": "workout.target.last.time.90BEDC83-1709-4A23-A9EC-AD9F0B01E57B",
+          "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
+          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50 kg × 8 @ RPE 7$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1
     }
   ]
 }
