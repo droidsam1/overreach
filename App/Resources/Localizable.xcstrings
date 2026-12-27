@@ -16414,6 +16414,23 @@
         }
       }
     },
+    "Longest recent session used: {1} km.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión reciente más larga utilizada: {1} km."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión recente máis longa utilizada: {1} km."
+          }
+        }
+      }
+    },
     "Longest run without walking: {1} km": {
       "extractionState": "manual",
       "localizations": {
@@ -24195,23 +24212,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreira rexistrada"
-          }
-        }
-      }
-    },
-    "Recorded session distance: {1} km.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Distancia registrada de la sesión: {1} km."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Distancia rexistrada da sesión: {1} km."
           }
         }
       }

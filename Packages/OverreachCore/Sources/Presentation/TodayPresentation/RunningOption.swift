@@ -187,7 +187,7 @@ public struct RunningOption: Hashable, Sendable {
         case .goalReached: ""
         }
         let context = progression.sessionMeters.map {
-            L10n.format("Recorded session distance: {1} km.", format.number(Double($0) / 1_000))
+            L10n.format("Longest recent session used: {1} km.", format.number($0 / 1_000))
         }
         let missing: String?
         if progression.phase == .progress, progression.continuousMeters == nil {

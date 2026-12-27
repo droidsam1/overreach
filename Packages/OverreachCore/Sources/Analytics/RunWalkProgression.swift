@@ -68,7 +68,7 @@ public enum RunWalkProgression {
         /// The watch separated running from walking in the runs used.
         public let usesWatchSplits: Bool
         /// Known distance of the session used to build the repeat.
-        public let sessionMeters: Int?
+        public let sessionMeters: Double?
         public let hasSymptomAnswer: Bool
 
         public var longestPlannedRunMeters: Int {
@@ -119,7 +119,7 @@ public enum RunWalkProgression {
         let result = { (phase: Phase, blocks: [Block]) in
             Result(phase: phase, blocks: blocks, continuousMeters: continuous > 0 ? continuous : nil,
                    ceilingMeters: ceiling, usesWatchSplits: splits,
-                   sessionMeters: session > 0 ? session : nil,
+                   sessionMeters: painFree.map(\.distanceMeters).max(),
                    hasSymptomAnswer: reports.contains { report in
                        guard let last = history.last, report.matches(last) else { return false }
                        return report.painDuring != nil && report.painAfter != nil
