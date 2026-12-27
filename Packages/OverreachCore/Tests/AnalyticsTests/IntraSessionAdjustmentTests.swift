@@ -132,4 +132,17 @@ struct IntraSessionAdjustmentTests {
             EvidenceReference(key: "intra-session-adjustment", level: .heuristic)
         ) == true)
     }
+    @Test func lightCeilingBlocksEasyIncreasesAndAllowsHardReductions() {
+        let target = PlannedSet(weightKg: 100, reps: 8, targetRPE: 6)
+        func observationAt(_ effort: Double) -> IntraSessionAdjustment.Observation {
+            .init(target: target, weightKg: 100, reps: 8, rpe: effort)
+        }
+        func proposal(_ effort: Double) -> IntraSessionAdjustment.Proposal? {
+            IntraSessionAdjustment.suggest(next: target, recent: [observationAt(effort), observationAt(effort)],
+                                           incrementKg: 2.5, repRange: nil, allowsIncrease: false)
+        }
+        #expect(proposal(5) == nil)
+        #expect(proposal(9)?.target.weightKg == 90)
+        #expect(proposal(10)?.target.weightKg == 90)
+    }
 }

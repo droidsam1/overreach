@@ -29,7 +29,7 @@ public struct TodayView: View {
     private var settingsDestination: (() -> AnyView)?
     private var showsSettings = Binding.constant(false)
     private var settingsBadgeCount = 0
-    var onStartStrength: ((Routine, RotationAdjustment.Outcome?, Bool) -> Void)?
+    var onStartStrength: ((Routine, RotationAdjustment.Outcome?, Bool, Bool) -> Void)?
     private var onReviewWeekReplan: (() -> Void)?
     var onReviewPostMarathon: (() -> Void)?
     var onReviewRunMove: ((PlannedRun, CalendarDay) -> Void)?
@@ -91,7 +91,9 @@ public struct TodayView: View {
         return copy
     }
 
-    public func startStrength(_ action: @escaping (Routine, RotationAdjustment.Outcome?, Bool) -> Void) -> TodayView {
+    public func startStrength(
+        _ action: @escaping (Routine, RotationAdjustment.Outcome?, Bool, Bool) -> Void
+    ) -> TodayView {
         var copy = self
         copy.onStartStrength = action
         return copy

@@ -105,7 +105,7 @@ extension ProgressionReason {
         case .topOfRangeReached, .addRepsBeforeLoad, .belowRangeTwice, .allRepsCompleted, .repeatAfterMiss,
              .resetAfterMisses, .resetAfterHighEffortOrMisses, .nextRepBlock, .loadFromEstimatedOneRepMax:
             return progressionInstruction(context)
-        case .equipmentAdjusted, .noLoadIncrementAvailable, .rotationEffortCap, .strengthMaintenance,
+        case .equipmentAdjusted, .noLoadIncrementAvailable, .rotationEffortCap, .lightEffortCap, .strengthMaintenance,
              .plannedWeek, .returnSession, .deloadWeek:
             return adjustedInstruction(context)
         }
@@ -183,6 +183,11 @@ extension ProgressionReason {
         switch self {
         case .equipmentAdjusted, .noLoadIncrementAvailable:
             return equipmentInstruction
+        case let .lightEffortCap(maximumRPE):
+            return L10n.format(
+                "Light option: no load increase and {1} at most.",
+                context.effortScale.text(rpe: maximumRPE, format: format)
+            )
         case let .rotationEffortCap(maximumRPE):
             return L10n.format(
                 "After your run: no load increase and {1} at most.",

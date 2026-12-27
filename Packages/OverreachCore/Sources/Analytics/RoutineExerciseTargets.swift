@@ -10,16 +10,18 @@ public enum RoutineExerciseTargets {
         public let maximumRPE: Double?
         public let weightUnit: WeightUnit
         public let maintenanceSets: Int?
+        public let scaleLightLoad: Bool
 
         public init(routine: Routine?, focus: TrainingFocus? = nil, dose: RoutineSessionDose = .original,
                     maximumRPE: Double? = nil, weightUnit: WeightUnit = .kilograms,
-                    maintenanceSets: Int? = nil) {
+                    maintenanceSets: Int? = nil, scaleLightLoad: Bool = false) {
             self.routine = routine
             self.focus = focus
             self.dose = dose
             self.maximumRPE = maximumRPE
             self.weightUnit = weightUnit
             self.maintenanceSets = maintenanceSets
+            self.scaleLightLoad = scaleLightLoad
         }
     }
 
@@ -81,7 +83,8 @@ public enum RoutineExerciseTargets {
                                             loadIsAssistance: assisted)
         let recoveryTarget = capped(
             adjusted, maximumRPE: context.maximumRPE, previousLoad: history.last?.workingWeightKg,
-            assisted: assisted, keepReasons: context.dose.deload != nil
+            assisted: assisted, keepReasons: context.dose.deload != nil,
+            scaleLoad: context.scaleLightLoad, increment: settings.incrementKg
         )
         let maintenanceActive = context.maintenanceSets != nil
         let cappedTarget = maintenanceActive ? ExerciseTarget(sets: recoveryTarget.sets.map { set in
@@ -168,17 +171,23 @@ public enum RoutineExerciseTargets {
     }
 
     private static func capped(
-        _ target: ExerciseTarget, maximumRPE: Double?, previousLoad: Double?, assisted: Bool, keepReasons: Bool
+        _ target: ExerciseTarget, maximumRPE: Double?, previousLoad: Double?, assisted: Bool, keepReasons: Bool,
+        scaleLoad: Bool, increment: Double
     ) -> ExerciseTarget {
         guard let maximumRPE else { return target }
         let sets = target.sets.map { set in
-            let weight = previousLoad.map {
+            var weight = previousLoad.map {
                 assisted ? max(set.weightKg ?? $0, $0) : min(set.weightKg ?? $0, $0)
+            }
+            if scaleLoad, !assisted, let load = weight, set.targetRPE > maximumRPE,
+               let before = LoadPrescription.fractionOfOneRepMax(reps: set.reps, rpe: set.targetRPE),
+               let after = LoadPrescription.fractionOfOneRepMax(reps: set.reps, rpe: maximumRPE), before > 0 {
+                weight = min(load, LoadPrescription.round(load * after / before, toIncrement: increment))
             }
             return PlannedSet(weightKg: weight, reps: set.reps, targetRPE: min(set.targetRPE, maximumRPE))
         }
         return .init(sets: sets, reasons: (keepReasons ? target.reasons : []) + [
-            .rotationEffortCap(maximumRPE: maximumRPE),
+            scaleLoad ? .lightEffortCap(maximumRPE: maximumRPE) : .rotationEffortCap(maximumRPE: maximumRPE),
         ])
     }
 }

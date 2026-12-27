@@ -16159,6 +16159,40 @@
         }
       }
     },
+    "Light option": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opción ligera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opción lixeira"
+          }
+        }
+      }
+    },
+    "Light option: no load increase and {1} at most.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opción ligera: sin aumentar la carga y como máximo {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opción lixeira: sen aumentar a carga e como máximo {1}."
+          }
+        }
+      }
+    },
     "Likely dry": {
       "extractionState": "manual",
       "localizations": {
@@ -30642,6 +30676,23 @@
         }
       }
     },
+    "Start light workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar entrenamiento ligero"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comezar adestramento lixeiro"
+          }
+        }
+      }
+    },
     "Start original routine": {
       "extractionState": "manual",
       "localizations": {
@@ -34501,6 +34552,23 @@
         }
       }
     },
+    "Today suggests light effort. Compare the targets before choosing how to start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy se sugiere un esfuerzo ligero. Compara los objetivos antes de elegir cómo empezar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe suxírese un esforzo lixeiro. Compara os obxectivos antes de escoller como comezar."
+          }
+        }
+      }
+    },
     "Today · {1} · {2}": {
       "extractionState": "manual",
       "localizations": {
@@ -34701,6 +34769,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoxe: {1}, o {2} do teu máximo estimado ({3}), para {4} repeticións a {5}."
+          }
+        }
+      }
+    },
+    "Today’s example is informational. Review these targets before starting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ejemplo de Hoy es orientativo. Estos son los objetivos que se abrirán. Ajusta según cómo te sientas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O exemplo de Hoxe é orientativo. Estes son os obxectivos que se abrirán. Axusta segundo como te sintas."
           }
         }
       }

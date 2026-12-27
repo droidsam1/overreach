@@ -1109,6 +1109,15 @@ Do not tell the athlete that lifting prevents running injuries. Abstracts, with 
 
 ### `easy-strength-example` — heuristic
 
+When Today opens a scheduled lift with a light-effort cue, the athlete can compare the actual original and
+light targets before starting. The optional light target uses the existing RPE 6 ceiling, retaining any
+stricter cap. For loaded, unassisted exercises the starting load is scaled using the app's estimated
+repetition-to-load relation and rounded to the equipment increment. This is a heuristic starting estimate,
+not a measured capacity. The 2024 scoping review of repetitions-in-reserve scales supports their use for
+load regulation while noting lower prediction accuracy farther from failure
+(https://pubmed.ncbi.nlm.nih.gov/38563729/). The athlete can adjust or stop based on how the set feels.
+An accepted ceiling prevents automatic increases and persists with the draft.
+
 On an amber day with no strength workout detected today, Today can show a separate light example. The next
 undated routine supplies the reference, using ordinary progression targets. If it has no recently performed
 exercises, a recent logged session supplies examples instead. A session with insufficient information falls back

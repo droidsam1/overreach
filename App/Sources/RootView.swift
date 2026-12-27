@@ -20,7 +20,6 @@ import TodayPresentation
 import UIKit
 import TrendsPresentation
 import WorkoutPresentation
-
 /// Top-level navigation. Cross-feature navigation is wired here, never inside a feature.
 struct RootView: View {
     private enum AppTab: Hashable {
@@ -205,11 +204,12 @@ struct RootView: View {
                 WeatherSettingsView(model: weatherSettings)
             }
         }
-        .startStrength { routine, rotationCap, startsFromRotationHistory in
+        .startStrength { routine, rotationCap, startsFromRotationHistory, offerLightChoice in
             selectedTab = .train
             Task {
                 await workoutModel.start(
-                    routine, startsFromRotationHistory: startsFromRotationHistory, rotationCap: rotationCap
+                    routine, startsFromRotationHistory: startsFromRotationHistory, rotationCap: rotationCap,
+                    offerLightChoice: offerLightChoice
                 )
             }
         }
