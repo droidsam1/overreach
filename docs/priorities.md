@@ -25,7 +25,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 46. [#928](https://github.com/droidsam1/overreach/issues/928) — Import a plan from a chat reply.
 47. [#929](https://github.com/droidsam1/overreach/issues/929) — Score local models on the coaching benchmark.
 57. [#962](https://github.com/droidsam1/overreach/issues/962) — Show which signals changed the action and which HRV readings were usable.
-58. [#963](https://github.com/droidsam1/overreach/issues/963) — Show the session effort target when opening a lift from a light-day cue.
 59. [#964](https://github.com/droidsam1/overreach/issues/964) — Explain an easy run window without inferring fresh legs.
 
 ## Tracking

@@ -85,7 +85,8 @@ extension WorkoutModel {
     /// Prefills the routine, offering an explicit choice when a scoped version or a break follow-up is available.
     public func start(
         _ routine: Routine, rotationRPECap: Double? = nil, startsFromRotationHistory: Bool = false,
-        rotationCap: RotationAdjustment.Outcome? = nil, returnAfterBreakDays: Int? = nil
+        rotationCap: RotationAdjustment.Outcome? = nil, returnAfterBreakDays: Int? = nil,
+        offerLightChoice: Bool = false
     ) async {
         guard canPrepareRoutine else { return }
         isPreparingSession = true
@@ -96,6 +97,24 @@ extension WorkoutModel {
         let dose = adaptedDose(for: routine, returnAfterBreakDays: returnAfterBreakDays)
         let original = await prepareRoutine(routine, dose: dose == nil ? currentDose : .original,
                                             cap: cap, sessions: sessions, now: now)
+        if offerLightChoice, dose == nil {
+            let lightCap = min(cap ?? 6, 6)
+            let light = await prepareRoutine(routine, dose: dose == nil ? currentDose : .original,
+                                             cap: lightCap, sessions: sessions, now: now, scaleLightLoad: true)
+            if !original.isEmpty, !light.isEmpty {
+                routinePreview = RoutinePreview(
+                    reason: L10n.text("Today suggests light effort. Compare the targets before choosing how to start."),
+                    isLightChoice: true, adaptedCap: lightCap,
+                    original: original.map { RoutinePreview.row(for: $0, format: format) },
+                    adapted: light.map { RoutinePreview.row(for: $0, format: format) },
+                    routine: routine, originalDrafts: original, adaptedDrafts: light,
+                    adjustment: dose == nil ? currentDose : .original, rotationRPECap: cap, rotationCap: rotationCap,
+                    startsFromRotationHistory: startsFromRotationHistory
+                )
+                isPreparingSession = false
+                return
+            }
+        }
         if let dose, let reason = dose.reason {
             let adapted = await prepareRoutine(routine, dose: dose, cap: cap, sessions: sessions, now: now)
             if !adapted.isEmpty {
@@ -126,7 +145,8 @@ extension WorkoutModel {
         beginPreparedRoutine(
             preview.routine, drafts: adapted ? preview.adaptedDrafts : preview.originalDrafts,
             dose: adapted ? preview.adjustment : .original,
-            rotation: .init(cap: preview.rotationRPECap, outcome: preview.rotationCap,
+            rotation: .init(cap: adapted ? (preview.adaptedCap ?? preview.rotationRPECap) : preview.rotationRPECap,
+                            outcome: preview.rotationCap,
                             fromHistory: preview.startsFromRotationHistory)
         )
     }
@@ -179,7 +199,8 @@ extension WorkoutModel {
     }
 
     private func prepareRoutine(
-        _ routine: Routine, dose: WorkoutDose, cap: Double?, sessions: [StrengthSession], now: Date
+        _ routine: Routine, dose: WorkoutDose, cap: Double?, sessions: [StrengthSession], now: Date,
+        scaleLightLoad: Bool = false
     ) async -> [DraftExercise] {
         var drafts: [DraftExercise] = []
         for id in routine.exerciseIDs {
@@ -187,7 +208,7 @@ extension WorkoutModel {
                   let exercise = catalog.first(where: { $0.id == id })
             else { continue }
             let context = Preparation(routine: routine, focus: routine.focus, dose: dose, cap: cap,
-                                      primed: Self.isPrimed(exercise, after: drafts))
+                                      primed: Self.isPrimed(exercise, after: drafts), scaleLightLoad: scaleLightLoad)
             drafts.append(await prepare(exercise, id: UUID(), context: context, sessions: sessions, now: now))
         }
         return drafts

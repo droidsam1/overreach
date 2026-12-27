@@ -200,3 +200,12 @@ extension TodayModel {
         )
     }
 }
+
+extension TodayModel {
+    /// Offer a choice only for the light-effort cue. Existing rotation caps and safety advice take precedence.
+    public func offersLightLiftChoice(for routine: Routine) -> Bool {
+        guard !isLoading, symptomAdvice == nil, readiness.level == .amber,
+              nextAction == .startStrength(routine), rotationRPECap(for: routine) == nil else { return false }
+        return true
+    }
+}

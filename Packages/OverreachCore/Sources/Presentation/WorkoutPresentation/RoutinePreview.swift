@@ -9,6 +9,8 @@ public struct RoutinePreview: Identifiable {
     public var id: UUID { routine.id }
     public var name: String { routine.name }
     public let reason: String
+    public var isLightChoice = false
+    var adaptedCap: Double?
     public var guidance: String? {
         guard case .returnAfterBreak = adjustment else { return nil }
         let evidence = StrengthReturnOption.evidence
