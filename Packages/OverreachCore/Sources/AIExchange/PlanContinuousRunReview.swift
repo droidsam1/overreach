@@ -33,9 +33,12 @@ extension PlanProjection {
         let now = snapshot.today.startDate(in: snapshot.calendar).addingTimeInterval(-1)
         guard let advice = RunWalkProgression.advise(
             goal: runningGoal,
-            runs: runs.filter { run in
-                guard let part = run.runWalk?.running else { return true }
-                return part.segments == 1 || part.longestSegmentMeters != nil
+            runs: runs.map { run in
+                guard let part = run.runWalk?.running, part.segments != 1,
+                      part.longestSegmentMeters == nil else { return run }
+                var withoutUnprovenStretch = run
+                withoutUnprovenStretch.runWalk?.running = nil
+                return withoutUnprovenStretch
             }, outcomes: outcomes, painReports: goal?.runPainReports ?? [],
             now: now, calendar: snapshot.calendar
         ),
