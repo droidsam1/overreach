@@ -1924,6 +1924,230 @@
       "detail": "Contrast failed for element",
       "maximumOccurrences": 1,
       "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52067649326."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Create your key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Warm-up set 2",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "4",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Step 2 of 3",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "I already have a key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Garmin gives each person a personal key to their own data. It takes a minute in Garmin Connect.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Tap Create Key and accept the terms.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Create your key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Sign in to Garmin Connect if it asks.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Choose 1 year as the expiry: one less thing to renew.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "1",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "3",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "2",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
     }
   ]
 }
