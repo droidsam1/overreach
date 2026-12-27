@@ -15,10 +15,14 @@ public struct ModelServerSettingsView: View {
                 TextField("HTTPS server address", text: $model.address)
                     .textContentType(.URL)
                     .autocorrectionDisabled()
+                    #if os(iOS)
                     .textInputAutocapitalization(.never)
+                    #endif
                 SecureField("Bearer token (optional)", text: $model.token)
                     .autocorrectionDisabled()
+                    #if os(iOS)
                     .textInputAutocapitalization(.never)
+                    #endif
                 Button("Check connection") { Task { await model.check() } }
                     .disabled(model.isChecking)
                 if model.isChecking { ProgressView() }
