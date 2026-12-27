@@ -37,7 +37,7 @@ extension TrainingRecord {
             goal: goal, sessions: sessions.filter { $0.isCompleted(through: now) }, recordedRuns: runs,
             readiness: assessments.mapValues(\.level), sickDays: Set(checkIns.filter(\.isSick).map(\.day)),
             lifeStress: lifeStress, unavailableDays: unavailableDays.union(profile.restDays),
-            routines: routines, exercises: exercises
+            routines: routines, exercises: exercises, effortReports: profile.runEffortReports
         )
         guard let proposal = WeekReplanner.assessment(inputs, today: today, calendar: calendar),
               proposal.changes.isEmpty || profile.declinedWeekReplanKeys?.contains(proposal.key) != true
@@ -51,6 +51,7 @@ public struct WeekReplanActions: Sendable {
     public enum Failure: Error, Equatable, Sendable {
         case planChanged
         case proposalDeclined
+        case effortChoiceRequired
     }
 
     private let profiles: any ProfileRepository
@@ -59,9 +60,11 @@ public struct WeekReplanActions: Sendable {
         self.profiles = profiles
     }
 
-    public func apply(_ review: WeekReplanReview) async throws {
+    public func apply(_ review: WeekReplanReview, easier: Bool = false) async throws {
         guard !review.proposal.changes.isEmpty else { return }
-        let updated = review.proposal.applied(to: review.originalGoal)
+        guard !review.proposal.requiresEasierChoice || easier else { throw Failure.effortChoiceRequired }
+        let updated = easier ? review.proposal.easierApplied(to: review.originalGoal)
+            : review.proposal.applied(to: review.originalGoal)
         try await profiles.updateProfile { profile in
             if profile.goal == updated { return }
             guard profile.goal == review.originalGoal else { throw Failure.planChanged }

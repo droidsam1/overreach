@@ -49,6 +49,9 @@ struct WeekReplanView: View {
                     }
                 }
             }
+            ForEach(Array(details.effortNotes.enumerated()), id: \.offset) { _, note in
+                Text(verbatim: note).foregroundStyle(.secondary)
+            }
             if !details.missed.isEmpty {
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.medium) {
@@ -73,10 +76,20 @@ struct WeekReplanView: View {
 
     private func actions(_ details: WeekReplanDetails) -> some View {
         VStack(spacing: Spacing.small) {
-            Button("Apply week changes") { Task { await model.applyWeekReplan(details) } }
-                .buttonStyle(PrimaryButtonStyle())
-            Button("Keep current plan") { Task { await model.declineWeekReplan(details) } }
-                .buttonStyle(SecondaryButtonStyle())
+            if details.requiresEasierChoice {
+                Button("Apply easier option") { Task { await model.applyEasierWeekReplan(details) } }
+                    .buttonStyle(PrimaryButtonStyle())
+            } else {
+                Button("Apply week changes") { Task { await model.applyWeekReplan(details) } }
+                    .buttonStyle(PrimaryButtonStyle())
+            }
+            if details.requiresEasierChoice {
+                Button("Leave session out") { Task { await model.declineWeekReplan(details) } }
+                    .buttonStyle(SecondaryButtonStyle())
+            } else {
+                Button("Keep current plan") { Task { await model.declineWeekReplan(details) } }
+                    .buttonStyle(SecondaryButtonStyle())
+            }
         }
         .disabled(model.isSavingProfile)
     }

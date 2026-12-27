@@ -62,6 +62,25 @@ struct PlanWeekReplanTests {
         #expect(reopened.profile.goal == goal)
     }
 
+    @Test func raceWeekShowsUnknownEffortAndRequiresAnExplicitEasierChoice() async throws {
+        let today = CalendarDay(now, calendar: calendar)
+        func day(_ offset: Int) -> CalendarDay { today.adding(days: offset, calendar: calendar) }
+        let intervals = PlannedRun(day: day(-5), purpose: .intervals, durationMinutes: 45)
+        let easy = PlannedRun(day: today, purpose: .easy, durationMinutes: 30)
+        let race = PlannedRun(day: day(4), purpose: .race, distanceMeters: 10_000, racePriority: .primary)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 10_000))
+        goal.setRunningSchedule([intervals, easy, race])
+        let model = try await loadedModel(goal: goal)
+        let details = try #require(model.weekReplanDetails)
+        #expect(details.requiresEasierChoice)
+        #expect(details.disclaimer == HealthAdviceText.disclaimer)
+        #expect(details.effortNotes.contains { $0.contains("unknown") })
+        #expect(details.effortNotes.contains { $0.contains("15 min") })
+        await model.applyEasierWeekReplan(details)
+        #expect(model.profile.goal?.scheduledRuns.first { $0.id == intervals.id }?.purpose == .easy)
+        #expect(model.profile.goal?.scheduledRuns.first { $0.id == race.id } == race)
+    }
+
     @Test func ordinaryWeekAndOptionalMissHaveNoReview() async throws {
         let today = CalendarDay(now, calendar: calendar)
         let optional = PlannedRun(

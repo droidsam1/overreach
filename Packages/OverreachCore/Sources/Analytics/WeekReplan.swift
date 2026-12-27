@@ -37,6 +37,10 @@ public enum WeekReplanner {
         /// No long run is moved into this many days before a race; no quality run into `raceQualityDays`.
         public var raceLongRunDays = 7
         public var raceQualityDays = 2
+        /// Heuristic comparison window and minimum reported session effort for race-week moves.
+        public var effortHistoryDays = 28
+        public var comparableRPE = 7.0
+        public var comparableEffortDays = 7
 
         public init() {}
     }
@@ -48,6 +52,7 @@ public enum WeekReplanner {
         public var sessions: [StrengthSession]
         /// Recorded runs; a planned run with a recording on its day is not missed even when it is not linked yet.
         public var recordedRuns: [RunActivity]
+        public var effortReports: [RunEffortReport]
         public var routines: [Routine]
         public var exercises: [Exercise]
         /// The readiness light of recent days, today included when known.
@@ -62,13 +67,15 @@ public enum WeekReplanner {
         public init(
             goal: TrainingGoal, sessions: [StrengthSession] = [], recordedRuns: [RunActivity] = [],
             readiness: [CalendarDay: ReadinessLevel] = [:], sickDays: Set<CalendarDay> = [], lifeStress: Bool = false,
-            unavailableDays: Set<CalendarDay> = [], routines: [Routine] = [], exercises: [Exercise] = []
+            unavailableDays: Set<CalendarDay> = [], routines: [Routine] = [], exercises: [Exercise] = [],
+            effortReports: [RunEffortReport] = []
         ) {
             self.routines = routines
             self.exercises = exercises
             self.goal = goal
             self.sessions = sessions
             self.recordedRuns = recordedRuns
+            self.effortReports = effortReports
             self.readiness = readiness
             self.sickDays = sickDays
             self.lifeStress = lifeStress
@@ -117,7 +124,35 @@ public enum WeekReplanner {
         case lifeStress
     }
 
+    /// A race-week move needs a separate review when comparable effort is unestablished.
+    public struct EffortReview: Hashable, Sendable {
+        public let runID: UUID
+        public let raceWeek: Bool
+        public let daysSinceRun: Int?
+        public let comparableMinutes: Int?
+        public let proposedMinutes: Int?
+        public let replacedMinutes: Int?
+        public var needsEasierReview: Bool { raceWeek && comparableMinutes == nil }
+        public var minuteDifference: Int? {
+            guard let proposedMinutes, let replacedMinutes else { return nil }
+            return proposedMinutes - replacedMinutes
+        }
+    }
+
     public struct Proposal: Hashable, Sendable {
+        public let effortReviews: [EffortReview]
+        public var requiresEasierChoice: Bool { effortReviews.contains { $0.needsEasierReview } }
+
+        /// Keep other edits and replace only unverified race-week moves with easy runs.
+        public func easierApplied(to goal: TrainingGoal) -> TrainingGoal {
+            var updated = applied(to: goal)
+            let ids = Set(effortReviews.filter { $0.needsEasierReview }.map(\.runID))
+            updated.setRunningSchedule(updated.scheduledRuns.map {
+                ids.contains($0.id) ? $0.easingTo(minutes: min(30, $0.durationMinutes ?? 30)) : $0
+            })
+            return updated
+        }
+
         public let triggers: [Trigger]
         public let changes: [Change]
         public let reasons: [Change: Reason]
@@ -203,7 +238,8 @@ public enum WeekReplanner {
         }
         guard !plan.changes.isEmpty || constrained else { return nil }
         return Proposal(
-            triggers: plan.triggers, changes: plan.changes, reasons: plan.reasons, notMadeUp: plan.notMadeUp,
+            effortReviews: plan.effortReviews, triggers: plan.triggers, changes: plan.changes,
+            reasons: plan.reasons, notMadeUp: plan.notMadeUp,
             runs: plan.goal.scheduledRuns, strength: plan.goal.scheduledStrength
         )
     }

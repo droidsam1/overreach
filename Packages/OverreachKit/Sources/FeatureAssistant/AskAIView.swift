@@ -11,151 +11,171 @@ import UIKit
 /// "Ask AI" (ADR-0017): shares the training context as raw data with ChatGPT, Claude or another chat app, and
 /// brings the AI's routines and exercise settings back.
 public struct AskAIView: View {
-    @State private var model: AskAIModel
+    @State var model: AskAIModel
     @State private var importer: PlanImportModel
+    private let chat: TrainingChatModel
+    @State private var showsChat = false
     @State private var didCopy = false
     @State private var didCopyFormat = false
     @State private var isPickingFile = false
-    @State private var showsPreview = false
+    @State var showsPreview = false
     @State private var hasClipboardReply = false
     @State private var showsAssistantPicker = false
     @AppStorage(PlanImportModel.clipboardBannerPreferenceKey) private var clipboardBannerEnabled = false
 
-    public init(model: AskAIModel, importer: PlanImportModel) {
+    public init(model: AskAIModel, importer: PlanImportModel, chat: TrainingChatModel) {
+        self.chat = chat
         _model = State(initialValue: model)
         _importer = State(initialValue: importer)
     }
 
     public var body: some View {
         Form {
-            if importer.preview != nil || importer.resultMessage != nil || hasClipboardReply {
-                answerSection
-            }
-            if let guidance = model.fuellingGuidance {
+            if let guidance = model.fuellingGuidance, guidance.needsClinician {
                 Section {
                     Text(guidance.message)
                     ForEach(guidance.reasons, id: \.self) { Text($0) }
                     Text(guidance.evidence).font(.caption)
                     Text(guidance.disclaimer).font(.caption)
                 }
-            }
-            Section {
-                Picker("Period", selection: Binding(
-                    get: { model.period },
-                    set: { period in
-                        didCopy = false
-                        Task { await model.setPeriod(period) }
-                    }
-                )) {
-                    ForEach(model.periodOptions) { option in
-                        Text(option.name).tag(option.value)
-                    }
+            } else {
+                if importer.preview != nil || importer.resultMessage != nil || hasClipboardReply {
+                    answerSection
                 }
-                if model.isPreparing {
-                    ProgressView()
-                } else if let summary = model.summary {
-                    Text(summary).foregroundStyle(.secondary)
-                }
-                Picker("First request", selection: Binding(
-                    get: { model.request },
-                    set: { request in
-                        model.setRequest(request)
-                        didCopy = false
-                    }
-                )) {
-                    Text("None").tag(StarterRequest?.none)
-                    ForEach(model.requestOptions) { option in
-                        Text(option.name).tag(StarterRequest?.some(option.value))
+                if let guidance = model.fuellingGuidance {
+                    Section {
+                        Text(guidance.message)
+                        ForEach(guidance.reasons, id: \.self) { Text($0) }
+                        Text(guidance.evidence).font(.caption)
+                        Text(guidance.disclaimer).font(.caption)
                     }
                 }
-                if let hint = model.requestHint {
-                    Text(hint).font(.footnote).foregroundStyle(.secondary)
-                }
-                if model.request == .nextBlock {
-                    TextField("Training availability", text: Binding(
-                        get: { model.availability },
-                        set: {
-                            model.setAvailability($0)
+                Section {
+                    Picker("Period", selection: Binding(
+                        get: { model.period },
+                        set: { period in
+                            didCopy = false
+                            Task { await model.setPeriod(period) }
+                        }
+                    )) {
+                        ForEach(model.periodOptions) { option in
+                            Text(option.name).tag(option.value)
+                        }
+                    }
+                    if model.isPreparing {
+                        ProgressView()
+                    } else if let summary = model.summary {
+                        Text(summary).foregroundStyle(.secondary)
+                    }
+                    Picker("First request", selection: Binding(
+                        get: { model.request },
+                        set: { request in
+                            model.setRequest(request)
                             didCopy = false
                         }
-                    ))
-                }
-                DisclosureGroup("Health metrics") {
-                    ForEach(model.metricOptions) { option in
-                        Toggle(option.name, isOn: Binding(
-                            get: { model.metricGroups.contains(option.value) },
+                    )) {
+                        Text("None").tag(StarterRequest?.none)
+                        ForEach(model.requestOptions) { option in
+                            Text(option.name).tag(StarterRequest?.some(option.value))
+                        }
+                    }
+                    if let hint = model.requestHint {
+                        Text(hint).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    if model.request == .nextBlock {
+                        TextField("Training availability", text: Binding(
+                            get: { model.availability },
                             set: {
-                                model.setMetric(option.value, included: $0)
+                                model.setAvailability($0)
                                 didCopy = false
                             }
                         ))
                     }
+                    DisclosureGroup("Health metrics") {
+                        ForEach(model.metricOptions) { option in
+                            Toggle(option.name, isOn: Binding(
+                                get: { model.metricGroups.contains(option.value) },
+                                set: {
+                                    model.setMetric(option.value, included: $0)
+                                    didCopy = false
+                                }
+                            ))
+                        }
+                    }
+                    Toggle("Include body mass", isOn: Binding(
+                        get: { model.includesBodyMass },
+                        set: { model.setIncludesBodyMass($0); didCopy = false }
+                    ))
+                    Toggle("Include cycle tracking setting", isOn: Binding(
+                        get: { model.includesCycle },
+                        set: {
+                            model.setIncludesCycle($0)
+                            didCopy = false
+                        }
+                    ))
+                } header: {
+                    Text("Prepare your report")
+                } footer: {
+                    Text("It goes after the data. You can change it or write your own in the chat.")
                 }
-                Toggle("Include body mass", isOn: Binding(
-                    get: { model.includesBodyMass },
-                    set: { model.setIncludesBodyMass($0); didCopy = false }
-                ))
-                Toggle("Include cycle tracking setting", isOn: Binding(
-                    get: { model.includesCycle },
-                    set: {
-                        model.setIncludesCycle($0)
-                        didCopy = false
-                    }
-                ))
-            } header: {
-                Text("Prepare your report")
-            } footer: {
-                Text("It goes after the data. You can change it or write your own in the chat.")
-            }
-            if let message = model.errorMessage {
-                InlineNotice(Text(message), tone: .critical) { Task { await model.prepare() } }
-            }
-            Section {
-                Text(model.message == nil ? "Review the report, then confirm it to enable copying and sharing." :
-                    "Report confirmed. Changes to report options require a fresh confirmation.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                Button("Preview report", systemImage: "doc.text.magnifyingglass") { showsPreview = true }
-                    .disabled(model.previewMessage == nil)
-                if model.recommendsFile {
-                    if let url = model.fileURL {
-                        fileShare(url).buttonStyle(PrimaryButtonStyle())
-                    }
-                    InlineNotice(
-                        Text("This report is long. Sharing it as a file keeps the chat app responsive."), tone: .neutral
-                    )
+                if let message = model.errorMessage {
+                    InlineNotice(Text(message), tone: .critical) { Task { await model.prepare() } }
                 }
-                if let message = model.message {
-                    if model.recommendsFile {
-                        textShare(message)
-                    } else {
-                        textShare(message).buttonStyle(PrimaryButtonStyle())
-                    }
-                    Button {
-                        copy(message)
-                    } label: {
-                        if didCopy {
-                            Label("Copied", systemImage: "checkmark")
-                        } else {
-                            Label("Copy report", systemImage: "doc.on.doc")
+                if chat.isConfigured, model.chatContext != nil {
+                    Section {
+                        Button("Chat with your server (Beta)", systemImage: "bubble.left.and.bubble.right") {
+                            showsChat = true
                         }
                     }
                 }
-                if !model.recommendsFile, let url = model.fileURL {
-                    fileShare(url)
+                Section {
+                    Text(model.message == nil ? "Review the report, then confirm it to enable copying and sharing." :
+                        "Report confirmed. Changes to report options require a fresh confirmation.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Button("Preview report", systemImage: "doc.text.magnifyingglass") { showsPreview = true }
+                        .disabled(model.previewMessage == nil)
+                    if model.recommendsFile {
+                        if let url = model.fileURL {
+                            fileShare(url).buttonStyle(PrimaryButtonStyle())
+                        }
+                        InlineNotice(
+                            Text("This report is long. Sharing it as a file keeps the chat app responsive."),
+                            tone: .neutral
+                        )
+                    }
+                    if let message = model.message {
+                        if model.recommendsFile {
+                            textShare(message)
+                        } else {
+                            textShare(message).buttonStyle(PrimaryButtonStyle())
+                        }
+                        Button {
+                            copy(message)
+                        } label: {
+                            if didCopy {
+                                Label("Copied", systemImage: "checkmark")
+                            } else {
+                                Label("Copy report", systemImage: "doc.on.doc")
+                            }
+                        }
+                    }
+                    if !model.recommendsFile, let url = model.fileURL {
+                        fileShare(url)
+                    }
+                } header: {
+                    Text("Share with an assistant")
+                } footer: {
+                    Text(
+                        """
+                        Your data only leaves the phone when you share it, and only with the app you choose. It \
+                        includes your notes.
+                        """
+                    )
                 }
-            } header: {
-                Text("Share with an assistant")
-            } footer: {
-                Text(
-                    """
-                    Your data only leaves the phone when you share it, and only with the app you choose. It \
-                    includes your notes.
-                    """
-                )
-            }
-            if importer.preview == nil, importer.resultMessage == nil, !hasClipboardReply {
-                answerSection
+                if importer.preview == nil, importer.resultMessage == nil, !hasClipboardReply {
+                    answerSection
+                }
             }
         }
         .navigationTitle("Ask AI")
@@ -167,9 +187,13 @@ public struct AskAIView: View {
             hasClipboardReply = UIPasteboard.general.hasStrings
             #endif
             await model.prepare()
+            await chat.refreshConfiguration()
         }
         .fileImporter(isPresented: $isPickingFile, allowedContentTypes: [.json, .plainText, .text]) { result in
             readPicked(result)
+        }
+        .sheet(isPresented: $showsChat) {
+            TrainingChatView(chat: chat, report: model)
         }
         .sheet(isPresented: $showsPreview) {
             reportPreview
@@ -188,32 +212,6 @@ public struct AskAIView: View {
     private func fileShare(_ url: URL) -> some View {
         ShareLink(item: url, message: Text(model.fileMessage)) {
             Label("Share as a file", systemImage: "doc")
-        }
-    }
-
-    private var reportPreview: some View {
-        NavigationStack {
-            ScrollView {
-                if let preview = model.previewMessage {
-                    Text(preview)
-                        .font(.footnote.monospaced())
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                }
-            }
-            .navigationTitle("Preview report")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showsPreview = false }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Confirm report") {
-                        model.confirmPreview()
-                        showsPreview = false
-                    }
-                    .disabled(model.previewMessage == nil)
-                }
-            }
         }
     }
 

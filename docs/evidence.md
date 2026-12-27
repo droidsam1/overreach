@@ -1168,6 +1168,16 @@ re-plans a whole hybrid week, and none uses a traffic-light streak, so the strea
 30-minute cap are product defaults (`WeekReplanner.Settings`).
 Refs: [Düking et al. 2021](https://doi.org/10.1016/j.jsams.2021.04.012) ·
 [Manresa-Rocamora et al. 2021](https://doi.org/10.3390/ijerph181910299). Reviewed 2026-12-08.
+**Race-week effort review (#961).** Compare proposed quality sessions with recorded runs in the last
+28 days with athlete-reported RPE of at least 7 and at least the proposed duration. Comparable effort
+must be within the last 7 days to support an unchanged race-week move. Whole-session
+RPE and duration are imperfect proxies for interval work. Unknown effort or missing history prompts an
+easier option or keeping the current plan. These thresholds are product heuristics, not validated
+tolerance limits. A taper meta-analysis supports retaining intensity while reducing volume in trained
+endurance athletes, but does not establish a safe catch-up dose after a gap. The comparison cannot
+establish individual tolerance. Reviewed 2026-12-27.
+[Wang et al. 2023](https://doi.org/10.1371/journal.pone.0282838).
+
 **Placement and dose.** [The two race weeks](coaching-findings.md#running) differ by one slot. With Wednesday open, the planner can place all 45 minutes of intervals after ten days with no recorded running. The check protects the calendar. No estimate of tolerated intensity follows from an open day. A week without a proposed edit can still contain missed work.
 
 ## Readiness

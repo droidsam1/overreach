@@ -397,12 +397,11 @@ public final class PlanModel {
             return (analysis, progress)
         }.value
         guard activeLoad == load else { return }
-        let weekStart = CalendarDay(now, calendar: calendar).adding(days: -7, calendar: calendar)
         let cardio = await readRecentCardio(from: start, to: now)
         guard activeLoad == load else { return }
         recentCardio = cardio
         calendarSessions = sessions
-        weekSessions = sessions.filter { $0.startedAt >= weekStart.startDate(in: calendar) }
+        weekSessions = sessions
         weekSessionsAvailable = true
         let today = CalendarDay(now, calendar: calendar)
         let completedSessions = sessions.filter { $0.isCompleted(through: now) }

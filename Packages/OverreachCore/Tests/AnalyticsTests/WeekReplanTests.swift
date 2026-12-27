@@ -139,6 +139,43 @@ struct WeekReplanTests {
         #expect(proposal.notMadeUp == [.notMadeUp(id: long.id, day: day(-3), because: .raceSoon)])
     }
 
+    @Test func raceWeekRequiresComparableEffortBeforeMovingIntervals() throws {
+        let intervals = run(-5, .intervals, minutes: 45)
+        let easy = run(0, .easy, minutes: 30)
+        let race = PlannedRun(day: day(4), purpose: .race, distanceMeters: 10_000, racePriority: .primary)
+        let previous = recording(-10)
+        var inputs = WeekReplanner.Inputs(
+            goal: goal(runs: [intervals, easy, race]), recordedRuns: [previous],
+            unavailableDays: [day(2), day(3)]
+        )
+        let proposal = try #require(propose(inputs))
+        let review = try #require(proposal.effortReviews.first)
+        #expect(review.daysSinceRun == 10)
+        #expect(review.minuteDifference == 15)
+        #expect(proposal.requiresEasierChoice)
+        #expect(proposal.easierApplied(to: inputs.goal).scheduledRuns.first { $0.id == intervals.id }?.purpose == .easy)
+        #expect(proposal.runs.first { $0.id == race.id } == race)
+        inputs.effortReports = [RunEffortReport(previous, sessionRPE: 8)]
+        #expect(propose(inputs)?.requiresEasierChoice == true)
+        let recent = recording(-2)
+        inputs.recordedRuns = [recent]
+        inputs.effortReports = [RunEffortReport(recent, sessionRPE: 8)]
+        #expect(propose(inputs)?.requiresEasierChoice == false)
+        inputs.recordedRuns = []
+        #expect(propose(inputs)?.requiresEasierChoice == true)
+        inputs.unavailableDays = [day(0), day(1), day(2), day(3)]
+        #expect(propose(inputs) == nil)
+    }
+
+    @Test func normalWeekKeepsKeyMoveAndReportsReplacementDose() throws {
+        let intervals = run(-1, .intervals, minutes: 45)
+        let easy = run(1, .easy, minutes: 30)
+        let proposal = try #require(propose(.init(goal: goal(runs: [intervals, easy]))))
+        #expect(!proposal.requiresEasierChoice)
+        #expect(proposal.effortReviews.first?.minuteDifference == 15)
+        #expect(proposal.runs.first { $0.id == intervals.id }?.purpose == .intervals)
+    }
+
     @Test func aMissedLongRunIsNotAddedInRaceWeek() throws {
         let missedLong = run(-3, .long, minutes: 100)
         let missedIntervals = run(-2, .intervals)
