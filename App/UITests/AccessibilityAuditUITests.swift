@@ -94,9 +94,11 @@ final class AccessibilityAuditUITests: XCTestCase {
         let finding = "No upper-body strength sets."
         let dismiss = app.buttons["Dismiss finding: \(finding)"]
         reveal(dismiss, in: app)
-        require(app.descendants(matching: .any).matching(NSPredicate(
+        let findingWithEvidence = app.staticTexts.matching(NSPredicate(
             format: "label CONTAINS %@ AND label CONTAINS %@", finding, "Evidence: coaching heuristic"
-        )).firstMatch, "Current block finding and evidence", app)
+        )).firstMatch
+        XCTAssertTrue(findingWithEvidence.waitForExistence(timeout: 10), "Current block finding and evidence must exist")
+        require(dismiss, "Current block finding action", app)
         audit(app, screen: "Plan current block", config: config, exceptions: exceptions)
 
         app.terminate()
