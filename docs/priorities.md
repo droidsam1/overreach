@@ -14,8 +14,9 @@ and active PR claims. Keep umbrella trackers, release operations and device vali
 A merged partial PR leaves the issue eligible while it remains open.
 
 Once the ready rows are exhausted, `--next` also takes open issues this file does not link, oldest number first.
-It leaves out issues linked in any other section, issues labelled `question` and umbrellas. Link an issue under
-Deferred or Needs a person to hold it back.
+It takes only issues opened by the repository's own people. It leaves out device check reports, issues linked in
+any other section, issues labelled `question` and umbrellas. Link an issue under Deferred or Needs a person to hold
+it back.
 
 The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clock/issues/1) lives in its own repository.
 
@@ -75,8 +76,8 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 - [#90](https://github.com/droidsam1/overreach/issues/90) — UX design reference. Device follow-up is listed below.
 - [#506](https://github.com/droidsam1/overreach/issues/506) — Week re-planning delivery tracker. Planner, Today and Plan
   integration, and residual-fatigue placement have shipped.
-- [#656](https://github.com/droidsam1/overreach/issues/656) — Progress redesign and benchmark epic; implementation
-  is queued through its child issues.
+- [#656](https://github.com/droidsam1/overreach/issues/656) — Progress redesign and benchmark epic. The remaining
+  reference bands are deferred in #660.
 - [#576](https://github.com/droidsam1/overreach/issues/576) — Strength, running and recovery evidence follow-ups. See the
   [recommendation review plan](coaching-evals.md#recommendation-quality-reviews) for the comparison experiments.
 

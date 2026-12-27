@@ -127,12 +127,14 @@ class PriorityQueueTests(unittest.TestCase):
         held = "- [#9](https://github.com/droidsam1/overreach/issues/9) - Later."
         markdown = queue(row(1, 8), "", "## Deferred", "", held)
         opened = [
-            {"number": 12, "title": "Newer"},
-            {"number": 8, "title": "Queued"},
-            {"number": 9, "title": "Held"},
-            {"number": 10, "title": "Decide", "labels": [{"name": "question"}]},
-            {"number": 11, "title": "A pull", "pull_request": {}},
-            {"number": 7, "title": "Older"},
+            {"number": 12, "title": "Newer", "author_association": "COLLABORATOR"},
+            {"number": 8, "title": "Queued", "author_association": "OWNER"},
+            {"number": 9, "title": "Held", "author_association": "OWNER"},
+            {"number": 10, "title": "Decide", "labels": [{"name": "question"}], "author_association": "OWNER"},
+            {"number": 11, "title": "A pull", "pull_request": {}, "author_association": "OWNER"},
+            {"number": 7, "title": "Older", "author_association": "OWNER"},
+            {"number": 13, "title": "Outside", "author_association": "NONE"},
+            {"number": 14, "title": "Device check: iPhone", "author_association": "OWNER"},
         ]
         self.assertEqual([issue.number for issue in unlisted_issues(markdown, opened)], ["7", "12"])
 
@@ -183,6 +185,8 @@ class PriorityQueueTests(unittest.TestCase):
             with self.subTest(status=status), contextlib.redirect_stdout(io.StringIO()) as output, patch.object(
                 sys, "argv", ["claim-task.py", "--next", "--dry-run"]
             ), patch.object(selector.claims, "repository", return_value=("droidsam1", "overreach")), patch.object(
+                selector.claims, "gh", return_value=[]
+            ), patch.object(
                 selector, "git", return_value=queue(row(1, 8))
             ), patch.object(selector, "stale_selector_files", return_value=[]), patch.object(
                 selector, "next_task", return_value=(selection, ["SKIP #7 - closed"])
