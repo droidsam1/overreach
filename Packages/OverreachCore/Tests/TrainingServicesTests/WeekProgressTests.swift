@@ -96,6 +96,22 @@ struct WeekProgressTests {
         #expect(week.days[0].displayState == .missed)
     }
 
+    @Test func watchStrengthShowsOnTheStripWithoutCompletingTheLoggedRoutine() throws {
+        let week = try #require(progress(.init(
+            strength: [PlannedStrength(day: day(16), routineID: legs), PlannedStrength(day: day(17), routineID: push)],
+            runs: [PlannedRun(day: day(17), purpose: .easy, completion: PlannedRunCompletion(run(on: 17)))],
+            recordedRuns: [run(on: 17)]
+        )))
+        let lift = week.days[0]
+        let mixed = week.days[1]
+        #expect(lift.displayState(recorded: [.strength]) == .strengthDone)
+        #expect(lift.displayRunBadge(recorded: [.strength]) == nil)
+        #expect(mixed.displayState(recorded: [.strength, .running]) == .bothDone)
+        #expect(mixed.displayRunBadge(recorded: [.strength, .running]) == nil)
+        #expect(lift.displayState(recorded: []) == .missed)
+        #expect(week.strengthDone == 0)
+    }
+
     @Test func aPlanWithABlockReportsItsWeek() throws {
         let block = TrainingBlock(focus: .strength, start: day(9), plannedWeeks: 4, isDeclared: true, name: nil)
         let week = try #require(progress(.init(blockWeek: (planned: 3, done: 1), currentBlock: block)))

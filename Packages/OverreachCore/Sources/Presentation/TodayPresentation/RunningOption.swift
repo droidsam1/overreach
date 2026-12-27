@@ -169,7 +169,14 @@ public struct RunningOption: Hashable, Sendable {
         let settings = RunWalkProgression.Settings()
         let reason = switch progression.phase {
         case .start: L10n.text("No recent run to build on, so this starts gently.")
-        case .progress: L10n.text("Your last run had no reported pain, so this adds one small step.")
+        case .progress:
+            if progression.knownContinuousMeters == nil {
+                L10n.text("Repeat your current running stretches.")
+            } else if Double(progression.longestPlannedRunMeters) > (progression.knownContinuousMeters ?? 0) {
+                L10n.text("Your running stretch grows by a small step.")
+            } else {
+                L10n.text("Repeat your current running stretches.")
+            }
         case .hold(let afterGap):
             if afterGap {
                 L10n.text("It has been a while since your last run, so this repeats a pain-free distance.")
@@ -179,12 +186,27 @@ public struct RunningOption: Hashable, Sendable {
         case .stepBack: L10n.text("You reported pain after two runs in a row, so this goes back one step.")
         case .goalReached: ""
         }
-        return [reason, L10n.format(
+        let context = progression.sessionMeters.map {
+            L10n.format("Longest recent session used: {1} km.", format.number($0 / 1_000))
+        }
+        let missing: String?
+        if progression.phase == .progress, progression.knownContinuousMeters == nil {
+            if progression.hasSymptomAnswer {
+                missing = L10n.text("Running continuity was not recorded.")
+            } else {
+                missing = L10n.text("Running continuity and symptom answers are missing.")
+            }
+        } else if progression.phase == .progress, !progression.hasSymptomAnswer {
+            missing = L10n.text("Symptom answers are missing.")
+        } else {
+            missing = nil
+        }
+        return ([context, reason, missing].compactMap { $0 } + [L10n.format(
             "The whole session stays within {1} of your longest run in the last {2} days, walking included.",
             settings.sessionIncreaseFraction.formatted(.percent.locale(format.locale)), String(settings.historyDays)
         ), L10n.text(
             "Distances, not pace, set the effort. Stop and walk if you notice pain. A coaching estimate."
-        )].joined(separator: " ")
+        )]).joined(separator: " ")
     }
 
     private static func exampleAdvice(minutes: Int, next: PlannedRun?, isToday: Bool, reduction: Bool) -> String {

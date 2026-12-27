@@ -15,6 +15,13 @@ private struct QuietSource: MetricsSource {
     func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity] { cardio }
 }
 
+private struct WatchStrength: RecordedStrengthSource {
+    let activity: RecordedStrengthActivity
+    func strengthActivities(from start: Date, to end: Date) async -> [RecordedStrengthActivity] {
+        [activity].filter { (start...end).contains($0.startedAt) }
+    }
+}
+
 /// The "Your week" card of Today (ADR-0042).
 @MainActor
 @Suite("Today: your week")
@@ -45,7 +52,7 @@ struct TodayWeekProgressTests {
     private func model(
         strength: [PlannedStrength] = [], runs: [PlannedRun] = [], routines: [Routine] = [],
         sessions: [StrengthSession] = [], restDays: [CalendarDay] = [], block: TrainingBlock? = nil,
-        sources: [any MetricsSource] = [QuietSource()]
+        sources: [any MetricsSource] = [QuietSource()], recordedStrength: (any RecordedStrengthSource)? = nil
     ) async throws -> TodayModel {
         var goal = TrainingGoal(kind: .hybrid)
         goal.setStrengthSchedule(strength)
@@ -53,7 +60,8 @@ struct TodayWeekProgressTests {
         let store = TestStore(sessions: sessions, routines: routines)
         try await store.save(AthleteProfile(goal: goal, declaredBlocks: block.map { [$0] } ?? [], restDays: restDays))
         let model = TodayModel(
-            sources: sources, profiles: store, workouts: store, routines: store, calendar: calendar,
+            sources: sources, profiles: store, workouts: store, recordedStrength: recordedStrength,
+            routines: store, calendar: calendar,
             format: format
         )
         await model.load(now: now)
@@ -62,6 +70,33 @@ struct TodayWeekProgressTests {
 
     @Test func withoutAPlanOrTrainingThereIsNoCard() async throws {
         #expect(try await model().yourWeek == nil)
+    }
+
+    @Test func watchOnlyStrengthAppearsOnLiftAndMixedDays() async throws {
+        let upper = Routine(name: "Upper")
+        let watch = WatchStrength(activity: RecordedStrengthActivity(
+            id: "lift", source: .garmin, startedAt: day(17).startDate(in: calendar).addingTimeInterval(8 * 3_600),
+            durationSeconds: 3_600
+        ))
+        let strength = [PlannedStrength(day: day(17), routineID: upper.id)]
+        let lift = try await model(strength: strength, routines: [upper], recordedStrength: watch)
+        let liftWeek = try #require(lift.yourWeek)
+        #expect(liftWeek.days[1].state == .strengthDone)
+        #expect(liftWeek.days[1].accessibilityLabel.contains("Strength done"))
+        #expect(liftWeek.fraction == 0)
+
+        let start = day(17).startDate(in: calendar).addingTimeInterval(6 * 3_600)
+        let run = RunActivity(
+            id: "run", source: .garmin, startedAt: start, durationSeconds: 1_500, distanceMeters: 4_000
+        )
+        let mixed = try await model(
+            strength: strength, routines: [upper], sources: [QuietSource(kind: .garmin, recordedRuns: [run])],
+            recordedStrength: watch
+        )
+        let mixedDay = try #require(mixed.yourWeek).days[1]
+        #expect(mixedDay.state == .bothDone)
+        #expect(mixedDay.runBadge == nil)
+        #expect(mixedDay.accessibilityLabel.contains("Strength and run done"))
     }
 
     @Test func aWeekWithOnlyCardioShowsRecordedActivitiesOnToday() async throws {
