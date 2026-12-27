@@ -1,0 +1,85 @@
+import Analytics
+import Domain
+import Foundation
+import Observation
+import PresentationKit
+import TrainingServices
+
+extension PlanModel {
+    public func applyWeekReplan(_ details: WeekReplanDetails) async {
+        guard weekReplanDetails?.review == details.review else { return }
+        await saveWeekReplan { try await $0.apply(details.review) }
+    }
+
+    public func declineWeekReplan(_ details: WeekReplanDetails) async {
+        guard weekReplanDetails?.review == details.review else { return }
+        await saveWeekReplan { try await $0.decline(details.review) }
+    }
+
+    public func undoWeekReplan() async {
+        guard canUndoWeekReplan else { return }
+        await saveWeekReplan { try await $0.undo() }
+    }
+
+    public func applyPostMarathonReturn(
+        alternative: PostMarathonReturn.Alternative = .easier
+    ) async {
+        guard let review = postMarathonReturnReview else { return }
+        await savePostMarathonReturn { try await $0.apply(review, alternative: alternative) }
+    }
+
+    public func declinePostMarathonReturn() async {
+        guard let review = postMarathonReturnReview else { return }
+        await savePostMarathonReturn { try await $0.decline(review) }
+    }
+
+    public func undoPostMarathonReturn() async { await savePostMarathonReturn { try await $0.undo() } }
+
+    private func savePostMarathonReturn(
+        _ action: (PostMarathonReturnActions) async throws -> Void
+    ) async {
+        guard !isSavingProfile else { return }
+        isSavingProfile = true
+        defer { isSavingProfile = false }
+        do {
+            try await action(PostMarathonReturnActions(profiles: profiles))
+            savedChangeCount += 1
+            await load()
+        } catch {
+            await load()
+            errorMessage = L10n.text("Your plan changed. Review the latest schedule.")
+        }
+    }
+
+    func loadPostMarathonReturn(now: Date, profile: AthleteProfile, load: UUID) async {
+        guard profile.goal?.scheduledRuns.contains(where: { $0.isConfirmedRoadMarathon }) == true,
+              let snapshot = await weekReplanLoader?.load(now: now, profile: profile, calendar: calendar),
+              activeLoad == load else { return }
+        var record = snapshot.record
+        record.routines = availableRoutines
+        record.exercises = catalog
+        guard let review = record.postMarathonReturnReview(
+            profile: profile, today: CalendarDay(now, calendar: calendar), now: now, calendar: calendar
+        ) else {
+            postMarathonReturnReview = nil
+            return
+        }
+        postMarathonReturnReview = review
+    }
+
+    private func saveWeekReplan(_ action: (WeekReplanActions) async throws -> Void) async {
+        guard !isSavingProfile else { return }
+        isSavingProfile = true
+        defer { isSavingProfile = false }
+        do {
+            try await action(WeekReplanActions(profiles: profiles))
+            savedChangeCount += 1
+            await load()
+        } catch WeekReplanActions.Failure.planChanged, WeekReplanActions.Failure.proposalDeclined {
+            await load()
+            errorMessage = L10n.text("Your plan changed. Review the latest schedule.")
+        } catch {
+            errorMessage = L10n.text("Could not save your plan. Try again.")
+        }
+    }
+}

@@ -2840,6 +2840,23 @@
         }
       }
     },
+    "Are smaller load increments available? Check your equipment before reducing the jump.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Hay incrementos de carga más pequeños disponibles? Comprueba tu equipo antes de reducir el salto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai incrementos de carga máis pequenos dispoñibles? Comproba o teu equipo antes de reducir o salto."
+          }
+        }
+      }
+    },
     "As usual": {
       "extractionState": "manual",
       "localizations": {
@@ -3439,6 +3456,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prescrición base de progresión: {1}"
+          }
+        }
+      }
+    },
+    "Bearer token (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token de acceso (opcional)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token de acceso (opcional)"
           }
         }
       }
@@ -4221,6 +4255,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comprobar e gardar"
+          }
+        }
+      }
+    },
+    "Check connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar conexión"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar conexión"
           }
         }
       }
@@ -5976,6 +6027,23 @@
         }
       }
     },
+    "Connection successful.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión correcta."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión correcta."
+          }
+        }
+      }
+    },
     "Consider a small increase within the lift’s load steps or rep range.": {
       "extractionState": "manual",
       "localizations": {
@@ -6843,6 +6911,23 @@
         }
       }
     },
+    "Could not reach the model server. Check its address and connection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo acceder al servidor del modelo. Comprueba su dirección y conexión."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido acceder ao servidor do modelo. Comproba o seu enderezo e conexión."
+          }
+        }
+      }
+    },
     "Could not read some activity data. Your sessions are still shown.": {
       "extractionState": "manual",
       "localizations": {
@@ -6856,6 +6941,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puideron ler algúns datos de actividade. As túas sesións seguen á vista."
+          }
+        }
+      }
+    },
+    "Could not read the model server settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer la configuración del servidor del modelo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido ler a configuración do servidor do modelo."
           }
         }
       }
@@ -6924,6 +7026,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puido ler o teu historial, así que estes obxectivos poden non ser correctos."
+          }
+        }
+      }
+    },
+    "Could not remove the model server settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo eliminar la configuración del servidor del modelo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido eliminar a configuración do servidor do modelo."
           }
         }
       }
@@ -7043,6 +7162,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puido gardar o incremento de carga. Téntao de novo."
+          }
+        }
+      }
+    },
+    "Could not save the model server settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar la configuración del servidor del modelo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido gardar a configuración do servidor do modelo."
           }
         }
       }
@@ -9580,6 +9716,40 @@
         }
       }
     },
+    "Effort was high. Do fewer reps if you need more reps in reserve.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El esfuerzo fue alto. Haz menos repeticiones si necesitas más repeticiones en reserva."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esforzo foi alto. Fai menos repeticións se precisas máis repeticións en reserva."
+          }
+        }
+      }
+    },
+    "Effort was high. Do fewer reps or use less weight if you need more reps in reserve.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El esfuerzo fue alto. Haz menos repeticiones o usa menos peso si necesitas más repeticiones en reserva."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esforzo foi alto. Fai menos repeticións ou usa menos peso se precisas máis repeticións en reserva."
+          }
+        }
+      }
+    },
     "Effort your way": {
       "extractionState": "manual",
       "localizations": {
@@ -9797,6 +9967,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Introduce unha carga que permita o equipo na túa unidade de peso actual."
+          }
+        }
+      }
+    },
+    "Enter a valid HTTPS server address.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce una dirección HTTPS válida del servidor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce un enderezo HTTPS válido do servidor."
           }
         }
       }
@@ -12079,6 +12266,23 @@
         }
       }
     },
+    "HTTPS server address": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección HTTPS del servidor"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enderezo HTTPS do servidor"
+          }
+        }
+      }
+    },
     "Half the planned working sets, rounded up, is an editable starting heuristic. It is not a guaranteed maintenance dose.": {
       "extractionState": "manual",
       "localizations": {
@@ -13231,23 +13435,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se o malestar no peito non cede ou che custa moito respirar, busca axuda de urxencia agora."
-          }
-        }
-      }
-    },
-    "If the equipment allows it, try a smaller jump ({1}). You were only 1 rep short.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si el equipo lo permite, prueba un salto menor ({1}). Solo te faltó 1 repetición."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se o equipo o permite, proba un salto menor ({1}). Só che faltou 1 repetición."
           }
         }
       }
@@ -16414,6 +16601,23 @@
         }
       }
     },
+    "Longest recent session used: {1} km.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión reciente más larga utilizada: {1} km."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión recente máis longa utilizada: {1} km."
+          }
+        }
+      }
+    },
     "Longest run without walking: {1} km": {
       "extractionState": "manual",
       "localizations": {
@@ -17077,6 +17281,23 @@
         }
       }
     },
+    "Missed sessions stay missed because no suitable day is available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las sesiones perdidas se quedan sin recuperar porque no hay ningún día adecuado disponible."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As sesións perdidas quedan sen recuperar porque non hai ningún día axeitado dispoñible."
+          }
+        }
+      }
+    },
     "Missed sessions to let go": {
       "extractionState": "manual",
       "localizations": {
@@ -17141,6 +17362,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mobilidade"
+          }
+        }
+      }
+    },
+    "Model": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo"
+          }
+        }
+      }
+    },
+    "Model server (Beta)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor de modelos (Beta)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor de modelos (Beta)"
+          }
+        }
+      }
+    },
+    "Model server settings saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuración del servidor guardada."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuración do servidor gardada."
           }
         }
       }
@@ -24692,6 +24964,23 @@
         }
       }
     },
+    "Remove server settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar configuración del servidor"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar configuración do servidor"
+          }
+        }
+      }
+    },
     "Remove strength day": {
       "extractionState": "manual",
       "localizations": {
@@ -24841,6 +25130,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repite as series e rexistra cantas repeticións che quedaban para orientar a próxima sesión."
+          }
+        }
+      }
+    },
+    "Repeat your current running stretches.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repite tus tramos actuales de carrera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repite os teus tramos actuais de carreira."
           }
         }
       }
@@ -26932,6 +27238,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mellores tempos de carreira"
+          }
+        }
+      }
+    },
+    "Running continuity and symptom answers are missing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan datos de continuidad y respuestas sobre síntomas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan datos de continuidade e respostas sobre síntomas."
+          }
+        }
+      }
+    },
+    "Running continuity was not recorded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se registró la continuidad de la carrera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se rexistrou a continuidade da carreira."
           }
         }
       }
@@ -31271,6 +31611,23 @@
         }
       }
     },
+    "Symptom answers are missing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan respuestas sobre síntomas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan respostas sobre síntomas."
+          }
+        }
+      }
+    },
     "Symptoms to discuss with a clinician": {
       "extractionState": "manual",
       "localizations": {
@@ -31335,6 +31692,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sincronízase soa"
+          }
+        }
+      }
+    },
+    "TLS verification failed. Use a certificate trusted by this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falló la verificación TLS. Usa un certificado de confianza para este dispositivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fallou a verificación TLS. Usa un certificado de confianza para este dispositivo."
           }
         }
       }
@@ -32563,6 +32937,57 @@
         }
       }
     },
+    "The server did not return a valid model list.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor no devolvió una lista válida de modelos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor non devolveu unha lista válida de modelos."
+          }
+        }
+      }
+    },
+    "The server has no models available. Load a model on the server first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor no tiene modelos disponibles. Carga primero un modelo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor non ten modelos dispoñibles. Carga primeiro un modelo."
+          }
+        }
+      }
+    },
+    "The server rejected the token. Check its permissions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor rechazó el token. Comprueba sus permisos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor rexeitou o token. Comproba os seus permisos."
+          }
+        }
+      }
+    },
     "The smallest jump you can make with this exercise.": {
       "extractionState": "manual",
       "localizations": {
@@ -33770,6 +34195,23 @@
         }
       }
     },
+    "Today: drop to {1}, about {2} less, after {3} sessions in a row with high effort or missing reps. Build back up from there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy: baja a {1}, unos {2} menos, tras {3} sesiones seguidas con esfuerzo alto o repeticiones sin completar. Vuelve a subir desde ahí."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe: baixa a {1}, uns {2} menos, tras {3} sesións seguidas con esforzo alto ou repeticións sen completar. Volve subir desde aí."
+          }
+        }
+      }
+    },
     "Today: drop to {1}, about {2} less, after {3} sessions in a row with missing reps. Build back up from there.": {
       "extractionState": "manual",
       "localizations": {
@@ -33855,19 +34297,19 @@
         }
       }
     },
-    "Today: try {1} reps with {2}. When every set reaches {3} reps, the weight goes up.": {
+    "Today: try {1} reps with {2}. At {3} reps on every set, increase the weight if the available step is manageable.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoy: intenta {1} repeticiones con {2}. Cuando todas las series lleguen a {3}, subirá el peso."
+            "value": "Hoy: intenta {1} repeticiones con {2}. Al llegar a {3} repeticiones en cada serie, aumenta el peso si el salto disponible es asumible."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoxe: intenta {1} repeticións con {2}. Cando todas as series cheguen a {3}, subirá o peso."
+            "value": "Hoxe: intenta {1} repeticións con {2}. Ao chegar a {3} repeticións en cada serie, aumenta o peso se o salto dispoñible é asumible."
           }
         }
       }
@@ -35181,6 +35623,23 @@
         }
       }
     },
+    "Use a trusted HTTPS proxy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa un proxy HTTPS de confianza."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa un proxy HTTPS de confianza."
+          }
+        }
+      }
+    },
     "Use body-mass trend": {
       "extractionState": "manual",
       "localizations": {
@@ -35334,23 +35793,6 @@
         }
       }
     },
-    "Use the last session as a starting point. Do fewer reps or use less weight if you need more reps in reserve.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa la última sesión como referencia. Haz menos repeticiones o baja el peso si necesitas dejar más repeticiones en reserva."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa a última sesión como referencia. Fai menos repeticións ou baixa o peso se precisas deixar máis repeticións en reserva."
-          }
-        }
-      }
-    },
     "Use the same route, or name the same treadmill protocol.": {
       "extractionState": "manual",
       "localizations": {
@@ -35398,23 +35840,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usar {1}"
-          }
-        }
-      }
-    },
-    "Use {1} jumps": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar saltos de {1}"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar saltos de {1}"
           }
         }
       }
@@ -39091,23 +39516,6 @@
         }
       }
     },
-    "Your last run had no reported pain, so this adds one small step.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu última carrera no tuvo dolor indicado, así que se añade un pequeño paso."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A túa última carreira non tivo dor indicada, así que se engade un pequeno paso."
-          }
-        }
-      }
-    },
     "Your last strength rest period ended on {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -39516,6 +39924,23 @@
         }
       }
     },
+    "Your running stretch grows by a small step.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu tramo de carrera aumenta un poco."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu tramo de carreira aumenta un pouco."
+          }
+        }
+      }
+    },
     "Your schedule has changed. Review the current plan and try again.": {
       "extractionState": "manual",
       "localizations": {
@@ -39652,6 +40077,23 @@
         }
       }
     },
+    "app.overreach.model-server": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "app.overreach.model-server"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "app.overreach.model-server"
+          }
+        }
+      }
+    },
     "bpm": {
       "extractionState": "manual",
       "localizations": {
@@ -39699,6 +40141,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "heurística de adestramento"
+          }
+        }
+      }
+    },
+    "configuration": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "configuration"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "configuration"
           }
         }
       }
@@ -41705,23 +42164,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quedan {1} semanas para a túa data obxectivo: considera traballo específico de forza e unha posta a punto. Os prazos son heurísticos."
-          }
-        }
-      }
-    },
-    "{1} will add {2} at a time from its next session.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{1} subirá {2} cada vez desde su próxima sesión."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{1} subirá {2} cada vez desde a súa próxima sesión."
           }
         }
       }

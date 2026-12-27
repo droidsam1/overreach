@@ -36,10 +36,12 @@ extension TrainingRecord {
         let inputs = WeekReplanner.Inputs(
             goal: goal, sessions: sessions.filter { $0.isCompleted(through: now) }, recordedRuns: runs,
             readiness: assessments.mapValues(\.level), sickDays: Set(checkIns.filter(\.isSick).map(\.day)),
-            lifeStress: lifeStress, unavailableDays: unavailableDays, routines: routines, exercises: exercises
+            lifeStress: lifeStress, unavailableDays: unavailableDays.union(profile.restDays),
+            routines: routines, exercises: exercises
         )
-        guard let proposal = WeekReplanner.propose(inputs, today: today, calendar: calendar),
-              profile.declinedWeekReplanKeys?.contains(proposal.key) != true else { return nil }
+        guard let proposal = WeekReplanner.assessment(inputs, today: today, calendar: calendar),
+              proposal.changes.isEmpty || profile.declinedWeekReplanKeys?.contains(proposal.key) != true
+        else { return nil }
         return WeekReplanReview(proposal: proposal, originalGoal: goal)
     }
 }
@@ -58,6 +60,7 @@ public struct WeekReplanActions: Sendable {
     }
 
     public func apply(_ review: WeekReplanReview) async throws {
+        guard !review.proposal.changes.isEmpty else { return }
         let updated = review.proposal.applied(to: review.originalGoal)
         try await profiles.updateProfile { profile in
             if profile.goal == updated { return }
@@ -71,6 +74,7 @@ public struct WeekReplanActions: Sendable {
     }
 
     public func decline(_ review: WeekReplanReview) async throws {
+        guard !review.proposal.changes.isEmpty else { return }
         try await profiles.updateProfile { profile in
             guard profile.goal == review.originalGoal else { throw Failure.planChanged }
             var keys = profile.declinedWeekReplanKeys ?? []

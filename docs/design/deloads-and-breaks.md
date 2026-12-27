@@ -148,7 +148,7 @@ The card opens the explanation in one tap. Verify the fit on a compact iPhone at
 - [x] Prepare shared **Lifts to unblock** findings for the Progress detail in
   [#126](https://github.com/droidsam1/overreach/issues/126). Each row names the lift, "No progress since
   12 Sep (best 82.5 kg × 5)", and the first `StallSuggestion` in plain words with its evidence on the detail.
-- [x] Where a suggestion maps to a setting (microloading, double progression, rep range), offer "Apply" that changes
+- [x] Where a suggestion maps to a setting (double progression, rep range), offer "Apply" that changes
   that exercise's `ProgressionSettings` after confirmation; other suggestions are advice only.
 - [x] Tests: rows, dates and suggestions for a stalled lift; nothing for a lift not trained in 28 days.
 
@@ -157,8 +157,9 @@ reachable in Plan until #126 moves them and adds links from the deload detail.
 
 Delivered: `LiftsToUnblock.find` (Analytics) returns each current stalled lift with its stall start, best set and
 suggestions; `PlanAnalysis.liftsToUnblock` feeds the block advice and Plan's **Lifts to unblock** section.
-`StalledLift.applying` maps microloading, the switch to double progression and a new rep range to
-`ProgressionSettings`. A routine's prescription keeps scheme changes in that routine. Microloading stops at 1 kg.
+`StalledLift.applying` maps the switch to double progression and a new rep range to
+`ProgressionSettings`. A routine's prescription keeps scheme changes in that routine. The question about smaller
+load increments is advice only.
 
 ### 7. Ask about life stress before proposing a deload
 

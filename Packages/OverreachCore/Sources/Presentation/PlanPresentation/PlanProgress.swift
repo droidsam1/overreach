@@ -120,10 +120,10 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
         if day.done == .run || day.done == .both { sports.insert(.running) }
         recordedSports = RecordedSport.orderedUnique(sports)
         state = day.displayState(recorded: recordedSports)
-        runBadge = day.runBadge
+        runBadge = day.displayRunBadge(recorded: recordedSports)
         isToday = day.isToday
         accessibilityLabel = state.accessibilityLabel(
-            weekday: weekday, isToday: day.isToday, recorded: recordedSports, runBadge: day.runBadge
+            weekday: weekday, isToday: day.isToday, recorded: recordedSports, runBadge: runBadge
         )
     }
 
@@ -142,13 +142,6 @@ public struct PlanWeekDay: Identifiable, Hashable, Sendable {
 }
 
 extension PlanModel {
-    /// "Hypertrophy (detected)"; `nil` without training.
-    public var currentBlockTitle: String? {
-        currentBlock.map { $0.focus.displayName + ($0.isDeclared ? "" : " " + L10n.text("(detected)")) }
-    }
-
-    public var currentBlockStart: Date? { currentBlock?.start.startDate(in: calendar) }
-
     func declaredCalendarBlock(at date: Date) -> TrainingBlock? {
         let today = CalendarDay(date, calendar: calendar)
         return PlanSchedule.runningBlock(profile.declaredBlocks, today: today, calendar: calendar)
@@ -202,7 +195,7 @@ extension PlanModel {
             .map { $0.1 }
     }
 
-    private func completedCalendarRuns(through now: Date) -> [RunActivity] {
+    func completedCalendarRuns(through now: Date) -> [RunActivity] {
         let linked = profile.goal?.scheduledRuns.filter { $0.purpose != .rest && !$0.isPostponed }
             .compactMap(\.completion) ?? []
         let missing = linked.filter { completion in !recentRuns.contains(where: { completion.matches($0) }) }

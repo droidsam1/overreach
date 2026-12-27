@@ -17,12 +17,12 @@ extension PlanModel {
                 switch row {
                 case let .strength(item):
                     guard let routine = item.entry.routineID else { continue }
-                    let session = weekSessions.first {
+                    let session = calendarSessions.first {
                         $0.routineID == routine && $0.isCompleted(through: now)
                             && CalendarDay($0.startedAt, calendar: calendar) == day
                     }
                     if let session { linkedSessions.insert(session.id) }
-                    let optional = currentBlock?.optionalRoutineIDs.contains(routine) == true
+                    let optional = declaredCalendarBlock(at: date)?.optionalRoutineIDs.contains(routine) == true
                     let state: WeekDayDetail.State = session != nil ? .done
                         : optional ? .optional : day < today && weekSessionsAvailable ? .missed : .planned
                     activities.append(.init(title: row.title, state: state))
@@ -37,11 +37,11 @@ extension PlanModel {
                     activities.append(.init(title: row.title, state: state))
                 }
             }
-            for session in weekSessions where session.isCompleted(through: now)
+            for session in calendarSessions where session.isCompleted(through: now)
                 && CalendarDay(session.startedAt, calendar: calendar) == day && !linkedSessions.contains(session.id) {
                 activities.append(.init(title: session.name, state: .done))
             }
-            if strengthRecordedDays.contains(day), !weekSessions.contains(where: {
+            if strengthRecordedDays.contains(day), !calendarSessions.contains(where: {
                 CalendarDay($0.startedAt, calendar: calendar) == day && $0.isCompleted(through: now)
             }) {
                 activities.append(.init(title: RecordedSport.strength.displayName, state: .done))

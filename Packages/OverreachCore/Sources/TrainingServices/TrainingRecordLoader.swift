@@ -77,10 +77,11 @@ public struct TrainingRecordLoader: Sendable {
             unavailableDays: Set<CalendarDay> = [], calendar: Calendar = .current
         ) -> WeekReplanReview? {
             guard let profile, !sessionsFailed, currentCheckInAvailability != .unavailable else { return nil }
-            return record.weekReplan(
+            let review = record.weekReplan(
                 profile: profile, now: now, settings: readinessSettings,
                 unavailableDays: unavailableDays, calendar: calendar
             )
+            return review?.proposal.changes.isEmpty == true ? nil : review
         }
 
         public func assessment(

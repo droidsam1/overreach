@@ -5,7 +5,7 @@ import PresentationKit
 
 /// A setting change that follows a stall suggestion, confirmed before it is saved.
 public struct LiftChange: Hashable, Sendable {
-    /// Button title: "Use 1.25 kg jumps".
+    /// Button title: "Switch to 5–7 reps".
     public let title: String
     /// What changes, shown before saving.
     public let confirmation: String
@@ -67,12 +67,6 @@ public struct LiftToUnblockRow: Identifiable, Hashable, Sendable {
         _ step: StallSuggestion, to settings: ProgressionSettings, name: String, format: Format
     ) -> LiftChange? {
         switch (step, settings.scheme) {
-        case (.microload, _):
-            let step = format.weight(settings.incrementKg)
-            return LiftChange(
-                title: L10n.format("Use {1} jumps", step),
-                confirmation: L10n.format("{1} will add {2} at a time from its next session.", name, step)
-            )
         case let (.switchToDoubleProgression, .doubleProgression(sets, minReps, maxReps, _)):
             return LiftChange(
                 title: L10n.format("Switch to {1}–{2} reps", minReps, maxReps),
