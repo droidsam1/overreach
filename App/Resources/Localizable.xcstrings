@@ -9597,19 +9597,36 @@
         }
       }
     },
-    "Effort was high. Repeat the load or use less weight to keep more reps in reserve.": {
+    "Effort was high. Do fewer reps if you need more reps in reserve.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El esfuerzo fue alto. Repite la carga o usa menos peso para dejar más repeticiones en reserva."
+            "value": "El esfuerzo fue alto. Haz menos repeticiones si necesitas más repeticiones en reserva."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "O esforzo foi alto. Repite a carga ou usa menos peso para deixar máis repeticións en reserva."
+            "value": "O esforzo foi alto. Fai menos repeticións se precisas máis repeticións en reserva."
+          }
+        }
+      }
+    },
+    "Effort was high. Do fewer reps or use less weight if you need more reps in reserve.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El esfuerzo fue alto. Haz menos repeticiones o usa menos peso si necesitas más repeticiones en reserva."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esforzo foi alto. Fai menos repeticións ou usa menos peso se precisas máis repeticións en reserva."
           }
         }
       }

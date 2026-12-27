@@ -7,6 +7,7 @@ import PresentationKit
 
 /// The numbers a reason refers to: today's target and the scheme behind it.
 struct ReasonContext {
+    let exercise: Exercise
     let target: ExerciseTarget
     let scheme: ProgressionScheme
     let format: Format
@@ -126,13 +127,13 @@ extension ProgressionReason {
         case .repeatWithoutEffort:
             return L10n.text("Repeat today's target and log how many reps you had left to guide the next session.")
         case .repeatAfterHighEffort, .holdLoadAfterHighEffort:
-            return holdExplanation ?? ""
+            return holdExplanation(for: context.exercise, target: context.target) ?? ""
         case .repeatBeforeLoadJump:
             return L10n.text(
                 "Keep the last load. A smaller weight increment in exercise settings can help you progress."
             )
         case .repeatBeforeLargeRepRangeJump:
-            return holdExplanation ?? ""
+            return holdExplanation(for: context.exercise, target: context.target) ?? ""
         default: preconditionFailure("Expected a baseline reason")
         }
     }

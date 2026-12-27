@@ -43,7 +43,7 @@ struct SessionSummaryTests {
         #expect(row.details.contains("Harder than planned: RPE 9.5 vs RPE 8."))
         #expect(row.details.contains { $0.hasPrefix("New best estimated 1RM:") })
         #expect(row.details.contains {
-            $0.hasPrefix("Effort was high. Repeat the load")
+            $0.hasPrefix("Effort was high. Do fewer reps or use less weight")
         })
         #expect(row.details.last?.hasPrefix("Next time: 60 kg × 11/11/11") == true)
         #expect(summary.shareText.contains("• Bench Press: Above target"))

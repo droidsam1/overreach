@@ -173,8 +173,11 @@ that the equipment rule then blocks.
 
 [Issue #855](https://github.com/droidsam1/overreach/issues/855). Synthetic fixtures dated 2026-12-26. Production baseline `5eab1285e5a80bc0a7a92e6ac04de732f02dffb3`, next-set policy
 revision 1. Run the [replay tests](../../Packages/OverreachCore/Tests/AnalyticsTests/StrengthReplayTests.swift)
-from the checkout containing this report. For a baseline replay, copy that test file into the same
-path in a detached checkout of the baseline. The production paths are identical.
+from the checkout containing this report. For a baseline replay, run the same commands in a detached
+checkout of `06789c2f`, which added the test with production paths identical to the baseline. The current
+test file uses reason codes the baseline lacks.
+[#957](https://github.com/droidsam1/overreach/issues/957) has since addressed the two explanation failures
+(T and A → C); the findings below describe the baseline.
 
 ```sh
 swift test --package-path Packages/OverreachCore --filter StrengthReplayTests

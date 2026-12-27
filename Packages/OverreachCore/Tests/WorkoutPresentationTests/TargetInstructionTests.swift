@@ -82,7 +82,44 @@ struct TargetInstructionTests {
         await model.add(exerciseID: bench.id)
         let exercise = try #require(model.exercises.first)
         #expect(exercise.target.sets.allSatisfy { $0.weightKg == 100 && $0.reps == 6 })
-        #expect(exercise.summary(format: format).reasons.first?.hasPrefix("Effort was high.") == true)
+        #expect(exercise.summary(format: format).reasons.first?.hasPrefix(
+            "Effort was high. Do fewer reps or use less weight if you need more reps in reserve."
+        ) == true)
+    }
+
+    /// Less assistance is harder, and an unloaded set has no weight to lower: only offer fewer reps.
+    @Test(arguments: [("Pull Up (Assisted)", 20.0), ("Push Up", nil)])
+    func highEffortWithoutALowerableWeightOffersFewerReps(name: String, weight: Double?) async throws {
+        let exercise = Exercise(
+            name: name, primaryMuscles: [.back], equipment: weight == nil ? .bodyweight : .machine,
+            progressionProfile: weight == nil ? .bodyweightStrength : .assistedBodyweight
+        )
+        let history = [6.0, 3].map { daysAgo in
+            StrengthSession(name: "Workout", startedAt: now.addingTimeInterval(-daysAgo * 86_400), entries: [
+                ExerciseEntry(exerciseID: exercise.id, sets: (0..<3).map { _ in
+                    WorkoutSet(weightKg: weight, reps: 7, rpe: 9.5)
+                })
+            ])
+        }
+        let store = TestStore(exercises: [exercise], sessions: history)
+        let fixedNow = now
+        let model = WorkoutModel(workouts: store, exercises: store, progression: store, clock: { fixedNow })
+        await model.load()
+        model.start()
+        await model.add(exerciseID: exercise.id)
+        let drafted = try #require(model.exercises.first)
+        let reason = try #require(drafted.summary(format: format).reasons.first)
+        #expect(reason.hasPrefix("Effort was high. Do fewer reps if you need more reps in reserve."))
+
+        for index in model.exercises[0].sets.indices where !model.exercises[0].sets[index].isWarmUp {
+            model.exercises[0].sets[index].weightKg = weight
+            model.exercises[0].sets[index].reps = 7
+            model.exercises[0].sets[index].rpe = 9.5
+            model.exercises[0].sets[index].isDone = true
+        }
+        #expect(await model.finish())
+        let row = try #require(model.summary?.rows.first)
+        #expect(row.details.contains("Effort was high. Do fewer reps if you need more reps in reserve."))
     }
 
     @Test(arguments: [[9.5, 9.5, 9.5], [9.5, 9.5, 8]])
