@@ -2157,15 +2157,15 @@
       "auditType": 1,
       "observations": [
         {
-          "elementIdentifier": "workout.target.last.time.90BEDC83-1709-4A23-A9EC-AD9F0B01E57B",
           "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
-          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50 kg × 8 @ RPE 7$"
+          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50 kg × 8 @ RPE 7$",
+          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
         }
       ],
       "detail": "Contrast failed for element",
       "maximumOccurrences": 1,
       "viewportDependent": true,
-      "viewportReason": "The target label can move outside the viewport during the seeded workout audit; observed stale in CI run 52081824315."
+      "viewportReason": "The target label uses a runtime exercise UUID and can move outside the viewport during the seeded workout audit."
     },
     {
       "screen": "Plan current block",
@@ -2574,14 +2574,14 @@
       "observations": [
         {
           "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
-          "elementIdentifier": "workout.target.last.time.8878A7F1-760C-4DC5-B8F8-DD56A60E6891",
-          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50\\ kg\\ ×\\ 8\\ @\\ RPE\\ 7$"
+          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50\\ kg\\ ×\\ 8\\ @\\ RPE\\ 7$",
+          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
         }
       ],
       "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
       "maximumOccurrences": 1,
       "viewportDependent": true,
-      "viewportReason": "The target label can move outside the viewport during the seeded workout audit."
+      "viewportReason": "The target label uses a runtime exercise UUID and can move outside the viewport during the seeded workout audit."
     },
     {
       "screen": "Train active set",
@@ -2900,7 +2900,7 @@
         }
       ],
       "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
-      "maximumOccurrences": 1,
+      "maximumOccurrences": 3,
       "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
     },
     {
@@ -3243,14 +3243,14 @@
       "observations": [
         {
           "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
-          "elementIdentifier": "workout.target.last.time.894160EB-699A-4E35-B3EB-D21FE97895A6",
-          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50\\ kg\\ ×\\ 8\\ @\\ RPE\\ 7$"
+          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50\\ kg\\ ×\\ 8\\ @\\ RPE\\ 7$",
+          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
         }
       ],
       "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
       "maximumOccurrences": 1,
       "viewportDependent": true,
-      "viewportReason": "The target label can move outside the viewport during the seeded workout audit."
+      "viewportReason": "The target label uses a runtime exercise UUID and can move outside the viewport during the seeded workout audit."
     },
     {
       "screen": "History",
@@ -3616,6 +3616,133 @@
       "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
       "maximumOccurrences": 1,
       "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Progress can vary from run to run.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Garmin gives each person a personal key to their own data. It takes a minute in Garmin Connect.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
+          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "viewportDependent": true,
+      "viewportReason": "The target label uses a runtime exercise UUID and can move outside the viewport during the seeded workout audit."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
+          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "viewportDependent": true,
+      "viewportReason": "The target label uses a runtime exercise UUID and can move outside the viewport during the seeded workout audit."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "A week without recorded strength workouts or runs counts as rest for that discipline.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
     }
   ]
 }

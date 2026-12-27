@@ -142,10 +142,25 @@ final class AccessibilityAuditUITests: XCTestCase {
         require(app.navigationBars["Settings"], "Settings screen", app)
         audit(app, screen: "Settings", config: config, exceptions: exceptions)
 
-        let garmin = app.buttons.matching(NSPredicate(format: "label CONTAINS[cd] %@", "Garmin")).firstMatch
+        let garmin = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[cd] %@", "Connect Garmin")).firstMatch
         reveal(garmin, in: app)
-        garmin.tap()
-        tap(app.buttons["Get started"], app)
+        for _ in 0..<3 where garmin.frame.midY > app.frame.midY + 120 {
+            app.swipeUp(velocity: .slow)
+        }
+        let appFrame = app.frame
+        var viewport = appFrame
+        if app.tabBars.firstMatch.exists {
+            viewport.size.height = min(viewport.height, app.tabBars.firstMatch.frame.minY - viewport.minY)
+        }
+        let visibleGarmin = garmin.frame.intersection(viewport)
+        XCTAssertFalse(visibleGarmin.isNull || visibleGarmin.isEmpty, "Garmin connection must be visible")
+        app.coordinate(withNormalizedOffset: CGVector(
+            dx: (visibleGarmin.midX - appFrame.minX) / appFrame.width,
+            dy: (visibleGarmin.midY - appFrame.minY) / appFrame.height
+        )).tap()
+        let getStarted = app.buttons["Get started"]
+        reveal(getStarted, in: app)
+        getStarted.tap()
         let firstStep = app.descendants(matching: .any)["Step 1"]
         reveal(firstStep, in: app)
         require(firstStep, "Garmin setup instructions", app)
@@ -220,7 +235,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                         && exception.appearance == parts[1] && exception.textSize == parts[2]
                         && exception.auditType == UInt64(issue.auditType.rawValue)
                         && exception.observations.contains {
-                            $0.matches(label: label) && $0.elementIdentifier == element?.identifier
+                            $0.matches(label: label, identifier: element?.identifier)
                         }
                         && exception.detail == detail
                 }
@@ -300,7 +315,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                     XCTAssertTrue(observation.elementIdentifier?.isEmpty ?? true)
                     continue
                 }
-                XCTAssertFalse(observation.elementIdentifier?.isEmpty ?? true,
+                XCTAssertFalse((observation.elementIdentifier ?? observation.identifierPattern)?.isEmpty ?? true,
                                "Exceptions require a nonempty stable element identifier")
                 XCTAssertFalse(observation.label.isEmpty, "Exceptions require an exact visible label")
             }
@@ -334,8 +349,14 @@ final class AccessibilityAuditUITests: XCTestCase {
         let elementIdentifier: String?
         let label: String
         let labelPattern: String?
+        let identifierPattern: String?
 
-        func matches(label actual: String) -> Bool {
+        func matches(label actual: String, identifier: String?) -> Bool {
+            if let identifierPattern {
+                guard let identifier, identifier.range(of: identifierPattern, options: .regularExpression) != nil else { return false }
+            } else if elementIdentifier != identifier {
+                return false
+            }
             if let labelPattern {
                 return actual.range(of: labelPattern, options: .regularExpression) != nil
             }
