@@ -66,6 +66,18 @@ struct RoutineVariantTests {
         #expect(resumed.rotationRPECap == first.rotationRPECap)
     }
 
+    @Test func existingRecoveryChoiceTakesPrecedenceOverLightCue() async throws {
+        let routine = routine
+        let store = TestStore(exercises: [squat, curl], routines: [routine])
+        try await store.save(profile(routine))
+        let first = model(store, on: day)
+        await first.start(routine, offerLightChoice: true)
+        let preview = try #require(first.routinePreview)
+        #expect(!preview.isLightChoice)
+        first.startPreviewedRoutine(adapted: true)
+        #expect(first.exercises.first?.target.sets.count == 2)
+    }
+
     @Test func lightChoiceKeepsStricterCap() async throws {
         let routine = routine
         let store = TestStore(exercises: [squat, curl], routines: [routine])

@@ -97,7 +97,7 @@ extension WorkoutModel {
         let dose = adaptedDose(for: routine, returnAfterBreakDays: returnAfterBreakDays)
         let original = await prepareRoutine(routine, dose: dose == nil ? currentDose : .original,
                                             cap: cap, sessions: sessions, now: now)
-        if offerLightChoice {
+        if offerLightChoice, dose == nil {
             let lightCap = min(cap ?? 6, 6)
             let light = await prepareRoutine(routine, dose: dose == nil ? currentDose : .original,
                                              cap: lightCap, sessions: sessions, now: now, scaleLightLoad: true)
