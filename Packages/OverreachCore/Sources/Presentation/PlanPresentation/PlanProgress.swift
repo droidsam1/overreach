@@ -232,13 +232,8 @@ extension PlanModel {
             blockPeriodEnd: declaredCalendarBlock(at: now).flatMap {
                 PlanSchedule.effectiveEnd(of: $0, among: profile.declaredBlocks, calendar: calendar)
             },
-            recordedCardioDays: recentCardioDays
+            recordedCardioDays: recentCardioDays, declaredBlocks: profile.declaredBlocks, calendar: calendar
         )
-        let days = Set(inputs.strength.map(\.day))
-        inputs.optionalStrengthByDay = Dictionary(uniqueKeysWithValues: days.map { day in
-            let block = PlanSchedule.runningBlock(profile.declaredBlocks, today: day, calendar: calendar)
-            return (day, Set(block?.optionalRoutineIDs ?? []))
-        })
         inputs.sessionsAvailable = weekSessionsAvailable
         return WeekProgress.make(inputs, now: now, calendar: calendar, weekContaining: weekContaining)
     }

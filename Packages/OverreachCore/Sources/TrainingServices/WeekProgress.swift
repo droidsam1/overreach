@@ -1,3 +1,4 @@
+import Analytics
 import Domain
 import Foundation
 
@@ -158,7 +159,8 @@ public struct WeekProgress: Hashable, Sendable {
             recordedRuns: [RunActivity] = [], restDays: [CalendarDay] = [], deloadDays: Set<CalendarDay> = [],
             blockWeek: (planned: Int, done: Int)? = nil, currentBlock: TrainingBlock? = nil,
             blockPeriodEnd: CalendarDay? = nil,
-            recordedCardioDays: Set<CalendarDay> = []
+            recordedCardioDays: Set<CalendarDay> = [],
+            declaredBlocks: [TrainingBlock]? = nil, calendar: Calendar = .current
         ) {
             self.strength = strength
             self.runs = runs
@@ -170,6 +172,13 @@ public struct WeekProgress: Hashable, Sendable {
             self.blockWeek = blockWeek
             self.currentBlock = currentBlock
             self.blockPeriodEnd = blockPeriodEnd
+            if let declaredBlocks {
+                let days = Set(strength.map(\.day))
+                optionalStrengthByDay = Dictionary(uniqueKeysWithValues: days.map { day in
+                    let block = PlanSchedule.runningBlock(declaredBlocks, today: day, calendar: calendar)
+                    return (day, Set(block?.optionalRoutineIDs ?? []))
+                })
+            }
         }
     }
 
