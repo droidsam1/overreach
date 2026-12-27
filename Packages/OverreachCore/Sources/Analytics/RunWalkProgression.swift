@@ -69,6 +69,8 @@ public enum RunWalkProgression {
         public let usesWatchSplits: Bool
         /// Known distance of the session used to build the repeat.
         public let sessionMeters: Double?
+        /// Unrounded measured or declared stretch, for explaining the planned blocks.
+        public let knownContinuousMeters: Double?
         public let hasSymptomAnswer: Bool
 
         public var longestPlannedRunMeters: Int {
@@ -96,7 +98,8 @@ public enum RunWalkProgression {
         guard let goal, goal.distanceMeters > 0 else { return nil }
         if outcomes.contains(where: goal.isMet(by:)) {
             return Result(phase: .goalReached, blocks: [], continuousMeters: nil, ceilingMeters: nil,
-                          usesWatchSplits: false, sessionMeters: nil, hasSymptomAnswer: false)
+                          usesWatchSplits: false, sessionMeters: nil, knownContinuousMeters: nil,
+                          hasSymptomAnswer: false)
         }
         let today = CalendarDay(now, calendar: calendar)
         let start = today.adding(days: -(settings.historyDays - 1), calendar: calendar).startDate(in: calendar)
@@ -120,6 +123,7 @@ public enum RunWalkProgression {
             Result(phase: phase, blocks: blocks, continuousMeters: continuous > 0 ? continuous : nil,
                    ceilingMeters: ceiling, usesWatchSplits: splits,
                    sessionMeters: painFree.map(\.distanceMeters).max(),
+                   knownContinuousMeters: painFree.compactMap { knownStretch($0, outcomes: outcomes) }.max(),
                    hasSymptomAnswer: reports.contains { report in
                        guard let last = history.last, report.matches(last) else { return false }
                        return report.painDuring != nil && report.painAfter != nil

@@ -170,9 +170,9 @@ public struct RunningOption: Hashable, Sendable {
         let reason = switch progression.phase {
         case .start: L10n.text("No recent run to build on, so this starts gently.")
         case .progress:
-            if progression.continuousMeters == nil {
+            if progression.knownContinuousMeters == nil {
                 L10n.text("Repeat your current running stretches.")
-            } else if progression.longestPlannedRunMeters > (progression.continuousMeters ?? 0) {
+            } else if Double(progression.longestPlannedRunMeters) > (progression.knownContinuousMeters ?? 0) {
                 L10n.text("Your running stretch grows by a small step.")
             } else {
                 L10n.text("Repeat your current running stretches.")
@@ -190,7 +190,7 @@ public struct RunningOption: Hashable, Sendable {
             L10n.format("Longest recent session used: {1} km.", format.number($0 / 1_000))
         }
         let missing: String?
-        if progression.phase == .progress, progression.continuousMeters == nil {
+        if progression.phase == .progress, progression.knownContinuousMeters == nil {
             if progression.hasSymptomAnswer {
                 missing = L10n.text("Running continuity was not recorded.")
             } else {

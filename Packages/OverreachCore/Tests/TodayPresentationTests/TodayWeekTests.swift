@@ -778,4 +778,27 @@ struct TodayWeekTests {
         #expect(option.advice.contains("2.2 km easy"))
         #expect(option.explanation?.contains("Your running stretch grows by a small step.") == true)
     }
+
+    @Test func reachingTheGoalDistanceDoesNotClaimTheStretchGrew() async throws {
+        let store = TestStore()
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(
+            distanceMeters: 2_050, aimsForPainFree: true, requiresContinuousRunning: true
+        ))
+        let run = RunActivity(id: "continuous", source: .garmin, startedAt: now.addingTimeInterval(-2 * 86_400),
+                              durationSeconds: 900, distanceMeters: 2_050, runWalk: .init(
+                                running: .init(distanceMeters: 2_050, durationSeconds: 900, segments: 1,
+                                               longestSegmentMeters: 2_050)
+                              ))
+        var report = RunPainReport(run)
+        report.answer(during: 0, after: 0, settledByMorning: nil)
+        goal.record(report)
+        try await store.save(AthleteProfile(goal: goal))
+        let source = WeekSource(days: [day(0, sleepHours: 5, hrv: nil, steps: nil)], activities: [run])
+        let model = TodayModel(sources: [source], profiles: store, calendar: calendar,
+                               format: Format(locale: Locale(identifier: "en_US")))
+        await model.load(now: now)
+        let option = try #require(model.runningOption)
+        #expect(option.explanation?.contains("Repeat your current running stretches.") == true)
+        #expect(option.explanation?.contains("Your running stretch grows") == false)
+    }
 }
