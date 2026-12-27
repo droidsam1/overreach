@@ -209,7 +209,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         let identifier = "\(screen)|\(config)"
         var findings: [String] = []
         var unlisted: [String] = []
-        for attempt in 0..<2 {
+        let previousExceptions = usedExceptions
+        for attempt in 0..<3 {
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
                 let element = issue.element
@@ -268,8 +269,9 @@ final class AccessibilityAuditUITests: XCTestCase {
             }
             break
         } catch {
-            if attempt == 0 && (error as NSError).code == -56 {
-                usedExceptions = [:]
+            if attempt < 2 && (error as NSError).code == -56 {
+                usedExceptions = previousExceptions
+                Thread.sleep(forTimeInterval: 2)
                 findings.removeAll()
                 unlisted.removeAll()
                 continue
