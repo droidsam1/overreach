@@ -5,69 +5,6 @@ import Observation
 import PresentationKit
 import TrainingServices
 
-/// A rule explanation with the strength of its evidence, as shown on the Plan screen.
-public struct ExplainedLine: Hashable, Sendable {
-    public let text: String
-    public let evidence: String
-    /// "Learn more" for this line (ADR-0030); often empty.
-    public let readings: [Reading]
-
-    init(text: String, evidence: EvidenceReference) {
-        self.text = text
-        self.evidence = evidence.level.displayName
-        self.readings = FurtherReading.readings(for: evidence)
-    }
-}
-
-/// What to do next: headline plus reasons.
-public struct NextBlockState: Hashable, Sendable {
-    /// "Strength block in 2 weeks, for 4–6 weeks."
-    public let headline: String
-    public let continuation: String?
-    public let reasons: [ExplainedLine]
-}
-
-/// One block of the coming months.
-public struct PlanRow: Identifiable, Hashable, Sendable {
-    public let id: Int
-    public let title: String
-    public let isDeload: Bool
-    public let start: Date
-    public let weeks: Int
-}
-
-public struct DeloadRow: Identifiable, Hashable, Sendable {
-    public struct Identifier: Hashable, Sendable {
-        public let start: CalendarDay
-        public let discipline: TrainingDiscipline?
-    }
-
-    public let id: Identifier
-    public let start: Date
-    public let end: Date
-    public let reason: ExplainedLine
-}
-
-public struct DeloadQuestionRow: Identifiable, Hashable, Sendable {
-    public let id: DeloadRow.Identifier
-    public let details: DeloadQuestionDetails
-}
-
-/// An exercise in the priority-lift picker.
-public struct PriorityLiftRow: Identifiable, Hashable, Sendable {
-    public let id: UUID
-    public let name: String
-    public let isSelected: Bool
-}
-
-/// A skill goal and its latest observable progression state for Plan and Progress.
-public struct SkillGoalRow: Identifiable, Hashable, Sendable {
-    public let id: UUID
-    public let title: String
-    public let goal: String
-    public let progress: String
-}
-
 /// Goal, current block, next-block advice, balance findings and the plan for the coming months (ADR-0013).
 @MainActor
 @Observable
@@ -85,36 +22,36 @@ public final class PlanModel {
     public private(set) var isAnalysing = false
     public private(set) var importedPlanProgress: [ImportedPlanProgressRow] = []
     public private(set) var skillGoalRows: [SkillGoalRow] = []
-    public private(set) var isReviewingDeload = false
+    public internal(set) var isReviewingDeload = false
     public private(set) var weekReplanDetails: WeekReplanDetails?
-    public private(set) var postMarathonReturnReview: PostMarathonReturnReview?
-    private var activeLoad = UUID()
+    public internal(set) var postMarathonReturnReview: PostMarathonReturnReview?
+    var activeLoad = UUID()
     public var canUndoWeekReplan: Bool { profile.weekReplanUndo?.applies(to: profile.goal) == true }
     public var canUndoPostMarathonReturn: Bool {
         profile.postMarathonReturnUndo?.applies(to: profile.goal) == true
     }
-    private var deloads: [DetectedDeload] = []
-    private var recentDeloadQuestions: [DetectedDeload] = []
-    private var weeksSinceDeload: Int?
-    private var lastRecoveryKind: LastRecovery.Kind?
-    private var stalledLifts: [StalledLift] = []
+    var deloads: [DetectedDeload] = []
+    var recentDeloadQuestions: [DetectedDeload] = []
+    var weeksSinceDeload: Int?
+    var lastRecoveryKind: LastRecovery.Kind?
+    var stalledLifts: [StalledLift] = []
     /// Recorded runs read for the analysis, for the single-session ceiling of dated runs.
     private(set) var recentRuns: [RunActivity] = []
     private(set) var recentRunningTracks: [String: RunningTrack] = [:]
     private(set) var recentRunHistoryComplete = false
     private(set) var recentCardio: [CardioActivity] = []
     /// Lifts whose next step was applied on this screen; their stall stays until new sessions show progress.
-    private var changedLifts: Set<UUID> = []
-    public private(set) var isApplyingLiftChange = false
+    var changedLifts: Set<UUID> = []
+    public internal(set) var isApplyingLiftChange = false
     /// Completed and in-progress strength sessions of the last eight days, for this week's progress.
     private(set) var weekSessions: [StrengthSession] = []
     var weekSessionsAvailable = false
     var blockStrengthCandidate: PendingBlockStrength?
     var pendingRotationName: String?
     private(set) var strengthRecordedDays: Set<CalendarDay> = []
-    public private(set) var muscleBalanceRows: [MuscleBalanceRow] = []
-    private var balanceDismissalScope: String?
-    private let dismissals: MuscleBalanceDismissals
+    public internal(set) var muscleBalanceRows: [MuscleBalanceRow] = []
+    var balanceDismissalScope: String?
+    let dismissals: MuscleBalanceDismissals
 
     public var specializationOptions: [Option<MuscleGroup>] {
         guard currentBlock?.isDeclared == true else { return [] }
@@ -142,9 +79,9 @@ public final class PlanModel {
 
     let profiles: any ProfileRepository
     var dayTraining = DayTraining()
-    private let workouts: any WorkoutRepository
-    private let exercises: any ExerciseRepository
-    private let progression: any ProgressionSettingsRepository
+    let workouts: any WorkoutRepository
+    let exercises: any ExerciseRepository
+    let progression: any ProgressionSettingsRepository
     let routines: (any RoutineRepository)?
     let clock: @Sendable () -> Date
     let calendar: Calendar
@@ -152,7 +89,7 @@ public final class PlanModel {
     let activityMatchChoices: @MainActor () -> ActivityMatchChoices
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
     private let recordedStrength: (any RecordedStrengthSource)?
-    private let weekReplanLoader: TrainingRecordLoader?
+    let weekReplanLoader: TrainingRecordLoader?
     let runTemperature: @Sendable (RunActivity) async -> Double?
     let runEnvironmentalAssessment: @Sendable (RunActivity) async -> RunEnvironmentalAssessment?
     var efficiencyReading: RunningEfficiencyReading?
@@ -234,92 +171,6 @@ public final class PlanModel {
     }
     public var canSaveRunningPlan: Bool { runningDraft.isValid && !isSavingProfile && showsRunningPlan }
 
-    public var next: NextBlockState? {
-        guard let suggestion else { return nil }
-        let when = suggestion.switchInWeeks == 0
-            ? L10n.text("now")
-            : L10n.format("in {1} weeks", suggestion.switchInWeeks)
-        return NextBlockState(
-            headline: L10n.format(
-                "Optional {1} block {2}, for {3}–{4} weeks.", suggestion.next.displayName, when,
-                suggestion.nextLengthWeeks.lowerBound, suggestion.nextLengthWeeks.upperBound
-            ),
-            continuation: suggestion.continuation.map {
-                L10n.format("Continue {1} if it is working for you.", $0.displayName.lowercased())
-            },
-            reasons: suggestion.reasons.map { ExplainedLine(text: $0.text, evidence: $0.evidence) }
-        )
-    }
-
-    public var findingLines: [ExplainedLine] {
-        findings.map { ExplainedLine(text: $0.text(names: exerciseNames), evidence: $0.evidence) }
-    }
-
-    public var lastDeloadSummary: String? {
-        weeksSinceDeload.map {
-            if lastRecoveryKind == .detectedBreak, profile.countsBreaksAutomatically {
-                switch $0 {
-                case 0: return L10n.text("Last strength rest period less than a week ago")
-                case 1: return L10n.text("Last strength rest period 1 week ago")
-                default: return L10n.format("Last strength rest period {1} weeks ago", $0)
-                }
-            }
-            return switch $0 {
-            case 0: L10n.text("Last deload less than a week ago")
-            case 1: L10n.text("Last deload 1 week ago")
-            default: L10n.format("Last deload {1} weeks ago", $0)
-            }
-        }
-    }
-
-    public var hasRecoveryHistory: Bool { weeksSinceDeload != nil || !deloads.isEmpty }
-
-    public var pendingDeloadRows: [DeloadQuestionRow] {
-        recentDeloadQuestions.map(questionRow)
-    }
-
-    public var olderDeloadRows: [DeloadQuestionRow] {
-        deloads.reversed().filter { $0.needsConfirmation && !recentDeloadQuestions.contains($0) }.map(questionRow)
-    }
-
-    private func questionRow(_ period: DetectedDeload) -> DeloadQuestionRow {
-        DeloadQuestionRow(
-            id: DeloadRow.Identifier(start: period.start, discipline: period.discipline),
-            details: DeloadQuestionDetails(period: period, calendar: calendar)
-        )
-    }
-
-    public var deloadRows: [DeloadRow] {
-        deloads.reversed().filter { !$0.needsConfirmation }.map { period in
-            let text: String
-            switch (period.reason, period.discipline) {
-            case (.noTraining, .strength): text = L10n.text("No strength workouts recorded")
-            case (.noTraining, .running): text = L10n.text("No runs recorded")
-            case (.noTraining, nil): text = L10n.text("No training recorded")
-            case (.easyRuns, _): text = L10n.text("Only light running recorded")
-            case (.reducedStrength, _): text = L10n.text("Strength training load was well below usual or planned")
-            }
-            return DeloadRow(
-                id: DeloadRow.Identifier(start: period.start, discipline: period.discipline),
-                start: period.start.startDate(in: calendar), end: period.end.startDate(in: calendar),
-                reason: ExplainedLine(text: text, evidence: period.evidence)
-            )
-        }
-    }
-
-    public var planRows: [PlanRow] {
-        plan.enumerated().map { index, block in
-            PlanRow(
-                id: index,
-                title: block.focus?.displayName ?? (block.isTaper
-                    ? L10n.text("Competition taper") : L10n.text("Optional low-stress week")),
-                isDeload: block.isDeload,
-                start: block.start.startDate(in: calendar),
-                weeks: block.weeks
-            )
-        }
-    }
-
     public func load() async {
         let load = UUID()
         activeLoad = load
@@ -381,118 +232,7 @@ public final class PlanModel {
         }
     }
 
-    public func toggleSpecialization(_ muscle: MuscleGroup) async {
-        guard let currentBlock, specializationOptions.contains(where: { $0.value == muscle }),
-              let index = profile.declaredBlocks.lastIndex(of: currentBlock) else { return }
-        var updated = profile
-        var muscles = specializedMuscles
-        if muscles.remove(muscle) == nil { muscles.insert(muscle) }
-        updated.declaredBlocks[index].specializedMuscles = muscles.isEmpty ? nil : muscles
-        await persist(updated)
-    }
-
-    public func dismissMuscleBalance(_ id: String) {
-        guard let scope = balanceDismissalScope else { return }
-        dismissals.dismiss(id, in: scope)
-        muscleBalanceRows.removeAll { $0.id == id }
-    }
-
     // MARK: Actions
-
-    public func applyWeekReplan(_ details: WeekReplanDetails) async {
-        guard weekReplanDetails?.review == details.review else { return }
-        await saveWeekReplan { try await $0.apply(details.review) }
-    }
-
-    public func declineWeekReplan(_ details: WeekReplanDetails) async {
-        guard weekReplanDetails?.review == details.review else { return }
-        await saveWeekReplan { try await $0.decline(details.review) }
-    }
-
-    public func undoWeekReplan() async {
-        guard canUndoWeekReplan else { return }
-        await saveWeekReplan { try await $0.undo() }
-    }
-
-    public func applyPostMarathonReturn(
-        alternative: PostMarathonReturn.Alternative = .easier
-    ) async {
-        guard let review = postMarathonReturnReview else { return }
-        await savePostMarathonReturn { try await $0.apply(review, alternative: alternative) }
-    }
-    public func declinePostMarathonReturn() async {
-        guard let review = postMarathonReturnReview else { return }
-        await savePostMarathonReturn { try await $0.decline(review) }
-    }
-    public func undoPostMarathonReturn() async { await savePostMarathonReturn { try await $0.undo() } }
-
-    private func savePostMarathonReturn(
-        _ action: (PostMarathonReturnActions) async throws -> Void
-    ) async {
-        guard !isSavingProfile else { return }
-        isSavingProfile = true
-        defer { isSavingProfile = false }
-        do {
-            try await action(PostMarathonReturnActions(profiles: profiles))
-            savedChangeCount += 1
-            await load()
-        } catch {
-            await load()
-            errorMessage = L10n.text("Your plan changed. Review the latest schedule.")
-        }
-    }
-
-    private func loadPostMarathonReturn(now: Date, profile: AthleteProfile, load: UUID) async {
-        guard profile.goal?.scheduledRuns.contains(where: { $0.isConfirmedRoadMarathon }) == true,
-              let snapshot = await weekReplanLoader?.load(now: now, profile: profile, calendar: calendar),
-              activeLoad == load else { return }
-        var record = snapshot.record
-        record.routines = availableRoutines
-        record.exercises = catalog
-        guard let review = record.postMarathonReturnReview(
-            profile: profile, today: CalendarDay(now, calendar: calendar), now: now, calendar: calendar
-        ) else {
-            postMarathonReturnReview = nil
-            return
-        }
-        postMarathonReturnReview = review
-    }
-
-    private func saveWeekReplan(_ action: (WeekReplanActions) async throws -> Void) async {
-        guard !isSavingProfile else { return }
-        isSavingProfile = true
-        defer { isSavingProfile = false }
-        do {
-            try await action(WeekReplanActions(profiles: profiles))
-            savedChangeCount += 1
-            await load()
-        } catch WeekReplanActions.Failure.planChanged, WeekReplanActions.Failure.proposalDeclined {
-            await load()
-            errorMessage = L10n.text("Your plan changed. Review the latest schedule.")
-        } catch {
-            errorMessage = L10n.text("Could not save your plan. Try again.")
-        }
-    }
-
-    public func reviewDeload(id: DeloadRow.Identifier, accepted: Bool) async {
-        guard !isReviewingDeload, let period = deloads.first(where: {
-            $0.start == id.start && $0.discipline == id.discipline && $0.needsConfirmation
-        }) else { return }
-        isReviewingDeload = true
-        defer { isReviewingDeload = false }
-        do {
-            var updated = try await profiles.profile()
-            updated.recordDeloadDecision(DeloadDecision(
-                start: period.start, end: period.end, reason: period.reason, accepted: accepted,
-                discipline: period.discipline
-            ))
-            try await profiles.save(updated)
-            savedChangeCount += 1
-            await load()
-        } catch {
-            errorMessage = L10n.text("Could not save your plan. Try again.")
-        }
-    }
 
     public func resetRunningPlanEditor() {
         runningDraft = RunningPlanDraft(goal: profile.goal)
@@ -574,7 +314,7 @@ public final class PlanModel {
         await persist(updated)
     }
 
-    private func persist(_ updated: AthleteProfile) async {
+    func persist(_ updated: AthleteProfile) async {
         guard !isSavingProfile else { return }
         isSavingProfile = true
         defer { isSavingProfile = false }
@@ -691,51 +431,6 @@ public final class PlanModel {
             guard let goal = routine.skillGoal else { return nil }
             let result = SkillProgression.assess(goal, in: sessions.filter { $0.routineID == routine.id })
             return SkillGoalRow(id: routine.id, title: routine.name, goal: result.goalText, progress: result.summary)
-        }
-    }
-}
-
-extension PlanModel {
-    /// Current stalled lifts, the longest-stalled first, each with one next step.
-    public var liftsToUnblockRows: [LiftToUnblockRow] {
-        stalledLifts.map { lift in
-            LiftToUnblockRow(
-                lift: lift, name: exerciseNames[lift.exerciseID] ?? L10n.text("An exercise"),
-                applied: changedLifts.contains(lift.exerciseID), calendar: calendar,
-                format: Format(weightUnit: profile.weightUnit)
-            )
-        }
-    }
-
-    private func updateMuscleBalance(
-        block: TrainingBlock?, routines: [Routine], exercises: [UUID: Exercise], settings: [UUID: ProgressionSettings]
-    ) {
-        muscleBalanceRows = []
-        balanceDismissalScope = nil
-        guard let block, block.isDeclared else { return }
-        let scope = "plan.\(block.start)"
-        balanceDismissalScope = scope
-        let findings = MuscleBalance.findings(
-            plan: block, routines: routines, exercises: exercises, exerciseSettings: settings, profile: profile,
-            evaluationDay: CalendarDay(clock(), calendar: calendar)
-        )
-        muscleBalanceRows = dismissals.visible(MuscleBalanceAudit.rows(for: findings), in: scope)
-    }
-
-    /// Saves the setting change behind the lift's next step (after the user confirmed `LiftChange`).
-    public func applyNextStep(for exerciseID: UUID) async {
-        guard !isApplyingLiftChange, !changedLifts.contains(exerciseID),
-              let lift = stalledLifts.first(where: { $0.exerciseID == exerciseID }),
-              let step = lift.nextStep, let settings = lift.applying(step) else { return }
-        isApplyingLiftChange = true
-        defer { isApplyingLiftChange = false }
-        do {
-            try await progression.save(settings, for: exerciseID)
-            savedChangeCount += 1
-            changedLifts.insert(exerciseID)
-            errorMessage = nil
-        } catch {
-            errorMessage = L10n.text("Could not save the exercise settings. Try again.")
         }
     }
 }

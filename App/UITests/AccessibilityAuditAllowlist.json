@@ -2183,6 +2183,86 @@
       "detail": "Contrast failed for element",
       "maximumOccurrences": 1,
       "unattributedReason": "XCTest supplied no stable identifier. Exact observed label format and scope recorded from CI run 52081824315."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "reps",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52087141982."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Warm-up set 2",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52087141982."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Set 1",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52087141982."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Optional: 5–10 minutes of easy cardio before lifting tends to help. (moderate evidence)",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52087141982."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "For this workout, apply eligible changes to the next untouched set. Review or undo each change.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52087141982."
     }
   ]
 }

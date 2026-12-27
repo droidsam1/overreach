@@ -175,14 +175,10 @@ def ci():
         return 0
     owner, repo = os.environ["GITHUB_REPOSITORY"].split("/")
     number = pull["number"]
-    try:
-        current = gh(f"repos/{owner}/{repo}/pulls/{number}")
-        key = task_key(current.get("body"))
-        since = timestamp(gh(f"repos/{owner}/{repo}/commits/{pull['base']['sha']}")["commit"]["committer"]["date"])
-        found = ([], []) if key in (None, "none") else conflicts(owner, repo, current, key, since)
-    except (RuntimeError, ValueError, OSError) as error:
-        print(f"FAIL task-claim - unable to verify the PR task claim: {error}")
-        return 1
+    current = gh(f"repos/{owner}/{repo}/pulls/{number}")
+    key = task_key(current.get("body"))
+    since = timestamp(gh(f"repos/{owner}/{repo}/commits/{pull['base']['sha']}")["commit"]["committer"]["date"])
+    found = ([], []) if key in (None, "none") else conflicts(owner, repo, current, key, since)
     return report(number, key, *found)
 
 
