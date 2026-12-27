@@ -27,6 +27,8 @@ public enum EasyRunAdvisor {
         /// A scheduled strength session conflicts with the run's requested spacing from lower-body work.
         case strengthConflict(plan: PlannedRun)
         case familiarEffort
+        /// A low-energy or unusual-fatigue report withholds an extra run.
+        case withheldForFatigue
         case multipleToday
         /// Lower-body strength today or a heavy session yesterday, and no run planned for today.
         case lowerBodyRecovery(LowerBodyLoad.Level)
@@ -37,6 +39,8 @@ public enum EasyRunAdvisor {
         case example(minutes: Int, plan: PlannedRun?, isToday: Bool, recentRuns: Int)
     }
 
+    // Ordered early returns preserve the precedence of rest, events and session conflicts.
+    // swiftlint:disable:next cyclomatic_complexity
     public static func advise(
         goal: RunningGoal?, targetDay: CalendarDay?, schedule: [PlannedRun], readiness: Readiness,
         metrics: DailyMetrics?, runs: [RunActivity], now: Date, calendar: Calendar = .current,
@@ -94,6 +98,14 @@ public enum EasyRunAdvisor {
             Self.qualityPurposes.contains($0.purpose) && legSpacedRuns.contains($0.id)
                 && hasStrengthConflict(on: today, strength: strength, rotation: rotation, calendar: calendar)
         } == true
+        if !scheduledToday, readiness.reasons.contains(where: {
+            switch $0 {
+            case .lowEnergy, .unusualFatigue: true
+            default: false
+            }
+        }) {
+            return .withheldForFatigue
+        }
         guard hasBiometricSupport(readiness, metrics: metrics, today: today, calendar: calendar)
             || explainSpacingConflict || heavyLegsPlan != nil else { return nil }
         let protectStrength = priority != .running && (liftingToday || liftingTomorrow)

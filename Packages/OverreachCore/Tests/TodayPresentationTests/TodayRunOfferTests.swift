@@ -5,7 +5,7 @@ import PresentationKit
 import Testing
 import TodayPresentation
 
-/// "Good day for an easy run with your dog": a soft offer on a rest day of the strength rotation. It never blocks
+/// "Optional easy run with your dog": a soft offer on a rest day of the strength rotation. It never blocks
 /// anything and costs nothing to skip.
 @MainActor
 @Suite("Today's optional run offer")
@@ -62,10 +62,9 @@ struct TodayRunOfferTests {
     @Test func aRestDayWithAGoodWindowOffersAnEasyRunAndAnotherDayIfItDoesNotFit() async throws {
         let model = try await model()
         let offer = try #require(model.runOffer)
-        #expect(offer.title == "Good day for an easy run")
+        #expect(offer.title == "Optional easy run")
         #expect(offer.dismissTitle == "Not today")
-        #expect(offer.fallback?.hasPrefix("Not today? ") == true)
-        #expect(offer.fallback?.hasSuffix(" also works") == true)
+        #expect(offer.fallback?.hasPrefix("Another calendar window: ") == true)
         #expect(!offer.reason.isEmpty)
     }
 
@@ -81,11 +80,11 @@ struct TodayRunOfferTests {
 
     @Test func theDogsNameAppearsInTheOffer() async throws {
         let named = try await model(routine: WalkingRoutine(hasDog: true, dogName: " Luna "))
-        #expect(named.runOffer?.title == "Good day for an easy run with Luna")
+        #expect(named.runOffer?.title == "Optional easy run with Luna")
         let unnamed = try await model(routine: WalkingRoutine(hasDog: true))
-        #expect(unnamed.runOffer?.title == "Good day for an easy run with your dog")
+        #expect(unnamed.runOffer?.title == "Optional easy run with your dog")
         let noDog = try await model(routine: WalkingRoutine(hasDog: false, dogName: "Luna"))
-        #expect(noDog.runOffer?.title == "Good day for an easy run")
+        #expect(noDog.runOffer?.title == "Optional easy run")
     }
 
     @Test func confirmedDogRunsPreferALaterUsualWeekday() async throws {
@@ -96,10 +95,10 @@ struct TodayRunOfferTests {
         let learned = try await model(routine: routine, runs: runs, answers: answers)
         let weekday = today.adding(days: 4, calendar: calendar).startDate(in: calendar)
         let weekdayStyle = Date.FormatStyle(locale: format.locale, calendar: calendar, timeZone: calendar.timeZone)
-        let fallback = "Not today? \(weekday.formatted(weekdayStyle.weekday(.wide))) also works"
+        let fallback = "Another calendar window: \(weekday.formatted(weekdayStyle.weekday(.wide)))"
         #expect(baseline.runOffer?.fallback != fallback)
         #expect(learned.runOffer?.fallback == fallback)
-        #expect(learned.runOffer?.title == "Good day for an easy run")
+        #expect(learned.runOffer?.title == "Optional easy run")
     }
 
     @Test(arguments: [true, false])
@@ -108,7 +107,7 @@ struct TodayRunOfferTests {
         let answers = DogRunAnswers(Dictionary(uniqueKeysWithValues: runs.map { (.init($0), withDog) }))
         let routine = WalkingRoutine(hasDog: true, dogName: "Luna")
         let learned = try await model(routine: routine, runs: runs, answers: answers)
-        let title = withDog ? "Good day for an easy run with Luna" : "Good day for an easy run"
+        let title = withDog ? "Optional easy run with Luna" : "Optional easy run"
         #expect(learned.runOffer?.title == title)
     }
 
@@ -230,7 +229,7 @@ struct TodayRunOfferTests {
         let week = try #require(model.yourWeek)
         let marked = week.days.filter(\.hasRunWindow)
         #expect(!marked.isEmpty)
-        #expect(marked.allSatisfy { $0.accessibilityLabel.hasSuffix("Good day for an easy run") })
+        #expect(marked.allSatisfy { $0.accessibilityLabel.hasSuffix("Possible run window") })
     }
 }
 

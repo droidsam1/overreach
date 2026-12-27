@@ -13,7 +13,7 @@ extension TodayModel {
               scheduledRunsToday.isEmpty, scheduledStrengthToday == nil, doneToday == nil else { return nil }
         return RunOffer.make(.init(
             windows: runWindows, today: today, routine: movementRoutine, companionSlots: runCompanionSlots,
-            progression: runProgression, calendar: calendar, format: format
+            progression: runProgression, legResponse: checkIn?.legResponse, calendar: calendar, format: format
         ))
     }
 

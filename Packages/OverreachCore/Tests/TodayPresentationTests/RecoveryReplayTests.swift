@@ -206,7 +206,9 @@ struct RecoveryReplayTests {
             return
         case .sustained, .short, .tired:
             #expect(model.readiness.level == .amber)
-            #expect(model.heroReason == model.readinessSummary)
+            if signal != .tired || !runDay {
+                #expect(model.heroReason == model.readinessSummary)
+            }
             #expect(!model.heroReason.isEmpty)
         default:
             #expect(model.readiness.level == .green)
@@ -220,9 +222,14 @@ struct RecoveryReplayTests {
             if signal == .tired {
                 #expect(model.nextAction == .train)
                 #expect(model.runOffer == nil)
+                #expect(model.runningOption?.context?.contains("low energy or unusual fatigue") == true)
+                #expect(model.heroReason.contains("low energy or unusual fatigue"))
             } else {
                 #expect(model.nextAction == .runEasy(minutes: 15))
-                #expect(model.runOffer != nil)
+                let offer = try #require(model.runOffer)
+                #expect(offer.reason.contains("projected for tomorrow"))
+                #expect(!offer.reason.contains("fresh"))
+                #expect(offer.reason.contains("reported heavy legs") == (signal == .heavy))
             }
             return
         }

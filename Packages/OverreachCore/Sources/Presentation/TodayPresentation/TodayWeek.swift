@@ -101,7 +101,7 @@ extension TodayWeek {
             let badge = day.displayRunBadge(recorded: sports)
             let window = today.runWindowDays.contains(day.day) && day.done == .nothing && !day.isPlanned
                 && sports.isEmpty
-            let windowNote = window ? ". " + L10n.text("Good day for an easy run") : ""
+            let windowNote = window ? ". " + L10n.text("Possible run window") : ""
             var detail = dayDetail(day, occurrences: plannedOccurrences, completed: completedSessions,
                                    cardio: cardio, calendar: calendar)
             if sports.contains(.strength), !completedSessions.contains(where: {

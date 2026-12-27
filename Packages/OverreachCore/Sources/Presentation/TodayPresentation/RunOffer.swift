@@ -3,10 +3,10 @@ import Domain
 import Foundation
 import PresentationKit
 
-/// "Good day for an easy run with Luna": a soft offer on a rest day with a good run window (ADR-0041 keeps the rest
+/// "Optional easy run with Luna": a soft offer on a rest day with a good run window (ADR-0041 keeps the rest
 /// hero; this is one secondary line). Skipping it costs nothing: no streak, no wording about missing a day.
 public struct RunOffer: Hashable, Sendable {
-    /// "Good day for an easy run with Luna". Without a dog: "Good day for an easy run".
+    /// "Optional easy run with Luna". Without a dog: "Optional easy run".
     public let title: String
     /// The run/walk example, e.g. "2 km easy · walk 1 km · 1 km easy". `nil` when there is no progression to show.
     public let plan: String?
@@ -14,7 +14,7 @@ public struct RunOffer: Hashable, Sendable {
     public let reason: String
     /// Why the example looks like this, for the details.
     public let explanation: String?
-    /// "Not today? Thursday also works"; `nil` when no other window is left in the cycle.
+    /// "Another calendar window: Thursday"; `nil` when no other window is left in the cycle.
     public let fallback: String?
     /// "Not today": hides the offer for the rest of the day.
     public let dismissTitle: String
@@ -29,6 +29,7 @@ public struct RunOffer: Hashable, Sendable {
         let routine: WalkingRoutine
         let companionSlots: RunCompanionSlots?
         let progression: RunWalkProgression.Result?
+        let legResponse: CheckIn.LegResponse?
         let calendar: Calendar
         let format: Format
     }
@@ -44,13 +45,16 @@ public struct RunOffer: Hashable, Sendable {
         let preferred = future.first { facts.companionSlots?.prefersDog(on: $0.day, calendar: facts.calendar) == true }
         let fallback = (preferred ?? future.first).map {
             let weekday = $0.day.startDate(in: facts.calendar).formatted(style.weekday(.wide))
-            return L10n.format("Not today? {1} also works", weekday)
+            return L10n.format("Another calendar window: {1}", weekday)
         }
         let progression = facts.progression.flatMap { $0.phase == .goalReached || $0.blocks.isEmpty ? nil : $0 }
+        let legNote = facts.legResponse == .heavy ? L10n.text(
+            "You reported heavy legs today. If you run, keep it conversational and stop if movement feels limited."
+        ) : nil
         return RunOffer(
             title: title(facts),
             plan: progression.map { RunningOption.progressionLine($0.blocks, format: facts.format) },
-            reason: reason(window.reason),
+            reason: [reason(window.reason), legNote].compactMap { $0 }.joined(separator: " "),
             explanation: progression.map { RunningOption.progressionExplanation($0, format: facts.format) },
             fallback: fallback, dismissTitle: L10n.text("Not today")
         )
@@ -58,27 +62,29 @@ public struct RunOffer: Hashable, Sendable {
 
     private static func title(_ facts: Facts) -> String {
         let routine = facts.routine
-        guard routine.hasDog else { return L10n.text("Good day for an easy run") }
+        guard routine.hasDog else { return L10n.text("Optional easy run") }
         if let slots = facts.companionSlots, slots.hasLearnedSlots,
            !slots.prefersDog(on: facts.today, calendar: facts.calendar) {
-            return L10n.text("Good day for an easy run")
+            return L10n.text("Optional easy run")
         }
         let name = routine.dogName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return name.isEmpty
-            ? L10n.text("Good day for an easy run with your dog")
-            : L10n.format("Good day for an easy run with {1}", name)
+            ? L10n.text("Optional easy run with your dog")
+            : L10n.format("Optional easy run with {1}", name)
     }
 
     private static func reason(_ reason: RunWindow.Reason) -> String {
         switch reason {
         case .awayFromLowerBody:
-            L10n.text("No leg-heavy workout the day before or after, so your legs are fresh.")
-        case .beforeHeavyLower:
-            L10n.text("A leg-heavy workout follows tomorrow, so keep this one short and easy.")
-        case .afterModerateLower:
-            L10n.text("Your last workout worked your legs a little, so keep this one easy.")
-        case .afterHeavyLower:
-            L10n.text("Your legs are still recovering from a heavy workout.")
+            L10n.text("No leg-heavy strength session is projected for the day before or after this run.")
+        case .beforeHeavyLower(let slot), .beforeModerateLower(let slot):
+            L10n.format(
+                "Your {1} strength session is projected for tomorrow, so keep this run short and easy.", slot.name
+            )
+        case .afterModerateLower(let slot):
+            L10n.format("Your {1} strength session worked your legs yesterday. Keep this run easy.", slot.name)
+        case .afterHeavyLower(let slot):
+            L10n.format("Your leg-heavy {1} strength session was yesterday. Leave room for recovery.", slot.name)
         }
     }
 }

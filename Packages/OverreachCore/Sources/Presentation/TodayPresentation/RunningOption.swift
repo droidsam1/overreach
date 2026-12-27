@@ -14,6 +14,7 @@ public struct RunningOption: Hashable, Sendable {
     public let adjustment: Adjustment?
     public let isOptional: Bool
     let offersEasyRun: Bool
+    let withheldForFatigue: Bool
     let includesRunWalkExample: Bool
     let suggestedMinutes: Int?
 
@@ -30,7 +31,8 @@ public struct RunningOption: Hashable, Sendable {
     private init(
         goal: String, advice: String, plan: String? = nil, context: String? = nil, evidence: EvidenceReference? = nil,
         source: String? = nil, explanation: String? = nil, adjustment: Adjustment? = nil,
-        isOptional: Bool = false, offersEasyRun: Bool = false, suggestedMinutes: Int? = nil,
+        isOptional: Bool = false, offersEasyRun: Bool = false, withheldForFatigue: Bool = false,
+        suggestedMinutes: Int? = nil,
         includesRunWalkExample: Bool = false
     ) {
         self.goal = goal
@@ -43,6 +45,7 @@ public struct RunningOption: Hashable, Sendable {
         self.adjustment = adjustment
         self.isOptional = isOptional
         self.offersEasyRun = offersEasyRun
+        self.withheldForFatigue = withheldForFatigue
         self.includesRunWalkExample = includesRunWalkExample
         self.suggestedMinutes = suggestedMinutes
     }
@@ -74,6 +77,14 @@ public struct RunningOption: Hashable, Sendable {
                 isOptional: true, offersEasyRun: true
             )
             self = Self.applying(progression, to: self, format: format)
+        case .withheldForFatigue:
+            self.init(
+                goal: title, advice: L10n.text("Leave the extra run for another day."),
+                context: L10n.text(
+                    "Your check-in reported low energy or unusual fatigue, so no extra run is suggested."
+                ),
+                withheldForFatigue: true
+            )
         case .nearEvent:
             self.init(goal: title, advice: L10n.text(
                 "Your race or target date is today or tomorrow. Leave the extra run for another day."

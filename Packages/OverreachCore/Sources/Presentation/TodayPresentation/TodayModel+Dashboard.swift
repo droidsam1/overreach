@@ -91,6 +91,9 @@ extension TodayModel {
         if readiness.reasons.contains(where: \.advisesSkippingTraining) {
             return readiness.reasons.first.map { text(for: $0) } ?? ""
         }
+        if nextAction == .train, let option = runningOption, option.withheldForFatigue, let context = option.context {
+            return context
+        }
         if checkIn?.legResponse == .limited { return L10n.text("Your legs don't move as usual.") }
         if nextAction == .restLogged || nextAction == .trainedToday, !tomorrowSessions.isEmpty {
             let titles = tomorrowSessions.map { [$0.title, $0.detail].compactMap { $0 }.joined(separator: " · ") }
