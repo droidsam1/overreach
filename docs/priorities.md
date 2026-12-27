@@ -22,7 +22,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 23. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
 31. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
 32. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
-46. [#928](https://github.com/droidsam1/overreach/issues/928) — Import a plan from a chat reply.
 47. [#929](https://github.com/droidsam1/overreach/issues/929) — Score local models on the coaching benchmark.
 57. [#962](https://github.com/droidsam1/overreach/issues/962) — Show which signals changed the action and which HRV readings were usable.
 59. [#964](https://github.com/droidsam1/overreach/issues/964) — Explain an easy run window without inferring fresh legs.

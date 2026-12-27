@@ -4,7 +4,12 @@ import SettingsPresentation
 
 extension AppContainer {
     func makeTrainingChatModel() -> TrainingChatModel {
-        TrainingChatModel(store: ModelServerKeychain()) { url, token in
+        let importer = PlanImportModel(
+            exercises: exercises, routines: routines, progression: progression, profiles: profiles,
+            runSources: metricsSources, backup: backup
+        )
+        let planner = ChatPlanner(importer: importer, workouts: workouts)
+        return TrainingChatModel(store: ModelServerKeychain(), planner: planner) { url, token in
             OpenAICompatibleProvider(baseURL: url, token: token)
         }
     }
