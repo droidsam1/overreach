@@ -96,7 +96,7 @@ struct PlanCalendarLiftTests {
         await model.load()
         for number in [9, 20] {
             let days = model.calendarWeekDays(inWeekStarting: day(number).startDate(in: calendar))
-            #expect(days.first { $0.id == day(number) }?.state == .optionalStrength)
+            #expect(days.first { $0.id == day(number) }?.state == .plannedOptionalStrength)
         }
     }
 }
