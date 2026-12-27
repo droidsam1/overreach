@@ -65,7 +65,10 @@ extension TodayModel {
                 && (yesterday...now).contains($0.startedAt.addingTimeInterval($0.durationSeconds))
         }.max { $0.startedAt < $1.startedAt }
         recentRunPain = latestRun?.painDuring == true || latestRun?.painAfter == true
-        runWindows = rotation?.runWindows(from: today, calendar: calendar) ?? []
+        runWindows = RunOffer.applyingSchedule(
+            to: rotation?.runWindows(from: today, calendar: calendar) ?? [], today: today, runs: schedule,
+            strength: goal?.scheduledStrength ?? [], calendar: calendar
+        )
         scheduledRunsToday = schedule.filter { $0.day == today }
             .map { ScheduledTrainingRow.run($0, format: format, calendar: calendar) }
         runPainPrompt = running?.aimsForPainFree == true

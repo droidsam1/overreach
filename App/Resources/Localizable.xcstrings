@@ -919,6 +919,23 @@
         }
       }
     },
+    "A strength session is planned for tomorrow, so keep this run short and easy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una sesión de fuerza prevista para mañana, así que mantén este rodaje corto y suave."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai unha sesión de forza prevista para mañá, así que mantén esta carreira curta e suave."
+          }
+        }
+      }
+    },
     "A summary after every session": {
       "extractionState": "manual",
       "localizations": {
@@ -10477,6 +10494,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enerxía"
+          }
+        }
+      }
+    },
+    "Energy was {1}/5. No active HRV, resting pulse or sleep change supports an amber run example.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has indicado una energía de {1}/5. Ningún cambio activo en VFC, pulso en reposo o sueño respalda un ejemplo de carrera en ámbar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicaches unha enerxía de {1}/5. Ningún cambio activo na VFC, pulso en repouso ou sono apoia un exemplo de carreira en ámbar."
           }
         }
       }
@@ -20455,6 +20489,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non hai adestramentos programados esta semana."
+          }
+        }
+      }
+    },
+    "No session is scheduled for this day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ninguna sesión programada para este día."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai ningunha sesión programada para este día."
           }
         }
       }
@@ -40400,19 +40451,19 @@
         }
       }
     },
-    "You reported unusual fatigue. Amber examples also need a usable HRV, resting pulse or sleep signal.": {
+    "You reported unusual fatigue. No active HRV, resting pulse or sleep change supports an amber example.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Has indicado fatiga inusual. En ámbar también se necesita una señal utilizable de VFC, pulso en reposo o sueño."
+            "value": "Has indicado fatiga inusual. Ningún cambio activo en VFC, pulso en reposo o sueño respalda un ejemplo de carrera en ámbar."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Indicaches fatiga inusual. En ámbar tamén se precisa un sinal utilizable de VFC, pulso en repouso ou sono."
+            "value": "Indicaches fatiga inusual. Ningún cambio activo na VFC, pulso en repouso ou sono apoia un exemplo de carreira en ámbar."
           }
         }
       }
@@ -40430,23 +40481,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Indicabas que tiñas máis estrés do habitual."
-          }
-        }
-      }
-    },
-    "You reported {1}/5 energy. Amber examples also need a usable HRV, resting pulse or sleep signal.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Has indicado una energía de {1}/5. En ámbar también se necesita una señal utilizable de VFC, pulso en reposo o sueño."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Indicaches unha enerxía de {1}/5. En ámbar tamén se precisa un sinal utilizable de VFC, pulso en repouso ou sono."
           }
         }
       }

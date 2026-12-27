@@ -1,9 +1,10 @@
+import Analytics
 import Domain
 import Fixtures
 import Foundation
 import PresentationKit
 import Testing
-import TodayPresentation
+@testable import TodayPresentation
 
 /// "Optional easy run with your dog": a soft offer on a rest day of the strength rotation. It never blocks
 /// anything and costs nothing to skip.
@@ -18,6 +19,18 @@ struct TodayRunOfferTests {
     private let now = Date(timeIntervalSince1970: 1_795_000_000)
     private let format = Format(locale: Locale(identifier: "en_US"))
     private var today: CalendarDay { CalendarDay(now, calendar: calendar) }
+
+    @Test func datedCommitmentsOverrideProjectedWindows() {
+        let days = (0...4).map { today.adding(days: $0, calendar: calendar) }
+        let slot = SessionRotation.Slot(id: "squat", name: "Squat")
+        let windows = days.map { RunWindow(day: $0, quality: .best, reason: .beforeModerateLower(slot)) }
+        let strength = [PlannedStrength(day: days[1], routineID: UUID()), PlannedStrength(day: days[2])]
+        let runs = [PlannedRun(day: days[3], purpose: .rest)]
+        let result = RunOffer.applyingSchedule(to: windows, today: today, runs: runs,
+                                               strength: strength, calendar: calendar)
+        #expect(result.map(\.day) == [days[0], days[4]])
+        #expect(result.map(\.reason) == [.plannedStrengthTomorrow, .plannedCalendar])
+    }
     private let squat = Exercise(name: "Back Squat", primaryMuscles: [.quadriceps], equipment: .barbell)
     private let bench = Exercise(name: "Bench Press", primaryMuscles: [.chest], equipment: .barbell)
 

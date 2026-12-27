@@ -34,6 +34,22 @@ public struct RunOffer: Hashable, Sendable {
         let format: Format
     }
 
+    /// Dated commitments take precedence over the inferred rotation, including explicit rest days.
+    static func applyingSchedule(
+        to windows: [RunWindow], today: CalendarDay, runs: [PlannedRun], strength: [PlannedStrength],
+        calendar: Calendar
+    ) -> [RunWindow] {
+        let dated = strength.filter { $0.day >= today && $0.routineID != nil }
+        let occupied = Set(runs.map(\.day) + strength.map(\.day))
+        return windows.filter { !occupied.contains($0.day) }.map { window in
+            guard strength.contains(where: { $0.day >= today }) else { return window }
+            let tomorrow = window.day.adding(days: 1, calendar: calendar)
+            let reason: RunWindow.Reason = dated.contains { $0.day == tomorrow }
+                ? .plannedStrengthTomorrow : .plannedCalendar
+            return RunWindow(day: window.day, quality: window.quality, reason: reason)
+        }
+    }
+
     /// The offer for today, or `nil` when today is not a rest day with a good window.
     static func make(_ facts: Facts) -> RunOffer? {
         let usable = facts.windows.filter { $0.quality != .avoid }
@@ -77,6 +93,10 @@ public struct RunOffer: Hashable, Sendable {
 
     private static func calendarReason(_ reason: RunWindow.Reason) -> String {
         switch reason {
+        case .plannedStrengthTomorrow:
+            L10n.text("A strength session is planned for tomorrow, so keep this run short and easy.")
+        case .plannedCalendar:
+            L10n.text("No session is scheduled for this day.")
         case .awayFromLowerBody:
             L10n.text("No leg-heavy strength session is projected for the day before or after this run.")
         case .beforeHeavyLower(let slot), .beforeModerateLower(let slot):

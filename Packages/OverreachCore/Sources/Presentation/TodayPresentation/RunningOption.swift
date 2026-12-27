@@ -86,6 +86,7 @@ public struct RunningOption: Hashable, Sendable {
             self.init(
                 goal: title, advice: L10n.text("Leave the extra run for another day."),
                 context: Self.fatigueReason(reason), evidence: EasyRunAdvisor.evidence,
+                source: "https://pubmed.ncbi.nlm.nih.gov/26423706/",
                 explanation: L10n.text("The easy-run example uses a coaching heuristic."),
                 withheldForFatigue: true
             )
@@ -152,12 +153,12 @@ public struct RunningOption: Hashable, Sendable {
         switch reason {
         case .lowEnergy(let score):
             L10n.format(
-                "You reported {1}/5 energy. Amber examples also need a usable HRV, resting pulse or sleep signal.",
+                "Energy was {1}/5. No active HRV, resting pulse or sleep change supports an amber run example.",
                 String(score)
             )
         default:
             L10n.text(
-                "You reported unusual fatigue. Amber examples also need a usable HRV, resting pulse or sleep signal."
+                "You reported unusual fatigue. No active HRV, resting pulse or sleep change supports an amber example."
             )
         }
     }

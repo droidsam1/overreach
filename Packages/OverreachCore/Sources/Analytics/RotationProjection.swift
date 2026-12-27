@@ -218,6 +218,9 @@ public struct RunWindow: Hashable, Sendable {
         case afterHeavyLower(SessionRotation.Slot)
         case beforeHeavyLower(SessionRotation.Slot)
         case beforeModerateLower(SessionRotation.Slot)
+        /// A dated strength assignment takes precedence over the inferred rotation.
+        case plannedStrengthTomorrow
+        case plannedCalendar
         case afterModerateLower(SessionRotation.Slot)
         /// No leg-heavy workout on the day before or after.
         case awayFromLowerBody
