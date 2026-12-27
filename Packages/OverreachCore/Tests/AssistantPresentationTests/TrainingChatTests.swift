@@ -62,7 +62,12 @@ struct TrainingChatTests {
         let requests = await client.requests
         #expect(requests.count == 1)
         #expect(requests.first?.messages.contains(.init(role: .user, content: "withheld\n\nselected analysis")) == true)
-        #expect(!((requests.first?.messages.map(\.content).joined()) ?? "").contains("selected selected"))
+        let expected = [
+            LLMMessage(role: .system, content: ChatContext.instructions),
+            LLMMessage(role: .user, content: "withheld\n\nselected analysis"),
+            LLMMessage(role: .user, content: "Question")
+        ]
+        #expect(requests.first?.messages == expected)
     }
 
     @Test func selectionChangesRequireConsentEvenWithoutNewData() async {
