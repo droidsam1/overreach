@@ -19,6 +19,7 @@ public struct WeekReplanDetails: Sendable {
     }
 
     let review: WeekReplanReview
+    public var isReadOnly: Bool { changes.isEmpty }
     public let leadingReason: String
     public let changes: [ChangeRow]
     public let missed: [MissedRow]
@@ -34,7 +35,9 @@ public struct WeekReplanDetails: Sendable {
             runs: originalGoal.scheduledRuns, strength: originalGoal.scheduledStrength, dates: dates, names: names
         )
         let after = ScheduleText(runs: proposal.runs, strength: proposal.strength, dates: dates, names: names)
-        leadingReason = WeekReplanText.leadingReason(proposal)
+        leadingReason = proposal.changes.isEmpty
+            ? L10n.text("Missed sessions stay missed because no suitable day is available.")
+            : WeekReplanText.leadingReason(proposal)
         changes = proposal.changes.compactMap { change in
             let id: HybridCalendarRow.ID = switch change {
             case let .moveRun(id, _, _), let .easeRun(id, _, _, _), let .postponeRun(id, _): .run(id)

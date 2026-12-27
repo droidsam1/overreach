@@ -37,6 +37,9 @@ struct WeekReplanView: View {
 
     private func changes(_ details: WeekReplanDetails) -> some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
+            if details.isReadOnly {
+                Text(verbatim: details.leadingReason).foregroundStyle(.secondary)
+            }
             ForEach(details.changes) { row in
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.small) {
@@ -62,14 +65,20 @@ struct WeekReplanView: View {
             if let disclaimer = details.disclaimer {
                 Text(verbatim: disclaimer).font(.footnote).foregroundStyle(.secondary)
             }
-            VStack(spacing: Spacing.small) {
-                Button("Apply week changes") { Task { await model.applyWeekReplan(details) } }
-                    .buttonStyle(PrimaryButtonStyle())
-                Button("Keep current plan") { Task { await model.declineWeekReplan(details) } }
-                    .buttonStyle(SecondaryButtonStyle())
+            if !details.isReadOnly {
+                actions(details)
             }
-            .disabled(model.isSavingProfile)
         }
+    }
+
+    private func actions(_ details: WeekReplanDetails) -> some View {
+        VStack(spacing: Spacing.small) {
+            Button("Apply week changes") { Task { await model.applyWeekReplan(details) } }
+                .buttonStyle(PrimaryButtonStyle())
+            Button("Keep current plan") { Task { await model.declineWeekReplan(details) } }
+                .buttonStyle(SecondaryButtonStyle())
+        }
+        .disabled(model.isSavingProfile)
     }
 
     private func scheduleLine(label: Text, value: String) -> some View {

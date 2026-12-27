@@ -17128,6 +17128,23 @@
         }
       }
     },
+    "Missed sessions stay missed because no suitable day is available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las sesiones perdidas se quedan sin recuperar porque no hay ningún día adecuado disponible."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As sesións perdidas quedan sen recuperar porque non hai ningún día axeitado dispoñible."
+          }
+        }
+      }
+    },
     "Missed sessions to let go": {
       "extractionState": "manual",
       "localizations": {
