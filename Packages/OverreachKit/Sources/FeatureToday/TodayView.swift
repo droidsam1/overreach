@@ -8,10 +8,10 @@ import TodayPresentation
 public struct TodayView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var model: TodayModel
-    @State private var savedCheckInCount = 0
-    @State private var savingEnergy: Int?
-    @State private var checkInSheet: CheckInModel?
+    @State var model: TodayModel
+    @State var savedCheckInCount = 0
+    @State var savingEnergy: Int?
+    @State var checkInSheet: CheckInModel?
     @State private var showsRun = false
     @State private var showsRunOffer = false
     @State private var showsWhy = false
@@ -20,18 +20,18 @@ public struct TodayView: View {
     @State private var showsForecast = false
     private var forecastModel: TodayForecastModel?
     private var forecastSettings: (() -> AnyView)?
-    @State private var painPrompt: RunPainPrompt?
-    @State private var savingRunEffort = false
-    @State private var runEffortSaveFailed = false
-    @State private var followUpCard: DeloadFollowUpCard?
+    @State var painPrompt: RunPainPrompt?
+    @State var savingRunEffort = false
+    @State var runEffortSaveFailed = false
+    @State var followUpCard: DeloadFollowUpCard?
     private let onConnectGarmin: () -> Void
-    private let recoveryHistory: (() -> AnyView)?
+    let recoveryHistory: (() -> AnyView)?
     private var settingsDestination: (() -> AnyView)?
     private var showsSettings = Binding.constant(false)
     private var settingsBadgeCount = 0
     private var onStartStrength: ((Routine, RotationAdjustment.Outcome?, Bool) -> Void)?
     private var onReviewWeekReplan: (() -> Void)?
-    private var onReviewPostMarathon: (() -> Void)?
+    var onReviewPostMarathon: (() -> Void)?
     private var onReviewRunMove: ((PlannedRun, CalendarDay) -> Void)?
     private var onReviewCompletedSession: ((TodayCompletedSession.Reference) -> Void)?
     private var onReviewPlannedOccurrence: ((TodayPlannedOccurrence) -> Void)?
@@ -456,157 +456,7 @@ public struct TodayView: View {
         }
     }
 
-    @ViewBuilder private var postMarathonPrompt: some View {
-        if let assessment = model.postMarathonReturnAssessment, let onReviewPostMarathon {
-            let detail = assessment.finishTimingKnown
-                ? L10n.format(
-                    "Review plan after confirmed marathon {1}. Coaching check, not a recovery deadline.",
-                    assessment.finishDay.description
-                )
-                : L10n.format(
-                    "Review plan after confirmed marathon {1}. Calendar day is approximate; finish timing is missing.",
-                    assessment.finishDay.description
-                )
-            TodayPromptCard(
-                title: Text("After your marathon"),
-                detail: Text(detail),
-                dismiss: model.dismissPendingPrompt
-            ) {
-                Button("Review in Plan", action: onReviewPostMarathon)
-                    .buttonStyle(SecondaryButtonStyle())
-            }
-        }
-    }
-
-    @ViewBuilder private var profileQuestionPrompt: some View {
-        if let card = model.profileQuestion {
-            ProfileQuestionPrompt(
-                card: card, answer: { answer in Task { await model.answerProfileQuestion(answer) } },
-                later: model.postponeProfileQuestion
-            )
-        }
-    }
-
-    @ViewBuilder private var deloadFollowUpPrompt: some View {
-        if let card = model.deloadFollowUp {
-            TodayPromptCard(
-                title: Text("After your planned easier week"), detail: Text(verbatim: card.summary),
-                dismiss: skipDeloadFollowUp
-            ) {
-                Button("Review this week") { followUpCard = card }
-                    .buttonStyle(SecondaryButtonStyle())
-            }
-        }
-    }
-
-    private func skipDeloadFollowUp() {
-        guard let card = model.deloadFollowUp else { return }
-        Task {
-            if !(await model.answerDeloadFollowUp(card, answer: .skipped)) { followUpCard = card }
-        }
-    }
-
-    @ViewBuilder private func recentRunPrompt(_ prompt: TodayPrompt) -> some View {
-        switch prompt {
-        case .runPain:
-            if let prompt = model.runPainPrompt { runPainCard(prompt) }
-        case .runEffort:
-            if let prompt = model.runEffortPrompt {
-                RunEffortCard(
-                    prompt: prompt, isSaving: savingRunEffort, saveFailed: runEffortSaveFailed
-                ) { (rpe, protocolName, conditionsComparable, progressionComparable) in
-                    savingRunEffort = true
-                    runEffortSaveFailed = false
-                    Task {
-                        let saved = await model.saveRunEffort(
-                            prompt, rpe: rpe, easyRunProtocol: protocolName,
-                            conditionsComparable: conditionsComparable,
-                            progressionComparable: progressionComparable
-                        )
-                        savingRunEffort = false
-                        runEffortSaveFailed = !saved
-                    }
-                }
-            }
-        default: EmptyView()
-        }
-    }
-
-    private var quickCheckInPrompt: some View {
-        TodayPromptCard(
-            title: Text(model.checkInButtonTitle),
-            detail: Text("Your answer can change today's recommendation."),
-            dismiss: model.dismissPendingPrompt
-        ) {
-            AnswerScale(
-                options: model.quickCheckIn.map {
-                    AnswerOption(id: String($0.value), symbolName: $0.symbolName, label: $0.name)
-                },
-                selectedID: (savingEnergy ?? model.checkIn?.energy).map { String($0) },
-                playsSelectionFeedback: false
-            ) { id in
-                guard savingEnergy == nil, let answer = Int(id) else { return }
-                savingEnergy = answer
-                Task {
-                    if await model.answerQuickCheckIn(answer) { savedCheckInCount += 1 }
-                    if model.quickCheckInNeedsDetails || model.checkIn?.energy != answer {
-                        let sheet = model.makeCheckInModel()
-                        sheet?.energy = answer
-                        checkInSheet = sheet
-                    }
-                    savingEnergy = nil
-                }
-            }
-            if let summary = model.checkInSummary {
-                Text(summary).font(.caption).foregroundStyle(.secondary)
-            }
-            Button(model.quickCheckInMoreTitle) { checkInSheet = model.makeCheckInModel() }
-                .controlSize(.large)
-        }
-        .disabled(savingEnergy != nil)
-    }
-
-    @ViewBuilder private var sourceFailurePrompt: some View {
-        if let note = model.trainingReadNote {
-            Label(note, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.secondary)
-        }
-        if model.showsSourceWarning {
-            InlineNotice(Text(model.sourceWarningMessage), tone: .critical)
-            DisclosureGroup("Technical details") {
-                if let detail = model.sourceWarningDetail {
-                    Text(detail).font(.footnote).textSelection(.enabled)
-                }
-            }
-            .font(.footnote)
-            Button("Dismiss", systemImage: "xmark") { model.dismissSourceWarning() }
-                .labelStyle(.iconOnly)
-                .accessibilityLabel("Dismiss")
-        }
-        retryLoad(prominent: false)
-    }
-
-    private func breakPrompt(_ period: DeloadAdvice.DetectedBreak) -> some View {
-        TodayPromptCard(
-            title: Text("Did you already take a break?"), detail: Text(period.details.reason),
-            dismiss: model.dismissPendingPrompt
-        ) {
-            Text(period.details.dates).font(.subheadline)
-            if let strength = period.details.strength { Text(strength).font(.subheadline) }
-            if let running = period.details.running { Text(running).font(.subheadline) }
-            ViewThatFits(in: .horizontal) {
-                HStack { breakAnswers }
-                VStack(alignment: .leading, spacing: Spacing.small) { breakAnswers }
-            }
-            .buttonStyle(SecondaryButtonStyle())
-        }
-    }
-
-    @ViewBuilder private var breakAnswers: some View {
-        Button("Yes, it was rest") { Task { await model.reviewBreak(accepted: true) } }
-        Button("No") { Task { await model.reviewBreak(accepted: false) } }
-    }
-
-    private var primary: TodayModel.NextAction {
+    var primary: TodayModel.NextAction {
         model.nextAction(continuing: workoutContinuation)
     }
     private var heroFeedbackKind: RotationFeedback.Kind? {
@@ -703,7 +553,7 @@ public struct TodayView: View {
         }
     }
 
-    @ViewBuilder private func actionButton(
+    @ViewBuilder func actionButton(
         _ title: Text, symbol: String, prominent: Bool, action: @escaping () -> Void
     ) -> some View {
         let button = Button(action: action) { Label { title } icon: { Image(systemName: symbol) } }
@@ -714,7 +564,7 @@ public struct TodayView: View {
         }
     }
 
-    private func retryLoad(prominent: Bool) -> some View {
+    func retryLoad(prominent: Bool) -> some View {
         actionButton(Text("Try again"), symbol: "arrow.clockwise", prominent: prominent) {
             Task { await model.load() }
         }
@@ -726,145 +576,6 @@ public struct TodayView: View {
             Text("Connect your Garmin"), symbol: "applewatch.radiowaves.left.and.right",
             prominent: prominent, action: onConnectGarmin
         )
-    }
-
-    /// A deload proposal with its reasons and the plan, or the deload week in progress.
-    @ViewBuilder private func deload(_ advice: DeloadAdvice, primaryTitle: String? = nil) -> some View {
-        if let primaryTitle {
-            deloadContent(advice, primaryTitle: primaryTitle)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            Card(radius: Radius.tile) { deloadContent(advice, primaryTitle: nil) }
-        }
-    }
-
-    private func deloadContent(_ advice: DeloadAdvice, primaryTitle: String?) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.small) {
-            switch advice.state {
-            case let .proposed(explanation):
-                DeloadProposalCard(
-                    model: model, advice: advice, explanation: explanation,
-                    recoveryHistory: recoveryHistory, primaryTitle: primaryTitle
-                ) {
-                    deloadApplication
-                }
-            case let .inProgress(lastDay, forLifeStress):
-                Label(
-                    DeloadProposalText.weekInProgress(steadier: forLifeStress),
-                    systemImage: "arrow.down.right.circle.fill"
-                )
-                    .font(.headline)
-                    .foregroundStyle(.tint)
-                Text(advice.planText).font(.subheadline)
-                Text("Until \(lastDay.formatted(.dateTime.weekday(.wide).day().month()))")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                deloadApplication
-            case let .confirmBreak(period):
-                Label("Did you already take a break?", systemImage: "questionmark.circle.fill")
-                    .font(.headline)
-                    .foregroundStyle(StatusTone.caution.accent)
-                Text(period.details.dates).font(.subheadline)
-                if let strength = period.details.strength { Text(strength).font(.subheadline) }
-                if let running = period.details.running { Text(running).font(.subheadline) }
-                Text(period.details.reason)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                ViewThatFits(in: .horizontal) {
-                    HStack { breakAnswers }
-                    VStack(alignment: .leading, spacing: Spacing.small) { breakAnswers }
-                }
-                .buttonStyle(SecondaryButtonStyle())
-            }
-        }
-    }
-
-    /// How to apply the deload: the next session with fewer sets and less load, or a general example.
-    @ViewBuilder private var deloadApplication: some View {
-        if let howTo = model.deloadHowTo {
-            Text(howTo).font(.subheadline)
-        }
-        if let session = model.deloadSession {
-            VStack(alignment: .leading, spacing: Spacing.small) {
-                Text(session.heading).font(.subheadline.weight(.semibold))
-                ForEach(session.rows) { row in
-                    VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                        Text(row.title).font(.subheadline.weight(.medium))
-                        Text(row.reference).foregroundStyle(.secondary)
-                        Text(row.deload)
-                    }
-                    .font(.subheadline)
-                    .accessibilityElement(children: .combine)
-                }
-            }
-        }
-        nextSessionPicker
-    }
-
-    /// Lets the athlete say which workout comes next when there is no plan.
-    @ViewBuilder private var nextSessionPicker: some View {
-        if !model.strengthChoices.isEmpty {
-            VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                if let note = model.strengthChoiceNote {
-                    Text(note).font(.footnote).foregroundStyle(.secondary)
-                }
-                Menu {
-                    ForEach(model.strengthChoices) { choice in
-                        Button {
-                            model.chooseStrengthSession(choice.id)
-                        } label: {
-                            if choice.isSelected {
-                                Label(choice.title, systemImage: "checkmark")
-                            } else {
-                                Text(choice.title)
-                            }
-                        }
-                    }
-                } label: {
-                    Label("Choose your next session", systemImage: "list.bullet")
-                        .font(.subheadline)
-                }
-            }
-        }
-    }
-
-    private func connectHealth(
-        prominent: Bool, title: Text = Text("Connect Apple Health")
-    ) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.small) {
-            actionButton(title, symbol: Symbols.rest, prominent: prominent) {
-                Task { await model.connectHealth() }
-            }
-
-            DisclosureGroup("About Apple Health data") {
-                Text("""
-                    Sleep, HRV, resting heart rate and steps come from Apple Health: from an Apple Watch, \
-                    from Garmin Connect (turn on Apple Health in its settings) or from the iPhone itself. \
-                    If you already allowed it, check Health → Sharing → Apps → Overreach.
-                    """)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, Spacing.xSmall)
-            }
-            if let error = model.accessError {
-                StatusLabel(title: error, tone: .critical)
-                    .font(.footnote)
-            }
-        }
-    }
-
-    private func runPainCard(_ prompt: RunPainPrompt) -> some View {
-        Card(radius: Radius.tile) {
-            Button { painPrompt = prompt } label: {
-                VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                    Text(prompt.title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                    Text(prompt.summary).font(.footnote).foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .accessibilityElement(children: .combine)
-            }
-            .buttonStyle(.plain)
-        }
     }
 
     private func easyRun(_ option: RunningOption, showsGoal: Bool = true) -> some View {
@@ -1049,20 +760,6 @@ public struct TodayView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, Spacing.small)
-    }
-
-    private func checkIn(prominent: Bool, title: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xSmall) {
-            actionButton(
-                Text(title ?? model.checkInButtonTitle), symbol: "face.smiling", prominent: prominent
-            ) {
-                checkInSheet = model.makeCheckInModel()
-            }
-            .controlSize(.large)
-            if let summary = model.checkInSummary {
-                Text(summary).font(.caption).foregroundStyle(.secondary)
-            }
-        }
     }
 }
 
