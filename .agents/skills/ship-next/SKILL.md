@@ -35,8 +35,8 @@ cannot resolve, or a required authorization. Report the first incomplete milesto
    For related implementation steps follow [implement-batch](../implement-batch/SKILL.md).
    Implement the remaining acceptance criteria. If the claim is a tracker or requires a device or release
    operation, close the empty draft you opened and report the queue entry that needs correction.
-   For an `UNLISTED` issue, link it under "Needs a person or an iPhone" or "Deferred" in `docs/priorities.md`
-   so `--next` does not pick it again.
+   If that issue was `UNLISTED`, open a PR that links it under "Needs a person or an iPhone" or "Deferred" in
+   `docs/priorities.md`; `--next` picks it again until that merges.
 3. Run the required checks and finish the claimed draft PR using the repository guide. Before merging, remove the
    completed row from `docs/priorities.md` and close the issue in the same PR, as required by that guide. Report the
    issue, PR and check status. This invocation covers one task.

@@ -68,7 +68,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 - [#836](https://github.com/droidsam1/overreach/issues/836) — Product validation through CI, local replay and iPhone checks.
 
-- [#672](https://github.com/droidsam1/overreach/issues/672) — Layout fix shipped in #714. Device validation remains.
 - [#587](https://github.com/droidsam1/overreach/issues/587) — Repeat easy run comparison shipped in #627.
 - [#380](https://github.com/droidsam1/overreach/issues/380) — Muscle balance alerts shipped in #388.
 
@@ -96,6 +95,7 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 Agents can prepare these but not finish them.
 
+- Validate the Garmin action labels on a device (shipped in #714) — [#672](https://github.com/droidsam1/overreach/issues/672).
 - Approve the seeded review benchmark cases — [#780](https://github.com/droidsam1/overreach/issues/780).
 - Approve the coaching CI model and spending policy — [#782](https://github.com/droidsam1/overreach/issues/782).
 - Approve the model comparison budget and settings — [#785](https://github.com/droidsam1/overreach/issues/785).

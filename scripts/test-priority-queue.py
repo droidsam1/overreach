@@ -198,6 +198,24 @@ class PriorityQueueTests(unittest.TestCase):
                 self.assertIn("SKIP #7 - closed", output.getvalue())
                 claim.assert_not_called()
 
+    def test_dry_run_offers_an_unlisted_issue_when_the_queue_is_empty(self):
+        opened = [{"number": 7, "title": "Unlisted", "author_association": "OWNER"}]
+
+        def github(path, paginate=False):
+            if path == f"{ISSUES}/7":
+                return {"state": "open"}
+            return opened if path == "repos/droidsam1/overreach/issues?state=open&per_page=100" else []
+
+        with contextlib.redirect_stdout(io.StringIO()) as output, patch.object(
+            sys, "argv", ["claim-task.py", "--next", "--dry-run"]
+        ), patch.object(selector.claims, "repository", return_value=("droidsam1", "overreach")), patch.object(
+            selector, "git", return_value=queue()
+        ), patch.object(selector, "stale_selector_files", return_value=[]), patch.object(
+            selector, "open_pulls", return_value=[]
+        ), patch.object(selector.claims, "gh", side_effect=github):
+            self.assertEqual(selector.main(), 0)
+        self.assertIn("NEXT #7", output.getvalue())
+
     def test_dry_run_rejects_an_explicit_claim_before_running_git(self):
         with patch.object(sys, "argv", ["claim-task.py", "--none", "maintenance", "--dry-run"]), patch.object(
             selector, "git"

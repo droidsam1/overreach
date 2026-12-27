@@ -232,7 +232,7 @@ def main():
                 task, skipped = next_task(owner, repo, priorities, skip)
                 if args.dry_run or task is None:
                     if task is None:
-                        print("NONE - every open issue is claimed, blocked, an umbrella or held in docs/priorities.md.")
+                        print("NONE - nothing claimable: open issues are claimed, blocked, umbrellas, held or excluded (docs/priorities.md).")
                     else:
                         print(f"NEXT #{task.number}\n{task.row}")
                     for reason in skipped:
