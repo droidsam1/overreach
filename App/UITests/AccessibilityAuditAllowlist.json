@@ -1,0 +1,3922 @@
+{
+  "issue": "https://github.com/droidsam1/overreach/issues/837",
+  "exceptions": [
+    {
+      "screen": "Today",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI run 52004700632."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 3,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI run 52004700632."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI run 52004700632."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI run 52004700632."
+    },
+    {
+      "screen": "Today",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI runs 52004700632 and 52009720601."
+    },
+    {
+      "screen": "Today",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI runs 52004700632 and 52009720601."
+    },
+    {
+      "screen": "Today",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI runs 52004700632 and 52009720601."
+    },
+    {
+      "screen": "Today",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame; the finding cannot be mapped to a UI control. See CI runs 52004700632 and 52009720601."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 4,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "The size of this element is too small for user to interact.",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest returned no element or frame; no control can be identified. See CI run 52020212937."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 3,
+      "unattributedReason": "XCTest returned no element or frame; no control can be identified. See CI run 52020212937."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 4,
+      "unattributedReason": "XCTest returned no element or frame; no control can be identified. See CI run 52020212937."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame; no control can be identified. See CI run 52020212937."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest returned no element or frame; no control can be identified. See CI run 52020212937."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 4,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier or frame. Two occurrences observed in CI run 52067649326."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Search",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "0 of 2 sessions done this week",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Current block",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "",
+          "elementIdentifier": "",
+          "labelPattern": "^Block: week [0-9]+ of [0-9]+ · [A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}–[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Trends",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Recovery & Progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 4,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "The size of this element is too small for user to interact.",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Workout",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Set 1",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "reps",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Paired sets",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Last session · 1 × 8 at 50 kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "RPE –",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 12,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "",
+          "elementIdentifier": "",
+          "labelPattern": "^[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Strength maintenance",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Calendar",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "coaching heuristic",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Trends",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Recovery & Progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Not connected",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "A week without recorded strength workouts or runs counts as rest for that discipline.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Close",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "I already have a key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Tap Copy, then Done to come back here.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Search",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "0 of 2 sessions done this week",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Trends",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Recovery & Progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 12,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "",
+          "elementIdentifier": "",
+          "labelPattern": "^[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Strength maintenance",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Calendar",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Evidence: coaching heuristic",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 3,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Goal not yet confirmed by linked runs",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Progress can vary from run to run.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "coaching heuristic",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Trends",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Recovery & Progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 5,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "A week without recorded strength workouts or runs counts as rest for that discipline.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Not connected",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "A week without recorded strength workouts or runs counts as rest for that discipline.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Tap Copy, then Done to come back here.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Close",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "I already have a key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope are recorded from CI run 52036211871."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Close",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "I already have a key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 4,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Add set",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "SESSION NOTES",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Add warm-up set",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "SESSION NOTES",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Edit session",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "0 of 2 sessions done this week",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "S",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "M",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "T",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "W",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "F",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Count breaks as rest automatically",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Close",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "I already have a key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "SESSION NOTES",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Add set",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Add warm-up set",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "SESSION NOTES",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "SESSION NOTES",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "LIBRARY",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "TRAINING",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "NEXT-SET SUGGESTIONS",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "New workouts start with your automatic choice, and you can change it during a workout. Recorded outcomes stay with your workouts and backups; turning recording off keeps those already saved.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "GARMIN",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52042880470."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date format and scope recorded from CI run 52047300461."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "",
+          "elementIdentifier": "",
+          "labelPattern": "^Block: week [0-9]+ of [0-9]+ · [A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}–[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date format and scope recorded from CI run 52047300461."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date format and scope recorded from CI run 52047300461."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date format and scope recorded from CI run 52047300461."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Count breaks as rest automatically",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52052770715."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Warm-up set 1",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52052770715."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52052770715."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Hypertrophy (detected) · default rest 2:00",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52052770715."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "",
+          "elementIdentifier": "",
+          "labelPattern": "^[0-9]+ of [0-9]+ sessions done this week$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Easy run",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Lower",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Strength pending this week",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "View progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Create your key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Easy run",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Lower",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Strength pending this week",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "View progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label or date-independent format and scope recorded from CI run 52058079928."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52062803623."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Your week",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52067649326."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Create your key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Warm-up set 2",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "4",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Step 2 of 3",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "I already have a key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Garmin gives each person a personal key to their own data. It takes a minute in Garmin Connect.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Tap Create Key and accept the terms.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Create your key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Sign in to Garmin Connect if it asks.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Choose 1 year as the expiry: one less thing to renew.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "1",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "3",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "2",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52071943358."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
+          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50 kg × 8 @ RPE 7$",
+          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "viewportDependent": true,
+      "viewportReason": "The target label uses a runtime exercise UUID and can move outside the viewport during the seeded workout audit."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "elementIdentifier": "",
+          "label": "Since Dec 27, 2026",
+          "labelPattern": "^Since [A-Za-z]+ [0-9]{1,2}, [0-9]{4}$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label format and scope recorded from CI run 52081824315."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "reps",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52087141982."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Warm-up set 2",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52087141982."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Set 1",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52087141982."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Optional: 5–10 minutes of easy cardio before lifting tends to help. (moderate evidence)",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52087141982."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "For this workout, apply eligible changes to the next untouched set. Review or undo each change.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52087141982."
+    },
+    {
+      "screen": "Today",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Lower is pending for the block week Dec 27, 2026 – Jan 2, 2027.",
+          "elementIdentifier": "",
+          "labelPattern": "^Lower\\ is\\ pending\\ for\\ the\\ block\\ week\\ [A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4} – [A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}\\.$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Set 1",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Choose progression",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Search",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "0 of 2 sessions done this week",
+          "elementIdentifier": "",
+          "labelPattern": "^[0-9]+ of [0-9]+ sessions done this week$"
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Muscle balance",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Trends",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Recovery & Progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Close",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 4,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "The size of this element is too small for user to interact.",
+      "maximumOccurrences": 3,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 10,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Last session · 1 × 8 at 50 kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Load unavailable",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Choose progression",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Load unavailable",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Choose progression",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
+          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50\\ kg\\ ×\\ 8\\ @\\ RPE\\ 7$",
+          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "viewportDependent": true,
+      "viewportReason": "The target label uses a runtime exercise UUID and can move outside the viewport during the seeded workout audit."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Add set",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Add warm-up set",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 12,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "0 of 2 sessions done this week",
+          "elementIdentifier": "",
+          "labelPattern": "^[0-9]+ of [0-9]+ sessions done this week$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Easy run",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Dec 30, 2026",
+          "elementIdentifier": "",
+          "labelPattern": "^[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Calendar",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Hybrid (with running)",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Link a recorded run in the running calendar to see it here.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Trends",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Recovery & Progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "A week without recorded strength workouts or runs counts as rest for that discipline.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Connect Garmin",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Nightly HRV, sleep score, Body Battery and more. Three steps.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Not connected",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Uses Garmin's official Personal API with your own key. Not affiliated with Garmin.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Close",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Today",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Lower is pending for the block week Dec 27, 2026 – Jan 2, 2027.",
+          "elementIdentifier": "",
+          "labelPattern": "^Lower\\ is\\ pending\\ for\\ the\\ block\\ week\\ [A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4} – [A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}\\.$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 3,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Set 1",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Search",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "0 of 2 sessions done this week",
+          "elementIdentifier": "",
+          "labelPattern": "^[0-9]+ of [0-9]+ sessions done this week$"
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Muscle balance",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Trends",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Recovery & Progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Close",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 4,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "The size of this element is too small for user to interact.",
+      "maximumOccurrences": 3,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Last session · 1 × 8 at 50 kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Add set",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Add warm-up set",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Choose progression",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 10,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Load unavailable",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Last session · 1 × 8 at 50 kg",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Load unavailable",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Choose progression",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Last time (Dec 26): 50 kg × 8 @ RPE 7",
+          "labelPattern": "^Last time \\([A-Za-z]+ [0-9]{1,2}\\): 50\\ kg\\ ×\\ 8\\ @\\ RPE\\ 7$",
+          "identifierPattern": "^workout\\.target\\.last\\.time\\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "viewportDependent": true,
+      "viewportReason": "The target label uses a runtime exercise UUID and can move outside the viewport during the seeded workout audit."
+    },
+    {
+      "screen": "History",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 12,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "0 of 2 sessions done this week",
+          "elementIdentifier": "",
+          "labelPattern": "^[0-9]+ of [0-9]+ sessions done this week$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Planning",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Lower",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Strength maintenance",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Calendar",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Current block",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Ask AI",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Evidence: coaching heuristic",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 3,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Plan current block",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Hybrid (with running)",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Goal not yet confirmed by linked runs",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Progress can vary from run to run.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Link a recorded run in the running calendar to see it here.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Trends",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Recovery & Progress",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 5,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "A week without recorded strength workouts or runs counts as rest for that discipline.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast is not high enough for element unless font size is larger.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Not connected",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Connect Garmin",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Nightly HRV, sleep score, Body Battery and more. Three steps.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Close",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 131072,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Text of this element may be clipped at larger Dynamic Type sizes.",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52092960421."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
+    },
+    {
+      "screen": "Train active set",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
+    },
+    {
+      "screen": "Running intensity",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Progress can vary from run to run.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "accessibility",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Garmin gives each person a personal key to their own data. It takes a minute in Garmin Connect.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 2,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,4",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "A week without recorded strength workouts or runs counts as rest for that discipline.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Observed label and scope recorded from CI run 52114359632."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Dec 30, 2026",
+          "elementIdentifier": "",
+          "labelPattern": "^[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "I already have a key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Create your key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "accessibility",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Step 2 of 3",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Plan",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": "Dec 30, 2026",
+          "elementIdentifier": "",
+          "labelPattern": "^[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}$"
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Create your key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Open Garmin Connect",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Garmin gives each person a personal key to their own data. It takes a minute in Garmin Connect.",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "I already have a key",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Garmin setup",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 65536,
+      "observations": [
+        {
+          "label": "Step 2 of 3",
+          "elementIdentifier": ""
+        }
+      ],
+      "detail": "User will not be able to change the font size of this element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest supplied no stable identifier. Exact observed label and scope recorded from CI run 52138399066."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "light",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame. One occurrence observed in CI run 52167034411."
+    },
+    {
+      "screen": "Settings",
+      "device": "iPhone17,3",
+      "appearance": "dark",
+      "textSize": "default",
+      "auditType": 1,
+      "observations": [
+        {
+          "label": ""
+        }
+      ],
+      "detail": "Contrast failed for element",
+      "maximumOccurrences": 1,
+      "unattributedReason": "XCTest returned no element or frame. One occurrence observed in CI run 52167034411."
+    }
+  ]
+}
