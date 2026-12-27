@@ -26,10 +26,33 @@ struct TodayRunOfferTests {
         let windows = days.map { RunWindow(day: $0, quality: .best, reason: .beforeModerateLower(slot)) }
         let strength = [PlannedStrength(day: days[1], routineID: UUID()), PlannedStrength(day: days[2])]
         let runs = [PlannedRun(day: days[3], purpose: .rest)]
-        let result = RunOffer.applyingSchedule(to: windows, today: today, runs: runs,
-                                               strength: strength, calendar: calendar)
+        let result = RunOffer.applyingSchedule(
+            to: windows, today: today, schedule: .init(runs: runs, strength: strength, targetDay: nil),
+            calendar: calendar
+        )
         #expect(result.map(\.day) == [days[0], days[4]])
         #expect(result.map(\.reason) == [.plannedStrengthTomorrow, .plannedCalendar])
+    }
+
+    @Test func eventsExcludeTheDayBeforeFromCalendarWindows() {
+        let days = (0...4).map { today.adding(days: $0, calendar: calendar) }
+        let windows = days.map { RunWindow(day: $0, quality: .best, reason: .awayFromLowerBody) }
+        let race = PlannedRun(day: days[3], purpose: .race)
+        let result = RunOffer.applyingSchedule(
+            to: windows, today: today, schedule: .init(runs: [race], strength: [], targetDay: days[1]),
+            calendar: calendar
+        )
+        #expect(result.map(\.day) == [days[4]])
+    }
+
+    @Test func unrelatedStrengthRestKeepsTheProjectedReason() {
+        let slot = SessionRotation.Slot(id: "squat", name: "Squat")
+        let window = RunWindow(day: today, quality: .best, reason: .beforeModerateLower(slot))
+        let rest = PlannedStrength(day: today.adding(days: 5, calendar: calendar))
+        let result = RunOffer.applyingSchedule(
+            to: [window], today: today, schedule: .init(runs: [], strength: [rest], targetDay: nil), calendar: calendar
+        )
+        #expect(result.first?.reason == .beforeModerateLower(slot))
     }
     private let squat = Exercise(name: "Back Squat", primaryMuscles: [.quadriceps], equipment: .barbell)
     private let bench = Exercise(name: "Bench Press", primaryMuscles: [.chest], equipment: .barbell)

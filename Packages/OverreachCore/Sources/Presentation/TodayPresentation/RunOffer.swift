@@ -34,16 +34,27 @@ public struct RunOffer: Hashable, Sendable {
         let format: Format
     }
 
+    struct Schedule {
+        let runs: [PlannedRun]
+        let strength: [PlannedStrength]
+        let targetDay: CalendarDay?
+    }
+
     /// Dated commitments take precedence over the inferred rotation, including explicit rest days.
     static func applyingSchedule(
-        to windows: [RunWindow], today: CalendarDay, runs: [PlannedRun], strength: [PlannedStrength],
-        calendar: Calendar
+        to windows: [RunWindow], today: CalendarDay, schedule: Schedule, calendar: Calendar
     ) -> [RunWindow] {
+        let runs = schedule.runs
+        let strength = schedule.strength
+        let targetDay = schedule.targetDay
         let dated = strength.filter { $0.day >= today && $0.routineID != nil }
         let occupied = Set(runs.map(\.day) + strength.map(\.day))
-        return windows.filter { !occupied.contains($0.day) }.map { window in
-            guard strength.contains(where: { $0.day >= today }) else { return window }
+        return windows.filter {
+            !occupied.contains($0.day)
+                && !EasyRunAdvisor.isNearEvent(on: $0.day, targetDay: targetDay, schedule: runs, calendar: calendar)
+        }.map { window in
             let tomorrow = window.day.adding(days: 1, calendar: calendar)
+            guard !dated.isEmpty || strength.contains(where: { $0.day == tomorrow }) else { return window }
             let reason: RunWindow.Reason = dated.contains { $0.day == tomorrow }
                 ? .plannedStrengthTomorrow : .plannedCalendar
             return RunWindow(day: window.day, quality: window.quality, reason: reason)

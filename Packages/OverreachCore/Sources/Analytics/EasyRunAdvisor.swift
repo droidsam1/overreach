@@ -56,8 +56,7 @@ public enum EasyRunAdvisor {
         let due = pending.filter { $0.day == today }
         if due.contains(where: { $0.purpose == .race }) { return .raceToday }
         if due.contains(where: { $0.purpose == .rest }) { return .plannedRest }
-        if pending.contains(where: { $0.purpose == .race && $0.day <= tomorrow }) { return .nearEvent }
-        if let targetDay, (today...tomorrow).contains(targetDay) { return .nearEvent }
+        if isNearEvent(on: today, targetDay: targetDay, schedule: pending, calendar: calendar) { return .nearEvent }
         if schedule.contains(where: { $0.day == today && $0.completion != nil }) { return nil }
         if due.count > 1 { return .multipleToday }
         let next = due.first ?? pending.min { $0.day < $1.day }
@@ -143,6 +142,17 @@ public enum EasyRunAdvisor {
         if let heavyLegsPlan { return .heavyLegsBeforePlannedRun(plan: heavyLegsPlan, minutes: suggestion) }
         guard let minutes = suggestion else { return nil }
         return .example(minutes: minutes, plan: next, isToday: scheduledToday, recentRuns: durations.count)
+    }
+
+    /// An extra run is withheld on the day of a target or pending race and on the preceding day.
+    public static func isNearEvent(
+        on day: CalendarDay, targetDay: CalendarDay?, schedule: [PlannedRun], calendar: Calendar
+    ) -> Bool {
+        let neighborhood = day...day.adding(days: 1, calendar: calendar)
+        if let targetDay, neighborhood.contains(targetDay) { return true }
+        return schedule.contains {
+            $0.purpose == .race && !$0.isPostponed && $0.completion == nil && neighborhood.contains($0.day)
+        }
     }
 
     /// Find a date with an empty running slot and room around the quality session.
