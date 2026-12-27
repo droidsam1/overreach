@@ -59,7 +59,8 @@ struct TodayWeekProgressTests {
         goal.setStrengthSchedule(strength)
         goal.setRunningSchedule(runs)
         let store = TestStore(sessions: sessions, routines: routines)
-        try await store.save(AthleteProfile(goal: goal, declaredBlocks: blocks ?? block.map { [$0] } ?? [], restDays: restDays))
+        let declared = blocks ?? block.map { [$0] } ?? []
+        try await store.save(AthleteProfile(goal: goal, declaredBlocks: declared, restDays: restDays))
         let model = TodayModel(
             sources: sources, profiles: store, workouts: store, recordedStrength: recordedStrength,
             routines: store, calendar: calendar,
@@ -333,8 +334,10 @@ struct TodayWeekProgressTests {
             TrainingBlock(focus: .strength, start: day(10), isDeclared: true, optionalRoutineIDs: [routine.id]),
             TrainingBlock(focus: .strength, start: day(18), isDeclared: true)
         ]
-        let loaded = try await model(strength: [PlannedStrength(day: day(16), routineID: routine.id)],
-                                     routines: [routine], blocks: blocks)
+        let loaded = try await model(
+            strength: [16, 20].map { PlannedStrength(day: day($0), routineID: routine.id) },
+            routines: [routine], blocks: blocks
+        )
         let week = try #require(loaded.yourWeek)
         #expect(week.days[0].state == .plannedOptionalStrength)
     }
