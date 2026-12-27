@@ -91,7 +91,8 @@ extension TodayView {
     func startRecommendedStrength(_ routine: Routine) {
         if let onStartStrength {
             model.recordRotationCapStarted()
-            onStartStrength(routine, model.rotationCap(for: routine), model.startsFromRotationHistory(routine))
+            onStartStrength(routine, model.rotationCap(for: routine), model.startsFromRotationHistory(routine),
+                            model.offersLightLiftChoice(for: routine))
         } else {
             onOpenTrain()
         }
@@ -100,7 +101,7 @@ extension TodayView {
     /// Starts an optional routine of the block. It has no rotation cap or history to apply.
     func startOptionalRoutine(_ routine: Routine) {
         if let onStartStrength {
-            onStartStrength(routine, nil, false)
+            onStartStrength(routine, nil, false, false)
         } else {
             onOpenTrain()
         }

@@ -3,7 +3,7 @@ import Domain
 import Fixtures
 import Foundation
 import Testing
-import WorkoutPresentation
+@testable import WorkoutPresentation
 
 @MainActor
 private final class VariantDraftStore: WorkoutDraftStore {
@@ -43,6 +43,37 @@ struct RoutineVariantTests {
     private func model(_ store: TestStore, on day: CalendarDay, draft: VariantDraftStore? = nil) -> WorkoutModel {
         WorkoutModel(workouts: store, exercises: store, progression: store, profiles: store,
                      draftStore: draft, routines: store, clock: { day.startDate() })
+    }
+
+    @Test(arguments: [true, false])
+    func lightChoiceStartsTheSelectedTargets(light: Bool) async throws {
+        let routine = routine
+        let store = TestStore(exercises: [squat, curl], routines: [routine])
+        let draft = VariantDraftStore()
+        let first = model(store, on: day, draft: draft)
+        await first.start(routine, offerLightChoice: true)
+        let preview = try #require(first.routinePreview)
+        #expect(preview.isLightChoice)
+        #expect(!first.isSessionActive)
+        first.startPreviewedRoutine(adapted: light)
+        let target = try #require(first.exercises.first?.target.sets.first)
+        #expect(target.targetRPE == (light ? 6 : 8))
+        #expect(first.rotationRPECap == (light ? 6 : nil))
+        let resumed = model(store, on: day, draft: draft)
+        await resumed.load()
+        await resumed.resumeSavedWorkout()
+        #expect(resumed.exercises.first?.target == first.exercises.first?.target)
+        #expect(resumed.rotationRPECap == first.rotationRPECap)
+    }
+
+    @Test func lightChoiceKeepsStricterCap() async throws {
+        let routine = routine
+        let store = TestStore(exercises: [squat, curl], routines: [routine])
+        let first = model(store, on: day)
+        await first.start(routine, rotationRPECap: 5, offerLightChoice: true)
+        first.startPreviewedRoutine(adapted: true)
+        #expect(first.rotationRPECap == 5)
+        #expect(first.exercises.first?.target.sets.allSatisfy { $0.targetRPE <= 5 } == true)
     }
 
     @Test(arguments: [TrainingBlock.RoutineVariantReason.deload, .returnAfterDeload, .returnAfterBreak])

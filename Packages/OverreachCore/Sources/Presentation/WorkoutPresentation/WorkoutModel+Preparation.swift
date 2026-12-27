@@ -11,6 +11,7 @@ extension WorkoutModel {
         let dose: WorkoutDose
         let cap: Double?
         let primed: Bool
+        var scaleLightLoad = false
         var isReduced: Bool { dose.isReduced || cap != nil }
     }
 
@@ -41,7 +42,8 @@ extension WorkoutModel {
         let resolved = RoutineExerciseTargets.resolve(
             exercise, sessions: sessions, stored: stored,
             context: .init(routine: context.routine, focus: context.focus, dose: context.dose,
-                           maximumRPE: context.cap, weightUnit: weightUnit, maintenanceSets: maintenanceSets)
+                           maximumRPE: context.cap, weightUnit: weightUnit, maintenanceSets: maintenanceSets,
+                           scaleLightLoad: context.scaleLightLoad)
         )
         if resolved.performanceSets != nil {
             return performanceDraft(exercise, id: id, resolved: resolved, context: context, stored: stored,

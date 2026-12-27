@@ -325,6 +325,8 @@ struct TodayWeekTests {
 
         #expect(model.strengthOption == nil)
         #expect(model.nextAction == .startStrength(next))
+        #expect(model.offersLightLiftChoice(for: next))
+        #expect(!model.offersLightLiftChoice(for: first))
         #expect(model.primaryActionTitle() == "Start Lower body")
         model.setShowsOptionalStrength(true)
         let option = try #require(model.strengthOption)

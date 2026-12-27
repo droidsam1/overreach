@@ -12,24 +12,43 @@ struct RoutinePreviewSheet: View {
             List {
                 Section {
                     Text(preview.reason)
+                    if preview.isLightChoice {
+                        Text(L10n.text(
+                            "Today’s example is informational. Review these targets before starting."
+                        ))
+                        .font(.footnote).foregroundStyle(.secondary)
+                        Text(HealthAdviceText.disclaimer).font(.footnote).foregroundStyle(.secondary)
+                    }
                     if let guidance = preview.guidance {
                         Text(guidance).foregroundStyle(.secondary)
                         Text(HealthAdviceText.disclaimer).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-                Section("Adapted workout") {
+                Section {
                     rows(preview.adapted)
                     pairRows(preview.adaptedPairs)
                     if let notice = preview.pairingNotice { Text(notice).font(.footnote) }
+                } header: {
+                    Text(preview.isLightChoice ? L10n.text("Light option") : L10n.text("Adapted workout"))
                 }
                 Section {
-                    DisclosureGroup("Original routine") {
+                    if preview.isLightChoice {
+                        Text("Original routine").font(.headline)
                         rows(preview.original)
                         pairRows(preview.originalPairs)
+                    } else {
+                        DisclosureGroup("Original routine") {
+                            rows(preview.original)
+                            pairRows(preview.originalPairs)
+                        }
                     }
                 }
                 Section {
-                    Button("Start adapted workout") { model.startPreviewedRoutine(adapted: true) }
+                    let title = preview.isLightChoice
+                        ? L10n.text("Start light workout") : L10n.text("Start adapted workout")
+                    Button(title) {
+                        model.startPreviewedRoutine(adapted: true)
+                    }
                         .buttonStyle(PrimaryButtonStyle(activity: .strength))
                     Button("Start original routine") { model.startPreviewedRoutine(adapted: false) }
                         .buttonStyle(SecondaryButtonStyle())
