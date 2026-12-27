@@ -84,7 +84,7 @@ public struct RunningOption: Hashable, Sendable {
             self = Self.applying(progression, to: self, format: format)
         case .withheldForFatigue(let reason):
             self.init(
-                goal: title, advice: L10n.text("Leave the extra run for another day."),
+                goal: title, advice: L10n.text("No extra run example today."),
                 context: Self.fatigueReason(reason), evidence: EasyRunAdvisor.evidence,
                 source: "https://pubmed.ncbi.nlm.nih.gov/26423706/",
                 explanation: L10n.text("The easy-run example uses a coaching heuristic."),

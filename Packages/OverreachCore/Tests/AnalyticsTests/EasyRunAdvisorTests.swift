@@ -63,6 +63,8 @@ struct EasyRunAdvisorTests {
         #expect(decision(reasons: [.unusualFatigue], runs: runs) == .withheldForFatigue(.unusualFatigue))
         #expect(decision(reasons: [.shortSleep(hours: 5), tired], runs: runs)
             == .example(minutes: 22, plan: nil, isToday: false, recentRuns: 1))
+        #expect(decision(reasons: [.shortSleep(hours: 5), tired, .highSoreness(score: 3)], runs: runs) == nil)
+        #expect(decision(reasons: [tired], runs: []) == nil)
         let plan = PlannedRun(day: today, purpose: .easy, durationMinutes: 30)
         #expect(decision(reasons: [tired], schedule: [plan], runs: runs) == nil)
     }

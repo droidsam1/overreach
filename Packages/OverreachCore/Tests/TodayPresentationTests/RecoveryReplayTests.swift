@@ -222,6 +222,7 @@ struct RecoveryReplayTests {
             if signal == .tired {
                 #expect(model.nextAction == .train)
                 #expect(model.runOffer == nil)
+                #expect(model.heroTitle == "Keep it easy today.")
                 #expect(model.runningOption?.context?.contains("Energy was 1/5") == true)
                 #expect(model.heroReason.contains("No active HRV, resting pulse or sleep change"))
             } else {

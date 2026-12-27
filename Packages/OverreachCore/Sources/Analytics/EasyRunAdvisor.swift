@@ -100,7 +100,11 @@ public enum EasyRunAdvisor {
         } == true
         guard hasBiometricSupport(readiness, metrics: metrics, today: today, calendar: calendar)
             || explainSpacingConflict || heavyLegsPlan != nil else {
-            if !scheduledToday, let reason = readiness.reasons.first(where: {
+            let highSoreness = readiness.reasons.contains { if case .highSoreness = $0 { true } else { false } }
+            let fresh = today.adding(days: -14, calendar: calendar).startDate(in: calendar)
+            let recentRun = completed.contains { $0.durationSeconds > 0 && $0.startedAt >= fresh }
+            if !scheduledToday, !highSoreness, allowEffortOnly, recentRun,
+               let reason = readiness.reasons.first(where: {
                 switch $0 {
                 case .lowEnergy, .unusualFatigue: true
                 default: false

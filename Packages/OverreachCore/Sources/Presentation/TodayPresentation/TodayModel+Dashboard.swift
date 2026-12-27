@@ -45,6 +45,7 @@ extension TodayModel {
 
     public var heroTitle: String {
         if let symptomAdvice { return symptomAdvice }
+        if nextAction == .train, runningOption?.withheldForFatigue == true { return L10n.text("Keep it easy today.") }
         return switch nextAction {
         case .restLogged: L10n.text("Rest logged. Recovery is training too.")
         case .checkIn where showsWeeklyStrengthCompletion && readinessLevel == .green,

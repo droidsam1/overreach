@@ -10,8 +10,9 @@ path from data to the screen.
    (`LowerBodyLoad`), live in `advise`, not in the view.
    On a rest day of the projected strength rotation (`RotationProjection.runWindows`), `TodayModel.runOffer` adds one
    secondary line under the hero ("Optional easy run"). Its reason describes projected strength sessions and any
-   reported heavy legs. Calendar spacing does not establish recovery. Low energy or unusual fatigue withholds
-   an extra run and is explained in the hero. The offer needs `RunningOption.offersEasyRun`, so every
+   reported heavy legs. Calendar spacing does not establish recovery. When low energy or unusual fatigue
+   occurs without a qualifying active recovery signal, the withheld example is explained in the hero.
+   The offer needs `RunningOption.offersEasyRun`, so every
    guardrail of `advise` applies, and it never adds a block (ADR-0041). "Not today" hides it for the day, also after a
    relaunch (the day is kept on the device only, not in backups).
 3. `trainingAction` turns the scheduled strength, scheduled runs, `RunningOption` and what is already done today

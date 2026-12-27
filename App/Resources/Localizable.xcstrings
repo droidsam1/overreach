@@ -16550,23 +16550,6 @@
         }
       }
     },
-    "Leave the extra run for another day.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deja el rodaje extra para otro día."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deixa a carreira extra para outro día."
-          }
-        }
-      }
-    },
     "Leave the leg session pending today.": {
       "extractionState": "manual",
       "localizations": {
@@ -19725,6 +19708,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sen exercicios"
+          }
+        }
+      }
+    },
+    "No extra run example today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy no hay ejemplo de rodaje extra."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe non hai exemplo de carreira extra."
           }
         }
       }
