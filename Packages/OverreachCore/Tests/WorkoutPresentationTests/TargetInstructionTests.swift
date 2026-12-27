@@ -48,7 +48,8 @@ struct TargetInstructionTests {
             session(daysAgo: 3, weight: 60, reps: [9, 9, 8]),
         ])
         #expect(reason.hasPrefix(
-            "Today: try 10/10/9 reps with 60 kg. When every set reaches 12 reps, the weight goes up."
+            "Today: try 10/10/9 reps with 60 kg. At 12 reps on every set, "
+                + "increase the weight if the available step is manageable."
         ))
     }
 
@@ -62,6 +63,26 @@ struct TargetInstructionTests {
             "Today: drop to 72.5 kg and aim for 8 reps. The last two times, some sets fell short of 8 with the "
                 + "previous weight."
         ))
+    }
+
+    @Test func completedRepsWithHighEffortExplainTheHold() async throws {
+        let history = StrengthSession(name: "Push", startedAt: now.addingTimeInterval(-3 * 86_400), entries: [
+            ExerciseEntry(exerciseID: bench.id, sets: [9.5, 8, 8].map {
+                WorkoutSet(weightKg: 100, reps: 6, rpe: $0)
+            })
+        ])
+        let store = TestStore(exercises: [bench], sessions: [history])
+        try await store.save(ProgressionSettings(
+            scheme: .linearLoad(sets: 3, reps: 6, targetRPE: 8), incrementKg: 2.5
+        ), for: bench.id)
+        let fixedNow = now
+        let model = WorkoutModel(workouts: store, exercises: store, progression: store, clock: { fixedNow })
+        await model.load()
+        model.start()
+        await model.add(exerciseID: bench.id)
+        let exercise = try #require(model.exercises.first)
+        #expect(exercise.target.sets.allSatisfy { $0.weightKg == 100 && $0.reps == 6 })
+        #expect(exercise.summary(format: format).reasons.first?.hasPrefix("Effort was high.") == true)
     }
 
     @Test func withoutHistoryItExplainsHowToChooseTheWeight() async throws {

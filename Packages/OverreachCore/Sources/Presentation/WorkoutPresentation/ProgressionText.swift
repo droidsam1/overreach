@@ -45,7 +45,8 @@ extension ReasonContext {
     func addRepsBeforeLoad() -> String {
         guard let range else { return L10n.format("Today: try {1} reps with {2}.", reps, weight) }
         return L10n.format(
-            "Today: try {1} reps with {2}. When every set reaches {3} reps, the weight goes up.",
+            "Today: try {1} reps with {2}. At {3} reps on every set, "
+                + "increase the weight if the available step is manageable.",
             reps, weight, range.upperBound
         )
     }
@@ -125,18 +126,13 @@ extension ProgressionReason {
         case .repeatWithoutEffort:
             return L10n.text("Repeat today's target and log how many reps you had left to guide the next session.")
         case .repeatAfterHighEffort:
-            return L10n.text(
-                "Use the last session as a starting point. Do fewer reps or use less weight if you need more "
-                    + "reps in reserve."
-            )
+            return holdExplanation ?? ""
         case .repeatBeforeLoadJump:
             return L10n.text(
                 "Keep the last load. A smaller weight increment in exercise settings can help you progress."
             )
         case .repeatBeforeLargeRepRangeJump:
-            return L10n.text(
-                "The next load is a large jump even at the low end of the range. Repeat or adjust your rep range."
-            )
+            return holdExplanation ?? ""
         default: preconditionFailure("Expected a baseline reason")
         }
     }

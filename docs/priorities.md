@@ -40,8 +40,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 49. [#951](https://github.com/droidsam1/overreach/issues/951) — Stop the hybrid calendar calling recorded strength unlogged rest.
 50. [#952](https://github.com/droidsam1/overreach/issues/952) — Show completed lifts as done in the hybrid calendar.
 51. [#954](https://github.com/droidsam1/overreach/issues/954) — Tap a week-strip day to see planned and done activities.
-52. [#957](https://github.com/droidsam1/overreach/issues/957) — Explain completed reps and equipment limits in strength targets.
-53. [#958](https://github.com/droidsam1/overreach/issues/958) — Offer a feasible smaller step for stalled lifts.
 54. [#959](https://github.com/droidsam1/overreach/issues/959) — Explain repeated run blocks when splits or symptom reports are missing.
 55. [#960](https://github.com/droidsam1/overreach/issues/960) — Explain a race week with no room to move missed runs.
 56. [#961](https://github.com/droidsam1/overreach/issues/961) — Review recent intensity before moving race-week intervals.

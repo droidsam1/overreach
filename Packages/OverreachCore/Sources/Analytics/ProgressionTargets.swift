@@ -318,7 +318,11 @@ public enum ProgressionTargets {
             let reset = LoadPrescription.round(weight * resetFactor, toIncrement: increment)
             return uniform(sets: sets, weight: reset, reps: reps, rpe: rpe, reasons: [.resetAfterMisses(consecutiveMisses: misses)])
         }
-        return uniform(sets: sets, weight: weight, reps: reps, rpe: rpe, reasons: [.repeatAfterMiss(consecutiveMisses: misses)])
+        let done = last.setsAtWorkingWeight
+        let completedReps = done.count >= sets && done.allSatisfy { ($0.reps ?? 0) >= reps }
+        let reason: ProgressionReason = completedReps
+            ? .repeatAfterHighEffort : .repeatAfterMiss(consecutiveMisses: misses)
+        return uniform(sets: sets, weight: weight, reps: reps, rpe: rpe, reasons: [reason])
     }
 
     private static func repCycle(

@@ -70,9 +70,8 @@ struct StrengthReplayTests {
             target(100), settings: bench, efforts: [10, 8, 8], reps: [5, 6, 6],
             offers: [.init(target: target(90), reason: .immediateReduction), nil]
         )
-        for sets in [hard, miss] {
-            checkNext(sets, settings: bench, expected: target(100), reason: .repeatAfterMiss(consecutiveMisses: 1))
-        }
+        checkNext(hard, settings: bench, expected: target(100), reason: .repeatAfterHighEffort)
+        checkNext(miss, settings: bench, expected: target(100), reason: .repeatAfterMiss(consecutiveMisses: 1))
         let missing = replay(target(100), settings: bench, efforts: [nil, nil, nil], offers: [nil, nil])
         checkNext(missing, settings: bench, expected: target(100), reason: .repeatWithoutEffort)
     }
@@ -108,6 +107,15 @@ struct StrengthReplayTests {
             offers: [nil, .init(target: target(20, 12), reason: .editNextSet)]
         )
         checkNext(ceiling, settings: accessory, expected: target(20, 12), reason: .repeatBeforeLargeRepRangeJump)
+    }
+
+    @Test func availableIncrementAndDemandDetermineTheCeilingTarget() {
+        let inside = Array(repeating: WorkoutSet(weightKg: 20, reps: 10, rpe: 8), count: 3)
+        checkNext(inside, settings: accessory, expected: target(20, 11), reason: .addRepsBeforeLoad)
+        let ceiling = Array(repeating: WorkoutSet(weightKg: 20, reps: 12, rpe: 8), count: 3)
+        checkNext(ceiling, settings: accessory, expected: target(20, 12), reason: .repeatBeforeLargeRepRangeJump)
+        let fine = ProgressionSettings(incrementKg: 1, focus: .hypertrophy)
+        checkNext(ceiling, settings: fine, expected: target(21, 8), reason: .topOfRangeReached(reps: 12))
     }
 
     @Test func fourIdenticalWeeksAtTheSameLoad() {
