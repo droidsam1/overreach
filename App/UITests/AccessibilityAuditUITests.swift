@@ -37,7 +37,9 @@ final class AccessibilityAuditUITests: XCTestCase {
             XCTFail("Unable to load accessibility exceptions: \(error)")
             return
         }
+        collectedFailures = []
         audit(appearance: appearance, textSize: textSize, exceptions: exceptions)
+        XCTAssertTrue(collectedFailures.isEmpty, collectedFailures.joined(separator: "\n"))
     }
 
     private func audit(appearance: String, textSize: String, exceptions: [Exception]) {
@@ -171,14 +173,16 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     private var usedExceptions: [Int: Int] = [:]
+    private var collectedFailures: [String] = []
 
     private func audit(_ app: XCUIApplication, screen: String, config: String, exceptions: [Exception]) {
         usedExceptions = [:]
         auditViewport(app, screen: screen, config: config, exceptions: exceptions)
         for (index, exception) in exceptions.enumerated() where exception.matches(screen: screen, config: config) {
             if exception.unattributedReason != nil { continue }
-            XCTAssertGreaterThan(usedExceptions[index, default: 0], 0,
-                                 "Every exception must match at least once on \(screen)|\(config)")
+            if usedExceptions[index, default: 0] == 0 {
+                collectedFailures.append("Stale exception on \(screen)|\(config): \(exception.detail)")
+            }
         }
     }
 
@@ -259,7 +263,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             break
         }
         }
-        XCTAssertTrue(unlisted.isEmpty, "Unlisted accessibility findings on \(identifier):\n" + unlisted.joined(separator: "\n"))
+        collectedFailures.append(contentsOf: unlisted)
     }
 
     private func loadExceptions() throws -> [Exception] {
