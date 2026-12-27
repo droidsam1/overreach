@@ -1,0 +1,69 @@
+name: Manual device checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  device-check:
+    name: ${{ matrix.device }} / ${{ matrix.suite }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone 16, iPhone SE (3rd generation)]
+        suite: [AccessibilityAuditUITests, VisualBaselineUITests]
+    env:
+      UI_SIMULATOR_NAME: ${{ matrix.device }}
+      UI_SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: App
+        run: xcodegen generate
+      - name: Run both appearances and text sizes
+        id: tests
+        run: bash scripts/test-ui.sh "OverreachUITests/$UI_SUITE" > device-checks.log 2>&1
+      - name: Record requested configuration and test outcome
+        if: always()
+        env:
+          OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          mkdir -p build
+          python3 - <<'PY'
+          import json, os
+          manifest = {
+              "commit": os.environ["GITHUB_SHA"],
+              "device": os.environ["UI_SIMULATOR_NAME"],
+              "suite": os.environ["UI_SUITE"],
+              "outcome": os.environ["OUTCOME"],
+              "requestedAppearances": ["light", "dark"],
+              "requestedTextSizes": ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"],
+          }
+          with open("build/device-manifest.json", "w", encoding="utf-8") as output:
+              json.dump(manifest, output, indent=2)
+          PY
+      - name: Export captures including failed tests
+        if: always()
+        run: |
+          if [ -d build/UITests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/captures
+          fi
+      - name: Upload captures and run details
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-checks-${{ matrix.device }}-${{ matrix.suite }}
+          path: |
+            build/device-manifest.json
+            build/captures
+            build/ui-environment.txt
+            build/UITests.xcresult
+            device-checks.log

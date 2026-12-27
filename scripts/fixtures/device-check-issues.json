@@ -1,0 +1,16 @@
+[
+  {
+    "number": 11,
+    "title": "Synthetic install and data-retention check",
+    "state": "open",
+    "pull_request": null,
+    "body": "## Device check\n- Action: Open Settings > Backup, save synthetic data to Files outside the app, and verify the backup is readable. | Observe: Confirm the file is outside the app and readable; if not, mark Fail and STOP all further retention steps. | Minutes: 1\n- Action: Renew over the existing copy with Sideloadly using the same Apple ID and bundle ID. | Observe: Confirm the seeded synthetic workout remains after renewal. | Minutes: 2\n- Action: On the disposable synthetic install only, delete and reinstall, then use Settings > Backup > Restore backup\u2026 with the verified copy. | Observe: Confirm the seeded synthetic workout restores. | Minutes: 3\n- Action: On a Mac, sign with a Personal Team and open Health access. | Observe: Confirm Health access works; if a Mac is unavailable, or Windows Sideloadly lacks HealthKit, mark Unsure / not run. | Minutes: 0"
+  },
+  {
+    "number": 21,
+    "title": "Synthetic first-set interaction check",
+    "state": "open",
+    "pull_request": null,
+    "body": "## Device check\n- Action: During rest, edit and complete the next exercise's first set with one hand while the numeric keyboard is open. | Observe: Record elapsed time, taps, wrong turns and hesitations; confirm the value is retained and the intended set is marked complete. | Minutes: 4"
+  }
+]

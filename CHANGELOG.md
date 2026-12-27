@@ -71,6 +71,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Manual and automatic backups preserve the existing file when it cannot be read or uses a newer format.
+- A fresh install offers to restore backups made before the first workout and protects them from empty writes.
+- A failed restore keeps the source backup protected across restarts. If local storage cannot open, Settings
+  warns that changes are temporary and keeps manual export available without writing to the backup folder.
 - The hybrid calendar shows completed lifts and missed assignments using the same rules as the week strip (#952).
 - A strength workout recorded by a watch on a day with no planned lift no longer reads as unlogged rest, and the
   Today and Plan week strips and the hybrid calendar show it alike, together with any recorded run (#951).
