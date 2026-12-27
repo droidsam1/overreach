@@ -19,7 +19,9 @@ struct TrainingChatView: View {
                 }
             }
             .navigationTitle("Server chat (Beta)")
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
