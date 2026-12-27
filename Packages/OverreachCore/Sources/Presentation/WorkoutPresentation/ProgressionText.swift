@@ -99,10 +99,10 @@ extension ProgressionReason {
     func instruction(_ context: ReasonContext) -> String {
         switch self {
         case .noHistory, .lighterStartForProfile, .repeatBaseline, .repeatWithoutEffort, .repeatAfterHighEffort,
-             .repeatBeforeLoadJump, .repeatBeforeLargeRepRangeJump:
+             .holdLoadAfterHighEffort, .repeatBeforeLoadJump, .repeatBeforeLargeRepRangeJump:
             return baselineInstruction(context)
         case .topOfRangeReached, .addRepsBeforeLoad, .belowRangeTwice, .allRepsCompleted, .repeatAfterMiss,
-             .resetAfterMisses, .nextRepBlock, .loadFromEstimatedOneRepMax:
+             .resetAfterMisses, .resetAfterHighEffortOrMisses, .nextRepBlock, .loadFromEstimatedOneRepMax:
             return progressionInstruction(context)
         case .equipmentAdjusted, .noLoadIncrementAvailable, .rotationEffortCap, .strengthMaintenance,
              .plannedWeek, .returnSession, .deloadWeek:
@@ -125,7 +125,7 @@ extension ProgressionReason {
             return L10n.text("Use your last session's working sets as today's starting point.")
         case .repeatWithoutEffort:
             return L10n.text("Repeat today's target and log how many reps you had left to guide the next session.")
-        case .repeatAfterHighEffort:
+        case .repeatAfterHighEffort, .holdLoadAfterHighEffort:
             return holdExplanation ?? ""
         case .repeatBeforeLoadJump:
             return L10n.text(
@@ -157,6 +157,12 @@ extension ProgressionReason {
                 "Today: drop to {1}, about {2} less, after {3} sessions in a row with missing reps. Build back up "
                     + "from there.",
                 context.weight, "10 %", misses
+            )
+        case let .resetAfterHighEffortOrMisses(sessions):
+            return L10n.format(
+                "Today: drop to {1}, about {2} less, after {3} sessions in a row with high effort or missing reps. "
+                    + "Build back up from there.",
+                context.weight, "10 %", sessions
             )
         case let .nextRepBlock(reps):
             return L10n.format("Today is the {1}-rep block of your cycle.", reps)

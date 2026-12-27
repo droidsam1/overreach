@@ -85,6 +85,31 @@ struct TargetInstructionTests {
         #expect(exercise.summary(format: format).reasons.first?.hasPrefix("Effort was high.") == true)
     }
 
+    @Test(arguments: [[9.5, 9.5, 9.5], [9.5, 9.5, 8]])
+    func resetAfterHighEffortNamesEffort(sessionRPE: [Double]) async throws {
+        let sessions = sessionRPE.enumerated().map { index, rpe in
+            let reps = rpe > 8 ? 6 : 5
+            return StrengthSession(
+                name: "Push", startedAt: now.addingTimeInterval(Double(index - 3) * 3 * 86_400),
+                entries: [ExerciseEntry(exerciseID: bench.id, sets: (0..<3).map { _ in
+                    WorkoutSet(weightKg: 100, reps: reps, rpe: rpe)
+                })]
+            )
+        }
+        let store = TestStore(exercises: [bench], sessions: sessions)
+        try await store.save(ProgressionSettings(
+            scheme: .linearLoad(sets: 3, reps: 6, targetRPE: 8), incrementKg: 2.5
+        ), for: bench.id)
+        let fixedNow = now
+        let model = WorkoutModel(workouts: store, exercises: store, progression: store, clock: { fixedNow })
+        await model.load()
+        model.start()
+        await model.add(exerciseID: bench.id)
+        let exercise = try #require(model.exercises.first)
+        #expect(exercise.summary(format: format).reasons.first?
+            .contains("after 3 sessions in a row with high effort or missing reps") == true)
+    }
+
     @Test func withoutHistoryItExplainsHowToChooseTheWeight() async throws {
         let reason = try await firstReason(history: [])
         #expect(reason.hasPrefix("First time: choose a weight for 8 reps that leaves about"))

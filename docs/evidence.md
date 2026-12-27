@@ -203,6 +203,20 @@ Refs: [ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/),
 [Plotkin et al. 2022](https://doi.org/10.7717/peerj.14142),
 [Chaves et al. 2024](https://pubmed.ncbi.nlm.nih.gov/38286426/). Reviewed 2026-11-20.
 
+### `linear-effort-hold` — heuristic
+In a linear-load scheme with an ongoing history, keep the load when every planned rep was done but a set was more
+than 0.5 RPE above the target. Such a session still counts towards the 3-session, 10 % reset in
+[`stall-heuristics`](#stall-heuristics--heuristic), and the reset then names high effort or missing reps. The
+tolerance, the session count and the reset size are product heuristics; no source checked validates them.
+Helms et al. changed the load of the next set by 2 % for each 0.5 RPE outside a target range, within a supervised
+8-week trial in 21 trained men; that is a between-set rule, so it only supports using effort to guide load.
+ACSM 2026 reports insufficient data on whether intrasession autoregulation affects strength. The wording reports
+what was logged and names no cause. It remains uncertain whether holding beats a smaller increase, and logged RPE
+can be wrong (`rir-estimation`).
+Refs: [Helms et al. 2018, load trial](https://doi.org/10.3389/fphys.2018.00247) (read),
+[ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/) (first part of the full text read).
+Reviewed 2026-12-27.
+
 ### `equipment-adjusted-target` — heuristic
 For a selectable load, match the estimated demand of each planned set at its target effort, within the
 active rep range. Keep fixed reps in fixed-rep schemes and label differences in demand. The strength estimate

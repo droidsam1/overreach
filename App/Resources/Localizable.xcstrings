@@ -33855,6 +33855,23 @@
         }
       }
     },
+    "Today: drop to {1}, about {2} less, after {3} sessions in a row with high effort or missing reps. Build back up from there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy: baja a {1}, unos {2} menos, tras {3} sesiones seguidas con esfuerzo alto o repeticiones sin completar. Vuelve a subir desde ahí."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe: baixa a {1}, uns {2} menos, tras {3} sesións seguidas con esforzo alto ou repeticións sen completar. Volve subir desde aí."
+          }
+        }
+      }
+    },
     "Today: drop to {1}, about {2} less, after {3} sessions in a row with missing reps. Build back up from there.": {
       "extractionState": "manual",
       "localizations": {

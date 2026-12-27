@@ -4,7 +4,7 @@ extension ProgressionReason {
     /// Shared by the logger and the next-exposure summary.
     public var holdExplanation: String? {
         switch self {
-        case .repeatAfterHighEffort:
+        case .repeatAfterHighEffort, .holdLoadAfterHighEffort:
             L10n.text("Effort was high. Repeat the load or use less weight to keep more reps in reserve.")
         case .repeatBeforeLargeRepRangeJump:
             L10n.text(
