@@ -17,7 +17,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 ## Ready to implement
 
-17. [#815](https://github.com/droidsam1/overreach/issues/815) — Extract Plan running and hybrid calendar extensions.
 18. [#816](https://github.com/droidsam1/overreach/issues/816) — Extract Plan display rows, recovery and replanning.
 19. [#817](https://github.com/droidsam1/overreach/issues/817) — Extract Today view prompts and deload sections.
 20. [#818](https://github.com/droidsam1/overreach/issues/818) — Extract Today view options and navigation sections.
