@@ -144,6 +144,14 @@ cp App/Config/Local.xcconfig.example App/Config/Local.xcconfig   # once; set you
 cd App && xcodegen generate && open Overreach.xcodeproj
 ```
 
+## Hook entry points
+
+- Codex PreToolUse: trusted [Codex hooks](.codex/hooks.json) guard supported patch and Bash writes via [the adapter](scripts/hooks/codex-hooks.py).
+- Codex Stop: trusted [Codex hooks](.codex/hooks.json) run [fast local checks](scripts/hooks/check-on-stop.py) before ending a turn.
+- Claude PreToolUse: [project settings](.claude/settings.json) invoke [coaching file protection](scripts/hooks/protect-coaching-files.py) for supported edit and Bash tools.
+- Claude Stop: [project settings](.claude/settings.json) invoke [fast local checks](scripts/hooks/check-on-stop.py) before ending a turn.
+- Git pre-commit: opt in through the [README installation steps](README.md#optional-repository-pre-commit-check) to [check staged files](scripts/hooks/pre-commit).
+
 ## Skills
 
 Shared skills live in `.agents/skills/` (Codex) with identical copies in `.claude/skills/` (Claude Code):
