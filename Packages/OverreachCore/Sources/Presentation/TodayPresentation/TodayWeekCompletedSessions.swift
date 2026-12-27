@@ -46,6 +46,7 @@ enum TodayWeekCompletedSessions {
             (session.startedAt, TodayCompletedSession(
                 id: "strength:\(session.id)", title: session.name,
                 date: session.startedAt.formatted(dateStyle), reference: .strength(session.id),
+                day: CalendarDay(session.startedAt, calendar: calendar), routineID: session.routineID,
                 recordedSports: recordedSportsByDay[CalendarDay(session.startedAt, calendar: calendar)] ?? []
             ))
         }
@@ -66,6 +67,7 @@ enum TodayWeekCompletedSessions {
             (run.startedAt, TodayCompletedSession(
                 id: "run:\(run.source.rawValue):\(run.id)", title: run.name ?? L10n.text("Run"),
                 date: run.startedAt.formatted(dateStyle), reference: .run(run),
+                day: CalendarDay(run.startedAt, calendar: calendar), routineID: nil,
                 recordedSports: recordedSportsByDay[CalendarDay(run.startedAt, calendar: calendar)] ?? []
             ))
         }

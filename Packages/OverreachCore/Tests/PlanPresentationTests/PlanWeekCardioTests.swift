@@ -2,6 +2,7 @@ import Domain
 import Fixtures
 import Foundation
 import PlanPresentation
+import PresentationKit
 import Testing
 
 private struct SportSource: MetricsSource {
@@ -44,5 +45,9 @@ struct PlanWeekCardioTests {
         let calendarDays = model.calendarWeekDays(inWeekStarting: now)
         let calendarToday = try #require(calendarDays.first { $0.isToday })
         #expect(calendarToday.state == .cardioDone)
+        let detail = try #require(model.weekDayDetails(inWeekStarting: now).first { $0.id == today.id })
+        #expect(detail.activities.count == 1)
+        #expect(detail.activities.first?.title == kind.recordedSport.displayName)
+        #expect(detail.activities.first?.state == "Completed")
     }
 }

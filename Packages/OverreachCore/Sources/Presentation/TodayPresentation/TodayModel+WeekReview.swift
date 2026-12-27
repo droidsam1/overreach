@@ -45,7 +45,7 @@ extension TodayModel {
             ),
             completedSessions: completedWeekSessions,
             plannedOccurrences: plannedWeekOccurrences,
-            recordedDays: recordedDaysThisWeek,
+            recordedDays: recordedDaysThisWeek, cardio: recordedCardioThisWeek,
             calendar: calendar, format: format, strengthAvailable: calendarWeekStrengthTargetMet != nil
         )
     }

@@ -18352,6 +18352,23 @@
         }
       }
     },
+    "No activities on this day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay actividades este día."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai actividades neste día."
+          }
+        }
+      }
+    },
     "No activities yet": {
       "extractionState": "manual",
       "localizations": {

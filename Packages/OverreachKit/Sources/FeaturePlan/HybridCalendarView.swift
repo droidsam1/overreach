@@ -63,7 +63,10 @@ struct HybridCalendarView: View {
                             }
                         }
                         SectionHeader(Text("Scheduled training"))
-                        PlanWeekStrip(days: model.calendarWeekDays(inWeekStarting: start))
+                        PlanWeekStrip(
+                            days: model.calendarWeekDays(inWeekStarting: start),
+                            details: model.weekDayDetails(inWeekStarting: start)
+                        )
                         if isCurrentWeek, let pending = model.pendingBlockStrength {
                             PendingBlockStrengthLabel(row: pending)
                         }

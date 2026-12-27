@@ -84,16 +84,23 @@ public struct WeekDay: Identifiable, Sendable {
 /// Seven day cells: weekday initial over a circle that shows what was done or is planned. Display values only.
 public struct WeekStrip: View {
     private let days: [WeekDay]
+    private let onSelect: ((Int) -> Void)?
 
-    public init(days: [WeekDay]) {
+    public init(days: [WeekDay], onSelect: ((Int) -> Void)? = nil) {
         self.days = days
+        self.onSelect = onSelect
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             HStack(spacing: Spacing.xSmall) {
-                ForEach(days) { day in
-                    DayCell(day: day)
+                ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
+                    if let onSelect {
+                        Button { onSelect(index) } label: { DayCell(day: day) }
+                            .buttonStyle(.plain)
+                    } else {
+                        DayCell(day: day)
+                    }
                 }
             }
             Text("Filled = done · Outline = planned · Dashed = optional")

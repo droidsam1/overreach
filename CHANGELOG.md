@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Tap a day in Today or Plan to read its planned, optional, completed and missed activities, including recorded rides and swims (#954).
 - The week strip shows the run on days that also have a lift (a small badge: done, planned, optional or missed) and has a one-line legend. Plan shows recorded cycling and
   swimming on their days, as Today does.
 - Next-set suggestions are recorded with each workout on the iPhone and in backups: what was shown or applied

@@ -16,6 +16,8 @@ public struct TodayCompletedSession: Identifiable, Hashable, Sendable {
     public let title: String
     public let date: String
     public let reference: Reference
+    public let day: CalendarDay
+    public let routineID: UUID?
     public let recordedSports: [RecordedSport]
 }
 
@@ -31,6 +33,7 @@ public struct TodayWeek: Hashable, Sendable {
         /// A small dot: a rest day of the strength rotation that suits an easy run. Nothing is planned for it.
         public let hasRunWindow: Bool
         public let accessibilityLabel: String
+        public let detail: WeekDayDetail
     }
 
     public enum SessionKind: Hashable, Sendable { case strength, run }
@@ -82,6 +85,7 @@ extension TodayWeek {
     static func make(
         _ progress: WeekProgress?, today: Today, completedSessions: [TodayCompletedSession] = [],
         plannedOccurrences: [TodayPlannedOccurrence] = [], recordedDays: [RecordedDay] = [],
+        cardio: [CardioActivitySummary] = [],
         calendar: Calendar, format: Format, strengthAvailable: Bool = true
     ) -> Self? {
         guard let progress else { return nil }
@@ -97,12 +101,21 @@ extension TodayWeek {
             let window = today.runWindowDays.contains(day.day) && day.done == .nothing && !day.isPlanned
                 && sports.isEmpty
             let windowNote = window ? ". " + L10n.text("Good day for an easy run") : ""
+            var detail = dayDetail(day, occurrences: plannedOccurrences, completed: completedSessions,
+                                   cardio: cardio, calendar: calendar)
+            if sports.contains(.strength), !completedSessions.contains(where: { $0.day == day.day }) {
+                detail = WeekDayDetail(
+                    day: day.day, activities: detail.activities + [.init(title: RecordedSport.strength.displayName,
+                                                                          state: .done)], calendar: calendar
+                )
+            }
             return DayCell(
                 id: day.day, label: label, state: state, runBadge: day.runBadge, recordedSports: sports,
                 isToday: day.isToday, hasRunWindow: window,
                 accessibilityLabel: state.accessibilityLabel(
                     weekday: full, isToday: day.isToday, recorded: sports, runBadge: day.runBadge
-                ) + windowNote
+                ) + windowNote,
+                detail: detail
             )
         }
         let planned = progress.runsPlanned + (strengthAvailable ? progress.strengthPlanned : 0)

@@ -20,13 +20,16 @@ struct TodayWeekCard: View {
     var startExtra: (Routine) -> Void = { _ in }
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var selectedDay: WeekDayDetail?
 
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 if let week {
                     header(week)
-                    WeekStrip(days: week.days.map(Self.day))
+                    WeekStrip(days: week.days.map(Self.day)) { index in
+                        selectedDay = week.days[index].detail
+                    }
                     progress(week)
                     ForEach(week.completedSessions) { session in
                         Button { reviewCompleted(session.reference) } label: {
@@ -75,6 +78,9 @@ struct TodayWeekCard: View {
                     ForEach(extras) { extra in extraRow(extra) }
                 }
             }
+        }
+        .sheet(item: $selectedDay) { day in
+            WeekDayDetailsView(title: day.title, rows: day.activities.map { "\($0.title) · \($0.state)" })
         }
     }
 

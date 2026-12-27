@@ -194,6 +194,36 @@ struct TodayWeekProgressTests {
         #expect(week.plannedOccurrences.first(where: { $0.id == todayStrength.id })?.status == nil)
     }
 
+    @Test func dayDetailsNameEachActivityAndItsState() async throws {
+        let upper = Routine(name: "Upper")
+        let lower = Routine(name: "Lower")
+        let ride = CardioActivity(
+            id: "ride", source: .garmin, kind: .cycling, name: "Morning ride",
+            startedAt: day(17).startDate(in: calendar).addingTimeInterval(3_600), durationSeconds: 1_800
+        )
+        let swim = CardioActivity(
+            id: "swim", source: .garmin, kind: .swimming, name: "Pool",
+            startedAt: day(17).startDate(in: calendar).addingTimeInterval(7_200), durationSeconds: 1_800
+        )
+        let loaded = try await model(
+            strength: [PlannedStrength(day: day(16), routineID: lower.id),
+                       PlannedStrength(day: day(17), routineID: upper.id)],
+            runs: [PlannedRun(day: day(20), purpose: .easy, isOptional: true)],
+            routines: [upper, lower], sessions: [finished(lower, on: 16)],
+            sources: [QuietSource(kind: .garmin, cardio: [ride, swim])]
+        )
+        let days = try #require(loaded.yourWeek).days
+        let monday = try #require(days.first { $0.id == day(16) })
+        let tuesday = try #require(days.first { $0.id == day(17) })
+        let friday = try #require(days.first { $0.id == day(20) })
+        #expect(monday.detail.activities.count == 1)
+        #expect(monday.detail.activities.first?.state == "Completed")
+        #expect(tuesday.detail.activities.contains { $0.title.contains("Upper") && $0.state == "Missed" })
+        #expect(tuesday.detail.activities.contains { $0.title == "Morning ride" && $0.state == "Completed" })
+        #expect(tuesday.detail.activities.contains { $0.title == "Pool" && $0.state == "Completed" })
+        #expect(friday.detail.activities.first?.state == "Optional")
+    }
+
     @Test func todaysSessionShowsItsUsualLength() async throws {
         let upper = Routine(name: "Upper")
         let loaded = try await model(
