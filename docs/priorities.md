@@ -20,10 +20,10 @@ it back.
 
 The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clock/issues/1) lives in its own repository.
 
-## Ready to implement
-
 Order by importance: data loss and wrong advice first, then the guardrails that protect later work, outcome
 definitions, diagnostics, screen checks, new coaching features, evaluation tooling and optional work.
+
+## Ready to implement
 
 1. [#964](https://github.com/droidsam1/overreach/issues/964) — Explain an easy run window without inferring fresh legs.
 2. [#1005](https://github.com/droidsam1/overreach/issues/1005) — Compute weekly muscle volume for a stalled lift.
