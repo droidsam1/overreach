@@ -37,7 +37,20 @@ public protocol WorkoutRepository: Sendable {
     func readableSessions() async throws -> [StrengthSession]
 }
 
+public enum StoredHistoryError: Error {
+    case incomplete
+}
+
 extension WorkoutRepository {
+    /// Use for decisions that require complete history. Browsing can still use the readable sessions.
+    public func completeSessions(from start: Date, to end: Date) async throws -> [StrengthSession] {
+        if let reporting = self as? any UnreadableRecordReporting,
+           try await reporting.unreadableRecords().sessions > 0 {
+            throw StoredHistoryError.incomplete
+        }
+        return try await sessions(from: start, to: end)
+    }
+
     public func readableSessions() async throws -> [StrengthSession] {
         try await sessions(from: .distantPast, to: .distantFuture)
     }

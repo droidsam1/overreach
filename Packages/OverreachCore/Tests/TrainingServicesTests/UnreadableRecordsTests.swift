@@ -36,6 +36,8 @@ struct UnreadableRecordsTests {
             #expect(result.record.sessions == [session])
             #expect(result.sessionsFailed == (damage.sessions > 0))
             #expect(result.localReadFailed == (damage.total > 0))
+            let complete = try? await store.completeSessions(from: .distantPast, to: now)
+            #expect((complete == nil) == (damage.sessions > 0))
         }
     }
 }

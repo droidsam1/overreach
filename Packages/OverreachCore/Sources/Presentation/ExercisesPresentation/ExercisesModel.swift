@@ -111,7 +111,7 @@ public final class ExercisesModel {
         if let profile = try? await profiles?.profile() { weightUnit = profile.weightUnit }
         do {
             exercises = try await exerciseRepository.allExercises()
-            let sessions = try await workouts.sessions(from: .distantPast, to: .distantFuture)
+            let sessions = try await workouts.completeSessions(from: .distantPast, to: .distantFuture)
             var counts: [UUID: Int] = [:]
             for session in sessions {
                 for exerciseID in Set(session.entries.map(\.exerciseID)) {
@@ -176,7 +176,7 @@ public final class ExercisesModel {
         do {
             try await exerciseRepository.save(ExerciseMerge.absorbing(source, into: target))
 
-            let sessions = try await workouts.sessions(from: .distantPast, to: .distantFuture)
+            let sessions = try await workouts.completeSessions(from: .distantPast, to: .distantFuture)
             try await workouts.save(ExerciseMerge.repoint(sessions, from: sourceID, to: targetID))
 
             let allRoutines = try await routines.allRoutines()

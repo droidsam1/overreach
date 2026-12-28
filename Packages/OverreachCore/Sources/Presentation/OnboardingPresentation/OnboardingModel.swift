@@ -87,7 +87,7 @@ public final class OnboardingModel {
         guard !isPresented, await !status.isOnboardingCompleted() else { return }
         do {
             let stored = try await profiles.profile()
-            let sessions = try await workouts.sessions(from: .distantPast, to: .distantFuture)
+            let sessions = try await workouts.completeSessions(from: .distantPast, to: .distantFuture)
             guard sessions.isEmpty, stored == AthleteProfile() else {
                 await status.markOnboardingCompleted()
                 return
