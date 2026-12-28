@@ -42,13 +42,3 @@ extension MuscleBalance {
     }
 }
 
-extension LiftStatus {
-    /// Volume is an independent input for future advice; stall detection remains unchanged.
-    public func weeklyMuscleVolume(
-        index: ExposureIndex, exercises: [UUID: Exercise], now: Date, calendar: Calendar = .current
-    ) -> MuscleBalance.WeeklyMuscleVolume? {
-        MuscleBalance.WeeklyMuscleVolume.forLift(
-            exerciseID, sessions: index.sessions, exercises: exercises, now: now, calendar: calendar
-        )
-    }
-}

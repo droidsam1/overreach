@@ -115,8 +115,11 @@ public enum SessionReviewer {
                         weightUnit: weightUnit
                     )
                     return review(
-                        entry, of: exercise, in: session, target: targets[exercise.id], earlier: earlier,
-                        settings: config.settings, startFromBaseline: config.startFromBaseline, weightUnit: weightUnit
+                        entry, of: exercise, in: session, target: targets[exercise.id],
+                        context: ReviewContext(
+                            earlier: earlier, settings: config.settings, startFromBaseline: config.startFromBaseline,
+                            weightUnit: weightUnit, catalog: byID
+                        )
                     )
                 }
             },
@@ -207,10 +210,23 @@ public enum SessionReviewer {
         return (settings, stored == nil && prescribed == nil)
     }
 
+    private struct ReviewContext {
+        let earlier: [StrengthSession]
+        let settings: ProgressionSettings
+        let startFromBaseline: Bool
+        let weightUnit: WeightUnit
+        let catalog: [UUID: Exercise]
+    }
+
     private static func review(
         _ entry: ExerciseEntry, of exercise: Exercise, in session: StrengthSession, target: ExerciseTarget?,
-        earlier: [StrengthSession], settings: ProgressionSettings, startFromBaseline: Bool, weightUnit: WeightUnit
+        context: ReviewContext
     ) -> ExerciseReview {
+        let earlier = context.earlier
+        let settings = context.settings
+        let startFromBaseline = context.startFromBaseline
+        let weightUnit = context.weightUnit
+        let catalog = context.catalog
         let exclusion: ExerciseReview.ProgressionExclusion?
         if entry.countsForProgression {
             exclusion = nil
@@ -230,6 +246,9 @@ public enum SessionReviewer {
         let comparable = before.filter { !$0.usesDifferentEquipment }
         let after = ExerciseExposure.history(of: exercise.id, in: earlier + [session])
         let rpes = working.compactMap(\.rpe)
+        let volume = MuscleBalance.WeeklyMuscleVolume.forLift(
+            exercise.id, sessions: earlier, exercises: catalog, now: session.startedAt
+        )?.sets
         return ExerciseReview(
             exercise: exercise,
             outcome: outcome(of: entry, done: done, target: target, plannedExclusion: exclusion != nil),
@@ -242,8 +261,8 @@ public enum SessionReviewer {
             nextTarget: ProgressionTargets.next(
                 history: after, settings: settings, startFromBaseline: startFromBaseline, weightUnit: weightUnit
             ),
-            statusBefore: StallDetection.status(history: before, settings: settings),
-            statusAfter: StallDetection.status(history: after, settings: settings)
+            statusBefore: StallDetection.status(history: before, settings: settings, weeklyFractionalSets: volume),
+            statusAfter: StallDetection.status(history: after, settings: settings, weeklyFractionalSets: volume)
         )
     }
 

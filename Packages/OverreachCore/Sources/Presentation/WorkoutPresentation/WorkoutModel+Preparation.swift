@@ -21,7 +21,7 @@ extension WorkoutModel {
         let now = clock()
         let earlier = exercises.prefix { $0.id != id }
         let context = Preparation(routine: sessionRoutine, focus: sessionFocus, dose: sessionDose, cap: rotationRPECap,
-                                  primed: Self.isPrimed(exercise, after: earlier))
+                                  primed: Self.isPrimed(exercise, after: earlier), scaleLightLoad: usesLightLoad)
         let sessions = await recentSessions(now: now)
         return await prepare(exercise, id: id, context: context, sessions: sessions, now: now,
                              storedOverride: storedOverride)
@@ -60,7 +60,13 @@ extension WorkoutModel {
         let target = resolved.target
         let choices = fromBaseline && readSettings && !context.isReduced && maintenanceSets == nil
             ? baselineChoices(history: history, settings: settings, exercise: exercise, focus: declaredFocus) : []
-        let lift = LiftStatus.assess(exerciseID: exercise.id, history: history, settings: settings, now: now)
+        let catalogByID = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let volume = MuscleBalance.WeeklyMuscleVolume.forLift(
+            exercise.id, sessions: sessions, exercises: catalogByID, now: now
+        )
+        let lift = LiftStatus.assess(
+            exerciseID: exercise.id, history: history, settings: settings, now: now, weeklyFractionalSets: volume?.sets
+        )
         let primed = context.primed
         let fallbackWeightKg = history.last?.workingWeightKg
         let plan = warmUpPlan(
