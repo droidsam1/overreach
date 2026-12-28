@@ -58,9 +58,7 @@ public final class BodyMassSettingsModel {
         do {
             // HealthKit cannot disclose whether read access was granted. Empty data is a normal result.
             if enabled { try await source.requestBodyMassAccess() }
-            var profile = try await profiles.profile()
-            profile.bodyMassTrendEnabled = enabled
-            try await profiles.save(profile)
+            try await profiles.updateProfile { $0.bodyMassTrendEnabled = enabled }
             try await refresh()
         } catch {
             errorMessage = L10n.text("Could not update body-mass settings. Try again.")
@@ -74,11 +72,9 @@ public final class BodyMassSettingsModel {
         status = nil
         errorMessage = nil
         do {
-            var profile = try await profiles.profile()
             // Today plus the following 55 days is eight whole weeks, including today.
-            profile.intentionalWeightChangeUntil = intentional
-                ? today().adding(days: 55, calendar: calendar) : nil
-            try await profiles.save(profile)
+            let until = intentional ? today().adding(days: 55, calendar: calendar) : nil
+            try await profiles.updateProfile { $0.intentionalWeightChangeUntil = until }
             try await refresh()
         } catch {
             errorMessage = L10n.text("Could not update body-mass settings. Try again.")
@@ -106,17 +102,17 @@ public final class BodyMassSettingsModel {
         await updateContext { $0.pregnancyOrBreastfeeding = value }
     }
 
-    private func updateContext(_ update: (inout FuellingContextSettings) -> Void) async {
+    private func updateContext(_ update: @escaping @Sendable (inout FuellingContextSettings) -> Void) async {
         guard canEdit else { return }
         isWorking = true
         defer { isWorking = false }
         errorMessage = nil
         do {
-            var profile = try await profiles.profile()
-            var context = profile.fuellingContext ?? .init()
-            update(&context)
-            profile.fuellingContext = context
-            try await profiles.save(profile)
+            try await profiles.updateProfile { profile in
+                var context = profile.fuellingContext ?? .init()
+                update(&context)
+                profile.fuellingContext = context
+            }
             try await refresh()
         } catch {
             errorMessage = L10n.text("Could not update body-mass settings. Try again.")

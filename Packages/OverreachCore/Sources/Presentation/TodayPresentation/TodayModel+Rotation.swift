@@ -87,9 +87,7 @@ extension TodayModel {
             adjustment.postponedSlotID = decision.next.slot.id
         }
         do {
-            var profile = try await profiles.profile()
-            profile.record(adjustment)
-            try await profiles.save(profile)
+            try await profiles.updateProfile { [adjustment] in $0.record(adjustment) }
         } catch {
             rotationSaveError = L10n.text("Could not save the rotation change. Try again.")
             return nil

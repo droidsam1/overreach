@@ -186,6 +186,9 @@ struct HistoryCalendarView: View {
     }
 
     @ViewBuilder private var notices: some View {
+        if let warning = calendar.storageWarning {
+            StatusLabel(title: warning, tone: .caution)
+        }
         if let message = calendar.errorMessage {
             InlineNotice(Text(message), tone: .critical) { Task { await calendar.load() } }
         }

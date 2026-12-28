@@ -73,7 +73,7 @@ public final class TrainingSettingsModel {
         await save { $0.automaticNextSetAdjustment = enabled }
     }
 
-    private func save(_ change: (inout AthleteProfile) -> Void) async {
+    private func save(_ change: @escaping @Sendable (inout AthleteProfile) -> Void) async {
         guard canEditSettings else { return }
         isWorking = true
         canEditSettings = false
@@ -82,10 +82,9 @@ public final class TrainingSettingsModel {
             canEditSettings = true
         }
         do {
-            var profile = try await profiles.profile()
-            change(&profile)
-            try await profiles.save(profile)
-            show(profile)
+            try await profiles.updateProfile { change(&$0) }
+            // The write succeeded: a failed re-read must not report it as lost.
+            if let stored = try? await profiles.profile() { show(stored) }
             errorMessage = nil
         } catch {
             errorMessage = L10n.text("Could not save training settings. Try again.")

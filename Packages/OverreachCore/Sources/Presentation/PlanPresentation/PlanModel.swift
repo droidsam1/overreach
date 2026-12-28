@@ -214,7 +214,7 @@ public final class PlanModel {
             let planStart = [firstPlanDay, firstScheduledLift].compactMap { $0 }.min()?.startDate(in: calendar) ?? start
             let sessions: [StrengthSession]
             do {
-                sessions = try await workouts.sessions(from: min(planStart, start), to: now)
+                sessions = try await workouts.completeSessions(from: min(planStart, start), to: now)
             } catch {
                 let (reading, _) = await SourceReader(sources: runSources).readPlanRuns(
                     from: start, to: now, choices: activityMatchChoices().runs
@@ -251,24 +251,19 @@ public final class PlanModel {
 
     @discardableResult
     public func saveRunningPlan() async -> Bool {
-        guard canSaveRunningPlan, var goal = profile.goal else { return false }
-        goal.running = runningDraft.goal
-        await save(goal: goal)
-        return profile.goal == goal
+        guard canSaveRunningPlan, profile.goal != nil else { return false }
+        let running = runningDraft.goal
+        return await saveGoal { $0.running = running }
     }
 
     public func setGoal(kind: TrainingGoal.Kind) async {
         guard kind != goalKind else { return }
-        var goal = profile.goal ?? TrainingGoal(kind: kind)
-        goal.kind = kind
-        await save(goal: goal)
+        await saveGoal { $0.kind = kind }
     }
 
     public func setPriority(_ priority: DisciplinePriority) async {
         guard !isSavingProfile, priority != disciplinePriority else { return }
-        var goal = profile.goal ?? TrainingGoal(kind: goalKind)
-        goal.priority = priority == .balanced ? nil : priority
-        await save(goal: goal)
+        await saveGoal { $0.priority = priority == .balanced ? nil : priority }
     }
 
     /// Turns the target date on (with the date shown in the picker) or off.
@@ -287,19 +282,16 @@ public final class PlanModel {
     }
 
     private func saveTargetDate(_ date: Date?) async {
-        var goal = profile.goal ?? TrainingGoal(kind: goalKind)
-        goal.targetDate = date.map { CalendarDay($0, calendar: calendar) }
-        await save(goal: goal)
+        let day = date.map { CalendarDay($0, calendar: calendar) }
+        await saveGoal { $0.targetDate = day }
     }
 
     public func togglePriorityLift(_ exerciseID: UUID) async {
-        var goal = profile.goal ?? TrainingGoal(kind: goalKind)
-        if let index = goal.priorityLifts.firstIndex(of: exerciseID) {
-            goal.priorityLifts.remove(at: index)
-        } else {
-            goal.priorityLifts.append(exerciseID)
+        let isPriority = profile.goal?.priorityLifts.contains(exerciseID) == true
+        await saveGoal { goal in
+            goal.priorityLifts.removeAll { $0 == exerciseID }
+            if !isPriority { goal.priorityLifts.append(exerciseID) }
         }
-        await save(goal: goal)
     }
 
     /// Declares the block chosen in `newBlockFocus` / `newBlockWeeks`, starting today.
@@ -310,32 +302,38 @@ public final class PlanModel {
 
     /// Declares a block starting today.
     public func startBlock(focus: TrainingFocus, weeks: Int) async {
-        var updated = profile
-        updated.declaredBlocks.append(
-            TrainingBlock(focus: focus, start: CalendarDay(clock(), calendar: calendar), plannedWeeks: weeks, isDeclared: true)
+        let block = TrainingBlock(
+            focus: focus, start: CalendarDay(clock(), calendar: calendar), plannedWeeks: weeks, isDeclared: true
         )
-        await persist(updated)
+        await persist { $0.declaredBlocks.append(block) }
     }
 
     // MARK: Private
 
-    private func save(goal: TrainingGoal) async {
-        var updated = profile
-        updated.goal = goal
-        await persist(updated)
+    @discardableResult
+    private func saveGoal(_ change: @escaping @Sendable (inout TrainingGoal) -> Void) async -> Bool {
+        let kind = goalKind
+        return await persist { stored in
+            var goal = stored.goal ?? TrainingGoal(kind: kind)
+            change(&goal)
+            stored.goal = goal
+        }
     }
 
-    func persist(_ updated: AthleteProfile) async {
-        guard !isSavingProfile else { return }
+    /// Applies `change` to the stored profile, which other screens may have written since this one read it.
+    @discardableResult
+    func persist(_ change: @escaping @Sendable (inout AthleteProfile) -> Void) async -> Bool {
+        guard !isSavingProfile else { return false }
         isSavingProfile = true
         defer { isSavingProfile = false }
         do {
-            try await profiles.save(updated)
+            try await profiles.updateProfile { change(&$0) }
             savedChangeCount += 1
-            profile = updated
             await load()
+            return true
         } catch {
             errorMessage = L10n.text("Could not save your plan. Try again.")
+            return false
         }
     }
 

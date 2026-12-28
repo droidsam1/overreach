@@ -169,7 +169,7 @@ public final class ChatPlanner {
             routines: try await importer.routines.allRoutines(),
             settings: try await importer.progression.allProgressionSettings(),
             profile: try await importer.profiles?.profile(), runs: runs,
-            strengthSessions: try await workouts.sessions(from: .distantPast, to: .distantFuture),
+            strengthSessions: try await workouts.completeSessions(from: .distantPast, to: .distantFuture),
             coversPreviousRunningWeek: covered
         )
     }

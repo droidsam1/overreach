@@ -78,20 +78,21 @@ public final class TrainingProfileModel {
         isSaving = true
         defer { isSaving = false }
         do {
-            let current = try await profiles.profile()
-            var updated = current
-            if let goalKind, goalKind != original.goal?.kind {
-                var goal = current.goal ?? TrainingGoal(kind: goalKind)
-                goal.kind = goalKind
-                updated.goal = goal
+            let (goalKind, sex, cycleTracking, wearables) = (goalKind, sex, cycleTracking, wearables)
+            let (walking, showsCycle) = (walkingRoutine, showsCycleTracking)
+            try await profiles.updateProfile { updated in
+                if let goalKind, goalKind != original.goal?.kind {
+                    var goal = updated.goal ?? TrainingGoal(kind: goalKind)
+                    goal.kind = goalKind
+                    updated.goal = goal
+                }
+                if sex != original.sex { updated.sex = sex }
+                if cycleTracking != original.cycleTracking || (sex != original.sex && !showsCycle) {
+                    updated.cycleTracking = cycleTracking
+                }
+                if wearables != original.wearables { updated.wearables = wearables }
+                Self.applyWalkingChanges(walking, from: original.walkingRoutine, to: &updated.walkingRoutine)
             }
-            if sex != original.sex { updated.sex = sex }
-            if cycleTracking != original.cycleTracking || (sex != original.sex && !showsCycleTracking) {
-                updated.cycleTracking = cycleTracking
-            }
-            if wearables != original.wearables { updated.wearables = wearables }
-            applyWalkingChanges(from: original.walkingRoutine, to: &updated.walkingRoutine)
-            if updated != current { try await profiles.save(updated) }
             errorMessage = nil
             return true
         } catch {
@@ -100,11 +101,13 @@ public final class TrainingProfileModel {
         }
     }
 
-    private func applyWalkingChanges(from original: WalkingRoutine, to updated: inout WalkingRoutine) {
+    private nonisolated static func applyWalkingChanges(
+        _ walkingRoutine: WalkingRoutine, from original: WalkingRoutine, to updated: inout WalkingRoutine
+    ) {
         guard walkingRoutine != original else { return }
         if walkingRoutine.hasDog != original.hasDog { updated.hasDog = walkingRoutine.hasDog }
         if walkingRoutine.dogName != original.dogName || !updated.hasDog {
-            let trimmedName = dogName.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedName = (walkingRoutine.dogName ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             updated.dogName = updated.hasDog && !trimmedName.isEmpty ? trimmedName : nil
         }
         if walkingRoutine.usualWalksPerDay != original.usualWalksPerDay {

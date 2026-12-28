@@ -3,6 +3,29 @@ import Foundation
 // Protocols implemented by data modules (Persistence, HealthKitSource, GarminSource) and injected into
 // features by the App's composition root. Features only ever see these.
 
+/// Counts unreadable records by kind without modifying the store.
+public struct UnreadableRecords: Sendable {
+    public var sessions: Int
+    public var exercises: Int
+    public var routines: Int
+
+    public init(sessions: Int = 0, exercises: Int = 0, routines: Int = 0) {
+        self.sessions = sessions
+        self.exercises = exercises
+        self.routines = routines
+    }
+
+    public var total: Int { sessions + exercises + routines }
+}
+
+public protocol UnreadableRecordReporting: Sendable {
+    func unreadableRecords() async throws -> UnreadableRecords
+}
+
+extension UnreadableRecordReporting {
+    public func unreadableRecordCount() async throws -> Int { try await unreadableRecords().total }
+}
+
 public protocol WorkoutRepository: Sendable {
     func sessions(from start: Date, to end: Date) async throws -> [StrengthSession]
     func save(_ session: StrengthSession) async throws
@@ -14,7 +37,20 @@ public protocol WorkoutRepository: Sendable {
     func readableSessions() async throws -> [StrengthSession]
 }
 
+public enum StoredHistoryError: Error {
+    case incomplete
+}
+
 extension WorkoutRepository {
+    /// Use for decisions that require complete history. Browsing can still use the readable sessions.
+    public func completeSessions(from start: Date, to end: Date) async throws -> [StrengthSession] {
+        if let reporting = self as? any UnreadableRecordReporting,
+           try await reporting.unreadableRecords().sessions > 0 {
+            throw StoredHistoryError.incomplete
+        }
+        return try await sessions(from: start, to: end)
+    }
+
     public func readableSessions() async throws -> [StrengthSession] {
         try await sessions(from: .distantPast, to: .distantFuture)
     }

@@ -87,7 +87,7 @@ public final class OnboardingModel {
         guard !isPresented, await !status.isOnboardingCompleted() else { return }
         do {
             let stored = try await profiles.profile()
-            let sessions = try await workouts.sessions(from: .distantPast, to: .distantFuture)
+            let sessions = try await workouts.completeSessions(from: .distantPast, to: .distantFuture)
             guard sessions.isEmpty, stored == AthleteProfile() else {
                 await status.markOnboardingCompleted()
                 return
@@ -160,7 +160,17 @@ public final class OnboardingModel {
         let updated = answeredProfile
         do {
             if updated != profile {
-                try await profiles.save(updated)
+                // Only the answers that changed, so a write made since the setup opened survives.
+                let original = profile
+                try await profiles.updateProfile { stored in
+                    if let kind = updated.goal?.kind, kind != original.goal?.kind {
+                        var goal = stored.goal ?? TrainingGoal(kind: kind)
+                        goal.kind = kind
+                        stored.goal = goal
+                    }
+                    if updated.wearables != original.wearables { stored.wearables = updated.wearables }
+                    if updated.weightUnit != original.weightUnit { stored.weightUnit = updated.weightUnit }
+                }
                 profile = updated
             }
         } catch {

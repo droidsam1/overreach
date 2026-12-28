@@ -115,4 +115,10 @@ public actor TestStore: WorkoutRepository, ExerciseRepository, ProgressionSettin
         try write()
         storedProfile = profile
     }
+
+    public func updateProfile(_ change: @Sendable (inout AthleteProfile) throws -> Void) throws {
+        var updated = storedProfile
+        try change(&updated)
+        if updated != storedProfile { try save(updated) }
+    }
 }

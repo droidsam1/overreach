@@ -202,11 +202,11 @@ public final class RoutinesModel {
     public func accept(_ check: PlanCheckRow) async {
         guard check.adjustment.changesThePlan, let profiles else { return }
         do {
-            var profile = try await profiles.profile()
-            profile.declaredBlocks = PlanReviewer.applying(
-                check.adjustment, to: check.block, in: profile.declaredBlocks, calendar: calendar
-            )
-            try await profiles.save(profile)
+            try await profiles.updateProfile { [calendar] profile in
+                profile.declaredBlocks = PlanReviewer.applying(
+                    check.adjustment, to: check.block, in: profile.declaredBlocks, calendar: calendar
+                )
+            }
         } catch {
             failure = .changePlan
             return
@@ -239,7 +239,7 @@ public final class RoutinesModel {
             sessionsFailed = snapshot.sessionsFailed
         } else {
             do {
-                sessions = try await workouts?.sessions(from: earliest.startDate(in: calendar), to: now) ?? []
+                sessions = try await workouts?.completeSessions(from: earliest.startDate(in: calendar), to: now) ?? []
                 sessionsAvailable = workouts != nil
                 sessionsFailed = false
             } catch {

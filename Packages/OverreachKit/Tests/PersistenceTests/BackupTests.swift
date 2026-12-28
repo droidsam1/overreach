@@ -363,4 +363,47 @@ struct RecommendationLogStoreRestoreTests {
         #expect(restored.map(\.name) == ["Push", "Legs"])
         #expect(restored.map(\.recommendationLog) == [nil, log])
     }
+    @Test func unreadableRecordsAreSkippedWithoutReplacingBackups() async throws {
+        let container = try PersistenceContainer.make(inMemory: true)
+        let store = SwiftDataStore.make(container: container)
+        let session = StrengthSession(name: "Legs", startedAt: now)
+        let exercise = Exercise(name: "Custom", primaryMuscles: [], isCustom: true)
+        let routine = Routine(name: "Push", exerciseIDs: [exercise.id])
+        try await store.save(session)
+        try await store.save(exercise)
+        try await store.save(routine)
+        let destination = MemoryDestination()
+        let service = RepositoryBackupService(
+            workouts: store, exercises: store, checkIns: store, profiles: store,
+            progression: store, routines: store, destination: destination
+        )
+        _ = try await service.backUp(now: now)
+        let original = await destination.latest()
+        let context = ModelContext(container)
+        let bad = Data("damaged".utf8)
+        context.insert(SessionRecord(id: UUID(), startedAt: now, payload: bad))
+        context.insert(ExerciseRecord(id: UUID(), payload: bad))
+        context.insert(RoutineRecord(id: UUID(), payload: bad))
+        try context.save()
+
+        #expect(try await store.sessions(from: .distantPast, to: .distantFuture) == [session])
+        #expect(try await store.allExercises().contains(exercise))
+        #expect(try await store.allRoutines() == [routine])
+        #expect(try await store.unreadableRecordCount() == 3)
+        let exported = try BackupCodec.decode(await service.exportData(now: now))
+        #expect(exported.sessions == [session])
+        #expect(exported.exercises.contains(exercise))
+        #expect(exported.routines == [routine])
+        do {
+            _ = try await service.backUp(now: now.addingTimeInterval(60))
+            Issue.record("A partial backup must not replace the previous backup")
+        } catch BackupError.unreadableRecords(let count) {
+            #expect(count == 3)
+        }
+        #expect(await destination.latest() == original)
+        let verify = ModelContext(container)
+        #expect(try verify.fetchCount(FetchDescriptor<SessionRecord>()) == 2)
+        #expect(try verify.fetchCount(FetchDescriptor<ExerciseRecord>()) == 2)
+        #expect(try verify.fetchCount(FetchDescriptor<RoutineRecord>()) == 2)
+    }
 }

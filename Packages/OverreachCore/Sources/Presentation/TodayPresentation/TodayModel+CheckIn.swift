@@ -23,11 +23,10 @@ extension TodayModel {
         guard let question = profileQuestion?.question, let profiles else { return false }
         let wasPending = pendingPrompt == .profileQuestion
         do {
-            let stored = try await profiles.profile()
-            if let updated = question.apply(answer: answer, to: stored) {
-                try await profiles.save(updated)
-                questionProfile = updated
+            try await profiles.updateProfile { stored in
+                if let updated = question.apply(answer: answer, to: stored) { stored = updated }
             }
+            questionProfile = (try? await profiles.profile()) ?? questionProfile
         } catch {
             return false
         }
