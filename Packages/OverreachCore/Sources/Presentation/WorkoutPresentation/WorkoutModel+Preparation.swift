@@ -21,7 +21,7 @@ extension WorkoutModel {
         let now = clock()
         let earlier = exercises.prefix { $0.id != id }
         let context = Preparation(routine: sessionRoutine, focus: sessionFocus, dose: sessionDose, cap: rotationRPECap,
-                                  primed: Self.isPrimed(exercise, after: earlier))
+                                  primed: Self.isPrimed(exercise, after: earlier), scaleLightLoad: usesLightLoad)
         let sessions = await recentSessions(now: now)
         return await prepare(exercise, id: id, context: context, sessions: sessions, now: now,
                              storedOverride: storedOverride)

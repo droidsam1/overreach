@@ -91,6 +91,7 @@ extension WorkoutModel {
         sessionRoutine = pendingDraft.routine
         rotationRPECap = pendingDraft.rotationRPECap
         rotationCap = pendingDraft.rotationCap
+        usesLightLoad = pendingDraft.usesLightLoad ?? false
         workoutDose = pendingDraft.dose
         setsBeforeShortening = pendingDraft.setsBeforeShortening
         startsFromRotationHistory = pendingDraft.startsFromRotationHistory ?? false
@@ -124,7 +125,8 @@ extension WorkoutModel {
         return WorkoutDraft(
             id: sessionID, startedAt: startedAt, name: sessionName, notes: sessionNotes, focus: sessionFocus,
             routine: sessionRoutine, effortScale: effortScale, exercises: exercises, rest: rest.draft,
-            rotationRPECap: rotationRPECap, startsFromRotationHistory: startsFromRotationHistory ? true : nil,
+            rotationRPECap: rotationRPECap, usesLightLoad: usesLightLoad ? true : nil,
+            startsFromRotationHistory: startsFromRotationHistory ? true : nil,
             rotationCap: rotationCap, autoAdjustPendingSets: autoAdjustPendingSets, dose: workoutDose,
             setsBeforeShortening: setsBeforeShortening, pairs: pairs, pairNotice: pairNotice,
             recommendationLog: recommendationLog
