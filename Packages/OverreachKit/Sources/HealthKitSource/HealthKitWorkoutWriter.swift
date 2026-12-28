@@ -9,13 +9,49 @@ import Foundation
 public struct HealthKitWorkoutWriter: HealthWorkoutWriter, RecordedStrengthSource {
     private let store = HKHealthStore()
 
-    public init() {}
+    private let diagnostics: any DiagnosticSink
+
+    public init(diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()) {
+        self.diagnostics = diagnostics
+    }
 
     public func saveWorkout(for session: StrengthSession) async throws {
-        guard HKHealthStore.isHealthDataAvailable(), let end = session.endedAt else { return }
-        // Shows the permission sheet only the first time.
-        try await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [])
-        guard canWrite else { return }
+        let trace = HealthDiagnostics(sink: diagnostics)
+        guard HKHealthStore.isHealthDataAvailable() else {
+            await DiagnosticAttempt(.healthWrite, sink: diagnostics).finish(.failed(reason: .unavailable))
+            return
+        }
+        try await trace.run(.healthAuthorization) {
+            try await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [])
+        }
+        guard canWrite else {
+            await DiagnosticAttempt(.healthWrite, sink: diagnostics).finish(.failed(reason: .permissionDenied))
+            return
+        }
+        try await trace.run(.healthWrite) { try await performSaveWorkout(for: session) }
+    }
+
+    public func deleteWorkout(forSessionID sessionID: UUID) async throws {
+        guard HKHealthStore.isHealthDataAvailable(), canWrite else {
+            let reason: DiagnosticFailure = HKHealthStore.isHealthDataAvailable() ? .permissionDenied : .unavailable
+            await DiagnosticAttempt(.healthDelete, sink: diagnostics).finish(.failed(reason: reason))
+            return
+        }
+        try await HealthDiagnostics(sink: diagnostics).run(.healthDelete) {
+            try await performDeleteWorkout(forSessionID: sessionID)
+        }
+    }
+
+    public func strengthWorkoutsFromOtherSources(
+        from start: Date, to end: Date
+    ) async throws -> [RecordedStrengthActivity] {
+        try await HealthDiagnostics(sink: diagnostics).run(.healthRead, isEmpty: { $0.isEmpty }, body: {
+            try await performStrengthWorkoutsFromOtherSources(from: start, to: end)
+        })
+    }
+
+    private func performSaveWorkout(for session: StrengthSession) async throws {
+        guard let end = session.endedAt else { return }
         let previous = try await workouts(forSessionID: session.id)
         try await write(session, end: end)
         if !previous.isEmpty {
@@ -23,7 +59,7 @@ public struct HealthKitWorkoutWriter: HealthWorkoutWriter, RecordedStrengthSourc
         }
     }
 
-    public func deleteWorkout(forSessionID sessionID: UUID) async throws {
+    private func performDeleteWorkout(forSessionID sessionID: UUID) async throws {
         guard HKHealthStore.isHealthDataAvailable(), canWrite else { return }
         let written = try await workouts(forSessionID: sessionID)
         if !written.isEmpty {
@@ -33,7 +69,7 @@ public struct HealthKitWorkoutWriter: HealthWorkoutWriter, RecordedStrengthSourc
 
     /// Strength workouts written by other apps (e.g. Garmin Connect) in the range. Needs read permission for workouts,
     /// which the metrics source asks for; without it HealthKit returns only this app's own workouts, which are skipped.
-    public func strengthWorkoutsFromOtherSources(
+    private func performStrengthWorkoutsFromOtherSources(
         from start: Date, to end: Date
     ) async throws -> [RecordedStrengthActivity] {
         guard HKHealthStore.isHealthDataAvailable() else { return [] }

@@ -13,9 +13,11 @@ public struct HealthKitMetricsSource: MetricsSource, ActivitySource, CycleSource
     public let kind: DataSourceKind = .appleHealth
     private let store = HKHealthStore()
     private let calendar: Calendar
+    let diagnostics: any DiagnosticSink
 
-    public init(calendar: Calendar = .current) {
+    public init(calendar: Calendar = .current, diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()) {
         self.calendar = calendar
+        self.diagnostics = diagnostics
     }
 
     static let quantities: [HKQuantityTypeIdentifier] = [
@@ -37,19 +39,19 @@ public struct HealthKitMetricsSource: MetricsSource, ActivitySource, CycleSource
 
     /// Shows the Health permission sheet the first time; later calls return at once. Throws when HealthKit refuses
     /// to ask, typically because the signature lacks the HealthKit entitlement (some sideloading setups drop it).
-    public func requestAccess() async throws {
+    func performRequestAccess() async throws {
         guard HKHealthStore.isHealthDataAvailable() else { return }
         try await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: Self.readTypes)
     }
 
     /// Separate permission: ordinary recovery access never requests body mass, dietary energy or water.
-    public func requestBodyMassAccess() async throws {
+    func performRequestBodyMassAccess() async throws {
         guard HKHealthStore.isHealthDataAvailable() else { return }
         try await store.requestAuthorization(toShare: [], read: [HKQuantityType(.bodyMass)])
     }
 
     /// Called only through the opted-in body-mass context; samples are not cached or copied to the profile.
-    public func bodyMassReadings(in range: ClosedRange<CalendarDay>) async throws -> [BodyMassReading] {
+    func performBodyMassReadings(in range: ClosedRange<CalendarDay>) async throws -> [BodyMassReading] {
         guard HKHealthStore.isHealthDataAvailable() else { return [] }
         let start = range.lowerBound.startDate(in: calendar)
         let end = range.upperBound.adding(days: 1, calendar: calendar).startDate(in: calendar)
@@ -61,7 +63,7 @@ public struct HealthKitMetricsSource: MetricsSource, ActivitySource, CycleSource
             }
     }
 
-    public func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+    func performDailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
         // Sleep that ends on the first day started the evening before.
         let start = range.lowerBound.adding(days: -1, calendar: calendar).startDate(in: calendar)
         let end = range.upperBound.adding(days: 1, calendar: calendar).startDate(in: calendar)
@@ -79,7 +81,7 @@ public struct HealthKitMetricsSource: MetricsSource, ActivitySource, CycleSource
         return HealthAggregation.dailyMetrics(from: samples, in: range, source: .appleHealth, calendar: calendar)
     }
 
-    public func dailyActivity(in range: ClosedRange<CalendarDay>) async throws -> [DailyActivity] {
+    func performDailyActivity(in range: ClosedRange<CalendarDay>) async throws -> [DailyActivity] {
         let start = range.lowerBound.startDate(in: calendar)
         let end = range.upperBound.adding(days: 1, calendar: calendar).startDate(in: calendar)
         let steps = try await steps(from: start, to: end)
@@ -129,7 +131,7 @@ public struct HealthKitMetricsSource: MetricsSource, ActivitySource, CycleSource
             }
     }
 
-    public func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
+    func performRuns(from start: Date, to end: Date) async throws -> [RunActivity] {
         let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
         let query = HKSampleQueryDescriptor(
             predicates: [.workout(predicate)], sortDescriptors: [SortDescriptor(\.startDate)]
@@ -162,10 +164,12 @@ public struct HealthKitMetricsSource: MetricsSource, ActivitySource, CycleSource
 
     /// Menstrual flow days (ADR-0009). Read only for people who track a natural cycle, so access is asked here, on
     /// first use, instead of in everyone's Health sheet. Days logged as "no flow" are left out.
-    public func menstrualEvents(in range: ClosedRange<CalendarDay>) async throws -> [MenstrualEvent] {
+    func performMenstrualEvents(in range: ClosedRange<CalendarDay>) async throws -> [MenstrualEvent] {
         guard HKHealthStore.isHealthDataAvailable() else { return [] }
         let type = HKCategoryType(.menstrualFlow)
-        try await store.requestAuthorization(toShare: [], read: [type])
+        try await HealthDiagnostics(sink: diagnostics).run(.healthAuthorization) {
+            try await store.requestAuthorization(toShare: [], read: [type])
+        }
         let start = range.lowerBound.startDate(in: calendar)
         let end = range.upperBound.adding(days: 1, calendar: calendar).startDate(in: calendar)
         let predicate = HKQuery.predicateForSamples(withStart: start, end: end)

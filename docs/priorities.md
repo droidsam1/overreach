@@ -41,7 +41,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 17. [#793](https://github.com/droidsam1/overreach/issues/793) — Replay coaching provider responses offline.
 18. [#771](https://github.com/droidsam1/overreach/issues/771) — Join local agent usage to merged PRs.
 19. [#772](https://github.com/droidsam1/overreach/issues/772) — Publish measured delivery outcomes in the README.
-25. [#729](https://github.com/droidsam1/overreach/issues/729) — Trace Apple Health reads, writes and permissions.
 26. [#730](https://github.com/droidsam1/overreach/issues/730) — Explain Today and training assessment failures.
 27. [#731](https://github.com/droidsam1/overreach/issues/731) — Trace workout drafts, completion and rest alerts.
 28. [#732](https://github.com/droidsam1/overreach/issues/732) — Trace plan and routine operations.
