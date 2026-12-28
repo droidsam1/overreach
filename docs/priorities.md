@@ -27,87 +27,86 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 ## Ready to implement
 
 1. [#964](https://github.com/droidsam1/overreach/issues/964) — Explain an easy run window without inferring fresh legs.
-2. [#1005](https://github.com/droidsam1/overreach/issues/1005) — Compute weekly muscle volume for a stalled lift.
-3. [#1054](https://github.com/droidsam1/overreach/issues/1054) — Keep history and export working when one stored record is unreadable.
-4. [#1055](https://github.com/droidsam1/overreach/issues/1055) — Apply every profile change atomically.
-5. [#1007](https://github.com/droidsam1/overreach/issues/1007) — Explain low weekly volume as a review cue in Plan.
-6. [#1009](https://github.com/droidsam1/overreach/issues/1009) — Check that Today and the workout agree on light targets.
-7. [#1006](https://github.com/droidsam1/overreach/issues/1006) — Pass known weekly volume into live stall advice.
-8. [#1008](https://github.com/droidsam1/overreach/issues/1008) — Explain why a stalled lift may warrant a set change.
-9. [#1060](https://github.com/droidsam1/overreach/issues/1060) — Treat agent guardrail changes as the owner review tier.
-10. [#1059](https://github.com/droidsam1/overreach/issues/1059) — Run every script test in CI and check benchmark contexts.
-11. [#1056](https://github.com/droidsam1/overreach/issues/1056) — Tell the athlete when a choice could not be saved.
-12. [#1057](https://github.com/droidsam1/overreach/issues/1057) — Show cached Garmin data without waiting for a sync.
-13. [#1011](https://github.com/droidsam1/overreach/issues/1011) — Specify comparable outcomes for personal training observations.
-14. [#1012](https://github.com/droidsam1/overreach/issues/1012) — Define a prospective check of coaching outcomes.
-15. [#1010](https://github.com/droidsam1/overreach/issues/1010) — Recheck the 48 coaching decisions after the fixes.
-16. [#1061](https://github.com/droidsam1/overreach/issues/1061) — Add the diagnostics rule to the coding standards.
-17. [#730](https://github.com/droidsam1/overreach/issues/730) — Explain Today and training assessment failures.
-18. [#731](https://github.com/droidsam1/overreach/issues/731) — Trace workout drafts, completion and rest alerts.
-19. [#732](https://github.com/droidsam1/overreach/issues/732) — Trace plan and routine operations.
-20. [#733](https://github.com/droidsam1/overreach/issues/733) — Trace History, Exercises and Trends failures.
-21. [#734](https://github.com/droidsam1/overreach/issues/734) — Trace imports, backup and restore.
-22. [#735](https://github.com/droidsam1/overreach/issues/735) — Trace Assistant, onboarding and settings failures.
-23. [#736](https://github.com/droidsam1/overreach/issues/736) — Trace startup, store recovery and background work.
-24. [#737](https://github.com/droidsam1/overreach/issues/737) — Collect safe crash and hang diagnostics with MetricKit.
-25. [#738](https://github.com/droidsam1/overreach/issues/738) — Audit diagnostic coverage and validate a signed IPA.
-26. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
-27. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
-28. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
-29. [#1027](https://github.com/droidsam1/overreach/issues/1027) — Map lifting guidance to evidence and actual app decisions.
-30. [#1039](https://github.com/droidsam1/overreach/issues/1039) — Account for weekly variants in the muscle dose preview.
-31. [#1013](https://github.com/droidsam1/overreach/issues/1013) — Compare recovery readings after runs and leg training.
-32. [#1014](https://github.com/droidsam1/overreach/issues/1014) — Compare pre-session signals with later lifting performance.
-33. [#1015](https://github.com/droidsam1/overreach/issues/1015) — Compare pre-run signals with later running performance.
-34. [#1016](https://github.com/droidsam1/overreach/issues/1016) — Show personal recovery observations with their limits.
-35. [#1017](https://github.com/droidsam1/overreach/issues/1017) — Compare muscle volume and performance across matched blocks.
-36. [#1018](https://github.com/droidsam1/overreach/issues/1018) — Compare performance before and after repeated deloads.
-37. [#1019](https://github.com/droidsam1/overreach/issues/1019) — Show muscle dose and performance side by side.
-38. [#1020](https://github.com/droidsam1/overreach/issues/1020) — Preview one reversible change to weekly muscle volume.
-39. [#1021](https://github.com/droidsam1/overreach/issues/1021) — Let an athlete try and undo one volume change.
-40. [#1022](https://github.com/droidsam1/overreach/issues/1022) — Review a volume experiment against its original aim.
-41. [#1023](https://github.com/droidsam1/overreach/issues/1023) — Measure performance after different run and lift pairings.
-42. [#1024](https://github.com/droidsam1/overreach/issues/1024) — Distinguish power, maximal strength and size in hybrid scheduling.
-43. [#1025](https://github.com/droidsam1/overreach/issues/1025) — Compare the weekly cost of moving a key hybrid session.
-44. [#1026](https://github.com/droidsam1/overreach/issues/1026) — Explain hybrid trade-offs before confirming a revised week.
-45. [#1028](https://github.com/droidsam1/overreach/issues/1028) — Add reviewed movement details for a small exercise set.
-46. [#1029](https://github.com/droidsam1/overreach/issues/1029) — Give lifters practical technique cues for reviewed exercises.
-47. [#1030](https://github.com/droidsam1/overreach/issues/1030) — Expose the same technique guidance during a set.
-48. [#1031](https://github.com/droidsam1/overreach/issues/1031) — Record whether a set used a different execution standard.
-49. [#1032](https://github.com/droidsam1/overreach/issues/1032) — Keep changed technique from driving progression.
-50. [#1033](https://github.com/droidsam1/overreach/issues/1033) — Let athletes mark a changed range of motion in the log.
-51. [#1034](https://github.com/droidsam1/overreach/issues/1034) — Review substitute exercises beyond bench press and push-ups.
-52. [#1035](https://github.com/droidsam1/overreach/issues/1035) — Rank reviewed exercise alternatives by purpose and feasibility.
-53. [#1036](https://github.com/droidsam1/overreach/issues/1036) — Compare effort targets by exercise, goal and fatigue.
-54. [#1037](https://github.com/droidsam1/overreach/issues/1037) — Use one effort policy for automatic lifting targets.
-55. [#1038](https://github.com/droidsam1/overreach/issues/1038) — Carry the selected effort target through preview and logging.
-56. [#1046](https://github.com/droidsam1/overreach/issues/1046) — Report longitudinal outcomes locally from existing records.
-57. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
-58. [#929](https://github.com/droidsam1/overreach/issues/929) — Score local models on the coaching benchmark.
-59. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
-60. [#783](https://github.com/droidsam1/overreach/issues/783) — Gate coaching changes on deterministic eval cases.
-61. [#784](https://github.com/droidsam1/overreach/issues/784) — Publish weekly coaching evaluation artifacts.
-62. [#850](https://github.com/droidsam1/overreach/issues/850) — Compare free and guided coaching workflows.
-63. [#789](https://github.com/droidsam1/overreach/issues/789) — Define the in-app coaching tool workflow in an ADR.
-64. [#790](https://github.com/droidsam1/overreach/issues/790) — Expose shared coaching operations in OverreachCore.
-65. [#791](https://github.com/droidsam1/overreach/issues/791) — Add tool-call support to approved providers.
-66. [#792](https://github.com/droidsam1/overreach/issues/792) — Connect the Assistant to the coaching tool flow.
-67. [#793](https://github.com/droidsam1/overreach/issues/793) — Replay coaching provider responses offline.
-68. [#771](https://github.com/droidsam1/overreach/issues/771) — Join local agent usage to merged PRs.
-69. [#772](https://github.com/droidsam1/overreach/issues/772) — Publish measured delivery outcomes in the README.
-70. [#786](https://github.com/droidsam1/overreach/issues/786) — Compare models using coaching and review scores.
-71. [#788](https://github.com/droidsam1/overreach/issues/788) — Apply approved model choices to ship-next.
-72. [#1063](https://github.com/droidsam1/overreach/issues/1063) — Show stalled claims in the claim script.
-73. [#1062](https://github.com/droidsam1/overreach/issues/1062) — Make ship-next-batch usable without Codex models.
-74. [#1058](https://github.com/droidsam1/overreach/issues/1058) — Move device-only choices behind one tested store.
-75. [#1040](https://github.com/droidsam1/overreach/issues/1040) — Preview a specialization block within the current schedule.
-76. [#1041](https://github.com/droidsam1/overreach/issues/1041) — Define when advanced set methods are appropriate.
-77. [#1042](https://github.com/droidsam1/overreach/issues/1042) — Explain optional set techniques without inflating progression.
-78. [#1043](https://github.com/droidsam1/overreach/issues/1043) — Explain progress and consistency after an interrupted week.
-79. [#1044](https://github.com/droidsam1/overreach/issues/1044) — Add optional fuelling education for hybrid training.
-80. [#1045](https://github.com/droidsam1/overreach/issues/1045) — Explain running intensity and taper reviews in context.
-81. [#1047](https://github.com/droidsam1/overreach/issues/1047) — Backtest a bounded recovery setting without changing advice.
-82. [#1048](https://github.com/droidsam1/overreach/issues/1048) — Check the new coaching paths together on hybrid histories.
+2. [#1054](https://github.com/droidsam1/overreach/issues/1054) — Keep history and export working when one stored record is unreadable.
+3. [#1055](https://github.com/droidsam1/overreach/issues/1055) — Apply every profile change atomically.
+4. [#1007](https://github.com/droidsam1/overreach/issues/1007) — Explain low weekly volume as a review cue in Plan.
+5. [#1009](https://github.com/droidsam1/overreach/issues/1009) — Check that Today and the workout agree on light targets.
+6. [#1006](https://github.com/droidsam1/overreach/issues/1006) — Pass known weekly volume into live stall advice.
+7. [#1008](https://github.com/droidsam1/overreach/issues/1008) — Explain why a stalled lift may warrant a set change.
+8. [#1060](https://github.com/droidsam1/overreach/issues/1060) — Treat agent guardrail changes as the owner review tier.
+9. [#1059](https://github.com/droidsam1/overreach/issues/1059) — Run every script test in CI and check benchmark contexts.
+10. [#1056](https://github.com/droidsam1/overreach/issues/1056) — Tell the athlete when a choice could not be saved.
+11. [#1057](https://github.com/droidsam1/overreach/issues/1057) — Show cached Garmin data without waiting for a sync.
+12. [#1011](https://github.com/droidsam1/overreach/issues/1011) — Specify comparable outcomes for personal training observations.
+13. [#1012](https://github.com/droidsam1/overreach/issues/1012) — Define a prospective check of coaching outcomes.
+14. [#1010](https://github.com/droidsam1/overreach/issues/1010) — Recheck the 48 coaching decisions after the fixes.
+15. [#1061](https://github.com/droidsam1/overreach/issues/1061) — Add the diagnostics rule to the coding standards.
+16. [#730](https://github.com/droidsam1/overreach/issues/730) — Explain Today and training assessment failures.
+17. [#731](https://github.com/droidsam1/overreach/issues/731) — Trace workout drafts, completion and rest alerts.
+18. [#732](https://github.com/droidsam1/overreach/issues/732) — Trace plan and routine operations.
+19. [#733](https://github.com/droidsam1/overreach/issues/733) — Trace History, Exercises and Trends failures.
+20. [#734](https://github.com/droidsam1/overreach/issues/734) — Trace imports, backup and restore.
+21. [#735](https://github.com/droidsam1/overreach/issues/735) — Trace Assistant, onboarding and settings failures.
+22. [#736](https://github.com/droidsam1/overreach/issues/736) — Trace startup, store recovery and background work.
+23. [#737](https://github.com/droidsam1/overreach/issues/737) — Collect safe crash and hang diagnostics with MetricKit.
+24. [#738](https://github.com/droidsam1/overreach/issues/738) — Audit diagnostic coverage and validate a signed IPA.
+25. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
+26. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
+27. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
+28. [#1027](https://github.com/droidsam1/overreach/issues/1027) — Map lifting guidance to evidence and actual app decisions.
+29. [#1039](https://github.com/droidsam1/overreach/issues/1039) — Account for weekly variants in the muscle dose preview.
+30. [#1013](https://github.com/droidsam1/overreach/issues/1013) — Compare recovery readings after runs and leg training.
+31. [#1014](https://github.com/droidsam1/overreach/issues/1014) — Compare pre-session signals with later lifting performance.
+32. [#1015](https://github.com/droidsam1/overreach/issues/1015) — Compare pre-run signals with later running performance.
+33. [#1016](https://github.com/droidsam1/overreach/issues/1016) — Show personal recovery observations with their limits.
+34. [#1017](https://github.com/droidsam1/overreach/issues/1017) — Compare muscle volume and performance across matched blocks.
+35. [#1018](https://github.com/droidsam1/overreach/issues/1018) — Compare performance before and after repeated deloads.
+36. [#1019](https://github.com/droidsam1/overreach/issues/1019) — Show muscle dose and performance side by side.
+37. [#1020](https://github.com/droidsam1/overreach/issues/1020) — Preview one reversible change to weekly muscle volume.
+38. [#1021](https://github.com/droidsam1/overreach/issues/1021) — Let an athlete try and undo one volume change.
+39. [#1022](https://github.com/droidsam1/overreach/issues/1022) — Review a volume experiment against its original aim.
+40. [#1023](https://github.com/droidsam1/overreach/issues/1023) — Measure performance after different run and lift pairings.
+41. [#1024](https://github.com/droidsam1/overreach/issues/1024) — Distinguish power, maximal strength and size in hybrid scheduling.
+42. [#1025](https://github.com/droidsam1/overreach/issues/1025) — Compare the weekly cost of moving a key hybrid session.
+43. [#1026](https://github.com/droidsam1/overreach/issues/1026) — Explain hybrid trade-offs before confirming a revised week.
+44. [#1028](https://github.com/droidsam1/overreach/issues/1028) — Add reviewed movement details for a small exercise set.
+45. [#1029](https://github.com/droidsam1/overreach/issues/1029) — Give lifters practical technique cues for reviewed exercises.
+46. [#1030](https://github.com/droidsam1/overreach/issues/1030) — Expose the same technique guidance during a set.
+47. [#1031](https://github.com/droidsam1/overreach/issues/1031) — Record whether a set used a different execution standard.
+48. [#1032](https://github.com/droidsam1/overreach/issues/1032) — Keep changed technique from driving progression.
+49. [#1033](https://github.com/droidsam1/overreach/issues/1033) — Let athletes mark a changed range of motion in the log.
+50. [#1034](https://github.com/droidsam1/overreach/issues/1034) — Review substitute exercises beyond bench press and push-ups.
+51. [#1035](https://github.com/droidsam1/overreach/issues/1035) — Rank reviewed exercise alternatives by purpose and feasibility.
+52. [#1036](https://github.com/droidsam1/overreach/issues/1036) — Compare effort targets by exercise, goal and fatigue.
+53. [#1037](https://github.com/droidsam1/overreach/issues/1037) — Use one effort policy for automatic lifting targets.
+54. [#1038](https://github.com/droidsam1/overreach/issues/1038) — Carry the selected effort target through preview and logging.
+55. [#1046](https://github.com/droidsam1/overreach/issues/1046) — Report longitudinal outcomes locally from existing records.
+56. [#763](https://github.com/droidsam1/overreach/issues/763) — Judge coaching answers and publish benchmark results.
+57. [#929](https://github.com/droidsam1/overreach/issues/929) — Score local models on the coaching benchmark.
+58. [#781](https://github.com/droidsam1/overreach/issues/781) — Run the review benchmark and publish reviewer scores.
+59. [#783](https://github.com/droidsam1/overreach/issues/783) — Gate coaching changes on deterministic eval cases.
+60. [#784](https://github.com/droidsam1/overreach/issues/784) — Publish weekly coaching evaluation artifacts.
+61. [#850](https://github.com/droidsam1/overreach/issues/850) — Compare free and guided coaching workflows.
+62. [#789](https://github.com/droidsam1/overreach/issues/789) — Define the in-app coaching tool workflow in an ADR.
+63. [#790](https://github.com/droidsam1/overreach/issues/790) — Expose shared coaching operations in OverreachCore.
+64. [#791](https://github.com/droidsam1/overreach/issues/791) — Add tool-call support to approved providers.
+65. [#792](https://github.com/droidsam1/overreach/issues/792) — Connect the Assistant to the coaching tool flow.
+66. [#793](https://github.com/droidsam1/overreach/issues/793) — Replay coaching provider responses offline.
+67. [#771](https://github.com/droidsam1/overreach/issues/771) — Join local agent usage to merged PRs.
+68. [#772](https://github.com/droidsam1/overreach/issues/772) — Publish measured delivery outcomes in the README.
+69. [#786](https://github.com/droidsam1/overreach/issues/786) — Compare models using coaching and review scores.
+70. [#788](https://github.com/droidsam1/overreach/issues/788) — Apply approved model choices to ship-next.
+71. [#1063](https://github.com/droidsam1/overreach/issues/1063) — Show stalled claims in the claim script.
+72. [#1062](https://github.com/droidsam1/overreach/issues/1062) — Make ship-next-batch usable without Codex models.
+73. [#1058](https://github.com/droidsam1/overreach/issues/1058) — Move device-only choices behind one tested store.
+74. [#1040](https://github.com/droidsam1/overreach/issues/1040) — Preview a specialization block within the current schedule.
+75. [#1041](https://github.com/droidsam1/overreach/issues/1041) — Define when advanced set methods are appropriate.
+76. [#1042](https://github.com/droidsam1/overreach/issues/1042) — Explain optional set techniques without inflating progression.
+77. [#1043](https://github.com/droidsam1/overreach/issues/1043) — Explain progress and consistency after an interrupted week.
+78. [#1044](https://github.com/droidsam1/overreach/issues/1044) — Add optional fuelling education for hybrid training.
+79. [#1045](https://github.com/droidsam1/overreach/issues/1045) — Explain running intensity and taper reviews in context.
+80. [#1047](https://github.com/droidsam1/overreach/issues/1047) — Backtest a bounded recovery setting without changing advice.
+81. [#1048](https://github.com/droidsam1/overreach/issues/1048) — Check the new coaching paths together on hybrid histories.
 
 ## Tracking
 
