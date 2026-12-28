@@ -30,7 +30,8 @@ extension TodayModel {
             followUp: DeloadFollowUp(acceptedOn: today)
         )
         try? await profiles.updateProfile { profile in
-            profile.deloads.append(record)
+            // A second tap on the same proposal must not record it twice.
+            if !profile.deloads.contains(where: { $0.start == today }) { profile.deloads.append(record) }
             profile.deloadPostponedUntil = nil
         }
         await load(now: now)
