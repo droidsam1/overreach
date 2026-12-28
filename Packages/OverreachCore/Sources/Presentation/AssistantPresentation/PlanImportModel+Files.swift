@@ -7,6 +7,10 @@ extension PlanImportModel {
     /// The report, chat or file picker currently owns the presentation above Ask AI.
     public func assistantDismissed() { assistantModalPresented = false }
 
+    /// A read may finish after another sheet took over. Keep its outcome until dismissal.
+    public var shouldPresentPreview: Bool { !assistantModalPresented && preview != nil }
+    public var shouldPresentReadError: Bool { !assistantModalPresented && preview == nil && errorMessage != nil }
+
     public var canPresentDocument: Bool { !assistantModalPresented && !waitingForReview }
 
     /// A picker or paste callback already in flight can arrive while a different plan is loading.

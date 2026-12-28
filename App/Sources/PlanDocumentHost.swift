@@ -45,12 +45,15 @@ struct PlanDocumentHost<Content: View>: View {
                     .padding()
                 }
             }
-            .sheet(isPresented: $importer.isShowingPreview, onDismiss: previewDismissed) {
+            .sheet(isPresented: Binding(
+                get: { !blocked && importer.shouldPresentPreview },
+                set: { if !$0 && !blocked && importer.shouldPresentPreview { importer.cancel() } }
+            ), onDismiss: previewDismissed) {
                 PlanImportPreviewView(model: importer)
             }
             .alert("Could not read the plan", isPresented: Binding(
-                get: { importer.errorMessage != nil && !importer.isShowingPreview },
-                set: { if !$0 { importer.dismissError() } }
+                get: { !blocked && importer.shouldPresentReadError },
+                set: { if !$0 && !blocked && importer.shouldPresentReadError { importer.dismissError() } }
             )) {
                 Button("OK", role: .cancel) {}
             } message: { Text(importer.errorMessage ?? "") }

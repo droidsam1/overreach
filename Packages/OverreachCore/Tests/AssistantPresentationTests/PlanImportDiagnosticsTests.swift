@@ -68,6 +68,30 @@ struct PlanImportDiagnosticsTests {
         #expect(journal.events.count == 1)
     }
 
+    @Test func assistantSheetDefersTheResultOfAnAlreadyRunningRead() async {
+        let store = TestStore(exercises: [squat])
+        let journal = PausingPlanJournal()
+        let model = PlanImportModel(exercises: store, routines: store, progression: store, diagnostics: journal)
+        let first = Task { await model.readClipboard(answer) }
+        while journal.pause == nil { await Task.yield() }
+        model.assistantModalPresented = true
+        journal.pause?.resume()
+        await first.value
+        #expect(!model.shouldPresentPreview)
+        #expect(model.preview?.canImport == true)
+        model.assistantDismissed()
+        #expect(model.shouldPresentPreview)
+        model.cancel()
+        #expect(!model.shouldPresentPreview)
+        model.assistantModalPresented = true
+        await model.fileCouldNotBeOpened()
+        #expect(!model.shouldPresentReadError)
+        model.assistantDismissed()
+        #expect(model.shouldPresentReadError)
+        model.dismissError()
+        #expect(model.canPresentDocument)
+    }
+
     @Test func externalDocumentWaitsForAssistantDismissal() async {
         let store = TestStore(exercises: [squat])
         let model = PlanImportModel(exercises: store, routines: store, progression: store)
