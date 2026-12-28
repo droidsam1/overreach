@@ -97,6 +97,7 @@ public protocol WeatherProviderSelection: Sendable {
 
 public protocol WeatherSource: Sendable {
     func isConfigured() async -> Bool
+    func reportMissingArea() async -> UUID?
     /// The provider answering requests, for attribution and limitations.
     func provider() async -> WeatherProvider
     func historical(for area: WeatherArea, at date: Date) async -> WeatherHour?
