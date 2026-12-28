@@ -5,8 +5,12 @@ import SwiftUI
 public struct DiagnosticsView: View {
     @Bindable private var model: DiagnosticsModel
     @State private var confirmsClear = false
+    private let routed: Bool
 
-    public init(model: DiagnosticsModel) { self.model = model }
+    public init(model: DiagnosticsModel, routed: Bool = false) {
+        self.model = model
+        self.routed = routed
+    }
 
     public var body: some View {
         Form {
@@ -43,7 +47,10 @@ public struct DiagnosticsView: View {
             }
         }
         .navigationTitle("Diagnostics")
-        .task { await model.load() }
+        .task {
+            if !routed { model.resetFilter() }
+            await model.load()
+        }
         .confirmationDialog("Clear all diagnostics?", isPresented: $confirmsClear, titleVisibility: .visible) {
             Button("Clear diagnostics", role: .destructive) { Task { await model.clear() } }
             Button("Cancel", role: .cancel) {}

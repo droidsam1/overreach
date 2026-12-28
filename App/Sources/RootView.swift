@@ -22,7 +22,7 @@ import TrendsPresentation
 import WorkoutPresentation
 /// Top-level navigation. Cross-feature navigation is wired here, never inside a feature.
 struct RootView: View {
-    private enum AppTab: Hashable {
+    enum AppTab: Hashable {
         case today, train, history, plan, recovery
     }
 
@@ -55,7 +55,7 @@ struct RootView: View {
     @State private var planImportModel: PlanImportModel
     @State private var suggestedRun: RunningCalendarDraft?
     @State private var showsWeekReplan = false
-    @State private var selectedTab: AppTab
+    @State var selectedTab: AppTab
     @State private var onboardingDestination: OnboardingDestination?
     @State private var showsStrongImport = false
     @State var showsSettings = false

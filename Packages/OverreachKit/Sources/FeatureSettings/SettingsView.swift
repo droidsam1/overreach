@@ -90,7 +90,7 @@ public struct SettingsView<Library: View>: View {
             strongImport
         }
         .navigationDestination(isPresented: $diagnosticsModel.isPresented) {
-            DiagnosticsView(model: diagnosticsModel)
+            DiagnosticsView(model: diagnosticsModel, routed: true)
         }
         .confirmationDialog(
             "Restore this backup?",
