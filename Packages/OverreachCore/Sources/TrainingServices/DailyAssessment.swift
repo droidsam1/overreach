@@ -265,7 +265,7 @@ public enum DeloadAssessment: Hashable, Sendable {
         let byID = Dictionary(record.exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let lifts = LiftStatus.assessAll(
             index: ExposureIndex(sessions: sessions), exercises: byID, stored: record.settings,
-            routines: record.routines, now: now, lookbackDays: settings.lookbackDays
+            routines: record.routines, now: now, lookbackDays: settings.lookbackDays, calendar: calendar
         )
         let recovery = RecoveryTrend.assess(
             today: today, history: record.metrics, checkIns: record.checkIns, settings: readinessSettings,
