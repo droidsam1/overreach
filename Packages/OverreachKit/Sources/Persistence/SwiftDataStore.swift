@@ -113,13 +113,15 @@ public actor SwiftDataStore: WorkoutRepository, ExerciseRepository, CheckInRepos
     }
 
     /// Counts decode failures from the same record types used by the tolerant reads.
-    public func unreadableRecordCount() throws -> Int {
+    public func unreadableRecords() throws -> UnreadableRecords {
         let sessions = try modelContext.fetch(FetchDescriptor<SessionRecord>())
         let exercises = try modelContext.fetch(FetchDescriptor<ExerciseRecord>())
         let routines = try modelContext.fetch(FetchDescriptor<RoutineRecord>())
-        return sessions.filter { (try? decoder.decode(StrengthSession.self, from: $0.payload)) == nil }.count
-            + exercises.filter { (try? decoder.decode(Exercise.self, from: $0.payload)) == nil }.count
-            + routines.filter { (try? decoder.decode(Routine.self, from: $0.payload)) == nil }.count
+        return UnreadableRecords(
+            sessions: sessions.filter { (try? decoder.decode(StrengthSession.self, from: $0.payload)) == nil }.count,
+            exercises: exercises.filter { (try? decoder.decode(Exercise.self, from: $0.payload)) == nil }.count,
+            routines: routines.filter { (try? decoder.decode(Routine.self, from: $0.payload)) == nil }.count
+        )
     }
 
     // MARK: WorkoutRepository

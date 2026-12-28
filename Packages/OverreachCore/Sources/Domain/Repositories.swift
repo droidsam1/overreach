@@ -3,9 +3,27 @@ import Foundation
 // Protocols implemented by data modules (Persistence, HealthKitSource, GarminSource) and injected into
 // features by the App's composition root. Features only ever see these.
 
-/// Reports unreadable stored sessions, exercises and routines without modifying them.
+/// Counts unreadable records by kind without modifying the store.
+public struct UnreadableRecords: Sendable {
+    public var sessions: Int
+    public var exercises: Int
+    public var routines: Int
+
+    public init(sessions: Int = 0, exercises: Int = 0, routines: Int = 0) {
+        self.sessions = sessions
+        self.exercises = exercises
+        self.routines = routines
+    }
+
+    public var total: Int { sessions + exercises + routines }
+}
+
 public protocol UnreadableRecordReporting: Sendable {
-    func unreadableRecordCount() async throws -> Int
+    func unreadableRecords() async throws -> UnreadableRecords
+}
+
+extension UnreadableRecordReporting {
+    public func unreadableRecordCount() async throws -> Int { try await unreadableRecords().total }
 }
 
 public protocol WorkoutRepository: Sendable {
