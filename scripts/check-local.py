@@ -284,6 +284,9 @@ def main():
     statuses = [line_endings(args.fix_eol), run_check("repository", [sys.executable, "scripts/check-repo.py"], logs)]
     budget_check = [sys.executable, "scripts/file-size-budget.py", "--check"]
     statuses.append(run_check("file-size-budget", budget_check, logs))
+    if any(path.startswith("scripts/") and path.endswith(".py") or path.startswith(
+            "scripts/fixtures/coaching-benchmark/") for path in paths):
+        statuses.append(run_check("script-tests", [sys.executable, "scripts/run-script-tests.py"], logs))
     if paths & {"scripts/file-size-budget.py", "scripts/test-file-size-budget.py"}:
         statuses.append(run_check("file-size-budget-tests", [sys.executable, "scripts/test-file-size-budget.py"], logs))
     if paths & {"scripts/priority_queue.py", "scripts/claim-task.py", "scripts/check-task-claim.py",
