@@ -29,6 +29,7 @@ public struct SettingsView<Library: View>: View {
     @State private var backupModel: BackupModel
     @State private var trainingModel: TrainingSettingsModel
     @State private var garminModel: GarminSetupModel
+    @State private var diagnosticsModel: DiagnosticsModel
     @State private var isConfirmingDisconnect = false
     @State private var isPickingFile = false
     @State private var filePick: FilePick = .strongCSV
@@ -39,7 +40,8 @@ public struct SettingsView<Library: View>: View {
 
     public init(
         importModel: ImportModel, backupModel: BackupModel, garminModel: GarminSetupModel,
-        trainingModel: TrainingSettingsModel, showsStrongImport: Binding<Bool> = .constant(false),
+        trainingModel: TrainingSettingsModel, diagnosticsModel: DiagnosticsModel,
+        showsStrongImport: Binding<Bool> = .constant(false),
         @ViewBuilder library: () -> Library
     ) {
         _showsStrongImport = showsStrongImport
@@ -47,6 +49,7 @@ public struct SettingsView<Library: View>: View {
         _backupModel = State(initialValue: backupModel)
         _trainingModel = State(initialValue: trainingModel)
         _garminModel = State(initialValue: garminModel)
+        _diagnosticsModel = State(initialValue: diagnosticsModel)
         self.library = library()
     }
 
@@ -66,6 +69,13 @@ public struct SettingsView<Library: View>: View {
             backupSection
             Section {
                 NavigationLink {
+                    DiagnosticsView(model: diagnosticsModel)
+                } label: {
+                    Label("Diagnostics", systemImage: "stethoscope")
+                }
+            }
+            Section {
+                NavigationLink {
                     strongImport
                 } label: {
                     Label("Import from Strong", systemImage: "square.and.arrow.down")
@@ -78,6 +88,9 @@ public struct SettingsView<Library: View>: View {
         #endif
         .navigationDestination(isPresented: $showsStrongImport) {
             strongImport
+        }
+        .navigationDestination(isPresented: $diagnosticsModel.isPresented) {
+            DiagnosticsView(model: diagnosticsModel, routed: true)
         }
         .confirmationDialog(
             "Restore this backup?",
@@ -379,10 +392,11 @@ public struct SettingsView<Library: View>: View {
 extension SettingsView where Library == EmptyView {
     public init(
         importModel: ImportModel, backupModel: BackupModel, garminModel: GarminSetupModel,
-        trainingModel: TrainingSettingsModel
+        trainingModel: TrainingSettingsModel, diagnosticsModel: DiagnosticsModel
     ) {
         self.init(
-            importModel: importModel, backupModel: backupModel, garminModel: garminModel, trainingModel: trainingModel
+            importModel: importModel, backupModel: backupModel, garminModel: garminModel,
+            trainingModel: trainingModel, diagnosticsModel: diagnosticsModel
         ) { EmptyView() }
     }
 }

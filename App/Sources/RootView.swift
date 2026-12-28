@@ -22,7 +22,7 @@ import TrendsPresentation
 import WorkoutPresentation
 /// Top-level navigation. Cross-feature navigation is wired here, never inside a feature.
 struct RootView: View {
-    private enum AppTab: Hashable {
+    enum AppTab: Hashable {
         case today, train, history, plan, recovery
     }
 
@@ -33,7 +33,6 @@ struct RootView: View {
 
         var id: Self { self }
     }
-
     @State private var todayModel: TodayModel
     @State private var forecastModel: TodayForecastModel?
     @State private var recoveryModel: RecoveryProgressModel
@@ -46,6 +45,7 @@ struct RootView: View {
     @State private var importModel: ImportModel
     @State private var backupModel: BackupModel
     @State private var trainingSettingsModel: TrainingSettingsModel
+    @State var diagnosticsModel: DiagnosticsModel
     @State private var garminModel: GarminSetupModel
     @State private var exercisesModel: ExercisesModel
     @State private var onboardingModel: OnboardingModel
@@ -55,10 +55,10 @@ struct RootView: View {
     @State private var planImportModel: PlanImportModel
     @State private var suggestedRun: RunningCalendarDraft?
     @State private var showsWeekReplan = false
-    @State private var selectedTab: AppTab
+    @State var selectedTab: AppTab
     @State private var onboardingDestination: OnboardingDestination?
     @State private var showsStrongImport = false
-    @State private var showsSettings = false
+    @State var showsSettings = false
     @State private var planDocumentRetryToken = 0
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system
     @Environment(\.scenePhase) private var scenePhase
@@ -69,14 +69,12 @@ struct RootView: View {
             set: { if !$0 { garminModel.finish() } }
         )
     }
-
     private var garminSetupInApp: Binding<Bool> {
         Binding(
             get: { garminModel.isPresented && !onboardingModel.isPresented },
             set: { if !$0 { garminModel.finish() } }
         )
     }
-
     init(container: AppContainer) {
         self.container = container
         _todayModel = State(initialValue: container.makeTodayModel())
@@ -90,6 +88,7 @@ struct RootView: View {
         _importModel = State(initialValue: container.makeImportModel())
         _backupModel = State(initialValue: container.makeBackupModel())
         _trainingSettingsModel = State(initialValue: container.makeTrainingSettingsModel())
+        _diagnosticsModel = State(initialValue: container.makeDiagnosticsModel())
         _garminModel = State(initialValue: container.makeGarminSetupModel())
         _exercisesModel = State(initialValue: container.makeExercisesModel())
         _onboardingModel = State(initialValue: container.makeOnboardingModel())
@@ -381,7 +380,8 @@ struct RootView: View {
     private var settings: some View {
         SettingsView(
             importModel: importModel, backupModel: backupModel, garminModel: garminModel,
-            trainingModel: trainingSettingsModel, showsStrongImport: $showsStrongImport
+            trainingModel: trainingSettingsModel, diagnosticsModel: diagnosticsModel,
+            showsStrongImport: $showsStrongImport
         ) {
             NavigationLink {
                 ExercisesView(model: exercisesModel)
