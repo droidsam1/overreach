@@ -123,14 +123,14 @@ final class AppContainer {
     /// Production wiring: SwiftData on disk (ADR-0004). If the store cannot be opened, the app still runs on an
     /// in-memory store instead of crashing, and nothing is saved.
     static func live() -> AppContainer {
-        let healthKit = HealthKitMetricsSource()
         let diagnostics = liveDiagnostics()
+        let healthKit = HealthKitMetricsSource(diagnostics: diagnostics)
+        let healthWriter = HealthKitWorkoutWriter(diagnostics: diagnostics)
         let garmin = GarminConnect.makeService(diagnostics: diagnostics)
         let weather = WeatherSetup.make(diagnostics: diagnostics)
         let sources: [any MetricsSource] = [garmin, healthKit]
-        // Garmin's strength records plus other apps' strength workouts in Apple Health (e.g. the Apple Watch), each
-        // workout once.
-        let strengthSources: [any RecordedStrengthSource] = [garmin, HealthKitWorkoutWriter()]
+        // Combine Garmin and other apps' strength workouts once each.
+        let strengthSources: [any RecordedStrengthSource] = [garmin, healthWriter]
         let recordedStrength = CombinedRecordedStrengthSource(strengthSources)
         let historyRecordedStrength = CombinedRecordedStrengthSource(strengthSources, preserveOriginals: true)
         do {
@@ -138,7 +138,7 @@ final class AppContainer {
             return AppContainer(
                 workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
                 routines: store, workoutDraftStore: FileWorkoutDraftStore(),
-                metricsSources: sources, activitySources: [garmin, healthKit],
+                health: healthWriter, metricsSources: sources, activitySources: [garmin, healthKit],
                 cycleSource: healthKit, bodyMassSource: healthKit, garmin: garmin, weather: weather.source,
                 weatherCredentials: weather.credentials, weatherSelection: weather.selection,
                 recordedStrength: recordedStrength, historyRecordedStrength: historyRecordedStrength,
@@ -149,7 +149,7 @@ final class AppContainer {
             return AppContainer(
                 workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
                 routines: store,
-                metricsSources: sources, activitySources: [garmin, healthKit],
+                health: healthWriter, metricsSources: sources, activitySources: [garmin, healthKit],
                 cycleSource: healthKit, bodyMassSource: healthKit, garmin: garmin, weather: weather.source,
                 weatherCredentials: weather.credentials, weatherSelection: weather.selection,
                 recordedStrength: recordedStrength, historyRecordedStrength: historyRecordedStrength,

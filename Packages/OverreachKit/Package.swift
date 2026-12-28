@@ -101,6 +101,9 @@ let package = Package(
         ]),
 
         // MARK: Tests
+        .testTarget(name: "HealthKitSourceTests", dependencies: [
+            "HealthKitSource", .product(name: "Domain", package: core),
+        ]),
         .testTarget(name: "AIKitTests", dependencies: ["AIKit", .product(name: "Domain", package: core)]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
         .testTarget(name: "DiagnosticsStoreTests", dependencies: [
