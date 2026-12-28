@@ -21,7 +21,8 @@ it back.
 The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clock/issues/1) lives in its own repository.
 
 Order by importance: data loss and wrong advice first, then the guardrails that protect later work, outcome
-definitions, diagnostics, screen checks, new coaching features, evaluation tooling and optional work.
+definitions, diagnostics, screen checks, new coaching features, evaluation and in-app coaching tools, and last the
+P2 maintenance and optional work. A row never sits above a queued blocker.
 
 ## Ready to implement
 
@@ -44,11 +45,11 @@ definitions, diagnostics, screen checks, new coaching features, evaluation tooli
 17. [#729](https://github.com/droidsam1/overreach/issues/729) — Trace Apple Health reads, writes and permissions.
 18. [#730](https://github.com/droidsam1/overreach/issues/730) — Explain Today and training assessment failures.
 19. [#731](https://github.com/droidsam1/overreach/issues/731) — Trace workout drafts, completion and rest alerts.
-20. [#734](https://github.com/droidsam1/overreach/issues/734) — Trace imports, backup and restore.
-21. [#736](https://github.com/droidsam1/overreach/issues/736) — Trace startup, store recovery and background work.
-22. [#732](https://github.com/droidsam1/overreach/issues/732) — Trace plan and routine operations.
-23. [#733](https://github.com/droidsam1/overreach/issues/733) — Trace History, Exercises and Trends failures.
-24. [#735](https://github.com/droidsam1/overreach/issues/735) — Trace Assistant, onboarding and settings failures.
+20. [#732](https://github.com/droidsam1/overreach/issues/732) — Trace plan and routine operations.
+21. [#733](https://github.com/droidsam1/overreach/issues/733) — Trace History, Exercises and Trends failures.
+22. [#734](https://github.com/droidsam1/overreach/issues/734) — Trace imports, backup and restore.
+23. [#735](https://github.com/droidsam1/overreach/issues/735) — Trace Assistant, onboarding and settings failures.
+24. [#736](https://github.com/droidsam1/overreach/issues/736) — Trace startup, store recovery and background work.
 25. [#737](https://github.com/droidsam1/overreach/issues/737) — Collect safe crash and hang diagnostics with MetricKit.
 26. [#738](https://github.com/droidsam1/overreach/issues/738) — Audit diagnostic coverage and validate a signed IPA.
 27. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
@@ -88,15 +89,15 @@ definitions, diagnostics, screen checks, new coaching features, evaluation tooli
 61. [#783](https://github.com/droidsam1/overreach/issues/783) — Gate coaching changes on deterministic eval cases.
 62. [#784](https://github.com/droidsam1/overreach/issues/784) — Publish weekly coaching evaluation artifacts.
 63. [#850](https://github.com/droidsam1/overreach/issues/850) — Compare free and guided coaching workflows.
-64. [#786](https://github.com/droidsam1/overreach/issues/786) — Compare models using coaching and review scores.
-65. [#788](https://github.com/droidsam1/overreach/issues/788) — Apply approved model choices to ship-next.
-66. [#789](https://github.com/droidsam1/overreach/issues/789) — Define the in-app coaching tool workflow in an ADR.
-67. [#790](https://github.com/droidsam1/overreach/issues/790) — Expose shared coaching operations in OverreachCore.
-68. [#791](https://github.com/droidsam1/overreach/issues/791) — Add tool-call support to approved providers.
-69. [#792](https://github.com/droidsam1/overreach/issues/792) — Connect the Assistant to the coaching tool flow.
-70. [#793](https://github.com/droidsam1/overreach/issues/793) — Replay coaching provider responses offline.
-71. [#771](https://github.com/droidsam1/overreach/issues/771) — Join local agent usage to merged PRs.
-72. [#772](https://github.com/droidsam1/overreach/issues/772) — Publish measured delivery outcomes in the README.
+64. [#789](https://github.com/droidsam1/overreach/issues/789) — Define the in-app coaching tool workflow in an ADR.
+65. [#790](https://github.com/droidsam1/overreach/issues/790) — Expose shared coaching operations in OverreachCore.
+66. [#791](https://github.com/droidsam1/overreach/issues/791) — Add tool-call support to approved providers.
+67. [#792](https://github.com/droidsam1/overreach/issues/792) — Connect the Assistant to the coaching tool flow.
+68. [#793](https://github.com/droidsam1/overreach/issues/793) — Replay coaching provider responses offline.
+69. [#771](https://github.com/droidsam1/overreach/issues/771) — Join local agent usage to merged PRs.
+70. [#772](https://github.com/droidsam1/overreach/issues/772) — Publish measured delivery outcomes in the README.
+71. [#786](https://github.com/droidsam1/overreach/issues/786) — Compare models using coaching and review scores.
+72. [#788](https://github.com/droidsam1/overreach/issues/788) — Apply approved model choices to ship-next.
 73. [#1063](https://github.com/droidsam1/overreach/issues/1063) — Show stalled claims in the claim script.
 74. [#1062](https://github.com/droidsam1/overreach/issues/1062) — Make ship-next-batch usable without Codex models.
 75. [#1058](https://github.com/droidsam1/overreach/issues/1058) — Move device-only choices behind one tested store.
