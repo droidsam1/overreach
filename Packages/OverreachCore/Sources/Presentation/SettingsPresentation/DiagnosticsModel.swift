@@ -93,6 +93,8 @@ public final class DiagnosticsModel {
         case .garminPersistence: L10n.text("Garmin storage")
         case .healthRead: L10n.text("Health read")
         case .healthWrite: L10n.text("Health write")
+        case .healthAuthorization: L10n.text("Health authorization")
+        case .healthDelete: L10n.text("Health delete")
         case .trainingAssessment: L10n.text("Training assessment")
         case .workoutDraftSave: L10n.text("Workout draft save")
         case .workoutCompletion: L10n.text("Workout completion")

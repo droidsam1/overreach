@@ -12946,6 +12946,40 @@
         }
       }
     },
+    "Health authorization": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorización de Salud"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorización de Saúde"
+          }
+        }
+      }
+    },
+    "Health delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminación en Salud"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminación en Saúde"
+          }
+        }
+      }
+    },
     "Health metrics": {
       "extractionState": "manual",
       "localizations": {

@@ -8,6 +8,7 @@ public enum DiagnosticOperation: String, Codable, CaseIterable, Sendable {
     case weatherForecast, weatherSetup, garminSync, healthRead, healthWrite, trainingAssessment
     case workoutDraftSave, workoutCompletion, restAlert
     case garminCredentials, garminRequest, garminParsing, garminPersistence
+    case healthAuthorization, healthDelete
 }
 
 /// Why an operation failed. Callers map errors to a case; error text is never stored.
