@@ -198,11 +198,11 @@ struct RootView: View {
             onConnectGarmin: { garminModel.start() },
             recoveryHistory: { PlanProgressView(model: planModel) }
         )
-        .weatherForecast(forecastModel) {
+        .weatherForecast(forecastModel, onDiagnostics: { showDiagnostics(.attempt($0)) }, settings: {
             if let weatherSettings = container.makeWeatherSettingsModel() {
-                WeatherSettingsView(model: weatherSettings)
+                WeatherSettingsView(model: weatherSettings, onDiagnostics: { showDiagnostics(.attempt($0)) })
             }
-        }
+        })
         .startStrength { routine, rotationCap, startsFromRotationHistory, offerLightChoice in
             selectedTab = .train
             Task {
@@ -399,7 +399,7 @@ struct RootView: View {
             }
             if let weatherModel = container.makeWeatherSettingsModel() {
                 NavigationLink {
-                    WeatherSettingsView(model: weatherModel)
+                    WeatherSettingsView(model: weatherModel, onDiagnostics: { showDiagnostics(.attempt($0)) })
                 } label: {
                     Label("Weather", systemImage: "cloud.sun")
                 }

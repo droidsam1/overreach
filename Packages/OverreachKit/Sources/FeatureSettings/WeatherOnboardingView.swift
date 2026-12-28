@@ -5,6 +5,7 @@ import SwiftUI
 /// Stepper sheet that explains how to get an OpenWeather key and saves it once OpenWeather accepts it.
 struct WeatherOnboardingView: View {
     let model: WeatherOnboardingModel
+    var onDiagnostics: ((UUID) -> Void)?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -102,6 +103,12 @@ struct WeatherOnboardingView: View {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(StatusTone.caution.accent)
             }
             .accessibilityElement(children: .combine)
+            if let id = model.diagnosticAttemptID, let onDiagnostics {
+                Button("View diagnostic details") {
+                    dismiss()
+                    onDiagnostics(id)
+                }
+            }
         }
     }
 

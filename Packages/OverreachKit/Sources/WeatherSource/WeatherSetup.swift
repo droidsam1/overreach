@@ -11,14 +11,14 @@ public struct WeatherSetup: Sendable {
     private static let choiceKey = "weather.provider.choice"
 
     /// Open-Meteo is the default; an install that already saved an OpenWeather key keeps OpenWeather.
-    public static func make() -> WeatherSetup {
-        let openWeather = OpenWeather.makeService()
+    public static func make(diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()) -> WeatherSetup {
+        let openWeather = OpenWeather.makeService(diagnostics: diagnostics)
         let openMeteo = OpenMeteoService(
             cacheFile: OpenWeather.cacheFolder().appending(path: "open-meteo-cache.json"),
             request: { url in
                 // Open-Meteo sends a 429 when limits are exceeded; it has no keys to reject.
                 await OpenWeather.request(url)
-            }
+            }, diagnostics: diagnostics
         )
         let providers = WeatherProviders(
             openMeteo: openMeteo, openWeather: openWeather,

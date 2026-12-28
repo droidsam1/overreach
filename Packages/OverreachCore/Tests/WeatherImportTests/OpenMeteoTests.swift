@@ -85,8 +85,8 @@ struct OpenMeteoTests {
         #expect(first.hours.count == 3 && first.fetchedAt == Self.now)
         _ = await service.forecast(for: area, forceRefresh: false)
         let reopened = makeService(cache: cache, log: log)
-        #expect(await reopened.cachedForecast(for: area) == first)
-        #expect(await reopened.forecast(for: area, forceRefresh: false) == first)
+        #expect(await reopened.cachedForecast(for: area)?.hours == first.hours)
+        #expect(await reopened.forecast(for: area, forceRefresh: false).hours == first.hours)
         #expect(log.urls.count == 1)
         _ = await reopened.forecast(for: area, forceRefresh: true)
         #expect(log.urls.count == 2)
@@ -114,8 +114,8 @@ struct OpenMeteoTests {
         let log = URLLog(responses: [.data(Self.body), .backOff, .backOff])
         let service = makeService(cache: temporaryCache(), log: log)
         let stored = await service.forecast(for: area, forceRefresh: false)
-        #expect(await service.forecast(for: area, forceRefresh: true) == stored)
-        #expect(await service.forecast(for: area, forceRefresh: true) == stored)
+        #expect(await service.forecast(for: area, forceRefresh: true).hours == stored.hours)
+        #expect(await service.forecast(for: area, forceRefresh: true).hours == stored.hours)
         #expect(log.urls.count == 2)
     }
 

@@ -7,10 +7,12 @@ public struct WeatherSettingsView: View {
     // The parent builds a model in its body; @State keeps the first one so a parent refresh cannot swap it for an
     // unloaded copy (the picker looked unchanged until the screen was reopened).
     @State private var model: WeatherSettingsModel
+    private let onDiagnostics: ((UUID) -> Void)?
     @State private var key = ""
     @State private var onboarding: WeatherOnboardingModel?
 
-    public init(model: WeatherSettingsModel) {
+    public init(model: WeatherSettingsModel, onDiagnostics: ((UUID) -> Void)? = nil) {
+        self.onDiagnostics = onDiagnostics
         _model = State(initialValue: model)
     }
 
@@ -50,7 +52,7 @@ public struct WeatherSettingsView: View {
         .sheet(
             item: $onboarding,
             onDismiss: { Task { await model.load() } },
-            content: { onboarding in WeatherOnboardingView(model: onboarding) }
+            content: { onboarding in WeatherOnboardingView(model: onboarding, onDiagnostics: onDiagnostics) }
         )
     }
 
@@ -117,6 +119,9 @@ public struct WeatherSettingsView: View {
             }
             if let error = model.errorMessage {
                 Text(error).foregroundStyle(.secondary)
+                if let id = model.diagnosticAttemptID, let onDiagnostics {
+                    Button("View diagnostic details") { onDiagnostics(id) }
+                }
             }
         } header: {
             Text("OpenWeather")

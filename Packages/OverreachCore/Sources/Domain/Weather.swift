@@ -51,11 +51,24 @@ public struct WeatherHour: Equatable, Codable, Sendable {
 public struct WeatherForecast: Equatable, Sendable {
     public let hours: [WeatherHour]
     public let fetchedAt: Date?
+    public let attemptID: UUID?
+    public let outcome: DiagnosticOutcome?
 
-    public init(hours: [WeatherHour], fetchedAt: Date? = nil) {
+    public init(
+        hours: [WeatherHour], fetchedAt: Date? = nil, attemptID: UUID? = nil, outcome: DiagnosticOutcome? = nil
+    ) {
         self.hours = hours
         self.fetchedAt = fetchedAt
+        self.attemptID = attemptID
+        self.outcome = outcome
     }
+}
+
+/// A successful response may contain only future hours. Preserve those hours while recording the empty day.
+public func weatherForecastOutcome(_ hours: [WeatherHour], at date: Date) -> DiagnosticOutcome {
+    guard let day = Calendar.current.dateInterval(of: .day, for: date) else { return .empty }
+    return hours.contains { $0.date < day.end && $0.date.addingTimeInterval($0.duration) > date }
+        ? .succeeded : .empty
 }
 
 /// Where the forecast and the weather of past runs come from.
@@ -84,6 +97,7 @@ public protocol WeatherProviderSelection: Sendable {
 
 public protocol WeatherSource: Sendable {
     func isConfigured() async -> Bool
+    func reportMissingArea() async -> UUID?
     /// The provider answering requests, for attribution and limitations.
     func provider() async -> WeatherProvider
     func historical(for area: WeatherArea, at date: Date) async -> WeatherHour?
@@ -101,6 +115,7 @@ public protocol WeatherSource: Sendable {
 
 public extension WeatherSource {
     func isConfigured() async -> Bool { true }
+    func reportMissingArea() async -> UUID? { nil }
     func provider() async -> WeatherProvider { .openWeatherOneCall }
     func cachedForecast(for area: WeatherArea) async -> WeatherForecast? { nil }
     func forecast(for area: WeatherArea, forceRefresh: Bool) async -> WeatherForecast {
@@ -120,15 +135,52 @@ public enum WeatherKeyCheck: Equatable, Sendable {
     case unavailable
 }
 
+public struct WeatherKeyValidation: Sendable {
+    public let check: WeatherKeyCheck
+    public let outcome: DiagnosticOutcome
+    public let attemptID: UUID?
+
+    public init(check: WeatherKeyCheck, outcome: DiagnosticOutcome, attemptID: UUID? = nil) {
+        self.check = check
+        self.outcome = outcome
+        self.attemptID = attemptID
+    }
+}
+
+public struct WeatherKeySave: Sendable {
+    public let saved: Bool
+    public let attemptID: UUID?
+
+    public init(saved: Bool, attemptID: UUID? = nil) {
+        self.saved = saved
+        self.attemptID = attemptID
+    }
+}
+
 /// The UI can replace or remove a credential without reading it back.
 public protocol WeatherCredentials: Sendable {
     func isConfigured() async -> Bool
     func configure(key: String) async throws
+    func configureWithDiagnostics(key: String) async -> WeatherKeySave
     func disconnect() async throws
     /// Asks OpenWeather whether `key` works, without saving it. The key goes nowhere else.
     func validate(key: String) async -> WeatherKeyCheck
+    func validateWithDiagnostics(key: String) async -> WeatherKeyValidation
 }
 
 public extension WeatherCredentials {
+    func configureWithDiagnostics(key: String) async -> WeatherKeySave {
+        do {
+            try await configure(key: key)
+            return WeatherKeySave(saved: true)
+        } catch {
+            return WeatherKeySave(saved: false)
+        }
+    }
     func validate(key: String) async -> WeatherKeyCheck { .valid }
+    func validateWithDiagnostics(key: String) async -> WeatherKeyValidation {
+        let check = await validate(key: key)
+        return WeatherKeyValidation(check: check, outcome: check == .valid || check == .validFree
+            ? .succeeded : .failed(reason: check == .rejected ? .unauthorized : .unknown))
+    }
 }

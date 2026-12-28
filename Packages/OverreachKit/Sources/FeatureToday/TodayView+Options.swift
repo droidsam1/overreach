@@ -267,7 +267,9 @@ extension TodayView {
                         VStack(alignment: .leading, spacing: Spacing.small) {
                             if let note = forecastModel.currentRunHeatNote { Text(note).font(.subheadline) }
                             NavigationLink {
-                                TodayForecastView(model: forecastModel) { forecastSettings?() }
+                                TodayForecastView(model: forecastModel, onDiagnostics: forecastDiagnostics) {
+                                    forecastSettings?()
+                                }
                             } label: {
                                 Label("Weather today", systemImage: "cloud.sun")
                             }
