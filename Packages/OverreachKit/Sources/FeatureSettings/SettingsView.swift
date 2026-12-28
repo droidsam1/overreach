@@ -271,6 +271,8 @@ public struct SettingsView<Library: View>: View {
             }
         } header: {
             Text("Garmin")
+                .font(.body)
+                .foregroundStyle(.primary)
         } footer: {
             Text("Uses Garmin's official Personal API with your own key. Not affiliated with Garmin.")
                 .font(.body).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
