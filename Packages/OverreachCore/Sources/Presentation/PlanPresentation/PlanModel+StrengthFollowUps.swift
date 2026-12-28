@@ -65,7 +65,12 @@ extension PlanModel {
             plan: block, routines: routines, exercises: exercises, exerciseSettings: settings, profile: profile,
             evaluationDay: CalendarDay(clock(), calendar: calendar)
         )
-        muscleBalanceRows = dismissals.visible(MuscleBalanceAudit.rows(for: findings), in: scope)
+        muscleBalanceRows = dismissals.visible(MuscleBalanceAudit.rows(
+            for: findings.filter {
+                $0.rule != .lowVolume || profile.goal?.kind == .hypertrophy || profile.goal?.kind == .general
+                    || profile.goal == nil
+            }, planned: true
+        ), in: scope)
     }
 
     /// Saves the setting change behind the lift's next step (after the user confirmed `LiftChange`).

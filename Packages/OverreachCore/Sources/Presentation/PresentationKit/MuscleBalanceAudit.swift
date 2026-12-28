@@ -10,10 +10,23 @@ public struct MuscleBalanceRow: Identifiable, Sendable {
 
     public var dismissAccessibilityLabel: String { L10n.format("Dismiss finding: {1}", text) }
 
-    public init(_ finding: MuscleBalanceFinding, format: Format = .init()) {
+    public init(_ finding: MuscleBalanceFinding, format: Format = .init(), planned: Bool = false) {
         id = finding.id
         evidence = finding.evidence
-        text = Self.message(for: finding)
+        if finding.rule == .lowVolume, let muscle = finding.muscle, let sets = finding.measuredSets {
+            let count = format.number(sets, maxFractionDigits: 1)
+            let summary = planned
+                ? L10n.format(
+                    "Plan: {1} fractional sets/week for {2}. Consider reviewing the dose.", count, muscle.displayName
+                )
+                : L10n.format(
+                    "Logged: {1} fractional sets/week for {2}. Consider reviewing the dose.", count, muscle.displayName
+                )
+            let method = L10n.text("Direct sets count as 1, indirect as 0.5. Muscle mappings may be incomplete.")
+            text = summary + " " + method
+        } else {
+            text = Self.message(for: finding)
+        }
         runningContext = finding.runningKilometres.map {
             L10n.format("{1} km run in the analysis period", format.number($0, maxFractionDigits: 1))
         }
@@ -73,8 +86,11 @@ public struct MuscleBalanceDismissals: Sendable {
 public enum MuscleBalanceAudit {
     public static let historyScope = "history"
 
-    public static func rows(for findings: [MuscleBalanceFinding], format: Format = .init()) -> [MuscleBalanceRow] {
-        findings.filter { isVisible($0.rule) }.map { MuscleBalanceRow($0, format: format) }
+    public static func rows(
+        for findings: [MuscleBalanceFinding], format: Format = .init(), planned: Bool = false
+    ) -> [MuscleBalanceRow] {
+        findings.filter { isVisible($0.rule) || (planned && $0.rule == .lowVolume && $0.measuredSets != nil) }
+            .map { MuscleBalanceRow($0, format: format, planned: planned) }
     }
 
     private static func isVisible(_ rule: MuscleBalanceFinding.Rule) -> Bool {

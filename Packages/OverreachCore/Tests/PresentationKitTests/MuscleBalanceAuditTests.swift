@@ -13,4 +13,15 @@ struct MuscleBalanceAuditTests {
             "noHamstringWork", "laggingMuscle", "emptyRegion",
         ])
     }
+
+    @Test func plannedShortfallIsAReviewCue() {
+        let finding = MuscleBalanceFinding(
+            rule: .lowVolume, muscle: .triceps, measuredSets: 3,
+            evidence: EvidenceReference(key: "muscle-balance-maintenance", level: .heuristic)
+        )
+        #expect(MuscleBalanceAudit.rows(for: [finding]).isEmpty)
+        let row = MuscleBalanceAudit.rows(for: [finding], planned: true).first
+        #expect(row?.text.contains("Plan: 3") == true)
+        #expect(row?.dismissAccessibilityLabel.contains("Plan: 3") == true)
+    }
 }

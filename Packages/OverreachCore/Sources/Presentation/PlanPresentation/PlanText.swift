@@ -62,11 +62,17 @@ extension BalanceFinding {
                 "{1} is only trained for {2}. Review your goal; variety is optional while progressing.",
                 muscle.displayName, focus.displayName.lowercased()
             )
-        case let .lowVolume(muscle, weeklySets):
-            return L10n.format(
-                "{1}: {2} sets/week, below the useful range.",
-                muscle.displayName, weeklySets.formatted(.number.precision(.fractionLength(1)))
+        case let .lowVolume(muscle, weeklySets, days, reviewPoint):
+            let count = L10n.format(
+                "{1}: {2} logged fractional sets/week over {3} days.",
+                muscle.displayName, weeklySets.formatted(.number.precision(.fractionLength(1))), days
             )
+            let method = L10n.text("Direct sets count as 1, indirect as 0.5. Muscle mappings may be incomplete.")
+            let reason = L10n.format(
+                "Below {1} is a heuristic review point. Dose response varies and benefits can diminish.",
+                reviewPoint.formatted(.number.precision(.fractionLength(1)))
+            )
+            return [count, method, reason].joined(separator: " ")
         }
     }
 }

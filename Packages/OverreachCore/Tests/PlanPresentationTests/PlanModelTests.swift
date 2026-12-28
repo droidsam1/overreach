@@ -76,6 +76,7 @@ struct PlanModelTests {
         let id = try #require(model.muscleBalanceRows.first?.id)
         #expect(Set(model.muscleBalanceRows.map(\.id)) == [
             "missingPullPattern-horizontalPull", "missingPullPattern-verticalPull", "emptyRegion-upper",
+            "lowVolume-quadriceps",
         ])
         model.dismissMuscleBalance(id)
         await model.load()

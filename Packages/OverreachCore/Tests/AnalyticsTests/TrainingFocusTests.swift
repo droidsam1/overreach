@@ -153,13 +153,38 @@ struct FocusBalanceTests {
             FocusBalance.findings(sessions: [logged], exercises: [squat.id: squat], profile: profile,
                                   now: day(offset), settings: threeWeeks)
         }
-        #expect(!findings(at: 20).contains { if case .lowVolume(.quadriceps, _) = $0 { true } else { false } })
-        #expect(findings(at: 20).contains(.lowVolume(muscle: .chest, weeklySets: 0)))
-        #expect(findings(at: 20).contains { if case .lowVolume(.glutes, _) = $0 { true } else { false } })
-        #expect(findings(at: 21).contains { if case .lowVolume(.quadriceps, _) = $0 { true } else { false } })
+        #expect(!findings(at: 20).contains { if case .lowVolume(.quadriceps, _, _, _) = $0 { true } else { false } })
+        #expect(findings(at: 20).contains(.lowVolume(muscle: .chest, weeklySets: 0, windowDays: 21, reviewPoint: 4)))
+        #expect(findings(at: 20).contains { if case .lowVolume(.glutes, _, _, _) = $0 { true } else { false } })
+        #expect(findings(at: 21).contains { if case .lowVolume(.quadriceps, _, _, _) = $0 { true } else { false } })
 
         logged.entries.append(.init(exerciseID: UUID(), sets: [.init(weightKg: 50, reps: 8)]))
-        #expect(findings(at: 20).contains { if case .lowVolume(.quadriceps, _) = $0 { true } else { false } })
+        #expect(!findings(at: 20).contains { if case .lowVolume = $0 { true } else { false } })
+    }
+
+    @Test func declaredSpecializationLeavesOtherMusclesOutOfLowVolumeCues() {
+        let block = TrainingBlock(focus: .hypertrophy, start: CalendarDay(day(0)), plannedWeeks: 6,
+                                  isDeclared: true, specializedMuscles: [.chest])
+        let profile = AthleteProfile(goal: TrainingGoal(kind: .hypertrophy), declaredBlocks: [block])
+        let findings = FocusBalance.findings(sessions: [session(19, weight: 100, reps: 10, sets: 1)],
+                                             exercises: [squat.id: squat], profile: profile, now: day(20),
+                                             settings: threeWeeks)
+        #expect(findings.contains(.lowVolume(muscle: .chest, weeklySets: 0, windowDays: 21, reviewPoint: 4)))
+        #expect(!findings.contains { if case .lowVolume(.quadriceps, _, _, _) = $0 { true } else { false } })
+    }
+
+    @Test func weeklyReviewBoundaryCountsIndirectSets() {
+        var settings = FocusBalance.Settings()
+        settings.windowDays = 7
+        let profile = AthleteProfile(goal: TrainingGoal(kind: .hypertrophy))
+        func findings(_ sets: Int) -> [BalanceFinding] {
+            FocusBalance.findings(sessions: [session(19, weight: 100, reps: 10, sets: sets)],
+                                  exercises: [squat.id: squat], profile: profile, now: day(20), settings: settings)
+        }
+        let cue = BalanceFinding.lowVolume(muscle: .glutes, weeklySets: 3, windowDays: 7, reviewPoint: 4)
+        #expect(findings(6).contains(cue))
+        #expect(cue.evidence == FocusEvidence.focusHeuristics)
+        #expect(!findings(8).contains { if case .lowVolume(.glutes, _, _, _) = $0 { true } else { false } })
     }
 
     @Test func hypertrophyGoalFlagsUntrainedMuscles() {
@@ -167,8 +192,8 @@ struct FocusBalanceTests {
         let findings = FocusBalance.findings(
             sessions: hypertrophyOnly, exercises: [squat.id: squat], profile: profile, now: day(20), settings: threeWeeks
         )
-        #expect(findings.contains(.lowVolume(muscle: .chest, weeklySets: 0)))
-        #expect(!findings.contains { if case .lowVolume(.quadriceps, _) = $0 { true } else { false } })
+        #expect(findings.contains(.lowVolume(muscle: .chest, weeklySets: 0, windowDays: 21, reviewPoint: 4)))
+        #expect(!findings.contains { if case .lowVolume(.quadriceps, _, _, _) = $0 { true } else { false } })
     }
 }
 
