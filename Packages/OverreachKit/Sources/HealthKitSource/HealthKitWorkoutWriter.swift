@@ -16,6 +16,7 @@ public struct HealthKitWorkoutWriter: HealthWorkoutWriter, RecordedStrengthSourc
     }
 
     public func saveWorkout(for session: StrengthSession) async throws {
+        guard session.endedAt != nil else { return }
         let trace = HealthDiagnostics(sink: diagnostics)
         guard HKHealthStore.isHealthDataAvailable() else {
             await DiagnosticAttempt(.healthWrite, sink: diagnostics).finish(.failed(reason: .unavailable))
