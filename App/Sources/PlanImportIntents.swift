@@ -9,8 +9,7 @@ struct ImportPlanFromClipboardIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        UserDefaults.standard.set(PlanImportModel.clipboardIntentKind,
-                                  forKey: PlanImportModel.pendingIntentKindKey)
+        PlanShortcutQueue().enqueueClipboard()
         return .result(dialog: "Opening the plan preview.")
     }
 }
@@ -27,11 +26,7 @@ struct ImportPlanFromFileIntent: AppIntent {
               let text = String(data: data, encoding: .utf8), PlanImportModel.isPlanText(text) else {
             return .result(dialog: "The selected file is not a readable Overreach plan.")
         }
-        let fileURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent(PlanImportModel.pendingIntentFilename)
-        try data.write(to: fileURL, options: .atomic)
-        UserDefaults.standard.set(fileURL.path, forKey: PlanImportModel.pendingIntentFilePathKey)
-        UserDefaults.standard.set(PlanImportModel.fileIntentKind, forKey: PlanImportModel.pendingIntentKindKey)
+        try PlanShortcutQueue().enqueueFile(data)
         return .result(dialog: "Opening the plan preview.")
     }
 }

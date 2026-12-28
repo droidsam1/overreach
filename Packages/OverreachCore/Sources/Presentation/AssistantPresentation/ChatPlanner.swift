@@ -70,6 +70,8 @@ public final class ChatPlanner {
             importer.errorMessage = Self.unreadableData
             return
         }
+        // The chat owns a separate importer and explicitly selects which reply to review.
+        importer.cancel()
         await importer.read(text: reply)
         let extra = Self.checks(reply, snapshot: snapshot)
         guard !extra.isEmpty, var preview = importer.preview else { return }

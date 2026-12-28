@@ -146,7 +146,7 @@ public final class PlanImportModel {
 
     /// Reads pasted text (the AI's whole answer is fine).
     public func read(text: String) async {
-        guard !isReading else {
+        guard !waitingForReview else {
             deferredInputs.append(.text(text))
             return
         }

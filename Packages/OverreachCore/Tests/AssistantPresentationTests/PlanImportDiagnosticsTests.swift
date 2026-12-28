@@ -78,6 +78,33 @@ struct PlanImportDiagnosticsTests {
         #expect(try await store.allRoutines().isEmpty)
     }
 
+    @Test func shortcutFilesRemainIndependentAcrossReadsAndQueuedPreviews() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let queue = PlanShortcutQueue(defaults: defaults)
+        let first = Data(answer.utf8)
+        let second = Data(answer.replacingOccurrences(of: "Private routine", with: "Other routine").utf8)
+        try queue.enqueueFile(first)
+        guard case let .file(opened) = queue.takeNext() else { Issue.record("Missing first file"); return }
+        try queue.enqueueFile(second)
+        queue.enqueueClipboard()
+        try queue.enqueueFile(first)
+        #expect(try Data(contentsOf: opened) == first)
+        try FileManager.default.removeItem(at: opened)
+
+        let resumed = PlanShortcutQueue(defaults: defaults)
+        guard case let .file(next) = resumed.takeNext() else { Issue.record("Missing second file"); return }
+        defer { try? FileManager.default.removeItem(at: next) }
+        #expect(try Data(contentsOf: next) == second)
+        #expect(resumed.takeNext() == .clipboard)
+        guard case let .file(last) = resumed.takeNext() else { Issue.record("Missing last file"); return }
+        defer { try? FileManager.default.removeItem(at: last) }
+        #expect(try Data(contentsOf: last) == first)
+        #expect(resumed.takeNext() == nil)
+        #expect(defaults.string(forKey: PlanImportModel.pendingIntentKindKey) == nil)
+    }
+
     @Test func retryAfterFileFailureClearsStaleStateAndNeverRecordsContents() async throws {
         let store = TestStore(exercises: [squat])
         let journal = PlanJournal()
@@ -107,17 +134,24 @@ struct PlanImportDiagnosticsTests {
         #expect(!encoded.contains("Squat"))
     }
 
-    @Test func invalidInputDropsAnEarlierPreviewAndCannotSave() async throws {
+    @Test func lateInputPreservesAnEarlierPreviewAndUnacknowledgedError() async throws {
         let store = TestStore(exercises: [squat])
         let journal = PlanJournal()
         let model = PlanImportModel(exercises: store, routines: store, progression: store, diagnostics: journal)
         await model.read(text: answer)
         await model.fileSizeInvalid()
+        #expect(model.preview?.routines.first?.name == "Private routine")
+        model.cancel()
+        await model.readNextInput()
         #expect(model.preview == nil)
         #expect(model.errorMessage == "Choose a non-empty plan file smaller than 1 MB.")
         #expect(!(await model.confirm()))
         #expect(try await store.allRoutines().isEmpty)
-        await model.read(text: "not JSON")
+        await model.read(pasted: ["not JSON"])
+        #expect(model.errorMessage != nil)
+        #expect(model.preview == nil)
+        model.dismissError()
+        await model.readNextInput()
         #expect(model.preview?.canImport == false)
         #expect(!(await model.confirm()))
         #expect(try await store.allRoutines().isEmpty)
@@ -200,6 +234,7 @@ struct PlanImportDiagnosticsTests {
         #expect(!(await model.read(fileData: Data("{}".utf8), filenameExtension: "json")))
         #expect(model.errorMessage ==
             "This file is not an Overreach plan. Choose a .overreach file or JSON with its format.")
+        model.dismissError()
         #expect(!(await model.read(fileData: Data([0xff]), filenameExtension: "overreach")))
         #expect(model.errorMessage == "Could not open that file.")
         #expect(await journal.events.map(\.outcome) == [.failed(reason: .invalidPlan), .failed(reason: .decoding)])

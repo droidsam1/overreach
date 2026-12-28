@@ -10,11 +10,13 @@ extension PlanImportModel {
         case failure(String, DiagnosticFailure)
     }
 
+    var waitingForReview: Bool { isReading || preview != nil || errorMessage != nil }
+
     public var hasDeferredInput: Bool { !deferredInputs.isEmpty }
 
     /// The presenter calls this after dismissal so two replies never share a preview.
     public func readNextInput() async {
-        guard !isReading, preview == nil, errorMessage == nil, hasDeferredInput else { return }
+        guard !waitingForReview, hasDeferredInput else { return }
         switch deferredInputs.removeFirst() {
         case let .text(text): await read(text: text)
         case let .failure(message, reason): await fileFailure(message, reason: reason)
@@ -93,7 +95,7 @@ extension PlanImportModel {
     }
 
     private func fileFailure(_ message: String, reason: DiagnosticFailure) async {
-        guard !isReading else {
+        guard !waitingForReview else {
             deferredInputs.append(.failure(message, reason))
             return
         }

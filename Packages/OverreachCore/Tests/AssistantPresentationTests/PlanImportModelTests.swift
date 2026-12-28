@@ -115,8 +115,10 @@ struct PlanImportModelTests {
         await model.readClipboard(answer)
         #expect(model.preview?.canImport == true)
         #expect(try await store.allRoutines().isEmpty)
+        model.cancel()
         await model.readClipboard("   ")
         #expect(model.preview?.issues.first?.contains("No plan found") == true)
+        model.cancel()
         await model.readClipboard("garbage")
         #expect(model.preview?.correction != nil)
     }
@@ -178,6 +180,7 @@ struct PlanImportModelTests {
     @Test func rejectsEmptyAndOversizedPlanFiles() async {
         let (model, _) = makeModel()
         let emptyAccepted = await model.read(fileData: Data(), filenameExtension: "overreach")
+        model.dismissError()
         let oversizedAccepted = await model.read(
             fileData: Data(repeating: 0, count: PlanImportModel.maximumFileBytes + 1), filenameExtension: "overreach"
         )

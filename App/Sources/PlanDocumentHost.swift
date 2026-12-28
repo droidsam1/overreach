@@ -72,26 +72,22 @@ struct PlanDocumentHost<Content: View>: View {
     private func presentNext() {
         guard scenePhase == .active, !blocked, !handlingRequest, !showingResult, !importer.isReading,
               !importer.isShowingPreview, importer.errorMessage == nil else { return }
-        let defaults = UserDefaults.standard
         if importer.hasDeferredInput {
             handlingRequest = true
             Task {
                 defer { handlingRequest = false }
                 await importer.readNextInput()
             }
-        } else if let kind = pendingIntent {
-            pendingIntent = nil
+        } else if let request = PlanShortcutQueue().takeNext() {
             handlingRequest = true
             Task {
                 defer { handlingRequest = false }
-                if kind == PlanImportModel.clipboardIntentKind {
+                switch request {
+                case .clipboard:
                     await importer.readClipboard(UIPasteboard.general.string)
-                } else if let path = defaults.string(forKey: PlanImportModel.pendingIntentFilePathKey) {
-                    defaults.removeObject(forKey: PlanImportModel.pendingIntentFilePathKey)
-                    defer { try? FileManager.default.removeItem(atPath: path) }
-                    await importer.readPlanFile(URL(fileURLWithPath: path), openedExternally: false)
-                } else {
-                    await importer.fileCouldNotBeOpened()
+                case let .file(url):
+                    defer { try? FileManager.default.removeItem(at: url) }
+                    await importer.readPlanFile(url, openedExternally: false)
                 }
             }
         } else if let url = container.takePlanDocument() {
