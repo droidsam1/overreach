@@ -22,15 +22,17 @@ extension TodayModel {
 
     /// Accepts the proposed deload: a deload week from today. It also resets "weeks since the last deload".
     public func acceptDeload(now: Date = .now) async {
-        guard let profiles, var profile = try? await profiles.profile() else { return }
+        guard let profiles else { return }
         let today = CalendarDay(now, calendar: calendar)
         let plan = deloadPlan
-        profile.deloads.append(DeloadRecord(
+        let record = DeloadRecord(
             start: today, days: plan.durationDays, forLifeStress: plan == .stressAware ? true : nil,
             followUp: DeloadFollowUp(acceptedOn: today)
-        ))
-        profile.deloadPostponedUntil = nil
-        try? await profiles.save(profile)
+        )
+        try? await profiles.updateProfile { profile in
+            profile.deloads.append(record)
+            profile.deloadPostponedUntil = nil
+        }
         await load(now: now)
     }
 
@@ -56,22 +58,21 @@ extension TodayModel {
 
     /// Hides the proposal for a week. It comes back then if training and recovery still suggest it.
     public func postponeDeload(now: Date = .now) async {
-        guard let profiles, var profile = try? await profiles.profile() else { return }
-        profile.deloadPostponedUntil = CalendarDay(now, calendar: calendar).adding(days: 6, calendar: calendar)
-        try? await profiles.save(profile)
+        guard let profiles else { return }
+        let until = CalendarDay(now, calendar: calendar).adding(days: 6, calendar: calendar)
+        guard (try? await profiles.updateProfile { $0.deloadPostponedUntil = until }) != nil else { return }
         deloadAdvice = nil
     }
 
     /// Answers whether a detected break counted as a deload, as Plan does (ADR-0029). A yes resets the deload
     /// interval; a no lets the proposal through.
     public func reviewBreak(accepted: Bool, now: Date = .now) async {
-        guard let profiles, case let .confirmBreak(period) = deloadAdvice?.state,
-              var profile = try? await profiles.profile() else { return }
-        profile.recordDeloadDecision(DeloadDecision(
+        guard let profiles, case let .confirmBreak(period) = deloadAdvice?.state else { return }
+        let decision = DeloadDecision(
             start: period.start, end: period.end, reason: period.reason, accepted: accepted,
             discipline: period.discipline
-        ))
-        try? await profiles.save(profile)
+        )
+        try? await profiles.updateProfile { $0.recordDeloadDecision(decision) }
         await load(now: now)
     }
 

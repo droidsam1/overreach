@@ -43,9 +43,7 @@ extension WorkoutModel {
     public func setEffortScale(_ scale: EffortScale) async {
         guard scale != effortScale else { return }
         applyEffortScale(scale)
-        guard let profiles, var profile = try? await profiles.profile() else { return }
-        profile.effortScale = scale
-        try? await profiles.save(profile)
+        try? await profiles?.updateProfile { $0.effortScale = scale }
     }
 
     public func start(name: String = L10n.text("Workout")) {

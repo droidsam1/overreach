@@ -167,10 +167,11 @@ extension TodayModel {
     }
 
     private func setRest(_ rest: Bool, now: Date) async {
-        guard let profiles, var profile = try? await profiles.profile() else { return }
+        guard let profiles else { return }
         let today = CalendarDay(now, calendar: calendar)
-        if rest { profile.logRest(on: today) } else { profile.undoRest(on: today) }
-        guard (try? await profiles.save(profile)) != nil else { return }
+        guard (try? await profiles.updateProfile { profile in
+            if rest { profile.logRest(on: today) } else { profile.undoRest(on: today) }
+        }) != nil else { return }
         restLoggedToday = rest
     }
 }

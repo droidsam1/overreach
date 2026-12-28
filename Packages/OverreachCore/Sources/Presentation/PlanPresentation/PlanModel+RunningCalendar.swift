@@ -4,6 +4,8 @@ import Foundation
 import PresentationKit
 import TrainingServices
 
+private struct ProfileChangedMeanwhile: Error {}
+
 extension PlanModel {
     public var upcomingRunningEntries: [RunningCalendarRow] {
         let today = CalendarDay(clock(), calendar: calendar)
@@ -144,14 +146,25 @@ extension PlanModel {
         isSavingProfile = true
         defer { isSavingProfile = false }
         do {
-            var updated = try await profiles.profile()
-            guard var goal = updated.goal, goal.kind == .hybrid, change(&goal) else { return false }
-            updated.goal = goal
-            try await profiles.save(updated)
-            savedChangeCount += 1
-            profile = updated
-            errorMessage = nil
-            return true
+            // `change` needs this model, so it runs here and commits only if nobody wrote meanwhile.
+            while true {
+                let read = try await profiles.profile()
+                var updated = read
+                guard var goal = updated.goal, goal.kind == .hybrid, change(&goal) else { return false }
+                updated.goal = goal
+                do {
+                    try await profiles.updateProfile { [updated] stored in
+                        guard stored == read else { throw ProfileChangedMeanwhile() }
+                        stored = updated
+                    }
+                } catch is ProfileChangedMeanwhile {
+                    continue
+                }
+                savedChangeCount += 1
+                profile = updated
+                errorMessage = nil
+                return true
+            }
         } catch {
             errorMessage = L10n.text("Could not save your plan. Try again.")
             return false
