@@ -33,6 +33,7 @@ public final class WorkoutModel {
     /// remembers it so the plan knows which session comes next.
     public internal(set) var sessionRoutine: Routine?
     var rotationRPECap: Double?
+    var usesLightLoad = false
     var rotationCap: RotationAdjustment.Outcome?
     var startsFromRotationHistory = false
     var workoutDose: WorkoutDose?

@@ -16,7 +16,8 @@ extension WorkoutModel {
         let focus = priorityStrengthLifts.contains(original.exercise.id) ? TrainingFocus.strength : focus
         let now = clock()
         let sessions = await recentSessions(now: now)
-        let context = Preparation(routine: nil, focus: focus, dose: sessionDose, cap: rotationRPECap, primed: true)
+        let context = Preparation(routine: nil, focus: focus, dose: sessionDose, cap: rotationRPECap, primed: true,
+                                  scaleLightLoad: usesLightLoad)
         var replacement = await prepare(substitute, id: UUID(), context: context, sessions: sessions, now: now)
         let comparable = substitute.equipment != .bodyweight
             && ExerciseExposure.history(of: substitute.id, in: sessions).count >= 2
