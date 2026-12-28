@@ -49,15 +49,19 @@ public enum StrengthMetrics {
         var result: [MuscleGroup: Double] = [:]
         for entry in session.entries {
             guard let exercise = exercises[entry.exerciseID] else { continue }
-            let counted = entry.sets.filter { set in
-                guard set.isWorking else { return false }
-                guard let rpe = set.rpe else { return true }
-                return rpe >= minimumRPE
-            }.count
+            let counted = effectiveSetCount(in: entry.sets, minimumRPE: minimumRPE)
             guard counted > 0 else { continue }
             addEffectiveSets(Double(counted), for: exercise, to: &result)
         }
         return result
+    }
+
+    public static func effectiveSetCount(in sets: [WorkoutSet], minimumRPE: Double = minimumEffectiveSetRPE) -> Int {
+        sets.filter { set in
+            guard set.isWorking else { return false }
+            guard let rpe = set.rpe else { return true }
+            return rpe >= minimumRPE
+        }.count
     }
 
     public static func addEffectiveSets(
