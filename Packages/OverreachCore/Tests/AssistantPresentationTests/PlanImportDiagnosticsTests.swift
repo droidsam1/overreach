@@ -1,0 +1,169 @@
+import AssistantPresentation
+import Domain
+import Fixtures
+import Foundation
+import Testing
+
+private actor PlanJournal: DiagnosticSink {
+    private(set) var events: [DiagnosticEvent] = []
+    func record(_ event: DiagnosticEvent) async { events.append(event) }
+}
+
+private actor FailingPlanRoutines: RoutineRepository {
+    let store: TestStore
+    var failRead = false
+    var failSave = false
+    init(_ store: TestStore) { self.store = store }
+    func configure(read: Bool = false, save: Bool = false) { failRead = read; failSave = save }
+    func allRoutines() async throws -> [Routine] {
+        if failRead { throw CocoaError(.fileReadNoPermission) }
+        return try await store.allRoutines()
+    }
+    func save(_ routine: Routine) async throws {
+        if failSave { throw CocoaError(.fileWriteNoPermission) }
+        try await store.save(routine)
+    }
+    func deleteRoutine(id: UUID) async throws { try await store.deleteRoutine(id: id) }
+}
+
+private actor FailingPlanProfile: ProfileRepository {
+    func profile() async throws -> AthleteProfile { throw CocoaError(.fileReadNoPermission) }
+    func save(_ profile: AthleteProfile) async throws { throw CocoaError(.fileWriteNoPermission) }
+}
+
+@MainActor
+struct PlanImportDiagnosticsTests {
+    private let squat = Exercise(name: "Squat (Barbell)", primaryMuscles: [.quadriceps], equipment: .barbell)
+    private let answer = """
+        {"format":"overreach.plan","version":1,"routines":[
+            {"id":"private-id","name":"Private routine","focus":"strength","exercises":["Squat (Barbell)"]}
+        ]}
+        """
+
+    @Test func retryAfterFileFailureClearsStaleStateAndNeverRecordsContents() async throws {
+        let store = TestStore(exercises: [squat])
+        let journal = PlanJournal()
+        let model = PlanImportModel(exercises: store, routines: store, progression: store, diagnostics: journal)
+        await model.read(text: answer)
+        #expect(model.preview?.canImport == true)
+        #expect(await model.confirm())
+        #expect(model.resultMessage != nil)
+        await model.fileCouldNotBeOpened()
+        #expect(model.resultMessage == nil)
+        #expect(model.errorMessage == "Could not open that file.")
+        model.dismissError()
+        #expect(model.errorMessage == nil)
+        await model.read(fileData: Data(answer.utf8))
+        #expect(model.preview?.canImport == true)
+        #expect(model.errorMessage == nil)
+        #expect(await model.confirm())
+        #expect(try await store.allRoutines().count == 1)
+        let events = await journal.events
+        #expect(events.map(\.operation) == [.planPreview, .planImport, .planPreview, .planPreview, .planImport])
+        #expect(events.map(\.outcome) == [
+            .succeeded, .succeeded, .failed(reason: .decoding), .succeeded, .succeeded
+        ])
+        let encoded = try #require(String(data: JSONEncoder().encode(events), encoding: .utf8))
+        #expect(!encoded.contains("Private routine"))
+        #expect(!encoded.contains("private-id"))
+        #expect(!encoded.contains("Squat"))
+    }
+
+    @Test func invalidInputDropsAnEarlierPreviewAndCannotSave() async throws {
+        let store = TestStore(exercises: [squat])
+        let journal = PlanJournal()
+        let model = PlanImportModel(exercises: store, routines: store, progression: store, diagnostics: journal)
+        await model.read(text: answer)
+        await model.fileSizeInvalid()
+        #expect(model.preview == nil)
+        #expect(model.errorMessage == "Choose a non-empty plan file smaller than 1 MB.")
+        #expect(!(await model.confirm()))
+        #expect(try await store.allRoutines().isEmpty)
+        await model.read(text: "not JSON")
+        #expect(model.preview?.canImport == false)
+        #expect(!(await model.confirm()))
+        #expect(try await store.allRoutines().isEmpty)
+        #expect(await journal.events.map(\.outcome) == [
+            .succeeded, .failed(reason: .invalidPlan), .failed(reason: .invalidPlan),
+            .failed(reason: .decoding), .failed(reason: .invalidPlan)
+        ])
+    }
+
+    @Test func failedSaveKeepsPreviewAndCanBeRetried() async throws {
+        let store = TestStore(exercises: [squat])
+        let routines = FailingPlanRoutines(store)
+        let journal = PlanJournal()
+        let model = PlanImportModel(exercises: store, routines: routines, progression: store, diagnostics: journal)
+        await model.read(text: answer)
+        await routines.configure(save: true)
+        #expect(!(await model.confirm()))
+        #expect(model.preview?.canImport == true)
+        #expect(model.errorMessage != nil)
+        #expect(try await store.allRoutines().isEmpty)
+        await routines.configure()
+        #expect(await model.confirm())
+        #expect(model.errorMessage == nil)
+        #expect(await journal.events.map(\.outcome) == [.succeeded, .failed(reason: .persistence), .succeeded])
+    }
+
+    @Test func failedProfileReadDoesNotUseAnEmptyProfile() async throws {
+        let store = TestStore(exercises: [squat])
+        let journal = PlanJournal()
+        let model = PlanImportModel(exercises: store, routines: store, progression: store,
+                                    profiles: FailingPlanProfile(), diagnostics: journal)
+        await model.read(text: answer)
+        #expect(model.preview == nil)
+        #expect(model.errorMessage != nil)
+        #expect(!(await model.confirm()))
+        #expect(try await store.allRoutines().isEmpty)
+        #expect(await journal.events.map(\.outcome) == [.failed(reason: .persistence), .failed(reason: .invalidPlan)])
+    }
+
+    @Test(arguments: ["json", "overreach"])
+    func missingRoutineIsReportedWithoutWriting(_ ext: String) async throws {
+        let store = TestStore(exercises: [squat])
+        let journal = PlanJournal()
+        let model = PlanImportModel(exercises: store, routines: store, progression: store,
+                                    profiles: store, diagnostics: journal)
+        let plan = """
+            {"format":"overreach.plan","version":2,"mode":"extend","blocks":[
+                {"focus":"mixed","weeks":1,"routines":["Private missing"],"isDeload":true},
+                {"focus":"mixed","weeks":1,"routines":["Private missing"],"isDeload":true}
+            ]}
+            """
+        #expect(await model.read(fileData: Data(plan.utf8), filenameExtension: ext))
+        #expect(model.preview?.issues.first?.contains("Private missing") == true)
+        #expect(model.preview?.correction != nil)
+        #expect(model.preview?.canImport == false)
+        #expect(await journal.events.map(\.outcome) == [.failed(reason: .missingRoutine)])
+        #expect(!(await model.confirm()))
+        #expect(try await store.allRoutines().isEmpty)
+        #expect(try await store.profile().declaredBlocks.isEmpty)
+    }
+
+    @Test func cancellingClearsPreviousMessages() async {
+        let store = TestStore(exercises: [squat])
+        let model = PlanImportModel(exercises: store, routines: store, progression: store)
+        await model.read(text: answer)
+        #expect(await model.confirm())
+        model.isShowingPreview = false
+        #expect(model.resultMessage != nil)
+        model.cancel()
+        #expect(model.resultMessage == nil)
+        await model.fileCouldNotBeOpened()
+        model.cancel()
+        #expect(model.errorMessage == nil)
+    }
+
+    @Test func fileFailuresDistinguishWrongTypeAndUnreadableBytes() async {
+        let store = TestStore(exercises: [squat])
+        let journal = PlanJournal()
+        let model = PlanImportModel(exercises: store, routines: store, progression: store, diagnostics: journal)
+        #expect(!(await model.read(fileData: Data("{}".utf8), filenameExtension: "json")))
+        #expect(model.errorMessage ==
+            "This file is not an Overreach plan. Choose a .overreach file or JSON with its format.")
+        #expect(!(await model.read(fileData: Data([0xff]), filenameExtension: "overreach")))
+        #expect(model.errorMessage == "Could not open that file.")
+        #expect(await journal.events.map(\.outcome) == [.failed(reason: .invalidPlan), .failed(reason: .decoding)])
+    }
+}

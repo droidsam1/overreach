@@ -91,6 +91,7 @@ public final class PlanImportModel {
     }
 
     public internal(set) var preview: Preview?
+    public private(set) var isReading = false
     /// "Imported 2 routines and 3 exercise settings."
     public internal(set) var resultMessage: String?
     public internal(set) var errorMessage: String?
@@ -100,7 +101,7 @@ public final class PlanImportModel {
     /// Drives the preview sheet; dismissing it cancels the import.
     public var isShowingPreview: Bool {
         get { preview != nil }
-        set { if !newValue { cancel() } }
+        set { if !newValue && preview != nil { cancel() } }
     }
 
     private var pending: PlanImport?
@@ -112,6 +113,7 @@ public final class PlanImportModel {
     /// Where recorded runs come from, for the single-session ceiling of imported runs.
     let runSources: [any MetricsSource]
     private let backup: (any BackupService)?
+    let diagnostics: any DiagnosticSink
     let clock: @Sendable () -> Date
     let calendar: Calendar
     var format: Format
@@ -124,6 +126,7 @@ public final class PlanImportModel {
         profiles: (any ProfileRepository)? = nil,
         runSources: [any MetricsSource] = [],
         backup: (any BackupService)? = nil,
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal(),
         clock: @escaping @Sendable () -> Date = { Date() },
         calendar: Calendar = .current,
         format: Format = Format()
@@ -134,6 +137,7 @@ public final class PlanImportModel {
         self.profiles = profiles
         self.runSources = runSources
         self.backup = backup
+        self.diagnostics = diagnostics
         self.clock = clock
         self.calendar = calendar
         self.format = format
@@ -141,34 +145,39 @@ public final class PlanImportModel {
 
     /// Reads pasted text (the AI's whole answer is fine).
     public func read(text: String) async {
-        resultMessage = nil
-        errorMessage = nil
+        guard !isReading else { return }
+        isReading = true
+        defer { isReading = false }
+        resetReadState()
+        let attempt = DiagnosticAttempt(.planPreview, sink: diagnostics, now: clock)
         var planned: PlanImport
-        let profile = try? await profiles?.profile()
+        var profile: AthleteProfile?
         switch PlanMessageReader.read(text) {
         case let .failure(failure):
             planned = PlanImporter.failed(failure)
         case let .success(message):
             do {
+                profile = try await profiles?.profile()
+                let allExercises = try await exercises.allExercises()
+                let allRoutines = try await routines.allRoutines()
                 planned = PlanImporter.plan(
                     message,
-                    exercises: try await exercises.allExercises(),
-                    routines: try await routines.allRoutines(),
+                    exercises: allExercises,
+                    routines: allRoutines,
                     settings: try await progression.allProgressionSettings(),
                     profile: profile,
                     recentRuns: await recentRuns(),
                     today: CalendarDay(clock(), calendar: calendar),
                     calendar: calendar
                 )
-                exerciseNames = Dictionary(
-                    (try await exercises.allExercises()).map { ($0.id, $0.displayName) },
-                    uniquingKeysWith: { first, _ in first }
-                )
-                routineNames = Dictionary(
-                    (try await routines.allRoutines()).map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first }
-                ).merging(planned.routines.map { ($0.routine.id, $0.routine.name) }) { _, new in new }
+                exerciseNames = Dictionary(allExercises.map { ($0.id, $0.displayName) },
+                                           uniquingKeysWith: { first, _ in first })
+                routineNames = Dictionary(allRoutines.map { ($0.id, $0.name) },
+                                          uniquingKeysWith: { first, _ in first })
+                    .merging(planned.routines.map { ($0.routine.id, $0.routine.name) }) { _, new in new }
             } catch {
                 errorMessage = L10n.text("Could not read your exercises and routines. Try again.")
+                await attempt.finish(.failed(reason: .persistence))
                 return
             }
         }
@@ -179,10 +188,20 @@ public final class PlanImportModel {
             planned.issues.append(.invalidValue(field: "goal", value: "present", expected: "no goal or runs"))
         }
         if let profile { format.weightUnit = profile.weightUnit }
+        let failure = Self.diagnosticFailure(for: planned)
+        await attempt.finish(failure.map { .failed(reason: $0) } ?? .succeeded)
         pending = planned
         outcome = planned.outcome(over: profile, today: CalendarDay(clock(), calendar: calendar), calendar: calendar)
         preview = makePreview(planned)
     }
+
+    func resetReadState() {
+        cancel()
+        exerciseNames = [:]
+        routineNames = [:]
+    }
+
+    public func dismissError() { errorMessage = nil }
 
     /// Reads clipboard text only in response to an explicit paste or Shortcut action.
     public func readClipboard(_ text: String?) async {
@@ -211,47 +230,15 @@ public final class PlanImportModel {
         await read(text: texts.joined(separator: "\n"))
     }
 
-    public func read(fileData: Data) async {
-        guard !fileData.isEmpty, fileData.count <= Self.maximumFileBytes else {
-            fileCouldNotBeOpened()
-            return
-        }
-        guard let text = String(data: fileData, encoding: .utf8) else {
-            fileCouldNotBeOpened()
-            return
-        }
-        await read(text: text)
-    }
-
-    /// Reads an opened document only when its extension and JSON header identify it as an Overreach plan.
-    public func read(fileData: Data, filenameExtension: String) async -> Bool {
-        let ext = filenameExtension.lowercased()
-        guard ["overreach", "json", "txt"].contains(ext), !fileData.isEmpty,
-              fileData.count <= Self.maximumFileBytes,
-              let text = String(data: fileData, encoding: .utf8),
-              Self.isPlanDocument(text, filenameExtension: ext) else { return false }
-        await read(text: text)
-        return true
-    }
-
-    public static func isPlanDocument(_ text: String, filenameExtension: String) -> Bool {
-        guard ["overreach", "json", "txt"].contains(filenameExtension.lowercased()),
-              let data = text.data(using: .utf8), data.count <= maximumFileBytes else { return false }
-        if filenameExtension.lowercased() == "overreach" { return true }
-        struct Header: Decodable { let format: String? }
-        guard let header = try? JSONDecoder().decode(Header.self, from: data),
-              let format = header.format else { return false }
-        return format.hasPrefix("overreach.")
-    }
-
-    public func fileCouldNotBeOpened() {
-        errorMessage = L10n.text("Could not open that file.")
-    }
-
     /// Saves the previewed changes. Returns `false` if there was nothing valid to save or saving failed.
     @discardableResult
     public func confirm() async -> Bool {
-        guard let pending, pending.canImport else { return false }
+        let attempt = DiagnosticAttempt(.planImport, sink: diagnostics, now: clock)
+        guard let pending, pending.canImport else {
+            await attempt.finish(.failed(reason: .invalidPlan))
+            return false
+        }
+        errorMessage = nil
         do {
             for change in pending.routines {
                 try await routines.save(change.routine)
@@ -268,9 +255,12 @@ public final class PlanImportModel {
             }
         } catch {
             errorMessage = L10n.text("Could not save everything. Import the answer again to finish.")
+            await attempt.finish(.failed(reason: .persistence))
             return false
         }
+        await attempt.finish(.succeeded)
         await backup?.backUpIfConfigured(now: clock())
+        cancel()
         resultMessage = pending.goal != nil || !pending.runs.isEmpty
             ? L10n.format(
                 "Imported {1} routines, {2} exercise settings, {3} blocks, {4} run changes and your goal.",
@@ -284,11 +274,12 @@ public final class PlanImportModel {
                 "Imported {1} routines, {2} exercise settings and a plan of {3} blocks.",
                 pending.routines.count, pending.settings.count, pending.blocks.count
             )
-        cancel()
         return true
     }
 
     public func cancel() {
+        resultMessage = nil
+        errorMessage = nil
         pending = nil
         outcome = nil
         preview = nil

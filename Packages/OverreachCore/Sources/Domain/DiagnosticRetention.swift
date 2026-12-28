@@ -15,9 +15,18 @@ public enum DiagnosticRetention {
         var kept: [DiagnosticEvent] = []
         var encoded: [Data] = []
         var size = 2  // the brackets
+        var deniedHealthOperations = Set<DiagnosticOperation>()
         for event in events.reversed() {
             let age = now.timeIntervalSince(event.date)
             guard age <= maximumAge, age >= -clockTolerance, let data = try? encoder.encode(event) else { continue }
+            // Background Health queries can repeat the same denial many times during a single screen load.
+            if event.outcome == .failed(reason: .permissionDenied) {
+                switch event.operation {
+                case .healthRead, .healthWrite, .healthDelete, .healthAuthorization:
+                    guard deniedHealthOperations.insert(event.operation).inserted else { continue }
+                default: break
+                }
+            }
             let added = data.count + (encoded.isEmpty ? 0 : 1)  // the comma
             guard size + added <= maximumBytes else { break }
             size += added

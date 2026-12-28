@@ -50,6 +50,20 @@ struct DiagnosticsModelTests {
         #expect(!relaunched.clearFailed)
     }
 
+    @Test func planFailuresHaveSpecificFilterableLabels() async {
+        let journal = JournalFixture()
+        await DiagnosticAttempt(.planPreview, sink: journal).finish(.failed(reason: .missingRoutine))
+        await DiagnosticAttempt(.planImport, sink: journal).finish(.failed(reason: .persistence))
+        let model = DiagnosticsModel(journal: journal, build: "1", system: "18")
+        await model.load()
+        model.filter(.planPreview)
+        #expect(model.report.contains("Plan preview · Failed: Missing routine"))
+        #expect(!model.report.contains("Plan import"))
+        model.filter(.planImport)
+        #expect(model.report.contains("Plan import · Failed: Storage error"))
+        #expect(!model.report.contains("Plan preview"))
+    }
+
     @Test func failedClearKeepsThePreview() async {
         let journal = JournalFixture()
         await journal.record(DiagnosticEvent(

@@ -9,12 +9,14 @@ public enum DiagnosticOperation: String, Codable, CaseIterable, Sendable {
     case workoutDraftSave, workoutCompletion, restAlert
     case garminCredentials, garminRequest, garminParsing, garminPersistence
     case healthAuthorization, healthDelete
+    case planPreview, planImport
 }
 
 /// Why an operation failed. Callers map errors to a case; error text is never stored.
 public enum DiagnosticFailure: String, Codable, CaseIterable, Sendable {
     case notConfigured, unauthorized, permissionDenied, rateLimited, transport, decoding, persistence
     case unavailable, unknown
+    case invalidPlan, missingRoutine
 }
 
 public enum DiagnosticOutcome: Codable, Hashable, Sendable {

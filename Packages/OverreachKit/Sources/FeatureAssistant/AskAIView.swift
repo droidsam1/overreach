@@ -190,16 +190,18 @@ public struct AskAIView: View {
             await chat.refreshConfiguration()
         }
         .fileImporter(isPresented: $isPickingFile, allowedContentTypes: [.json, .plainText, .text]) { result in
-            readPicked(result)
+            Task {
+                switch result {
+                case let .success(url): await importer.readPlanFile(url, openedExternally: false)
+                case .failure: await importer.fileCouldNotBeOpened()
+                }
+            }
         }
         .sheet(isPresented: $showsChat) {
             TrainingChatView(chat: chat, report: model)
         }
         .sheet(isPresented: $showsPreview) {
             reportPreview
-        }
-        .sheet(isPresented: $importer.isShowingPreview) {
-            PlanImportPreviewView(model: importer)
         }
     }
 
@@ -225,7 +227,6 @@ public struct AskAIView: View {
                         Task { @MainActor in
                             await importer.read(pasted: texts)
                             hasClipboardReply = false
-                            importer.isShowingPreview = true
                         }
                     }
                     .accessibilityLabel("Import copied reply")
@@ -261,20 +262,6 @@ public struct AskAIView: View {
         }
     }
 
-    private func readPicked(_ result: Result<URL, any Error>) {
-        guard case let .success(url) = result else {
-            importer.fileCouldNotBeOpened()
-            return
-        }
-        let accessing = url.startAccessingSecurityScopedResource()
-        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else {
-            importer.fileCouldNotBeOpened()
-            return
-        }
-        Task { await importer.read(fileData: data) }
-    }
-
     private func copy(_ text: String) {
         copyToClipboard(text)
         didCopy = true
@@ -287,6 +274,7 @@ public struct PlanImportPreviewView: View {
     @State private var showsAssistantPicker = false
     @Environment(\.openURL) private var openURL
     @State private var didCopyCorrection = false
+    @State private var isSaving = false
     @State private var note = ""
     @State private var didCopyRevision = false
 
@@ -304,11 +292,11 @@ public struct PlanImportPreviewView: View {
                 if let preview = model.preview {
                     if !preview.issues.isEmpty || !preview.warnings.isEmpty {
                         Section {
-                            ForEach(preview.issues, id: \.self) { issue in
-                                InlineNotice(Text(issue), tone: .critical)
+                            ForEach(preview.issues.indices, id: \.self) { index in
+                                InlineNotice(Text(preview.issues[index]), tone: .critical)
                             }
-                            ForEach(preview.warnings, id: \.self) { warning in
-                                InlineNotice(Text(warning), tone: .caution)
+                            ForEach(preview.warnings.indices, id: \.self) { index in
+                                InlineNotice(Text(preview.warnings[index]), tone: .caution)
                             }
                             if let correction = preview.correction {
                                 Button {
@@ -421,17 +409,29 @@ public struct PlanImportPreviewView: View {
                 Button("Open Claude") { openAssistant(PlanImportModel.correctionAssistantURLs[1]) }
                 Button("Cancel", role: .cancel) {}
             } message: { Text("The correction is copied. Choose the assistant app to return to.") }
+            .alert("Could not save the plan", isPresented: Binding(
+                get: { model.errorMessage != nil }, set: { if !$0 { model.dismissError() } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(model.errorMessage ?? "") }
+            .interactiveDismissDisabled(isSaving)
             .navigationTitle("AI plan")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { model.cancel() }
+                    Button("Cancel") { model.cancel() }.disabled(isSaving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Import") { Task { await model.confirm() } }
-                        .disabled(!(model.preview?.canImport ?? false))
+                    Button("Import") {
+                        isSaving = true
+                        Task {
+                            await model.confirm()
+                            isSaving = false
+                        }
+                    }
+                    .disabled(isSaving || !(model.preview?.canImport ?? false))
                 }
             }
         }
