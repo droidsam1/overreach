@@ -994,7 +994,9 @@ Public Health 19:14048 (meta-analysis, older adults). Reviewed 2026-11-19.
 ### `return-session-dose` — heuristic
 
 An optional first session after a detected strength break lowers target RPE by one, keeps the routine and rep
-targets, and calculates corresponding loads through the existing load model. The athlete must accept it.
+targets, and calculates corresponding loads through the existing load model. The athlete must accept it. It is not
+offered during an accepted deload or a planned week with fewer sets or easier efforts, where it would be the harder
+session.
 This is a product starting option, not a validated return protocol. Halonen's ten-week detraining trial in
 previously untrained adults supports recovery of adaptations with retraining, but does not establish a safe
 dose, a one-RPE reduction, or a ramp length after a short vacation. Coleman tested complete cessation during

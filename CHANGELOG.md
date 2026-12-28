@@ -80,8 +80,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   exercise, also after reopening the app (#1073).
 - Choosing the original targets on a light day keeps the deload week or planned week adjustment when targets are
   rebuilt, and the deload notice stays (#1077).
-- Declining the return-after-break session starts the routine with that week's deload or planned adjustment, as a
-  plain start does (#1080).
+- The return-after-break session is no longer offered in a deload week or a planned week with fewer sets or easier
+  efforts, where it was harder than the routine itself. In other planned weeks, declining it keeps that week's
+  adjustment (#1080).
 - The hybrid calendar shows completed lifts and missed assignments using the same rules as the week strip (#952).
 - A strength workout recorded by a watch on a day with no planned lift no longer reads as unlogged rest, and the
   Today and Plan week strips and the hybrid calendar show it alike, together with any recorded run (#951).

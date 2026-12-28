@@ -13,39 +13,56 @@ private final class DraftStore: WorkoutDraftStore {
 }
 
 @MainActor
-@Suite("Declining the return-after-break session")
+@Suite("Return-after-break session and the week's dose")
 struct ReturnSessionChoiceTests {
     private let day = CalendarDay(year: 2026, month: 12, day: 22)
     private let squat = Exercise(name: "Back Squat", primaryMuscles: [.quadriceps], equipment: .barbell)
 
-    enum WeekDose: CaseIterable {
-        case deload, plannedWeek
+    enum ReducedWeek: CaseIterable {
+        case deload, fewerSets, easierEfforts
     }
 
-    @Test(arguments: WeekDose.allCases, [false, true])
-    func originalMatchesAPlainStart(_ week: WeekDose, resumed: Bool) async throws {
+    @Test(arguments: ReducedWeek.allCases)
+    func aReducedWeekOffersNoReturnSession(_ week: ReducedWeek) async throws {
         let routine = routine
         let store = store()
         var profile = AthleteProfile()
         switch week {
         case .deload:
             profile.deloads = [DeloadRecord(start: day, days: 7)]
-        case .plannedWeek:
-            profile.declaredBlocks = [TrainingBlock(
-                focus: .strength, start: day, plannedWeeks: 2, isDeclared: true,
-                weekAdjustments: [.init(week: 1, setsMultiplier: 0.5, rpeOffset: -2)]
-            )]
+        case .fewerSets:
+            profile = planned(.init(week: 1, setsMultiplier: 0.5))
+        case .easierEfforts:
+            profile = planned(.init(week: 1, rpeOffset: -2))
         }
         try await store.save(profile)
-        let routines = RoutinesModel(routines: store, exercises: store, profiles: store, workouts: store,
-                                     clock: { day.startDate() })
+        let routines = routinesModel(store)
+        await routines.load()
+        #expect(routines.returnAfterBreakDays == nil)
+
+        let plain = model(store, draft: DraftStore())
+        await plain.start(routine)
+        // A screen loaded before the week changed can still ask for the return session.
+        let stale = model(store, draft: DraftStore())
+        await stale.start(routine, returnAfterBreakDays: 21)
+
+        #expect(stale.routinePreview == nil)
+        #expect(stale.exercises.first?.target == plain.exercises.first?.target)
+    }
+
+    @Test(arguments: [false, true])
+    func decliningKeepsAHarderPlannedWeek(resumed: Bool) async throws {
+        let routine = routine
+        let store = store()
+        try await store.save(planned(.init(week: 1, setsMultiplier: 1.5)))
+        let routines = routinesModel(store)
         await routines.load()
         let daysOff = try #require(routines.returnAfterBreakDays)
 
         let plain = model(store, draft: DraftStore())
         await plain.start(routine)
         let target = try #require(plain.exercises.first?.target)
-        #expect(target.sets.count == 2)
+        #expect(target.sets.count == 6)
 
         let draft = DraftStore()
         var workout = model(store, draft: draft)
@@ -62,7 +79,17 @@ struct ReturnSessionChoiceTests {
         await workout.setSessionFocus(.hypertrophy)
 
         #expect(workout.exercises.first?.target.sets == target.sets)
-        #expect((workout.deloadNotice != nil) == (week == .deload))
+    }
+
+    private func planned(_ adjustment: TrainingBlock.WeekAdjustment) -> AthleteProfile {
+        AthleteProfile(declaredBlocks: [TrainingBlock(
+            focus: .strength, start: day, plannedWeeks: 2, isDeclared: true, weekAdjustments: [adjustment]
+        )])
+    }
+
+    private func routinesModel(_ store: TestStore) -> RoutinesModel {
+        RoutinesModel(routines: store, exercises: store, profiles: store, workouts: store,
+                      clock: { day.startDate() })
     }
 
     private var routine: Routine {

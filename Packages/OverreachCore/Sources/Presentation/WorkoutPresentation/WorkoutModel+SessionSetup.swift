@@ -158,6 +158,8 @@ extension WorkoutModel {
         if let variant = AdaptedRoutineTargets.variant(in: plannedWeek?.adjustment, routineID: routine.id) {
             return .variant(variant)
         }
+        // The caller's days can be stale: never offer the return session over a week that already reduces.
+        guard !currentDose.isReduced else { return nil }
         return returnAfterBreakDays.map { .returnAfterBreak(daysOff: $0) }
     }
 
