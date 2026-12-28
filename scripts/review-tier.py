@@ -29,6 +29,10 @@ OWNER_RULES = {
     ),
     # The Swift wire contract is spread across the module and its published JSON schemas.
     "AI exchange schemas": ("Packages/OverreachCore/Sources/AIExchange/*", "docs/schemas/*"),
+    "agent guardrails": (
+        "AGENTS.md", "CODING_STANDARDS.md", ".agents/*", ".claude/*", ".codex/*",
+        "scripts/hooks/*", "scripts/check-repo.py", "scripts/check-local.py",
+    ),
     "CI workflows": (".github/workflows/*",),
     "merge and claim": ("scripts/merge-pr.py", "scripts/claim-task.py", "scripts/check-task-claim.py"),
     "review gate inputs": ("scripts/review-tier.py", "scripts/review_record.py", "scripts/post-review.py",
