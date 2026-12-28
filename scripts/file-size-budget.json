@@ -4,7 +4,7 @@
   "Packages/OverreachCore/Sources/AIExchange/PlanImporter.swift": 578,
   "Packages/OverreachCore/Sources/AIExchange/PlanSchemaV2.swift": 952,
   "Packages/OverreachCore/Sources/Analytics/ReadinessRules.swift": 651,
-  "Packages/OverreachCore/Sources/Presentation/AssistantPresentation/PlanImportModel.swift": 518,
+  "Packages/OverreachCore/Sources/Presentation/AssistantPresentation/PlanImportModel.swift": 519,
   "Packages/OverreachCore/Sources/Presentation/HistoryPresentation/HistoryModel.swift": 595,
   "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayModel.swift": 613,
   "Packages/OverreachCore/Sources/Presentation/TrendsPresentation/RecoveryProgressModel.swift": 616,

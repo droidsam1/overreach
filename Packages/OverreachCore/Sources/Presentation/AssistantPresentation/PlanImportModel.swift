@@ -92,6 +92,7 @@ public final class PlanImportModel {
 
     public internal(set) var preview: Preview?
     public internal(set) var isReading = false
+    public var assistantModalPresented = false
     var deferredInputs: [DeferredInput] = []
     /// "Imported 2 routines and 3 exercise settings."
     public internal(set) var resultMessage: String?

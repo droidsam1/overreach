@@ -51,6 +51,36 @@ struct PlanImportDiagnosticsTests {
         ]}
         """
 
+    @Test func chatAcceptsOnlyOneSelectionWhileThePreviewIsLoading() async {
+        let store = TestStore(exercises: [squat])
+        let journal = PausingPlanJournal()
+        let model = PlanImportModel(exercises: store, routines: store, progression: store, diagnostics: journal)
+        let planner = ChatPlanner(importer: model, workouts: store)
+        let first = Task { await planner.preview(answer) }
+        while journal.pause == nil && model.errorMessage == nil { await Task.yield() }
+        #expect(planner.isPreparingPreview)
+        await planner.preview(answer.replacingOccurrences(of: "Private routine", with: "Other routine"))
+        journal.pause?.resume()
+        await first.value
+        #expect(!planner.isPreparingPreview)
+        #expect(!model.hasDeferredInput)
+        #expect(model.preview?.routines.first?.name == "Private routine")
+        #expect(journal.events.count == 1)
+    }
+
+    @Test func externalDocumentWaitsForAssistantDismissal() async {
+        let store = TestStore(exercises: [squat])
+        let model = PlanImportModel(exercises: store, routines: store, progression: store)
+        model.assistantModalPresented = true
+        #expect(!model.canPresentDocument)
+        model.assistantModalPresented = false
+        #expect(model.canPresentDocument)
+        await model.read(text: answer)
+        #expect(!model.canPresentDocument)
+        model.cancel()
+        #expect(model.canPresentDocument)
+    }
+
     @Test func alreadyDeliveredInputWaitsForThePreviousPreviewAndError() async throws {
         let store = TestStore(exercises: [squat])
         let journal = PausingPlanJournal()

@@ -21,6 +21,7 @@ struct PlanDocumentHost<Content: View>: View {
         content
             .onChange(of: container.pendingPlanDocuments, initial: true) { presentNext() }
             .onChange(of: pendingIntent) { if pendingIntent != nil { presentNext() } }
+            .onChange(of: importer.assistantModalPresented) { presentNext() }
             .onChange(of: blocked) { presentNext() }
             .onChange(of: handlingRequest) { if !handlingRequest { presentNext() } }
             .onChange(of: importer.isReading) { if !importer.isReading { presentNext() } }
@@ -35,7 +36,7 @@ struct PlanDocumentHost<Content: View>: View {
                     ProgressView("Reading plan…")
                         .padding()
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                } else if clipboardBanner && !handlingRequest {
+                } else if clipboardBanner && !handlingRequest && importer.canPresentDocument {
                     Button("Reply ready to import") {
                         clipboardBanner = false
                         Task { await importer.readClipboard(UIPasteboard.general.string) }
@@ -70,8 +71,8 @@ struct PlanDocumentHost<Content: View>: View {
     }
 
     private func presentNext() {
-        guard scenePhase == .active, !blocked, !handlingRequest, !showingResult, !importer.isReading,
-              !importer.isShowingPreview, importer.errorMessage == nil else { return }
+        guard scenePhase == .active, !blocked, !handlingRequest, !showingResult,
+              importer.canPresentDocument else { return }
         if importer.hasDeferredInput {
             handlingRequest = true
             Task {

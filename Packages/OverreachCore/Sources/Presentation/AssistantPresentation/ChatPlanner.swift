@@ -1,6 +1,7 @@
 import AIExchange
 import Domain
 import Foundation
+import Observation
 import PresentationKit
 import TrainingServices
 
@@ -18,7 +19,9 @@ public struct ChatPlan: Equatable, Sendable {
 /// Checks a plan from a chat reply with the ADR-0055 rules and hands an accepted one to the import preview
 /// (ADR-0074). It has its own importer, so the preview opens over the chat. Saving stays in `PlanImportModel`.
 @MainActor
+@Observable
 public final class ChatPlanner {
+    public private(set) var isPreparingPreview = false
     public let importer: PlanImportModel
     private let workouts: any WorkoutRepository
     /// How far back runs are read for the running checks.
@@ -66,6 +69,9 @@ public final class ChatPlanner {
 
     /// Opens the existing import preview, with the running checks added. Nothing is saved until the user confirms.
     public func preview(_ reply: String) async {
+        guard !isPreparingPreview else { return }
+        isPreparingPreview = true
+        defer { isPreparingPreview = false }
         guard let snapshot = try? await snapshot() else {
             importer.errorMessage = Self.unreadableData
             return

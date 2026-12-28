@@ -4,6 +4,11 @@ import Foundation
 import PresentationKit
 
 extension PlanImportModel {
+    /// The report, chat or file picker currently owns the presentation above Ask AI.
+    public func assistantDismissed() { assistantModalPresented = false }
+
+    public var canPresentDocument: Bool { !assistantModalPresented && !waitingForReview }
+
     /// A picker or paste callback already in flight can arrive while a different plan is loading.
     enum DeferredInput {
         case text(String)

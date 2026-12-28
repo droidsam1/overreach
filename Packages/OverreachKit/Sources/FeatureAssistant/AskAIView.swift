@@ -124,6 +124,7 @@ public struct AskAIView: View {
                 if chat.isConfigured, model.chatContext != nil {
                     Section {
                         Button("Chat with your server (Beta)", systemImage: "bubble.left.and.bubble.right") {
+                            importer.assistantModalPresented = true
                             showsChat = true
                         }
                     }
@@ -133,7 +134,10 @@ public struct AskAIView: View {
                         "Report confirmed. Changes to report options require a fresh confirmation.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    Button("Preview report", systemImage: "doc.text.magnifyingglass") { showsPreview = true }
+                    Button("Preview report", systemImage: "doc.text.magnifyingglass") {
+                        importer.assistantModalPresented = true
+                        showsPreview = true
+                    }
                         .disabled(model.previewMessage == nil)
                     if model.recommendsFile {
                         if let url = model.fileURL {
@@ -189,6 +193,7 @@ public struct AskAIView: View {
             await model.prepare()
             await chat.refreshConfiguration()
         }
+        .onChange(of: isPickingFile) { if !isPickingFile { importer.assistantModalPresented = false } }
         .fileImporter(isPresented: $isPickingFile, allowedContentTypes: [.json, .plainText, .text]) { result in
             Task {
                 switch result {
@@ -197,10 +202,10 @@ public struct AskAIView: View {
                 }
             }
         }
-        .sheet(isPresented: $showsChat) {
+        .sheet(isPresented: $showsChat, onDismiss: importer.assistantDismissed) {
             TrainingChatView(chat: chat, report: model)
         }
-        .sheet(isPresented: $showsPreview) {
+        .sheet(isPresented: $showsPreview, onDismiss: importer.assistantDismissed) {
             reportPreview
         }
     }
@@ -243,7 +248,10 @@ public struct AskAIView: View {
                     Label("Copy the reply format", systemImage: "curlybraces")
                 }
             }
-            Button("Import reply file…", systemImage: "folder") { isPickingFile = true }
+            Button("Import reply file…", systemImage: "folder") {
+                importer.assistantModalPresented = true
+                isPickingFile = true
+            }
                 .disabled(importer.isReading)
             Toggle("Show reply ready banner when returning to Overreach", isOn: $clipboardBannerEnabled)
             if let message = importer.errorMessage {
