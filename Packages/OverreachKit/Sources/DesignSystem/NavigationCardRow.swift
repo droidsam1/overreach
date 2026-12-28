@@ -24,7 +24,7 @@ public struct NavigationCardRow: View {
                     Text(title).font(.headline).foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let detail, !detail.isEmpty {
-                        Text(detail).font(.footnote).foregroundStyle(.secondary)
+                        Text(detail).font(.subheadline).foregroundStyle(.primary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

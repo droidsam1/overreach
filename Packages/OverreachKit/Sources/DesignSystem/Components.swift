@@ -26,15 +26,17 @@ public struct StatusLabel: View {
 public struct StatusBadge: View {
     private let title: String
     private let tone: StatusTone
+    private let font: Font
 
-    public init(title: String, tone: StatusTone) {
+    public init(title: String, tone: StatusTone, font: Font = .headline) {
         self.title = title
         self.tone = tone
+        self.font = font
     }
 
     public var body: some View {
         StatusLabel(title: title, tone: tone)
-            .font(.headline)
+            .font(font)
             .padding(.horizontal, Spacing.medium)
             .padding(.vertical, Spacing.small)
             .background(tone.color.opacity(0.15), in: .rect(cornerRadius: Radius.tile))

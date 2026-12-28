@@ -38,6 +38,7 @@ public struct PrimaryButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline.bold())
+            .foregroundColor(foreground)
             .foregroundStyle(foreground)
             .multilineTextAlignment(.center)
             .padding(.horizontal, Spacing.medium)

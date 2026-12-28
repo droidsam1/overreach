@@ -112,7 +112,7 @@ public struct SetNumberLabel: View {
         Group {
             if isWarmUp {
                 Text("W")
-                    .foregroundStyle(StatusTone.caution.accent)
+                    .foregroundStyle(Color.primary)
                     .accessibilityLabel("Warm-up set \(number)")
             } else {
                 Text("\(number)")

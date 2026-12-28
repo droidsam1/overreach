@@ -95,12 +95,15 @@ public struct WeekStrip: View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             HStack(spacing: Spacing.xSmall) {
                 ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
-                    if let onSelect {
-                        Button { onSelect(index) } label: { DayCell(day: day) }
-                            .buttonStyle(.plain)
-                    } else {
-                        DayCell(day: day)
+                    Group {
+                        if let onSelect {
+                            Button { onSelect(index) } label: { DayCell(day: day) }
+                                .buttonStyle(.plain)
+                        } else {
+                            DayCell(day: day)
+                        }
                     }
+                    .accessibilityIdentifier(["week.strip.day", String(index)].joined(separator: "."))
                 }
             }
             Text("Filled = done · Outline = planned · Dashed = optional")

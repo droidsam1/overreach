@@ -80,7 +80,7 @@ public struct SectionHeader<Trailing: View>: View {
     }
 
     private var heading: some View {
-        title.font(font).accessibilityAddTraits(.isHeader)
+        title.font(font).foregroundStyle(.primary).accessibilityAddTraits(.isHeader)
     }
 }
 

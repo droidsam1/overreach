@@ -39,8 +39,11 @@ final class TrainFlowUITests: XCTestCase {
         XCTAssertTrue(picker.waitForExistence(timeout: 5), "Add exercise opens the exercise picker")
 
         app.buttons["Bench Press (Barbell)"].tap()
-        XCTAssertTrue(app.buttons["Add set"].waitForExistence(timeout: 5), "The picked exercise joins the session")
-        XCTAssertFalse(picker.exists, "The picker closes after picking")
+        XCTAssertTrue(picker.waitForNonExistence(timeout: 5), "The picker closes after picking")
+        XCTAssertTrue(
+            app.staticTexts["Bench Press (Barbell)"].waitForExistence(timeout: 5),
+            "The picked exercise joins the session\n\(app.debugDescription)"
+        )
     }
 
     /// Adding a second exercise works the same once the session has sets.
