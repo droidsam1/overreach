@@ -299,7 +299,7 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
         var runs = GarminMapping.runs(activities)
         let strength = GarminMapping.strengthActivities(activities)
         let walks = GarminMapping.walks(activities)
-        let enrichment = try await withLaps(runs, cached: cache.runs, key: key.value)
+        let enrichment = try await withLaps(runs, cached: cache.runs, key: key.value, id: id)
         runs = enrichment.runs
         let imported = GarminBackup(
             metrics: metrics, runs: runs, strength: strength, walks: walks,
@@ -307,7 +307,7 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
         )
         var updated = cache.merging(imported, range: range, at: clock(), calendar: calendar)
         if !enrichment.reachedRateLimit {
-            updated.runningTracks = await withRunningTracks(updated, today: today, key: key.value)
+            updated.runningTracks = await withRunningTracks(updated, today: today, key: key.value, id: id)
         }
         // Reads can still use the in-memory sync result if this cache write fails.
         let persistence = DiagnosticAttempt(.garminPersistence, sink: diagnostics, id: id)
@@ -338,7 +338,7 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
     /// again; a failure stops the fetching but not the sync, and those runs are tried again on the next one.
     /// Only a rejected key ends the sync, as for any other request.
     private func withLaps(
-        _ runs: [RunActivity], cached: [RunActivity], key: String
+        _ runs: [RunActivity], cached: [RunActivity], key: String, id: UUID
     ) async throws(GarminAccountError) -> (runs: [RunActivity], reachedRateLimit: Bool) {
         let known = Set(cached.filter { $0.laps != nil }.map(\.id))
         let oldest = clock().addingTimeInterval(-Double(GarminSyncPlan.lapRefreshDays) * 86_400)
@@ -349,8 +349,15 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
         var reachedRateLimit = false
         for run in wanted {
             do {
-                let data = try await client.dataIfServed(for: .activitySplits(id: run.id), key: key)
-                laps[run.id] = (try? data.map(GarminDecoding.laps(from:))) ?? []
+                let data = try await optionalData(for: .activitySplits(id: run.id), key: key, id: id)
+                let parsing = DiagnosticAttempt(.garminParsing, sink: diagnostics, id: id)
+                do {
+                    laps[run.id] = try data.map(GarminDecoding.laps(from:)) ?? []
+                    await parsing.finish(laps[run.id]?.isEmpty == true ? .empty : .succeeded)
+                } catch {
+                    await parsing.finish(.failed(reason: .decoding))
+                    laps[run.id] = []
+                }
             } catch .keyRejected {
                 throw .keyRejected
             } catch {
@@ -367,7 +374,7 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
     }
 
     private func withRunningTracks(
-        _ cache: GarminCache, today: CalendarDay, key: String
+        _ cache: GarminCache, today: CalendarDay, key: String, id: UUID
     ) async -> [String: GarminTrackCache] {
         let now = clock()
         let oldest = today.adding(days: 1 - GarminSyncPlan.trackHistoryDays, calendar: calendar)
@@ -383,8 +390,21 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
             .prefix(GarminSyncPlan.maximumFITRequests)
         for run in wanted {
             do {
-                let data = try await client.dataIfServed(for: .activityFIT(id: run.id), key: key)
-                let decoded = data.flatMap { try? GarminFITArchive.track(from: $0) }
+                let data = try await optionalData(for: .activityFIT(id: run.id), key: key, id: id)
+                let parsing = DiagnosticAttempt(.garminParsing, sink: diagnostics, id: id)
+                let decoded: RunningTrack?
+                if let data {
+                    do {
+                        decoded = try GarminFITArchive.track(from: data)
+                        await parsing.finish(decoded == nil ? .empty : .succeeded)
+                    } catch {
+                        decoded = nil
+                        await parsing.finish(.failed(reason: .decoding))
+                    }
+                } else {
+                    decoded = nil
+                    await parsing.finish(.empty)
+                }
                 let retryAfter = calendar.date(byAdding: .day, value: 7, to: now) ?? now
                 stored[run.id] = decoded.flatMap(GarminTrackCache.init(track:))
                     ?? GarminTrackCache(retryAfter: retryAfter)
@@ -394,6 +414,19 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
             }
         }
         return stored
+    }
+
+    private func optionalData(for endpoint: GarminEndpoint, key: String, id: UUID)
+        async throws(GarminAccountError) -> Data? {
+        let request = DiagnosticAttempt(.garminRequest, sink: diagnostics, id: id)
+        do {
+            let data = try await client.dataIfServed(for: endpoint, key: key)
+            await request.finish(data?.isEmpty == false ? .succeeded : .empty)
+            return data
+        } catch {
+            await request.finish(.failed(reason: Self.diagnosticFailure(error)))
+            throw error
+        }
     }
 
     private static func diagnosticFailure(_ error: any Error) -> DiagnosticFailure {
