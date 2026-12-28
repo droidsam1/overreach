@@ -114,7 +114,7 @@ Defaults above; "heavy legs" as in ADR-0060.
 | 13 | 150 min e-bike ride yesterday, no training effect or heart rate | Unknown; no caution |
 | 14 | Demanding handcycling yesterday, heavy legs today | No note; counts in weekly load |
 
-## Implementation tasks, after the ADR is accepted
+## Implementation tasks, not filed yet
 
 1. Keep Garmin training effect and type marks on `CardioActivity` (cache, backup and its format version); refetch
    cached rides once, as `refreshedRunPerformanceMetadata` does for runs.
