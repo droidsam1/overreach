@@ -4,6 +4,37 @@ import Foundation
 import PresentationKit
 
 extension PlanImportModel {
+    /// A picker or paste callback already in flight can arrive while a different plan is loading.
+    enum DeferredInput {
+        case text(String)
+        case failure(String, DiagnosticFailure)
+    }
+
+    public var hasDeferredInput: Bool { !deferredInputs.isEmpty }
+
+    /// The presenter calls this after dismissal so two replies never share a preview.
+    public func readNextInput() async {
+        guard !isReading, preview == nil, errorMessage == nil, hasDeferredInput else { return }
+        switch deferredInputs.removeFirst() {
+        case let .text(text): await read(text: text)
+        case let .failure(message, reason): await fileFailure(message, reason: reason)
+        }
+    }
+
+    /// Reads clipboard text only in response to an explicit paste or Shortcut action.
+    public func readClipboard(_ text: String?) async {
+        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            await read(text: "")
+            return
+        }
+        await read(text: text)
+    }
+
+    public static func isPlanText(_ text: String) -> Bool {
+        if case .success = PlanMessageReader.read(text) { return true }
+        return false
+    }
+
     static func diagnosticFailure(for planned: PlanImport) -> DiagnosticFailure? {
         for issue in planned.issues {
             if case .unknownRoutine = issue { return .missingRoutine }
@@ -62,6 +93,12 @@ extension PlanImportModel {
     }
 
     private func fileFailure(_ message: String, reason: DiagnosticFailure) async {
+        guard !isReading else {
+            deferredInputs.append(.failure(message, reason))
+            return
+        }
+        isReading = true
+        defer { isReading = false }
         resetReadState()
         errorMessage = message
         await DiagnosticAttempt(.planPreview, sink: diagnostics, now: clock).finish(.failed(reason: reason))

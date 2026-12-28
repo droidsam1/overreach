@@ -9,6 +9,17 @@ private actor PlanJournal: DiagnosticSink {
     func record(_ event: DiagnosticEvent) async { events.append(event) }
 }
 
+@MainActor
+private final class PausingPlanJournal: DiagnosticSink {
+    var events: [DiagnosticEvent] = []
+    var pause: CheckedContinuation<Void, Never>?
+
+    func record(_ event: DiagnosticEvent) async {
+        events.append(event)
+        if events.count == 1 { await withCheckedContinuation { pause = $0 } }
+    }
+}
+
 private actor FailingPlanRoutines: RoutineRepository {
     let store: TestStore
     var failRead = false
@@ -39,6 +50,33 @@ struct PlanImportDiagnosticsTests {
             {"id":"private-id","name":"Private routine","focus":"strength","exercises":["Squat (Barbell)"]}
         ]}
         """
+
+    @Test func alreadyDeliveredInputWaitsForThePreviousPreviewAndError() async throws {
+        let store = TestStore(exercises: [squat])
+        let journal = PausingPlanJournal()
+        let model = PlanImportModel(exercises: store, routines: store, progression: store, diagnostics: journal)
+        let first = Task { await model.readClipboard(answer) }
+        while journal.pause == nil { await Task.yield() }
+        #expect(model.isReading)
+        await model.fileCouldNotBeOpened()
+        let other = answer.replacingOccurrences(of: "Private routine", with: "Other routine")
+        #expect(await model.read(fileData: Data(other.utf8), filenameExtension: "json"))
+        journal.pause?.resume()
+        await first.value
+        await model.readNextInput()
+        #expect(model.preview?.routines.first?.name == "Private routine")
+        model.cancel()
+        await model.readNextInput()
+        #expect(model.errorMessage != nil)
+        await model.readNextInput()
+        #expect(model.preview == nil)
+        model.dismissError()
+        await model.readNextInput()
+        #expect(model.preview?.routines.first?.name == "Other routine")
+        #expect(!model.hasDeferredInput)
+        #expect(journal.events.map(\.outcome) == [.succeeded, .failed(reason: .decoding), .succeeded])
+        #expect(try await store.allRoutines().isEmpty)
+    }
 
     @Test func retryAfterFileFailureClearsStaleStateAndNeverRecordsContents() async throws {
         let store = TestStore(exercises: [squat])

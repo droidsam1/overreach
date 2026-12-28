@@ -229,6 +229,7 @@ public struct AskAIView: View {
                             hasClipboardReply = false
                         }
                     }
+                    .disabled(importer.isReading)
                     .accessibilityLabel("Import copied reply")
                 }
             }
@@ -243,6 +244,7 @@ public struct AskAIView: View {
                 }
             }
             Button("Import reply file…", systemImage: "folder") { isPickingFile = true }
+                .disabled(importer.isReading)
             Toggle("Show reply ready banner when returning to Overreach", isOn: $clipboardBannerEnabled)
             if let message = importer.errorMessage {
                 InlineNotice(Text(message), tone: .critical)

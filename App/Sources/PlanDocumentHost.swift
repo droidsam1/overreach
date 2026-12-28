@@ -13,12 +13,14 @@ struct PlanDocumentHost<Content: View>: View {
     @State private var handlingRequest = false
     @State private var showingResult = false
     @AppStorage(PlanImportModel.clipboardBannerPreferenceKey) private var clipboardBannerEnabled = false
+    @AppStorage(PlanImportModel.pendingIntentKindKey) private var pendingIntent: String?
     @State private var clipboardBanner = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         content
             .onChange(of: container.pendingPlanDocuments, initial: true) { presentNext() }
+            .onChange(of: pendingIntent) { if pendingIntent != nil { presentNext() } }
             .onChange(of: blocked) { presentNext() }
             .onChange(of: handlingRequest) { if !handlingRequest { presentNext() } }
             .onChange(of: importer.isReading) { if !importer.isReading { presentNext() } }
@@ -71,8 +73,14 @@ struct PlanDocumentHost<Content: View>: View {
         guard scenePhase == .active, !blocked, !handlingRequest, !showingResult, !importer.isReading,
               !importer.isShowingPreview, importer.errorMessage == nil else { return }
         let defaults = UserDefaults.standard
-        if let kind = defaults.string(forKey: PlanImportModel.pendingIntentKindKey) {
-            defaults.removeObject(forKey: PlanImportModel.pendingIntentKindKey)
+        if importer.hasDeferredInput {
+            handlingRequest = true
+            Task {
+                defer { handlingRequest = false }
+                await importer.readNextInput()
+            }
+        } else if let kind = pendingIntent {
+            pendingIntent = nil
             handlingRequest = true
             Task {
                 defer { handlingRequest = false }

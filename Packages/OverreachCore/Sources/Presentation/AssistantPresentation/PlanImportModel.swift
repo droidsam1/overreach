@@ -91,7 +91,8 @@ public final class PlanImportModel {
     }
 
     public internal(set) var preview: Preview?
-    public private(set) var isReading = false
+    public internal(set) var isReading = false
+    var deferredInputs: [DeferredInput] = []
     /// "Imported 2 routines and 3 exercise settings."
     public internal(set) var resultMessage: String?
     public internal(set) var errorMessage: String?
@@ -145,7 +146,10 @@ public final class PlanImportModel {
 
     /// Reads pasted text (the AI's whole answer is fine).
     public func read(text: String) async {
-        guard !isReading else { return }
+        guard !isReading else {
+            deferredInputs.append(.text(text))
+            return
+        }
         isReading = true
         defer { isReading = false }
         resetReadState()
@@ -202,20 +206,6 @@ public final class PlanImportModel {
     }
 
     public func dismissError() { errorMessage = nil }
-
-    /// Reads clipboard text only in response to an explicit paste or Shortcut action.
-    public func readClipboard(_ text: String?) async {
-        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            await read(text: "")
-            return
-        }
-        await read(text: text)
-    }
-
-    public static func isPlanText(_ text: String) -> Bool {
-        if case .success = PlanMessageReader.read(text) { return true }
-        return false
-    }
 
     /// Recorded runs of the last 30 days from every source, Garmin runs without a planned entry included.
     private func recentRuns() async -> [RunActivity] {
