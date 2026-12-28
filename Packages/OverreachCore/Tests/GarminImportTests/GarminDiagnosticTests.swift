@@ -78,6 +78,7 @@ struct GarminDiagnosticTests {
         _ = try await service.sync { _ in }
         let first = await syncJournal.events
         let firstSync = try #require(first.last { $0.operation == .garminSync })
+        #expect(firstSync.outcome == .partial)
         #expect(first.contains { $0.operation == .garminPersistence && $0.outcome == .failed(reason: .persistence) })
         #expect(first.allSatisfy { $0.attemptID == firstSync.attemptID })
         await transport.setActivityPage(start: 0, body: Data("[{}, {}]".utf8))

@@ -8509,6 +8509,23 @@
         }
       }
     },
+    "Decoded {1}, skipped {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leídos {1}, omitidos {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lidos {1}, omitidos {2}"
+          }
+        }
+      }
+    },
     "Decoding error": {
       "extractionState": "manual",
       "localizations": {
@@ -14472,23 +14489,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Importadas {1} rutinas, {2} axustes de exercicio, {3} bloques, {4} cambios de carreiras e o teu obxectivo."
-          }
-        }
-      }
-    },
-    "Imported {1}, skipped {2}": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importados {1}, omitidos {2}"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importados {1}, omitidos {2}"
           }
         }
       }

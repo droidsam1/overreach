@@ -72,7 +72,7 @@ public final class DiagnosticsModel {
             let stamp = ISO8601DateFormatter().string(from: event.date)
             let zoneText = String(format: "%@%02d:%02d", sign, minutes / 60, minutes % 60)
             let counts = event.counts.map {
-                L10n.format("Imported {1}, skipped {2}", String($0.imported), String($0.skipped))
+                L10n.format("Decoded {1}, skipped {2}", String($0.decoded), String($0.skipped))
             }
             let detail = counts.map { " · " + $0 } ?? ""
             let title = Self.title(event.operation)

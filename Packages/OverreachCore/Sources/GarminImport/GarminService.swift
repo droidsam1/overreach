@@ -104,15 +104,15 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
             defer { running = nil }
             let attempt = DiagnosticAttempt(.garminSync, sink: diagnostics)
             do {
-                let result = try await performSync(id: attempt.id, progress: progress)
+                let (result, persisted) = try await performSync(id: attempt.id, progress: progress)
                 let outcome: DiagnosticOutcome
-                if result.skippedRecords > 0 {
+                if result.skippedRecords > 0 || !persisted {
                     outcome = .partial
                 } else {
                     outcome = result.decodedRecords == 0 ? .empty : .succeeded
                 }
                 await attempt.finish(outcome, counts: DiagnosticCounts(
-                    imported: result.decodedRecords, skipped: result.skippedRecords
+                    decoded: result.decodedRecords, skipped: result.skippedRecords
                 ))
                 return result
             } catch {
@@ -244,7 +244,7 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
 
     private func performSync(
         id: UUID, progress: @escaping @Sendable (GarminSyncProgress) -> Void
-    ) async throws(GarminAccountError) -> GarminSyncSummary {
+    ) async throws(GarminAccountError) -> (GarminSyncSummary, Bool) {
         let credentials = DiagnosticAttempt(.garminCredentials, sink: diagnostics, id: id)
         guard let key = await secrets.loadKey() else {
             await credentials.finish(.failed(reason: .notConfigured))
@@ -311,14 +311,17 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
         }
         // Reads can still use the in-memory sync result if this cache write fails.
         let persistence = DiagnosticAttempt(.garminPersistence, sink: diagnostics, id: id)
+        let persisted: Bool
         do {
             try await saveCache(updated)
+            persisted = true
             await persistence.finish(.succeeded)
         } catch {
+            persisted = false
             await persistence.finish(.failed(reason: .persistence))
         }
         await secrets.saveToken(await client.currentToken)
-        return GarminSyncSummary(
+        return (GarminSyncSummary(
             days: metrics.count,
             hrvNights: Set(records.hrv.filter { $0.lastNightAverage != nil }.map(\.day)).count,
             sleepNights: Set(records.sleep.filter { $0.sleepSeconds != nil }.map(\.day)).count,
@@ -327,7 +330,7 @@ public actor GarminService: GarminAccount, MetricsSource, ActivitySource, Record
             skippedRecords: records.skipped,
             decodedRecords: records.hrv.count + records.sleep.count + records.summaries.count
                 + records.vo2Max.count + activities.count
-        )
+        ), persisted)
     }
 
     /// Fetches the laps of the newest recent runs that have none yet, within the request budget

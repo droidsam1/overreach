@@ -29,11 +29,11 @@ public enum DiagnosticOutcome: Codable, Hashable, Sendable {
 
 /// Counts contain no source records or identifiers.
 public struct DiagnosticCounts: Codable, Hashable, Sendable {
-    public let imported: Int
+    public let decoded: Int
     public let skipped: Int
 
-    public init(imported: Int, skipped: Int) {
-        self.imported = max(0, imported)
+    public init(decoded: Int, skipped: Int) {
+        self.decoded = max(0, decoded)
         self.skipped = max(0, skipped)
     }
 }
