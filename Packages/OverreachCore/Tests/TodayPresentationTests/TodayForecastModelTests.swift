@@ -24,7 +24,8 @@ struct TodayForecastModelTests {
         let model = TodayForecastModel(source: source, calendar: calendar, locate: { nil }, storeArea: { _ in })
         await model.load(now: date(12))
         #expect(model.toolbarState == .needsArea)
-        #expect(model.diagnosticAttemptID == (await source.missingAreaID))
+        let expected = await source.missingAreaID
+        #expect(model.diagnosticAttemptID == expected)
         #expect(model.forecastOutcome == .failed(reason: .notConfigured))
         #expect(model.warningText != nil)
     }
