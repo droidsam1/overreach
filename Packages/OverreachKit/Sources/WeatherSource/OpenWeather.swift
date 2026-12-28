@@ -1,14 +1,17 @@
+import Domain
 import Foundation
 import Security
 import WeatherImport
 
 public enum OpenWeather {
-    public static func makeService() -> OpenWeatherService {
+    public static func makeService(
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()
+    ) -> OpenWeatherService {
         OpenWeatherService(
             cacheFile: cacheFolder().appending(path: "cache.json"),
             readKey: { readKey() },
             writeKey: { try writeKey($0) },
-            request: request
+            request: request, diagnostics: diagnostics
         )
     }
 
@@ -25,7 +28,8 @@ public enum OpenWeather {
         switch status {
         case 200: return .data(data)
         case 401: return .rejected
-        case 403, 429: return .backOff
+        case 403: return .forbidden
+        case 429: return .backOff
         default: return .unavailable
         }
     }

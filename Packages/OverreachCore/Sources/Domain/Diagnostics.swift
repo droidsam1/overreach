@@ -81,3 +81,12 @@ public struct DiagnosticAttempt: Sendable {
         await sink.record(DiagnosticEvent(attemptID: id, operation: operation, outcome: outcome, date: now()))
     }
 }
+
+public extension DiagnosticFailure {
+    var requiresBackoff: Bool {
+        switch self {
+        case .rateLimited, .unauthorized, .permissionDenied: true
+        default: false
+        }
+    }
+}

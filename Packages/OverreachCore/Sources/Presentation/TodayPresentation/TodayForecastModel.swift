@@ -150,6 +150,8 @@ public final class TodayForecastModel {
     public private(set) var runAvailabilityEnd: Date?
     public private(set) var plannedRunDurationMinutes = 60
     public private(set) var forecastIsStale = false
+    public private(set) var diagnosticAttemptID: UUID?
+    public private(set) var forecastOutcome: DiagnosticOutcome?
 
     public var toolbarSymbol: String { hours.first?.symbol ?? "cloud.sun" }
     public var toolbarTemperature: String? { hours.first?.temperature }
@@ -163,6 +165,24 @@ public final class TodayForecastModel {
         if !hours.isEmpty { return .ready }
         if isLoading { return .loading }
         return hasForecastAfterToday ? .noRemainingForecast : .unavailable
+    }
+
+    public var warningText: String? {
+        guard let forecastOutcome else { return nil }
+        switch forecastOutcome {
+        case .failed(let reason), .usedFallback(let reason):
+            switch reason {
+            case .notConfigured: return L10n.text("Set up a weather provider and area to get a forecast.")
+            case .unauthorized, .permissionDenied:
+                return L10n.text("OpenWeather rejected the key. Check your weather settings.")
+            case .rateLimited: return L10n.text("Weather request limit reached. Try again later.")
+            case .decoding: return L10n.text("The weather response could not be read. Try again later.")
+            case .transport: return L10n.text("Could not reach the weather provider. Check your connection.")
+            default: return L10n.text("The forecast is unavailable. Try refreshing later.")
+            }
+        case .empty: return L10n.text("No forecast hours remain for today.")
+        default: return nil
+        }
     }
 
     public var toolbarAccessibilityLabel: String {
@@ -237,6 +257,15 @@ public final class TodayForecastModel {
         isConfigured = configured
         hasLoaded = true
         guard configured, let area else {
+            if configured {
+                let attempt = await source.reportMissingArea()
+                guard loadID == id else { return }
+                diagnosticAttemptID = attempt
+                forecastOutcome = .failed(reason: .notConfigured)
+            } else {
+                diagnosticAttemptID = nil
+                forecastOutcome = nil
+            }
             isLoading = false
             clearHours()
             return
@@ -249,10 +278,14 @@ public final class TodayForecastModel {
         let forecast = await source.forecast(for: area, forceRefresh: forceRefresh)
         guard loadID == id else { return }
         isLoading = false
+        diagnosticAttemptID = forecast.attemptID
+        forecastOutcome = forecast.outcome
         apply(forecast, now: now)
     }
 
     private func clearHours() {
+        diagnosticAttemptID = nil
+        forecastOutcome = nil
         updatedAt = nil
         currentRunHeatNote = nil
         hours = []

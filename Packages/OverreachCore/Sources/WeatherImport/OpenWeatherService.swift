@@ -14,6 +14,7 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
     public enum Response: Sendable {
         case data(Data)
         case backOff
+        case forbidden
         /// The provider refused the key (HTTP 401). Backs off like `backOff`.
         case rejected
         case unavailable
@@ -21,7 +22,7 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
 
     private struct Reply: Sendable {
         var hours: [WeatherHour] = []
-        var shouldBackOff = false
+        var failure: DiagnosticFailure?
     }
     private enum ClientError: Error {
         case emptyKey
@@ -62,6 +63,7 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
         let hour: TimeInterval?
     }
 
+    private let diagnostics: any DiagnosticSink
     private let cacheFile: URL
     private let readKey: @Sendable () -> String?
     private let writeKey: @Sendable (String?) throws -> Void
@@ -83,8 +85,10 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
         writeKey: @escaping @Sendable (String?) throws -> Void,
         request: @escaping @Sendable (URL) async -> Response,
         now: @escaping @Sendable () -> Date = Date.init,
-        forecastFreshness: TimeInterval = 30 * 60
+        forecastFreshness: TimeInterval = 30 * 60,
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()
     ) {
+        self.diagnostics = diagnostics
         self.forecastFreshness = forecastFreshness
         self.cacheFile = cacheFile
         self.readKey = readKey
@@ -135,27 +139,41 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
     }
 
     public func validate(key: String) async -> WeatherKeyCheck {
+        let attempt = DiagnosticAttempt(.weatherSetup, sink: diagnostics, now: now)
+        let (check, outcome) = await checkKey(key)
+        await attempt.finish(outcome)
+        return check
+    }
+
+    private func checkKey(_ key: String) async -> (WeatherKeyCheck, DiagnosticOutcome) {
         let cleaned = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleaned.isEmpty, let area = WeatherArea(latitude: 0, longitude: 0),
-              let url = OpenWeatherTimeline.url(for: area, start: nil, key: cleaned),
-              reserveAttempt(at: now()) else { return .unavailable }
+              let url = OpenWeatherTimeline.url(for: area, start: nil, key: cleaned) else {
+            return (.unavailable, .failed(reason: .notConfigured))
+        }
+        guard reserveAttempt(at: now()) else { return (.unavailable, .failed(reason: .rateLimited)) }
         switch await request(url) {
-        case let .data(data): return (try? OpenWeatherTimeline.decode(data)) == nil ? .unavailable : .valid
-        case .rejected, .backOff:
-            // One Call refuses keys without its subscription (401/403); the free forecast may still accept it.
+        case let .data(data):
+            return (try? OpenWeatherTimeline.decode(data)) == nil
+                ? (.unavailable, .failed(reason: .decoding)) : (.valid, .succeeded)
+        case .rejected, .forbidden, .backOff:
             return await validateFree(key: cleaned, area: area)
-        case .unavailable: return .unavailable
+        case .unavailable: return (.unavailable, .failed(reason: .transport))
         }
     }
 
-    private func validateFree(key: String, area: WeatherArea) async -> WeatherKeyCheck {
+    private func validateFree(key: String, area: WeatherArea) async -> (WeatherKeyCheck, DiagnosticOutcome) {
         guard let url = OpenWeatherFreeForecast.url(for: area, key: key), reserveAttempt(at: now()) else {
-            return .unavailable
+            return (.unavailable, .failed(reason: .rateLimited))
         }
         switch await request(url) {
-        case let .data(data): return (try? OpenWeatherFreeForecast.decode(data)) == nil ? .unavailable : .validFree
-        case .rejected: return .rejected
-        case .backOff, .unavailable: return .unavailable
+        case let .data(data):
+            return (try? OpenWeatherFreeForecast.decode(data)) == nil
+                ? (.unavailable, .failed(reason: .decoding)) : (.validFree, .succeeded)
+        case .rejected: return (.rejected, .failed(reason: .unauthorized))
+        case .forbidden: return (.rejected, .failed(reason: .permissionDenied))
+        case .backOff: return (.unavailable, .failed(reason: .rateLimited))
+        case .unavailable: return (.unavailable, .failed(reason: .transport))
         }
     }
 
@@ -165,7 +183,7 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
         let query = Query(area: area, hour: hour)
         if let item = cache.history.first(where: { $0.query == query }) { return item.hour }
         let revision = generation
-        let hours = await fetch(query, start: date)
+        let hours = await fetch(query, start: date).hours
         guard revision == generation,
               let result = hours.first(where: { OpenWeatherTimeline.hour($0.date) == hour }) else {
             return nil
@@ -180,6 +198,12 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
         return result
     }
 
+    public func reportMissingArea() async -> UUID? {
+        let attempt = DiagnosticAttempt(.weatherSetup, sink: diagnostics, now: now)
+        await attempt.finish(.failed(reason: .notConfigured))
+        return attempt.id
+    }
+
     public func forecast(for area: WeatherArea) async -> [WeatherHour] {
         await forecast(for: area, forceRefresh: false).hours
     }
@@ -190,20 +214,28 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
     }
 
     public func forecast(for area: WeatherArea, forceRefresh: Bool) async -> WeatherForecast {
-        guard readKey() != nil else { return WeatherForecast(hours: []) }
+        let attempt = DiagnosticAttempt(.weatherForecast, sink: diagnostics, now: now)
         let stored = storedForecast(for: area)
+        guard readKey() != nil else {
+            return await finish(attempt, stored: nil, failure: .notConfigured)
+        }
         let date = now()
         if !forceRefresh, let stored, isFresh(stored, at: date) {
-            return WeatherForecast(hours: stored.hours, fetchedAt: stored.fetchedAt)
+            let outcome = weatherForecastOutcome(stored.hours, at: now())
+            await attempt.finish(outcome)
+            return WeatherForecast(hours: stored.hours, fetchedAt: stored.fetchedAt, attemptID: attempt.id,
+                                   outcome: outcome)
         }
         let revision = generation
-        let hours = await fetch(Query(area: area, hour: nil), start: nil)
-        guard revision == generation else { return WeatherForecast(hours: []) }
-        if hours.isEmpty {
-            // Refused (budget, back-off) or failed: keep showing what is stored.
-            return stored.map { WeatherForecast(hours: $0.hours, fetchedAt: $0.fetchedAt) }
-                ?? WeatherForecast(hours: [])
+        let reply = await fetch(Query(area: area, hour: nil), start: nil)
+        guard revision == generation else {
+            await attempt.finish(.cancelled)
+            return WeatherForecast(hours: [], attemptID: attempt.id, outcome: .cancelled)
         }
+        if reply.hours.isEmpty {
+            return await finish(attempt, stored: stored, failure: reply.failure)
+        }
+        let hours = reply.hours
         let fetchedAt = now()
         cache.forecasts.removeAll { $0.area == area }
         cache.forecasts.append(ForecastEntry(area: area, fetchedAt: fetchedAt, hours: hours))
@@ -211,7 +243,22 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
             cache.forecasts.removeFirst(cache.forecasts.count - Self.maximumForecasts)
         }
         try? persist()
-        return WeatherForecast(hours: hours, fetchedAt: fetchedAt)
+        let outcome = weatherForecastOutcome(hours, at: fetchedAt)
+        await attempt.finish(outcome)
+        return WeatherForecast(hours: hours, fetchedAt: fetchedAt, attemptID: attempt.id, outcome: outcome)
+    }
+
+    private func finish(_ attempt: DiagnosticAttempt, stored: ForecastEntry?, failure: DiagnosticFailure?) async
+        -> WeatherForecast {
+        let outcome: DiagnosticOutcome
+        if let failure {
+            outcome = stored == nil ? .failed(reason: failure) : .usedFallback(reason: failure)
+        } else {
+            outcome = .empty
+        }
+        await attempt.finish(outcome)
+        return WeatherForecast(hours: stored?.hours ?? [], fetchedAt: stored?.fetchedAt,
+                               attemptID: attempt.id, outcome: outcome)
     }
 
     public func discardForecast(for area: WeatherArea) async {
@@ -229,24 +276,15 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
         return age >= 0 && age < forecastFreshness
     }
 
-    private func fetch(_ query: Query, start: Date?) async -> [WeatherHour] {
-        if let existing = pending[query] { return await existing.value.hours }
+    private func fetch(_ query: Query, start: Date?) async -> Reply {
+        if let existing = pending[query] { return await existing.value }
         let date = now()
         retryAfter = retryAfter.filter { $0.value > date }
         let mode = cache.mode
         guard nextRequestDate.map({ date >= $0 }) ?? true, retryAfter[query] == nil, let key = readKey(),
-              let url = mode == .free
-                ? OpenWeatherFreeForecast.url(for: query.area, key: key)
-                : OpenWeatherTimeline.url(for: query.area, start: start, key: key),
-              reserveAttempt(at: date) else { return [] }
-        let airQualityURL: URL?
-        if let start, mode == .oneCall {
-            airQualityURL = OpenWeatherAirPollution.historyURL(for: query.area, at: start, key: key)
-        } else if start == nil, mode == .free {
-            airQualityURL = OpenWeatherAirPollution.forecastURL(for: query.area, key: key)
-        } else {
-            airQualityURL = nil
-        }
+              let url = weatherURL(for: query.area, start: start, mode: mode, key: key),
+              reserveAttempt(at: date) else { return Reply(failure: .rateLimited) }
+        let airQualityURL = airURL(for: query.area, start: start, mode: mode, key: key)
         let hasAirQualityBudget = airQualityURL != nil && reserveAttempt(at: date)
 
         let revision = generation
@@ -260,21 +298,40 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
                    let air = try? OpenWeatherAirPollution.decode(airData) {
                     decoded = OpenWeatherAirPollution.merging(air, into: weather)
                 }
-                return Reply(hours: decoded ?? [])
-            case .backOff, .rejected:
-                return Reply(shouldBackOff: true)
+                return Reply(hours: decoded ?? [], failure: decoded == nil ? .decoding : nil)
+            case .backOff:
+                return Reply(failure: .rateLimited)
+            case .rejected:
+                return Reply(failure: .unauthorized)
+            case .forbidden:
+                return Reply(failure: .permissionDenied)
             case .unavailable:
-                return Reply()
+                return Reply(failure: .transport)
             }
         }
         pending[query] = task
         let result = await task.value
-        guard revision == generation else { return [] }
+        guard revision == generation else { return Reply(failure: .unavailable) }
         pending[query] = nil
         let retry = now().addingTimeInterval(30 * 60)
         if result.hours.isEmpty { retryAfter[query] = retry }
-        if result.shouldBackOff { nextRequestDate = retry }
-        return result.hours
+        if result.failure?.requiresBackoff == true { nextRequestDate = retry }
+        return result
+    }
+
+    private func weatherURL(for area: WeatherArea, start: Date?, mode: OpenWeatherMode, key: String) -> URL? {
+        if mode == .free { return OpenWeatherFreeForecast.url(for: area, key: key) }
+        return OpenWeatherTimeline.url(for: area, start: start, key: key)
+    }
+
+    private func airURL(for area: WeatherArea, start: Date?, mode: OpenWeatherMode, key: String) -> URL? {
+        if let start, mode == .oneCall {
+            return OpenWeatherAirPollution.historyURL(for: area, at: start, key: key)
+        }
+        if start == nil, mode == .free {
+            return OpenWeatherAirPollution.forecastURL(for: area, key: key)
+        }
+        return nil
     }
 
     private func reserveAttempt(at date: Date) -> Bool {

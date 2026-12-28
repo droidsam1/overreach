@@ -125,14 +125,14 @@ final class AppContainer {
     static func live() -> AppContainer {
         let healthKit = HealthKitMetricsSource()
         let garmin = GarminConnect.makeService()
-        let weather = WeatherSetup.make()
+        let diagnostics = liveDiagnostics()
+        let weather = WeatherSetup.make(diagnostics: diagnostics)
         let sources: [any MetricsSource] = [garmin, healthKit]
         // Garmin's strength records plus other apps' strength workouts in Apple Health (e.g. the Apple Watch), each
         // workout once.
         let strengthSources: [any RecordedStrengthSource] = [garmin, HealthKitWorkoutWriter()]
         let recordedStrength = CombinedRecordedStrengthSource(strengthSources)
         let historyRecordedStrength = CombinedRecordedStrengthSource(strengthSources, preserveOriginals: true)
-        let diagnostics = liveDiagnostics()
         do {
             let store = SwiftDataStore.make(container: try PersistenceContainer.make())
             return AppContainer(

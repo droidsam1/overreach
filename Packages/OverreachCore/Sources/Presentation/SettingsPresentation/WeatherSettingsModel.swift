@@ -132,6 +132,10 @@ public final class WeatherSettingsModel {
         defer { isSaving = false }
         do {
             let check = await credentials.validate(key: key)
+            if check == .unavailable {
+                errorMessage = L10n.text("Could not reach OpenWeather. Check your connection and try again.")
+                return
+            }
             if check == .rejected {
                 errorMessage = L10n.text("OpenWeather rejected this key. Check you copied all of it.")
                 await load()

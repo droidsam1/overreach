@@ -7285,6 +7285,23 @@
         }
       }
     },
+    "Could not reach the weather provider. Check your connection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo contactar con el proveedor meteorológico. Comprueba tu conexión."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido contactar co provedor meteorolóxico. Comproba a conexión."
+          }
+        }
+      }
+    },
     "Could not read some activity data. Your sessions are still shown.": {
       "extractionState": "manual",
       "localizations": {
@@ -21581,6 +21598,23 @@
         }
       }
     },
+    "OpenWeather rejected the key. Check your weather settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenWeather rechazó la clave. Revisa los ajustes meteorológicos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenWeather rexeitou a clave. Revisa os axustes meteorolóxicos."
+          }
+        }
+      }
+    },
     "OpenWeather rejected this key. Check you copied all of it and subscribed to One Call API 3.0.": {
       "extractionState": "manual",
       "localizations": {
@@ -29333,6 +29367,23 @@
         }
       }
     },
+    "Set up a weather provider and area to get a forecast.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura un proveedor y una zona para obtener el pronóstico."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura un provedor e unha zona para obter a previsión."
+          }
+        }
+      }
+    },
     "Set up weather": {
       "extractionState": "manual",
       "localizations": {
@@ -34110,6 +34161,23 @@
         }
       }
     },
+    "The weather response could not be read. Try again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer la respuesta meteorológica. Inténtalo más tarde."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido ler a resposta meteorolóxica. Téntao máis tarde."
+          }
+        }
+      }
+    },
     "The whole session stays within {1} of your longest run in the last {2} days, walking included.": {
       "extractionState": "manual",
       "localizations": {
@@ -37561,6 +37629,23 @@
         }
       }
     },
+    "View diagnostic details": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver detalles del diagnóstico"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver detalles do diagnóstico"
+          }
+        }
+      }
+    },
     "View progress": {
       "extractionState": "manual",
       "localizations": {
@@ -38220,6 +38305,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tempo sen conectar"
+          }
+        }
+      }
+    },
+    "Weather request limit reached. Try again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se alcanzó el límite de solicitudes meteorológicas. Inténtalo más tarde."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acadouse o límite de solicitudes meteorolóxicas. Téntao máis tarde."
           }
         }
       }

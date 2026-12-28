@@ -51,11 +51,24 @@ public struct WeatherHour: Equatable, Codable, Sendable {
 public struct WeatherForecast: Equatable, Sendable {
     public let hours: [WeatherHour]
     public let fetchedAt: Date?
+    public let attemptID: UUID?
+    public let outcome: DiagnosticOutcome?
 
-    public init(hours: [WeatherHour], fetchedAt: Date? = nil) {
+    public init(
+        hours: [WeatherHour], fetchedAt: Date? = nil, attemptID: UUID? = nil, outcome: DiagnosticOutcome? = nil
+    ) {
         self.hours = hours
         self.fetchedAt = fetchedAt
+        self.attemptID = attemptID
+        self.outcome = outcome
     }
+}
+
+/// A successful response may contain only future hours. Preserve those hours while recording the empty day.
+public func weatherForecastOutcome(_ hours: [WeatherHour], at date: Date) -> DiagnosticOutcome {
+    guard let day = Calendar.current.dateInterval(of: .day, for: date) else { return .empty }
+    return hours.contains { $0.date < day.end && $0.date.addingTimeInterval($0.duration) > date }
+        ? .succeeded : .empty
 }
 
 /// Where the forecast and the weather of past runs come from.
@@ -101,6 +114,7 @@ public protocol WeatherSource: Sendable {
 
 public extension WeatherSource {
     func isConfigured() async -> Bool { true }
+    func reportMissingArea() async -> UUID? { nil }
     func provider() async -> WeatherProvider { .openWeatherOneCall }
     func cachedForecast(for area: WeatherArea) async -> WeatherForecast? { nil }
     func forecast(for area: WeatherArea, forceRefresh: Bool) async -> WeatherForecast {
