@@ -60,7 +60,13 @@ extension WorkoutModel {
         let target = resolved.target
         let choices = fromBaseline && readSettings && !context.isReduced && maintenanceSets == nil
             ? baselineChoices(history: history, settings: settings, exercise: exercise, focus: declaredFocus) : []
-        let lift = LiftStatus.assess(exerciseID: exercise.id, history: history, settings: settings, now: now)
+        let catalogByID = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let volume = MuscleBalance.WeeklyMuscleVolume.forLift(
+            exercise.id, sessions: sessions, exercises: catalogByID, now: now
+        )
+        let lift = LiftStatus.assess(
+            exerciseID: exercise.id, history: history, settings: settings, now: now, weeklyFractionalSets: volume?.sets
+        )
         let primed = context.primed
         let fallbackWeightKg = history.last?.workingWeightKg
         let plan = warmUpPlan(
