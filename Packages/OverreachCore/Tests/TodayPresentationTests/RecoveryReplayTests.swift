@@ -88,6 +88,7 @@ struct RecoveryReplayTests {
             #expect(model.nextAction == .rest)
             #expect(model.readinessLines.count == 2)
             #expect(model.heroReason.contains("7 of 7"))
+            #expect(model.heroReason.contains(signal == .pulse ? "Resting HR 9 bpm" : "Short sleep: 5"))
             #expect(model.heroTitle.contains("RPE 6"))
             #expect(model.runOffer == nil)
             return
@@ -102,6 +103,11 @@ struct RecoveryReplayTests {
             #expect(!model.heroReason.isEmpty)
         default:
             #expect(model.readiness.level == .green)
+            if signal == .gap || signal == .mixed {
+                #expect(model.heroReason == model.hrvCoverageNote)
+                #expect(model.heroReason.contains("comparable"))
+                #expect(model.readiness.hrvCoverage?.canCompare == false)
+            }
         }
         if runDay {
             if signal == .tired {

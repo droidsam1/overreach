@@ -60,3 +60,22 @@ Single, sustained, short, tired, gap and mixed all reproduced the uncapped rows.
 | Keep conversational effort. Clarify the offer and test the energy gate. | usual, short, sustained, tired, heavy · [easy-run-example](evidence.md#easy-run-example--heuristic), [concurrent-lower-body-run](evidence.md#concurrent-lower-body-run--heuristic) | [Concurrent training trials](https://pubmed.ncbi.nlm.nih.gov/34757594/) generally preserved maximal strength but found more interference with explosive strength. Chronic adaptation cannot establish next-day freshness. The 15-minute window and allowing amber sleep or HRV while withholding the example for low energy are scheduling and coaching defaults. |
 | Keep the explicit cap and performance checks. Test the one-point boundary. | heavy vs usual and set pairs · [hybrid-warm-up-question](evidence.md#hybrid-warm-up-question--heuristic), [rotation-reorder-after-run](evidence.md#rotation-reorder-after-run--heuristic), [intra-session-adjustment](evidence.md#intra-session-adjustment--heuristic) | [Mathieu et al.](https://doi.org/10.3390/sports10050075) observed higher perceived effort without a clear bar-speed loss in rugby players after intervals. [Halperin et al.](https://pubmed.ncbi.nlm.nih.gov/34542869/) found heterogeneous errors estimating repetitions left. Neither tests this easy run, RPE 8 ceiling, two-set gate or exact kilogram changes. |
 | Keep symptom priority and conditional urgency. | sick, warning · [illness-return](evidence.md#illness-return--limited), [readiness-reported-symptoms](evidence.md#readiness-reported-symptoms--limited) | The [IOC consensus](https://doi.org/10.1136/bjsports-2022-105759) covers respiratory illness and stopping exercise. Its graded challenge applies to selected cases. The grouped flag cannot distinguish causes or clear return. Emergency wording draws on NHS guidance for [persistent chest pain](https://www.nhs.uk/symptoms/chest-pain/) and [severe breathing difficulty](https://www.nhs.uk/symptoms/shortness-of-breath/). The replay checks priority and wording only. |
+
+
+## Explanation correction and adversarial review (#962)
+
+The first explanation now includes the second supporting reason for a red light. The pulse and both
+pairs retain the HRV detail and name the additional pulse or sleep signal. Gap and mixed retain
+green and show the selected series' insufficient coverage. Unknown and symptom guidance keep
+their existing precedence. Existing localized reason and coverage strings are reused in English,
+Spanish and Galician.
+
+The strongest counterargument is that two signals may reflect the same event. The escalation
+threshold remains a coaching heuristic and the explanation makes no causal claim. The
+[HRV meta-analysis](https://doi.org/10.3390/ijerph181910299) does not validate this combination.
+The [heart-rate review](https://pubmed.ncbi.nlm.nih.gov/18308872/) describes variable responses,
+and the [sleep review](https://pubmed.ncbi.nlm.nih.gov/35708888/) reports variable performance
+effects. Neither establishes the app's thresholds. Mixing RMSSD and SDNN would inflate coverage,
+so the existing series selection is retained. The replay verifies wording and action on both days;
+it cannot establish training outcomes. Symptom escalation and missing-data behavior remain
+independent checks.
