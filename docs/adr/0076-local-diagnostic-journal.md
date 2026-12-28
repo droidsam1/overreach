@@ -1,4 +1,4 @@
-# 0075 — Local diagnostic journal
+# 0076 — Local diagnostic journal
 
 - **Status:** Accepted
 - **Date:** 2026-12-28

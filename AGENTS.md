@@ -45,7 +45,7 @@ Packages/
     GarminSource          Garmin Connect Personal API client (optional, isolated; ADR-0022)
     AIKit                 Model server adapters for the Domain LLMProvider protocol
     LocalAlerts           Local notifications (rest timer, Garmin key expiry reminder)
-    DiagnosticsStore      Bounded local diagnostic journal (ADR-0075)
+    DiagnosticsStore      Bounded local diagnostic journal (ADR-0076)
     DesignSystem          Colors, spacing, reusable components and charts. No domain types.
     DomainDisplay         The only place domain states become DesignSystem values (for example `WeekDayKind`).
     Feature*              SwiftUI views of one screen/flow (Today, Workout, History, Trends,

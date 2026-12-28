@@ -1,6 +1,6 @@
 import Foundation
 
-// The local diagnostic journal (ADR-0075). Events hold fixed cases, a random attempt ID and a time, and nothing else:
+// The local diagnostic journal (ADR-0076). Events hold fixed cases, a random attempt ID and a time, and nothing else:
 // there is no free-text field, so secrets, URLs, response bodies, personal and health data cannot enter it.
 
 /// The operation that was attempted. Add a case when a new boundary is recorded; never rename a raw value.

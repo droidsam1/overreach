@@ -41,7 +41,7 @@ final class AppContainer {
     let restAlerts: any RestAlertScheduler
     let health: any HealthWorkoutWriter
     let onboardingStatus: any OnboardingStatusStore
-    /// Operation boundaries record here; nothing else logs (ADR-0075).
+    /// Operation boundaries record here; nothing else logs (ADR-0076).
     let diagnostics: any DiagnosticJournal
     /// In priority order: when two sources report the same value, the first wins.
     let metricsSources: [any MetricsSource]

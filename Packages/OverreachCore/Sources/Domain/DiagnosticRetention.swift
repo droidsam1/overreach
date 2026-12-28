@@ -1,6 +1,6 @@
 import Foundation
 
-/// The bounds and file format of the diagnostic journal: a JSON array, at most 7 days and 256 KiB (ADR-0075).
+/// The bounds and file format of the diagnostic journal: a JSON array, at most 7 days and 256 KiB (ADR-0076).
 public enum DiagnosticRetention {
     public static let maximumAge: TimeInterval = 7 * 86_400
     public static let maximumBytes = 256 * 1024

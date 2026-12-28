@@ -1,7 +1,7 @@
 import Domain
 import Foundation
 
-/// The diagnostic journal as one local file, excluded from device backups and from Overreach's own (ADR-0075).
+/// The diagnostic journal as one local file, excluded from device backups and from Overreach's own (ADR-0076).
 /// The actor keeps file work off the UI and serializes concurrent writers. Use one instance per file.
 public actor FileDiagnosticJournal: DiagnosticJournal {
     private let directory: URL
