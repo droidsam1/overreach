@@ -1910,6 +1910,26 @@ Refs: [Schumann et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34757594/) ·
 [Doma and Deakin 2013](https://pubmed.ncbi.nlm.nih.gov/23724883/) ·
 [Sex and training-status analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC10933151/). Reviewed 2026-11-22.
 
+### `cross-training-carryover` — heuristic
+
+How a ride or swim bears on a later run or leg session (ADR-0075, #862). Supporting findings: in a meta-analysis of
+15 studies in trained men, mostly same-session, aerobic work lowered subsequent strength, and cycling lowered it more
+than running (SMD 0.79 and 0.28); longer or harder work showed larger declines, but those subgroup differences were
+not significant (Markov et al. 2022). Leg-press volume was lower 4 and 8 h after cycling and back at 24 h (Sporer and
+Wenger 2003, n = 16). After 10 × 10 s cycling sprints (n = 10), neuromuscular function had recovered at 48 h but not
+at 24 h. A 3-day block of running caused more muscle damage than cycling, which does not mean cycling affects lifting
+less. For swimming, a recovery swim (20 × 100 m at 90 % of 1 km time-trial speed, n = 9) was followed by a longer
+run to exhaustion the next day than passive rest (Lum et al. 2010), and a 2 km swim impaired cycling right after.
+None tests a threshold for a demanding ride or swim, a long ride before lifting, or a demanding swim before a quality
+run. The levels, windows and actions in the [design](design/cross-training.md) are product heuristics; the day-before
+window for lifting is a precaution beyond these results. Refs:
+[Markov et al. 2022](https://doi.org/10.1007/s40279-021-01615-6) ·
+[Sporer and Wenger 2003](https://pubmed.ncbi.nlm.nih.gov/14636098/) ·
+[Cycling repeated sprints](https://pubmed.ncbi.nlm.nih.gov/33300757/) ·
+[Running versus cycling block](https://pubmed.ncbi.nlm.nih.gov/24055861/) ·
+[Lum et al. 2010](https://pubmed.ncbi.nlm.nih.gov/19908172/) ·
+[2 km swim](https://pubmed.ncbi.nlm.nih.gov/30959840/). Reviewed 2026-12-28.
+
 ### `run-before-strength-carryover` — limited
 
 How much a recorded run carries over into the next lift. Aerobic work before strength lowers strength moderately,
