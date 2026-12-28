@@ -13,15 +13,15 @@ public enum BalanceFinding: Hashable, Sendable {
     case noHeavyWorkOnPriorityLift(exerciseID: UUID, days: Int)
     /// A muscle trained with a single focus only, while the goal needs both strength and size.
     case muscleSingleFocus(muscle: MuscleGroup, focus: TrainingFocus)
-    /// Weekly fractional sets for a muscle below the useful range.
-    case lowVolume(muscle: MuscleGroup, weeklySets: Double)
+    /// Logged weekly fractional sets below the heuristic review point.
+    case lowVolume(muscle: MuscleGroup, weeklySets: Double, windowDays: Int, reviewPoint: Double)
 
     public var evidence: EvidenceReference {
         switch self {
         case .noHeavyWorkOnPriorityLift, .exerciseFocusMismatch, .sessionFocusMismatch:
             FocusEvidence.loadingByGoal
         case .focusStreak, .muscleSingleFocus: FocusEvidence.focusHeuristics
-        case .lowVolume: ProgressionEvidence.volumeDoseResponse
+        case .lowVolume: FocusEvidence.focusHeuristics
         }
     }
 }
@@ -69,7 +69,9 @@ public enum FocusBalance {
         guard !recent.isEmpty else { return [] }
 
         let observed = recent.map { session in (session, FocusClassifier.focus(of: session, index: index)) }
-        let blockFocus = activeDeclaredBlock(in: profile, now: now)?.focus
+        let block = activeDeclaredBlock(in: profile, now: now)
+        let blockFocus = block?.focus
+        let specialized = Set((block?.isDeclared == true ? block?.specializedMuscles ?? [] : []).map(\.broadGroup))
         var result: [BalanceFinding] = []
 
         // Declared session focus vs what was lifted.
@@ -120,6 +122,12 @@ public enum FocusBalance {
         // Per-muscle volume and focus mix.
         let weeks = Double(settings.windowDays) / 7
         let perMuscle = muscleFocusSets(observedSessions: recent, index: index, exercises: exercises)
+        let hasUnmappedSets = recent.contains { session in
+            session.entries.contains { entry in
+                entry.sets.contains(where: \.isWorking)
+                    && (exercises[entry.exerciseID]?.needsMuscleMapping != false)
+            }
+        }
         let maintenanceScope = maintainedMuscles(
             intent: profile.strengthMaintenance, day: CalendarDay(now), sessions: recent, exercises: exercises
         )
@@ -131,8 +139,10 @@ public enum FocusBalance {
             let total = byFocus.values.reduce(0, +)
             let weekly = total / weeks
             let intentionallyReduced = weekly > 0 && maintenanceScope.contains(muscle)
-            if goal == .hypertrophy || goal == .general, weekly < settings.minimumWeeklySets, !intentionallyReduced {
-                result.append(.lowVolume(muscle: muscle, weeklySets: weekly))
+            if goal == .hypertrophy || goal == .general, weekly < settings.minimumWeeklySets,
+               !hasUnmappedSets, !intentionallyReduced, specialized.isEmpty || specialized.contains(muscle) {
+                result.append(.lowVolume(muscle: muscle, weeklySets: weekly, windowDays: settings.windowDays,
+                                         reviewPoint: settings.minimumWeeklySets))
             }
             guard goal != .hypertrophy, weekly >= settings.minimumWeeklySetsForSingleFocus,
                   let top = byFocus.max(by: { $0.value < $1.value }), top.value / total >= settings.singleFocusShare,

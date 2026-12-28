@@ -24,7 +24,16 @@ extension PlanModel {
     }
 
     public var findingLines: [ExplainedLine] {
-        findings.map { ExplainedLine(text: $0.text(names: exerciseNames), evidence: $0.evidence) }
+        findings.map { finding in
+            let supporting: EvidenceReference? = if case .lowVolume = finding {
+                ProgressionEvidence.volumeDoseResponse
+            } else {
+                nil
+            }
+            return ExplainedLine(
+                text: finding.text(names: exerciseNames), evidence: finding.evidence, supporting: supporting
+            )
+        }
     }
 
     public var lastDeloadSummary: String? {

@@ -12,10 +12,10 @@ public struct ExplainedLine: Hashable, Sendable {
     /// "Learn more" for this line (ADR-0030); often empty.
     public let readings: [Reading]
 
-    init(text: String, evidence: EvidenceReference) {
+    init(text: String, evidence: EvidenceReference, supporting: EvidenceReference? = nil) {
         self.text = text
         self.evidence = evidence.level.displayName
-        self.readings = FurtherReading.readings(for: evidence)
+        self.readings = FurtherReading.readings(for: supporting ?? evidence)
     }
 }
 

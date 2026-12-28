@@ -24,7 +24,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 
 1. [#964](https://github.com/droidsam1/overreach/issues/964) — Explain an easy run window without inferring fresh legs.
 2. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
-4. [#1007](https://github.com/droidsam1/overreach/issues/1007) — Explain low weekly volume as a review cue in Plan.
 5. [#1009](https://github.com/droidsam1/overreach/issues/1009) — Check that Today and the workout agree on light targets.
 6. [#1006](https://github.com/droidsam1/overreach/issues/1006) — Pass known weekly volume into live stall advice.
 7. [#1008](https://github.com/droidsam1/overreach/issues/1008) — Explain why a stalled lift may warrant a set change.

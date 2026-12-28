@@ -3766,6 +3766,23 @@
         }
       }
     },
+    "Below {1} is a heuristic review point. Dose response varies and benefits can diminish.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por debajo de {1} se sugiere revisar según un criterio orientativo. La respuesta varía y los beneficios pueden disminuir."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por baixo de {1} suxírese revisar segundo un criterio orientativo. A resposta varía e os beneficios poden diminuír."
+          }
+        }
+      }
+    },
     "Bench press": {
       "extractionState": "manual",
       "localizations": {
@@ -8896,6 +8913,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dificultade ou asistencia"
+          }
+        }
+      }
+    },
+    "Direct sets count as 1, indirect as 0.5. Muscle mappings may be incomplete.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las series directas cuentan como 1 y las indirectas como 0,5. La asignación muscular puede estar incompleta."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As series directas contan como 1 e as indirectas como 0,5. A asignación muscular pode estar incompleta."
           }
         }
       }
@@ -17230,6 +17264,23 @@
         }
       }
     },
+    "Logged: {1} fractional sets/week for {2}. Consider reviewing the dose.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro: {1} series fraccionarias por semana para {2}. Considera revisar la dosis."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistro: {1} series fraccionarias por semana para {2}. Considera revisar a dose."
+          }
+        }
+      }
+    },
     "Logged: {1} strength sessions, {2} working sets.": {
       "extractionState": "manual",
       "localizations": {
@@ -23294,6 +23345,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planea {1} sesións por semana en vez de {2}."
+          }
+        }
+      }
+    },
+    "Plan: {1} fractional sets/week for {2}. Consider reviewing the dose.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan: {1} series fraccionarias por semana para {2}. Considera revisar la dosis."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan: {1} series fraccionarias por semana para {2}. Considera revisar a dose."
           }
         }
       }
@@ -44429,19 +44497,19 @@
         }
       }
     },
-    "{1}: {2} sets/week, below the useful range.": {
+    "{1}: {2} logged fractional sets/week over {3} days.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1}: {2} series/semana, por debajo del rango útil."
+            "value": "{1}: {2} series fraccionarias registradas por semana durante {3} días."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "{1}: {2} series/semana, por debaixo do rango útil."
+            "value": "{1}: {2} series fraccionarias rexistradas por semana durante {3} días."
           }
         }
       }

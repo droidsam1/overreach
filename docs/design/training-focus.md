@@ -32,7 +32,7 @@ hypertrophy. Group (exposure, session, week): majority ≥ 60 %, otherwise mixed
 | Focus streak | ≥ 4 sessions of hypertrophy/endurance with a strength goal; ≥ 6 of one focus for general/hybrid; not when a declared block matches | focus-heuristics |
 | No heavy work on priority lift | Strength goal, no strength-focus exposure in 21 days | loading-by-goal |
 | Muscle single focus | ≥ 95 % of a muscle's sets in one focus (≥ 4 sets/week), goal ≠ hypertrophy, no declared block | focus-heuristics |
-| Low volume | < 4 weekly fractional sets, hypertrophy/general goals | volume-dose-response |
+| Low volume | < 4 logged weekly fractional sets, hypertrophy/general goals, complete mappings | focus-heuristics |
 
 ## Blocks
 
@@ -140,3 +140,11 @@ entry-specific uncertainty. Rest, periodization and frequency conclusions also u
 - Convert running kilometres into leg sets or derive economy gains from watch heart rate: the app already keeps
   these separate. [Llanos-Lagos et al. 2024](https://doi.org/10.1007/s40279-023-01978-y) supports possible economy
   benefits (abstract checked, moderate/low certainty), not a conversion or a personal race-time prediction.
+
+### Low-volume review cues
+
+The four-set cutoff is a coaching review point. The population dose-response has diminishing
+returns and does not establish a minimum useful dose for an individual. Logged focus findings
+average working sets over the configured window, counting primary sets as one and secondary
+sets as half. Missing mappings suppress shortfall cues. Planned rotation estimates are labelled
+as plans and respect declared specialization and maintenance scope.
