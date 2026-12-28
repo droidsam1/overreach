@@ -45,7 +45,7 @@ extension AppContainer {
 /// UI tests must not open the notification permission sheet.
 private struct QuietDailyReminders: DailyReminderScheduler {
     func requestPermission() async -> Bool { true }
-    func isPermitted() async -> Bool { true }
+    func permission() async -> NotificationPermission { .granted }
     func scheduleDaily(id: String, hour: Int, minute: Int, title: String, body: String) async -> Bool { true }
     func cancelDaily(id: String) async {}
 }

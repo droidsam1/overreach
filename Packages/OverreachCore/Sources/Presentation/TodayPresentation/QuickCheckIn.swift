@@ -31,7 +31,17 @@ extension TodayModel {
         let saved = await sheet.save()
         // An unchanged answer has nothing to save; a failed save keeps the prompt as it was.
         guard saved || !sheet.canSave else { return false }
-        await load(now: now)
+        await reloadAfterCheckInSaved(now: now)
         return saved
+    }
+
+    /// Reloads after a saved check-in. When the check-in held the prompt slot, or the slot was already handled, the
+    /// next prompt waits for the next load, as after the other answers (ADR-0041).
+    public func reloadAfterCheckInSaved(now: Date = .now) async {
+        // A workout in progress hides the rotation offer, which can leave the check-in in the slot.
+        let keepsSlotQuiet = promptHandledLoad == activeLoadCount
+            || pendingPrompt == .checkIn || pendingPrompt(continuing: .reviewDraft) == .checkIn
+        await load(now: now)
+        if keepsSlotQuiet { dismissPendingPrompt() }
     }
 }

@@ -11,8 +11,8 @@ strength workout, although load and deload rules prefer it. There was no reminde
 
 ## Decision
 
-- The check-in card applies only while an answer is missing (today's energy, a context question or the warm-up leg
-  response). A toolbar button keeps the check-in editable.
+- The check-in card applies only while an answer is missing (today's energy, a context question, the cause of an HRV or
+  resting HR deviation, or the warm-up leg response). Answering it leaves the slot quiet until the next load. A toolbar button keeps the check-in editable.
 - The session report, after finishing and when reopened, asks for effort (1–10) and notes. It stores them in the
   existing session fields and writes only what the user chooses. Soreness and pain use the daily check-in, which the
   App composes into the report, so no feature imports another and no new stored type is needed.
@@ -22,5 +22,7 @@ strength workout, although load and deload rules prefer it. There was no reminde
 ## Consequences
 
 - Prompts below the check-in can now appear once it is answered.
-- A restored iPhone starts with the reminder off.
+- The preference can return with an iPhone backup. If that iPhone was never asked for notification permission,
+  the reminder is turned off; if permission was refused, the choice stays with a message and is scheduled again
+  once notifications are allowed.
 - Notification taps are routed through one delegate; another notification that needs routing extends it.

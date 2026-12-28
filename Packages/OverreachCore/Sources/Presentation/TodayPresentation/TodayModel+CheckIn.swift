@@ -46,9 +46,14 @@ extension TodayModel {
     /// The check-in button only shows when check-ins can be stored.
     public var showsCheckIn: Bool { checkIns != nil }
     /// The check-in card holds Today's single prompt slot only while an answer is missing: today's energy, a context
-    /// question or the warm-up leg response.
+    /// question, the cause of an HRV or resting HR deviation, or the warm-up leg response.
     var hasSomethingToAskInCheckIn: Bool {
-        showsCheckIn && (checkIn?.energy == nil || suggestedContextQuestion != nil || shouldAskLegResponse)
+        showsCheckIn && (checkIn?.energy == nil || suggestedContextQuestion != nil || shouldAskLegResponse
+            || asksDeviationCause)
+    }
+
+    private var asksDeviationCause: Bool {
+        !isLoading && checkIn?.deviationCause == nil && ReadinessRules.asksForDeviationCause(readiness)
     }
 
     /// The toolbar route to the check-in, which stays once the card has left; `nil` hides it.

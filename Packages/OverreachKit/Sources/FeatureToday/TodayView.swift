@@ -215,7 +215,7 @@ public struct TodayView: View {
                 CheckInView(model: sheet) {
                     savedCheckInCount += 1
                     model.recordWarmUpQuestionSaved(sheet)
-                    Task { await model.load() }
+                    Task { await model.reloadAfterCheckInSaved() }
                 }
             }
             .onChange(of: model.sectionHintCandidates) { model.updateSectionHints() }

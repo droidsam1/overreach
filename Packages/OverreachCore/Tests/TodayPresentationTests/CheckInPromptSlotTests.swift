@@ -1,4 +1,5 @@
 import Domain
+import Fixtures
 import Foundation
 import Testing
 import TodayPresentation
@@ -21,6 +22,39 @@ private struct UnconnectedHealth: MetricsSource {
     let kind = DataSourceKind.appleHealth
     func isAvailable() async -> Bool { true }
     func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
+}
+
+/// Last nights' HRV below the usual range, which the check-in asks about.
+private struct LowHRV: MetricsSource {
+    let kind = DataSourceKind.garmin
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+        (0...25).map { offset in
+            var metrics = DailyMetrics(
+                day: range.upperBound.adding(days: -offset, calendar: Calendar(identifier: .gregorian)),
+                sources: [.garmin]
+            )
+            metrics.hrvRMSSDMs = offset < 4 ? 34 : 43
+            return metrics
+        }.filter { range.contains($0.day) }
+    }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
+}
+
+private struct SteadyHRV: MetricsSource {
+    let kind = DataSourceKind.garmin
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+        (0...25).map { offset in
+            var metrics = DailyMetrics(
+                day: range.upperBound.adding(days: -offset, calendar: Calendar(identifier: .gregorian)),
+                sources: [.garmin]
+            )
+            metrics.hrvRMSSDMs = 55
+            return metrics
+        }.filter { range.contains($0.day) }
+    }
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
 }
 
@@ -49,6 +83,36 @@ struct CheckInPromptSlotTests {
 
         #expect(model.pendingPrompt != .checkIn)
         #expect(model.pendingPrompt == .connectHealth || model.nextAction == .connectHealth)
+    }
+
+    @Test(arguments: [nil, CheckIn.DeviationCause.heat])
+    func anUnansweredDeviationCauseKeepsAsking(cause: CheckIn.DeviationCause?) async {
+        let checkIn = CheckIn(
+            day: today, energy: 4, context: CheckIn.Context(question: .stress, answer: .no), deviationCause: cause
+        )
+        let model = TodayModel(sources: [LowHRV()], checkIns: SlotStore([checkIn]), calendar: calendar)
+        await model.load(now: now)
+
+        #expect((model.pendingPrompt == .checkIn) == (cause == nil))
+    }
+
+    @Test func answeringTheCardLeavesTheSlotQuietUntilTheNextLoad() async throws {
+        // Recovery readings and an unanswered cycle question put a profile question next in line.
+        let profiles = TestStore()
+        try await profiles.save(AthleteProfile())
+        let model = TodayModel(sources: [SteadyHRV()], checkIns: SlotStore(), profiles: profiles, calendar: calendar)
+        await model.load(now: now)
+        #expect(model.pendingPrompt == .checkIn)
+
+        await model.answerQuickCheckIn(4, now: now)
+        #expect(model.pendingPrompt == nil)
+
+        // The full sheet, opened from the card for details, keeps it quiet too.
+        await model.reloadAfterCheckInSaved(now: now)
+        #expect(model.pendingPrompt == nil)
+
+        await model.load(now: now)
+        #expect(model.pendingPrompt == .profileQuestion)
     }
 
     @Test func aCheckInWithoutEnergyKeepsAsking() async {

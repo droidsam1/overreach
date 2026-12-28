@@ -27,6 +27,8 @@ public final class CheckInReminderModel {
     /// Notifications are turned off for the app, so the reminder cannot show.
     public private(set) var isPermissionDenied = false
     private var failedToSchedule = false
+    /// Counts the user's changes, so a check that started before one leaves the outcome to it.
+    private var changes = 0
 
     private let scheduler: any DailyReminderScheduler
     private let savePreference: (CheckInReminderPreference) -> Void
@@ -59,19 +61,22 @@ public final class CheckInReminderModel {
         return failedToSchedule ? L10n.text("Could not schedule the reminder. Try again.") : nil
     }
 
-    /// Reads the current permission and schedules an enabled reminder again. Never asks for permission.
+    /// Reads the current permission and schedules an enabled reminder again. Never asks for permission. A reminder
+    /// restored to an iPhone that was never asked is turned off.
     public func load() async {
         await inOrder { await self.apply(asking: false) }
     }
 
     /// Turning it on asks for permission; a refusal leaves it off with a message.
     public func setEnabled(_ enabled: Bool) async {
+        changes += 1
         isOn = enabled
         await inOrder { await self.apply(asking: enabled) }
     }
 
     public func setTime(hour: Int, minute: Int) async {
         guard hour != self.hour || minute != self.minute else { return }
+        changes += 1
         self.hour = hour
         self.minute = minute
         await inOrder { await self.apply(asking: false) }
@@ -90,16 +95,24 @@ public final class CheckInReminderModel {
 
     private func apply(asking: Bool) async {
         failedToSchedule = false
+        let change = changes
         guard isOn else {
-            // A refusal keeps its message until the next attempt.
+            // A refusal keeps its message until notifications are allowed or the next attempt.
+            if isPermissionDenied, await scheduler.permission() == .granted { isPermissionDenied = false }
             await scheduler.cancelDaily(id: Self.identifier)
             save()
             return
         }
-        let permitted = asking ? await scheduler.requestPermission() : await scheduler.isPermitted()
-        isPermissionDenied = !permitted
-        guard permitted else {
-            if asking { isOn = false }
+        let permission: NotificationPermission = if asking {
+            await scheduler.requestPermission() ? .granted : .denied
+        } else {
+            await scheduler.permission()
+        }
+        guard change == changes else { return }
+        isPermissionDenied = permission == .denied
+        guard permission == .granted else {
+            // A refusal of an already enabled reminder keeps the choice, so allowing notifications restores it.
+            if asking || permission == .notAsked { isOn = false }
             await scheduler.cancelDaily(id: Self.identifier)
             save()
             return

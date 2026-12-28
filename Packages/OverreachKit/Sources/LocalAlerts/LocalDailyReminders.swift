@@ -10,9 +10,12 @@ public struct LocalDailyReminders: DailyReminderScheduler {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) == true
     }
 
-    public func isPermitted() async -> Bool {
-        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
-        return status != .denied && status != .notDetermined
+    public func permission() async -> NotificationPermission {
+        switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
+        case .notDetermined: .notAsked
+        case .denied: .denied
+        default: .granted
+        }
     }
 
     public func scheduleDaily(id: String, hour: Int, minute: Int, title: String, body: String) async -> Bool {
