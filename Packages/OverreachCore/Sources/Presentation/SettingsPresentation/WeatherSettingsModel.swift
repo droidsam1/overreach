@@ -30,6 +30,7 @@ public final class WeatherSettingsModel {
     public private(set) var provider: WeatherProvider = .openWeatherOneCall
     /// Whether the selected provider can serve requests (an OpenWeather key saved).
     public private(set) var isProviderReady = false
+    public private(set) var diagnosticAttemptID: UUID?
     private let credentials: any WeatherCredentials
     private let selection: (any WeatherProviderSelection)?
 
@@ -131,19 +132,30 @@ public final class WeatherSettingsModel {
         isSaving = true
         defer { isSaving = false }
         do {
-            let check = await credentials.validate(key: key)
+            diagnosticAttemptID = nil
+            let validation = await credentials.validateWithDiagnostics(key: key)
+            let check = validation.check
+            if check == .unavailable {
+                diagnosticAttemptID = validation.attemptID
+                errorMessage = WeatherSetupMessage.text(validation.outcome)
+                return
+            }
             if check == .rejected {
+                diagnosticAttemptID = validation.attemptID
                 errorMessage = L10n.text("OpenWeather rejected this key. Check you copied all of it.")
                 await load()
                 return
             }
-            try await credentials.configure(key: key)
+            let saved = await credentials.configureWithDiagnostics(key: key)
+            guard saved.saved else {
+                diagnosticAttemptID = saved.attemptID
+                errorMessage = L10n.text("Could not save the weather key.")
+                return
+            }
             if check == .validFree { await selection?.select(.openWeatherFree) }
             if check == .valid, provider == .openWeatherFree { await selection?.select(.openWeatherOneCall) }
             errorMessage = nil
             isReplacing = false
-        } catch {
-            errorMessage = L10n.text("Could not save the weather key.")
         }
         await load()
     }

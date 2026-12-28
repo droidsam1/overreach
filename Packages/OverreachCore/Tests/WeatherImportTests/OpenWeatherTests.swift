@@ -94,7 +94,7 @@ struct OpenWeatherTests {
         clock.advance(10 * 60)
         let reopened = service(cache: cache, fixture: fixture, clock: clock)
         let second = await reopened.forecast(for: area, forceRefresh: false)
-        #expect(second == first)
+        #expect(second.hours == first.hours)
         #expect(await fixture.calls == 1)
     }
 
@@ -144,7 +144,7 @@ struct OpenWeatherTests {
         let stored = await weather.forecast(for: area, forceRefresh: false)
         clock.advance(5 * 3_600)
         let reopened = await service(cache: cache, fixture: fixture, clock: clock).cachedForecast(for: area)
-        #expect(reopened == stored)
+        #expect(reopened?.hours == stored.hours)
         #expect(await fixture.calls == 1)
     }
 
@@ -162,7 +162,7 @@ struct OpenWeatherTests {
         clock.advance(60 * 60)
         let forced = await weather.forecast(for: area, forceRefresh: true)
         #expect(await fixture.calls == 200)
-        #expect(forced == stored)
+        #expect(forced.hours == stored.hours)
     }
 
     @Test func backOffKeepsStaleDataAndForceRefreshDoesNotRetryEarly() async throws {
@@ -174,8 +174,8 @@ struct OpenWeatherTests {
         let limited = RequestFixture(shouldBackOff: true)
         let weather = service(cache: cache, fixture: limited, clock: clock)
         clock.advance(60 * 60)
-        #expect(await weather.forecast(for: area, forceRefresh: true) == stored)
-        #expect(await weather.forecast(for: area, forceRefresh: true) == stored)
+        #expect(await weather.forecast(for: area, forceRefresh: true).hours == stored.hours)
+        #expect(await weather.forecast(for: area, forceRefresh: true).hours == stored.hours)
         #expect(await limited.calls == 1)
     }
 

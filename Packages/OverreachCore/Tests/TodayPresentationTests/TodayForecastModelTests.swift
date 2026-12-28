@@ -19,6 +19,17 @@ struct TodayForecastModelTests {
         calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: hour, minute: minute)) ?? .distantPast
     }
 
+    @Test func missingAreaKeepsItsDiagnosticRoute() async {
+        let source = Source(hours: [])
+        let model = TodayForecastModel(source: source, calendar: calendar, locate: { nil }, storeArea: { _ in })
+        await model.load(now: date(12))
+        #expect(model.toolbarState == .needsArea)
+        let expected = await source.missingAreaID
+        #expect(model.diagnosticAttemptID == expected)
+        #expect(model.forecastOutcome == .failed(reason: .notConfigured))
+        #expect(model.warningText != nil)
+    }
+
     @Test func distinguishesATomorrowOnlyForecastFromALoadFailure() async throws {
         let area = try #require(WeatherArea(latitude: 40, longitude: -3))
         let successful = TodayForecastModel(
@@ -359,6 +370,8 @@ struct TodayForecastModelTests {
     private actor Source: WeatherSource {
         private let hours: [WeatherHour]
         private let configured: Bool
+        let missingAreaID = UUID()
+        func reportMissingArea() async -> UUID? { missingAreaID }
         private(set) var requests: [WeatherArea] = []
 
         init(hours: [WeatherHour], configured: Bool = true) {

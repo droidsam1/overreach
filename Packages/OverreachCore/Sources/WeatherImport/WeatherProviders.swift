@@ -68,6 +68,8 @@ public actor WeatherProviders: WeatherSource, WeatherProviderSelection {
         // Kept to decode old clients; the shipping app no longer requests consent for this provider.
     }
 
+    public func reportMissingArea() async -> UUID? { await openWeather.reportMissingArea() }
+
     public func isConfigured() async -> Bool { await openWeather.isConfigured() }
     public func provider() async -> WeatherProvider { await openWeather.provider() }
 

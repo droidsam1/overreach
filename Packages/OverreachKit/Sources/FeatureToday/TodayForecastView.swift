@@ -5,10 +5,19 @@ import TodayPresentation
 
 struct TodayForecastView<Settings: View>: View {
     let model: TodayForecastModel
+    let onDiagnostics: ((UUID) -> Void)?
     @ViewBuilder let settings: () -> Settings
 
     var body: some View {
         List {
+            if let warning = model.warningText {
+                Section {
+                    Text(verbatim: warning)
+                    if let id = model.diagnosticAttemptID, let onDiagnostics {
+                        Button("View diagnostic details") { onDiagnostics(id) }
+                    }
+                }
+            }
             if model.isConfigured {
                 forecast
             } else {
@@ -35,9 +44,7 @@ struct TodayForecastView<Settings: View>: View {
             if model.hours.isEmpty {
                 if model.isLoading {
                     LoadingState("Loading…")
-                } else if model.toolbarState == .noRemainingForecast {
-                    Text("No forecast hours remain for today.")
-                } else {
+                } else if model.warningText == nil && model.toolbarState != .noRemainingForecast {
                     Text("The forecast is unavailable. Try refreshing later.")
                 }
             } else {

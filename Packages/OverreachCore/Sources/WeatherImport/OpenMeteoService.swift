@@ -23,6 +23,7 @@ public actor OpenMeteoService: WeatherSource {
         let value: WeatherHour
     }
 
+    private let diagnostics: any DiagnosticSink
     private let cacheFile: URL
     private let request: @Sendable (URL) async -> OpenWeatherService.Response
     private let now: @Sendable () -> Date
@@ -38,8 +39,10 @@ public actor OpenMeteoService: WeatherSource {
         cacheFile: URL,
         request: @escaping @Sendable (URL) async -> OpenWeatherService.Response,
         now: @escaping @Sendable () -> Date = Date.init,
-        forecastFreshness: TimeInterval = 30 * 60
+        forecastFreshness: TimeInterval = 30 * 60,
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()
     ) {
+        self.diagnostics = diagnostics
         self.cacheFile = cacheFile
         self.request = request
         self.now = now
@@ -58,7 +61,7 @@ public actor OpenMeteoService: WeatherSource {
         let recent = current.timeIntervalSince(date) < OpenMeteoForecast.archiveDelay
         let url = recent ? OpenMeteoForecast.forecastURL(for: area, pastDays: 7)
             : OpenMeteoForecast.archiveURL(for: area, day: date)
-        let hours = await fetch(url, label: "history \(area) \(hour)")
+        let hours = await fetch(url, label: "history \(area) \(hour)").hours
         guard let result = hours.first(where: { OpenWeatherTimeline.hour($0.date) == hour }),
               result.temperatureCelsius != nil || result.conditionCode != nil else { return nil }
         cache.history.append(HistoryEntry(area: area, hour: hour, value: result))
@@ -67,6 +70,12 @@ public actor OpenMeteoService: WeatherSource {
         }
         try? persist()
         return result
+    }
+
+    public func reportMissingArea() async -> UUID? {
+        let attempt = DiagnosticAttempt(.weatherSetup, sink: diagnostics, now: now)
+        await attempt.finish(.failed(reason: .notConfigured))
+        return attempt.id
     }
 
     public func forecast(for area: WeatherArea) async -> [WeatherHour] {
@@ -78,12 +87,25 @@ public actor OpenMeteoService: WeatherSource {
     }
 
     public func forecast(for area: WeatherArea, forceRefresh: Bool) async -> WeatherForecast {
+        let attempt = DiagnosticAttempt(.weatherForecast, sink: diagnostics, now: now)
         let stored = storedForecast(for: area)
         let kept = stored.map { WeatherForecast(hours: $0.hours, fetchedAt: $0.fetchedAt) }
-            ?? WeatherForecast(hours: [])
-        if !forceRefresh, let stored, isFresh(stored) { return kept }
-        let hours = await fetch(OpenMeteoForecast.forecastURL(for: area), label: "forecast \(area)")
-        guard !hours.isEmpty else { return kept }
+        if !forceRefresh, let stored, isFresh(stored) {
+            let outcome = weatherForecastOutcome(stored.hours, at: now())
+            await attempt.finish(outcome)
+            return WeatherForecast(hours: stored.hours, fetchedAt: stored.fetchedAt, attemptID: attempt.id,
+                                   outcome: outcome)
+        }
+        let result = await fetch(OpenMeteoForecast.forecastURL(for: area), label: "forecast \(area)")
+        guard !result.hours.isEmpty else {
+            let outcome: DiagnosticOutcome = result.failure.map {
+                kept == nil ? .failed(reason: $0) : .usedFallback(reason: $0)
+            } ?? .empty
+            await attempt.finish(outcome)
+            return WeatherForecast(hours: kept?.hours ?? [], fetchedAt: kept?.fetchedAt,
+                                   attemptID: attempt.id, outcome: outcome)
+        }
+        let hours = result.hours
         let fetchedAt = now()
         cache.forecasts.removeAll { $0.area == area }
         cache.forecasts.append(ForecastEntry(area: area, fetchedAt: fetchedAt, hours: hours))
@@ -91,7 +113,9 @@ public actor OpenMeteoService: WeatherSource {
             cache.forecasts.removeFirst(cache.forecasts.count - Self.maximumForecasts)
         }
         try? persist()
-        return WeatherForecast(hours: hours, fetchedAt: fetchedAt)
+        let outcome = weatherForecastOutcome(hours, at: fetchedAt)
+        await attempt.finish(outcome)
+        return WeatherForecast(hours: hours, fetchedAt: fetchedAt, attemptID: attempt.id, outcome: outcome)
     }
 
     public func discardForecast(for area: WeatherArea) async {
@@ -115,23 +139,38 @@ public actor OpenMeteoService: WeatherSource {
         return age >= 0 && age < forecastFreshness
     }
 
-    private func fetch(_ url: URL?, label: String) async -> [WeatherHour] {
+    private struct FetchResult {
+        var hours: [WeatherHour] = []
+        var failure: DiagnosticFailure?
+    }
+
+    private func fetch(_ url: URL?, label: String) async -> FetchResult {
         let date = now()
         retryAfter = retryAfter.filter { $0.value > date }
-        guard let url, nextRequestDate.map({ date >= $0 }) ?? true, retryAfter[label] == nil,
-              reserveAttempt(at: date) else { return [] }
+        guard let url else { return FetchResult(failure: .unavailable) }
+        guard nextRequestDate.map({ date >= $0 }) ?? true, retryAfter[label] == nil,
+              reserveAttempt(at: date) else { return FetchResult(failure: .rateLimited) }
         let retry = date.addingTimeInterval(30 * 60)
         switch await request(url) {
         case let .data(data):
-            let hours = (try? OpenMeteoForecast.decode(data)) ?? []
+            guard let hours = try? OpenMeteoForecast.decode(data) else {
+                retryAfter[label] = retry
+                return FetchResult(failure: .decoding)
+            }
             if hours.isEmpty { retryAfter[label] = retry }
-            return hours
-        case .backOff, .rejected:
+            return FetchResult(hours: hours)
+        case .backOff:
             nextRequestDate = retry
-            return []
+            return FetchResult(failure: .rateLimited)
+        case .forbidden:
+            nextRequestDate = retry
+            return FetchResult(failure: .permissionDenied)
+        case .rejected:
+            nextRequestDate = retry
+            return FetchResult(failure: .unauthorized)
         case .unavailable:
             retryAfter[label] = retry
-            return []
+            return FetchResult(failure: .transport)
         }
     }
 

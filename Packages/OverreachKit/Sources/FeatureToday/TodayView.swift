@@ -20,6 +20,7 @@ public struct TodayView: View {
     @State private var showsForecast = false
     var forecastModel: TodayForecastModel?
     var forecastSettings: (() -> AnyView)?
+    var forecastDiagnostics: ((UUID) -> Void)?
     @State var painPrompt: RunPainPrompt?
     @State var savingRunEffort = false
     @State var runEffortSaveFailed = false
@@ -83,9 +84,11 @@ public struct TodayView: View {
     }
 
     public func weatherForecast<Settings: View>(
-        _ model: TodayForecastModel?, @ViewBuilder settings: @escaping () -> Settings
+        _ model: TodayForecastModel?, onDiagnostics: ((UUID) -> Void)? = nil,
+        @ViewBuilder settings: @escaping () -> Settings
     ) -> TodayView {
         var copy = self
+        copy.forecastDiagnostics = onDiagnostics
         copy.forecastModel = model
         copy.forecastSettings = { AnyView(settings()) }
         return copy
@@ -182,7 +185,7 @@ public struct TodayView: View {
             }
             .navigationDestination(isPresented: $showsForecast) {
                 if let forecastModel {
-                    TodayForecastView(model: forecastModel) { forecastSettings?() }
+                    TodayForecastView(model: forecastModel, onDiagnostics: forecastDiagnostics) { forecastSettings?() }
                 }
             }
             .navigationDestination(isPresented: $showsWhy) { whyScreen }
