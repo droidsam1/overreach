@@ -7,6 +7,7 @@ import Foundation
 public enum DiagnosticOperation: String, Codable, CaseIterable, Sendable {
     case weatherForecast, weatherSetup, garminSync, healthRead, healthWrite, trainingAssessment
     case workoutDraftSave, workoutCompletion, restAlert
+    case garminCredentials, garminRequest, garminParsing, garminPersistence
 }
 
 /// Why an operation failed. Callers map errors to a case; error text is never stored.
@@ -26,18 +27,34 @@ public enum DiagnosticOutcome: Codable, Hashable, Sendable {
     case cancelled
 }
 
+/// Counts contain no source records or identifiers.
+public struct DiagnosticCounts: Codable, Hashable, Sendable {
+    public let decoded: Int
+    public let skipped: Int
+
+    public init(decoded: Int, skipped: Int) {
+        self.decoded = max(0, decoded)
+        self.skipped = max(0, skipped)
+    }
+}
+
 public struct DiagnosticEvent: Codable, Hashable, Sendable {
     /// Correlates the events of one attempt with the notice the app shows for it.
     public let attemptID: UUID
     public let operation: DiagnosticOperation
     public let outcome: DiagnosticOutcome
     public let date: Date
+    public let counts: DiagnosticCounts?
 
-    public init(attemptID: UUID, operation: DiagnosticOperation, outcome: DiagnosticOutcome, date: Date) {
+    public init(
+        attemptID: UUID, operation: DiagnosticOperation, outcome: DiagnosticOutcome, date: Date,
+        counts: DiagnosticCounts? = nil
+    ) {
         self.attemptID = attemptID
         self.operation = operation
         self.outcome = outcome
         self.date = date
+        self.counts = counts
     }
 }
 
@@ -77,8 +94,11 @@ public struct DiagnosticAttempt: Sendable {
         self.now = now
     }
 
-    public func finish(_ outcome: DiagnosticOutcome) async {
-        await sink.record(DiagnosticEvent(attemptID: id, operation: operation, outcome: outcome, date: now()))
+    public func finish(_ outcome: DiagnosticOutcome, counts: DiagnosticCounts? = nil) async {
+        let event = DiagnosticEvent(
+            attemptID: id, operation: operation, outcome: outcome, date: now(), counts: counts
+        )
+        await sink.record(event)
     }
 }
 

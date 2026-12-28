@@ -36,10 +36,11 @@ public struct GarminSyncSummary: Hashable, Sendable {
     public var strengthWorkouts: Int
     /// Records Garmin sent that could not be read. Above zero, Garmin may have changed something.
     public var skippedRecords: Int
+    public var decodedRecords: Int
 
     public init(
         days: Int = 0, hrvNights: Int = 0, sleepNights: Int = 0, runs: Int = 0, strengthWorkouts: Int = 0,
-        skippedRecords: Int = 0
+        skippedRecords: Int = 0, decodedRecords: Int = 0
     ) {
         self.days = days
         self.hrvNights = hrvNights
@@ -47,6 +48,7 @@ public struct GarminSyncSummary: Hashable, Sendable {
         self.runs = runs
         self.strengthWorkouts = strengthWorkouts
         self.skippedRecords = skippedRecords
+        self.decodedRecords = decodedRecords
     }
 }
 

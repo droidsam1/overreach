@@ -71,7 +71,13 @@ public final class DiagnosticsModel {
             let minutes = abs(offset) / 60
             let stamp = ISO8601DateFormatter().string(from: event.date)
             let zoneText = String(format: "%@%02d:%02d", sign, minutes / 60, minutes % 60)
-            lines.append("\(stamp) (UTC\(zoneText)) · \(Self.title(event.operation)) · \(Self.title(event.outcome))")
+            let counts = event.counts.map {
+                L10n.format("Decoded {1}, skipped {2}", String($0.decoded), String($0.skipped))
+            }
+            let detail = counts.map { " · " + $0 } ?? ""
+            let title = Self.title(event.operation)
+            let outcome = Self.title(event.outcome)
+            lines.append("\(stamp) (UTC\(zoneText)) · \(title) · \(outcome)\(detail)")
         }
         return lines.joined(separator: "\n")
     }
@@ -81,6 +87,10 @@ public final class DiagnosticsModel {
         case .weatherForecast: L10n.text("Weather forecast")
         case .weatherSetup: L10n.text("Weather setup")
         case .garminSync: L10n.text("Garmin sync")
+        case .garminCredentials: L10n.text("Garmin credentials")
+        case .garminRequest: L10n.text("Garmin request")
+        case .garminParsing: L10n.text("Garmin parsing")
+        case .garminPersistence: L10n.text("Garmin storage")
         case .healthRead: L10n.text("Health read")
         case .healthWrite: L10n.text("Health write")
         case .trainingAssessment: L10n.text("Training assessment")

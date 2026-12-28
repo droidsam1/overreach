@@ -6,11 +6,12 @@ import GarminImport
 /// Linux); this module supplies the Keychain, URLSession and a cache file.
 public enum GarminConnect {
     /// The account (connect, sync, disconnect) and the metrics source are the same object.
-    public static func makeService()
+    public static func makeService(diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal())
         -> any GarminAccount & MetricsSource & ActivitySource & RecordedStrengthSource & RunningTrackSource {
 
         GarminService(
             transport: URLSessionGarminTransport(),
+            diagnostics: diagnostics,
             secrets: KeychainGarminSecrets(),
             cache: FileGarminCache()
         )

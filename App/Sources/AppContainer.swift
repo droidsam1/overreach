@@ -124,8 +124,8 @@ final class AppContainer {
     /// in-memory store instead of crashing, and nothing is saved.
     static func live() -> AppContainer {
         let healthKit = HealthKitMetricsSource()
-        let garmin = GarminConnect.makeService()
         let diagnostics = liveDiagnostics()
+        let garmin = GarminConnect.makeService(diagnostics: diagnostics)
         let weather = WeatherSetup.make(diagnostics: diagnostics)
         let sources: [any MetricsSource] = [garmin, healthKit]
         // Garmin's strength records plus other apps' strength workouts in Apple Health (e.g. the Apple Watch), each

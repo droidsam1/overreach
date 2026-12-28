@@ -8509,6 +8509,23 @@
         }
       }
     },
+    "Decoded {1}, skipped {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leídos {1}, omitidos {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lidos {1}, omitidos {2}"
+          }
+        }
+      }
+    },
     "Decoding error": {
       "extractionState": "manual",
       "localizations": {
@@ -11994,6 +12011,23 @@
         }
       }
     },
+    "Garmin credentials": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credenciales de Garmin"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credenciais de Garmin"
+          }
+        }
+      }
+    },
     "Garmin didn't accept this key. It may be incomplete, deleted or expired: create a new one and paste it.": {
       "extractionState": "manual",
       "localizations": {
@@ -12109,6 +12143,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carga Garmin {1}"
+          }
+        }
+      }
+    },
+    "Garmin parsing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura de datos de Garmin"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura de datos de Garmin"
+          }
+        }
+      }
+    },
+    "Garmin request": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitud de Garmin"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitude de Garmin"
+          }
+        }
+      }
+    },
+    "Garmin storage": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almacenamiento de Garmin"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almacenamento de Garmin"
           }
         }
       }
