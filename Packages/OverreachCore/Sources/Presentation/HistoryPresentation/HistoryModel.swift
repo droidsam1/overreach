@@ -15,26 +15,11 @@ public final class HistoryModel {
     public private(set) var isLoading = false
     public private(set) var errorMessage: String?
     public private(set) var runWarning: String?
+    public private(set) var storageWarning: String?
     public var activityFilter: HistoryActivityFilter = .all
     public var sourceFilter: DataSourceKind?
     /// Free text matched against activity names, exercises and sources. Empty means no search.
     public var searchText = ""
-    public var hasFilters: Bool { activityFilter != .all || sourceFilter != nil }
-    public var isSearching: Bool { !SearchText.normalize(searchText).isEmpty }
-    var isFiltering: Bool { hasFilters || isSearching }
-
-    public var sourceOptions: [Option<DataSourceKind>] {
-        var available = Set(timeline.flatMap { $0.sources })
-        if let sourceFilter { available.insert(sourceFilter) }
-        return DataSourceKind.allCases.filter { available.contains($0) }.map {
-            Option(value: $0, name: $0.displayName)
-        }
-    }
-
-    public var filterSummary: String {
-        [activityFilter == .all ? nil : activityFilter.title, sourceFilter?.displayName]
-            .compactMap { $0 }.joined(separator: " · ")
-    }
     /// Result of saving a session as a routine, until the user dismisses it.
     public private(set) var routineNotice: String?
 
@@ -157,6 +142,13 @@ public final class HistoryModel {
         async let loadedCardio = SourceReader(sources: runSources).readCardioActivities(from: start, to: now)
         async let loadedRecordings = recordedStrength?.strengthActivities(from: .distantPast, to: now)
         var failed = false
+        if let reporting = workouts as? any UnreadableRecordReporting {
+            do {
+                storageWarning = StoredRecordWarning.message(count: try await reporting.unreadableRecordCount())
+            } catch {
+                failed = true
+            }
+        }
         do {
             catalog = try await exercises.allExercises()
             exerciseNames = Exercise.displayNames(catalog)
@@ -328,12 +320,6 @@ public final class HistoryModel {
 
     public var showsFilteredEmptyState: Bool { !isLoading && isFiltering && !timeline.isEmpty && rows.isEmpty }
 
-    public func clearFilters() {
-        activityFilter = .all
-        sourceFilter = nil
-        searchText = ""
-    }
-
     /// The most recent completed session with an exercise that matches the search, when one exists.
     public var lastTime: LastExerciseResult? {
         guard isSearching, activityFilter == .all || activityFilter == .strength else { return nil }
@@ -456,7 +442,13 @@ public final class HistoryModel {
         }
         let goal = try? await profiles?.profile().goal
         let start = session.startedAt.addingTimeInterval(-ProgressionTargets.historyWindow)
-        let history = (try? await workouts.sessions(from: start, to: session.startedAt)) ?? summaries.map(\.session)
+        let history: [StrengthSession]
+        do {
+            history = try await workouts.completeSessions(from: start, to: session.startedAt)
+        } catch {
+            errorMessage = L10n.text("Could not load your history.")
+            return
+        }
         let review = SessionReviewer.review(
             session, history: history, exercises: catalog, settings: settings, routine: routine,
             weightUnit: format.weightUnit, goal: goal

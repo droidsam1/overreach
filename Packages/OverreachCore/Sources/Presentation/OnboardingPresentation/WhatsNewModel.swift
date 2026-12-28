@@ -172,7 +172,7 @@ public final class WhatsNewModel {
         guard let currentVersion, !isPresented else { return }
         let lastSeen = await status.lastSeenReleaseNotesVersion()
         if lastSeen == nil {
-            let sessions = (try? await workouts.sessions(from: .distantPast, to: .distantFuture)) ?? []
+            let sessions = (try? await workouts.completeSessions(from: .distantPast, to: .distantFuture)) ?? []
             guard !sessions.isEmpty else {
                 await status.markReleaseNotesSeen(version: currentVersion)  // a new user: the tour covers it
                 return

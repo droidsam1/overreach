@@ -12,6 +12,7 @@ public final class BackupModel {
     public private(set) var lastBackup: BackupSummary?
     public private(set) var message: String?
     public private(set) var isWorking = false
+    public private(set) var storageWarning: String?
     /// A backup found at launch while the store is empty. The app offers to restore it.
     public private(set) var restoreOffer: BackupSummary?
     /// Data waiting for the user to confirm a restore.
@@ -104,6 +105,7 @@ public final class BackupModel {
     }
 
     public func load() async {
+        storageWarning = StoredRecordWarning.message(count: (try? await service.unreadableRecordCount()) ?? 0)
         hasUserData = (try? await service.hasUserData()) ?? false
         isConfigured = await service.isConfigured()
         folderName = await service.folderName()
@@ -129,6 +131,9 @@ public final class BackupModel {
         do {
             lastBackup = try await service.backUp(now: clock())
             message = nil
+        } catch let BackupError.unreadableRecords(count) {
+            storageWarning = StoredRecordWarning.message(count: count)
+            message = L10n.text("Backup was not replaced. Export a partial copy to recover readable records.")
         } catch BackupError.notConfigured {
             message = L10n.text("Choose a backup folder first.")
         } catch BackupError.wouldOverwriteWithEmpty {
@@ -141,8 +146,13 @@ public final class BackupModel {
     /// Writes the export to a temporary file for the share sheet.
     public func exportFile() async -> URL? {
         do {
+            let skipped = try await service.unreadableRecordCount()
             let data = try await service.exportData(now: clock())
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(BackupCodec.fileName)
+            storageWarning = StoredRecordWarning.message(count: skipped)
+            message = skipped > 0
+                ? L10n.text("This export is partial. Unreadable records are still on this device.") : nil
+            let name = skipped > 0 ? "Overreach-partial-export.json" : BackupCodec.fileName
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
             try data.write(to: url, options: .atomic)
             return url
         } catch {

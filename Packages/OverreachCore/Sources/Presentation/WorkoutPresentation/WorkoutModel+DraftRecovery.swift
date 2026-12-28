@@ -23,7 +23,9 @@ extension WorkoutModel {
     func makeSummary(
         of session: StrengthSession, targets: [UUID: ExerciseTarget], now: Date
     ) async -> SessionReport {
-        let history = (try? await workouts.sessions(from: now.addingTimeInterval(-Self.historyWindow), to: now)) ?? []
+        let history = (try? await workouts.completeSessions(
+            from: now.addingTimeInterval(-Self.historyWindow), to: now
+        )) ?? []
         let settings = (try? await progression.allProgressionSettings()) ?? [:]
         let goal = try? await profiles?.profile().goal
         let review = SessionReviewer.review(

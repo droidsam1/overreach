@@ -82,6 +82,9 @@ public struct HistoryView: View {
             if let last = model.lastTime {
                 lastTimeCard(last)
             }
+            if let warning = model.storageWarning {
+                StatusLabel(title: warning, tone: .caution)
+            }
             if let message = model.errorMessage {
                 InlineNotice(Text(message), tone: .critical) { Task { await model.load() } }
             }

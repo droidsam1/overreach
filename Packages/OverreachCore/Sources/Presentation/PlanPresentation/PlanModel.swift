@@ -214,7 +214,7 @@ public final class PlanModel {
             let planStart = [firstPlanDay, firstScheduledLift].compactMap { $0 }.min()?.startDate(in: calendar) ?? start
             let sessions: [StrengthSession]
             do {
-                sessions = try await workouts.sessions(from: min(planStart, start), to: now)
+                sessions = try await workouts.completeSessions(from: min(planStart, start), to: now)
             } catch {
                 let (reading, _) = await SourceReader(sources: runSources).readPlanRuns(
                     from: start, to: now, choices: activityMatchChoices().runs

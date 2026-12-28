@@ -55,6 +55,8 @@ public actor RepositoryBackupService: BackupService {
 
     public func backUp(now: Date) async throws -> BackupSummary {
         guard await destination.isConfigured() else { throw BackupError.notConfigured }
+        let skipped = try await unreadableRecordCount()
+        guard skipped == 0 else { throw BackupError.unreadableRecords(skipped) }
         let document = try await makeDocument(now: now)
         if let existing = try? await latestBackup() {
             let missingSessions = document.sessions.isEmpty && !existing.sessions.isEmpty
@@ -69,6 +71,11 @@ public actor RepositoryBackupService: BackupService {
     public func backUpIfConfigured(now: Date) async -> Bool {
         guard await destination.isConfigured() else { return false }
         return (try? await backUp(now: now)) != nil
+    }
+
+    public func unreadableRecordCount() async throws -> Int {
+        guard let reporting = workouts as? any UnreadableRecordReporting else { return 0 }
+        return try await reporting.unreadableRecordCount()
     }
 
     public func exportData(now: Date) async throws -> Data {

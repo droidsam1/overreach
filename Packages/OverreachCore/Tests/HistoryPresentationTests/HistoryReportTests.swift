@@ -4,6 +4,14 @@ import Foundation
 import HistoryPresentation
 import Testing
 
+private struct PartialHistory: WorkoutRepository, UnreadableRecordReporting {
+    let session: StrengthSession
+    func unreadableRecords() -> UnreadableRecords { UnreadableRecords(sessions: 1) }
+    func sessions(from start: Date, to end: Date) -> [StrengthSession] { [session] }
+    func save(_ session: StrengthSession) {}
+    func deleteSession(id: UUID) {}
+}
+
 @MainActor
 @Suite("Session report from History")
 struct HistoryReportTests {
@@ -16,6 +24,18 @@ struct HistoryReportTests {
             endedAt: now.addingTimeInterval(-daysAgo * 86_400 + 3_600),
             entries: [ExerciseEntry(exerciseID: bench.id, sets: reps.map { WorkoutSet(weightKg: 60, reps: $0, rpe: 8) })]
         )
+    }
+
+    @Test func partialHistoryDoesNotProduceProgressionReport() async {
+        let session = session(daysAgo: 3, reps: [10])
+        let store = TestStore(exercises: [bench])
+        let fixedNow = now
+        let model = HistoryModel(workouts: PartialHistory(session: session), exercises: store, routines: store,
+                                 clock: { fixedNow })
+        await model.load()
+        await model.showReport(for: session.id)
+        #expect(model.report == nil)
+        #expect(model.errorMessage == "Could not load your history.")
     }
 
     @Test func aPastSessionIsComparedWithTheTargetItHadThen() async throws {

@@ -239,7 +239,7 @@ public final class RoutinesModel {
             sessionsFailed = snapshot.sessionsFailed
         } else {
             do {
-                sessions = try await workouts?.sessions(from: earliest.startDate(in: calendar), to: now) ?? []
+                sessions = try await workouts?.completeSessions(from: earliest.startDate(in: calendar), to: now) ?? []
                 sessionsAvailable = workouts != nil
                 sessionsFailed = false
             } catch {

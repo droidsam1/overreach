@@ -12,6 +12,13 @@ private actor PlanProgressReadFailure: WorkoutRepository {
     func deleteSession(id: UUID) async throws { throw ReadFailed() }
 }
 
+private struct PartialPlanHistory: WorkoutRepository, UnreadableRecordReporting {
+    func unreadableRecords() -> UnreadableRecords { UnreadableRecords(sessions: 1) }
+    func sessions(from start: Date, to end: Date) -> [StrengthSession] { [] }
+    func save(_ session: StrengthSession) {}
+    func deleteSession(id: UUID) {}
+}
+
 @MainActor
 @Suite("Plan overview")
 struct PlanOverviewTests {
@@ -244,6 +251,17 @@ struct PlanOverviewTests {
         #expect(row.summary == "Through block week 3: 5 of 6 planned sessions credited · 2 extra sessions")
         #expect(row.fraction == 5.0 / 6.0)
         #expect(row.weeks.first?.title == blockWeekTitle(start: start, week: 3))
+    }
+
+    @Test func partialHistoryDoesNotDrivePlanAnalysis() async {
+        let store = TestStore()
+        let model = PlanModel(
+            profiles: store, workouts: PartialPlanHistory(), exercises: store, progression: store, routines: store,
+            clock: { now }, calendar: calendar
+        )
+        await model.load()
+        #expect(model.errorMessage == "Could not load your plan.")
+        #expect(model.weekReplanDetails == nil)
     }
 
     @Test func failedHistoryKeepsTheBlockPeriodButMarksItsCountsUnavailable() async throws {
