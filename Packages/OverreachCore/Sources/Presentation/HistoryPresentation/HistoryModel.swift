@@ -23,10 +23,10 @@ public final class HistoryModel {
     /// Result of saving a session as a routine, until the user dismisses it.
     public private(set) var routineNotice: String?
 
-    private let workouts: any WorkoutRepository
+    let workouts: any WorkoutRepository
     private let exercises: any ExerciseRepository
     private let routines: any RoutineRepository
-    private let backup: (any BackupService)?
+    let backup: (any BackupService)?
     private let health: (any HealthWorkoutWriter)?
     private let profiles: (any ProfileRepository)?
     private var rotationAdjustments: [RotationAdjustment] = []

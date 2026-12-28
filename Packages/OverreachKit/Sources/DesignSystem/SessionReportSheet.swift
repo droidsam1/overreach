@@ -59,6 +59,7 @@ public struct SessionReportContent: Hashable, Sendable {
 /// How a session went: against the plan, records and what comes next. After finishing it, or from History.
 public struct SessionReportSheet: View {
     private let content: SessionReportContent
+    private let feedback: AnyView?
     private let volumeLabel: String?
     private let originalSets: Int
     private let combinedSets: Int
@@ -70,10 +71,11 @@ public struct SessionReportSheet: View {
     @State private var failed = false
 
     public init(
-        content: SessionReportContent, volumeLabel: String? = nil, originalSets: Int = 0, combinedSets: Int = 0,
-        apply: @escaping @MainActor (Int) async -> Bool = { _ in false }
+        content: SessionReportContent, feedback: AnyView? = nil, volumeLabel: String? = nil,
+        originalSets: Int = 0, combinedSets: Int = 0, apply: @escaping @MainActor (Int) async -> Bool = { _ in false }
     ) {
         self.content = content
+        self.feedback = feedback
         self.volumeLabel = volumeLabel
         self.originalSets = originalSets
         self.combinedSets = combinedSets
@@ -87,6 +89,7 @@ public struct SessionReportSheet: View {
                 summary
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
+                if let feedback { feedback }
                 if let volumeLabel, originalSets > 1 {
                     volumeChange(volumeLabel)
                 }

@@ -20,6 +20,8 @@ public struct SessionReport: Identifiable, Hashable, Sendable {
     }
 
     public let id: UUID
+    /// When the session started, to find it again in the store.
+    public let startedAt: Date
     public let title: String
     /// "58 min · 18 working sets · 6240 kg".
     public let headline: String
@@ -88,7 +90,7 @@ extension SessionReport {
             exercise.records.map { "\(exercise.exercise.displayName): \(Self.recordText($0, format: format))" }
         }
         self.init(
-            id: session.id, title: session.name, headline: headline,
+            id: session.id, startedAt: session.startedAt, title: session.name, headline: headline,
             duration: minutes.map { L10n.format("{1} min", $0) },
             workingSets: review.workingSets > 0 ? review.workingSets : nil,
             volume: review.tonnageKg > 0 ? volume : nil, adherence: adherence, comparison: comparison,

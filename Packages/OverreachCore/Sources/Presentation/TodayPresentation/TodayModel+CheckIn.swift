@@ -45,6 +45,18 @@ extension TodayModel {
 
     /// The check-in button only shows when check-ins can be stored.
     public var showsCheckIn: Bool { checkIns != nil }
+    /// The check-in card holds Today's single prompt slot only while an answer is missing: today's energy, a context
+    /// question or the warm-up leg response.
+    var hasSomethingToAskInCheckIn: Bool {
+        showsCheckIn && (checkIn?.energy == nil || suggestedContextQuestion != nil || shouldAskLegResponse)
+    }
+
+    /// The toolbar route to the check-in, which stays once the card has left; `nil` hides it.
+    public var checkInToolbarTitle: String? {
+        guard showsCheckIn, loadedDay != nil else { return nil }
+        return checkIn == nil ? L10n.text("How do you feel today?") : L10n.text("Edit today's check-in")
+    }
+
     public var checkInButtonTitle: String {
         if let title = CheckInModel.title(for: suggestedContextQuestion) { return title }
         if shouldAskLegResponse { return CheckInModel.warmupQuestion }

@@ -231,7 +231,10 @@ public struct HistorySessionReportPresenter: View {
                 isPresented: $isPresented,
                 onDismiss: { model.report = nil }, content: {
                     if let report = model.report {
-                        SessionReportSheet(content: SessionReportContent(report))
+                        SessionReportSheet(
+                            content: SessionReportContent(report),
+                            feedback: model.feedbackSection(report)
+                        )
                     }
                 }
             )
@@ -309,7 +312,8 @@ public struct SessionDetailView: View {
                 .sheet(item: $model.report) { report in
                     let change = report.routineVolumeChange
                     SessionReportSheet(
-                        content: SessionReportContent(report), volumeLabel: change?.label,
+                        content: SessionReportContent(report),
+                        feedback: model.feedbackSection(report), volumeLabel: change?.label,
                         originalSets: change?.originalSets ?? 0, combinedSets: change?.combinedSets ?? 0
                     ) { sets in
                         guard let change else { return false }

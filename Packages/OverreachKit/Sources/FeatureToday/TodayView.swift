@@ -161,6 +161,15 @@ public struct TodayView: View {
                         .accessibilityValue(Text(verbatim: forecastModel.toolbarAccessibilityValue))
                     }
                 }
+                if let title = model.checkInToolbarTitle {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            checkInSheet = model.makeCheckInModel()
+                        } label: {
+                            Label(title, systemImage: "face.smiling")
+                        }
+                    }
+                }
                 if settingsDestination != nil {
                     ToolbarItem(placement: .primaryAction) {
                         Button {

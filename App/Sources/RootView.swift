@@ -33,7 +33,7 @@ struct RootView: View {
 
         var id: Self { self }
     }
-    @State private var todayModel: TodayModel
+    @State var todayModel: TodayModel
     @State private var forecastModel: TodayForecastModel?
     @State private var recoveryModel: RecoveryProgressModel
     @State private var workoutModel: WorkoutModel
@@ -250,7 +250,7 @@ struct RootView: View {
         }
     }
 
-    private var tabs: some View {
+    var tabs: some View {
         TabView(selection: $selectedTab) {
             Tab("Today", systemImage: "gauge.with.needle", value: AppTab.today) {
                 todayTab
@@ -280,7 +280,7 @@ struct RootView: View {
     }
 
     private var appContent: some View {
-        tabs
+        routedTabs
         .preferredColorScheme(appearance.colorScheme)
         .sheet(item: $workoutReview, content: workoutReviewDetail)
         .task { await container.refreshRunWeather() }

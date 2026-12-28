@@ -35,6 +35,7 @@ public struct SettingsView<Library: View>: View {
     @State private var filePick: FilePick = .strongCSV
     @State private var exportURL: URL?
     private let library: Library
+    @Environment(\.checkInReminder) private var checkInReminder
 
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system
 
@@ -58,6 +59,7 @@ public struct SettingsView<Library: View>: View {
             Section("Library") { library }
             trainingSection
             suggestionsSection
+            if let checkInReminder { CheckInReminderSection(model: checkInReminder) }
             garminSection
             Section {
                 Picker("Appearance", selection: $appearance) {

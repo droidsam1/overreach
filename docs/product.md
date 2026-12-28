@@ -65,5 +65,5 @@ These phases describe the original plan. See the [changelog](../CHANGELOG.md) fo
    symptom-driven autoregulation and personal per-phase patterns for naturally cycling users.
 4. Validation & distribution — paid developer account, CloudKit sync, TestFlight, in-app chat via API.
 
-Later: Shortcuts actions and widget, morning notification, Connect IQ watch app for own HRV, HRV written
-to Health, more data sources, nutrition (cycle- and load-aware macros), optional remote MCP connector.
+Later: Shortcuts actions and widget, a morning summary notification (an optional daily check-in reminder is
+available in Settings), Connect IQ watch app for own HRV, HRV written to Health, more data sources, nutrition (cycle- and load-aware macros), optional remote MCP connector.
