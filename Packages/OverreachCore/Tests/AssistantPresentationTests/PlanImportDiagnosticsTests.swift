@@ -132,6 +132,32 @@ struct PlanImportDiagnosticsTests {
         #expect(try await store.allRoutines().isEmpty)
     }
 
+    @Test(arguments: ["file", "clipboard"])
+    func firstShortcutAfterUpdatingPreservesThePendingRequest(_ kind: String) throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let oldFile = directory.appendingPathComponent(PlanImportModel.pendingIntentFilename)
+        if kind == PlanImportModel.fileIntentKind {
+            try Data(answer.utf8).write(to: oldFile)
+            defaults.set(oldFile.path, forKey: PlanImportModel.pendingIntentFilePathKey)
+        }
+        defaults.set(kind, forKey: PlanImportModel.pendingIntentKindKey)
+        let queue = PlanShortcutQueue(defaults: defaults, directory: directory)
+        #expect(queue.stage(Data("second".utf8)))
+        let resumed = PlanShortcutQueue(defaults: defaults, directory: directory)
+        let expected: PlanShortcutQueue.Request = kind == PlanImportModel.fileIntentKind ? .file(oldFile) : .clipboard
+        #expect(resumed.takeNext() == expected)
+        #expect(defaults.string(forKey: PlanImportModel.pendingIntentFilePathKey) == nil)
+        guard case let .file(next) = resumed.takeNext() else { Issue.record("Missing new file"); return }
+        #expect(try Data(contentsOf: next) == Data("second".utf8))
+        #expect(resumed.takeNext() == nil)
+        #expect(defaults.string(forKey: PlanImportModel.pendingIntentKindKey) == nil)
+    }
+
     @Test func shortcutFilesRemainIndependentAcrossReadsAndQueuedPreviews() throws {
         let suite = UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: suite))
