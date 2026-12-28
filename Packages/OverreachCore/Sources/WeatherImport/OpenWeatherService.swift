@@ -139,10 +139,14 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
     }
 
     public func validate(key: String) async -> WeatherKeyCheck {
+        await validateWithDiagnostics(key: key).check
+    }
+
+    public func validateWithDiagnostics(key: String) async -> WeatherKeyValidation {
         let attempt = DiagnosticAttempt(.weatherSetup, sink: diagnostics, now: now)
         let (check, outcome) = await checkKey(key)
         await attempt.finish(outcome)
-        return check
+        return WeatherKeyValidation(check: check, outcome: outcome, attemptID: attempt.id)
     }
 
     private func checkKey(_ key: String) async -> (WeatherKeyCheck, DiagnosticOutcome) {

@@ -41,6 +41,7 @@ public final class WeatherOnboardingModel: Identifiable {
     public private(set) var note: String?
     /// What the person typed or pasted. It is cleared once saved and never read back from storage.
     public var key = ""
+    public private(set) var diagnosticAttemptID: UUID?
     private let credentials: any WeatherCredentials
     private let selection: (any WeatherProviderSelection)?
 
@@ -177,7 +178,9 @@ public final class WeatherOnboardingModel: Identifiable {
         let candidate = trimmedKey
         outcome = .validating
         note = nil
-        let check = await credentials.validate(key: candidate)
+        diagnosticAttemptID = nil
+        let validation = await credentials.validateWithDiagnostics(key: candidate)
+        let check = validation.check
         switch check {
         case .valid, .validFree:
             do {
@@ -191,9 +194,11 @@ public final class WeatherOnboardingModel: Identifiable {
                 outcome = .failed(message: L10n.text("Could not save the weather key."))
             }
         case .rejected:
+            diagnosticAttemptID = validation.attemptID
             outcome = .failed(message: rejectedMessage)
         case .unavailable:
-            outcome = .failed(message: L10n.text("Could not reach OpenWeather. Check your connection and try again."))
+            diagnosticAttemptID = validation.attemptID
+            outcome = .failed(message: WeatherSetupMessage.text(validation.outcome))
         }
     }
 

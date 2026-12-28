@@ -134,6 +134,18 @@ public enum WeatherKeyCheck: Equatable, Sendable {
     case unavailable
 }
 
+public struct WeatherKeyValidation: Sendable {
+    public let check: WeatherKeyCheck
+    public let outcome: DiagnosticOutcome
+    public let attemptID: UUID?
+
+    public init(check: WeatherKeyCheck, outcome: DiagnosticOutcome, attemptID: UUID? = nil) {
+        self.check = check
+        self.outcome = outcome
+        self.attemptID = attemptID
+    }
+}
+
 /// The UI can replace or remove a credential without reading it back.
 public protocol WeatherCredentials: Sendable {
     func isConfigured() async -> Bool
@@ -141,8 +153,14 @@ public protocol WeatherCredentials: Sendable {
     func disconnect() async throws
     /// Asks OpenWeather whether `key` works, without saving it. The key goes nowhere else.
     func validate(key: String) async -> WeatherKeyCheck
+    func validateWithDiagnostics(key: String) async -> WeatherKeyValidation
 }
 
 public extension WeatherCredentials {
     func validate(key: String) async -> WeatherKeyCheck { .valid }
+    func validateWithDiagnostics(key: String) async -> WeatherKeyValidation {
+        let check = await validate(key: key)
+        return WeatherKeyValidation(check: check, outcome: check == .valid || check == .validFree
+            ? .succeeded : .failed(reason: check == .rejected ? .unauthorized : .unknown))
+    }
 }

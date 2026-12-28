@@ -260,14 +260,13 @@ public final class TodayForecastModel {
             if configured {
                 let attempt = await source.reportMissingArea()
                 guard loadID == id else { return }
+                clearHours()
                 diagnosticAttemptID = attempt
                 forecastOutcome = .failed(reason: .notConfigured)
             } else {
-                diagnosticAttemptID = nil
-                forecastOutcome = nil
+                clearHours()
             }
             isLoading = false
-            clearHours()
             return
         }
         isLoading = true
