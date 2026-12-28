@@ -69,6 +69,7 @@ struct RecoveryReplayTests {
         let resumed = workoutModel(store, draft: draft)
         await resumed.load()
         await resumed.resumeSavedWorkout()
+        resumed.autoAdjustPendingSets = true
         let exercise = try #require(resumed.exercises.first)
         #expect(exercise.target == first.exercises.first?.target)
         #expect(exercise.workingSets.count == 4)
@@ -86,7 +87,7 @@ struct RecoveryReplayTests {
         let row = resumed.nextSetAdjustment(for: exercise.id)
         #expect(row?.title.contains("100 kg") == (light ? nil : true))
         let pending = try #require(resumed.exercises.first).workingSets.dropFirst(2)
-        #expect(pending.allSatisfy { $0.weightKg == weight })
+        #expect(pending.allSatisfy { $0.weightKg == weight } == light)
     }
 
     @Test(arguments: [Signal.usual, .heavy, .sick, .warning])
@@ -105,13 +106,33 @@ struct RecoveryReplayTests {
         #expect(target.targetRPE == (signal == .heavy ? 8 : 9))
     }
 
+    /// Amber with heavy legs and nowhere to move the session: the RPE 8 cap stands and no light choice competes.
+    @Test func heavyLegCapWithholdsTheLightChoice() async throws {
+        let (today, store) = try await loadedToday(.short, runDay: false, report: .heavy, onlySquats: true)
+        let routine = try #require(await store.allRoutines().first { $0.name == "A" })
+        #expect(today.readiness.level == .amber)
+        #expect(today.nextAction == .startStrength(routine))
+        #expect(today.rotationRPECap(for: routine) == 8)
+        #expect(!today.offersLightLiftChoice(for: routine))
+        let workout = workoutModel(store, draft: ReplayDraftStore())
+        await start(routine, from: today, in: workout)
+        #expect(workout.routinePreview == nil)
+        #expect(workout.exercises.first?.target.sets.allSatisfy { $0.targetRPE == 8 } == true)
+    }
+
     private func loadedToday(
-        _ signal: Signal, runDay: Bool, report reported: Signal? = nil
+        _ signal: Signal, runDay: Bool, report reported: Signal? = nil, onlySquats: Bool = false
     ) async throws -> (TodayModel, TestStore) {
         let reported = reported ?? signal
         let today = CalendarDay(now, calendar: calendar)
         let days = metrics(signal, today: today)
-        let (store, run) = try await history(runDay: runDay)
+        let (store, run) = try await history(runDay: runDay, onlySquats: onlySquats)
+        // No lighter session to swap with, and tomorrow is a rest day, so it cannot be postponed either.
+        if onlySquats {
+            var profile = try await store.profile()
+            profile.restDays = [today.adding(days: 1, calendar: calendar)]
+            try await store.save(profile)
+        }
         let source = RecoverySource(days: signal == .missing ? [] : days, activities: [run])
         let report = CheckIn(day: today, isSick: reported == .sick, energy: reported == .tired ? 1 : 4,
                              context: .init(question: .symptoms, answer: .skipped),
@@ -245,11 +266,11 @@ struct RecoveryReplayTests {
         }
     }
 
-    private func history(runDay: Bool) async throws -> (TestStore, RunActivity) {
+    private func history(runDay: Bool, onlySquats: Bool = false) async throws -> (TestStore, RunActivity) {
         let squat = Exercise(name: "Back Squat", primaryMuscles: [.quadriceps], equipment: .barbell)
         let bench = Exercise(name: "Bench Press", primaryMuscles: [.chest], equipment: .barbell)
         let routines = ["A", "B", "C", "D"].map { name in
-            let id = name == "A" || name == "C" ? squat.id : bench.id
+            let id = onlySquats || name == "A" || name == "C" ? squat.id : bench.id
             return Routine(name: name, exerciseIDs: [id], prescriptions: [
                 RoutinePrescription(exerciseID: id, scheme: .linearLoad(sets: 4, reps: 8, targetRPE: 9))
             ])
@@ -258,7 +279,8 @@ struct RecoveryReplayTests {
             let gap = (7 - index) * 2 + (runDay ? 1 : 2)
             let start = now.addingTimeInterval(-Double(gap) * 86_400)
             let weight = 82.5 + Double(index) * 2.5
-            let sets = (0..<4).map { _ in WorkoutSet(weightKg: weight, reps: 7, rpe: 7) }
+            // Eight sets make every session leg-heavy.
+            let sets = (0..<(onlySquats ? 8 : 4)).map { _ in WorkoutSet(weightKg: weight, reps: 7, rpe: 7) }
             return StrengthSession(
                 name: routine.name, startedAt: start, endedAt: start.addingTimeInterval(3_600),
                 entries: [ExerciseEntry(exerciseID: routine.exerciseIDs[0], sets: sets)],
