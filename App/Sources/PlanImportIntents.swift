@@ -19,14 +19,13 @@ struct ImportPlanFromFileIntent: AppIntent {
     nonisolated(unsafe) static var description = IntentDescription("Open an Overreach plan file for review.")
     @Parameter(title: "Overreach plan file", supportedTypeIdentifiers: ["com.droidsam.overreach.plan"])
     var file: IntentFile?
+    nonisolated(unsafe) static var openAppWhenRun = true
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        guard let file, let data = try? file.data, data.count <= PlanImportModel.maximumFileBytes,
-              let text = String(data: data, encoding: .utf8), PlanImportModel.isPlanText(text) else {
+        guard PlanShortcutQueue().stage(try? file?.data) else {
             return .result(dialog: "The selected file is not a readable Overreach plan.")
         }
-        try PlanShortcutQueue().enqueueFile(data)
         return .result(dialog: "Opening the plan preview.")
     }
 }

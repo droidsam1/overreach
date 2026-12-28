@@ -85,13 +85,16 @@ struct PlanImportDiagnosticsTests {
         let queue = PlanShortcutQueue(defaults: defaults)
         let first = Data(answer.utf8)
         let second = Data(answer.replacingOccurrences(of: "Private routine", with: "Other routine").utf8)
-        try queue.enqueueFile(first)
+        #expect(queue.stage(first))
         guard case let .file(opened) = queue.takeNext() else { Issue.record("Missing first file"); return }
-        try queue.enqueueFile(second)
+        #expect(queue.stage(second))
         queue.enqueueClipboard()
-        try queue.enqueueFile(first)
+        #expect(queue.stage(first))
         #expect(try Data(contentsOf: opened) == first)
         try FileManager.default.removeItem(at: opened)
+        #expect(!queue.stage(nil))
+        #expect(!queue.stage(Data()))
+        #expect(!queue.stage(Data(repeating: 0, count: PlanImportModel.maximumFileBytes + 1)))
 
         let resumed = PlanShortcutQueue(defaults: defaults)
         guard case let .file(next) = resumed.takeNext() else { Issue.record("Missing second file"); return }
@@ -101,6 +104,9 @@ struct PlanImportDiagnosticsTests {
         guard case let .file(last) = resumed.takeNext() else { Issue.record("Missing last file"); return }
         defer { try? FileManager.default.removeItem(at: last) }
         #expect(try Data(contentsOf: last) == first)
+        #expect(resumed.takeNext() == .unreadable)
+        #expect(resumed.takeNext() == .invalidSize)
+        #expect(resumed.takeNext() == .invalidSize)
         #expect(resumed.takeNext() == nil)
         #expect(defaults.string(forKey: PlanImportModel.pendingIntentKindKey) == nil)
     }

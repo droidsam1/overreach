@@ -83,6 +83,8 @@ struct PlanDocumentHost<Content: View>: View {
             Task {
                 defer { handlingRequest = false }
                 switch request {
+                case .invalidSize: await importer.fileSizeInvalid()
+                case .unreadable: await importer.fileCouldNotBeOpened()
                 case .clipboard:
                     await importer.readClipboard(UIPasteboard.general.string)
                 case let .file(url):

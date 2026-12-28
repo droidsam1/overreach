@@ -4,7 +4,7 @@ import Foundation
 @MainActor
 public struct PlanShortcutQueue {
     public enum Request: Equatable {
-        case clipboard
+        case clipboard, unreadable, invalidSize
         case file(URL)
     }
 
@@ -21,7 +21,26 @@ public struct PlanShortcutQueue {
         append(PlanImportModel.clipboardIntentKind)
     }
 
-    public func enqueueFile(_ data: Data) throws {
+    /// Forward rejected files to the same visible error and diagnostic path as Files.
+    public func stage(_ data: Data?) -> Bool {
+        guard let data else {
+            append("unreadable")
+            return false
+        }
+        guard !data.isEmpty, data.count <= PlanImportModel.maximumFileBytes else {
+            append("invalidSize")
+            return false
+        }
+        do {
+            try enqueueFile(data)
+            return true
+        } catch {
+            append("unreadable")
+            return false
+        }
+    }
+
+    private func enqueueFile(_ data: Data) throws {
         let token = UUID()
         try data.write(to: url(for: token), options: .atomic)
         append(token.uuidString)
@@ -34,7 +53,11 @@ public struct PlanShortcutQueue {
             defaults.set(queue, forKey: queueKey)
             if queue.isEmpty { defaults.removeObject(forKey: PlanImportModel.pendingIntentKindKey) }
             if let id = UUID(uuidString: token) { return .file(url(for: id)) }
-            return .clipboard
+            switch token {
+            case PlanImportModel.clipboardIntentKind: return .clipboard
+            case "invalidSize": return .invalidSize
+            default: return .unreadable
+            }
         }
         // A request made by a build that used the single staging file may still be pending at upgrade.
         guard let kind = defaults.string(forKey: PlanImportModel.pendingIntentKindKey) else { return nil }
