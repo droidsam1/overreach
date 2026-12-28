@@ -44,7 +44,7 @@ extension PlanModel {
                 goal.setRunningSchedule(schedule)
                 stored.goal = goal
             }
-            profile = try await profiles.profile()
+            profile = (try? await profiles.profile()) ?? profile
             savedChangeCount += 1
             errorMessage = nil
             return true
@@ -95,7 +95,7 @@ extension PlanModel {
                 change(&marks)
                 stored.timeTrialRuns = marks.isEmpty ? nil : marks
             }
-            profile = try await profiles.profile()
+            profile = (try? await profiles.profile()) ?? profile
             savedChangeCount += 1
             errorMessage = nil
         } catch {

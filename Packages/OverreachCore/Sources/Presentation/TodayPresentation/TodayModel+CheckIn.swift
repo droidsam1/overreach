@@ -26,7 +26,7 @@ extension TodayModel {
             try await profiles.updateProfile { stored in
                 if let updated = question.apply(answer: answer, to: stored) { stored = updated }
             }
-            questionProfile = try await profiles.profile()
+            questionProfile = (try? await profiles.profile()) ?? questionProfile
         } catch {
             return false
         }

@@ -83,7 +83,8 @@ public final class TrainingSettingsModel {
         }
         do {
             try await profiles.updateProfile { change(&$0) }
-            show(try await profiles.profile())
+            // The write succeeded: a failed re-read must not report it as lost.
+            if let stored = try? await profiles.profile() { show(stored) }
             errorMessage = nil
         } catch {
             errorMessage = L10n.text("Could not save training settings. Try again.")
