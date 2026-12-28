@@ -36,6 +36,12 @@ struct RunPromptPartialReadTests {
         #expect(model.pendingPrompt == .runPain)
         let pain = try #require(model.runPainPrompt)
         #expect(pain.question == .severity)
+
+        #expect(await model.saveRunPain(pain, during: 0, after: 0, settledByMorning: nil, now: now))
+        #expect(model.pendingPrompt == .runEffort)
+        let effort = try #require(model.runEffortPrompt)
+        #expect(await model.saveRunEffort(effort, rpe: 5, now: now))
+        #expect(model.pendingPrompt == .sourceFailure)
     }
 }
 

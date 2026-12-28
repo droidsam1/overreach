@@ -47,7 +47,8 @@ struct TodayPromptTests {
     func everyPair() {
         let all = TodayPrompt.allCases
         for (index, first) in all.enumerated() {
-            for second in all[(index + 1)...] {
+            for second in all[(index + 1)...]
+            where !(first == .sourceFailure && (second == .runPain || second == .runEffort)) {
                 #expect(TodayPrompt.next(facts([first, second])) == first)
                 #expect(TodayPrompt.next(facts([second, first])) == first)
             }
@@ -75,7 +76,14 @@ struct TodayPromptTests {
     func runPainBeforeTheRest() {
         #expect(TodayPrompt.next(facts([.checkIn, .runPain])) == .runPain)
         #expect(TodayPrompt.next(facts([.runOffer, .dogRun, .runPain])) == .runPain)
-        #expect(TodayPrompt.next(facts([.sourceFailure, .runPain])) == .sourceFailure)
+        #expect(TodayPrompt.next(facts([.sourceFailure, .checkIn])) == .sourceFailure)
+    }
+
+    @Test("a source failure and a break question wait while a run question is pending (#1089)")
+    func runQuestionBeforeSourceFailure() {
+        #expect(TodayPrompt.next(facts([.sourceFailure, .runPain])) == .runPain)
+        #expect(TodayPrompt.next(facts([.sourceFailure, .confirmBreak, .runEffort])) == .runEffort)
+        #expect(TodayPrompt.next(facts([.confirmBreak, .runEffort])) == .confirmBreak)
     }
 
     @Test("the check-in is asked before the soft run offer, which comes before connecting a source")

@@ -159,9 +159,7 @@ extension TodayModel {
         facts.weekReplan = weekReplanReason != nil
         facts.postMarathonReturn = postMarathonReturnAssessment != nil
         guard showsReadinessCard else { return facts }
-        // A question about a run expires in two days; the failure comes back on the next load.
-        facts.sourceFailure = !facts.runPain && !facts.runEffort
-            && (showsSourceWarning || trainingReadNote != nil)
+        facts.sourceFailure = showsSourceWarning || trainingReadNote != nil
         if symptomAdvice == nil, case .confirmBreak = deloadAdvice?.state { facts.confirmBreak = true }
         facts.checkIn = showsCheckIn
         facts.deloadFollowUp = workout == nil && symptomAdvice == nil && readiness.level != .red
