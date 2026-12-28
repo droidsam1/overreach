@@ -7,13 +7,16 @@ import TrainingServices
 
 extension PlanModel {
     public func toggleSpecialization(_ muscle: MuscleGroup) async {
-        guard let currentBlock, specializationOptions.contains(where: { $0.value == muscle }),
-              let index = profile.declaredBlocks.lastIndex(of: currentBlock) else { return }
-        var updated = profile
-        var muscles = specializedMuscles
-        if muscles.remove(muscle) == nil { muscles.insert(muscle) }
-        updated.declaredBlocks[index].specializedMuscles = muscles.isEmpty ? nil : muscles
-        await persist(updated)
+        guard let block = currentBlock, specializationOptions.contains(where: { $0.value == muscle }) else { return }
+        let adds = !specializedMuscles.contains(muscle)
+        await persist { stored in
+            guard let index = stored.declaredBlocks.lastIndex(where: {
+                $0.isDeclared == block.isDeclared && $0.start == block.start && $0.focus == block.focus
+            }) else { return }
+            var muscles = stored.declaredBlocks[index].specializedMuscles ?? []
+            if adds { muscles.insert(muscle) } else { muscles.remove(muscle) }
+            stored.declaredBlocks[index].specializedMuscles = muscles.isEmpty ? nil : muscles
+        }
     }
 
     public func dismissMuscleBalance(_ id: String) {
@@ -29,12 +32,11 @@ extension PlanModel {
         isReviewingDeload = true
         defer { isReviewingDeload = false }
         do {
-            var updated = try await profiles.profile()
-            updated.recordDeloadDecision(DeloadDecision(
+            let decision = DeloadDecision(
                 start: period.start, end: period.end, reason: period.reason, accepted: accepted,
                 discipline: period.discipline
-            ))
-            try await profiles.save(updated)
+            )
+            try await profiles.updateProfile { $0.recordDeloadDecision(decision) }
             savedChangeCount += 1
             await load()
         } catch {

@@ -261,10 +261,10 @@ public final class PlanImportModel {
             }
             let changesProfile = !pending.blocks.isEmpty || pending.goal != nil || !pending.runs.isEmpty
             if changesProfile, let profiles {
-                var profile = try await profiles.profile()
-                profile.declaredBlocks = pending.applying(to: profile.declaredBlocks)
-                profile.goal = pending.applying(to: profile.goal)
-                try await profiles.save(profile)
+                try await profiles.updateProfile { profile in
+                    profile.declaredBlocks = pending.applying(to: profile.declaredBlocks)
+                    profile.goal = pending.applying(to: profile.goal)
+                }
             }
         } catch {
             errorMessage = L10n.text("Could not save everything. Import the answer again to finish.")
