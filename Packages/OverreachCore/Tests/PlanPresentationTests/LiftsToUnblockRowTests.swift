@@ -63,6 +63,33 @@ struct LiftsToUnblockRowTests {
         #expect(model.liftsToUnblockRows.isEmpty)
     }
 
+    @Test func volumeAdviceAppearsBesideTheOptionalChangeWithoutEditingARoutine() async throws {
+        let accessory = Exercise(name: "Extension", primaryMuscles: [.quadriceps])
+        let week = try #require(calendar.dateInterval(of: .weekOfYear, for: now))
+        let prior = try #require(calendar.dateInterval(of: .weekOfYear, for: week.start.addingTimeInterval(-1)))
+        let sessions = [
+            session(35, 95, [5, 5, 5]), session(19, 95, [5, 5, 5]),
+            session(16, 97.5, [5, 5, 5]), session(13, 100, [5, 5, 5]),
+            StrengthSession(name: "Volume", startedAt: prior.start.addingTimeInterval(60),
+                            endedAt: prior.start.addingTimeInterval(3600),
+                            entries: [ExerciseEntry(exerciseID: accessory.id,
+                                                    sets: Array(repeating: WorkoutSet(weightKg: 20, reps: 8),
+                                                                count: 21))]),
+            session(10, 102.5, [4, 4, 4]), session(7, 102.5, [4, 4, 3]), session(4, 102.5, [4, 3, 3])
+        ]
+        let store = TestStore(exercises: [squat, accessory], sessions: sessions)
+        try await store.save(linear, for: squat.id)
+        let fixedNow = now
+        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
+                              routines: store, clock: { fixedNow }, calendar: calendar)
+        await model.load()
+        let row = try #require(model.liftsToUnblockRows.first { $0.id == squat.id })
+        #expect(row.otherSteps.contains {
+            $0.text.contains("fractional sets") && $0.text.contains("last complete week")
+        })
+        #expect(try await store.progressionSettings(for: squat.id) == linear)
+    }
+
     @Test func applyingTheNextStepSavesTheExerciseSettings() async throws {
         let (model, store) = try await model(lastReps: [4, 4, 4])
         let row = try #require(model.liftsToUnblockRows.first)

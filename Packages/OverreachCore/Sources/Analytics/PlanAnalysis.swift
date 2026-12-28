@@ -60,7 +60,7 @@ public struct PlanAnalysis: Hashable, Sendable {
         )
         let lifts = LiftStatus.assessAll(
             index: index, exercises: exercises, stored: settings, routines: routines, now: now,
-            weightUnit: profile.weightUnit, calendar: calendar
+            weightUnit: profile.weightUnit, calendar: calendar, profile: profile
         )
         let liftsToUnblock = LiftsToUnblock.find(
             in: lifts, index: index, stored: settings, routines: routines, currentExerciseIDs: currentIDs

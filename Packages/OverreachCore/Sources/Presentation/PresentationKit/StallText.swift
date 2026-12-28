@@ -16,15 +16,24 @@ extension StallSuggestion {
             )
         case .changeRepRange:
             L10n.text("Change the rep range for a few weeks: a different stimulus often gets progress going again.")
-        case let .addSet(weekly):
+        case let .addSet(weekly, range):
             L10n.format(
-                "Add a set: {1} weekly sets is on the low side for this muscle.",
-                weekly.formatted(.number.precision(.fractionLength(0)))
+                "Consider adding a set: {1} fractional sets for this muscle in the last complete week "
+                    + "(logged direct and indirect work), below the coaching range "
+                    + "of {2}–{3}.",
+                format.number(weekly, maxFractionDigits: 1),
+                format.number(range.lowerBound, maxFractionDigits: 1),
+                format.number(range.upperBound, maxFractionDigits: 1)
             )
-        case let .removeSet(weekly):
+        case let .removeSet(weekly, range):
             L10n.format(
-                "Remove a set: {1} weekly sets is on the high side; fatigue may be holding you back.",
-                weekly.formatted(.number.precision(.fractionLength(0)))
+                "Consider removing a set: {1} fractional sets for this muscle in the last complete week "
+                    + "(logged direct and indirect work), above the coaching range "
+                    + "of {2}–{3}. "
+                    + "Fatigue may contribute.",
+                format.number(weekly, maxFractionDigits: 1),
+                format.number(range.lowerBound, maxFractionDigits: 1),
+                format.number(range.upperBound, maxFractionDigits: 1)
             )
         case let .swapVariation(weeks):
             L10n.format(

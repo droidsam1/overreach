@@ -111,7 +111,8 @@ let package = Package(
 
         .testTarget(name: "DomainTests", dependencies: ["Domain", "Fixtures"]),
         .testTarget(name: "AnalyticsTests", dependencies: ["Analytics", "Domain"]),
-        .testTarget(name: "TrainingServicesTests", dependencies: ["TrainingServices", "Analytics", "Domain"]),
+        .testTarget(name: "TrainingServicesTests",
+                    dependencies: ["TrainingServices", "Analytics", "Domain", "PresentationKit"]),
         .testTarget(name: "ReportsTests", dependencies: ["Reports", "Domain"]),
         .testTarget(name: "RecommendationReplayTests", dependencies: ["RecommendationReplay", "Analytics", "Domain"]),
         .testTarget(name: "AIExchangeTests", dependencies: ["AIExchange", "Analytics", "Domain", "Fixtures"]),
