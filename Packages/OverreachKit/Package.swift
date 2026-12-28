@@ -27,6 +27,7 @@ let package = Package(
         .library(name: "WeatherSource", targets: ["WeatherSource"]),
         .library(name: "AIKit", targets: ["AIKit"]),
         .library(name: "LocalAlerts", targets: ["LocalAlerts"]),
+        .library(name: "DiagnosticsStore", targets: ["DiagnosticsStore"]),
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
         .library(name: "DomainDisplay", targets: ["DomainDisplay"]),
         .library(name: "FeatureToday", targets: ["FeatureToday"]),
@@ -60,6 +61,7 @@ let package = Package(
         ]),
 
         .target(name: "LocalAlerts", dependencies: [.product(name: "Domain", package: core)]),
+        .target(name: "DiagnosticsStore", dependencies: [.product(name: "Domain", package: core)]),
 
         // MARK: UI foundation
         // Generic components that take display values: no domain types (ADR-0014).
@@ -101,6 +103,9 @@ let package = Package(
         // MARK: Tests
         .testTarget(name: "AIKitTests", dependencies: ["AIKit", .product(name: "Domain", package: core)]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
+        .testTarget(name: "DiagnosticsStoreTests", dependencies: [
+            "DiagnosticsStore", .product(name: "Domain", package: core),
+        ]),
         .testTarget(name: "DomainDisplayTests", dependencies: [
             "DomainDisplay", "DesignSystem", .product(name: "Domain", package: core),
         ]),

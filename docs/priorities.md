@@ -41,7 +41,6 @@ The [Garmin watch app backlog](https://github.com/droidsam1/overreach-monkey-clo
 17. [#793](https://github.com/droidsam1/overreach/issues/793) — Replay coaching provider responses offline.
 18. [#771](https://github.com/droidsam1/overreach/issues/771) — Join local agent usage to merged PRs.
 19. [#772](https://github.com/droidsam1/overreach/issues/772) — Publish measured delivery outcomes in the README.
-21. [#725](https://github.com/droidsam1/overreach/issues/725) — Define and persist the local diagnostic journal.
 22. [#726](https://github.com/droidsam1/overreach/issues/726) — Preview and share diagnostics from Settings.
 23. [#727](https://github.com/droidsam1/overreach/issues/727) — Explain weather forecast and setup failures.
 24. [#728](https://github.com/droidsam1/overreach/issues/728) — Trace Garmin sync and credential failures.
