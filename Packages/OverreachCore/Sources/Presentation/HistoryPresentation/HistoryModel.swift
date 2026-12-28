@@ -20,10 +20,6 @@ public final class HistoryModel {
     public var sourceFilter: DataSourceKind?
     /// Free text matched against activity names, exercises and sources. Empty means no search.
     public var searchText = ""
-    public var hasFilters: Bool { activityFilter != .all || sourceFilter != nil }
-    public var isSearching: Bool { !SearchText.normalize(searchText).isEmpty }
-    var isFiltering: Bool { hasFilters || isSearching }
-
     /// Result of saving a session as a routine, until the user dismisses it.
     public private(set) var routineNotice: String?
 
@@ -324,12 +320,6 @@ public final class HistoryModel {
 
     public var showsFilteredEmptyState: Bool { !isLoading && isFiltering && !timeline.isEmpty && rows.isEmpty }
 
-    public func clearFilters() {
-        activityFilter = .all
-        sourceFilter = nil
-        searchText = ""
-    }
-
     /// The most recent completed session with an exercise that matches the search, when one exists.
     public var lastTime: LastExerciseResult? {
         guard isSearching, activityFilter == .all || activityFilter == .strength else { return nil }
@@ -452,7 +442,13 @@ public final class HistoryModel {
         }
         let goal = try? await profiles?.profile().goal
         let start = session.startedAt.addingTimeInterval(-ProgressionTargets.historyWindow)
-        let history = (try? await workouts.sessions(from: start, to: session.startedAt)) ?? summaries.map(\.session)
+        let history: [StrengthSession]
+        do {
+            history = try await workouts.completeSessions(from: start, to: session.startedAt)
+        } catch {
+            errorMessage = L10n.text("Could not load your history.")
+            return
+        }
         let review = SessionReviewer.review(
             session, history: history, exercises: catalog, settings: settings, routine: routine,
             weightUnit: format.weightUnit, goal: goal

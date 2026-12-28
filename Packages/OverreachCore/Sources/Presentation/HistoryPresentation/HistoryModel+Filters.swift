@@ -14,4 +14,13 @@ extension HistoryModel {
         [activityFilter == .all ? nil : activityFilter.title, sourceFilter?.displayName]
             .compactMap { $0 }.joined(separator: " · ")
     }
+    public var hasFilters: Bool { activityFilter != .all || sourceFilter != nil }
+    public var isSearching: Bool { !SearchText.normalize(searchText).isEmpty }
+    var isFiltering: Bool { hasFilters || isSearching }
+
+    public func clearFilters() {
+        activityFilter = .all
+        sourceFilter = nil
+        searchText = ""
+    }
 }

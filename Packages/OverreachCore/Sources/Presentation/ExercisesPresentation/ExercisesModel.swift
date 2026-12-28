@@ -174,12 +174,18 @@ public final class ExercisesModel {
             return false
         }
         do {
+            let sessions = try await workouts.completeSessions(from: .distantPast, to: .distantFuture)
+            for repository in [exerciseRepository as? any UnreadableRecordReporting,
+                               routines as? any UnreadableRecordReporting].compactMap({ $0 }) {
+                guard try await repository.unreadableRecords().total == 0 else {
+                    throw StoredHistoryError.incomplete
+                }
+            }
+            let allRoutines = try await routines.allRoutines()
             try await exerciseRepository.save(ExerciseMerge.absorbing(source, into: target))
 
-            let sessions = try await workouts.completeSessions(from: .distantPast, to: .distantFuture)
             try await workouts.save(ExerciseMerge.repoint(sessions, from: sourceID, to: targetID))
 
-            let allRoutines = try await routines.allRoutines()
             for routine in ExerciseMerge.repoint(allRoutines, from: sourceID, to: targetID) {
                 try await routines.save(routine)
             }

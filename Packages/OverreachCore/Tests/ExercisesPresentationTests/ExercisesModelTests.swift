@@ -4,6 +4,13 @@ import Fixtures
 import Foundation
 import Testing
 
+private struct DamagedRoutines: RoutineRepository, UnreadableRecordReporting {
+    func unreadableRecords() -> UnreadableRecords { UnreadableRecords(routines: 1) }
+    func allRoutines() -> [Routine] { [] }
+    func save(_ routine: Routine) {}
+    func deleteRoutine(id: UUID) {}
+}
+
 @MainActor
 @Suite("ExercisesModel")
 struct ExercisesModelTests {
@@ -68,6 +75,15 @@ struct ExercisesModelTests {
         await model.load()
 
         #expect(model.editor(for: imported.id)?.suggestions.map(\.id) == [bench.id])
+    }
+
+    @Test func mergeRefusesUnreadableRoutinesBeforeChangingExercises() async throws {
+        let (_, store) = makeModel()
+        let model = ExercisesModel(workouts: store, exercises: store, progression: store, routines: DamagedRoutines())
+        await model.load()
+        #expect(await model.merge(imported.id, into: bench.id) == false)
+        #expect(try await store.allExercises().contains { $0.id == imported.id })
+        #expect(try await store.allExercises().first { $0.id == bench.id } == bench)
     }
 
     @Test func mergeMovesHistoryAliasesAndSettingsThenRemovesTheSource() async throws {
