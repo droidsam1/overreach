@@ -20,6 +20,8 @@ struct PlanDocumentHost<Content: View>: View {
         content
             .onChange(of: container.pendingPlanDocuments, initial: true) { presentNext() }
             .onChange(of: blocked) { presentNext() }
+            .onChange(of: handlingRequest) { if !handlingRequest { presentNext() } }
+            .onChange(of: importer.isReading) { if !importer.isReading { presentNext() } }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 presentNext()

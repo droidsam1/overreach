@@ -15,18 +15,16 @@ public enum DiagnosticRetention {
         var kept: [DiagnosticEvent] = []
         var encoded: [Data] = []
         var size = 2  // the brackets
-        var deniedHealthOperations = Set<DiagnosticOperation>()
-        for event in events.reversed() {
-            let age = now.timeIntervalSince(event.date)
-            guard age <= maximumAge, age >= -clockTolerance, let data = try? encoder.encode(event) else { continue }
-            // Background Health queries can repeat the same denial many times during a single screen load.
-            if event.outcome == .failed(reason: .permissionDenied) {
-                switch event.operation {
-                case .healthRead, .healthWrite, .healthDelete, .healthAuthorization:
-                    guard deniedHealthOperations.insert(event.operation).inserted else { continue }
-                default: break
-                }
-            }
+        let eligible = events.filter {
+            let age = now.timeIntervalSince($0.date)
+            return age <= maximumAge && age >= -clockTolerance
+        }
+        let latest = latestHealthDenials(in: eligible)
+        for index in eligible.indices.reversed() {
+            let event = eligible[index]
+            if event.outcome == .failed(reason: .permissionDenied),
+               let newest = latest[event.operation], newest != index { continue }
+            guard let data = try? encoder.encode(event) else { continue }
             let added = data.count + (encoded.isEmpty ? 0 : 1)  // the comma
             guard size + added <= maximumBytes else { break }
             size += added
@@ -37,6 +35,20 @@ public enum DiagnosticRetention {
         file.append(contentsOf: encoded.reversed().joined(separator: Data(",".utf8)))
         file.append(Data("]".utf8))
         return (kept.reversed(), file)
+    }
+
+    /// Health queries can finish out of order. Resolve ties by arrival and preserve all other events in place.
+    private static func latestHealthDenials(in events: [DiagnosticEvent]) -> [DiagnosticOperation: Int] {
+        var latest: [DiagnosticOperation: Int] = [:]
+        for (index, event) in events.enumerated() where event.outcome == .failed(reason: .permissionDenied) {
+            switch event.operation {
+            case .healthRead, .healthWrite, .healthDelete, .healthAuthorization:
+                if let previous = latest[event.operation], events[previous].date > event.date { continue }
+                latest[event.operation] = index
+            default: break
+            }
+        }
+        return latest
     }
 
     /// `nil` when the file is not a journal. An entry this version cannot read (a case added later) is skipped.

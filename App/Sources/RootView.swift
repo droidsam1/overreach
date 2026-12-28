@@ -82,6 +82,7 @@ struct RootView: View {
         _recoveryModel = State(initialValue: container.makeRecoveryProgressModel())
         _workoutModel = State(initialValue: container.makeWorkoutModel())
         _selectedTab = State(initialValue: .today)
+        _showsSettings = State(initialValue: AppContainer.testsPlanFiles)
         _routinesModel = State(initialValue: container.makeRoutinesModel())
         _historyModel = State(initialValue: container.makeHistoryModel())
         _planModel = State(initialValue: container.makePlanModel())
@@ -277,7 +278,7 @@ struct RootView: View {
         PlanDocumentHost(
             container: container, importer: planImportModel,
             blocked: !checkedLaunchOffers || onboardingModel.isPresented || whatsNewModel.isPresented
-                || backupModel.isOfferingRestore || garminModel.isPresented || showsSettings || workoutReview != nil,
+                || backupModel.isOfferingRestore || garminModel.isPresented || workoutReview != nil,
             onImport: {
                 await planModel.load()
                 await routinesModel.load()
@@ -285,6 +286,12 @@ struct RootView: View {
             },
             content: { appContent }
         )
+        .onChange(of: planImportModel.isShowingPreview) {
+            if showsSettings && !planImportModel.isShowingPreview { Task { await diagnosticsModel.load() } }
+        }
+        .onChange(of: planImportModel.errorMessage) {
+            if showsSettings && planImportModel.errorMessage == nil { Task { await diagnosticsModel.load() } }
+        }
     }
 
     private var appContent: some View {

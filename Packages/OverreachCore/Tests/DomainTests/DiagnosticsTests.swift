@@ -62,7 +62,10 @@ private actor RecordingSink: DiagnosticSink {
     let write = denied(.healthWrite, ago: 3)
     let read = denied(.healthRead, ago: 2)
     let retry = denied(.weatherSetup, ago: 1)
-    let events = [denied(.healthRead, ago: 7), denied(.healthWrite, ago: 6), unrelated, other, write, read, retry]
+    let events = [
+        denied(.healthRead, ago: 7), denied(.healthWrite, ago: 6), unrelated, other, write, read, retry,
+        denied(.healthRead, ago: 15), denied(.healthRead, ago: -2 * 86_400),
+    ]
     let bounded = DiagnosticRetention.bounded(events, now: now)
     #expect(bounded.events == [unrelated, other, write, read, retry])
     #expect(DiagnosticRetention.decode(bounded.data) == bounded.events)

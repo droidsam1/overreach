@@ -10,6 +10,9 @@ final class PlanImportUITests: XCTestCase {
         ]
         app.launch()
 
+        let error = app.alerts["Could not read the plan"]
+        XCTAssertTrue(error.waitForExistence(timeout: 15))
+        error.buttons["OK"].tap()
         let preview = app.navigationBars["AI plan"]
         XCTAssertTrue(preview.waitForExistence(timeout: 15))
         preview.buttons["Cancel"].tap()
@@ -20,7 +23,7 @@ final class PlanImportUITests: XCTestCase {
         let result = app.alerts["Plan imported"]
         XCTAssertTrue(result.waitForExistence(timeout: 10))
         result.buttons["OK"].tap()
-        XCTAssertTrue(app.tabBars.buttons["Plan"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
         XCTAssertFalse(preview.exists)
     }
 }
