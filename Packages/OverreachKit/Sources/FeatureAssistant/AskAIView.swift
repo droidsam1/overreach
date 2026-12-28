@@ -124,6 +124,7 @@ public struct AskAIView: View {
                 if chat.isConfigured, model.chatContext != nil {
                     Section {
                         Button("Chat with your server (Beta)", systemImage: "bubble.left.and.bubble.right") {
+                            importer.assistantModalPresented = true
                             showsChat = true
                         }
                     }
@@ -133,7 +134,10 @@ public struct AskAIView: View {
                         "Report confirmed. Changes to report options require a fresh confirmation.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    Button("Preview report", systemImage: "doc.text.magnifyingglass") { showsPreview = true }
+                    Button("Preview report", systemImage: "doc.text.magnifyingglass") {
+                        importer.assistantModalPresented = true
+                        showsPreview = true
+                    }
                         .disabled(model.previewMessage == nil)
                     if model.recommendsFile {
                         if let url = model.fileURL {
@@ -189,17 +193,20 @@ public struct AskAIView: View {
             await model.prepare()
             await chat.refreshConfiguration()
         }
+        .onChange(of: isPickingFile) { if !isPickingFile { importer.assistantModalPresented = false } }
         .fileImporter(isPresented: $isPickingFile, allowedContentTypes: [.json, .plainText, .text]) { result in
-            readPicked(result)
+            Task {
+                switch result {
+                case let .success(url): await importer.readPlanFile(url, openedExternally: false)
+                case .failure: await importer.fileCouldNotBeOpened()
+                }
+            }
         }
-        .sheet(isPresented: $showsChat) {
+        .sheet(isPresented: $showsChat, onDismiss: importer.assistantDismissed) {
             TrainingChatView(chat: chat, report: model)
         }
-        .sheet(isPresented: $showsPreview) {
+        .sheet(isPresented: $showsPreview, onDismiss: importer.assistantDismissed) {
             reportPreview
-        }
-        .sheet(isPresented: $importer.isShowingPreview) {
-            PlanImportPreviewView(model: importer)
         }
     }
 
@@ -225,9 +232,9 @@ public struct AskAIView: View {
                         Task { @MainActor in
                             await importer.read(pasted: texts)
                             hasClipboardReply = false
-                            importer.isShowingPreview = true
                         }
                     }
+                    .disabled(importer.isReading)
                     .accessibilityLabel("Import copied reply")
                 }
             }
@@ -241,7 +248,11 @@ public struct AskAIView: View {
                     Label("Copy the reply format", systemImage: "curlybraces")
                 }
             }
-            Button("Import reply file…", systemImage: "folder") { isPickingFile = true }
+            Button("Import reply file…", systemImage: "folder") {
+                importer.assistantModalPresented = true
+                isPickingFile = true
+            }
+                .disabled(importer.isReading)
             Toggle("Show reply ready banner when returning to Overreach", isOn: $clipboardBannerEnabled)
             if let message = importer.errorMessage {
                 InlineNotice(Text(message), tone: .critical)
@@ -261,20 +272,6 @@ public struct AskAIView: View {
         }
     }
 
-    private func readPicked(_ result: Result<URL, any Error>) {
-        guard case let .success(url) = result else {
-            importer.fileCouldNotBeOpened()
-            return
-        }
-        let accessing = url.startAccessingSecurityScopedResource()
-        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else {
-            importer.fileCouldNotBeOpened()
-            return
-        }
-        Task { await importer.read(fileData: data) }
-    }
-
     private func copy(_ text: String) {
         copyToClipboard(text)
         didCopy = true
@@ -287,6 +284,7 @@ public struct PlanImportPreviewView: View {
     @State private var showsAssistantPicker = false
     @Environment(\.openURL) private var openURL
     @State private var didCopyCorrection = false
+    @State private var isSaving = false
     @State private var note = ""
     @State private var didCopyRevision = false
 
@@ -304,11 +302,11 @@ public struct PlanImportPreviewView: View {
                 if let preview = model.preview {
                     if !preview.issues.isEmpty || !preview.warnings.isEmpty {
                         Section {
-                            ForEach(preview.issues, id: \.self) { issue in
-                                InlineNotice(Text(issue), tone: .critical)
+                            ForEach(preview.issues.indices, id: \.self) { index in
+                                InlineNotice(Text(preview.issues[index]), tone: .critical)
                             }
-                            ForEach(preview.warnings, id: \.self) { warning in
-                                InlineNotice(Text(warning), tone: .caution)
+                            ForEach(preview.warnings.indices, id: \.self) { index in
+                                InlineNotice(Text(preview.warnings[index]), tone: .caution)
                             }
                             if let correction = preview.correction {
                                 Button {
@@ -421,17 +419,29 @@ public struct PlanImportPreviewView: View {
                 Button("Open Claude") { openAssistant(PlanImportModel.correctionAssistantURLs[1]) }
                 Button("Cancel", role: .cancel) {}
             } message: { Text("The correction is copied. Choose the assistant app to return to.") }
+            .alert("Could not save the plan", isPresented: Binding(
+                get: { model.errorMessage != nil }, set: { if !$0 { model.dismissError() } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(model.errorMessage ?? "") }
+            .interactiveDismissDisabled(isSaving)
             .navigationTitle("AI plan")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { model.cancel() }
+                    Button("Cancel") { model.cancel() }.disabled(isSaving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Import") { Task { await model.confirm() } }
-                        .disabled(!(model.preview?.canImport ?? false))
+                    Button("Import") {
+                        isSaving = true
+                        Task {
+                            await model.confirm()
+                            isSaving = false
+                        }
+                    }
+                    .disabled(isSaving || !(model.preview?.canImport ?? false))
                 }
             }
         }

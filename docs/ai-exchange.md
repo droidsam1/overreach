@@ -282,7 +282,14 @@ routines, exercise settings, a multi-week plan, a hybrid goal or planned runs (A
 
 The **Import plan from clipboard** and **Import plan from file** App Shortcuts open the same review flow and never save. Siri can invoke the clipboard action with “Import plan from clipboard in Overreach”; the shortcuts can also be added to Home Screen, Action Button or Back Tap. The optional **Show reply ready banner when returning to Overreach** setting is off by default. When enabled, returning to the app checks whether the clipboard contains an Overreach plan and shows a banner; tapping it reads the text and opens the preview.
 For **Open in**, save the exact JSON object as `overreach-plan.overreach` (plain UTF-8 JSON with no wrapper). `.json` and `.txt` files are also accepted when their top-level `format` starts with `overreach.`; ordinary JSON files are not claimed.
-Files must be non-empty UTF-8 and no larger than 1 MiB. To check the system flow, save the example below as `overreach-plan.overreach`, open its share sheet or Files action, choose Overreach, and verify that the import preview appears without saving until **Confirm**.
+Files must be non-empty UTF-8 and no larger than 1 MiB. To check the system flow, save the example below as
+`overreach-plan.overreach`, open it from Files in Overreach and cancel the preview. Open the same content as
+`.json`. A fresh preview should appear. Nothing is saved until you tap **Import**.
+
+If a block refers to a routine missing from the file and your library, include that routine in the reply or
+use the ID of an existing routine. The preview lists the issues and offers a correction to copy. In
+**Settings → Diagnostics**, filter by **Plan preview** to check reading and validation or **Plan import**
+to check saving. The journal records fixed outcomes without the file name, routine IDs or plan contents.
 
 ```json
 {

@@ -72,6 +72,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Opening a plan shows a single preview that closes after saving or cancelling. Diagnostics records plan checks
+  and saves, and keeps the latest repeated Apple Health permission denial for each operation.
 - Changing a setting or your plan on one screen no longer overwrites a change just made on another (#1055).
 - A light workout keeps its lighter loads when targets are rebuilt: changing focus or settings, adding or substituting an
   exercise, also after reopening the app (#1073).
