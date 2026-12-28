@@ -183,6 +183,25 @@ struct TodayRotationAdjustmentTests {
         #expect(feedback.recentEntries.first?.choice == .accepted)
     }
 
+    @Test func savingACheckInElsewhereKeepsTheRotationOfferInTheSlot() async throws {
+        let (store, _) = history()
+        // With the run's effort already skipped, the check-in is next in line behind the rotation offer.
+        let run = RunActivity(
+            id: "recent", source: .garmin, name: "Park run", startedAt: now.addingTimeInterval(-20 * 3_600),
+            durationSeconds: 1_800, distanceMeters: 4_000
+        )
+        var profile = try await store.profile()
+        profile.record(RunEffortReport(run, skipped: true))
+        try await store.save(profile)
+        let answered = CheckInStore([CheckIn(day: today, legResponse: .normal)])
+        let model = await load(store, hoursSinceStart: 20, checkIns: answered)
+        #expect(model.pendingPrompt == .rotationOffer)
+
+        await model.reloadAfterCheckInSaved(now: now)
+
+        #expect(model.pendingPrompt == .rotationOffer)
+    }
+
     @Test func limitedMovementLeavesTheSessionPending() async {
         let (store, _) = history()
         let answers = CheckInStore([CheckIn(day: today, legResponse: .limited)])

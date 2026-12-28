@@ -24,23 +24,25 @@ extension TodayModel {
     func quickCheckInOptions() -> [ScaleOption] { QuickCheckIn.options }
 
     /// Saves the answer over today's check-in (every other field stays), then reloads so the verdict can change.
-    func saveQuickCheckIn(_ answer: Int, now: Date) async -> Bool {
+    func saveQuickCheckIn(_ answer: Int, continuing workout: WorkoutContinuation?, now: Date) async -> Bool {
         guard let sheet = makeCheckInModel(now: now), QuickCheckIn.options.contains(where: { $0.value == answer })
         else { return false }
         sheet.energy = answer
         let saved = await sheet.save()
-        // An unchanged answer has nothing to save; a failed save keeps the prompt as it was.
-        guard saved || !sheet.canSave else { return false }
-        await reloadAfterCheckInSaved(now: now)
-        return saved
+        guard saved else {
+            // An unchanged answer has nothing to save and leaves the card; a failed save keeps everything as it was.
+            if !sheet.canSave { await load(now: now) }
+            return false
+        }
+        await reloadAfterCheckInSaved(continuing: workout, now: now)
+        return true
     }
 
     /// Reloads after a saved check-in. When the check-in held the prompt slot, or the slot was already handled, the
     /// next prompt waits for the next load, as after the other answers (ADR-0041).
-    public func reloadAfterCheckInSaved(now: Date = .now) async {
-        // A workout in progress hides the rotation offer, which can leave the check-in in the slot.
-        let keepsSlotQuiet = promptHandledLoad == activeLoadCount
-            || pendingPrompt == .checkIn || pendingPrompt(continuing: .reviewDraft) == .checkIn
+    /// `workout` is the one Today is continuing, which decides what holds the slot.
+    public func reloadAfterCheckInSaved(continuing workout: WorkoutContinuation? = nil, now: Date = .now) async {
+        let keepsSlotQuiet = promptHandledLoad == activeLoadCount || pendingPrompt(continuing: workout) == .checkIn
         await load(now: now)
         if keepsSlotQuiet { dismissPendingPrompt() }
     }

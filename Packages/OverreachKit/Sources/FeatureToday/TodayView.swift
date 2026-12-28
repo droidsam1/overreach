@@ -37,7 +37,7 @@ public struct TodayView: View {
     var onReviewCompletedSession: ((TodayCompletedSession.Reference) -> Void)?
     var onReviewPlannedOccurrence: ((TodayPlannedOccurrence) -> Void)?
 
-    private let workoutContinuation: TodayModel.WorkoutContinuation?
+    let workoutContinuation: TodayModel.WorkoutContinuation?
     let onOpenTrain: () -> Void
     let onOpenHistory: () -> Void
     let onOpenRecovery: () -> Void
@@ -215,7 +215,7 @@ public struct TodayView: View {
                 CheckInView(model: sheet) {
                     savedCheckInCount += 1
                     model.recordWarmUpQuestionSaved(sheet)
-                    Task { await model.reloadAfterCheckInSaved() }
+                    Task { await model.reloadAfterCheckInSaved(continuing: workoutContinuation) }
                 }
             }
             .onChange(of: model.sectionHintCandidates) { model.updateSectionHints() }

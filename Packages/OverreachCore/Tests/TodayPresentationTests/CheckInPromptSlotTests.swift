@@ -94,6 +94,10 @@ struct CheckInPromptSlotTests {
         await model.load(now: now)
 
         #expect((model.pendingPrompt == .checkIn) == (cause == nil))
+        #expect(model.checkInAsksOnlyDeviationCause == (cause == nil))
+        let question = "Your HRV or resting HR is off your usual range. What may explain it?"
+        #expect((model.checkInButtonTitle == question) == (cause == nil))
+        #expect(model.makeCheckInModel(now: now)?.deviationQuestionTitle == question)
     }
 
     @Test func answeringTheCardLeavesTheSlotQuietUntilTheNextLoad() async throws {
@@ -113,6 +117,20 @@ struct CheckInPromptSlotTests {
 
         await model.load(now: now)
         #expect(model.pendingPrompt == .profileQuestion)
+    }
+
+    @Test func tappingTheSameEnergyAgainDoesNotHideTheCard() async {
+        let withPending = TodayModel(
+            sources: [LowHRV()], checkIns: SlotStore([CheckIn(
+                day: today, energy: 4, context: CheckIn.Context(question: .stress, answer: .no)
+            )]), calendar: calendar
+        )
+        await withPending.load(now: now)
+        #expect(withPending.pendingPrompt == .checkIn)
+
+        await withPending.answerQuickCheckIn(4, now: now)
+
+        #expect(withPending.pendingPrompt == .checkIn)
     }
 
     @Test func aCheckInWithoutEnergyKeepsAsking() async {

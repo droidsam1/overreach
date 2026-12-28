@@ -52,6 +52,12 @@ extension TodayModel {
             || asksDeviationCause)
     }
 
+    /// Only the cause of the deviation is left: the card asks that and opens the check-in, with no energy scale.
+    public var checkInAsksOnlyDeviationCause: Bool {
+        showsCheckIn && checkIn?.energy != nil && suggestedContextQuestion == nil && !shouldAskLegResponse
+            && asksDeviationCause
+    }
+
     private var asksDeviationCause: Bool {
         !isLoading && checkIn?.deviationCause == nil && ReadinessRules.asksForDeviationCause(readiness)
     }
@@ -65,6 +71,7 @@ extension TodayModel {
     public var checkInButtonTitle: String {
         if let title = CheckInModel.title(for: suggestedContextQuestion) { return title }
         if shouldAskLegResponse { return CheckInModel.warmupQuestion }
+        if checkInAsksOnlyDeviationCause { return CheckInModel.deviationQuestion }
         return checkIn == nil ? L10n.text("How do you feel today?") : L10n.text("Edit today's check-in")
     }
 
@@ -125,9 +132,11 @@ extension TodayModel {
     /// Saves the one-tap answer and reloads. When the answer changes the decision (`quickCheckInNeedsDetails`),
     /// the view opens the full check-in next.
     @discardableResult
-    public func answerQuickCheckIn(_ answer: Int, now: Date = .now) async -> Bool {
+    public func answerQuickCheckIn(
+        _ answer: Int, continuing workout: WorkoutContinuation? = nil, now: Date = .now
+    ) async -> Bool {
         quickCheckInNeedsDetails = QuickCheckIn.needsDetails(answer, settings: readinessSettings)
-        return await saveQuickCheckIn(answer, now: now)
+        return await saveQuickCheckIn(answer, continuing: workout, now: now)
     }
 
     /// The check-in sheet for today. After it saves, call `load()` to update the light.

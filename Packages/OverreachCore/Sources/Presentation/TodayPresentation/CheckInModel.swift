@@ -194,7 +194,11 @@ public final class CheckInModel: Identifiable {
     }
 
     public var deviationQuestionTitle: String? {
-        asksAboutDeviation ? L10n.text("Your HRV or resting HR is off your usual range. What may explain it?") : nil
+        asksAboutDeviation ? Self.deviationQuestion : nil
+    }
+
+    static var deviationQuestion: String {
+        L10n.text("Your HRV or resting HR is off your usual range. What may explain it?")
     }
 
     public var deviationOptions: [Option<CheckIn.DeviationCause>] {
