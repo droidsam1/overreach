@@ -15,6 +15,7 @@ public final class HistoryModel {
     public private(set) var isLoading = false
     public private(set) var errorMessage: String?
     public private(set) var runWarning: String?
+    public private(set) var storageWarning: String?
     public var activityFilter: HistoryActivityFilter = .all
     public var sourceFilter: DataSourceKind?
     /// Free text matched against activity names, exercises and sources. Empty means no search.
@@ -23,18 +24,6 @@ public final class HistoryModel {
     public var isSearching: Bool { !SearchText.normalize(searchText).isEmpty }
     var isFiltering: Bool { hasFilters || isSearching }
 
-    public var sourceOptions: [Option<DataSourceKind>] {
-        var available = Set(timeline.flatMap { $0.sources })
-        if let sourceFilter { available.insert(sourceFilter) }
-        return DataSourceKind.allCases.filter { available.contains($0) }.map {
-            Option(value: $0, name: $0.displayName)
-        }
-    }
-
-    public var filterSummary: String {
-        [activityFilter == .all ? nil : activityFilter.title, sourceFilter?.displayName]
-            .compactMap { $0 }.joined(separator: " · ")
-    }
     /// Result of saving a session as a routine, until the user dismisses it.
     public private(set) var routineNotice: String?
 
@@ -157,6 +146,13 @@ public final class HistoryModel {
         async let loadedCardio = SourceReader(sources: runSources).readCardioActivities(from: start, to: now)
         async let loadedRecordings = recordedStrength?.strengthActivities(from: .distantPast, to: now)
         var failed = false
+        if let reporting = workouts as? any UnreadableRecordReporting {
+            do {
+                storageWarning = StoredRecordWarning.message(count: try await reporting.unreadableRecordCount())
+            } catch {
+                failed = true
+            }
+        }
         do {
             catalog = try await exercises.allExercises()
             exerciseNames = Exercise.displayNames(catalog)

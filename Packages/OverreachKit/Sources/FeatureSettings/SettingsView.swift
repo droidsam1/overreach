@@ -325,6 +325,9 @@ public struct SettingsView<Library: View>: View {
                 ShareLink(item: exportURL) { Label("Share \(exportURL.lastPathComponent)", systemImage: "doc") }
             }
             Button("Restore backup…", systemImage: "arrow.down.doc") { pick(.backupFile) }
+            if let warning = backupModel.storageWarning {
+                StatusLabel(title: warning, tone: .caution)
+            }
             if let message = backupModel.message {
                 Text(message).font(.footnote).foregroundStyle(.secondary)
             }
