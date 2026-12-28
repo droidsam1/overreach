@@ -146,10 +146,21 @@ public struct WeatherKeyValidation: Sendable {
     }
 }
 
+public struct WeatherKeySave: Sendable {
+    public let saved: Bool
+    public let attemptID: UUID?
+
+    public init(saved: Bool, attemptID: UUID? = nil) {
+        self.saved = saved
+        self.attemptID = attemptID
+    }
+}
+
 /// The UI can replace or remove a credential without reading it back.
 public protocol WeatherCredentials: Sendable {
     func isConfigured() async -> Bool
     func configure(key: String) async throws
+    func configureWithDiagnostics(key: String) async -> WeatherKeySave
     func disconnect() async throws
     /// Asks OpenWeather whether `key` works, without saving it. The key goes nowhere else.
     func validate(key: String) async -> WeatherKeyCheck
@@ -157,6 +168,14 @@ public protocol WeatherCredentials: Sendable {
 }
 
 public extension WeatherCredentials {
+    func configureWithDiagnostics(key: String) async -> WeatherKeySave {
+        do {
+            try await configure(key: key)
+            return WeatherKeySave(saved: true)
+        } catch {
+            return WeatherKeySave(saved: false)
+        }
+    }
     func validate(key: String) async -> WeatherKeyCheck { .valid }
     func validateWithDiagnostics(key: String) async -> WeatherKeyValidation {
         let check = await validate(key: key)

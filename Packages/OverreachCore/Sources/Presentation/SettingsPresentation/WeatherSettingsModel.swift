@@ -146,13 +146,16 @@ public final class WeatherSettingsModel {
                 await load()
                 return
             }
-            try await credentials.configure(key: key)
+            let saved = await credentials.configureWithDiagnostics(key: key)
+            guard saved.saved else {
+                diagnosticAttemptID = saved.attemptID
+                errorMessage = L10n.text("Could not save the weather key.")
+                return
+            }
             if check == .validFree { await selection?.select(.openWeatherFree) }
             if check == .valid, provider == .openWeatherFree { await selection?.select(.openWeatherOneCall) }
             errorMessage = nil
             isReplacing = false
-        } catch {
-            errorMessage = L10n.text("Could not save the weather key.")
         }
         await load()
     }

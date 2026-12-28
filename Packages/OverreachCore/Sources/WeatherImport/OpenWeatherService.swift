@@ -129,6 +129,18 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
         resetRequests()
     }
 
+    public func configureWithDiagnostics(key: String) async -> WeatherKeySave {
+        let attempt = DiagnosticAttempt(.weatherSetup, sink: diagnostics, now: now)
+        do {
+            try configure(key: key)
+            await attempt.finish(.succeeded)
+            return WeatherKeySave(saved: true, attemptID: attempt.id)
+        } catch {
+            await attempt.finish(.failed(reason: .persistence))
+            return WeatherKeySave(saved: false, attemptID: attempt.id)
+        }
+    }
+
     public func disconnect() throws {
         try writeKey(nil)
         resetRequests()
@@ -293,25 +305,8 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
 
         let revision = generation
         let task = Task { [request] in
-            switch await request(url) {
-            case let .data(data):
-                var decoded = mode == .free ? try? OpenWeatherFreeForecast.decode(data)
-                    : try? OpenWeatherTimeline.decode(data)
-                if hasAirQualityBudget, let airQualityURL, let weather = decoded,
-                   case let .data(airData) = await request(airQualityURL),
-                   let air = try? OpenWeatherAirPollution.decode(airData) {
-                    decoded = OpenWeatherAirPollution.merging(air, into: weather)
-                }
-                return Reply(hours: decoded ?? [], failure: decoded == nil ? .decoding : nil)
-            case .backOff:
-                return Reply(failure: .rateLimited)
-            case .rejected:
-                return Reply(failure: .unauthorized)
-            case .forbidden:
-                return Reply(failure: .permissionDenied)
-            case .unavailable:
-                return Reply(failure: .transport)
-            }
+            await Self.requestReply(url: url, mode: mode, airQualityURL: hasAirQualityBudget ? airQualityURL : nil,
+                                    request: request)
         }
         pending[query] = task
         let result = await task.value
@@ -321,6 +316,30 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
         if result.hours.isEmpty { retryAfter[query] = retry }
         if result.failure?.requiresBackoff == true { nextRequestDate = retry }
         return result
+    }
+
+    private static func requestReply(
+        url: URL, mode: OpenWeatherMode, airQualityURL: URL?, request: @Sendable (URL) async -> Response
+    ) async -> Reply {
+        switch await request(url) {
+        case let .data(data):
+            var decoded = mode == .free ? try? OpenWeatherFreeForecast.decode(data)
+                : try? OpenWeatherTimeline.decode(data)
+            if let airQualityURL, let weather = decoded,
+               case let .data(airData) = await request(airQualityURL),
+               let air = try? OpenWeatherAirPollution.decode(airData) {
+                decoded = OpenWeatherAirPollution.merging(air, into: weather)
+            }
+            return Reply(hours: decoded ?? [], failure: decoded == nil ? .decoding : nil)
+        case .backOff:
+            return Reply(failure: .rateLimited)
+        case .rejected:
+            return Reply(failure: .unauthorized)
+        case .forbidden:
+            return Reply(failure: .permissionDenied)
+        case .unavailable:
+            return Reply(failure: .transport)
+        }
     }
 
     private func weatherURL(for area: WeatherArea, start: Date?, mode: OpenWeatherMode, key: String) -> URL? {

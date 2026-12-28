@@ -5,7 +5,7 @@ import SwiftUI
 /// Stepper sheet that explains how to get an OpenWeather key and saves it once OpenWeather accepts it.
 struct WeatherOnboardingView: View {
     let model: WeatherOnboardingModel
-    var onDiagnostics: ((UUID) -> Void)? = nil
+    var onDiagnostics: ((UUID) -> Void)?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

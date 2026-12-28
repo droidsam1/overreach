@@ -183,16 +183,17 @@ public final class WeatherOnboardingModel: Identifiable {
         let check = validation.check
         switch check {
         case .valid, .validFree:
-            do {
-                try await credentials.configure(key: candidate)
-                let detected: WeatherProvider = check == .validFree ? .openWeatherFree : .openWeatherOneCall
-                await selection?.select(detected)
-                note = Self.note(chosen: provider, detected: detected)
-                key = ""
-                outcome = .succeeded
-            } catch {
+            let saved = await credentials.configureWithDiagnostics(key: candidate)
+            guard saved.saved else {
+                diagnosticAttemptID = saved.attemptID
                 outcome = .failed(message: L10n.text("Could not save the weather key."))
+                return
             }
+            let detected: WeatherProvider = check == .validFree ? .openWeatherFree : .openWeatherOneCall
+            await selection?.select(detected)
+            note = Self.note(chosen: provider, detected: detected)
+            key = ""
+            outcome = .succeeded
         case .rejected:
             diagnosticAttemptID = validation.attemptID
             outcome = .failed(message: rejectedMessage)

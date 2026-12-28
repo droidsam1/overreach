@@ -90,6 +90,24 @@ struct WeatherDiagnosticsTests {
         }
     }
 
+    private enum SaveFailure: Error { case keychain }
+
+    @Test func keychainFailureHasItsOwnLinkedAttempt() async throws {
+        let journal = WeatherJournal()
+        let date = now
+        let source = OpenWeatherService(
+            cacheFile: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString),
+            readKey: { nil }, writeKey: { _ in throw SaveFailure.keychain },
+            request: { _ in .unavailable }, now: { date }, diagnostics: journal
+        )
+        let result = await source.configureWithDiagnostics(key: "fixture-secret")
+        let event = try #require(await journal.events().last)
+        #expect(!result.saved)
+        #expect(event.attemptID == result.attemptID)
+        #expect(event.operation == .weatherSetup)
+        #expect(event.outcome == .failed(reason: .persistence))
+    }
+
     @Test func setupRecordsMissingAreaAndRejectedKey() async throws {
         let journal = WeatherJournal()
         let responses = WeatherResponses([.forbidden, .rejected])
