@@ -65,6 +65,7 @@ extension WorkoutModel {
         pairs = routine?.pairs ?? []
         rotationRPECap = nil
         rotationCap = nil
+        usesLightLoad = false
         startsFromRotationHistory = false
         workoutDose = nil
         setsBeforeShortening = nil
@@ -131,7 +132,8 @@ extension WorkoutModel {
         }
         beginPreparedRoutine(
             routine, drafts: original, dose: dose == nil ? currentDose : .original,
-            rotation: .init(cap: cap, outcome: rotationCap, fromHistory: startsFromRotationHistory)
+            rotation: .init(cap: cap, usesLightLoad: false, outcome: rotationCap,
+                            fromHistory: startsFromRotationHistory)
         )
     }
 
@@ -146,7 +148,7 @@ extension WorkoutModel {
             preview.routine, drafts: adapted ? preview.adaptedDrafts : preview.originalDrafts,
             dose: adapted ? preview.adjustment : .original,
             rotation: .init(cap: adapted ? (preview.adaptedCap ?? preview.rotationRPECap) : preview.rotationRPECap,
-                            outcome: preview.rotationCap,
+                            usesLightLoad: adapted && preview.isLightChoice, outcome: preview.rotationCap,
                             fromHistory: preview.startsFromRotationHistory)
         )
     }
@@ -176,6 +178,7 @@ extension WorkoutModel {
 
     private struct StartRotation {
         let cap: Double?
+        let usesLightLoad: Bool
         let outcome: RotationAdjustment.Outcome?
         let fromHistory: Bool
     }
@@ -189,6 +192,7 @@ extension WorkoutModel {
         beginSession(name: routine.name, routine: routine)
         self.rotationRPECap = rotation.cap
         self.rotationCap = rotation.outcome
+        self.usesLightLoad = rotation.usesLightLoad
         self.startsFromRotationHistory = rotation.fromHistory
         workoutDose = dose
         exercises = drafts

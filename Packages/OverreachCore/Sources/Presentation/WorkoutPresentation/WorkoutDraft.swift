@@ -16,6 +16,8 @@ struct WorkoutDraft: Codable {
     let exercises: [DraftExercise]
     let rest: RestTimerDraft?
     var rotationRPECap: Double?
+    /// Set when the athlete chose the light workout, so rebuilt targets keep the scaled load.
+    var usesLightLoad: Bool?
     var startsFromRotationHistory: Bool?
     var rotationCap: RotationAdjustment.Outcome?
     var autoAdjustPendingSets: Bool?
