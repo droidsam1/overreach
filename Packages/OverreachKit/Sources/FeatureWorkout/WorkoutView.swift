@@ -191,7 +191,7 @@ public struct WorkoutView: View {
                     ProgressView()
                         .accessibilityLabel("Saving workout…")
                 } else {
-                    Button("Finish") { Task { await model.requestFinish() } }
+                    FinishWorkoutButton { Task { await model.requestFinish() } }
                 }
             }
         } else if !model.needsDraftRecovery && !model.isPreparingSession && !model.isSavingSession {
