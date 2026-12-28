@@ -368,6 +368,19 @@ its own rating. [RPE-based volume study](https://pubmed.ncbi.nlm.nih.gov/2978662
   `Workload`).
 - Weeks since the last deload.
 
+## Weekly muscle volume for a stalled lift
+
+The input uses the last complete calendar week in the supplied calendar, with an inclusive start and
+exclusive end. The current partial week is excluded. Each completed session contributes independently,
+including repeated sessions. Working sets count 1 for a primary muscle and 0.5 for a secondary muscle.
+Warm-ups and sets below RPE 6 are excluded. Unrated working sets count, following StrengthMetrics.
+Future and unfinished sessions are excluded.
+
+Coverage requires a completed working-set session at or before the week start as evidence that history
+reaches the boundary. This cannot establish that every workout was logged. Missing mappings in the week,
+ambiguous aggregate mappings or a lift without one specific primary muscle yield unknown. With coverage
+and no qualifying sets for the muscle, the result is an observed zero. The stall detector remains unchanged.
+
 ## Stall detection
 
 An exercise is **stalled** when, over its last 3 exposures (or 3 weeks), the e1RM has not improved by more than
