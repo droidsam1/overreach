@@ -2194,6 +2194,23 @@
         }
       }
     },
+    "All operations": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las operaciones"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as operacións"
+          }
+        }
+      }
+    },
     "All other exercises": {
       "extractionState": "manual",
       "localizations": {
@@ -2632,6 +2649,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Algo que queiras lembrar"
+          }
+        }
+      }
+    },
+    "App build: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilación de la app: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilación da app: {1}"
           }
         }
       }
@@ -4174,6 +4208,23 @@
         }
       }
     },
+    "Cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelado"
+          }
+        }
+      }
+    },
     "Card": {
       "extractionState": "manual",
       "localizations": {
@@ -5109,6 +5160,23 @@
         }
       }
     },
+    "Clear all diagnostics?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Borrar todos los diagnósticos?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todos os diagnósticos?"
+          }
+        }
+      }
+    },
     "Clear comparison": {
       "extractionState": "manual",
       "localizations": {
@@ -5122,6 +5190,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Borrar comparación"
+          }
+        }
+      }
+    },
+    "Clear diagnostics": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar diagnósticos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar diagnósticos"
           }
         }
       }
@@ -6775,6 +6860,23 @@
         }
       }
     },
+    "Could not clear diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron borrar los diagnósticos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puideron borrar os diagnósticos."
+          }
+        }
+      }
+    },
     "Could not clear the weather connection.": {
       "extractionState": "manual",
       "localizations": {
@@ -8390,6 +8492,23 @@
         }
       }
     },
+    "Decoding error": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de decodificación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erro de descodificación"
+          }
+        }
+      }
+    },
     "Deep {1} h · REM {2} h (watch estimate)": {
       "extractionState": "manual",
       "localizations": {
@@ -8641,6 +8760,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descargas cando as precisas"
+          }
+        }
+      }
+    },
+    "Diagnostics": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnósticos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnósticos"
           }
         }
       }
@@ -10107,6 +10243,23 @@
         }
       }
     },
+    "Empty result": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultado vacío"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultado baleiro"
+          }
+        }
+      }
+    },
     "Empty sets and exercises without sets are removed when you save.": {
       "extractionState": "manual",
       "localizations": {
@@ -11004,6 +11157,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "F"
+          }
+        }
+      }
+    },
+    "Failed: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erro: {1}"
           }
         }
       }
@@ -11926,6 +12096,23 @@
         }
       }
     },
+    "Garmin sync": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización de Garmin"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización de Garmin"
+          }
+        }
+      }
+    },
     "Garmin training load": {
       "extractionState": "manual",
       "localizations": {
@@ -12670,6 +12857,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Métricas de saúde"
+          }
+        }
+      }
+    },
+    "Health read": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura de Salud"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura de Saúde"
+          }
+        }
+      }
+    },
+    "Health write": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escritura en Salud"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escritura en Saúde"
           }
         }
       }
@@ -19168,6 +19389,23 @@
         }
       }
     },
+    "No diagnostics to show.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay diagnósticos que mostrar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai diagnósticos que amosar."
+          }
+        }
+      }
+    },
     "No direct sets for {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -20285,6 +20523,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non é unha contrarreloxo"
+          }
+        }
+      }
+    },
+    "Not configured": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin configurar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen configurar"
           }
         }
       }
@@ -21445,6 +21700,23 @@
         }
       }
     },
+    "Operation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operación"
+          }
+        }
+      }
+    },
     "Optional": {
       "extractionState": "manual",
       "localizations": {
@@ -22414,6 +22686,23 @@
         }
       }
     },
+    "Partial result": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultado parcial"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultado parcial"
+          }
+        }
+      }
+    },
     "Partly cloudy": {
       "extractionState": "manual",
       "localizations": {
@@ -22631,6 +22920,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ausencia de menstruación durante varios meses en rexistros confirmados."
+          }
+        }
+      }
+    },
+    "Permission denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permiso denegado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permiso denegado"
           }
         }
       }
@@ -24454,6 +24760,23 @@
         }
       }
     },
+    "Rate limited": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite de solicitudes alcanzado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite de solicitudes acadado"
+          }
+        }
+      }
+    },
     "Rate the whole session: 0 is rest, 10 is your maximum effort.": {
       "extractionState": "manual",
       "localizations": {
@@ -25899,6 +26222,23 @@
         }
       }
     },
+    "Rest alert": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de descanso"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de descanso"
+          }
+        }
+      }
+    },
     "Rest day": {
       "extractionState": "manual",
       "localizations": {
@@ -26915,6 +27255,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisar a resposta co plan"
+          }
+        }
+      }
+    },
+    "Review the preview before sharing. Diagnostics stay on this device until you share them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la vista previa antes de compartir. Los diagnósticos permanecen en este dispositivo hasta que los compartas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa a vista previa antes de compartir. Os diagnósticos permanecen neste dispositivo ata que os compartas."
           }
         }
       }
@@ -29248,6 +29605,23 @@
         }
       }
     },
+    "Share diagnostics": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir diagnósticos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir diagnósticos"
+          }
+        }
+      }
+    },
     "Share with an AI app": {
       "extractionState": "manual",
       "localizations": {
@@ -29533,6 +29907,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ombros"
+          }
+        }
+      }
+    },
+    "Show all attempts": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar todos los intentos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amosar todos os intentos"
           }
         }
       }
@@ -31322,6 +31713,23 @@
         }
       }
     },
+    "Storage error": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de almacenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erro de almacenamento"
+          }
+        }
+      }
+    },
     "Strength": {
       "extractionState": "manual",
       "localizations": {
@@ -31879,6 +32287,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Strong"
+          }
+        }
+      }
+    },
+    "Succeeded": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completado"
           }
         }
       }
@@ -35266,6 +35691,23 @@
         }
       }
     },
+    "Training assessment": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evaluación del entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaliación do adestramento"
+          }
+        }
+      }
+    },
     "Training availability": {
       "extractionState": "manual",
       "localizations": {
@@ -35487,6 +35929,23 @@
         }
       }
     },
+    "Transport error": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de conexión"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erro de conexión"
+          }
+        }
+      }
+    },
     "Travel": {
       "extractionState": "manual",
       "localizations": {
@@ -35704,6 +36163,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esforzo habitual {1} · obxectivo {2}."
+          }
+        }
+      }
+    },
+    "Unauthorized": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No autorizado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non autorizado"
+          }
+        }
+      }
+    },
+    "Unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non dispoñible"
           }
         }
       }
@@ -35993,6 +36486,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descoñecido"
+          }
+        }
+      }
+    },
+    "Unknown error": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error desconocido"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erro descoñecido"
           }
         }
       }
@@ -36554,6 +37064,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usar {1}"
+          }
+        }
+      }
+    },
+    "Used fallback: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usó la alternativa: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usouse a alternativa: {1}"
           }
         }
       }
@@ -37608,6 +38135,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O tempo variou entre carreiras e podería estar asociado a cambios na frecuencia cardíaca, pero non demostrar que os cause."
+          }
+        }
+      }
+    },
+    "Weather forecast": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico meteorológico"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsión meteorolóxica"
           }
         }
       }
@@ -38870,6 +39414,23 @@
         }
       }
     },
+    "Workout completion": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finalización del entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finalización do adestramento"
+          }
+        }
+      }
+    },
     "Workout details": {
       "extractionState": "manual",
       "localizations": {
@@ -38883,6 +39444,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Detalles do adestramento"
+          }
+        }
+      }
+    },
+    "Workout draft save": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado del borrador de entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garda do borrador de adestramento"
           }
         }
       }
@@ -40974,6 +41552,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "a metade"
+          }
+        }
+      }
+    },
+    "iOS version: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión de iOS: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión de iOS: {1}"
           }
         }
       }

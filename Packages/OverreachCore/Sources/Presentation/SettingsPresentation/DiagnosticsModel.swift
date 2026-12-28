@@ -1,0 +1,117 @@
+import Domain
+import Foundation
+import Observation
+import PresentationKit
+
+/// A notice can open Settings with the operation or the specific attempt selected.
+public enum DiagnosticRoute: Equatable, Sendable {
+    case operation(DiagnosticOperation)
+    case attempt(UUID)
+}
+
+@MainActor
+@Observable
+public final class DiagnosticsModel {
+    public private(set) var events: [DiagnosticEvent] = []
+    public var operation: DiagnosticOperation?
+    public var selectedOperation: DiagnosticOperation? {
+        get { operation }
+        set { filter(newValue) }
+    }
+    public var isPresented = false
+    public private(set) var attempt: UUID?
+    public private(set) var clearFailed = false
+    private let journal: any DiagnosticJournal
+    private let build: String
+    private let system: String
+    private let zone: @Sendable (Date) -> Int
+
+    public init(
+        journal: any DiagnosticJournal, build: String, system: String,
+        zone: @escaping @Sendable (Date) -> Int = { TimeZone.current.secondsFromGMT(for: $0) }
+    ) {
+        self.journal = journal
+        self.build = build
+        self.system = system
+        self.zone = zone
+    }
+
+    public var visible: [DiagnosticEvent] {
+        events.filter { event in
+            (operation == nil || event.operation == operation) && (attempt == nil || event.attemptID == attempt)
+        }
+    }
+
+    public func select(_ route: DiagnosticRoute) {
+        isPresented = true
+        switch route {
+        case let .operation(value): operation = value; attempt = nil
+        case let .attempt(value): operation = nil; attempt = value
+        }
+    }
+
+    public func resetFilter() { operation = nil; attempt = nil }
+    public func filter(_ operation: DiagnosticOperation?) { self.operation = operation; attempt = nil }
+    public func load() async { events = await journal.events() }
+
+    public func clear() async {
+        do {
+            try await journal.clear()
+            clearFailed = false
+        } catch { clearFailed = true }
+        await load()
+    }
+
+    /// The same text is previewed and shared. Only fixed labels and journal fields are included.
+    public var report: String {
+        var lines = [L10n.format("App build: {1}", build), L10n.format("iOS version: {1}", system)]
+        for event in visible {
+            let offset = zone(event.date)
+            let sign = offset < 0 ? "-" : "+"
+            let minutes = abs(offset) / 60
+            let stamp = ISO8601DateFormatter().string(from: event.date)
+            let zoneText = String(format: "%@%02d:%02d", sign, minutes / 60, minutes % 60)
+            lines.append("\(stamp) (UTC\(zoneText)) · \(Self.title(event.operation)) · \(Self.title(event.outcome))")
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    public static func title(_ operation: DiagnosticOperation) -> String {
+        switch operation {
+        case .weatherForecast: L10n.text("Weather forecast")
+        case .weatherSetup: L10n.text("Weather setup")
+        case .garminSync: L10n.text("Garmin sync")
+        case .healthRead: L10n.text("Health read")
+        case .healthWrite: L10n.text("Health write")
+        case .trainingAssessment: L10n.text("Training assessment")
+        case .workoutDraftSave: L10n.text("Workout draft save")
+        case .workoutCompletion: L10n.text("Workout completion")
+        case .restAlert: L10n.text("Rest alert")
+        }
+    }
+
+    private static func title(_ outcome: DiagnosticOutcome) -> String {
+        switch outcome {
+        case .succeeded: L10n.text("Succeeded")
+        case .empty: L10n.text("Empty result")
+        case .partial: L10n.text("Partial result")
+        case let .usedFallback(reason): L10n.format("Used fallback: {1}", title(reason))
+        case let .failed(reason): L10n.format("Failed: {1}", title(reason))
+        case .cancelled: L10n.text("Cancelled")
+        }
+    }
+
+    private static func title(_ reason: DiagnosticFailure) -> String {
+        switch reason {
+        case .notConfigured: L10n.text("Not configured")
+        case .unauthorized: L10n.text("Unauthorized")
+        case .permissionDenied: L10n.text("Permission denied")
+        case .rateLimited: L10n.text("Rate limited")
+        case .transport: L10n.text("Transport error")
+        case .decoding: L10n.text("Decoding error")
+        case .persistence: L10n.text("Storage error")
+        case .unavailable: L10n.text("Unavailable")
+        case .unknown: L10n.text("Unknown error")
+        }
+    }
+}
