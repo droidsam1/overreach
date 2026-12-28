@@ -47,6 +47,12 @@ custom_rules:
     regex: "^\\s*(@testable\\s+)?import\\s+Analytics\\b"
     message: "UI must not run rules: expose the result from the feature's presentation model (ADR-0014)."
     severity: error
+  no_profile_save_in_presentation:
+    name: "No whole-profile saves in Presentation"
+    included: ".*/Packages/OverreachCore/Sources/Presentation/.*\\.swift"
+    regex: "\\bprofiles\\??\\.save\\s*\\("
+    message: "Change the stored profile with updateProfile, so another screen's write is not overwritten."
+    severity: error
   no_data_logic_in_views:
     name: "No data logic in views"
     included: ".*/(Packages/OverreachKit/Sources/Feature[^/]+/[^/]*View|App/Sources/RootView)\\.swift"

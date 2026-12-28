@@ -103,7 +103,7 @@ extension TodayModel {
     public func saveRunPain(
         _ prompt: RunPainPrompt, during: Int?, after: Int?, settledByMorning: Bool?, now: Date = .now
     ) async -> Bool {
-        guard let profiles, var profile = try? await profiles.profile(), var goal = profile.goal else { return false }
+        guard let profiles else { return false }
         var report = prompt.report
         switch prompt.question {
         case .severity: report.answer(during: during, after: after, settledByMorning: settledByMorning)
@@ -111,21 +111,25 @@ extension TodayModel {
             report.answer(during: report.severityDuring, after: report.severityAfter,
                           settledByMorning: settledByMorning)
         }
-        var schedule = goal.scheduledRuns
-        if let index = schedule.firstIndex(where: { $0.completion?.matches(report.asActivity) == true }),
-           var completion = schedule[index].completion {
-            completion.painDuring = report.painDuring
-            completion.painAfter = report.painAfter
-            completion.severityDuring = report.severityDuring
-            completion.severityAfter = report.severityAfter
-            completion.settledByMorning = report.settledByMorning
-            schedule[index] = schedule[index].updatingCompletion(completion)
-            goal.setRunningSchedule(schedule)
-        } else {
-            goal.record(report)
-        }
-        profile.goal = goal
-        guard (try? await profiles.save(profile)) != nil else { return false }
+        do {
+            try await profiles.updateProfile { [report] profile in
+                guard var goal = profile.goal else { throw CancellationError() }
+                var schedule = goal.scheduledRuns
+                if let index = schedule.firstIndex(where: { $0.completion?.matches(report.asActivity) == true }),
+                   var completion = schedule[index].completion {
+                    completion.painDuring = report.painDuring
+                    completion.painAfter = report.painAfter
+                    completion.severityDuring = report.severityDuring
+                    completion.severityAfter = report.severityAfter
+                    completion.settledByMorning = report.settledByMorning
+                    schedule[index] = schedule[index].updatingCompletion(completion)
+                    goal.setRunningSchedule(schedule)
+                } else {
+                    goal.record(report)
+                }
+                profile.goal = goal
+            }
+        } catch { return false }
         await load(now: now)
         return true
     }
@@ -146,36 +150,38 @@ extension TodayModel {
         conditionsComparable: Bool = false, progressionComparable: Bool = false, now: Date = .now
     ) async -> Bool {
         if let rpe, !rpe.isFinite || !(0...10).contains(rpe) { return false }
-        guard let profiles, var profile = try? await profiles.profile() else { return false }
-        profile.record(RunEffortReport(
+        guard let profiles else { return false }
+        let effort = RunEffortReport(
             prompt.report.asActivity, sessionRPE: rpe, skipped: rpe == nil ? true : nil,
             easyRunProtocol: rpe == nil ? nil : easyRunProtocol,
             conditionsComparable: rpe == nil ? nil : conditionsComparable,
             progressionComparable: rpe == nil ? nil : progressionComparable
-        ))
-        guard (try? await profiles.save(profile)) != nil else { return false }
+        )
+        guard (try? await profiles.updateProfile { $0.record(effort) }) != nil else { return false }
         await load(now: now)
         return true
     }
 
     /// Replaces today's planned run with the easy run Today proposed. The entry keeps its identity and dates.
     public func applyRunningAdjustment(now: Date = .now) async {
-        guard let adjustment = runningOption?.adjustment, let profiles,
-              var profile = try? await profiles.profile(), var goal = profile.goal else { return }
-        var schedule = goal.scheduledRuns
+        guard let adjustment = runningOption?.adjustment, let profiles else { return }
         let today = CalendarDay(now, calendar: calendar)
         let tomorrow = today.adding(days: 1, calendar: calendar)
-        guard adjustment.original.day == today, let index = schedule.firstIndex(of: adjustment.original),
-              goal.targetDate.map({ !(today...tomorrow).contains($0) }) ?? true,
-              !schedule.contains(where: { other in
-                  other.id != adjustment.runID && !other.isPostponed
-                      && (other.day == today || (other.day == tomorrow && other.purpose == .race))
-              }) else { return }
-        let updated = adjustment.original.easingTo(minutes: adjustment.minutes)
-        schedule[index] = updated
-        goal.setRunningSchedule(schedule)
-        profile.goal = goal
-        guard (try? await profiles.save(profile)) != nil else { return }
+        do {
+            try await profiles.updateProfile { profile in
+                guard var goal = profile.goal else { throw CancellationError() }
+                var schedule = goal.scheduledRuns
+                guard adjustment.original.day == today, let index = schedule.firstIndex(of: adjustment.original),
+                      goal.targetDate.map({ !(today...tomorrow).contains($0) }) ?? true,
+                      !schedule.contains(where: { other in
+                          other.id != adjustment.runID && !other.isPostponed
+                              && (other.day == today || (other.day == tomorrow && other.purpose == .race))
+                      }) else { throw CancellationError() }
+                schedule[index] = adjustment.original.easingTo(minutes: adjustment.minutes)
+                goal.setRunningSchedule(schedule)
+                profile.goal = goal
+            }
+        } catch { return }
         await load(now: now)
     }
 
