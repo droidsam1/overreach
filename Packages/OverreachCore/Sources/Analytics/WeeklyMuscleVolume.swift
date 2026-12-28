@@ -18,8 +18,11 @@ extension MuscleBalance {
             guard let target = exercises[exerciseID], target.primaryMuscles.count == 1,
                   let muscle = target.primaryMuscles.first, !muscle.isLegacyAggregate,
                   let currentWeek = calendar.dateInterval(of: .weekOfYear, for: now),
-                  let start = calendar.date(byAdding: .weekOfYear, value: -1, to: currentWeek.start)
+                  let previousWeek = calendar.dateInterval(
+                    of: .weekOfYear, for: currentWeek.start.addingTimeInterval(-1)
+                  )
             else { return nil }
+            let start = previousWeek.start
 
             let completed = sessions.filter { $0.isCompleted(through: now) }
             guard completed.contains(where: {
