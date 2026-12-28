@@ -130,6 +130,8 @@ public struct TrainingRecordLoader: Sendable {
             settings: settings, calendar: calendar
         )
 
+        let reporting = workouts as? any UnreadableRecordReporting
+        async let damaged = try? reporting?.unreadableRecords()
         async let logged = try? workouts?.sessions(from: sessionReadStart, to: now)
         async let catalog = try? exercises?.allExercises()
         async let stored = try? progression?.allProgressionSettings()
@@ -178,7 +180,9 @@ public struct TrainingRecordLoader: Sendable {
             metrics: historyMetrics, checkIns: recent, activity: movement,
             cycle: await cycleContext, cardio: await cardio.value
         )
-        let sessionsFailed = workouts != nil && sessions == nil
+        let unreadable = await damaged
+        let reportingFailed = reporting != nil && unreadable == nil
+        let sessionsFailed = (workouts != nil && sessions == nil) || reportingFailed || (unreadable?.sessions ?? 0) > 0
         let settingsFailed = self.progression != nil && progression == nil
         return Snapshot(
             record: record, walkOriginals: walkOriginals,
@@ -192,6 +196,7 @@ public struct TrainingRecordLoader: Sendable {
             sessionsFailed: sessionsFailed, settingsFailed: settingsFailed,
             localReadFailed: sessionsFailed || settingsFailed || (self.exercises != nil && exercises == nil)
                 || (self.routines != nil && routines == nil)
+                || (unreadable?.exercises ?? 0) > 0 || (unreadable?.routines ?? 0) > 0
         )
     }
 

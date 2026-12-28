@@ -24,7 +24,7 @@ extension PlanModel {
             from: interval.start, to: end, choices: activityMatchChoices().runs
         )
         let cardio = await reader.readCardioActivities(from: interval.start, to: end)
-        let sessions = try? await workouts.sessions(from: interval.start, to: end)
+        let sessions = try? await workouts.completeSessions(from: interval.start, to: end)
         let recordings = await recordedStrength?.strengthActivities(from: interval.start, to: end) ?? []
         guard !Task.isCancelled, calendarWeekReadID == id else { return }
         let completed = (sessions ?? []).filter { $0.isCompleted(through: now) }

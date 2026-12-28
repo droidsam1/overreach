@@ -275,7 +275,7 @@ public final class WorkoutModel {
 
     func recentSessions(now: Date) async -> [StrengthSession] {
         do {
-            return try await workouts.sessions(from: now.addingTimeInterval(-Self.historyWindow), to: now)
+            return try await workouts.completeSessions(from: now.addingTimeInterval(-Self.historyWindow), to: now)
         } catch {
             warnAboutTargets()
             return []

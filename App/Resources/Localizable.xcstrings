@@ -3494,6 +3494,23 @@
         }
       }
     },
+    "Backup was not replaced. Export a partial copy to recover readable records.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se reemplazó la copia de seguridad. Exporta una copia parcial para recuperar los registros legibles."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se substituíu a copia de seguranza. Exporta unha copia parcial para recuperar os rexistros lexibles."
+          }
+        }
+      }
+    },
     "Backups include imported Garmin activities and daily health metrics when available.": {
       "extractionState": "manual",
       "localizations": {
@@ -34654,6 +34671,23 @@
         }
       }
     },
+    "This export is partial. Unreadable records are still on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta exportación es parcial. Los registros ilegibles siguen en este dispositivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta exportación é parcial. Os rexistros ilexibles seguen neste dispositivo."
+          }
+        }
+      }
+    },
     "This file is missing these columns: {1}. Export it again from Strong.": {
       "extractionState": "manual",
       "localizations": {
@@ -43677,6 +43711,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} pasos ao día"
+          }
+        }
+      }
+    },
+    "{1} stored records could not be read and were skipped. The originals remain on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer {1} registros guardados y se omitieron. Los originales permanecen en este dispositivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puideron ler {1} rexistros gardados e omitíronse. Os orixinais permanecen neste dispositivo."
           }
         }
       }

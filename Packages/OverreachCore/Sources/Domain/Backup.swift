@@ -125,6 +125,7 @@ public enum BackupError: Error, Equatable, Sendable {
     /// The chosen folder can no longer be accessed (moved, deleted or permission lost).
     case folderUnavailable
     /// The folder holds sessions or Garmin data absent from this device, typically after a reinstall.
+    case unreadableRecords(Int)
     case wouldOverwriteWithEmpty
 }
 
@@ -217,6 +218,8 @@ public protocol BackupService: Sendable {
     /// Same as `backUp`, but silently does nothing when no folder is configured. Returns `true` on success.
     @discardableResult
     func backUpIfConfigured(now: Date) async -> Bool
+    /// Number of unreadable records omitted from a partial export.
+    func unreadableRecordCount() async throws -> Int
     /// The backup document as data, for sharing/exporting.
     func exportData(now: Date) async throws -> Data
     /// The latest backup at the destination, if any.
@@ -225,4 +228,8 @@ public protocol BackupService: Sendable {
     func restore(from data: Data) async throws -> BackupSummary
     /// Whether the store has any user data (used to offer a restore on a fresh install).
     func hasUserData() async throws -> Bool
+}
+
+extension BackupService {
+    public func unreadableRecordCount() async throws -> Int { 0 }
 }
