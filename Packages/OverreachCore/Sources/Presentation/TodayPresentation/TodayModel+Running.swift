@@ -53,7 +53,8 @@ extension TodayModel {
         runningBreak: DetectedDeload?, runReadFailed: Bool, lowerBody: LowerBodyLoad.Level,
         rotation: RotationProjection?, blocks: [TrainingBlock]
     ) {
-        runEffortPrompt = !runReadFailed && profiles != nil
+        // Runs another source did read are still asked about when one source fails (#1089).
+        runEffortPrompt = profiles != nil
             ? RunEffortPrompt.next(runs: runs, reports: effortReports, now: now, calendar: calendar,
                                    format: format) : nil
         let running = goal?.running
@@ -67,7 +68,7 @@ extension TodayModel {
         runWindows = rotation?.runWindows(from: today, calendar: calendar) ?? []
         scheduledRunsToday = schedule.filter { $0.day == today }
             .map { ScheduledTrainingRow.run($0, format: format, calendar: calendar) }
-        runPainPrompt = running?.aimsForPainFree == true && !runReadFailed
+        runPainPrompt = running?.aimsForPainFree == true
             ? RunPainPrompt.next(runs: runs, reports: painReports(of: goal), now: now, calendar: calendar,
                                  format: format) : nil
         guard keptPlannedRunDay != today, symptomAdvice == nil else { return }
