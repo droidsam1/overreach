@@ -29,7 +29,7 @@ struct HealthDiagnosticsTests {
         let trace = HealthDiagnostics(sink: journal, isAvailable: { true })
         for operation in [DiagnosticOperation.healthRead, .healthWrite] {
             do {
-                try await trace.run(operation) { () async throws -> Void in throw FixtureError.failed }
+                let _: Void = try await trace.run(operation) { throw FixtureError.failed }
                 Issue.record("Expected failure")
             } catch {}
         }
