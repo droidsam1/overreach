@@ -1,6 +1,6 @@
 # 0075 — Cycling and swimming count as effort; only demanding rides raise leg caution
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-28
 
 ## Context
