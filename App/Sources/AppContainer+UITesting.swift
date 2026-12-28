@@ -17,6 +17,10 @@ extension AppContainer {
 
     static var isUITesting: Bool { CommandLine.arguments.contains(uiTestingArgument) }
 
+    static var testsPlanFiles: Bool {
+        isUITesting && CommandLine.arguments.contains("-ui-testing-plan-files")
+    }
+
     /// Deterministic wiring for UI tests: the built-in exercises in memory, no Health, Garmin or weather, and the
     /// setup and release notes already seen, so a test starts on Today and nothing is saved on the device.
     static func uiTesting() -> AppContainer {
@@ -110,12 +114,25 @@ extension AppContainer {
             []
         }
         let store = InMemoryStore(exercises: exercises, sessions: sessions, profile: profile, routines: routines)
-        return AppContainer(
+        let container = AppContainer(
             workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
             routines: store, backupDestination: UITestingSystemServices(),
             restAlerts: UITestingSystemServices(), health: UITestingSystemServices(),
             onboardingStatus: status, metricsSources: metricsSources
         )
+        if testsPlanFiles { container.enqueueTestPlans() }
+        return container
+    }
+
+    private func enqueueTestPlans() {
+        let empty = FileManager.default.temporaryDirectory.appendingPathComponent("empty.overreach")
+        try? Data().write(to: empty)
+        enqueuePlanDocument(empty)
+        for ext in ["overreach", "json"] {
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("reply." + ext)
+            try? Data(Self.visualBaselineReply.utf8).write(to: url)
+            enqueuePlanDocument(url)
+        }
     }
 
     /// The equipment flow needs a loaded target. Seed only Train, so unrelated screens use their usual fixtures.

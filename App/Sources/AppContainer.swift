@@ -176,7 +176,7 @@ final class AppContainer {
     func makePlanImportModel() -> PlanImportModel {
         let model = PlanImportModel(
             exercises: exercises, routines: routines, progression: progression, profiles: profiles,
-            runSources: metricsSources, backup: backup
+            runSources: metricsSources, backup: backup, diagnostics: diagnostics
         )
         if Self.isUITesting, CommandLine.arguments.contains("-ui-testing-ai-import") {
             Task { await model.read(pasted: [Self.visualBaselineReply]) }
@@ -186,9 +186,8 @@ final class AppContainer {
 
     func enqueuePlanDocument(_ url: URL) { pendingPlanDocuments.append(url) }
 
-    func takePlanDocuments() -> [URL] {
-        defer { pendingPlanDocuments.removeAll() }
-        return pendingPlanDocuments
+    func takePlanDocument() -> URL? {
+        pendingPlanDocuments.isEmpty ? nil : pendingPlanDocuments.removeFirst()
     }
 
     func makeAskAIModel() -> AskAIModel {

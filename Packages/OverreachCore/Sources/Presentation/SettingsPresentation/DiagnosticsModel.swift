@@ -99,6 +99,8 @@ public final class DiagnosticsModel {
         case .workoutDraftSave: L10n.text("Workout draft save")
         case .workoutCompletion: L10n.text("Workout completion")
         case .restAlert: L10n.text("Rest alert")
+        case .planPreview: L10n.text("Plan preview")
+        case .planImport: L10n.text("Plan import")
         }
     }
 
@@ -124,6 +126,8 @@ public final class DiagnosticsModel {
         case .persistence: L10n.text("Storage error")
         case .unavailable: L10n.text("Unavailable")
         case .unknown: L10n.text("Unknown error")
+        case .invalidPlan: L10n.text("Invalid plan")
+        case .missingRoutine: L10n.text("Missing routine")
         }
     }
 }
