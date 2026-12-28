@@ -72,7 +72,8 @@ struct EquipmentLoadView: View {
                 }
             } else {
                 Text("Enter a valid available load, zero or greater.")
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
             }
             if differentEquipment {
                 Text("We'll log these sets and leave them out of your weight progression.")
@@ -94,6 +95,8 @@ struct EquipmentLoadView: View {
             Text(exercise.exercise.displayName)
         } footer: {
             Text("Enter a load the equipment offers, using your current weight unit.")
+                .font(.subheadline)
+                .foregroundStyle(.primary)
         }
     }
 
@@ -112,6 +115,8 @@ struct EquipmentLoadView: View {
             Text(exercise.exercise.displayName)
         } footer: {
             Text("The smallest jump you can make with this exercise.")
+                .font(.subheadline)
+                .foregroundStyle(.primary)
         }
     }
 

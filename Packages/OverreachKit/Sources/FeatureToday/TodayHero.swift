@@ -54,7 +54,7 @@ struct TodayHero<Action: View>: View {
                 VStack(alignment: .leading, spacing: Spacing.medium) {
                     summary
                     if let notice = model.symptomAdviceNotice {
-                        Text(verbatim: notice).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: notice).font(.subheadline).foregroundStyle(.primary)
                     }
                     if let done {
                         TodayDoneSummary(done: done, tone: tone)
@@ -115,8 +115,9 @@ struct TodayHero<Action: View>: View {
                         painLink(pain)
                     }
                 } else {
-                    StatusBadge(title: model.readinessTitle, tone: tone).accessibilitySortPriority(1)
+                    StatusBadge(title: model.readinessTitle, tone: tone, font: .title3).accessibilitySortPriority(1)
                     Text(displayedTitle)
+                        .foregroundStyle(.primary)
                         .accessibilityIdentifier("today.verdict")
                         .font(.title2.weight(.heavy))
                         .accessibilityAddTraits(.isHeader)
@@ -126,10 +127,10 @@ struct TodayHero<Action: View>: View {
                     if let pain = model.visiblePainGuidance { painLink(pain) }
                 }
                 if let review = model.additionalReviewReason(continuing: continuing) {
-                    Text(verbatim: review).font(.subheadline)
+                    Text(verbatim: review).font(.subheadline).foregroundStyle(.primary)
                 }
                 if let pending = model.pendingRotationSummary {
-                    Text(verbatim: pending).font(.subheadline).foregroundStyle(.secondary)
+                    Text(verbatim: pending).font(.subheadline).foregroundStyle(.primary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

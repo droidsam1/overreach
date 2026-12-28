@@ -15,10 +15,10 @@ struct RecordedStrengthRow: View {
                 Text(recording.title).font(.headline)
                 Text(recording.startedAt, format: .dateTime.day().month().year())
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
                 Text(recording.subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
             }
         }
         .accessibilityElement(children: .combine)
@@ -53,7 +53,8 @@ struct RecordedStrengthDetail: View {
             RecordedStrengthMetrics(recording: recording)
             Section {
                 Text(recording.subtitle)
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
             }
         }
         .navigationTitle(recording.title)

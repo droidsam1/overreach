@@ -143,6 +143,7 @@ public struct TodayView: View {
                 }
                 .padding(Spacing.medium)
             }
+            .scrollIndicators(.hidden)
             .navigationTitle("Today")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.large)

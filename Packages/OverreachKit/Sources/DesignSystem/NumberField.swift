@@ -28,7 +28,7 @@ struct NumberField: View {
                 .multilineTextAlignment(.trailing)
                 .frame(minWidth: valueWidth, idealWidth: valueWidth)
                 .accessibilityLabel(accessibilityLabel)
-            Text(unit).foregroundStyle(.secondary).accessibilityHidden(true)
+            Text(unit).font(.body).foregroundStyle(.primary).accessibilityHidden(true)
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())

@@ -1,0 +1,203 @@
+import XCTest
+
+/// Reports XCTest's accessibility findings on seeded primary screens.
+///
+/// Findings never fail the test: XCTest rarely attributes them to a stable element and they change between runs.
+/// Navigation and visibility assertions still fail.
+@MainActor
+final class AccessibilityAuditUITests: XCTestCase {
+    func testSeededScreensLightDefault() {
+        audit(appearance: "light", textSize: "default")
+    }
+
+    func testSeededScreensDarkDefault() {
+        audit(appearance: "dark", textSize: "default")
+    }
+
+    func testSeededScreensLightAccessibilityText() {
+        audit(appearance: "light", textSize: "accessibility")
+    }
+
+    func testSeededScreensDarkAccessibilityText() {
+        audit(appearance: "dark", textSize: "accessibility")
+    }
+
+    private func audit(appearance: String, textSize: String) {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        let category = textSize == "accessibility" ? "UICTContentSizeCategoryAccessibilityXXXL" : "UICTContentSizeCategoryL"
+        let device = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? "simulator"
+        let config = "\(device)/\(appearance)/\(textSize)"
+        launch(app, appearance: appearance, category: category)
+        require(app.staticTexts["today.verdict"], "Today recommendation", app)
+        report(app, screen: "Today", config: config)
+        let weekSummary = app.descendants(matching: .any)["today.week.progress.summary"]
+        reveal(weekSummary, in: app)
+        XCTAssertFalse(weekSummary.label.isEmpty, "Week progress must have an accessible summary")
+
+        app.terminate()
+        launch(app, appearance: appearance, category: category)
+        tap(app.tabBars.buttons["Train"], app)
+        let startSession = app.buttons["Start empty session"]
+        XCTAssertTrue(
+            startSession.waitForExistence(timeout: 10), "Empty session action must load\n\(app.debugDescription)"
+        )
+        reveal(startSession, in: app)
+        tap(startSession, app)
+        tap(app.buttons["Add exercise"], app)
+        let search = app.searchFields.firstMatch
+        require(search, "Exercise search", app)
+        search.tap()
+        search.typeText("Bench Press (Barbell)")
+        let benchPress = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Bench Press (Barbell)")).firstMatch
+        require(benchPress, "Seeded bench press result", app)
+        benchPress.tap()
+        let activeSet = app.descendants(matching: .any)["workout.set.done.working.1"]
+        reveal(activeSet, in: app)
+        require(activeSet, "Active workout set", app)
+        report(app, screen: "Train active set", config: config)
+
+        app.terminate()
+        launch(app, appearance: appearance, category: category)
+        tap(app.tabBars.buttons["History"], app)
+        require(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Baseline strength")).firstMatch,
+                "Seeded History session", app)
+        report(app, screen: "History", config: config)
+
+        app.terminate()
+        launch(app, appearance: appearance, category: category)
+        tap(app.tabBars.buttons["Plan"], app)
+        let currentBlock = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Current block")).firstMatch
+        reveal(currentBlock, in: app)
+        report(app, screen: "Plan", config: config)
+        currentBlock.tap()
+        require(app.navigationBars["Current block"], "Current block detail", app)
+        let finding = "No upper-body strength sets."
+        let dismiss = app.buttons["Dismiss finding: \(finding)"]
+        reveal(dismiss, in: app)
+        let findingWithEvidence = app.staticTexts.matching(NSPredicate(
+            format: "label CONTAINS %@ AND label CONTAINS %@", finding, "Evidence: coaching heuristic"
+        )).firstMatch
+        XCTAssertTrue(findingWithEvidence.waitForExistence(timeout: 10), "Current block finding and evidence must exist")
+        require(dismiss, "Current block finding action", app)
+        report(app, screen: "Plan current block", config: config)
+
+        app.terminate()
+        launch(app, appearance: appearance, category: category)
+        tap(app.tabBars.buttons["Plan"], app)
+        let goal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Goal")).firstMatch
+        reveal(goal, in: app)
+        tap(goal, app)
+        let runningGoal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Running goal")).firstMatch
+        reveal(runningGoal, in: app)
+        runningGoal.tap()
+        require(app.navigationBars["Running goal"], "Running goal editor", app)
+        let progress = app.buttons["Running goal progress"]
+        reveal(progress, in: app)
+        progress.tap()
+        require(app.navigationBars["Running goal progress"], "Running goal progress detail", app)
+        let intensity = app.staticTexts["Training intensity"]
+        XCTAssertTrue(intensity.waitForExistence(timeout: 10), "Training intensity section must exist\n\(app.debugDescription)")
+        reveal(intensity, in: app)
+        let intensityContent = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH[cd] %@", "Easy:")
+        ).firstMatch
+        XCTAssertTrue(
+            intensityContent.waitForExistence(timeout: 10),
+            "Training intensity evidence must exist\n\(app.debugDescription)"
+        )
+        reveal(intensity, in: app)
+        reveal(intensityContent, in: app)
+        report(app, screen: "Running intensity", config: config)
+
+        app.terminate()
+        launch(app, appearance: appearance, category: category)
+        tap(app.tabBars.buttons["Recovery"], app)
+        require(app.scrollViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Recovery")).firstMatch,
+                "Loaded recovery summary", app)
+        report(app, screen: "Trends", config: config)
+
+        app.terminate()
+        launch(app, appearance: appearance, category: category)
+        tap(app.buttons["Settings"], app)
+        require(app.navigationBars["Settings"], "Settings screen", app)
+        report(app, screen: "Settings", config: config)
+
+        let garmin = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[cd] %@", "Connect Garmin")).firstMatch
+        reveal(garmin, in: app)
+        for _ in 0..<3 where garmin.frame.midY > app.frame.midY + 120 {
+            app.swipeUp(velocity: .slow)
+        }
+        let appFrame = app.frame
+        var viewport = appFrame
+        if app.tabBars.firstMatch.exists {
+            viewport.size.height = min(viewport.height, app.tabBars.firstMatch.frame.minY - viewport.minY)
+        }
+        let visibleGarmin = garmin.frame.intersection(viewport)
+        XCTAssertFalse(visibleGarmin.isNull || visibleGarmin.isEmpty, "Garmin connection must be visible")
+        app.coordinate(withNormalizedOffset: CGVector(
+            dx: (visibleGarmin.midX - appFrame.minX) / appFrame.width,
+            dy: (visibleGarmin.midY - appFrame.minY) / appFrame.height
+        )).tap()
+        let getStarted = app.buttons["Get started"]
+        reveal(getStarted, in: app)
+        getStarted.tap()
+        let firstStep = app.descendants(matching: .any)["Step 1"]
+        reveal(firstStep, in: app)
+        require(firstStep, "Garmin setup instructions", app)
+        report(app, screen: "Garmin setup", config: config)
+        app.terminate()
+    }
+
+    private func launch(_ app: XCUIApplication, appearance: String, category: String) {
+        app.launchArguments = [
+            "-ui-testing", "-ui-testing-baseline", "-ui-testing-plan", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "-settings.appearance", appearance, "-UIPreferredContentSizeCategoryName", category,
+        ]
+        app.launch()
+    }
+
+    private func tap(_ element: XCUIElement, _ app: XCUIApplication, _ message: String = "Required control is reachable") {
+        require(element, message, app)
+        element.tap()
+    }
+
+    private func require(_ element: XCUIElement, _ message: String, _ app: XCUIApplication) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10), "\(message)\n\(app.debugDescription)")
+        XCTAssertTrue(element.isHittable, "\(message) must be visible and reachable\n\(app.debugDescription)")
+    }
+
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<12 where !element.isHittable { app.swipeUp() }
+        require(element, "Required control is reachable after scrolling", app)
+    }
+
+    private func report(_ app: XCUIApplication, screen: String, config: String) {
+        let identifier = "\(screen)|\(config)"
+        var findings: [String] = []
+        for attempt in 1...3 {
+            findings = []
+            do {
+                try app.performAccessibilityAudit(for: .all) { issue in
+                    let element = issue.element
+                    let frame = element?.frame ?? .zero
+                    let location = "\(Int(frame.minX)),\(Int(frame.minY)),\(Int(frame.width)),\(Int(frame.height))"
+                    findings.append(
+                        "\(identifier)|\(issue.auditType.rawValue)|frame:\(location)|\(element?.identifier ?? "")|"
+                            + "\(element?.label ?? "")|\(issue.detailedDescription)"
+                    )
+                    return true
+                }
+                break
+            } catch {
+                // XCTest sometimes times out (code -56). Retry, then report the incomplete audit.
+                if attempt == 3 { findings.append("\(identifier)|incomplete audit: \(error)") }
+            }
+        }
+        for finding in findings { print("ACCESSIBILITY_FINDING: \(finding)") }
+        let attachment = XCTAttachment(string: findings.joined(separator: "\n"))
+        attachment.name = "Accessibility findings — \(identifier)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
