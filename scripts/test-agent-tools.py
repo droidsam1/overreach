@@ -100,7 +100,8 @@ class ClaimWorktreeTests(unittest.TestCase):
         with (
             patch.object(sys, "argv", ["claim-task.py", "--next", "--worktree", "--batch", "3", "--wait", "0"]),
             patch.object(claim_task.claims, "repository", return_value=("owner", "repo")),
-            patch.object(claim_task, "git"),
+            patch.object(claim_task, "git", return_value=""),
+            patch.object(claim_task.claims, "gh", return_value=[]),
             patch.object(claim_task, "stale_selector_files", return_value=[]),
             patch.object(claim_task, "ready_issues", return_value=tasks),
             patch.object(claim_task, "next_task", side_effect=[(task, []) for task in tasks] + [(None, [])]),

@@ -111,11 +111,14 @@ extension TodayModel {
     public var showsReadinessCard: Bool { loadedDay != nil }
 
     public var readinessSummary: String? {
-        guard let reason = readiness.reasons.first(where: { observationKind(for: $0) == .supporting }) else {
-            return nil
+        let supporting = readiness.reasons.filter { observationKind(for: $0) == .supporting }
+        guard let first = supporting.first else { return hrvCoverageNote }
+        if first == .markedSick { return L10n.text("You marked yourself as sick in today's check-in.") }
+        // When a second signal escalates the light, show it alongside the first one.
+        if readiness.level == .red, !first.advisesSkippingTraining, supporting.count > 1 {
+            return text(for: first) + " " + text(for: supporting[1])
         }
-        if reason == .markedSick { return L10n.text("You marked yourself as sick in today's check-in.") }
-        return text(for: reason)
+        return text(for: first)
     }
 
     public var readinessObservations: [ReadinessObservation] { explanation.observations }
