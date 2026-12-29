@@ -14,7 +14,7 @@ sample, accounting and limits.
 ## Decision
 
 When the runner supports model selection, use GPT-6 Luna for a batch of related, bounded implementation
-steps within one claimed task. Prepare the contracts and tests together, collect failures, then send
+steps within one claimed task. Harnesses that do not offer Luna use their cheaper coding model. Prepare the contracts and tests together, collect failures, then send
 one repair batch. Keep architecture, ambiguous decisions and final review with the coordinator.
 Use the [implementation skill](../../.agents/skills/implement-batch/SKILL.md) for the handoff.
 
