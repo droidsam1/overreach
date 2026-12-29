@@ -4,6 +4,22 @@ import Foundation
 import PresentationKit
 
 extension WorkoutModel {
+    /// Synchronous intents and draft storage report through the same bounded journal.
+    func trace(_ operation: DiagnosticOperation, _ outcome: DiagnosticOutcome) {
+        let attempt = DiagnosticAttempt(operation, sink: diagnostics)
+        let previous = diagnosticTask
+        diagnosticTask = Task {
+            await previous?.value
+            await attempt.finish(outcome)
+        }
+    }
+
+    func traceDraftSave(_ outcome: DiagnosticOutcome) {
+        guard lastDraftSaveOutcome != outcome else { return }
+        lastDraftSaveOutcome = outcome
+        trace(.workoutDraftSave, outcome)
+    }
+
     /// Finishes, or asks first when some exercises are unfinished (`isConfirmingUnfinished`).
     public func requestFinish() async {
         guard !isSavingSession, !isPreparingSession else { return }
@@ -72,11 +88,13 @@ extension WorkoutModel {
                     if pendingDraft.rest != nil {
                         rest.stop(cancelPendingAlert: true)
                     }
+                    trace(.workoutResume, .empty)
                     draftNotice = L10n.text("This workout is already saved in History.")
                 }
                 return
             }
         } catch {
+            trace(.workoutResume, error is CancellationError ? .cancelled : .failed(reason: .persistence))
             draftErrorMessage = L10n.text("Could not check the saved workout. Try again.")
             return
         }
@@ -109,6 +127,7 @@ extension WorkoutModel {
             rest.restore(timer, for: exercise)
         }
         self.pendingDraft = nil
+        trace(.workoutResume, .succeeded)
         draftErrorMessage = nil
     }
 
@@ -134,8 +153,18 @@ extension WorkoutModel {
     }
 
     func readSavedDraft() {
+        let data: Data?
         do {
-            pendingDraft = try draftStore?.readDraft().map { try JSONDecoder().decode(WorkoutDraft.self, from: $0) }
+            data = try draftStore?.readDraft()
+        } catch {
+            pendingDraft = nil
+            isDraftUnreadable = true
+            trace(.workoutDraftRead, error is CancellationError ? .cancelled : .failed(reason: .persistence))
+            draftErrorMessage = L10n.text("Could not open the saved workout.")
+            return
+        }
+        do {
+            pendingDraft = try data.map { try JSONDecoder().decode(WorkoutDraft.self, from: $0) }
             if let pendingDraft, !pendingDraft.isSupported {
                 self.pendingDraft = nil
                 isDraftUnreadable = true
@@ -146,14 +175,19 @@ extension WorkoutModel {
             pendingDraft = nil
             isDraftUnreadable = true
         }
+        let outcome: DiagnosticOutcome = isDraftUnreadable
+            ? .failed(reason: .decoding) : (pendingDraft == nil ? .empty : .succeeded)
+        trace(.workoutDraftRead, outcome)
         draftErrorMessage = isDraftUnreadable ? L10n.text("Could not open the saved workout.") : nil
     }
     func saveDraft() {
         guard let draftStore, !isPreparingSession, !isRecoveringDraft, !isSavingSession, let draft else { return }
         do {
             try draftStore.writeDraft(JSONEncoder().encode(draft))
+            traceDraftSave(.succeeded)
             draftErrorMessage = nil
         } catch {
+            traceDraftSave(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             draftErrorMessage = L10n.text("Could not save the draft. Keep the app open and try again.")
         }
     }
@@ -161,11 +195,14 @@ extension WorkoutModel {
     func clearStoredDraft() -> Bool {
         do {
             try draftStore?.writeDraft(nil)
+            if draftStore != nil { trace(.workoutDraftClear, .succeeded) }
+            lastDraftSaveOutcome = nil
             pendingDraft = nil
             isDraftUnreadable = false
             draftErrorMessage = nil
             return true
         } catch {
+            trace(.workoutDraftClear, error is CancellationError ? .cancelled : .failed(reason: .persistence))
             draftErrorMessage = L10n.text("Could not remove the saved workout draft. Try again.")
             return false
         }

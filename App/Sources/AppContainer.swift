@@ -350,8 +350,8 @@ final class AppContainer {
     func makeWorkoutModel() -> WorkoutModel {
         WorkoutModel(
             workouts: Self.equipmentUITestWorkouts() ?? workouts, exercises: exercises,
-            progression: progression, backup: backup, health: health,
-            restAlerts: restAlerts, profiles: profiles, draftStore: workoutDraftStore, routines: routines
+            progression: progression, backup: backup, health: health, restAlerts: restAlerts,
+            profiles: profiles, draftStore: workoutDraftStore, routines: routines, diagnostics: diagnostics
         )
     }
 

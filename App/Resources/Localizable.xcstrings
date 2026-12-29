@@ -40332,6 +40332,40 @@
         }
       }
     },
+    "Workout draft read": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura del borrador de entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura do borrador de adestramento"
+          }
+        }
+      }
+    },
+    "Workout draft removal": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminación del borrador de entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminación do borrador de adestramento"
+          }
+        }
+      }
+    },
     "Workout draft save": {
       "extractionState": "manual",
       "localizations": {
@@ -40349,6 +40383,23 @@
         }
       }
     },
+    "Workout resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudación del entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retoma do adestramento"
+          }
+        }
+      }
+    },
     "Workout saved to History": {
       "extractionState": "manual",
       "localizations": {
@@ -40362,6 +40413,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adestramento gardado no Historial"
+          }
+        }
+      }
+    },
+    "Workout set logging": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro de series"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistro de series"
+          }
+        }
+      }
+    },
+    "Workout start": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio del entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio do adestramento"
           }
         }
       }

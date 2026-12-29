@@ -200,6 +200,7 @@ extension WorkoutModel {
         set.completionOrder = isDone ? (exercises.flatMap(\.sets).compactMap(\.completionOrder).max() ?? 0) + 1 : nil
         exercises[index].sets[setIndex] = set
         if isDone {
+            trace(.workoutLog, .succeeded)
             if !exercises[index].sets[setIndex].isWarmUp {
                 autoAdjust(after: setID, in: exerciseID)
                 if !startPairRest(after: setID, in: exercises[index]) {

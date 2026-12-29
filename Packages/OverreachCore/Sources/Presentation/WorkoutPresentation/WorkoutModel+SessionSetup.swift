@@ -88,6 +88,7 @@ extension WorkoutModel {
         sessionID = UUID()
         let now = clock()
         startedAt = now
+        trace(.workoutStart, .succeeded)
         recommendationLog = recommendationProfile.keepsRecommendationLog(startedAt: now)
             ? RecommendationLog(automaticAtStart: autoAdjustPendingSets) : nil
     }

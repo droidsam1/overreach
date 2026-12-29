@@ -9,6 +9,7 @@ public enum DiagnosticOperation: String, Codable, CaseIterable, Sendable {
     case workoutDraftSave, workoutCompletion, restAlert
     case garminCredentials, garminRequest, garminParsing, garminPersistence
     case healthAuthorization, healthDelete
+    case workoutStart, workoutResume, workoutLog, workoutDraftRead, workoutDraftClear
     case planPreview, planImport
     case trainingMetrics, trainingRuns, trainingHistory, trainingCheckIn
 }
