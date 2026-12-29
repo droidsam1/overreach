@@ -88,14 +88,19 @@ today in `cyclePausedUntil` and clear the flag. Every consumer of cycle events (
 prediction, regularity, LH and fertile window, referrals, patterns) first drops events before that day; the gap is
 not a cycle.
 
+The flag and date are set by one function, `AthleteProfile.applyCyclePause(today:)` (new file in `Domain`), that
+every profile writer calls inside its update, including `BodyMassSettingsModel.updateContext`, which writes the
+toggle.
+
 ## S5. Cycles and next period (`cycle-prediction-interval`)
 
 Cycle starts: `CyclePhaseEstimator.cycleStarts`. A complete length is the days between two starts.
 
 - **Probably missed log:** length > median of the *other* lengths + 15, or ≥ 1.8 × that median (heuristic). Needs
   two or more lengths; "other" means the rest of the latest 6. Ask on the cycle screen "Did you miss logging a period?" and store the answer in `longCycle`.
-  Unanswered or `missedLog`: leave that length out of the estimate, regularity and the fertile-window check, keeping
-  it in the log. `realCycle`: use it.
+  Unanswered or `missedLog`: leave that length out of the estimate and regularity, keeping it in the log. Only
+  `missedLog` is also left out of the fertile-window check (S7): an unanswered long length still blocks the window.
+  `realCycle`: use it everywhere.
 - **Range:** n = up to 6 latest lengths, m their median (may be x.5). `s² = (3·σ0² + Σ(L−m)²) / (n+2)`, σ0 = 4
   at ages 26–41, else 5 (also unknown age). `half = t(n+2) · s · √(1 + 1/n)`, with t one-sided 0.90:
   n=1…6 → 1.638, 1.533, 1.476, 1.440, 1.415, 1.397. Days after the last start: `floor(m−half) ... ceil(m+half)`.
@@ -163,21 +168,31 @@ Referral wording names no condition. "Recent" is today or yesterday. Windows are
 
 - a recent log with `soakingHourly`;
 - a recent log with `faintOrDizzy` and flow `heavy` or `soakingHourly`;
-- mode `pregnancy`, or the pregnancy-or-breastfeeding toggle on, and recent bleeding: a merged event (Health
-  included, read in every mode) or a `spotting` log. A log with no flow answer does not count.
+- recent bleeding (a merged event, Health included, or a `spotting` log; a log with no flow answer does not count)
+  with mode `pregnancy`, or with the pregnancy-or-breastfeeding toggle on and mode not `postpartum`. The toggle
+  cannot tell pregnancy from breastfeeding, so it is treated as pregnancy (**heuristic**), and its note adds: "If you
+  are breastfeeding and not pregnant, set your situation to Postpartum or breastfeeding."
+
+With tracking off the app reads no cycle data, so none of these notes apply.
 
 **Worth discussing with a doctor** (hides nothing), over the last 90 days unless said:
 
 | Trigger | Predicate | Modes |
 | --- | --- | --- |
 | Long bleeding | more than 8 consecutive days with a merged event (spotting excluded) | natural |
-| Between periods | `spotting` more than 8 days after a start and more than 3 days before the next (**heuristic**) | natural |
+| Between periods | `spotting` more than 8 days after a start; once the next start is known, not in the 3 days before it (**heuristic**) | natural |
 | Between periods, hormonal | spotting in each of the last three 30-day blocks; or in the last 30 days and none in the 180 before, with logs older than 210 days | hormonal |
-| After menopause | any flow or spotting | menopause |
+| After a year without a period | any flow or spotting at least 365 days after the previous recorded bleeding; in `menopause` mode also any flow or spotting when `noPeriodForAYear` is true | natural, menopause |
 | Heavy signs | two different of `largeClots`, `doubleProtection`, `changingEvery2h`, `flooding` | every mode but off |
 | Pain | `stopsActivities` | every mode but off |
 | Short cycles | the two latest usable lengths under 24, age known and ≥ 18 | natural |
 | `MenstrualRedFlags` | its reasons, with `coveredFrom` = later of `fuellingContext.cycleRecordsCompleteFrom` and `cyclePausedUntil` (skip if the first is not set) and its `previouslyIrregular` | natural |
+
+`menopause` also covers perimenopause, so choosing it asks "Was your last period more than 12 months ago?" and
+stores `AthleteProfile.noPeriodForAYear: Bool?`.
+
+Hormonal between-period bleeding counts `spotting` only: heavier unscheduled bleeding cannot be told apart from a
+withdrawal bleed, so it is not flagged.
 
 Never show "regular" or "normal" beside a referral.
 
@@ -187,11 +202,13 @@ The source is today's `CycleDayLog.symptoms`, in every mode except `off`. `Train
 `readCycle` returns nil outside `naturalCycle`, so read it separately), `DailyAssessment` passes it on, and
 `ReadinessRules.readiness` gets `cycleSymptoms: CycleSymptoms? = nil`.
 
-- Cramps ≥ 2 or headache ≥ 2 (**heuristic**) adds `cycleSymptom(kind)`: amber at least. It does not count towards
-  `redSignals` and is not physiological.
-- Fatigue ≥ 2 adds `unusualFatigue`, unless low energy or that reason is already there. Bloating changes nothing.
+- Cramps ≥ 2 adds `cycleCramps` and headache ≥ 2 adds `cycleHeadache` (new `ReadinessReason` cases; threshold
+  **heuristic**): amber at least. Neither counts towards `redSignals` or is physiological. Either one counts as
+  something to judge, so a day with no other data is amber, not `unknown`.
+- Fatigue ≥ 2 (**heuristic**) adds `unusualFatigue`, unless low energy or that reason is already there. It counts
+  as low energy does (ADR-0020), so with a physiological signal it can make the day red. Bloating changes nothing.
 - Warning signs and illness keep precedence. The text names the symptom, never the phase.
-- `cycleSymptom` returns true in `isPrivateCheckInContext`.
+- `cycleCramps` and `cycleHeadache` return true in `isPrivateCheckInContext`.
 - A missed target on a day whose log meets the threshold does not count towards a stall. Derive it from the logs
   and pass the days to `StallDetection` through every caller: `SessionReview`, and `LiftStatus.assess`/`assessAll`
   in `DailyAssessment`, `PlanAnalysis`, `ContextPackBuilder`, `PerformanceProgress` and `WorkoutModel+Preparation`.
@@ -254,7 +271,9 @@ Secondary outcomes (reps, sleep, HRV) are shown as exploratory and never labelle
 Natural cycle only, not paused. Primary window: the 5 days before the next period against other non-bleeding
 days. Exclusions, as in comparable observations: sick days, warning signs, reported pain, travel, unusual stress,
 competition days, and a deload for reps. Never pool readings from different devices or protocols (HRV by
-`HRVSeriesID`). Do **not** apply its pair matching, 90-day window or same-phase rule.
+`HRVSeriesID`). Cramps and headache from the cycle log are not
+"reported pain" and exclude nothing (ADR-0079): the pain exclusion is for injury and running pain. Do **not** apply
+its pair matching, 90-day window or same-phase rule.
 
 1. One contrast per complete cycle: mean in window − mean outside, of adjusted values. A cycle without both sides
    is skipped.
