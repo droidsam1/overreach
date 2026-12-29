@@ -54,6 +54,16 @@ sync, a missing source and the same activity arriving from two sources. Keep cre
 backups and AI exports. Follow the [Garmin integration guide](docs/design/garmin-integration.md) for
 request limits and retries.
 
+## Diagnostics (ADR-0076)
+
+For an operation that can fail or fall back, follow [ADR-0076](docs/adr/0076-local-diagnostic-journal.md).
+
+- Record at the operation boundary through the injected `DiagnosticSink`; `App` owns the single journal.
+- Use one `DiagnosticAttempt` per attempt, and give its ID to the notice the user sees.
+- Give each distinction worth seeing its own enum case in `Domain`. Keep existing raw values.
+- Events carry fixed cases and counts only: no error text, URLs, secrets, personal or health data.
+- Test the failure path: the recorded operation and outcome.
+
 ## Recommendations (ADR-0012)
 
 - Anything that produces a recommendation returns its reasons, each with an evidence level.
