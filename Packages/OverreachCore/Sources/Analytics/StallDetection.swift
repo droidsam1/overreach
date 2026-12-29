@@ -10,9 +10,9 @@ public enum StallSuggestion: Hashable, Codable, Sendable {
     /// Change the rep range (e.g. 8–12 → 6–10) to vary the stimulus.
     case changeRepRange
     /// Weekly fractional sets for the target muscle are below the range.
-    case addSet(weeklySets: Double)
+    case addSet(weeklySets: Double, range: ClosedRange<Double> = 10...20)
     /// Weekly fractional sets for the target muscle are above the range.
-    case removeSet(weeklySets: Double)
+    case removeSet(weeklySets: Double, range: ClosedRange<Double> = 10...20)
     /// Swap to a close variation for a few weeks.
     case swapVariation(weeks: ClosedRange<Int>)
     /// Reduce this lift's load for a week.
@@ -61,15 +61,16 @@ public enum StallDetection {
         history: [ExerciseExposure],
         settings: ProgressionSettings,
         weeklyFractionalSets: Double? = nil,
+        allowsSetIncrease: Bool = true,
         thresholds: Thresholds = Thresholds()
     ) -> ExerciseStatus {
         assessment(history: history, settings: settings, weeklyFractionalSets: weeklyFractionalSets,
-                   thresholds: thresholds).status
+                   allowsSetIncrease: allowsSetIncrease, thresholds: thresholds).status
     }
 
     static func assessment(
         history: [ExerciseExposure], settings: ProgressionSettings, weeklyFractionalSets: Double? = nil,
-        thresholds: Thresholds = Thresholds()
+        allowsSetIncrease: Bool = true, thresholds: Thresholds = Thresholds()
     ) -> (status: ExerciseStatus, facts: StallFacts?) {
         guard let facts = facts(history: history, settings: settings, thresholds: thresholds) else {
             return (.notEnoughData, nil)
@@ -77,21 +78,22 @@ public enum StallDetection {
         let canAskAboutIncrement = history.suffix(facts.recentSessions).allSatisfy { $0.adjustedTargets.isEmpty }
         let status = Self.status(
             facts: facts, settings: settings, weeklyFractionalSets: weeklyFractionalSets,
-            thresholds: thresholds, canAskAboutIncrement: canAskAboutIncrement
+            thresholds: thresholds, canAskAboutIncrement: canAskAboutIncrement, allowsSetIncrease: allowsSetIncrease
         )
         return (status, facts)
     }
 
     private static func status(
         facts: StallFacts, settings: ProgressionSettings, weeklyFractionalSets: Double?,
-        thresholds: Thresholds, canAskAboutIncrement: Bool
+        thresholds: Thresholds, canAskAboutIncrement: Bool, allowsSetIncrease: Bool
     ) -> ExerciseStatus {
         if facts.recentBestKg > facts.previousBestKg * (1 + thresholds.minimumImprovement) { return .progressing }
         guard facts.misses >= thresholds.minimumMisses else { return .holding }
 
         return .stalled(suggestions: suggestions(
             settings: settings, lastShortfall: canAskAboutIncrement ? facts.lastShortfall : nil,
-            weeklyFractionalSets: weeklyFractionalSets, range: thresholds.weeklySetRange
+            weeklyFractionalSets: weeklyFractionalSets, range: thresholds.weeklySetRange,
+            allowsSetIncrease: allowsSetIncrease
         ))
     }
 
@@ -173,7 +175,7 @@ public enum StallDetection {
 
     private static func suggestions(
         settings: ProgressionSettings, lastShortfall: Int?,
-        weeklyFractionalSets: Double?, range: ClosedRange<Double>
+        weeklyFractionalSets: Double?, range: ClosedRange<Double>, allowsSetIncrease: Bool
     ) -> [StallSuggestion] {
         var result: [StallSuggestion] = []
         if case .linearLoad = settings.scheme {
@@ -186,10 +188,10 @@ public enum StallDetection {
             result.append(.checkSmallerIncrement)
         }
         if let weeklyFractionalSets {
-            if weeklyFractionalSets < range.lowerBound {
-                result.append(.addSet(weeklySets: weeklyFractionalSets))
+            if weeklyFractionalSets < range.lowerBound && allowsSetIncrease {
+                result.append(.addSet(weeklySets: weeklyFractionalSets, range: range))
             } else if weeklyFractionalSets > range.upperBound {
-                result.append(.removeSet(weeklySets: weeklyFractionalSets))
+                result.append(.removeSet(weeklySets: weeklyFractionalSets, range: range))
             }
         }
         result.append(.swapVariation(weeks: 3...4))

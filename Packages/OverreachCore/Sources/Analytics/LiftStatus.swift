@@ -25,7 +25,7 @@ public struct LiftStatus: Hashable, Sendable {
     /// The status of `history` judged with `settings` (the logger passes the settings of the session in progress).
     public static func assess(
         exerciseID: UUID, history: [ExerciseExposure], settings: ProgressionSettings, now: Date,
-        lookbackDays: Int = recentDays, weeklyFractionalSets: Double? = nil
+        lookbackDays: Int = recentDays, weeklyFractionalSets: Double? = nil, allowsSetIncrease: Bool = true
     ) -> Self {
         let earliest = now.addingTimeInterval(-ProgressionTargets.historyWindow)
         let recentHistory = history.filter { (earliest...now).contains($0.date) }
@@ -33,7 +33,8 @@ public struct LiftStatus: Hashable, Sendable {
             now.timeIntervalSince($0.date) <= Double(lookbackDays) * 86_400
         } ?? false
         let assessment = trainedRecently ? StallDetection.assessment(
-            history: recentHistory, settings: settings, weeklyFractionalSets: weeklyFractionalSets
+            history: recentHistory, settings: settings, weeklyFractionalSets: weeklyFractionalSets,
+            allowsSetIncrease: allowsSetIncrease
         )
             : (.notEnoughData, nil)
         return Self(
@@ -47,7 +48,7 @@ public struct LiftStatus: Hashable, Sendable {
     public static func assessAll(
         index: ExposureIndex, exercises: [UUID: Exercise], stored: [UUID: ProgressionSettings], routines: [Routine],
         now: Date, lookbackDays: Int = recentDays, weightUnit: WeightUnit = .kilograms,
-        calendar: Calendar = .current
+        calendar: Calendar = .current, profile: AthleteProfile? = nil
     ) -> [Self] {
         let routineByID = Dictionary(routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return index.progressionExerciseIDs.map { id in
@@ -57,14 +58,25 @@ public struct LiftStatus: Hashable, Sendable {
                 for: exercises[id], stored: stored[id], focus: stored[id]?.focus ?? session?.focus ?? routine?.focus,
                 prescription: routine?.prescription(for: id), weightUnit: weightUnit
             )
+            let volume = MuscleBalance.WeeklyMuscleVolume.forLift(
+                id, sessions: index.sessions, exercises: exercises, now: now, calendar: calendar
+            )
             return assess(
                 exerciseID: id, history: index.progressionExposures(of: id), settings: settings, now: now,
-                lookbackDays: lookbackDays, weeklyFractionalSets: MuscleBalance.WeeklyMuscleVolume.forLift(
-                    id, sessions: index.sessions, exercises: exercises, now: now, calendar: calendar
-                )?.sets
+                lookbackDays: lookbackDays, weeklyFractionalSets: volume?.sets,
+                allowsSetIncrease: volume?.includesReducedWork != true
+                    && allowsSetIncrease(profile: profile, now: now, calendar: calendar)
             )
         }
         .sorted { $0.exerciseID.uuidString < $1.exerciseID.uuidString }
+    }
+
+    /// Respect accepted recovery and maintenance periods when suggesting more work.
+    public static func allowsSetIncrease(profile: AthleteProfile?, now: Date, calendar: Calendar = .current) -> Bool {
+        guard let profile else { return true }
+        let day = CalendarDay(now, calendar: calendar)
+        return !profile.deloads.contains { $0.contains(day, calendar: calendar) }
+            && profile.strengthMaintenance?.contains(day) != true
     }
 
     /// The current block's routines, a dated routine, a repeated rotation, or the last used routine.

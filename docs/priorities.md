@@ -27,7 +27,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 ## Ready to implement
 
 1. [#964](https://github.com/droidsam1/overreach/issues/964) — Explain an easy run window without inferring fresh legs.
-7. [#1008](https://github.com/droidsam1/overreach/issues/1008) — Explain why a stalled lift may warrant a set change.
 8. [#1060](https://github.com/droidsam1/overreach/issues/1060) — Treat agent guardrail changes as the owner review tier.
 10. [#1056](https://github.com/droidsam1/overreach/issues/1056) — Tell the athlete when a choice could not be saved.
 11. [#1057](https://github.com/droidsam1/overreach/issues/1057) — Show cached Garmin data without waiting for a sync.

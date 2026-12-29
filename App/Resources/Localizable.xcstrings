@@ -1412,23 +1412,6 @@
         }
       }
     },
-    "Add a set: {1} weekly sets is on the low side for this muscle.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añade una serie: {1} series semanales es poco para este músculo."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Engade unha serie: {1} series semanais é pouco para este músculo."
-          }
-        }
-      }
-    },
     "Add an exercise to see its target from your history.": {
       "extractionState": "manual",
       "localizations": {
@@ -6401,6 +6384,23 @@
         }
       }
     },
+    "Consider adding a set: {1} fractional sets for this muscle in the last complete week (logged direct and indirect work), below the coaching range of {2}–{3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera añadir una serie. Este músculo registró {1} series fraccionadas en la última semana completa (trabajo directo e indirecto), por debajo del rango orientativo de {2}–{3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera engadir unha serie. Este músculo rexistrou {1} series fraccionadas na última semana completa (traballo directo e indirecto), por baixo do rango orientativo de {2}–{3}."
+          }
+        }
+      }
+    },
     "Consider including a horizontal pull.": {
       "extractionState": "manual",
       "localizations": {
@@ -6465,6 +6465,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Considera correr no interior ou aprazar esta carreira opcional"
+          }
+        }
+      }
+    },
+    "Consider removing a set: {1} fractional sets for this muscle in the last complete week (logged direct and indirect work), above the coaching range of {2}–{3}. Fatigue may contribute.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera quitar una serie. Este músculo registró {1} series fraccionadas en la última semana completa (trabajo directo e indirecto), por encima del rango orientativo de {2}–{3}. La fatiga puede influir."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera retirar unha serie. Este músculo rexistrou {1} series fraccionadas na última semana completa (traballo directo e indirecto), por riba do rango orientativo de {2}–{3}. A fatiga pode influír."
           }
         }
       }
@@ -25946,23 +25963,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quitar 15 segundos"
-          }
-        }
-      }
-    },
-    "Remove a set: {1} weekly sets is on the high side; fatigue may be holding you back.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quita una serie: {1} series semanales es mucho; la fatiga puede estar frenándote."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quita unha serie: {1} series semanais é moito; a fatiga pode estar freándote."
           }
         }
       }

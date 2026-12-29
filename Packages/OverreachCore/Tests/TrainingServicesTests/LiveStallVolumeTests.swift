@@ -1,6 +1,7 @@
 import Analytics
 import Domain
 import Foundation
+import PresentationKit
 import Testing
 
 @Suite("Live stall advice volume")
@@ -91,6 +92,60 @@ struct LiveStallVolumeTests {
             return
         }
         #expect(!suggestions.contains(where: isVolumeChange))
+    }
+
+    @Test func reducedWeekAndActiveRecoveryKeepOtherOptions() throws {
+        let sessions = history(volume: 8)
+        let catalog = [lift.id: lift, accessory.id: accessory]
+        var reduced = sessions
+        let index = try #require(reduced.firstIndex { $0.startedAt == date(22) })
+        var target = RecordedExerciseTarget(sets: [], unavailableSetIndices: [])
+        target.isReducedDay = true
+        reduced[index].entries[0].recordedStrengthTarget = target
+        let volume = try #require(MuscleBalance.WeeklyMuscleVolume.forLift(
+            lift.id, sessions: reduced, exercises: catalog, now: date(31), calendar: calendar
+        ))
+        #expect(volume.sets == 8)
+        #expect(volume.includesReducedWork)
+        let history = ExerciseExposure.history(of: lift.id, in: reduced)
+        let status = LiftStatus.assess(
+            exerciseID: lift.id, history: history, settings: settings, now: date(31),
+            weeklyFractionalSets: volume.sets, allowsSetIncrease: !volume.includesReducedWork
+        )
+        guard case let .stalled(options) = status.status else {
+            Issue.record("Expected stall")
+            return
+        }
+        #expect(!options.contains(where: isVolumeChange))
+        #expect(options.contains(.swapVariation(weeks: 3...4)))
+        #expect(options.contains(.deloadLift(loadReduction: 0.1)))
+
+        var profile = AthleteProfile()
+        profile.deloads = [DeloadRecord(start: CalendarDay(date(30), calendar: calendar), days: 3)]
+        #expect(!LiftStatus.allowsSetIncrease(profile: profile, now: date(31), calendar: calendar))
+        #expect(LiftStatus.allowsSetIncrease(profile: profile, now: date(28), calendar: calendar))
+        let plan = PlanAnalysis.run(
+            profile: profile, sessions: sessions, exercises: catalog, settings: [lift.id: settings],
+            now: date(31), calendar: calendar
+        )
+        let row = try #require(plan.liftsToUnblock.first { $0.exerciseID == lift.id })
+        #expect(!row.explanation.suggestions.contains(where: isVolumeChange))
+    }
+
+    @Test func knownVolumeExplainsItsBasis() throws {
+        let status = try #require(LiftStatus.assessAll(
+            index: ExposureIndex(sessions: history(volume: 8)),
+            exercises: [lift.id: lift, accessory.id: accessory], stored: [lift.id: settings],
+            routines: [], now: date(31), calendar: calendar
+        ).first { $0.exerciseID == lift.id })
+        let suggestion = try #require(status.stallExplanation?.suggestions.first {
+            if case .addSet = $0 { return true }
+            return false
+        })
+        let text = suggestion.text(format: Format(locale: Locale(identifier: "en_US")))
+        #expect(text.contains("8 fractional sets"))
+        #expect(text.contains("last complete week"))
+        #expect(text.contains("coaching range of 10–20"))
     }
 
     private func isVolumeChange(_ suggestion: StallSuggestion) -> Bool {

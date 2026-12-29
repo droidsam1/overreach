@@ -65,7 +65,9 @@ extension WorkoutModel {
             exercise.id, sessions: sessions, exercises: catalogByID, now: now
         )
         let lift = LiftStatus.assess(
-            exerciseID: exercise.id, history: history, settings: settings, now: now, weeklyFractionalSets: volume?.sets
+            exerciseID: exercise.id, history: history, settings: settings, now: now, weeklyFractionalSets: volume?.sets,
+            allowsSetIncrease: volume?.includesReducedWork != true && !context.isReduced && maintenanceSets == nil
+                && (strengthMaintenance?.contains(CalendarDay(now)) != true)
         )
         let primed = context.primed
         let fallbackWeightKg = history.last?.workingWeightKg

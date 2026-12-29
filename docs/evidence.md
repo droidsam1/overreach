@@ -349,6 +349,11 @@ Refs: [Pelland et al. 2026](https://doi.org/10.1007/s40279-025-02344-w) (67 stud
 Reviewed 2026-12-11: confirmed dose-response, qualified counting and range; see the
 [source pass](#strength-source-pass-2026-12-11).
 
+Reviewed 2026-12-29 for stall explanations. Pelland et al. support fractional counting and diminishing
+returns, especially for strength. Their population model does not establish a personal optimum or show
+that adding a set resolves a stall. The 10–20 range remains a coaching heuristic. Deliberately reduced
+weeks and active recovery or maintenance periods should not trigger a set increase from a low count.
+
 ### `plan-duration-estimate` — heuristic
 The import preview budgets 30 seconds per working set plus the prescribed rest between sets of each exercise,
 or the app's standard rest where no interval is set.
