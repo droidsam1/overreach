@@ -24,7 +24,7 @@ extension TodayModel {
 
     func showCalculationFailure(_ trace: DiagnosticTrace, today: CalendarDay) async {
         await trace.record(.trainingAssessment, .failed(reason: .calculation))
-        guard activeLoad == trace.id else { return }
+        guard activeLoad == trace.id, !Task.isCancelled else { return }
         diagnosticAttemptID = trace.id
         resetForLoad()
         readiness = Readiness(level: .unknown, reasons: [.missingData])
@@ -60,8 +60,6 @@ extension TodayModel {
     }
 
     func recordAssessment(_ assessment: DailyAssessment, trace: DiagnosticTrace) async {
-        assessmentFailed = false
-        diagnosticAttemptID = trace.id
         let outcome: DiagnosticOutcome = if assessment.checkInAvailability == .unavailable {
             .failed(reason: .persistence)
         } else if assessment.availableReadiness.level == .unknown {
@@ -84,5 +82,14 @@ extension TodayModel {
             }
         }
         await load(now: now)
+    }
+    func date(_ day: CalendarDay) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = format.locale
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: day.startDate(in: calendar))
     }
 }

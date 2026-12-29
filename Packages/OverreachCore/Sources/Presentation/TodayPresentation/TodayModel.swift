@@ -269,6 +269,10 @@ public final class TodayModel {
     public func load(now: Date = .now) async {
         let loadID = UUID()
         let trace = DiagnosticTrace(sink: diagnostics, id: loadID)
+        guard !Task.isCancelled else {
+            await trace.record(.trainingAssessment, .cancelled)
+            return
+        }
         activeLoad = loadID
         activeLoadCount += 1
         isLoading = true
@@ -315,6 +319,8 @@ public final class TodayModel {
         }
         await recordAssessment(assessment, trace: trace)
         guard activeLoad == loadID, !Task.isCancelled else { return }
+        diagnosticAttemptID = loadID
+        assessmentFailed = false
         resetForLoad()
         runLinkSuggestions = linkSuggestions
         if let profile { format.weightUnit = profile.weightUnit }
@@ -378,16 +384,6 @@ public final class TodayModel {
             recordedDaysThisWeek = []
         }
         loggedRunCount = snapshot.runOriginals.count
-    }
-
-    func date(_ day: CalendarDay) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = format.locale
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
-        return formatter.string(from: day.startDate(in: calendar))
     }
 
     func resetForLoad() {

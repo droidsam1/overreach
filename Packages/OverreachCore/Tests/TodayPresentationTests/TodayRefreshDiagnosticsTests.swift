@@ -43,10 +43,46 @@ struct TodayRefreshDiagnosticsTests {
         let previous = model.diagnosticAttemptID
         let task = Task {
             withUnsafeCurrentTask { $0?.cancel() }
-            await model.load()
+            await model.load(now: .now.addingTimeInterval(86_400))
         }
         await task.value
         #expect(model.diagnosticAttemptID == previous)
+        #expect(model.nextAction == .retry)
         #expect(await journal.events.contains { $0.operation == .trainingAssessment && $0.outcome == .cancelled })
+    }
+}
+
+private actor PausingRefreshJournal: DiagnosticSink {
+    private var armed = false
+    private var continuation: CheckedContinuation<Void, Never>?
+
+    func arm() { armed = true }
+    func isPaused() -> Bool { continuation != nil }
+    func resume() {
+        continuation?.resume()
+        continuation = nil
+    }
+    func record(_ event: DiagnosticEvent) async {
+        if armed && event.operation == .trainingAssessment {
+            armed = false
+            await withCheckedContinuation { continuation = $0 }
+        }
+    }
+}
+
+extension TodayRefreshDiagnosticsTests {
+    @Test func cancellationDuringJournalWritePreservesVisibleState() async {
+        let journal = PausingRefreshJournal()
+        let model = TodayModel(sources: [InvalidRecoverySource()], diagnostics: journal)
+        await model.load()
+        let previous = model.diagnosticAttemptID
+        await journal.arm()
+        let task = Task { await model.load() }
+        while !(await journal.isPaused()) { await Task.yield() }
+        task.cancel()
+        await journal.resume()
+        await task.value
+        #expect(model.diagnosticAttemptID == previous)
+        #expect(model.nextAction == .retry)
     }
 }
