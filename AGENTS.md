@@ -33,7 +33,7 @@ Packages/
     Analytics             Load, progression, fatigue, ACWR, readiness rules (pure functions)
     StrongImport          Strong CSV parsing + exercise → muscle-group mapping
     GarminImport          Garmin Personal API responses → domain values, endpoints, sync plan (ADR-0022)
-    WeatherImport         Forecast and archive responses, provider selection (ADR-0046) → domain values
+    WeatherImport         Forecast and archive responses, provider selection (ADR-0046)
     Reports               Markdown report for sharing with ChatGPT/Claude
     AIExchange            Versioned messages exchanged with AI chat apps (ADR-0017, docs/ai-exchange.md)
     TrainingServices      Application layer: reads sources once, answers shared training questions (ADR-0035)
