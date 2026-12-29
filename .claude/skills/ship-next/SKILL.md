@@ -42,7 +42,7 @@ cannot resolve, or a required authorization. Report the first incomplete milesto
    issue, PR and check status. This invocation covers one task.
 4. Push the checked commit and classify it with `python3 scripts/review-tier.py --base origin/main`. Run
    [review](../review/SKILL.md) in a fresh subagent at that SHA. Hand over the diff, issue and repository docs
-   in an isolated checkout. Prefer GPT-6 Luna for bounded agent-tier diffs. Use a stronger available model
+   in an isolated checkout. Prefer a cheaper model for bounded agent-tier diffs (GPT-6 Luna in Codex). Use a stronger available model
    for owner-tier, complex or uncertain reviews, and a different model from the implementer when practical.
    Pass the reviewer the absolute checkout path and full pushed SHA. Set the working directory explicitly for
    every repository command. Before reading the diff or running checks, run

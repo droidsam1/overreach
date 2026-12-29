@@ -33,6 +33,7 @@ Packages/
     Analytics             Load, progression, fatigue, ACWR, readiness rules (pure functions)
     StrongImport          Strong CSV parsing + exercise → muscle-group mapping
     GarminImport          Garmin Personal API responses → domain values, endpoints, sync plan (ADR-0022)
+    WeatherImport         Weather responses → domain values
     Reports               Markdown report for sharing with ChatGPT/Claude
     AIExchange            Versioned messages exchanged with AI chat apps (ADR-0017, docs/ai-exchange.md)
     TrainingServices      Application layer: reads sources once, answers shared training questions (ADR-0035)
@@ -42,6 +43,7 @@ Packages/
   OverreachKit/           Apple frameworks (SwiftUI, SwiftData, HealthKit, Keychain)
     Persistence           SwiftData repositories, device-local drafts and portable backups (ADR-0004/0018)
     HealthKitSource       Apple Health reader/writer
+    WeatherSource         Weather client
     GarminSource          Garmin Connect Personal API client (optional, isolated; ADR-0022)
     AIKit                 Model server adapters for the Domain LLMProvider protocol
     LocalAlerts           Local notifications (rest timer, Garmin key expiry reminder)
@@ -58,10 +60,11 @@ scripts/                  Local checks, merge drivers and test helpers
 ## Dependency rules (enforced in Package.swift and SwiftLint)
 
 1. `Domain` depends on nothing.
-2. `Analytics`, `StrongImport`, `GarminImport`, `Reports` depend only on `Domain` (and `Reports` on `Analytics`).
-3. Data modules (`Persistence`, `HealthKitSource`, `GarminSource`, `AIKit`, `LocalAlerts`,
-   `DiagnosticsStore`) depend on `Domain`
-   (+ `Reports` for `AIKit`) and implement its protocols.
+2. `Analytics`, `StrongImport`, `GarminImport`, `WeatherImport`, `Reports` depend only on `Domain` (and `Reports` on
+   `Analytics`).
+3. Data modules (`Persistence`, `HealthKitSource`, `GarminSource`, `WeatherSource`, `AIKit`, `LocalAlerts`,
+   `DiagnosticsStore`) depend on `Domain` (+ `Reports` for `AIKit`, `GarminImport` for `GarminSource`,
+   `WeatherImport` for `WeatherSource`) and implement its protocols.
 4. `FeatureX` depends on `XPresentation`, `PresentationKit`, `DesignSystem`, `DomainDisplay` and `Domain` (value types only;
    `AIKit` only for Today and Assistant). It imports no `Analytics`, no other feature and no concrete data module.
 5. `<X>Presentation` depends on `Domain`, `Analytics`, `TrainingServices` and `PresentationKit`
@@ -120,7 +123,8 @@ Several agents work at once, each in its own branch or worktree.
 ## Commands
 
 Before opening or updating a PR, run `python3 scripts/check-local.py` (Windows: `py -3 scripts/check-local.py`). It
-checks what the diff against `origin/main` touches and prints a log path; without Docker it checks line length only.
+checks what the diff against `origin/main` touches and prints a log path. Without SwiftLint or Docker it lints line
+length only; Core changes need Swift or Docker.
 CI also runs the Apple packages and the simulator build; read its failures with `scripts/ci-failures.py`, not the
 raw logs.
 
@@ -156,9 +160,8 @@ cd App && xcodegen generate && open Overreach.xcodeproj
 
 ## Skills
 
-Shared skills live in `.agents/skills/` (Codex) with identical copies in `.claude/skills/` (Claude Code):
-review, retro, writing-for-agents and run-walk-recordings (Garmin `.fit` runs). Use writing-for-agents when editing
-this file.
+Shared skills live in `.agents/skills/` (Codex) with identical copies in `.claude/skills/` (Claude Code).
+Use writing-for-agents when editing this file.
 
 ## Known constraints
 
