@@ -78,6 +78,43 @@ struct LightWorkoutTests {
         #expect(load(workout.exercises.first) == 97.5)
     }
 
+    enum WeekDose: CaseIterable {
+        case deload, plannedWeek
+    }
+
+    @Test(arguments: WeekDose.allCases, [false, true])
+    func originalChoiceKeepsTheWeekDose(_ week: WeekDose, resumed: Bool) async throws {
+        let store = store()
+        let draft = DraftStore()
+        let day = CalendarDay(now)
+        var profile = AthleteProfile()
+        switch week {
+        case .deload:
+            profile.deloads = [DeloadRecord(start: day, days: 7)]
+        case .plannedWeek:
+            profile.declaredBlocks = [TrainingBlock(
+                focus: .strength, start: day, plannedWeeks: 2, isDeclared: true,
+                weekAdjustments: [.init(week: 1, setsMultiplier: 0.5, rpeOffset: -2)]
+            )]
+        }
+        try await store.save(profile)
+        var workout = model(store: store, draft: draft)
+        await workout.start(routine, offerLightChoice: true)
+        workout.startPreviewedRoutine(adapted: false)
+        let target = try #require(workout.exercises.first?.target)
+        #expect(target.sets.count == 2)
+        if resumed {
+            workout = model(store: store, draft: draft)
+            await workout.load()
+            await workout.resumeSavedWorkout()
+        }
+
+        await workout.setSessionFocus(.hypertrophy)
+
+        #expect(workout.exercises.first?.target.sets == target.sets)
+        #expect((workout.deloadNotice != nil) == (week == .deload))
+    }
+
     private var routine: Routine {
         Routine(name: "A", exerciseIDs: [squat.id], prescriptions: [
             RoutinePrescription(exerciseID: squat.id, scheme: .linearLoad(sets: 4, reps: 8, targetRPE: 9))

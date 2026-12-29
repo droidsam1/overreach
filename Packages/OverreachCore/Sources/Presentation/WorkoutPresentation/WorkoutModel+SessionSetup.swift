@@ -144,7 +144,8 @@ extension WorkoutModel {
         routinePreview = nil
         beginPreparedRoutine(
             preview.routine, drafts: adapted ? preview.adaptedDrafts : preview.originalDrafts,
-            dose: adapted ? preview.adjustment : .original,
+            // Both light choices were prepared with the week's dose; only the cap and load differ.
+            dose: adapted || preview.isLightChoice ? preview.adjustment : .original,
             rotation: .init(cap: adapted ? (preview.adaptedCap ?? preview.rotationRPECap) : preview.rotationRPECap,
                             usesLightLoad: adapted && preview.isLightChoice, outcome: preview.rotationCap,
                             fromHistory: preview.startsFromRotationHistory)
