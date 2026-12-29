@@ -170,7 +170,8 @@ public actor GarminClient {
             } catch {
                 throw .offline
             }
-            if response.status == 429 || response.status == 427 {
+            if response.status == 429 || response.status == 427
+                || (Self.isRetryable(response.status) && (response.retryAfter ?? 0) > 60) {
                 let delay = max(0, response.retryAfter ?? 0)
                 rateLimitUntil = max(rateLimitUntil ?? .distantPast, clock().addingTimeInterval(delay))
             }
