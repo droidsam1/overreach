@@ -77,6 +77,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 - Today's check-in card leaves once answered, so the other questions below it can show. A button at the top of
   Today edits the check-in.
+- Today still asks about the effort and pain of a run when another activity source cannot be read.
 - Opening a plan shows a single preview that closes after saving or cancelling. Diagnostics records plan checks
   and saves, and keeps the latest repeated Apple Health permission denial for each operation.
 - Changing a setting or your plan on one screen no longer overwrites a change just made on another (#1055).
