@@ -51,7 +51,7 @@ The symptoms come from today's cycle log. Exact rules: [implementation](cycle-im
 | History | Regularity, cycle length bars, medians, range hits, symptom counts | Previous cycles, method |
 
 First use asks the last period start and the situation, and says what unlocks: a range after 1 cycle,
-regularity after 3, patterns after 4.
+regularity after 3, and patterns after two agreeing reviews (at the earliest after 9 cycles).
 
 The main card changes for: a positive LH test (likely fertile that day and 2 more, not contraception), a late
 period (suggest a test if pregnancy is possible), hormonal contraception (bleeding and symptoms only), and the
