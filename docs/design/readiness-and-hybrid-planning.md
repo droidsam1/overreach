@@ -181,6 +181,24 @@ cycle phase verification, minimum independent blocks and prospective replication
 calibration needs a separate opt-in decision, bounded changes, explanation and reset,
 with existing safety pathways preserved.
 
+The local `LiftingReadinessComparison` implements a descriptive first-working-set
+comparison. Supply one prespecified signal, source and non-overlapping value bands,
+a chronological split, and verified equipment, technique and training phase. The
+caller must confirm comparable recent fitness and context, including cycle phase
+where applicable, and exclude illness, pain, travel, unusual stress and competing
+sessions. Unknown context prevents matching. Supply the actual availability time
+of each reading. Daily dates alone cannot establish that a reading preceded training.
+
+The comparison uses completed sessions within 90 local days, a one-day split gap,
+and nearest-date matching within 14 days without replacement. It requires the same
+exercise, source and prescribed load, reps and RPE. Reduced days, rotation caps,
+changed equipment and changed starting targets are excluded. It reports eligible
+counts, unmatched and other exclusions, and paired median and range for completed
+reps and separately for recorded RPE. Missing effort contributes no RPE difference.
+The 12 discovery and 6 held-out pair floors are heuristics. The result provides
+no uncertainty estimate or causal inference and does not change readiness or loads.
+It has no UI, storage, backup, report or AI export integration.
+
 ### 3. Ask a question that changes the decision
 
 The first delivery ([#76](https://github.com/droidsam1/overreach/pull/76)) asked about unusual stress or new
