@@ -269,6 +269,49 @@ struct GarminClientTests {
         }
     }
 
+    @Test func longRetryAfterStopsWithoutAnEarlyRetry() async throws {
+        let garmin = FakeGarmin()
+        let waits = WaitRecorder()
+        let client = GarminClient(
+            transport: garmin, token: GarminToken(value: "t", expiresAt: .distantFuture), clock: { fixtureNow },
+            sleep: { await waits.record($0) }, jitter: { 1 }
+        )
+        let day = CalendarDay(year: 2026, month: 1, day: 8)
+        await garmin.queue(GarminHTTPResponse(status: 429, retryAfter: 7_200))
+        await #expect(throws: GarminAccountError.rateLimited) {
+            try await client.data(for: .vo2Max(day...day), key: "k")
+        }
+        #expect(await garmin.requests.count == 1)
+        #expect(await waits.waits.isEmpty)
+        #expect(await client.rateLimitUntil == fixtureNow.addingTimeInterval(7_200))
+    }
+
+    @Test func retryAfterAcceptsSecondsAndHTTPDate() {
+        let now = Date(timeIntervalSince1970: 0)
+        #expect(GarminHTTPResponse.retryDelay("120", now: now) == 120)
+        #expect(GarminHTTPResponse.retryDelay("Thu, 01 Jan 1970 00:02:00 GMT", now: now) == 120)
+        #expect(GarminHTTPResponse.retryDelay("invalid", now: now) == nil)
+    }
+
+    @Test func longServerRetryAfterIsPreserved() async throws {
+        let garmin = FakeGarmin()
+        let client = GarminClient(
+            transport: garmin, token: GarminToken(value: "t", expiresAt: .distantFuture), clock: { fixtureNow },
+            sleep: { _ in }
+        )
+        let day = CalendarDay(year: 2026, month: 1, day: 8)
+        await garmin.queue(GarminHTTPResponse(status: 503, retryAfter: 7_200))
+        await #expect(throws: GarminAccountError.garminUnavailable) {
+            try await client.data(for: .vo2Max(day...day), key: "k")
+        }
+        #expect(await garmin.requests.count == 1)
+        #expect(await client.rateLimitUntil == fixtureNow.addingTimeInterval(7_200))
+        await #expect(throws: GarminAccountError.garminUnavailable) {
+            try await client.data(for: .vo2Max(day...day), key: "k")
+        }
+        #expect(await garmin.requests.count == 1)
+    }
+
     @Test func aRejectedTokenIsMintedAgainOnceThenTheKeyIsRejected() async throws {
         let garmin = FakeGarmin()
         let client = GarminClient(
@@ -524,7 +567,9 @@ struct GarminServiceTests {
         #expect(await garmin.requests.count == afterFirst)  // fresh: no request
 
         clock.advance(GarminService.autoSyncInterval + 1)
+        let updates = await service.updates()
         _ = try await service.dailyMetrics(in: day...day)
+        for await _ in updates { break }
         let later = await garmin.requests.dropFirst(afterFirst).filter { $0.method == "GET" }
         let summaries = later.filter { !$0.path.hasPrefix("/download-service/") }
         #expect(summaries.count == 5)  // only the last days again: one request per endpoint
