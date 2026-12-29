@@ -13,7 +13,7 @@ extension TodayModel {
               scheduledRunsToday.isEmpty, scheduledStrengthToday == nil, doneToday == nil else { return nil }
         return RunOffer.make(.init(
             windows: runWindows, today: today, routine: movementRoutine, companionSlots: runCompanionSlots,
-            progression: runProgression, calendar: calendar, format: format
+            progression: runProgression, legResponse: checkIn?.legResponse, calendar: calendar, format: format
         ))
     }
 
@@ -65,7 +65,11 @@ extension TodayModel {
                 && (yesterday...now).contains($0.startedAt.addingTimeInterval($0.durationSeconds))
         }.max { $0.startedAt < $1.startedAt }
         recentRunPain = latestRun?.painDuring == true || latestRun?.painAfter == true
-        runWindows = rotation?.runWindows(from: today, calendar: calendar) ?? []
+        runWindows = RunOffer.applyingSchedule(
+            to: rotation?.runWindows(from: today, calendar: calendar) ?? [], today: today,
+            schedule: .init(runs: schedule, strength: goal?.scheduledStrength ?? [], targetDay: goal?.targetDate),
+            calendar: calendar
+        )
         scheduledRunsToday = schedule.filter { $0.day == today }
             .map { ScheduledTrainingRow.run($0, format: format, calendar: calendar) }
         runPainPrompt = running?.aimsForPainFree == true
@@ -86,9 +90,13 @@ extension TodayModel {
                     painReports: goal?.runPainReports ?? [], now: now, calendar: calendar
                 ) : nil
             runProgression = progression
+            let windowReason = runWindows.first { $0.day == today && $0.quality != .avoid }.map {
+                RunOffer.windowReason($0.reason, legResponse: checkIn?.legResponse)
+            }
             runningOption = RunningOption(
                 goal: goal, decision: decision, hasRunToday: !scheduledRunsToday.isEmpty,
-                lowerBody: lowerBody, progression: progression, calendar: calendar, format: format, rotation: rotation
+                lowerBody: lowerBody, progression: progression, windowReason: windowReason,
+                calendar: calendar, format: format, rotation: rotation
             )
         }
     }

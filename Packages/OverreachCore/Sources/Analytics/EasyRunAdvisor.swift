@@ -27,6 +27,8 @@ public enum EasyRunAdvisor {
         /// A scheduled strength session conflicts with the run's requested spacing from lower-body work.
         case strengthConflict(plan: PlannedRun)
         case familiarEffort
+        /// A low-energy or unusual-fatigue report withholds an extra run.
+        case withheldForFatigue(ReadinessReason)
         case multipleToday
         /// Lower-body strength today or a heavy session yesterday, and no run planned for today.
         case lowerBodyRecovery(LowerBodyLoad.Level)
@@ -37,6 +39,8 @@ public enum EasyRunAdvisor {
         case example(minutes: Int, plan: PlannedRun?, isToday: Bool, recentRuns: Int)
     }
 
+    // Ordered early returns preserve the precedence of rest, events and session conflicts.
+    // swiftlint:disable:next cyclomatic_complexity
     public static func advise(
         goal: RunningGoal?, targetDay: CalendarDay?, schedule: [PlannedRun], readiness: Readiness,
         metrics: DailyMetrics?, runs: [RunActivity], now: Date, calendar: Calendar = .current,
@@ -52,8 +56,7 @@ public enum EasyRunAdvisor {
         let due = pending.filter { $0.day == today }
         if due.contains(where: { $0.purpose == .race }) { return .raceToday }
         if due.contains(where: { $0.purpose == .rest }) { return .plannedRest }
-        if pending.contains(where: { $0.purpose == .race && $0.day <= tomorrow }) { return .nearEvent }
-        if let targetDay, (today...tomorrow).contains(targetDay) { return .nearEvent }
+        if isNearEvent(on: today, targetDay: targetDay, schedule: pending, calendar: calendar) { return .nearEvent }
         if schedule.contains(where: { $0.day == today && $0.completion != nil }) { return nil }
         if due.count > 1 { return .multipleToday }
         let next = due.first ?? pending.min { $0.day < $1.day }
@@ -95,7 +98,21 @@ public enum EasyRunAdvisor {
                 && hasStrengthConflict(on: today, strength: strength, rotation: rotation, calendar: calendar)
         } == true
         guard hasBiometricSupport(readiness, metrics: metrics, today: today, calendar: calendar)
-            || explainSpacingConflict || heavyLegsPlan != nil else { return nil }
+            || explainSpacingConflict || heavyLegsPlan != nil else {
+            let highSoreness = readiness.reasons.contains { if case .highSoreness = $0 { true } else { false } }
+            let fresh = today.adding(days: -14, calendar: calendar).startDate(in: calendar)
+            let recentRun = completed.contains { $0.durationSeconds > 0 && $0.startedAt >= fresh }
+            if !scheduledToday, !highSoreness, allowEffortOnly, recentRun,
+               let reason = readiness.reasons.first(where: {
+                switch $0 {
+                case .lowEnergy, .unusualFatigue: true
+                default: false
+                }
+            }) {
+                return .withheldForFatigue(reason)
+            }
+            return nil
+        }
         let protectStrength = priority != .running && (liftingToday || liftingTomorrow)
         let protectNearby = qualityTomorrow || protectStrength || legsWorked
         let returnRuns = DeloadDetection.BreakSettings().runningReturnRuns
@@ -125,6 +142,17 @@ public enum EasyRunAdvisor {
         if let heavyLegsPlan { return .heavyLegsBeforePlannedRun(plan: heavyLegsPlan, minutes: suggestion) }
         guard let minutes = suggestion else { return nil }
         return .example(minutes: minutes, plan: next, isToday: scheduledToday, recentRuns: durations.count)
+    }
+
+    /// An extra run is withheld on the day of a target or pending race and on the preceding day.
+    public static func isNearEvent(
+        on day: CalendarDay, targetDay: CalendarDay?, schedule: [PlannedRun], calendar: Calendar
+    ) -> Bool {
+        let neighborhood = day...day.adding(days: 1, calendar: calendar)
+        if let targetDay, neighborhood.contains(targetDay) { return true }
+        return schedule.contains {
+            $0.purpose == .race && !$0.isPostponed && $0.completion == nil && neighborhood.contains($0.day)
+        }
     }
 
     /// Find a date with an empty running slot and room around the quality session.

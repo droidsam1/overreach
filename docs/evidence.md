@@ -1037,6 +1037,14 @@ individual changes but does not validate these specific wearable or dosing cutof
 [Talk-test study](https://pubmed.ncbi.nlm.nih.gov/18277826/) · [Individual endurance training trial](https://pubmed.ncbi.nlm.nih.gov/26909534/) · [Single-session running exposure cohort](https://bjsm.bmj.com/content/59/17/1203)
 **Spacing and effort.** In [the two rotation histories](coaching-findings.md#recovery) the calendar establishes a window between lifts. It cannot establish fresh legs. The optional example and the logged session target can differ. The accompanying explanation should name the scheduling constraint and any reported limitation.
 
+**Review for #964.** The [self-report systematic review](https://pubmed.ncbi.nlm.nih.gov/26423706/) supports
+considering the athlete's report alongside other measures. The [talk-test study](https://pubmed.ncbi.nlm.nih.gov/18277826/)
+supports the conversational effort cue. Neither validates a 15-minute cap or the amber eligibility gate.
+The [concurrent-training review](https://pubmed.ncbi.nlm.nih.gov/34757594/) does not establish next-day freshness
+from calendar spacing. Keep the existing dose and eligibility heuristics, name the projected session and
+reported heavy legs, and explain when a subjective report alone lacks the active usable signal required for an
+amber example. The exact thresholds and individual recovery remain uncertain. Symptom escalation remains in force.
+
 ### `run-walk-progression` — heuristic
 
 For a pain-free running goal, Today can show a small run/walk example in distance blocks, for example

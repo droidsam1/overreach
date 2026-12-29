@@ -732,23 +732,6 @@
         }
       }
     },
-    "A leg-heavy workout follows tomorrow, so keep this one short and easy.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mañana toca un entrenamiento exigente de piernas, así que mantén este corto y suave."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mañá toca un adestramento esixente de pernas, así que mantén este curto e suave."
-          }
-        }
-      }
-    },
     "A lighter session than usual, with your exercises and loads.": {
       "extractionState": "manual",
       "localizations": {
@@ -966,6 +949,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unha opción inicial, non un protocolo de volta validado. Axústaa segundo como te sintas. ({1})"
+          }
+        }
+      }
+    },
+    "A strength session is planned for tomorrow, so keep this run short and easy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una sesión de fuerza prevista para mañana, así que mantén este rodaje corto y suave."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai unha sesión de forza prevista para mañá, así que mantén esta carreira curta e suave."
           }
         }
       }
@@ -2581,6 +2581,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usouse outra serie de VFC."
+          }
+        }
+      }
+    },
+    "Another calendar window: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra opción en el calendario: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outra opción no calendario: {1}"
           }
         }
       }
@@ -10600,6 +10617,23 @@
         }
       }
     },
+    "Energy was {1}/5. No active HRV, resting pulse or sleep change supports an amber run example.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has indicado una energía de {1}/5. Ningún cambio activo en VFC, pulso en reposo o sueño respalda un ejemplo de carrera en ámbar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicaches unha enerxía de {1}/5. Ningún cambio activo na VFC, pulso en repouso ou sono apoia un exemplo de carreira en ámbar."
+          }
+        }
+      }
+    },
     "Energy {1}/5": {
       "extractionState": "manual",
       "localizations": {
@@ -12704,57 +12738,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ben"
-          }
-        }
-      }
-    },
-    "Good day for an easy run": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buen día para un rodaje suave"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bo día para un rodaxe suave"
-          }
-        }
-      }
-    },
-    "Good day for an easy run with your dog": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buen día para un rodaje suave con tu perro"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bo día para un rodaxe suave co teu can"
-          }
-        }
-      }
-    },
-    "Good day for an easy run with {1}": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buen día para un rodaje suave con {1}"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bo día para un rodaxe suave con {1}"
           }
         }
       }
@@ -19882,6 +19865,23 @@
         }
       }
     },
+    "No extra run example today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy no hay ejemplo de rodaje extra."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe non hai exemplo de carreira extra."
+          }
+        }
+      }
+    },
     "No forecast hours remain for today.": {
       "localizations": {
         "es": {
@@ -19983,19 +19983,19 @@
         }
       }
     },
-    "No leg-heavy workout the day before or after, so your legs are fresh.": {
+    "No leg-heavy strength session is projected for the day before or after this run.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No hay un entrenamiento exigente de piernas el día antes ni el siguiente, así que tus piernas están frescas."
+            "value": "No hay ninguna sesión de fuerza intensa para las piernas prevista el día anterior ni el posterior."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non hai un adestramento esixente de pernas o día antes nin o seguinte, así que as túas pernas están frescas."
+            "value": "Non hai ningunha sesión de forza intensa para as pernas prevista o día anterior nin o posterior."
           }
         }
       }
@@ -20646,6 +20646,23 @@
         }
       }
     },
+    "No session is scheduled for this day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ninguna sesión programada para este día."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai ningunha sesión programada para este día."
+          }
+        }
+      }
+    },
     "No sessions": {
       "extractionState": "manual",
       "localizations": {
@@ -21186,23 +21203,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoxe non"
-          }
-        }
-      }
-    },
-    "Not today? {1} also works": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Hoy no? El {1} también va bien"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoxe non? O {1} tamén vai ben"
           }
         }
       }
@@ -22206,6 +22206,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opcional"
+          }
+        }
+      }
+    },
+    "Optional easy run": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rodaje suave opcional"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rodaxe suave opcional"
+          }
+        }
+      }
+    },
+    "Optional easy run with your dog": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rodaje suave opcional con tu perro"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rodaxe suave opcional co teu can"
+          }
+        }
+      }
+    },
+    "Optional easy run with {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rodaje suave opcional con {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rodaxe suave opcional con {1}"
           }
         }
       }
@@ -23923,6 +23974,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mala noite"
+          }
+        }
+      }
+    },
+    "Possible run window": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posible hueco para correr"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posible oco para correr"
           }
         }
       }
@@ -33957,6 +34025,23 @@
         }
       }
     },
+    "The easy-run example uses a coaching heuristic.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ejemplo de rodaje suave se basa en una regla orientativa de entrenamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O exemplo de carreira suave baséase nunha regra orientativa de adestramento."
+          }
+        }
+      }
+    },
     "The end time is before the start time.": {
       "extractionState": "manual",
       "localizations": {
@@ -40553,6 +40638,23 @@
         }
       }
     },
+    "You reported heavy legs today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy has indicado que tienes las piernas pesadas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe indicaches que tes as pernas pesadas."
+          }
+        }
+      }
+    },
     "You reported pain after two runs in a row, so this goes back one step.": {
       "extractionState": "manual",
       "localizations": {
@@ -40600,6 +40702,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Indicaches que os síntomas che fan sentir demasiado mal para adestrar."
+          }
+        }
+      }
+    },
+    "You reported unusual fatigue. Amber run examples need an active HRV, resting pulse or sleep change.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has indicado fatiga inusual. Ningún cambio activo en VFC, pulso en reposo o sueño respalda un ejemplo de carrera en ámbar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicaches fatiga inusual. Ningún cambio activo na VFC, pulso en repouso ou sono apoia un exemplo de carreira en ámbar."
           }
         }
       }
@@ -41539,36 +41658,19 @@
         }
       }
     },
-    "Your last workout worked your legs a little, so keep this one easy.": {
+    "Your leg-heavy {1} strength session was yesterday. Leave room for recovery.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu último entrenamiento trabajó un poco las piernas, así que mantén este suave."
+            "value": "Ayer fue tu sesión {1} de fuerza intensa para las piernas. Deja tiempo para recuperarte."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "O teu último adestramento traballou un pouco as pernas, así que mantén este suave."
-          }
-        }
-      }
-    },
-    "Your legs are still recovering from a heavy workout.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus piernas aún se recuperan de un entrenamiento exigente."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As túas pernas aínda se recuperan dun adestramento esixente."
+            "value": "Onte foi a túa sesión {1} de forza intensa para as pernas. Deixa tempo para recuperarte."
           }
         }
       }
@@ -42062,6 +42164,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "A túa semana"
+          }
+        }
+      }
+    },
+    "Your {1} strength session is projected for tomorrow, so keep this run short and easy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu sesión de fuerza {1} está prevista para mañana, así que mantén este rodaje corto y suave."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa sesión de forza {1} está prevista para mañá, así que mantén esta carreira curta e suave."
+          }
+        }
+      }
+    },
+    "Your {1} strength session worked your legs yesterday. Keep this run easy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu sesión de fuerza {1} trabajó las piernas ayer. Mantén este rodaje suave."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa sesión de forza {1} traballou as pernas onte. Mantén esta carreira suave."
           }
         }
       }

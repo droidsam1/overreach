@@ -158,6 +158,9 @@ public struct RotationProjection: Hashable, Sendable {
                 return RunWindow(day: day, quality: .good, reason: .afterModerateLower(before.slot))
             }
         }
+        if let after, after.demand == .moderate {
+            return RunWindow(day: day, quality: .best, reason: .beforeModerateLower(after.slot))
+        }
         return RunWindow(day: day, quality: .best, reason: .awayFromLowerBody)
     }
 
@@ -214,6 +217,10 @@ public struct RunWindow: Hashable, Sendable {
     public enum Reason: Hashable, Sendable {
         case afterHeavyLower(SessionRotation.Slot)
         case beforeHeavyLower(SessionRotation.Slot)
+        case beforeModerateLower(SessionRotation.Slot)
+        /// A dated strength assignment takes precedence over the inferred rotation.
+        case plannedStrengthTomorrow
+        case plannedCalendar
         case afterModerateLower(SessionRotation.Slot)
         /// No leg-heavy workout on the day before or after.
         case awayFromLowerBody

@@ -74,14 +74,14 @@ struct RotationProjectionTests {
         ])
     }
 
-    @Test func aLighterLegDayTurnsTheRestDayBeforeItIntoTheBestWindow() throws {
+    @Test func aLighterLegDayLeavesTheRestDayBeforeItOpen() throws {
         var workouts = fourDay
         workouts[0].reps = 10
         workouts[0].sets = 3
         let projection = try #require(project(history(workouts, gaps: [2], lastOffset: -1)))
         let windows = projection.runWindows(from: today, calendar: calendar)
-        #expect(windows.first == .init(day: day(0), quality: .best, reason: .awayFromLowerBody))
         let legs = projection.upcoming[0].slot
+        #expect(windows.first == .init(day: day(0), quality: .best, reason: .beforeModerateLower(legs)))
         #expect(windows[1] == .init(day: day(2), quality: .good, reason: .afterModerateLower(legs)))
     }
 

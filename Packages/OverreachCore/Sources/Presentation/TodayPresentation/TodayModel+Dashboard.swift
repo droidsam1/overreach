@@ -45,6 +45,7 @@ extension TodayModel {
 
     public var heroTitle: String {
         if let symptomAdvice { return symptomAdvice }
+        if nextAction == .train, runningOption?.withheldForFatigue == true { return L10n.text("Keep it easy today.") }
         return switch nextAction {
         case .restLogged: L10n.text("Rest logged. Recovery is training too.")
         case .checkIn where showsWeeklyStrengthCompletion && readinessLevel == .green,
@@ -90,6 +91,9 @@ extension TodayModel {
         if let pain = painGuidance, symptomAdvice == pain.title { return pain.body }
         if readiness.reasons.contains(where: \.advisesSkippingTraining) {
             return readiness.reasons.first.map { text(for: $0) } ?? ""
+        }
+        if nextAction == .train, let option = runningOption, option.withheldForFatigue, let context = option.context {
+            return context
         }
         if checkIn?.legResponse == .limited { return L10n.text("Your legs don't move as usual.") }
         if nextAction == .restLogged || nextAction == .trainedToday, !tomorrowSessions.isEmpty {

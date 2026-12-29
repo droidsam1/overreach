@@ -14,6 +14,7 @@ public struct RunningOption: Hashable, Sendable {
     public let adjustment: Adjustment?
     public let isOptional: Bool
     let offersEasyRun: Bool
+    let withheldForFatigue: Bool
     let includesRunWalkExample: Bool
     let suggestedMinutes: Int?
 
@@ -30,7 +31,8 @@ public struct RunningOption: Hashable, Sendable {
     private init(
         goal: String, advice: String, plan: String? = nil, context: String? = nil, evidence: EvidenceReference? = nil,
         source: String? = nil, explanation: String? = nil, adjustment: Adjustment? = nil,
-        isOptional: Bool = false, offersEasyRun: Bool = false, suggestedMinutes: Int? = nil,
+        isOptional: Bool = false, offersEasyRun: Bool = false, withheldForFatigue: Bool = false,
+        suggestedMinutes: Int? = nil,
         includesRunWalkExample: Bool = false
     ) {
         self.goal = goal
@@ -43,6 +45,7 @@ public struct RunningOption: Hashable, Sendable {
         self.adjustment = adjustment
         self.isOptional = isOptional
         self.offersEasyRun = offersEasyRun
+        self.withheldForFatigue = withheldForFatigue
         self.includesRunWalkExample = includesRunWalkExample
         self.suggestedMinutes = suggestedMinutes
     }
@@ -50,6 +53,7 @@ public struct RunningOption: Hashable, Sendable {
     init(
         goal trainingGoal: TrainingGoal?, decision: EasyRunAdvisor.Decision, hasRunToday: Bool,
         lowerBody: LowerBodyLoad.Level = .none, progression: RunWalkProgression.Result? = nil,
+        windowReason: String? = nil,
         calendar: Calendar, format: Format, rotation: RotationProjection? = nil
     ) {
         let goal = trainingGoal?.running
@@ -70,10 +74,22 @@ public struct RunningOption: Hashable, Sendable {
         case .familiarEffort:
             self.init(
                 goal: title, advice: L10n.text("If you run today, keep it easy and at a conversational pace."),
-                context: Self.painFreeContext(L10n.text("Choose a duration you are used to."), goal: goal),
+                context: Self.painFreeContext(
+                    [L10n.text("Choose a duration you are used to."), windowReason]
+                        .compactMap { $0 }.joined(separator: " "),
+                    goal: goal
+                ),
                 isOptional: true, offersEasyRun: true
             )
             self = Self.applying(progression, to: self, format: format)
+        case .withheldForFatigue(let reason):
+            self.init(
+                goal: title, advice: L10n.text("No extra run example today."),
+                context: Self.fatigueReason(reason), evidence: EasyRunAdvisor.evidence,
+                source: "https://pubmed.ncbi.nlm.nih.gov/26423706/",
+                explanation: L10n.text("The easy-run example uses a coaching heuristic."),
+                withheldForFatigue: true
+            )
         case .nearEvent:
             self.init(goal: title, advice: L10n.text(
                 "Your race or target date is today or tomorrow. Leave the extra run for another day."
@@ -116,7 +132,10 @@ public struct RunningOption: Hashable, Sendable {
             let anchor = lowerBody == .none ? basis
                 : basis + " " + L10n.text("Kept short because you trained your legs close to this run.")
             self.init(
-                goal: title, advice: advice, plan: plan, context: Self.painFreeContext(anchor, goal: goal),
+                goal: title, advice: advice, plan: plan,
+                context: Self.painFreeContext(
+                    [anchor, isToday ? nil : windowReason].compactMap { $0 }.joined(separator: " "), goal: goal
+                ),
                 evidence: EasyRunAdvisor.evidence, source: "https://pubmed.ncbi.nlm.nih.gov/18277826/",
                 explanation: L10n.text(
                     "A conversational pace keeps the effort easy. The duration is a coaching estimate."
@@ -127,6 +146,20 @@ public struct RunningOption: Hashable, Sendable {
             if !isToday || next == nil {
                 self = Self.applying(progression, to: self, format: format)
             }
+        }
+    }
+
+    private static func fatigueReason(_ reason: ReadinessReason) -> String {
+        switch reason {
+        case .lowEnergy(let score):
+            L10n.format(
+                "Energy was {1}/5. No active HRV, resting pulse or sleep change supports an amber run example.",
+                String(score)
+            )
+        default:
+            L10n.text(
+                "You reported unusual fatigue. Amber run examples need an active HRV, resting pulse or sleep change."
+            )
         }
     }
 

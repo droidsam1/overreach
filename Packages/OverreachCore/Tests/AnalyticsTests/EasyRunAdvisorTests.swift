@@ -56,6 +56,19 @@ struct EasyRunAdvisorTests {
             == .example(minutes: 15, plan: plan, isToday: false, recentRuns: 1))
     }
 
+    @Test func fatigueExplainsOnlyAnUnsupportedExample() {
+        let runs = [run(daysAgo: 4, minutes: 30)]
+        let tired = ReadinessReason.lowEnergy(score: 1)
+        #expect(decision(reasons: [tired], runs: runs) == .withheldForFatigue(tired))
+        #expect(decision(reasons: [.unusualFatigue], runs: runs) == .withheldForFatigue(.unusualFatigue))
+        #expect(decision(reasons: [.shortSleep(hours: 5), tired], runs: runs)
+            == .example(minutes: 22, plan: nil, isToday: false, recentRuns: 1))
+        #expect(decision(reasons: [.shortSleep(hours: 5), tired, .highSoreness(score: 3)], runs: runs) == nil)
+        #expect(decision(reasons: [tired], runs: []) == nil)
+        let plan = PlannedRun(day: today, purpose: .easy, durationMinutes: 30)
+        #expect(decision(reasons: [tired], schedule: [plan], runs: runs) == nil)
+    }
+
     @Test func leavesDoubleDaysForReviewAndSuppressesAnExtraRunAfterConfirmedCompletion() {
         let easy = PlannedRun(day: today, purpose: .easy, durationMinutes: 25)
         let tempo = PlannedRun(day: today, purpose: .tempo, durationMinutes: 30)
