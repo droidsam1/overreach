@@ -99,6 +99,7 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 
 ## Tracking
 
+- [#1102](https://github.com/droidsam1/overreach/issues/1102) — Cycle tracking for female athletes (ADR-0078, ADR-0079).
 - [#1004](https://github.com/droidsam1/overreach/issues/1004) — Personal training guidance, hybrid scheduling and outcome checks.
 
 - [#924](https://github.com/droidsam1/overreach/issues/924) — Chat with a model server the user runs (ADR-0074).
@@ -136,6 +137,22 @@ Decisions on personal settings follow ADR-0058. Queue these only after explicit 
 
 - [#625](https://github.com/droidsam1/overreach/issues/625) — Evaluate lightweight agents for PR exceptions once enough sessions using the new merge procedure have been measured.
 - [#660](https://github.com/droidsam1/overreach/issues/660) — Keep running reference bands deferred. The #706 audit found no source that clears population, timing, provenance and reuse requirements; reopen only after a source and supported cells are approved.
+
+Queue the cycle tasks once ADR-0078 and ADR-0079 are accepted.
+
+- [#1103](https://github.com/droidsam1/overreach/issues/1103) — Log period days and daily cycle symptoms.
+- [#1104](https://github.com/droidsam1/overreach/issues/1104) — Pause cycle predictions for pregnancy, postpartum and hormonal contraception.
+- [#1105](https://github.com/droidsam1/overreach/issues/1105) — Predict the next period as a date range and score it.
+- [#1106](https://github.com/droidsam1/overreach/issues/1106) — Summarise cycle regularity and add referral notes.
+- [#1107](https://github.com/droidsam1/overreach/issues/1107) — Show a cycle screen with history, estimate and next-period range.
+- [#1108](https://github.com/droidsam1/overreach/issues/1108) — Describe each cycle phase with its evidence level.
+- [#1109](https://github.com/droidsam1/overreach/issues/1109) — Offer session options from today's symptoms.
+- [#1110](https://github.com/droidsam1/overreach/issues/1110) — Place the luteal boundary from logged LH tests.
+- [#1111](https://github.com/droidsam1/overreach/issues/1111) — Detect the luteal temperature rise after the fact.
+- [#1112](https://github.com/droidsam1/overreach/issues/1112) — Compare lifting and running across cycle windows.
+- [#1113](https://github.com/droidsam1/overreach/issues/1113) — Show personal cycle observations for recovery and symptoms.
+- [#1114](https://github.com/droidsam1/overreach/issues/1114) — Add practical cycle notes for heat, race week and fuelling.
+- [#1115](https://github.com/droidsam1/overreach/issues/1115) — Include the cycle log in reports and Ask AI on opt-in.
 
 ## Needs a person or an iPhone
 
