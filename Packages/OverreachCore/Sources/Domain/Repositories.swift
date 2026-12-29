@@ -189,7 +189,7 @@ public protocol DailyReminderScheduler: Sendable {
 
 /// Alerts the user when a rest ends while the app is in the background. There is at most one pending alert.
 public protocol RestAlertScheduler: Sendable {
-    func scheduleRestEnd(at date: Date, title: String, body: String) async
+    func scheduleRestEnd(at date: Date, title: String, body: String) async -> DiagnosticOutcome
     func cancelRestEnd() async
 }
 

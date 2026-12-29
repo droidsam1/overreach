@@ -29,7 +29,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 11. [#1057](https://github.com/droidsam1/overreach/issues/1057) — Show cached Garmin data without waiting for a sync.
 14. [#1010](https://github.com/droidsam1/overreach/issues/1010) — Recheck the 48 coaching decisions after the fixes.
 15. [#1061](https://github.com/droidsam1/overreach/issues/1061) — Add the diagnostics rule to the coding standards.
-17. [#731](https://github.com/droidsam1/overreach/issues/731) — Trace workout drafts, completion and rest alerts.
 18. [#732](https://github.com/droidsam1/overreach/issues/732) — Trace plan and routine operations.
 19. [#733](https://github.com/droidsam1/overreach/issues/733) — Trace History, Exercises and Trends failures.
 20. [#734](https://github.com/droidsam1/overreach/issues/734) — Trace imports, backup and restore.

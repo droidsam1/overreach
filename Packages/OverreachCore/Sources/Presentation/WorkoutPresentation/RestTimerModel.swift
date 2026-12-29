@@ -38,11 +38,13 @@ public final class RestTimerModel {
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored private var alertTask: Task<Void, Never>?
 
+    private let diagnostics: any DiagnosticSink
     private let alerts: (any RestAlertScheduler)?
     private let clock: @Sendable () -> Date
     private let format = Format()
 
-    init(alerts: (any RestAlertScheduler)?, clock: @escaping @Sendable () -> Date) {
+    init(alerts: (any RestAlertScheduler)?, diagnostics: any DiagnosticSink, clock: @escaping @Sendable () -> Date) {
+        self.diagnostics = diagnostics
         self.alerts = alerts
         self.clock = clock
     }
@@ -123,7 +125,11 @@ public final class RestTimerModel {
     func stop(cancelPendingAlert: Bool = false) {
         guard running != nil || cancelPendingAlert else { return }
         running = nil
-        enqueueAlert { await $0.cancelRestEnd() }
+        let attempt = DiagnosticAttempt(.restAlert, sink: diagnostics)
+        enqueueAlert { alerts in
+            await alerts.cancelRestEnd()
+            await attempt.finish(.cancelled)
+        }
     }
 
     /// Stops the rest started by this set, if any.
@@ -156,7 +162,11 @@ public final class RestTimerModel {
         let date = running.draft.endsAt
         let title = L10n.text("Rest over")
         let body = L10n.format("Next set: {1}", running.exerciseName)
-        enqueueAlert { await $0.scheduleRestEnd(at: date, title: title, body: body) }
+        let attempt = DiagnosticAttempt(.restAlert, sink: diagnostics)
+        enqueueAlert { alerts in
+            let outcome = await alerts.scheduleRestEnd(at: date, title: title, body: body)
+            await attempt.finish(outcome)
+        }
     }
 
     /// Runs alert changes one at a time, so the system always ends up with the latest one.

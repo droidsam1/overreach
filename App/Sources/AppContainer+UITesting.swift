@@ -190,7 +190,7 @@ private struct AmbiguousTodayRunSource: MetricsSource {
 private struct UITestingSystemServices: HealthWorkoutWriter, RestAlertScheduler, BackupDestination {
     func saveWorkout(for session: StrengthSession) async throws {}
     func deleteWorkout(forSessionID sessionID: UUID) async throws {}
-    func scheduleRestEnd(at date: Date, title: String, body: String) async {}
+    func scheduleRestEnd(at date: Date, title: String, body: String) async -> DiagnosticOutcome { .succeeded }
     func cancelRestEnd() async {}
     func isConfigured() async -> Bool { false }
     func folderName() async -> String? { nil }

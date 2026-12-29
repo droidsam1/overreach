@@ -12,8 +12,9 @@ actor RecordingAlerts: RestAlertScheduler {
 
     private(set) var events: [Event] = []
 
-    func scheduleRestEnd(at date: Date, title: String, body: String) {
+    func scheduleRestEnd(at date: Date, title: String, body: String) -> DiagnosticOutcome {
         events.append(.scheduled(date, title, body))
+        return .succeeded
     }
 
     func cancelRestEnd() { events.append(.cancelled) }
