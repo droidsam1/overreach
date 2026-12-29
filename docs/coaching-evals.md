@@ -102,15 +102,15 @@ fields. No automatic upload or new stored fields are specified here.
 
 ### Synthetic example report
 
-A fictional four-week pilot has 8 sessions planned at the start. Six were completed, one was
-skipped and one moved beyond the window. One additional session was added and completed. Original
-adherence is 6/8. The revised in-window plan has 8 sessions and 7 completions, or 7/8. The moved
-session remains attached to its original window for the primary measure.
-
+A fictional four-week pilot has 8 sessions planned at the start, two per week. Week 2 is skipped
+entirely. Five original sessions are completed in the window and one moves beyond it. One
+additional session is added and completed. Original adherence is 5/8. The revised in-window
+plan has 8 sessions and 6 completions, or 6/8. Weeks 1–2 have 2/4 original completions and weeks
+3–4 have 3/4. The moved session remains attached to its original window for the primary measure.
 | Measure | Synthetic observation |
 | --- | --- |
 | Manual increases | 4 offers, 1 applied, 1 changed, 1 dismissed, 1 ignored. Acceptance 1/4; overrides 2/4. |
-| Automatic reductions | 3 offers, 3 applied, 1 later changed. Report automatic applications 3/3 and later overrides 1/3 separately. |
+| Automatic reductions | 3 offers, 3 applied, 1 later changed. Report automatic applications 3/3 and later overrides 1/3 separately. Direction-matched mode comparison is unavailable. |
 | Linked work | 5 completed linked sets, 4 rated, 3 in band, 1 at RPE 10. Report 3/4 in band, 1/4 at RPE 10 and 1 missing rating. Two offers have no linked completed set. |
 | Follow-up | 2 comparable strength pairs, 1 matched run and 3 paired recovery nights. One adverse report prompted a stop; later observations are unavailable. |
 
