@@ -174,7 +174,10 @@ extension MuscleBalance {
         let rotation = block.routineIDs.compactMap { byID[$0] }
         guard !rotation.isEmpty, rotation.count == block.routineIDs.count, week > 0 else { return nil }
         let adjustment = block.adjustment(week: week)
-        let sessions = rotation.map { routine in
+        // Project uninterrupted target cadence from the block start. Missed sessions can shift the actual next slot.
+        let offset = ((week - 1) % rotation.count) * (block.plannedSessionsPerWeek % rotation.count) % rotation.count
+        let ordered = Array(rotation[offset...]) + Array(rotation[..<offset])
+        let sessions = ordered.map { routine in
             var volume = SessionVolume()
             let dose: RoutineSessionDose
             if let variant = AdaptedRoutineTargets.variant(in: adjustment, routineID: routine.id) {

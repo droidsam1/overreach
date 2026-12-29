@@ -63,7 +63,8 @@ enum PlanDoseText {
         }
         if week != nil {
             result.append(L10n.text(
-                "This week uses its planned adjustments and active maintenance caps. Base routines remain unchanged."
+                "This week uses planned adjustments and active maintenance caps. "
+                    + "Rotation assumes every target session was completed in order."
             ))
         } else {
             result.append(L10n.text(

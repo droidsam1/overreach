@@ -149,15 +149,15 @@ struct PlanDosePreviewTests {
         #expect(rowTarget.sets.count == 2)
         #expect(dose.selectedWeek == 2)
         #expect(dose.hasOptionalSessions)
-        #expect(dose.before?.weekly.workingSets == Double(2 * squatTarget.sets.count + rowTarget.sets.count))
-        #expect(dose.after?.weekly.workingSets == Double(squatTarget.sets.count))
-        #expect(dose.after?.weekly.directSets[.lats] == nil)
+        #expect(dose.before?.weekly.workingSets == Double(squatTarget.sets.count + 2 * rowTarget.sets.count))
+        #expect(dose.after?.weekly.workingSets == Double(rowTarget.sets.count))
+        #expect(dose.after?.weekly.directSets[.quadriceps] == nil)
         #expect(plan.routineIDs == routines.map(\.id))
         let rounded = MuscleBalance.weekProjection(
             block: plan, context: .init(week: 2, day: day), routines: routines,
             exercises: [squat.id: squat, row.id: row], exerciseSettings: [:]
         )
-        #expect(rounded?.weekly.workingSets == 11) // The first routine repeats; 5 × 0.5 rounds to 3.
+        #expect(rounded?.weekly.workingSets == 10) // Row starts week two and repeats; 5 × 0.5 rounds to 3.
         let base = MuscleBalance.projection(
             block: plan, routines: routines, exercises: [squat.id: squat, row.id: row], exerciseSettings: [:]
         )
