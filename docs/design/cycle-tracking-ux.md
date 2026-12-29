@@ -31,7 +31,7 @@ From the cycle screen: Log today (sheet) · Calendar · This phase · Your patte
 | Situation | What changes |
 | --- | --- |
 | Period day, or inside the predicted range | A one-tap flow question in the pending-prompt slot |
-| Pain or low energy in today's check-in | Amber verdict naming the symptom, a button to train by effort and "Other options" |
+| Pain or low energy in today's cycle log | Amber verdict naming the symptom, a button to train by effort and "Other options" |
 | Any other day | Nothing |
 
 The reason names the symptom, never the phase. Warning signs keep precedence. The athlete can keep the plan.

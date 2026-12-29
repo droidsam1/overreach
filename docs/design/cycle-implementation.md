@@ -20,8 +20,8 @@ Decisions: ADR-0078 (log, prediction, regularity) and ADR-0079 (insights and adv
 and not set keep the option. The Today profile question stays limited to `sex == nil`.
 
 Training profile gets a **birth year** field (`AthleteProfile.birthYear`, nothing sets it today), optional, shown
-when the option is shown. Age is `current year − birthYear`. For the "under 18" gates use that value minus 1, so a
-birthday not yet reached never unlocks anything. Unknown age follows each rule's "unknown" case.
+when the option is shown. Age is `current year − birthYear − 1` in every age rule (ADR-0078 §5), so nobody under 18
+counts as 18. Unknown age follows each rule's "unknown" case.
 
 ## S2. Log types (`Domain/CycleLog.swift`)
 
@@ -44,7 +44,9 @@ public struct CycleDayLog: Hashable, Codable, Sendable {
     public var bleedingSigns: Set<BleedingSign>?
     public var note: String?
     public var longCycle: LongCycleAnswer?  // on the start day that closes a long cycle
+    public var sessionOption: CycleSessionOption?  // chosen on Today, S9
 }
+public enum CycleSessionOption: String, Codable, Sendable { case keep, byEffort, fewerSets, easyRun, rest }
 
 public protocol CycleLogRepository: Sendable {
     func cycleLogs(in range: ClosedRange<CalendarDay>) async throws -> [CycleDayLog]
@@ -77,17 +79,20 @@ The log screen offers "delete all cycle data" with a confirmation (`deleteAllCyc
 ## S4. Modes and pauses
 
 `CycleTrackingMode` adds `pregnancy` and `postpartum` (postpartum covers breastfeeding). Predictions, phases, fertile window and regularity
-exist only in `naturalCycle`. The profile gets `cyclePausePending: Bool` and `cyclePausedUntil: CalendarDay?`.
-Choosing pregnancy, postpartum, hormonal contraception or menopause sets the flag. Choosing natural cycle while it
-is set (even after passing through `off`) stores today in `cyclePausedUntil` and clears it. Cycles starting before
-that day are ignored for prediction, regularity, referrals and patterns, and the gap is not a cycle.
+and patterns exist only in `naturalCycle`. `fuellingContext.pregnancyOrBreastfeeding == true` counts as paused,
+whatever the mode. The profile gets `cyclePausePending: Bool` and `cyclePausedUntil: CalendarDay?`. The flag is set
+when that toggle is on, or when the stored mode is (or becomes) pregnancy, postpartum, hormonal contraception or
+menopause. When the athlete next has natural cycle with the toggle off (even after passing through `off`), store
+today in `cyclePausedUntil` and clear the flag. Every consumer of cycle events (estimator, phase baselines,
+prediction, regularity, LH and fertile window, referrals, patterns) first drops events before that day; the gap is
+not a cycle.
 
 ## S5. Cycles and next period (`cycle-prediction-interval`)
 
 Cycle starts: `CyclePhaseEstimator.cycleStarts`. A complete length is the days between two starts.
 
 - **Probably missed log:** length > median of the *other* lengths + 15, or ≥ 1.8 × that median (heuristic). Needs
-  two or more lengths. Ask on the cycle screen "Did you miss logging a period?" and store the answer in `longCycle`.
+  two or more lengths; "other" means the rest of the latest 6. Ask on the cycle screen "Did you miss logging a period?" and store the answer in `longCycle`.
   Unanswered or `missedLog`: leave that length out of the estimate, regularity and the fertile-window check, keeping
   it in the log. `realCycle`: use it.
 - **Range:** n = up to 6 latest lengths, m their median (may be x.5). `s² = (3·σ0² + Σ(L−m)²) / (n+2)`, σ0 = 4
@@ -115,28 +120,35 @@ once, never compounded. ADR-0078 says the day-one range is kept; recomputing dif
 Elapsed-day update: take the S5 baseline as a discrete distribution over whole lengths (Student t, n+2 degrees of
 freedom, location m, scale `s·√(1+1/n)`, mass of `[d−0.5, d+0.5]`, d = 10…90, renormalised). While no period has
 started on cycle day k, set lengths < k to zero and renormalise. Shown range: the 10th to 90th percentile.
+Once today passes the upper day computed on cycle day 1, or k ≥ 90, apply S5 "Late" and show no new date. S5
+widening applies to this model too.
 It goes on screen only after it passes the replay of ADR-0078's update, which
 includes the owner running the Creighton corpus locally (downloading it needs the owner's permission). The full grid model has no fixed priors yet: its task must
 propose them with sources and is not for a small model.
 
 ## S7. Luteal boundary and fertile window
 
-LH boundary (`cycle-retrospective-ovulation`): first positive of the cycle + 2 days. Next period: test + 10…17
-days (13.4 ± 1.2816·2.4) until 3 personal luteal lengths (next start − first positive) exist; then S5 applied to
-those lengths with σ0 = 2.4. Text: "luteal phase probably since about <date>".
+LH boundary (`cycle-retrospective-ovulation`), only in `naturalCycle` and not paused: B = first positive P of the
+cycle + 2 days. In the estimator, days from B are `luteal` (`lateLuteal` within 5 days of the predicted start) and
+earlier non-menstrual days `follicular`. Age and history do not block the boundary. Text, from P+3 only: "luteal
+phase probably since about <B>". Next period from the test: P + 10…17 days (13.4 ± 1.2816·2.4) until 3 personal
+luteal lengths (next start − P) exist; then S5 applied to them with σ0 = 2.4. No date before the first complete
+cycle or from age 50.
 
 Fertile window (`cycle-fertile-window`), only from a positive LH test (P = first positive of the cycle):
 
 - While today ≤ P+2: "likely fertile" P…P+2. Later: "may have been fertile" P−5…P+2.
-- None if: age unknown or < 18; no complete cycle; any of the last 6 lengths outside 21–42; positives on more
-  than 3 days of the cycle, or a positive after a negative that followed a positive; mode not `naturalCycle`.
+- None if: age unknown, < 18 or ≥ 50; no complete cycle; any of the last 6 lengths outside 21–42, counting every
+  length except those answered `missedLog`; positives on more than 3 days of the cycle, or a positive after a
+  negative that followed a positive; mode not `naturalCycle` or paused.
   In the last two LH cases (more than 3 days, positive after negative) move no boundary and show the PCOS and perimenopause note.
 - Always with: estimate, not medical advice, not contraception; earlier days may also have been fertile; days
   outside are not safe. Never "safe days", never from dates or temperature.
 
 Temperature (`cycle-retrospective-ovulation`, heuristic): rise on the first of 3 consecutive nights each above the
 maximum of the previous 6 valid nights. Fever or illness days and missing nights give no signal. It only moves the
-boundary, and only if a replay shows next-period absolute error is not worse with it.
+boundary, and only if a replay shows next-period absolute error is not worse with it. No rule yet turns a rise date
+into a next-period date, so the replay task is blocked until one is chosen with a source.
 
 ## S8. Regularity and referrals (`cycle-regularity`)
 
@@ -150,20 +162,21 @@ Referral wording names no condition. "Recent" is today or yesterday. Windows are
 
 - a recent log with `soakingHourly`;
 - a recent log with `faintOrDizzy` and flow `heavy` or `soakingHourly`;
-- mode `pregnancy` and a recent log with any flow except `noFlow` (spotting counts).
+- mode `pregnancy`, or the pregnancy-or-breastfeeding toggle on, and recent bleeding: a merged event (Health
+  included, read in every mode) or a `spotting` log. A log with no flow answer does not count.
 
 **Worth discussing with a doctor** (hides nothing), over the last 90 days unless said:
 
 | Trigger | Predicate | Modes |
 | --- | --- | --- |
-| Long bleeding | more than 8 consecutive bleeding days | natural |
-| Between periods | `spotting` more than 8 days after a cycle start | natural |
+| Long bleeding | more than 8 consecutive days with a merged event (spotting excluded) | natural |
+| Between periods | `spotting` more than 8 days after a start and more than 3 days before the next (**heuristic**) | natural |
 | Between periods, hormonal | spotting in each of the last three 30-day blocks; or in the last 30 days and none in the 180 before, with logs older than 210 days | hormonal |
 | After menopause | any flow or spotting | menopause |
 | Heavy signs | two different of `largeClots`, `doubleProtection`, `changingEvery2h`, `flooding` | every mode but off |
 | Pain | `stopsActivities` | every mode but off |
 | Short cycles | the two latest usable lengths under 24, age known and ≥ 18 | natural |
-| `MenstrualRedFlags` | its reasons, with `coveredFrom` = later of first manual log and `cyclePausedUntil`; skip with no manual log | natural |
+| `MenstrualRedFlags` | its reasons, with `coveredFrom` = later of `fuellingContext.cycleRecordsCompleteFrom` and `cyclePausedUntil` (skip if the first is not set) and its `previouslyIrregular` | natural |
 
 Never show "regular" or "normal" beside a referral.
 
@@ -179,21 +192,26 @@ The source is today's `CycleDayLog.symptoms`, in every mode except `off`. `Train
 - Warning signs and illness keep precedence. The text names the symptom, never the phase.
 - `cycleSymptom` returns true in `isPrivateCheckInContext`.
 - A missed target on a day whose log meets the threshold does not count towards a stall. Derive it from the logs
-  (nothing is stored) and pass the days to the `StallDetection` callers (`LiftStatus`, `SessionReview`).
+  and pass the days to `StallDetection` through every caller: `SessionReview`, and `LiftStatus.assess`/`assessAll`
+  in `DailyAssessment`, `PlanAnalysis`, `ContextPackBuilder`, `PerformanceProgress` and `WorkoutModel+Preparation`.
+  Cramps, headache or fatigue ≥ 2 meets the threshold. Fatigue's `unusualFatigue` counts as that reason does today.
 
-Options on Today, saved like other Today choices, all **heuristic** and chosen by the athlete:
+Options on Today, shown when pain or fatigue changed the advice, stored in today's `CycleDayLog.sessionOption`,
+all **heuristic** and chosen by the athlete. Strength day: keep, by effort, fewer sets, rest. Run day: keep, easy
+run, rest.
 
 | Option | Effect |
 | --- | --- |
-| Keep the plan | Nothing changes |
-| By effort | Same exercises and sets; loads by feel, at most RPE 7 |
-| Fewer sets | One working set less per exercise, never below 1 |
-| Easy run | Conversational pace, no longer than the planned session |
-| Rest | No session today |
+| `keep` | Nothing changes |
+| `byEffort` | Same exercises and sets; the session shows "by effort, at most RPE 7" instead of target loads |
+| `fewerSets` | One planned working set less per exercise at session start, never below 1 |
+| `easyRun` | The run is shown as easy, conversational pace, no longer than planned |
+| `rest` | Today shows rest; the plan itself is not rewritten |
 
 The flow question is a `TodayPrompt.periodFlow` with answers none, spotting, light, medium, heavy. It shows when
 today has no flow answer and either yesterday had bleeding (merged events, any mode but off) or today is inside the
-predicted range (natural). It ranks just before `checkIn`.
+predicted range (natural). It ranks just before `checkIn`. Saving an answer updates the day's log and keeps its
+other fields.
 
 ## S10. Phase texts (`cycle-guidance-content`)
 
@@ -228,11 +246,12 @@ The ovulation text is never tied to the current day.
 | Resting heart rate | Daily value | 3 bpm | primary |
 | Symptom severity | `maxSeverity` of a day with logged symptoms | 1 | primary |
 | Sleep | Minutes per night | 30 | secondary |
-| HRV | 100 × ln(value), only the statistic (SDNN or RMSSD) with most days | 10 | secondary |
+| HRV | 100 × ln(value), only the `HRVSeriesID` with most days | 10 | secondary |
 
-Primary window: the 5 days before the next period against other non-bleeding days. Exclude only days marked sick,
-with warning signs, or in a detected deload for reps. Do **not** apply the pair matching, 90-day window or
-same-phase rule of the comparable observations specification.
+Natural cycle only, not paused. Primary window: the 5 days before the next period against other non-bleeding
+days. Exclusions, as in comparable observations: sick days, warning signs, reported pain, travel, unusual stress,
+competition days, and a deload for reps. Never pool readings from different devices or protocols (HRV by
+`HRVSeriesID`). Do **not** apply its pair matching, 90-day window or same-phase rule.
 
 1. One contrast per complete cycle: mean in window − mean outside, of adjusted values. A cycle without both sides
    is skipped.
@@ -263,8 +282,8 @@ Shown on the cycle screen only (`cycle-practical-notes`, `cycle-luteal-nutrition
 | Note | Trigger |
 | --- | --- |
 | "You may run warmer" | `RunHeatContext` gives a tier today and the estimate is `luteal` or `lateLuteal` |
-| Race checklist | the training goal's target date falls inside the predicted bleeding range |
-| Ask a doctor about a ferritin check | `heavy` flow on 2+ days of the latest period, or a heavy sign in 90 days |
+| Race checklist | the training goal's target date or a planned race falls from the first predicted start day to the last one plus her median bleeding length (5 if unknown) − 1 |
+| Ask a doctor about a ferritin check | `heavy` flow on 2+ days of the latest period, or a heavy sign in 90 days (**heuristic**) |
 | Eat enough in every phase, same protein range all month | on the This phase screen |
 
 No load change, supplement or medicine dose.
