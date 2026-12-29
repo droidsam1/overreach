@@ -138,6 +138,10 @@ public struct TodayView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.large) {
+                    if let message = model.choiceSaveError {
+                        InlineNotice(Text(verbatim: message), tone: .critical,
+                                     retry: { Task { await model.retryChoiceSave() } })
+                    }
                     effortContextCard
                     visibleBlocks
                 }

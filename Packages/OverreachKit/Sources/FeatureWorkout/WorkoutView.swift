@@ -103,10 +103,7 @@ public struct WorkoutView: View {
                 ShorterSessionSheet(model: model)
             }
             .sheet(isPresented: $isShowingGuide) {
-                SetLoggingGuide(showsRepsInReserve: Binding(
-                    get: { model.showsRepsInReserve },
-                    set: { showsRIR in Task { await model.setEffortScale(showsRIR ? .repsInReserve : .rpe) } }
-                ))
+                WorkoutLoggingGuide(model: model)
             }
             .confirmationDialog(
                 "Discard this session?", isPresented: $isConfirmingDiscard, titleVisibility: .visible
@@ -318,7 +315,7 @@ private struct SessionList: View {
             Text(model.sessionName)
                 .font(.title2.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
-            // Failures and what fixes them stay above the sets.
+            WorkoutChoiceNotice(model: model)
             if let message = model.draftErrorMessage {
                 InlineNotice(Text(verbatim: message), tone: .caution, retry: model.retryDraftAccess)
             }

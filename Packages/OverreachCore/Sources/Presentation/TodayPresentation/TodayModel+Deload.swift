@@ -29,11 +29,17 @@ extension TodayModel {
             start: today, days: plan.durationDays, forLifeStress: plan == .stressAware ? true : nil,
             followUp: DeloadFollowUp(acceptedOn: today)
         )
-        try? await profiles.updateProfile { profile in
-            // A second tap on the same proposal must not record it twice.
-            if !profile.deloads.contains(where: { $0.start == today }) { profile.deloads.append(record) }
-            profile.deloadPostponedUntil = nil
+        do {
+            try await profiles.updateProfile { profile in
+                // A second tap on the same proposal must not record it twice.
+                if !profile.deloads.contains(where: { $0.start == today }) { profile.deloads.append(record) }
+                profile.deloadPostponedUntil = nil
+            }
+        } catch {
+            choiceFailed { [weak self] in await self?.acceptDeload(now: now) }
+            return
         }
+        choiceSaved()
         await load(now: now)
     }
 
@@ -61,7 +67,13 @@ extension TodayModel {
     public func postponeDeload(now: Date = .now) async {
         guard let profiles else { return }
         let until = CalendarDay(now, calendar: calendar).adding(days: 6, calendar: calendar)
-        guard (try? await profiles.updateProfile { $0.deloadPostponedUntil = until }) != nil else { return }
+        do {
+            try await profiles.updateProfile { $0.deloadPostponedUntil = until }
+        } catch {
+            choiceFailed { [weak self] in await self?.postponeDeload(now: now) }
+            return
+        }
+        choiceSaved()
         deloadAdvice = nil
     }
 
@@ -73,7 +85,13 @@ extension TodayModel {
             start: period.start, end: period.end, reason: period.reason, accepted: accepted,
             discipline: period.discipline
         )
-        try? await profiles.updateProfile { $0.recordDeloadDecision(decision) }
+        do {
+            try await profiles.updateProfile { $0.recordDeloadDecision(decision) }
+        } catch {
+            choiceFailed { [weak self] in await self?.reviewBreak(accepted: accepted, now: now) }
+            return
+        }
+        choiceSaved()
         await load(now: now)
     }
 

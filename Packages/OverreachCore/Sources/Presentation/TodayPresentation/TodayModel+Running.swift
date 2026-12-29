@@ -182,7 +182,11 @@ extension TodayModel {
                 goal.setRunningSchedule(schedule)
                 profile.goal = goal
             }
-        } catch { return }
+        } catch {
+            choiceFailed { [weak self] in await self?.applyRunningAdjustment(now: now) }
+            return
+        }
+        choiceSaved()
         await load(now: now)
     }
 

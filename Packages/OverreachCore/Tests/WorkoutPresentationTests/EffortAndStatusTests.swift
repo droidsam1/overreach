@@ -57,6 +57,20 @@ struct EffortAndStatusTests {
         #expect(fresh.effortScale == .repsInReserve)
     }
 
+    @Test func failedEffortChoiceKeepsTheOldScaleUntilRetry() async throws {
+        let (model, store) = await makeModel()
+        await store.setFailing(true)
+        await model.setEffortScale(.repsInReserve)
+        #expect(model.effortSaveError != nil)
+        #expect(model.effortScale == .rpe)
+        #expect(await store.profile().effortScale == .rpe)
+        await store.setFailing(false)
+        await model.retryEffortSave()
+        #expect(model.effortSaveError == nil)
+        #expect(model.effortScale == .repsInReserve)
+        #expect(await store.profile().effortScale == .repsInReserve)
+    }
+
     @Test func effortTextConvertsRPEToRepsInReserve() {
         #expect(EffortScale.rpe.text(rpe: 8.5, format: format) == "RPE 8.5")
         #expect(EffortScale.repsInReserve.text(rpe: 8.5, format: format) == "RIR 1.5")

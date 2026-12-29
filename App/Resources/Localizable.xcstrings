@@ -7846,6 +7846,23 @@
         }
       }
     },
+    "Could not save your choice. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar tu elección. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido gardar a túa elección. Téntao de novo."
+          }
+        }
+      }
+    },
     "Could not save your plan. Try again.": {
       "extractionState": "manual",
       "localizations": {

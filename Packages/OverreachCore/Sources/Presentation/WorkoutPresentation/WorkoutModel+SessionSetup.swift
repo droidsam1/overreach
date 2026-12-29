@@ -41,9 +41,24 @@ extension WorkoutModel {
 
     /// Logs effort as RPE or reps in reserve from now on (stored in the profile; sets keep storing RPE).
     public func setEffortScale(_ scale: EffortScale) async {
-        guard scale != effortScale else { return }
+        guard let profiles else {
+            applyEffortScale(scale)
+            return
+        }
+        do {
+            try await profiles.updateProfile { $0.effortScale = scale }
+        } catch {
+            failedEffortScale = scale
+            effortSaveError = L10n.text("Could not save your choice. Try again.")
+            return
+        }
+        failedEffortScale = nil
+        effortSaveError = nil
         applyEffortScale(scale)
-        try? await profiles?.updateProfile { $0.effortScale = scale }
+    }
+
+    public func retryEffortSave() async {
+        if let scale = failedEffortScale { await setEffortScale(scale) }
     }
 
     public func start(name: String = L10n.text("Workout")) {

@@ -620,7 +620,13 @@ struct TodayWeekTests {
         #expect(adjustment.runID == run.id)
         #expect(adjustment.applyTitle == "Change to 15 min easy")
 
+        await store.setFailing(true)
         await model.applyRunningAdjustment(now: now)
+        #expect(model.choiceSaveError != nil)
+        #expect(await store.profile().goal?.scheduledRuns.first == run)
+        await store.setFailing(false)
+        await model.retryChoiceSave()
+        #expect(model.choiceSaveError == nil)
 
         let saved = try #require(await store.profile().goal?.scheduledRuns)
         #expect(saved.map(\.id) == [run.id, tomorrow.id])
