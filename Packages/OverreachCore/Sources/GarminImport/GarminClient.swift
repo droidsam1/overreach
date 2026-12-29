@@ -61,6 +61,7 @@ public actor GarminClient {
     private let jitter: @Sendable () -> Double
     private var token: GarminToken?
     private var lastRequest: Date?
+    public private(set) var rateLimitUntil: Date?
 
     public init(
         transport: any GarminTransport,
@@ -168,6 +169,10 @@ public actor GarminClient {
                 response = try await transport.send(request)
             } catch {
                 throw .offline
+            }
+            if response.status == 429 || response.status == 427 {
+                let delay = max(0, response.retryAfter ?? 0)
+                rateLimitUntil = max(rateLimitUntil ?? .distantPast, clock().addingTimeInterval(delay))
             }
             guard Self.isRetryable(response.status), attempt < Self.retryDelays.count else { return response }
             let delay = response.retryAfter.map { min($0, 60) } ?? Self.retryDelays[attempt] * jitter()

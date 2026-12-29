@@ -524,7 +524,9 @@ struct GarminServiceTests {
         #expect(await garmin.requests.count == afterFirst)  // fresh: no request
 
         clock.advance(GarminService.autoSyncInterval + 1)
+        let updates = await service.updates()
         _ = try await service.dailyMetrics(in: day...day)
+        for await _ in updates { break }
         let later = await garmin.requests.dropFirst(afterFirst).filter { $0.method == "GET" }
         let summaries = later.filter { !$0.path.hasPrefix("/download-service/") }
         #expect(summaries.count == 5)  // only the last days again: one request per endpoint
