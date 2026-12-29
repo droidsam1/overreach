@@ -39,7 +39,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 25. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
 26. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
 27. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
-28. [#1027](https://github.com/droidsam1/overreach/issues/1027) — Map lifting guidance to evidence and actual app decisions.
 29. [#1039](https://github.com/droidsam1/overreach/issues/1039) — Account for weekly variants in the muscle dose preview.
 30. [#1013](https://github.com/droidsam1/overreach/issues/1013) — Compare recovery readings after runs and leg training.
 31. [#1014](https://github.com/droidsam1/overreach/issues/1014) — Compare pre-session signals with later lifting performance.
