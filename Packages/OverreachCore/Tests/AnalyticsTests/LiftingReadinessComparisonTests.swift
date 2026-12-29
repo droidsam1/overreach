@@ -75,6 +75,19 @@ struct LiftingReadinessComparisonTests {
         #expect(result.discovery.pairs == 1)
         #expect(result.discovery.effortDifferences.isEmpty)
         #expect(result.heldOut.effortDifferences.median == 1)
-        #expect(!result.hasMinimumPairs)
+        #expect(!result.hasMinimumRepPairs)
+    }
+
+    @Test func aReadingCannotContributeTwiceAndDiscoveryCannotCrossSplit() {
+        let result = evaluate([
+            observation(day: 0, sleep: 5),
+            observation(day: 0.5, sleep: 5, readingOffset: -46800),
+            observation(day: 1, sleep: 8),
+            observation(day: 1.5, sleep: 8),
+            observation(day: 19.99, sleep: 5)
+        ])
+        #expect(result.discovery.pairs == 1)
+        #expect(result.discovery.exclusions[.incomplete] == 1)
+        #expect(!result.hasMinimumEffortPairs)
     }
 }

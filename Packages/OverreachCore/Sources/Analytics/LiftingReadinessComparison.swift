@@ -97,7 +97,12 @@ public enum LiftingReadinessComparison {
         public let heldOut: Result
 
         /// Floors are product heuristics. Coverage alone never establishes an effect.
-        public var hasMinimumPairs: Bool { discovery.pairs >= 12 && heldOut.pairs >= 6 }
+        public var hasMinimumRepPairs: Bool {
+            discovery.repDifferences.count >= 12 && heldOut.repDifferences.count >= 6
+        }
+        public var hasMinimumEffortPairs: Bool {
+            discovery.effortDifferences.count >= 12 && heldOut.effortDifferences.count >= 6
+        }
     }
 
     private struct Candidate {
@@ -108,6 +113,7 @@ public enum LiftingReadinessComparison {
         let reps: Int
         let rpe: Double?
         let exposed: Bool
+        let readingTime: Date
     }
 
     private struct Pair {
@@ -127,7 +133,7 @@ public enum LiftingReadinessComparison {
         let discovery = observations.filter { $0.session.startedAt >= start && $0.session.startedAt < split }
         let heldOut = observations.filter { $0.session.startedAt >= max(start, heldOutStart) }
         return Evaluation(
-            discovery: compare(discovery, contract: contract, through: cutoff),
+            discovery: compare(discovery, contract: contract, through: min(split, cutoff)),
             heldOut: compare(heldOut, contract: contract, through: cutoff)
         )
     }
@@ -162,10 +168,16 @@ public enum LiftingReadinessComparison {
                 < ($1.distance, $1.left.session.id.uuidString, $1.right.session.id.uuidString)
         }
         var used = Set<UUID>()
+        var usedReadings = Set<Date>()
         var reps: [Double] = []
         var effort: [Double] = []
         for pair in possible {
-            guard !used.contains(pair.left.session.id), !used.contains(pair.right.session.id) else { continue }
+            guard !used.contains(pair.left.session.id), !used.contains(pair.right.session.id),
+                  pair.left.readingTime != pair.right.readingTime,
+                  !usedReadings.contains(pair.left.readingTime), !usedReadings.contains(pair.right.readingTime)
+            else { continue }
+            usedReadings.insert(pair.left.readingTime)
+            usedReadings.insert(pair.right.readingTime)
             used.insert(pair.left.session.id)
             used.insert(pair.right.session.id)
             reps.append(Double(pair.left.reps - pair.right.reps))
@@ -182,7 +194,8 @@ public enum LiftingReadinessComparison {
         for observation: Observation, contract: Contract, through cutoff: Date
     ) -> Swift.Result<Candidate, Exclusion> {
         let session = observation.session
-        guard session.isCompleted(through: cutoff), session.endedAt != nil else { return .failure(.incomplete) }
+        guard session.isCompleted(through: cutoff), let end = session.endedAt, end >= session.startedAt
+        else { return .failure(.incomplete) }
         guard observation.contextEligible, let context = observation.context, context.valid else {
             return .failure(.context)
         }
@@ -198,18 +211,19 @@ public enum LiftingReadinessComparison {
               let actual = set.weightKg, actual.isFinite, StrengthPerformance.sameLoad(actual, load)
         else { return .failure(.target) }
         let contrast = readingContrast(observation, contract: contract)
-        guard case let .success(exposed) = contrast else {
-            if case let .failure(reason) = contrast { return .failure(reason) }
-            return .failure(.reading)
+        switch contrast {
+        case let .failure(reason): return .failure(reason)
+        case let .success((exposed, readingTime)):
+            let rpe = set.rpe.flatMap { $0.isFinite && (1...10).contains($0) ? $0 : nil }
+            return .success(Candidate(session: session, exercise: entry.exerciseID, context: context,
+                                      target: prescribed, reps: reps, rpe: rpe, exposed: exposed,
+                                      readingTime: readingTime))
         }
-        let rpe = set.rpe.flatMap { $0.isFinite && (1...10).contains($0) ? $0 : nil }
-        return .success(Candidate(session: session, exercise: entry.exerciseID, context: context,
-                                    target: prescribed, reps: reps, rpe: rpe, exposed: exposed))
     }
 
     private static func readingContrast(
         _ observation: Observation, contract: Contract
-    ) -> Swift.Result<Bool, Exclusion> {
+    ) -> Swift.Result<(Bool, Date), Exclusion> {
         let start = observation.session.startedAt
         let readings = observation.readings.filter {
             $0.signal == contract.signal && $0.source == contract.source && !$0.source.isEmpty
@@ -219,7 +233,7 @@ public enum LiftingReadinessComparison {
         let exposed = contract.exposed.contains(reading.value)
         let reference = contract.reference.contains(reading.value)
         guard exposed != reference else { return .failure(.outsideContrast) }
-        return .success(exposed)
+        return .success((exposed, reading.availableAt))
     }
 
     private static func firstWorkingSet(entry: ExerciseEntry, target: RecordedExerciseTarget) -> WorkoutSet? {
