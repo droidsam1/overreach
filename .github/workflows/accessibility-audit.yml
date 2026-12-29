@@ -30,5 +30,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: accessibility-audit-iphone-16-plus
-          path: build/UITests.xcresult
+          # Two paths keep the .xcresult folder name inside the artifact.
+          path: |
+            build/UITests.xcresult
+            build/ui-environment.txt
           if-no-files-found: ignore
