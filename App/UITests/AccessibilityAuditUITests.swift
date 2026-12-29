@@ -177,6 +177,14 @@ final class AccessibilityAuditUITests: XCTestCase {
         let maximumCount: Int?
     }
 
+    private func normalizedLabel(_ label: String) -> String {
+        // Seeded screens still display dates relative to the simulator's current day.
+        label.replacingOccurrences(
+            of: #"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}\b"#,
+            with: "{date}", options: .regularExpression
+        )
+    }
+
     private func report(_ app: XCUIApplication, screen: String, config: String) {
         let identifier = "\(screen)|\(config)"
         guard let url = Bundle(for: Self.self).url(forResource: "AccessibilityAllowlist", withExtension: "json"),
@@ -199,7 +207,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                             with: "{uuid}", options: .regularExpression
                         )
                     } else if let label = element?.label, !label.isEmpty {
-                        identity = "label:" + label
+                        identity = "label:" + normalizedLabel(label)
                     } else {
                         identity = "unattributed:" + issue.detailedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
                     }
