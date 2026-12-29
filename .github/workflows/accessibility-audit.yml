@@ -1,0 +1,34 @@
+name: Accessibility audit (large iPhone)
+
+# Nightly rather than per PR: it takes about half an hour. CI already runs the same audit on iPhone 16.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    name: Accessibility audit (iPhone 16 Plus)
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app || sudo xcode-select -s /Applications/Xcode.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: App
+        run: xcodegen generate
+      - name: Run the audit
+        env:
+          UI_SIMULATOR_NAME: iPhone 16 Plus
+        run: bash scripts/test-ui.sh OverreachUITests/AccessibilityAuditUITests
+      - name: Upload results
+        # Also on success: the accessibility findings are only attached to this bundle.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-audit-iphone-16-plus
+          path: build/UITests.xcresult
+          if-no-files-found: ignore
