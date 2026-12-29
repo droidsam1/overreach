@@ -40,6 +40,7 @@ public struct RoutinePreview: Identifiable {
     let originalDrafts: [DraftExercise]
     let adaptedDrafts: [DraftExercise]
     let adjustment: WorkoutDose
+    let originalDose: WorkoutDose
     let rotationRPECap: Double?
     let rotationCap: RotationAdjustment.Outcome?
     let startsFromRotationHistory: Bool

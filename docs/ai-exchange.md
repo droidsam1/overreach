@@ -553,7 +553,7 @@ base routine resumes when the scoped week ends. Reimport updates the same block 
 
 Planned return weeks can follow a deload or a known vacation without reaching the detected-break threshold.
 No automatic ramp is inferred. A detected strength break offers an optional one-RPE-lower starting session,
-labelled as a heuristic; illness remains symptom-led. These controls do not establish a validated return dose.
+labelled as a heuristic, except in a deload or reduced planned week; illness remains symptom-led. These controls do not establish a validated return dose.
 See [ADR-0064](adr/0064-temporary-strength-routine-variants.md). V1 and earlier v2 plans remain readable.
 
 ## App-only paired sets
