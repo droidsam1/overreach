@@ -26,7 +26,7 @@ public final class PlanModel {
     public private(set) var weekReplanDetails: WeekReplanDetails?
     public internal(set) var postMarathonReturnReview: PostMarathonReturnReview?
     var activeLoad = UUID()
-    private var analysisComplete = false
+    private var analysisOutcome: DiagnosticOutcome = .partial
     public var canUndoWeekReplan: Bool { profile.weekReplanUndo?.applies(to: profile.goal) == true }
     public var canUndoPostMarathonReturn: Bool {
         profile.postMarathonReturnUndo?.applies(to: profile.goal) == true
@@ -240,7 +240,7 @@ public final class PlanModel {
             guard activeLoad == load else { throw CancellationError() }
             await analyse(sessions: sessions, from: start, now: now)
             await loadPostMarathonReturn(now: now, profile: profile, load: load)
-            await attempt.finish(activeLoad != load ? .cancelled : analysisComplete ? .succeeded : .partial)
+            await attempt.finish(activeLoad != load ? .cancelled : analysisOutcome)
         } catch {
             let cancelled = error is CancellationError || activeLoad != load
             await attempt.finish(cancelled ? .cancelled : .failed(reason: .persistence))
@@ -358,19 +358,17 @@ public final class PlanModel {
         defer {
             if activeLoad == load { isAnalysing = false }
         }
-        let settings: [UUID: ProgressionSettings]
-        let settingsLoaded: Bool
-        do {
-            settings = try await progression.allProgressionSettings()
-            settingsLoaded = true
-        } catch {
-            settingsLoaded = false
-            settings = [:]
-            errorMessage = L10n.text("Some exercise settings could not be read, so this analysis may be incomplete.")
-        }
+        let settingsRead = await analysisSettings()
+        let settings = settingsRead.values
+        let settingsLoaded = settingsRead.loaded
+        var cancelled = settingsRead.cancelled
         let exercises = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let calendar = calendar
-        let loadedRoutines = await analysisRoutines()
+        let loadedRoutines: [Routine]?
+        do { loadedRoutines = try await analysisRoutines() } catch {
+            cancelled = cancelled || error is CancellationError || Task.isCancelled
+            loadedRoutines = nil
+        }
         let routines = loadedRoutines ?? []
         let (runReading, eligibleRuns) = await SourceReader(sources: runSources).readPlanRuns(
             from: start, to: now, choices: activityMatchChoices().runs
@@ -448,7 +446,8 @@ public final class PlanModel {
         weeksSinceDeload = analysis.weeksSinceDeload
         lastRecoveryKind = analysis.lastRecoveryKind
         stalledLifts = analysis.liftsToUnblock
-        analysisComplete = settingsLoaded && loadedRoutines != nil && !runReadFailed
+        let complete = settingsLoaded && loadedRoutines != nil && !runReadFailed
+        analysisOutcome = cancelled || Task.isCancelled ? .cancelled : complete ? .succeeded : .partial
     }
 
     private func makeSkillGoalRows(routines: [Routine], sessions: [StrengthSession]) -> [SkillGoalRow] {

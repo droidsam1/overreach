@@ -69,8 +69,22 @@ extension PlanModel {
         return L10n.format("Exercises: {1}", names.joined(separator: " · "))
     }
 
-    func analysisRoutines() async -> [Routine]? {
-        do { return try await routines?.allRoutines() ?? [] } catch { return nil }
+    struct SettingsRead {
+        let values: [UUID: ProgressionSettings]
+        let loaded: Bool
+        let cancelled: Bool
+    }
+
+    func analysisSettings() async -> SettingsRead {
+        do { let values = try await progression.allProgressionSettings()
+            return SettingsRead(values: values, loaded: true, cancelled: false) } catch {
+            errorMessage = L10n.text("Some exercise settings could not be read, so this analysis may be incomplete.")
+            return SettingsRead(values: [:], loaded: false, cancelled: error is CancellationError || Task.isCancelled)
+        }
+    }
+
+    func analysisRoutines() async throws -> [Routine] {
+        try await routines?.allRoutines() ?? []
     }
 
     public func loadCalendarRoutines() async {
