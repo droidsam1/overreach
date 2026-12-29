@@ -145,7 +145,8 @@ extension TodayModel {
 
     /// Recent workouts feed the readiness explanation, the deload and the strength option; History lists them.
     public var trainingReadNote: String? {
-        trainingReadFailed ? L10n.text("Some recent workouts could not be loaded.") : nil
+        if assessmentFailed { return L10n.text("Calculation error") }
+        return trainingReadFailed ? L10n.text("Some recent workouts could not be loaded.") : nil
     }
 
     /// The signal tiles of the hero: at most three, chosen by `TodaySignal.signals`. Empty until a load finishes.

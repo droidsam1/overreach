@@ -101,6 +101,17 @@ public final class DiagnosticsModel {
         case .restAlert: L10n.text("Rest alert")
         case .planPreview: L10n.text("Plan preview")
         case .planImport: L10n.text("Plan import")
+        default: trainingTitle(operation)
+        }
+    }
+
+    private static func trainingTitle(_ operation: DiagnosticOperation) -> String {
+        switch operation {
+        case .trainingMetrics: L10n.text("Training metrics")
+        case .trainingRuns: L10n.text("Training runs")
+        case .trainingHistory: L10n.text("Training history")
+        case .trainingCheckIn: L10n.text("Training check-in")
+        default: L10n.text("Training assessment")
         }
     }
 
@@ -128,6 +139,8 @@ public final class DiagnosticsModel {
         case .unknown: L10n.text("Unknown error")
         case .invalidPlan: L10n.text("Invalid plan")
         case .missingRoutine: L10n.text("Missing routine")
+        case .missingInputs: L10n.text("Missing inputs")
+        case .calculation: L10n.text("Calculation error")
         }
     }
 }

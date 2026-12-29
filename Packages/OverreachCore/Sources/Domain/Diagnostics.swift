@@ -10,13 +10,14 @@ public enum DiagnosticOperation: String, Codable, CaseIterable, Sendable {
     case garminCredentials, garminRequest, garminParsing, garminPersistence
     case healthAuthorization, healthDelete
     case planPreview, planImport
+    case trainingMetrics, trainingRuns, trainingHistory, trainingCheckIn
 }
 
 /// Why an operation failed. Callers map errors to a case; error text is never stored.
 public enum DiagnosticFailure: String, Codable, CaseIterable, Sendable {
     case notConfigured, unauthorized, permissionDenied, rateLimited, transport, decoding, persistence
     case unavailable, unknown
-    case invalidPlan, missingRoutine
+    case invalidPlan, missingRoutine, missingInputs, calculation
 }
 
 public enum DiagnosticOutcome: Codable, Hashable, Sendable {
@@ -111,5 +112,20 @@ public extension DiagnosticFailure {
         case .rateLimited, .unauthorized, .permissionDenied: true
         default: false
         }
+    }
+}
+
+/// Correlates the reads and assessment of one refresh without retaining source content.
+public struct DiagnosticTrace: Sendable {
+    public let id: UUID
+    private let sink: any DiagnosticSink
+
+    public init(sink: any DiagnosticSink, id: UUID = UUID()) {
+        self.id = id
+        self.sink = sink
+    }
+
+    public func record(_ operation: DiagnosticOperation, _ outcome: DiagnosticOutcome) async {
+        await DiagnosticAttempt(operation, sink: sink, id: id).finish(outcome)
     }
 }

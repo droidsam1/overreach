@@ -30,7 +30,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 13. [#1012](https://github.com/droidsam1/overreach/issues/1012) — Define a prospective check of coaching outcomes.
 14. [#1010](https://github.com/droidsam1/overreach/issues/1010) — Recheck the 48 coaching decisions after the fixes.
 15. [#1061](https://github.com/droidsam1/overreach/issues/1061) — Add the diagnostics rule to the coding standards.
-16. [#730](https://github.com/droidsam1/overreach/issues/730) — Explain Today and training assessment failures.
 17. [#731](https://github.com/droidsam1/overreach/issues/731) — Trace workout drafts, completion and rest alerts.
 18. [#732](https://github.com/droidsam1/overreach/issues/732) — Trace plan and routine operations.
 19. [#733](https://github.com/droidsam1/overreach/issues/733) — Trace History, Exercises and Trends failures.
