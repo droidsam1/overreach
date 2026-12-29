@@ -148,3 +148,59 @@ returns and does not establish a minimum useful dose for an individual. Logged f
 average working sets over the configured window, counting primary sets as one and secondary
 sets as half. Missing mappings suppress shortfall cues. Planned rotation estimates are labelled
 as plans and respect declared specialization and maintenance scope.
+## The Muscle Ladder crosswalk (2026-12-29)
+
+Scope: chapter topics from the [licensed catalogue contents](https://www.perlego.com/book/5391111/the-muscle-ladder-get-jacked-using-science-pdf)
+and [Nippard's public book description](https://jeffnippard.com/pages/the-muscle-ladder). The latter describes
+flexible plans, technique demonstrations and nutrition guidance. We read the public descriptions and contents,
+and the author's public [training overview](https://www.youtube.com/watch?v=71op1DQ2gyo) description.
+We did not review the full book or its programs. The applications below are our interpretations of the topics,
+not claims about the author's exact prescriptions. Chapter numbers follow the 2024 catalogue.
+
+| Chapter / topic | App decision or limit |
+| --- | --- |
+| 1 · Framework | Focus is resolved from exercise, session and block settings. The ladder's ordering is a coaching framework, not an app scoring system. |
+| 2 · Sustainability | Shorter-session and maintenance previews preserve chosen work and expose the reduced dose. A feasible schedule takes priority over maximizing sets. |
+| 3 · Mindset | Today offers choices and respects user decisions. The app does not infer motivation or psychological state from missed sessions. |
+| 4 · Technique | Exercise selection and logging cannot assess form or pain from reps. No technique quality score is inferred. |
+| 5 · Selection | Exercise profiles influence default rep schemes; explicit prescriptions take precedence. No universal best exercise is ranked. |
+| 6 · Effort | Focus prescriptions suggest RPE; progression uses reported effort where required. Failure is optional and exact RPE defaults are heuristics. |
+| 7 · Progression | ProgressionTargets compares eligible exposures with targets. Stall advice considers known weekly volume and recovery before suggesting more work. |
+| 8 · Volume | Muscle balance uses logged fractional sets and mapping coverage. Review points are heuristics and maintenance intent can suppress increases. |
+| 9 · Splits and frequency | Plan reviews the distribution of work and allows fewer sessions with a dose preview. Frequency alone cannot establish equal weekly work. |
+| 10 · Load and repetitions | FocusPrescription supplies goal-specific ranges; ExerciseProgressionDefaults varies defaults by profile. Heavy strength practice has a specificity rationale. |
+| 11 · Rest | RestPrescription resolves explicit rest first, then focus and exercise profile. Timers are adjustable starting points. |
+| 12 · Advanced methods | Paired sets are optional and preserve same-exercise recovery. No general requirement for failure, drop sets or other advanced methods is inferred. |
+| 13 · Periodization | BlockAdvisor offers continuation and optional variation; calendar review points and fatigue-driven deloads have distinct meanings. |
+| 14 · Nutrition, cardio and supplements | Running and lifting context informs recovery planning. Nutrition and supplement prescriptions are outside the deterministic lifting engine. |
+| 15 · Program structure | PlanAnalysis combines declared blocks, inferred history and balance findings. Imported or suggested plans require user acceptance. |
+
+### Research comparison
+
+The [ACSM 2026 overview](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/) supports consistent training,
+heavier loads for strength and higher weekly volume for hypertrophy. Its healthy-adult scope limits extrapolation
+to individual hybrid athletes. The [IUSCA 2021 position stand](https://journal.iusca.org/index.php/Journal/article/download/81/140/5323)
+provides athletic-population guidance on volume, exercise selection, frequency and rest. Neither validates our
+exact default ranges or review thresholds. Both allow practical variation.
+
+The [Pelland volume/frequency meta-regression](https://pubmed.ncbi.nlm.nih.gov/41343037/) abstract supports
+fractional counting as an analytical approach and finds diminishing returns. The [Robinson effort
+meta-regressions](https://pubmed.ncbi.nlm.nih.gov/38970765/) abstract associates closer estimated failure with
+hypertrophy, with uncertainty about exact RIR. The [Singer rest review](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2024.1429789/full)
+finds a small possible advantage for longer rests. These findings do not establish an individual optimum.
+The [concurrent-training review](https://link.springer.com/article/10.1007/s40279-021-01587-7) found no clear
+average impairment of maximal strength or hypertrophy, with more concern for explosive strength in the same
+session. The [ISSN protein stand](https://link.springer.com/article/10.1186/S12970-017-0177-8) discusses protein
+intake for exercising people. Neither source supplies a personalized nutrition prescription here.
+
+### Trace and counterexample
+
+PlanModel calls PlanAnalysis.run, which calls FocusBalance.findings with the athlete profile and exposure index.
+A strength goal with no recent heavy exposure on a priority lift can produce a review finding. For example,
+three weeks of light accessories do not satisfy the heavy-exposure check, even if they provide substantial
+muscle volume. Conversely, a hypertrophy goal does not require the same heavy-lift finding. The 21-day window
+is a configurable heuristic. PlanAnalysis also calls BlockAdvisor for suggestions, and
+WorkoutModel preparation uses focus defaults while DraftExercise.summary resolves rest through
+RestPrescription. An explicitly chosen 60-second rest wins over the 120-second multi-joint default, even
+though longer rest may help preserve repetitions. The user can change it after reviewing the trade-off.
+No stored schema, localization or recommendation behavior changes in this documentation pass.
