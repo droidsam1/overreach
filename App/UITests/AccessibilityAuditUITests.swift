@@ -174,6 +174,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     private struct AllowedFinding: Decodable {
         let issue: String
         let reason: String
+        let maximumCount: Int?
     }
 
     private func report(_ app: XCUIApplication, screen: String, config: String) {
@@ -192,10 +193,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                 try app.performAccessibilityAudit(for: .all) { issue in
                     let element = issue.element
                     let identity: String
-                    if issue.auditType.rawValue == 1 {
-                        // XCTest attributes the same contrast failure to varying nearby elements.
-                        identity = "unattributed:Contrast failed for element"
-                    } else if let id = element?.identifier, !id.isEmpty {
+                    if let id = element?.identifier, !id.isEmpty {
                         identity = "id:" + id.replacingOccurrences(
                             of: "[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}",
                             with: "{uuid}", options: .regularExpression
@@ -217,9 +215,13 @@ final class AccessibilityAuditUITests: XCTestCase {
             }
         }
         XCTAssertTrue(completed, "Accessibility audit did not complete: \(identifier)")
+        let counts = Dictionary(grouping: findings, by: { $0 }).mapValues(\.count)
         for finding in findings {
             if let entry = allowed[finding], entry.issue.hasPrefix("https://github.com/droidsam1/overreach/issues/"),
                !entry.reason.isEmpty {
+                if let maximum = entry.maximumCount, let count = counts[finding], count > maximum {
+                    XCTFail("Accessibility finding exceeded observed count: \(finding) (\(count) > \(maximum))")
+                }
                 print("ACCESSIBILITY_ALLOWLISTED: \(finding) \(entry.issue)")
             } else {
                 print("ACCESSIBILITY_FINDING: \(finding)")
