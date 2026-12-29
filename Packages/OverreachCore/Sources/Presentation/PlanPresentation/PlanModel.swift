@@ -397,7 +397,7 @@ public final class PlanModel {
         recentRuns = runs
         recentRunHistoryComplete = runReading.didRead && !runReading.failed
         let runReadFailed = runReading.failed
-        let recordings = (try? await recordedStrength?.strengthActivities(from: start, to: now)) ?? []
+        let recordings = await recordedStrength?.strengthActivities(from: start, to: now) ?? []
         let (analysis, blockProgress) = await Task.detached(priority: .userInitiated) {
             let analysis = PlanAnalysis.run(
                 profile: profile, sessions: sessions.filter { $0.startedAt >= start },
@@ -448,7 +448,7 @@ public final class PlanModel {
         weeksSinceDeload = analysis.weeksSinceDeload
         lastRecoveryKind = analysis.lastRecoveryKind
         stalledLifts = analysis.liftsToUnblock
-        analysisComplete = settingsLoaded && loadedRoutines != nil
+        analysisComplete = settingsLoaded && loadedRoutines != nil && !runReadFailed
     }
 
     private func makeSkillGoalRows(routines: [Routine], sessions: [StrengthSession]) -> [SkillGoalRow] {

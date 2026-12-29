@@ -13,15 +13,24 @@ private struct UnreadableSettings: ProgressionSettingsRepository {
     func allProgressionSettings() async throws -> [UUID: ProgressionSettings] { throw ReadFailed() }
 }
 
+private actor ReadJournal: DiagnosticSink {
+    private var entries: [DiagnosticEvent] = []
+    func record(_ event: DiagnosticEvent) { entries.append(event) }
+    func events() -> [DiagnosticEvent] { entries }
+}
+
 @MainActor
 @Suite("PlanModel read failures")
 struct PlanReadFailureTests {
     @Test func warnsWhenTheAnalysisLacksExerciseSettings() async {
         let store = TestStore()
-        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: UnreadableSettings())
+        let journal = ReadJournal()
+        let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: UnreadableSettings(),
+                              diagnostics: journal)
 
         await model.load()
 
+        #expect(await journal.events().contains { $0.operation == .planLoad && $0.outcome == .partial })
         #expect(model.errorMessage == "Some exercise settings could not be read, so this analysis may be incomplete.")
     }
 }
