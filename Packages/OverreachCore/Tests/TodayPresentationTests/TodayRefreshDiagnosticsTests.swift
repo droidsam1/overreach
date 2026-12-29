@@ -1,0 +1,52 @@
+import Domain
+import Foundation
+import Testing
+import TodayPresentation
+
+private actor TodayRefreshJournal: DiagnosticSink {
+    private(set) var events: [DiagnosticEvent] = []
+    func record(_ event: DiagnosticEvent) { events.append(event) }
+}
+
+private struct InvalidRecoverySource: MetricsSource {
+    let kind = DataSourceKind.garmin
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+        var day = DailyMetrics(day: range.upperBound, sources: [kind])
+        day.sleepSeconds = .nan
+        return [day]
+    }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
+}
+
+@MainActor
+@Suite("Today refresh diagnostics")
+struct TodayRefreshDiagnosticsTests {
+    @Test func calculationFailureRoutesToItsOwnAttempt() async {
+        let journal = TodayRefreshJournal()
+        let model = TodayModel(sources: [InvalidRecoverySource()], diagnostics: journal)
+        await model.load()
+        let events = await journal.events
+        #expect(model.nextAction == .retry)
+        #expect(model.trainingReadNote != nil)
+        #expect(model.diagnosticAttemptID != nil)
+        #expect(events.contains {
+            $0.attemptID == model.diagnosticAttemptID && $0.operation == .trainingAssessment
+                && $0.outcome == .failed(reason: .calculation)
+        })
+    }
+
+    @Test func cancelledRefreshDoesNotReplaceTheNotice() async {
+        let journal = TodayRefreshJournal()
+        let model = TodayModel(sources: [InvalidRecoverySource()], diagnostics: journal)
+        await model.load()
+        let previous = model.diagnosticAttemptID
+        let task = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            await model.load()
+        }
+        await task.value
+        #expect(model.diagnosticAttemptID == previous)
+        #expect(await journal.events.contains { $0.operation == .trainingAssessment && $0.outcome == .cancelled })
+    }
+}

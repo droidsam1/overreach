@@ -114,7 +114,7 @@ public struct TrainingRecordLoader: Sendable {
     public func load(
         now: Date, profile: AthleteProfile?, exportFrom: CalendarDay? = nil,
         settings: ReadinessRules.Settings = .init(), activityMatchChoices: ActivityMatchChoices = .init(),
-        calendar: Calendar = .current
+        calendar: Calendar = .current, diagnostics: DiagnosticTrace? = nil
     ) async -> Snapshot {
         let today = CalendarDay(now, calendar: calendar)
         let stressStart = today.adding(days: -(RecoveryTrend.stressWindowDays - 1), calendar: calendar)
@@ -150,6 +150,7 @@ public struct TrainingRecordLoader: Sendable {
         async let walks = readMovement(today: today, exportFrom: exportFrom, calendar: calendar)
 
         let reading = await allMetrics
+        await diagnostics?.record(.trainingMetrics, reading.diagnosticOutcome(isEmpty: reading.value.isEmpty))
         let metrics = SourceReader.mergedDailyMetrics(reading)
         let historyMetrics = metrics.value.filter { metricsRange.contains($0.day) }
         let activity = await walks
@@ -164,7 +165,10 @@ public struct TrainingRecordLoader: Sendable {
         )
         let (sessions, exercises, progression, routines) = await (logged, catalog, stored, templates)
         let (runReading, strength) = await (runs, recordings)
+        await diagnostics?.record(.trainingRuns, runReading.diagnosticOutcome(isEmpty: runReading.value.isEmpty))
+
         let checkInReading = await checkIns
+        await diagnostics?.record(.trainingCheckIn, checkInReading.outcome)
         let history = checkInReading.history
         let checkIn = checkInReading.current
         let recent = history.filter { (stressStart...today).contains($0.day) } + (checkIn.map { [$0] } ?? [])
@@ -184,6 +188,12 @@ public struct TrainingRecordLoader: Sendable {
         let reportingFailed = reporting != nil && unreadable == nil
         let sessionsFailed = (workouts != nil && sessions == nil) || reportingFailed || (unreadable?.sessions ?? 0) > 0
         let settingsFailed = self.progression != nil && progression == nil
+        let historyFailed = sessionsFailed || settingsFailed || (self.exercises != nil && exercises == nil)
+            || (self.routines != nil && routines == nil)
+            || (unreadable?.exercises ?? 0) > 0 || (unreadable?.routines ?? 0) > 0
+        await diagnostics?.record(.trainingHistory, Task.isCancelled ? .cancelled :
+            historyFailed ? .failed(reason: .persistence) : .succeeded)
+
         return Snapshot(
             record: record, walkOriginals: walkOriginals,
             runOriginals: runReading.value, strengthOriginals: strength ?? [],
@@ -245,6 +255,16 @@ public struct TrainingRecordLoader: Sendable {
         let current: CheckIn?
         let historyFailed: Bool
         let currentAvailability: CheckInAvailability
+
+        var outcome: DiagnosticOutcome {
+            if Task.isCancelled { return .cancelled }
+            if historyFailed {
+                return currentAvailability == .available
+                    ? .usedFallback(reason: .persistence) : .failed(reason: .persistence)
+            }
+            if currentAvailability == .unconfigured { return .empty }
+            return current == nil && history.isEmpty ? .empty : .succeeded
+        }
     }
 
     private func readCheckIns(in range: ClosedRange<CalendarDay>) async -> CheckInReading {
@@ -321,5 +341,13 @@ public struct TrainingRecordLoader: Sendable {
         for entry in history { steps[entry.day] = entry.steps ?? steps[entry.day] }
         let days = Set(steps.keys).union(walksByDay.keys)
         return days.sorted().map { DailyActivity(day: $0, steps: steps[$0], walks: walksByDay[$0] ?? []) }
+    }
+}
+
+private extension SourceReading {
+    func diagnosticOutcome(isEmpty: Bool) -> DiagnosticOutcome {
+        if Task.isCancelled { return .cancelled }
+        if failed { return didRead ? .partial : .failed(reason: .unavailable) }
+        return isEmpty ? .empty : .succeeded
     }
 }

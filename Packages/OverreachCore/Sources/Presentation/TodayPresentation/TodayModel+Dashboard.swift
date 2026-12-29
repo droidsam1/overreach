@@ -127,6 +127,7 @@ extension TodayModel {
 
     private var baseAction: NextAction {
         guard loadedDay != nil else { return .loading }
+        if assessmentFailed { return .retry }
         if symptomAdvice != nil { return .rest }
         if showsCheckIn, suggestedContextQuestion != nil { return .checkIn }
         if readinessLevel == .red { return .rest }

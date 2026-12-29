@@ -199,6 +199,7 @@ struct RootView: View {
             onConnectGarmin: { garminModel.start() },
             recoveryHistory: { PlanProgressView(model: planModel) }
         )
+        .diagnostics { showDiagnostics(.attempt($0)) }
         .weatherForecast(forecastModel, onDiagnostics: { showDiagnostics(.attempt($0)) }, settings: {
             if let weatherSettings = container.makeWeatherSettingsModel() {
                 WeatherSettingsView(model: weatherSettings, onDiagnostics: { showDiagnostics(.attempt($0)) })

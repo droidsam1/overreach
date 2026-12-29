@@ -4208,6 +4208,23 @@
         }
       }
     },
+    "Calculation error": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de cálculo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erro de cálculo"
+          }
+        }
+      }
+    },
     "Calendar": {
       "extractionState": "manual",
       "localizations": {
@@ -18246,6 +18263,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sesións pendentes que non se recuperarán"
+          }
+        }
+      }
+    },
+    "Missing inputs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan datos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan datos"
           }
         }
       }
@@ -36490,6 +36524,40 @@
         }
       }
     },
+    "Training check-in": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro de sensaciones"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rexistro de sensacións"
+          }
+        }
+      }
+    },
+    "Training history": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de adestramento"
+          }
+        }
+      }
+    },
     "Training intensity": {
       "extractionState": "manual",
       "localizations": {
@@ -36558,6 +36626,23 @@
         }
       }
     },
+    "Training metrics": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Métricas de entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Métricas de adestramento"
+          }
+        }
+      }
+    },
     "Training profile": {
       "extractionState": "manual",
       "localizations": {
@@ -36571,6 +36656,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Perfil de adestramento"
+          }
+        }
+      }
+    },
+    "Training runs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras de entrenamiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras de adestramento"
           }
         }
       }
