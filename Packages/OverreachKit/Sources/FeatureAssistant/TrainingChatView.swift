@@ -148,6 +148,7 @@ struct TrainingChatView: View {
             Button("Review plan import") {
                 Task { await chat.planner?.preview(reply) }
             }
+            .disabled(chat.planner?.isPreparingPreview == true)
         } else if let correction = plan.correction {
             Button("Use the correction as your next message") {
                 question = correction

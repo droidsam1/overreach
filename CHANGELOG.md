@@ -77,7 +77,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 - Today's check-in card leaves once answered, so the other questions below it can show. A button at the top of
   Today edits the check-in.
+- Opening a plan shows a single preview that closes after saving or cancelling. Diagnostics records plan checks
+  and saves, and keeps the latest repeated Apple Health permission denial for each operation.
 - Changing a setting or your plan on one screen no longer overwrites a change just made on another (#1055).
+- A light workout keeps its lighter loads when targets are rebuilt: changing focus or settings, adding or substituting an
+  exercise, also after reopening the app (#1073).
 - The hybrid calendar shows completed lifts and missed assignments using the same rules as the week strip (#952).
 - A strength workout recorded by a watch on a day with no planned lift no longer reads as unlogged rest, and the
   Today and Plan week strips and the hybrid calendar show it alike, together with any recorded run (#951).

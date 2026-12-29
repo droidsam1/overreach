@@ -90,6 +90,35 @@ struct EffortAndStatusTests {
         #expect(summary.stallSuggestions.first?.hasSuffix("(coaching heuristic)") == true)
     }
 
+    @Test func workoutShowsLoggedVolumeBesideTheOptionalSet() async throws {
+        let calendar = Calendar.current
+        let week = try #require(calendar.dateInterval(of: .weekOfYear, for: now))
+        let prior = try #require(calendar.dateInterval(of: .weekOfYear, for: week.start.addingTimeInterval(-1)))
+        let accessory = Exercise(name: "Fly", primaryMuscles: [.chest])
+        let volume = StrengthSession(
+            name: "Volume", startedAt: prior.start.addingTimeInterval(60),
+            endedAt: prior.start.addingTimeInterval(3600),
+            entries: [ExerciseEntry(exerciseID: accessory.id,
+                                    sets: Array(repeating: WorkoutSet(weightKg: 20, reps: 8), count: 21))]
+        )
+        let history = (0..<6).map { session(daysAgo: Double(35 - $0 * 3), weight: 60, reps: [10, 10, 10]) }
+            + (0..<3).map { session(daysAgo: Double(9 - $0 * 3), weight: 60, reps: [10, 10, 9]) }
+        let completed = history.map { session in
+            var completed = session
+            completed.endedAt = session.startedAt.addingTimeInterval(60)
+            return completed
+        } + [volume]
+        let store = TestStore(exercises: [bench, accessory], sessions: completed)
+        let fixedNow = now
+        let model = WorkoutModel(workouts: store, exercises: store, progression: store, profiles: store,
+                                 clock: { fixedNow })
+        await model.load()
+        model.start()
+        await model.add(exerciseID: bench.id)
+        let summary = try #require(model.exercises.first).summary(format: format)
+        #expect(summary.stallSuggestions.contains { $0.contains("fractional sets") && $0.contains("coaching range") })
+    }
+
     @Test func progressIsExplainedToo() async throws {
         let history = (0..<6).map { session(daysAgo: Double(30 - $0 * 3), weight: 60, reps: [10, 10, 10]) }
             + (0..<3).map { session(daysAgo: Double(9 - $0 * 3), weight: 65, reps: [10, 10, 10]) }

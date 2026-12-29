@@ -51,3 +51,22 @@ private actor RecordingSink: DiagnosticSink {
     let expected = DiagnosticEvent(attemptID: attempt.id, operation: .weatherForecast, outcome: .empty, date: now)
     #expect(await sink.events == [expected])
 }
+
+@Test func diagnosticsKeepOnlyTheLatestIdenticalHealthDenialPerOperation() {
+    func denied(_ operation: DiagnosticOperation, ago: TimeInterval) -> DiagnosticEvent {
+        DiagnosticEvent(attemptID: UUID(), operation: operation, outcome: .failed(reason: .permissionDenied),
+                        date: now - ago)
+    }
+    let unrelated = denied(.weatherSetup, ago: 5)
+    let other = DiagnosticEvent(attemptID: UUID(), operation: .healthRead, outcome: .empty, date: now - 4)
+    let write = denied(.healthWrite, ago: 3)
+    let read = denied(.healthRead, ago: 2)
+    let retry = denied(.weatherSetup, ago: 1)
+    let events = [
+        denied(.healthRead, ago: 7), denied(.healthWrite, ago: 6), unrelated, other, write, read, retry,
+        denied(.healthRead, ago: 15), denied(.healthRead, ago: -2 * 86_400),
+    ]
+    let bounded = DiagnosticRetention.bounded(events, now: now)
+    #expect(bounded.events == [unrelated, other, write, read, retry])
+    #expect(DiagnosticRetention.decode(bounded.data) == bounded.events)
+}

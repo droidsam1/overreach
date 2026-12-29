@@ -59,7 +59,7 @@ struct RootView: View {
     @State private var onboardingDestination: OnboardingDestination?
     @State private var showsStrongImport = false
     @State var showsSettings = false
-    @State private var planDocumentRetryToken = 0
+    @State private var checkedLaunchOffers = false
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system
     @Environment(\.scenePhase) private var scenePhase
     private let container: AppContainer
@@ -82,6 +82,7 @@ struct RootView: View {
         _recoveryModel = State(initialValue: container.makeRecoveryProgressModel())
         _workoutModel = State(initialValue: container.makeWorkoutModel())
         _selectedTab = State(initialValue: .today)
+        _showsSettings = State(initialValue: AppContainer.testsPlanFiles)
         _routinesModel = State(initialValue: container.makeRoutinesModel())
         _historyModel = State(initialValue: container.makeHistoryModel())
         _planModel = State(initialValue: container.makePlanModel())
@@ -274,8 +275,22 @@ struct RootView: View {
     }
 
     var body: some View {
-        PlanDocumentHost(container: container, importer: planImportModel, retryToken: $planDocumentRetryToken) {
-            appContent
+        PlanDocumentHost(
+            container: container, importer: planImportModel,
+            blocked: !checkedLaunchOffers || onboardingModel.isPresented || whatsNewModel.isPresented
+                || backupModel.isOfferingRestore || garminModel.isPresented || workoutReview != nil,
+            onImport: {
+                await planModel.load()
+                await routinesModel.load()
+                await todayModel.load()
+            },
+            content: { appContent }
+        )
+        .onChange(of: planImportModel.isShowingPreview) {
+            if showsSettings && !planImportModel.isShowingPreview { Task { await diagnosticsModel.load() } }
+        }
+        .onChange(of: planImportModel.errorMessage) {
+            if showsSettings && planImportModel.errorMessage == nil { Task { await diagnosticsModel.load() } }
         }
     }
 
@@ -299,10 +314,10 @@ struct RootView: View {
             } else if !backupModel.isOfferingRestore {
                 await whatsNewModel.checkAtLaunch()
             }
+            checkedLaunchOffers = true
         }
         .sheet(isPresented: $whatsNewModel.isPresented, onDismiss: {
             Task { await whatsNewModel.markCurrentAsSeen() }
-            planDocumentRetryToken += 1
         }) {
             WhatsNewView(model: whatsNewModel)
         }
@@ -373,9 +388,6 @@ struct RootView: View {
                 Text(message)
             }
         }
-        .onChange(of: garminModel.isPresented) {
-            if !garminModel.isPresented { planDocumentRetryToken += 1 }
-        }
     }
     private var settings: some View {
         SettingsView(
@@ -430,101 +442,4 @@ struct RootView: View {
             backupModel.requestFolderChoice()
         }
     }
-}
-
-private struct PlanDocumentHost<Content: View>: View {
-    let container: AppContainer
-    let importer: PlanImportModel
-    @Binding var retryToken: Int
-    @ViewBuilder let content: Content
-    @State private var queuedURLs: [URL] = []
-    @State private var isShowingPreview = false
-    @State private var error: String?
-    @AppStorage(PlanImportModel.clipboardBannerPreferenceKey) private var clipboardBannerEnabled = false
-    @State private var clipboardBanner = false
-    @Environment(\.scenePhase) private var scenePhase
-
-    var body: some View {
-        content
-            .task {
-                queuedURLs.append(contentsOf: container.takePlanDocuments())
-                await presentNext()
-            }
-            .onOpenURL { url in
-                queuedURLs.append(url)
-                Task { await presentNext() }
-            }
-            .onChange(of: retryToken) { Task { await presentNext() } }
-            .onChange(of: scenePhase) { _, phase in
-                guard phase == .active else { return }
-                if UserDefaults.standard.string(forKey: PlanImportModel.pendingIntentKindKey) != nil {
-                    Task { await consumeShortcutRequest() }
-                    return
-                }
-                guard clipboardBannerEnabled else { return }
-                clipboardBanner = UIPasteboard.general.string.map(PlanImportModel.isPlanText) ?? false
-            }
-            .overlay(alignment: .top) {
-                if clipboardBanner {
-                    Button("Reply ready to import") {
-                        clipboardBanner = false
-                        Task { await importer.readClipboard(UIPasteboard.general.string); isShowingPreview = true }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .padding()
-                }
-            }
-            .sheet(isPresented: $isShowingPreview, onDismiss: previewDismissed) {
-                PlanImportPreviewView(model: importer)
-            }
-            .alert("Could not open that file.", isPresented: Binding(
-                get: { error != nil }, set: { if !$0 { error = nil } }
-            )) {
-                Button("OK", role: .cancel) { error = nil }
-            } message: { Text(error ?? "") }
-            .onChange(of: importer.preview) {
-                if importer.preview != nil { isShowingPreview = true }
-            }
-    }
-
-    @MainActor private func consumeShortcutRequest() async {
-        guard let kind = UserDefaults.standard.string(forKey: PlanImportModel.pendingIntentKindKey) else { return }
-        UserDefaults.standard.removeObject(forKey: PlanImportModel.pendingIntentKindKey)
-        if kind == PlanImportModel.clipboardIntentKind {
-            await importer.readClipboard(UIPasteboard.general.string)
-        } else if let path = UserDefaults.standard.string(forKey: PlanImportModel.pendingIntentFilePathKey) {
-            UserDefaults.standard.removeObject(forKey: PlanImportModel.pendingIntentFilePathKey)
-            defer { try? FileManager.default.removeItem(atPath: path) }
-            if let data = try? Data(contentsOf: URL(fileURLWithPath: path)) {
-                await importer.read(fileData: data)
-            } else {
-                importer.fileCouldNotBeOpened()
-            }
-        }
-        isShowingPreview = true
-    }
-
-    @MainActor private func presentNext() async {
-        guard !queuedURLs.isEmpty, !isShowingPreview, !importer.isShowingPreview else { return }
-        let url = queuedURLs.removeFirst()
-        let accessing = url.startAccessingSecurityScopedResource()
-        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let values = try url.resourceValues(forKeys: [.fileSizeKey])
-            guard let size = values.fileSize, size > 0, size <= PlanImportModel.maximumFileBytes else {
-                error = "Choose a non-empty plan file smaller than 1 MB."
-                return
-            }
-            let data = try Data(contentsOf: url, options: .mappedIfSafe)
-            guard await importer.read(fileData: data, filenameExtension: url.pathExtension) else {
-                error = "This file is not an Overreach plan. Choose a .overreach file or JSON with its format."
-                return
-            }
-            isShowingPreview = true
-        } catch {
-            self.error = "Could not read this file. Try opening it again."
-        }
-    }
-
-    private func previewDismissed() { Task { await presentNext() } }
 }

@@ -322,7 +322,7 @@ public enum ContextPackBuilder {
         let statuses = Dictionary(
             LiftStatus.assessAll(
                 index: ExposureIndex(sessions: history), exercises: byID,
-                stored: input.settings, routines: input.routines, now: now
+                stored: input.settings, routines: input.routines, now: now, calendar: calendar, profile: input.profile
             ).map { lift in
                 let excludedStall = lift.isStalled && currentIDs?.contains(lift.exerciseID) == false
                 return (lift.exerciseID, excludedStall ? ExerciseStatus.notEnoughData : lift.status)

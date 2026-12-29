@@ -1446,23 +1446,6 @@
         }
       }
     },
-    "Add a set: {1} weekly sets is on the low side for this muscle.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añade una serie: {1} series semanales es poco para este músculo."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Engade unha serie: {1} series semanais é pouco para este músculo."
-          }
-        }
-      }
-    },
     "Add an exercise to see its target from your history.": {
       "extractionState": "manual",
       "localizations": {
@@ -6452,6 +6435,23 @@
         }
       }
     },
+    "Consider adding a set: {1} fractional sets for this muscle in the last complete week (logged direct and indirect work), below the coaching range of {2}–{3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera añadir una serie. Este músculo registró {1} series fraccionadas en la última semana completa (trabajo directo e indirecto), por debajo del rango orientativo de {2}–{3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera engadir unha serie. Este músculo rexistrou {1} series fraccionadas na última semana completa (traballo directo e indirecto), por baixo do rango orientativo de {2}–{3}."
+          }
+        }
+      }
+    },
     "Consider including a horizontal pull.": {
       "extractionState": "manual",
       "localizations": {
@@ -6516,6 +6516,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Considera correr no interior ou aprazar esta carreira opcional"
+          }
+        }
+      }
+    },
+    "Consider removing a set: {1} fractional sets for this muscle in the last complete week (logged direct and indirect work), above the coaching range of {2}–{3}. Fatigue may contribute.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera quitar una serie. Este músculo registró {1} series fraccionadas en la última semana completa (trabajo directo e indirecto), por encima del rango orientativo de {2}–{3}. La fatiga puede influir."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera retirar unha serie. Este músculo rexistrou {1} series fraccionadas na última semana completa (traballo directo e indirecto), por riba do rango orientativo de {2}–{3}. A fatiga pode influír."
           }
         }
       }
@@ -7421,6 +7438,23 @@
         }
       }
     },
+    "Could not read the plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer el plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido ler o plan"
+          }
+        }
+      }
+    },
     "Could not read this file. Check that it is a CSV exported from Strong.": {
       "extractionState": "manual",
       "localizations": {
@@ -7434,23 +7468,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puido ler este ficheiro. Comproba que sexa un CSV exportado desde Strong."
-          }
-        }
-      }
-    },
-    "Could not read this file. Try opening it again.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo leer este archivo. Prueba a abrirlo de nuevo."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non se puido ler este ficheiro. Tenta abrilo de novo."
           }
         }
       }
@@ -7672,6 +7689,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puideron gardar os músculos."
+          }
+        }
+      }
+    },
+    "Could not save the plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido gardar o plan"
           }
         }
       }
@@ -15037,6 +15071,23 @@
         }
       }
     },
+    "Invalid plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan no válido"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan non válido"
+          }
+        }
+      }
+    },
     "Invalid value in {1}: {2}.": {
       "extractionState": "manual",
       "localizations": {
@@ -18212,6 +18263,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ciclos naturais ausentes ou irregulares."
+          }
+        }
+      }
+    },
+    "Missing routine": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta una rutina"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta unha rutina"
           }
         }
       }
@@ -23451,6 +23519,40 @@
         }
       }
     },
+    "Plan import": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importación del plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importación do plan"
+          }
+        }
+      }
+    },
+    "Plan imported": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan importado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan importado"
+          }
+        }
+      }
+    },
     "Plan my next block": {
       "extractionState": "manual",
       "localizations": {
@@ -23464,6 +23566,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planificar o meu próximo bloque"
+          }
+        }
+      }
+    },
+    "Plan preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa del plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa do plan"
           }
         }
       }
@@ -25270,6 +25389,23 @@
         }
       }
     },
+    "Reading plan…": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo el plan…"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lendo o plan…"
+          }
+        }
+      }
+    },
     "Readings outside the plausible range were ignored": {
       "extractionState": "manual",
       "localizations": {
@@ -25997,23 +26133,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quitar 15 segundos"
-          }
-        }
-      }
-    },
-    "Remove a set: {1} weekly sets is on the high side; fatigue may be holding you back.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quita una serie: {1} series semanales es mucho; la fatiga puede estar frenándote."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quita unha serie: {1} series semanais é moito; a fatiga pode estar freándote."
           }
         }
       }

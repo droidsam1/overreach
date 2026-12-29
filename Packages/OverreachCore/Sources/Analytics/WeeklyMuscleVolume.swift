@@ -8,6 +8,8 @@ extension MuscleBalance {
         public let start: Date
         public let end: Date
         public let sets: Double
+        /// The observed week included deliberately reduced prescriptions.
+        public let includesReducedWork: Bool
 
         /// Requires history reaching the start of the week and an unambiguous primary target.
         /// Missing effort counts as working volume, consistent with StrengthMetrics.
@@ -30,25 +32,18 @@ extension MuscleBalance {
             }) else { return nil }
 
             var volume = SessionVolume()
+            var includesReducedWork = false
             for session in completed where session.startedAt >= start && session.startedAt < currentWeek.start {
                 for entry in session.entries {
+                    if entry.targetForReview?.isReducedDay == true { includesReducedWork = true }
                     let count = StrengthMetrics.effectiveSetCount(in: entry.sets)
                     volume.record(count, of: exercises[entry.exerciseID])
                 }
             }
             guard !volume.hasUnmappedSets, !volume.ambiguousMuscles.contains(muscle) else { return nil }
-            return Self(muscle: muscle, start: start, end: currentWeek.start, sets: volume.fractionalSets[muscle] ?? 0)
+            return Self(muscle: muscle, start: start, end: currentWeek.start, sets: volume.fractionalSets[muscle] ?? 0,
+                        includesReducedWork: includesReducedWork)
         }
     }
 }
 
-extension LiftStatus {
-    /// Volume is an independent input for future advice; stall detection remains unchanged.
-    public func weeklyMuscleVolume(
-        index: ExposureIndex, exercises: [UUID: Exercise], now: Date, calendar: Calendar = .current
-    ) -> MuscleBalance.WeeklyMuscleVolume? {
-        MuscleBalance.WeeklyMuscleVolume.forLift(
-            exerciseID, sessions: index.sessions, exercises: exercises, now: now, calendar: calendar
-        )
-    }
-}

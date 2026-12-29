@@ -21,6 +21,13 @@ private struct RecoverySource: MetricsSource {
 }
 
 @MainActor
+private final class ReplayDraftStore: WorkoutDraftStore {
+    var data: Data?
+    func readDraft() -> Data? { data }
+    func writeDraft(_ data: Data?) { self.data = data }
+}
+
+@MainActor
 struct RecoveryReplayTests {
     private let now = Date(timeIntervalSince1970: 1_795_093_200)
     private let calendar: Calendar = {
@@ -35,23 +42,123 @@ struct RecoveryReplayTests {
 
     @Test(arguments: Signal.allCases, [false, true])
     func replay(_ signal: Signal, runDay: Bool) async throws {
-        let today = CalendarDay(now, calendar: calendar)
-        let days = metrics(signal, today: today)
-        let (store, run) = try await history(runDay: runDay)
-        let source = RecoverySource(days: signal == .missing ? [] : days, activities: [run])
-        let report = CheckIn(day: today, isSick: signal == .sick, energy: signal == .tired ? 1 : 4,
-                             context: .init(question: .symptoms, answer: .skipped),
-                             exerciseWarningSigns: signal == .warning,
-                             legResponse: signal == .heavy ? .heavy : .normal)
-        let model = TodayModel(
-            sources: [source], checkIns: CheckInStore(signal == .missing ? [] : [report]), profiles: store,
-            workouts: store, exercises: store, routines: store, progression: store, calendar: calendar,
-            format: Format(locale: Locale(identifier: "en_US"))
-        )
-        await model.load(now: now)
+        let (model, store) = try await loadedToday(signal, runDay: runDay)
         print(signal, runDay, model.heroTitle, model.heroReason, model.runOffer?.reason ?? "—")
         print(model.nextAction.title ?? "—", model.readinessLines.map(\.text))
         try await checkAction(model, signal: signal, runDay: runDay, store: store)
+    }
+
+    /// Five hours of sleep on a scheduled squat day, handed to the workout with the arguments `RootView` passes.
+    @Test(arguments: [true, false])
+    func shortSleepLightChoiceReachesTheSavedDraft(light: Bool) async throws {
+        let (today, store) = try await loadedToday(.short, runDay: false)
+        guard case let .startStrength(routine) = today.nextAction else {
+            Issue.record("Expected a scheduled lift")
+            return
+        }
+        #expect(today.offersLightLiftChoice(for: routine))
+        let draft = ReplayDraftStore()
+        let first = workoutModel(store, draft: draft)
+        await start(routine, from: today, in: first)
+        let preview = try #require(first.routinePreview)
+        #expect(preview.isLightChoice)
+        #expect(!first.isSessionActive)
+        #expect(draft.data == nil)
+        first.startPreviewedRoutine(adapted: light)
+
+        let resumed = workoutModel(store, draft: draft)
+        await resumed.load()
+        await resumed.resumeSavedWorkout()
+        resumed.autoAdjustPendingSets = true
+        let exercise = try #require(resumed.exercises.first)
+        #expect(exercise.target == first.exercises.first?.target)
+        #expect(exercise.workingSets.count == 4)
+        let weight = light ? 90 : 97.5
+        #expect(exercise.target.sets.allSatisfy {
+            $0.weightKg == weight && $0.reps == 8 && $0.targetRPE == (light ? 6 : 9)
+        })
+        #expect(exercise.workingSets.allSatisfy { $0.weightKg == weight && $0.reps == 8 })
+
+        // Two easy sets raise the original target but never the accepted light one.
+        for set in exercise.workingSets.prefix(2) {
+            resumed.setEffort(5, for: set.id, in: exercise.id)
+            resumed.setDone(true, set: set.id, in: exercise.id)
+        }
+        let row = resumed.nextSetAdjustment(for: exercise.id)
+        #expect(row?.title.contains("100 kg") == (light ? nil : true))
+        let pending = try #require(resumed.exercises.first).workingSets.dropFirst(2)
+        #expect(pending.allSatisfy { $0.weightKg == weight } == light)
+    }
+
+    @Test(arguments: [Signal.usual, .heavy, .sick, .warning])
+    func lightChoiceIsNotOffered(_ signal: Signal) async throws {
+        // Symptoms are reported after a short night, so only they withhold the offer.
+        let symptoms = signal == .sick || signal == .warning
+        let (today, store) = try await loadedToday(symptoms ? .short : .usual, runDay: false, report: signal)
+        let routine = try #require(await store.allRoutines().first { $0.name == "A" })
+        #expect(!today.offersLightLiftChoice(for: routine))
+        guard signal == .usual || signal == .heavy else { return }
+        #expect(today.nextAction == .startStrength(routine))
+        let workout = workoutModel(store, draft: ReplayDraftStore())
+        await start(routine, from: today, in: workout)
+        #expect(workout.routinePreview == nil)
+        let target = try #require(workout.exercises.first?.target.sets.first)
+        #expect(target.targetRPE == (signal == .heavy ? 8 : 9))
+    }
+
+    /// Amber with heavy legs and nowhere to move the session: the RPE 8 cap stands and no light choice competes.
+    @Test func heavyLegCapWithholdsTheLightChoice() async throws {
+        let (today, store) = try await loadedToday(.short, runDay: false, report: .heavy, onlySquats: true)
+        let routine = try #require(await store.allRoutines().first { $0.name == "A" })
+        #expect(today.readiness.level == .amber)
+        #expect(today.nextAction == .startStrength(routine))
+        #expect(today.rotationRPECap(for: routine) == 8)
+        #expect(!today.offersLightLiftChoice(for: routine))
+        let workout = workoutModel(store, draft: ReplayDraftStore())
+        await start(routine, from: today, in: workout)
+        #expect(workout.routinePreview == nil)
+        #expect(workout.exercises.first?.target.sets.allSatisfy { $0.targetRPE == 8 } == true)
+    }
+
+    private func loadedToday(
+        _ signal: Signal, runDay: Bool, report reported: Signal? = nil, onlySquats: Bool = false
+    ) async throws -> (TodayModel, TestStore) {
+        let reported = reported ?? signal
+        let today = CalendarDay(now, calendar: calendar)
+        let days = metrics(signal, today: today)
+        let (store, run) = try await history(runDay: runDay, onlySquats: onlySquats)
+        // No lighter session to swap with, and tomorrow is a rest day, so it cannot be postponed either.
+        if onlySquats {
+            var profile = try await store.profile()
+            profile.restDays = [today.adding(days: 1, calendar: calendar)]
+            try await store.save(profile)
+        }
+        let source = RecoverySource(days: signal == .missing ? [] : days, activities: [run])
+        let report = CheckIn(day: today, isSick: reported == .sick, energy: reported == .tired ? 1 : 4,
+                             context: .init(question: .symptoms, answer: .skipped),
+                             exerciseWarningSigns: reported == .warning,
+                             legResponse: reported == .heavy ? .heavy : .normal)
+        let model = TodayModel(
+            sources: [source], checkIns: CheckInStore(signal == .missing ? [] : [report]),
+            profiles: store, workouts: store, exercises: store, routines: store, progression: store,
+            calendar: calendar, format: Format(locale: Locale(identifier: "en_US"))
+        )
+        await model.load(now: now)
+        return (model, store)
+    }
+
+    private func workoutModel(_ store: TestStore, draft: ReplayDraftStore) -> WorkoutModel {
+        let date = now
+        return WorkoutModel(workouts: store, exercises: store, progression: store, profiles: store,
+                            draftStore: draft, clock: { date })
+    }
+
+    private func start(_ routine: Routine, from today: TodayModel, in workout: WorkoutModel) async {
+        await workout.start(
+            routine, startsFromRotationHistory: today.startsFromRotationHistory(routine),
+            rotationCap: today.rotationCap(for: routine),
+            offerLightChoice: today.offersLightLiftChoice(for: routine)
+        )
     }
 
     private func metrics(_ signal: Signal, today: CalendarDay) -> [DailyMetrics] {
@@ -159,11 +266,11 @@ struct RecoveryReplayTests {
         }
     }
 
-    private func history(runDay: Bool) async throws -> (TestStore, RunActivity) {
+    private func history(runDay: Bool, onlySquats: Bool = false) async throws -> (TestStore, RunActivity) {
         let squat = Exercise(name: "Back Squat", primaryMuscles: [.quadriceps], equipment: .barbell)
         let bench = Exercise(name: "Bench Press", primaryMuscles: [.chest], equipment: .barbell)
         let routines = ["A", "B", "C", "D"].map { name in
-            let id = name == "A" || name == "C" ? squat.id : bench.id
+            let id = onlySquats || name == "A" || name == "C" ? squat.id : bench.id
             return Routine(name: name, exerciseIDs: [id], prescriptions: [
                 RoutinePrescription(exerciseID: id, scheme: .linearLoad(sets: 4, reps: 8, targetRPE: 9))
             ])
@@ -172,7 +279,8 @@ struct RecoveryReplayTests {
             let gap = (7 - index) * 2 + (runDay ? 1 : 2)
             let start = now.addingTimeInterval(-Double(gap) * 86_400)
             let weight = 82.5 + Double(index) * 2.5
-            let sets = (0..<4).map { _ in WorkoutSet(weightKg: weight, reps: 7, rpe: 7) }
+            // Eight sets make every session leg-heavy.
+            let sets = (0..<(onlySquats ? 8 : 4)).map { _ in WorkoutSet(weightKg: weight, reps: 7, rpe: 7) }
             return StrengthSession(
                 name: routine.name, startedAt: start, endedAt: start.addingTimeInterval(3_600),
                 entries: [ExerciseEntry(exerciseID: routine.exerciseIDs[0], sets: sets)],

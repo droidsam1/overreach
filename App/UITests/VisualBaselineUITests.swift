@@ -78,8 +78,6 @@ final class VisualBaselineUITests: XCTestCase {
             }
             flow("Assistant import") {
                 launch(["-ui-testing-baseline", "-ui-testing-plan", "-ui-testing-ai-import"])
-                try tab("Plan")
-                try tap(button(startingWith: "Ask AI"))
                 try capture("assistant-import", ready: app.navigationBars["AI plan"])
             }
             flow("Recovery") {
