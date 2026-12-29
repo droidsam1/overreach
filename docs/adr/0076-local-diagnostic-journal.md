@@ -10,8 +10,8 @@ system logs cannot be read or shared from the app by its user.
 
 ## Decision
 
-- `Domain` defines typed events (operation, outcome, failure reason, attempt ID, time) with no free-text or numeric
-  payload. Secrets, URLs, response bodies, personal and health data have no field to go into.
+- `Domain` defines typed events (operation, outcome, failure reason, attempt ID, time, and optional decoded and skipped record
+  counts) with no free-text payload. Secrets, URLs, response bodies, personal and health data have no field to go into.
 - Operation boundaries record through a `DiagnosticSink`; one `DiagnosticAttempt` correlates an outcome with the
   notice shown for it. Recording never throws.
 - `DiagnosticsStore` keeps one JSON file of at most 7 days and 256 KiB, excluded from device backups and absent from
