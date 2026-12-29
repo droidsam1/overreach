@@ -23,6 +23,7 @@ extension PlanModel {
         guard showsRunningCalendar, !isSavingProfile else { return false }
         isSavingProfile = true
         defer { isSavingProfile = false }
+        let attempt = DiagnosticAttempt(.planSave, sink: diagnostics)
         do {
             try await profiles.updateProfile { stored in
                 guard var goal = stored.goal, goal.kind == .hybrid, goal.running != nil else {
@@ -47,13 +48,17 @@ extension PlanModel {
             profile = (try? await profiles.profile()) ?? profile
             savedChangeCount += 1
             errorMessage = nil
+            await attempt.finish(.succeeded)
             return true
         } catch is CancellationError {
+            await attempt.finish(.cancelled)
             return false
         } catch is LinkedRunChanged {
+            await attempt.finish(.failed(reason: .conflict))
             errorMessage = L10n.text("The linked run changed. Open progress again and retry.")
             return false
         } catch {
+            await attempt.finish(.failed(reason: .persistence))
             errorMessage = L10n.text("Could not save your plan. Try again.")
             return false
         }
@@ -89,6 +94,7 @@ extension PlanModel {
         guard showsRunningCalendar, !isSavingProfile else { return }
         isSavingProfile = true
         defer { isSavingProfile = false }
+        let attempt = DiagnosticAttempt(.planSave, sink: diagnostics)
         do {
             try await profiles.updateProfile { stored in
                 var marks = stored.timeTrialRuns ?? []
@@ -98,7 +104,9 @@ extension PlanModel {
             profile = (try? await profiles.profile()) ?? profile
             savedChangeCount += 1
             errorMessage = nil
+            await attempt.finish(.succeeded)
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             errorMessage = L10n.text("Could not save your plan. Try again.")
         }
     }

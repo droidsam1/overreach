@@ -31,15 +31,18 @@ extension PlanModel {
         }) else { return }
         isReviewingDeload = true
         defer { isReviewingDeload = false }
+        let attempt = DiagnosticAttempt(.planSave, sink: diagnostics)
         do {
             let decision = DeloadDecision(
                 start: period.start, end: period.end, reason: period.reason, accepted: accepted,
                 discipline: period.discipline
             )
             try await profiles.updateProfile { $0.recordDeloadDecision(decision) }
+            await attempt.finish(.succeeded)
             savedChangeCount += 1
             await load()
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             errorMessage = L10n.text("Could not save your plan. Try again.")
         }
     }

@@ -46,13 +46,19 @@ extension PlanModel {
         guard !isSavingProfile else { return }
         isSavingProfile = true
         defer { isSavingProfile = false }
+        let attempt = DiagnosticAttempt(.planSave, sink: diagnostics)
         do {
             try await action(PostMarathonReturnActions(profiles: profiles))
+            await attempt.finish(.succeeded)
             savedChangeCount += 1
             await load()
-        } catch {
+        } catch is PostMarathonReturnActions.Failure {
+            await attempt.finish(.failed(reason: .conflict))
             await load()
             errorMessage = L10n.text("Your plan changed. Review the latest schedule.")
+        } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
+            errorMessage = L10n.text("Could not save your plan. Try again.")
         }
     }
 
@@ -76,14 +82,18 @@ extension PlanModel {
         guard !isSavingProfile else { return }
         isSavingProfile = true
         defer { isSavingProfile = false }
+        let attempt = DiagnosticAttempt(.planSave, sink: diagnostics)
         do {
             try await action(WeekReplanActions(profiles: profiles))
+            await attempt.finish(.succeeded)
             savedChangeCount += 1
             await load()
         } catch WeekReplanActions.Failure.planChanged, WeekReplanActions.Failure.proposalDeclined {
+            await attempt.finish(.failed(reason: .conflict))
             await load()
             errorMessage = L10n.text("Your plan changed. Review the latest schedule.")
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             errorMessage = L10n.text("Could not save your plan. Try again.")
         }
     }
