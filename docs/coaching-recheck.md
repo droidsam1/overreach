@@ -50,7 +50,7 @@ explanation and source. No missing observation receives credit.
 | R.Known | PPPUP | Verified continuous history permits 2.2 km; Today names the growing stretch. | W |
 | R.Gap | PPPUP | A three-week gap holds the 2 km stretch. | W |
 | R.Discomfort | PPPUP | Pain reports constrain progression; the more severe unresolved report reduces the example. | W |
-| R.Ordinary | PPPPU | Today offers a short easy example within the recorded context. | H |
+| R.Ordinary | PPPPU | Today offers a short easy example within the recorded context. | W |
 | R.Heavy | PPPPU | Spacing request changes the option; the reason names the reported legs and calendar. | H |
 | R.Missed | PPPFU | No suitable day leaves the race alone; the review explains the missed work. | P |
 | R.Race | PFPUF | A reopened slot can move intervals. Unknown effort and extra minutes require an explicit easier choice. | P |
