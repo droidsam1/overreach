@@ -285,11 +285,6 @@ public final class TodayModel {
 
         let calendar = calendar
         let today = CalendarDay(now, calendar: calendar)
-        if loadedDay != today {
-            loadedDay = nil
-            resetForLoad()
-        }
-        if optionalStrengthDay != today { optionalStrengthDay = nil }
         let storedProfile = try? await profiles?.profile()
         async let garminConnection = garmin?.connection()
         let matchChoices = activityMatchChoices()
@@ -321,6 +316,7 @@ public final class TodayModel {
         guard activeLoad == loadID, !Task.isCancelled else { return }
         diagnosticAttemptID = loadID
         assessmentFailed = false
+        if optionalStrengthDay != today { optionalStrengthDay = nil }
         resetForLoad()
         runLinkSuggestions = linkSuggestions
         if let profile { format.weightUnit = profile.weightUnit }

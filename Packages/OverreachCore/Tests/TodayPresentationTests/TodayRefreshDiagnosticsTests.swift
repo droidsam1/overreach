@@ -86,3 +86,47 @@ extension TodayRefreshDiagnosticsTests {
         #expect(model.nextAction == .retry)
     }
 }
+
+private actor PausingRecoverySource: MetricsSource {
+    nonisolated let kind = DataSourceKind.garmin
+    private var armed = false
+    private var continuation: CheckedContinuation<Void, Never>?
+
+    func arm() { armed = true }
+    func isPaused() -> Bool { continuation != nil }
+    func resume() {
+        continuation?.resume()
+        continuation = nil
+    }
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+        if armed {
+            armed = false
+            await withCheckedContinuation { continuation = $0 }
+        }
+        var day = DailyMetrics(day: range.upperBound, sources: [kind])
+        day.sleepSeconds = 28_800
+        return [day]
+    }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
+}
+
+extension TodayRefreshDiagnosticsTests {
+    @Test func cancelledRolloverKeepsThePreviousDayVisible() async {
+        let source = PausingRecoverySource()
+        let model = TodayModel(sources: [source])
+        let now = Date.now
+        await model.load(now: now)
+        let previous = model.metrics
+        let previousAttempt = model.diagnosticAttemptID
+        await source.arm()
+        let task = Task { await model.load(now: now.addingTimeInterval(86_400)) }
+        while !(await source.isPaused()) { await Task.yield() }
+        task.cancel()
+        await source.resume()
+        await task.value
+        #expect(model.metrics == previous)
+        #expect(model.diagnosticAttemptID == previousAttempt)
+        #expect(model.showsReadinessCard)
+    }
+}
