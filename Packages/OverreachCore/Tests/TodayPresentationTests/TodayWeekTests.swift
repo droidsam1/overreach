@@ -624,7 +624,6 @@ struct TodayWeekTests {
         await model.applyRunningAdjustment(now: now)
         #expect(model.choiceSaveError != nil)
         #expect(await store.profile().goal?.scheduledRuns.first == run)
-        model.keepPlannedRun(now: now)
         await store.setFailing(false)
         await model.retryChoiceSave()
         #expect(model.choiceSaveError == nil)
@@ -634,6 +633,30 @@ struct TodayWeekTests {
         #expect(saved[0] == PlannedRun(id: run.id, day: today, purpose: .easy, durationMinutes: 15, originalDay: first))
         #expect(saved[1] == tomorrow)
         #expect(model.runningOption?.adjustment == nil)
+    }
+
+    @Test func keepingTheRunCancelsAFailedAdjustmentRetry() async throws {
+        let today = CalendarDay(now, calendar: calendar)
+        let run = PlannedRun(day: today, purpose: .intervals, durationMinutes: 40)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000))
+        goal.setRunningSchedule([run])
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let source = WeekSource(days: [day(0, sleepHours: 5, hrv: nil, steps: nil)], activities: [RunActivity(
+            id: "past-run", source: .appleHealth, startedAt: now.addingTimeInterval(-12 * 86_400),
+            durationSeconds: 2_400, distanceMeters: 6_000
+        )])
+        let model = TodayModel(sources: [source], profiles: store, calendar: calendar)
+        await model.load(now: now)
+        #expect(model.runningOption?.adjustment != nil)
+        await store.setFailing(true)
+        await model.applyRunningAdjustment(now: now)
+        #expect(model.choiceSaveError != nil)
+        model.keepPlannedRun(now: now)
+        await store.setFailing(false)
+        await model.retryChoiceSave()
+        #expect(model.choiceSaveError == nil)
+        #expect(await store.profile().goal?.scheduledRuns == [run])
     }
 
     @Test func keepingThePlannedRunSavesNothingAndHidesTheProposalForToday() async throws {

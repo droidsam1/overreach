@@ -197,6 +197,7 @@ extension TodayModel {
 
     /// Keeps the planned run as scheduled and stops proposing a change for the rest of today. Nothing is saved.
     public func keepPlannedRun(now: Date = .now) {
+        choiceSaved()
         keptPlannedRunDay = CalendarDay(now, calendar: calendar)
         runningOption = nil
         if case .runEasy = heroTrainingAction { heroTrainingAction = .reviewRun }
