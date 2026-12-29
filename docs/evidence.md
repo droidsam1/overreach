@@ -115,7 +115,7 @@ days and the luteal 12.4 days, but the luteal phase still ranged 7–19 days, so
 the period start cannot verify phase: research best practice needs urinary LH and serum progesterone, and
 calendar-only studies are judged low validity.
 → The app estimates only coarse windows from period starts in Health (menstrual, follicular, luteal, late luteal),
-never ovulation or fertility, with a confidence that drops with few cycles, a cycle-length spread > 7 days, cycles
+never ovulation or fertility from dates (LH tests: `cycle-fertile-window`), with a confidence that drops with few cycles, a cycle-length spread > 7 days, cycles
 outside 21–35 days or an overdue period. Low confidence → no phase is used. Refs: Bull et al. 2019, npj Digit Med
 2:83; Elliott-Sale et al. 2021, Sports Med 51:843 (methodological recommendations); 2025 audit in J Sports Sci,
 doi 10.1080/02640414.2025.2583013. Reviewed 2026-11-20.
@@ -156,9 +156,19 @@ not transfer to a rule of our own, and temperature also gave estimates in simula
 Ovulation followed the serum LH surge by 1–2 days in most cycles of a 53-woman study. → Use a logged LH test from
 2 days after it (next period: test + 13.4 days, spread 2.4, until 3 personal luteal lengths are known), or a
 temperature rise (3 nights above the previous 6, heuristic) checked against the athlete's history, only to place
-the follicular/luteal boundary. No fertile window. Refs: Behre et al. 2000, Hum Reprod,
+the follicular/luteal boundary. Refs: Behre et al. 2000, Hum Reprod,
 doi 10.1093/humrep/15.12.2478; Bull et al. 2019, doi 10.1038/s41746-019-0152-7; Wang et al. 2025, Hum Reprod, doi 10.1093/humrep/deaf005; Thigpen et al. 2025, J Med Internet Res,
 doi 10.2196/60667. Reviewed 2026-12-29 (abstracts).
+
+### `cycle-fertile-window` — strong (biology and limits of dates), moderate (LH-anchored display)
+Conception happens in the six days ending on ovulation. From dates alone the window is unpredictable: only about
+30 % of women have it entirely within days 10–17, and apps using cycle length named the ovulation day at most 21 %
+of the time. Fertility-awareness methods that avoid pregnancy rely on prospective signals and protocols, with
+typical-use pregnancy rates from about 2 to 34 per 100 woman-years and no high-quality study. → Show a window only
+from a positive LH test (that day and 2 more) or afterwards around an estimated ovulation; never from dates, never
+"safe days". Refs: Wilcox et al. 1995, NEJM, doi 10.1056/NEJM199512073332301; Wilcox et al. 2000, BMJ,
+doi 10.1136/bmj.321.7271.1259; Johnson et al. 2018, doi 10.1080/03007995.2018.1475348; Peragallo Urrutia et al.
+2018, Obstet Gynecol, doi 10.1097/AOG.0000000000002784; Behre et al. 2000. Reviewed 2026-12-29 (abstracts).
 
 ### `cycle-regularity` — moderate (FIGO consensus ranges), heuristic (repetition, urgency and wording)
 FIGO normal bleeding: 24–38 days between periods, up to 8 days, shortest-to-longest variation up to 7–9 days by
