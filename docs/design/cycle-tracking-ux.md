@@ -31,7 +31,7 @@ From the cycle screen: Log today (sheet) · Calendar · This phase · Your patte
 | Situation | What changes |
 | --- | --- |
 | Period day, or inside the predicted range | A one-tap flow question in the pending-prompt slot |
-| Pain or low energy in today's cycle log | Amber verdict naming the symptom, a button to train by effort and "Other options" |
+| Cramps or headache (severity 2–3) or fatigue in today's cycle log | Amber verdict naming the symptom, a button to train by effort and "Other options" |
 | Any other day | Nothing |
 
 The reason names the symptom, never the phase. Warning signs keep precedence. The athlete can keep the plan.
@@ -47,7 +47,7 @@ The symptoms come from today's cycle log. Exact rules: [implementation](cycle-im
 | Log (sheet) | Flow (with spotting) and symptoms on a four-step scale; all optional | LH test; bleeding signs, notes; delete all cycle data |
 | Calendar | Month with logged period (filled) and predicted range (dashed) | Tap a day to log or correct |
 | This phase | Estimated phase, plain description, one row per outcome with its evidence level | Your data, sources |
-| Your patterns | Observed, no consistent difference, not enough data yet | The compared sessions |
+| Your patterns | Difference, probably no meaningful difference, cannot tell yet | The compared sessions |
 | History | Regularity, cycle length bars, medians, range hits, symptom counts | Previous cycles, method |
 
 First use asks the last period start and the situation, and says what unlocks: a range after 1 cycle,

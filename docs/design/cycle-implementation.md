@@ -20,8 +20,9 @@ Decisions: ADR-0078 (log, prediction, regularity) and ADR-0079 (insights and adv
 and not set keep the option. The Today profile question stays limited to `sex == nil`.
 
 Training profile gets a **birth year** field (`AthleteProfile.birthYear`, nothing sets it today), optional, shown
-when the option is shown. Age is `current year − birthYear − 1` in every age rule (ADR-0078 §5), so nobody under 18
-counts as 18. Unknown age follows each rule's "unknown" case.
+when the option is shown. Two ages (ADR-0078 §5): limits of **age 50** use `current year − birthYear`; every other
+age rule uses `current year − birthYear − 1`, so nobody under 18 counts as 18. In 2026: born 2008 is under 18, born
+2007 is not; born 1976 counts as 50, born 1977 does not. Unknown age follows each rule's "unknown" case.
 
 ## S2. Log types (`Domain/CycleLog.swift`)
 
@@ -247,6 +248,8 @@ The ovulation text is never tied to the current day.
 | Symptom severity | `maxSeverity` of a day with logged symptoms | 1 | primary |
 | Sleep | Minutes per night | 30 | secondary |
 | HRV | 100 × ln(value), only the `HRVSeriesID` with most days | 10 | secondary |
+
+Secondary outcomes (reps, sleep, HRV) are shown as exploratory and never labelled a difference.
 
 Natural cycle only, not paused. Primary window: the 5 days before the next period against other non-bleeding
 days. Exclusions, as in comparable observations: sick days, warning signs, reported pain, travel, unusual stress,
