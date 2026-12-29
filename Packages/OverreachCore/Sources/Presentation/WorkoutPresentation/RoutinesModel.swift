@@ -339,7 +339,8 @@ public final class RoutinesModel {
             PlanFollowUpText.rows(
                 $0, today: planToday, format: format, routines: routines,
                 exercises: Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
-                exerciseSettings: snapshot?.settingsFailed == false ? snapshot?.record.settings : nil
+                exerciseSettings: snapshot?.settingsFailed == false ? snapshot?.record.settings : nil,
+                evaluationDay: today, maintenance: profile.strengthMaintenance, calendar: calendar
             )
         } ?? []
         let record = snapshot?.record ?? TrainingRecord(
