@@ -27,14 +27,17 @@ public enum TodayPrompt: Int, CaseIterable, Comparable, Sendable {
         var shownByPrimary: TodayPrompt?
     }
 
-    /// The strength rotation offer adjusts the hero's own session, so it comes first. A source failure or break
-    /// confirmation takes precedence over the recent run question, which expires in two days, and a pain report
-    /// over the rest. The check-in can change the week proposal, which takes precedence over the soft run offer.
+    /// The strength rotation offer adjusts the hero's own session, so it comes first. A break confirmation takes
+    /// precedence over the recent run question, which expires in two days, and a pain report over the rest. A source
+    /// failure waits while a run question is pending (#1089), and so does a break confirmation then, because it
+    /// would rest on a partial history. The check-in can change the week proposal, which takes precedence over the
+    /// soft run offer.
     /// The remaining prompts follow in case order (ADR-0041).
     static func next(_ facts: Facts) -> TodayPrompt? {
+        let failureWaits = facts.sourceFailure && (facts.runPain || facts.runEffort)
         let applicable: [TodayPrompt: Bool] = [
-            .rotationOffer: facts.rotationOffer, .sourceFailure: facts.sourceFailure,
-            .confirmBreak: facts.confirmBreak, .runPain: facts.runPain, .runEffort: facts.runEffort,
+            .rotationOffer: facts.rotationOffer, .sourceFailure: facts.sourceFailure && !failureWaits,
+            .confirmBreak: facts.confirmBreak && !failureWaits, .runPain: facts.runPain, .runEffort: facts.runEffort,
             .dogRun: facts.dogRun,
             .checkIn: facts.checkIn, .weekReplan: facts.weekReplan,
             .postMarathonReturn: facts.postMarathonReturn, .runOffer: facts.runOffer,
