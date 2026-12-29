@@ -1,4 +1,4 @@
-import Analytics
+@testable import Analytics
 import Domain
 import Foundation
 import Testing
@@ -6,6 +6,7 @@ import Testing
 struct PersonalRecoveryResponseTests {
     private let calendar = Calendar(identifier: .gregorian)
     private let cutoff = CalendarDay(year: 2026, month: 8, day: 1)
+    private var window: Range<CalendarDay> { cutoff.adding(days: -90, calendar: calendar)..<cutoff }
     private let key = PersonalRecoveryResponse.Key(
         source: "watch", protocolID: "overnight", trainingPhase: "base",
         cycleContext: "not-applicable", fitnessBand: "stable", sleepOpportunity: "usual"
@@ -13,11 +14,11 @@ struct PersonalRecoveryResponseTests {
 
     @Test func separatesLagsAndMetricsAgainstMatchedRest() throws {
         let days = fixture()
-        let first = PersonalRecoveryResponse.compare(days: days, before: cutoff, lag: 1, metric: .overnightRMSSD,
+        let first = PersonalRecoveryResponse.evaluate(days: days, window: window, lag: 1, metric: .overnightRMSSD,
                                                      calendar: calendar)
-        let second = PersonalRecoveryResponse.compare(days: days, before: cutoff, lag: 2, metric: .overnightRMSSD,
+        let second = PersonalRecoveryResponse.evaluate(days: days, window: window, lag: 2, metric: .overnightRMSSD,
                                                       calendar: calendar)
-        let pulse = PersonalRecoveryResponse.compare(days: days, before: cutoff, lag: 1, metric: .restingPulse,
+        let pulse = PersonalRecoveryResponse.evaluate(days: days, window: window, lag: 1, metric: .restingPulse,
                                                      calendar: calendar)
         #expect(try #require(first.runs).medianDifference == -10)
         #expect(try #require(first.heavyLegs).medianDifference == -20)
@@ -46,11 +47,32 @@ struct PersonalRecoveryResponseTests {
         }
         let missing = days.filter { !$0.confirmedRest }
         for input in [blocked, noRest, missing] {
-            let result = PersonalRecoveryResponse.compare(days: input, before: cutoff, lag: 1,
+            let result = PersonalRecoveryResponse.evaluate(days: input, window: window, lag: 1,
                                                           metric: .overnightRMSSD, calendar: calendar)
             #expect(result.runs == nil)
             #expect(result.heavyLegs == nil)
         }
+    }
+
+    @Test func controlCannotReuseTheExposureOutcomeAsItsBaseline() {
+        let days = (-30 ... -10).map { offset -> PersonalRecoveryResponse.Day in
+            let values: [Int: Double] = [-21: 50, -17: 45, -13: 50]
+            return .init(day: cutoff.adding(days: offset, calendar: calendar), key: key,
+                         exposure: offset == -20 ? .familiarRun : nil, confirmedRest: offset != -20,
+                         rmssd: values[offset], pulse: nil)
+        }
+        let result = PersonalRecoveryResponse.evaluate(days: days, window: window, lag: 3,
+                                                      metric: .overnightRMSSD, calendar: calendar)
+        #expect(result.runs == nil)
+    }
+
+    @Test func abstainsWithoutIndependentDiscoveryAndHeldOutPairs() {
+        let result = PersonalRecoveryResponse.compare(
+            days: fixture(), before: cutoff, split: cutoff.adding(days: -25, calendar: calendar),
+            lag: 1, metric: .overnightRMSSD, calendar: calendar
+        )
+        #expect(result.runs == nil)
+        #expect(result.heavyLegs == nil)
     }
 
     private func fixture() -> [PersonalRecoveryResponse.Day] {

@@ -64,20 +64,48 @@ public enum PersonalRecoveryResponse {
         public let heavyLegs: Summary?
     }
 
+    public struct Replicated: Equatable, Sendable {
+        public let discovery: Summary
+        public let heldOut: Summary
+    }
+
+    public struct Result: Equatable, Sendable {
+        public let runs: Replicated?
+        public let heavyLegs: Replicated?
+    }
+
     /// Classify strength using the same heavy-leg definition as concurrent planning.
     public static func isHeavy(_ session: StrengthSession, lowerBody: Set<UUID>) -> Bool {
         ConcurrentFatigue.legDemand(of: session, lowerBody: lowerBody) == .heavy
     }
 
-    /// Lag is the first, second or third night after the event. Differences are percentage
-    /// points of baseline change for RMSSD and bpm of baseline change for pulse.
+    /// Fix the split, metric and lag before inspecting outcomes. Abstain without
+    /// 12 discovery and 6 held-out pairs for each exposure separately.
     public static func compare(
-        days: [Day], before cutoff: CalendarDay, lag: Int, metric: Metric,
+        days: [Day], before cutoff: CalendarDay, split: CalendarDay, lag: Int, metric: Metric,
         calendar: Calendar = .current
+    ) -> Result {
+        let empty = Result(runs: nil, heavyLegs: nil)
+        let start = cutoff.adding(days: -90, calendar: calendar)
+        let later = split.adding(days: 3, calendar: calendar)
+        guard (1...3).contains(lag), start < split, later < cutoff else { return empty }
+        let first = evaluate(days: days, window: start..<split, lag: lag, metric: metric, calendar: calendar)
+        let second = evaluate(days: days, window: later..<cutoff, lag: lag, metric: metric, calendar: calendar)
+        func replicated(_ discovery: Summary?, _ heldOut: Summary?) -> Replicated? {
+            guard let discovery, let heldOut, discovery.count >= 12, heldOut.count >= 6 else { return nil }
+            return Replicated(discovery: discovery, heldOut: heldOut)
+        }
+        return Result(runs: replicated(first.runs, second.runs),
+                      heavyLegs: replicated(first.heavyLegs, second.heavyLegs))
+    }
+
+    /// Differences are percentage points of baseline change for RMSSD and bpm for pulse.
+    static func evaluate(
+        days: [Day], window: Range<CalendarDay>, lag: Int, metric: Metric, calendar: Calendar
     ) -> Comparison {
         let empty = Comparison(runs: nil, heavyLegs: nil)
         guard (1...3).contains(lag) else { return empty }
-        let start = cutoff.adding(days: -90, calendar: calendar)
+        let (start, cutoff) = (window.lowerBound, window.upperBound)
         let grouped = Dictionary(grouping: days, by: \.day)
         // Duplicate dates are ambiguous and cannot supply observations or rest controls.
         let unique = grouped.compactMapValues { $0.count == 1 ? $0.first : nil }
@@ -95,6 +123,8 @@ public enum PersonalRecoveryResponse {
 
         for anchor in anchors where anchor.exposure != nil {
             guard let effect = change(anchor, rest: false, context: context, used: used) else { continue }
+            let previousUsed = used
+            reserve(anchor)
             let controls = anchors.filter { candidate in
                 guard candidate.key == anchor.key, let distance = calendar.dateComponents(
                     [.day], from: anchor.day.startDate(in: calendar), to: candidate.day.startDate(in: calendar)
@@ -106,13 +136,11 @@ public enum PersonalRecoveryResponse {
                 let right = abs(rhs.day.startDate(in: calendar).timeIntervalSince(origin))
                 return left == right ? lhs.day < rhs.day : left < right
             }
-            guard let control = controls.first(where: { candidate in
-                change(candidate, rest: true, context: context, used: used) != nil
-                    && (-1...lag).allSatisfy { offset in
-                        !used.contains(candidate.day.adding(days: offset, calendar: calendar))
-                    }
-            }), let controlChange = change(control, rest: true, context: context, used: used) else { continue }
-            reserve(anchor)
+            guard let control = controls.first,
+                  let controlChange = change(control, rest: true, context: context, used: used) else {
+                used = previousUsed
+                continue
+            }
             reserve(control)
             switch anchor.exposure {
             case .familiarRun: runs.append(effect - controlChange)
