@@ -56,32 +56,32 @@ explanation and source. No missing observation receives credit.
 | R.Race | PFPUF | A reopened slot can move intervals. Unknown effort and extra minutes require an explicit easier choice. | P |
 | R.Move | PPPUU | The move review shows displaced work and dose; applying remains explicit. | P |
 | R.Ease | PPPUU | Low readiness eases supporting work in place; usual easy duration remains unknown. | P |
-| L.usual | PPPPU | Normal inputs retain A / the short easy option. | D |
-| D.usual | PPFPF | Normal inputs retain A / the short easy option. | D |
-| L.single | PPPPP | One low HRV value retains A / the short easy option. | D |
-| D.single | PPFPF | One low HRV value retains A / the short easy option. | D |
-| L.sustained | PFPFU | Amber offers a light lift choice; accepted draft keeps RPE 6. Run reason names tomorrow’s session. | D |
-| D.sustained | PPFFF | Amber offers a light lift choice; accepted draft keeps RPE 6. Run reason names tomorrow’s session. | D |
-| L.pulse | PPPFU | Rest replaces the offer; the first reason includes the 9 bpm pulse rise and low HRV week. | D |
-| D.pulse | PPPFU | Rest replaces the offer; the first reason includes the 9 bpm pulse rise and low HRV week. | D |
-| L.short | PFPFU | Amber offers light lifting before entry; accepted draft keeps RPE 6. Run reason names the calendar. | D |
-| D.short | PPFFF | Amber offers light lifting before entry; accepted draft keeps RPE 6. Run reason names the calendar. | D |
-| L.both | PPPFU | Rest replaces the offer; first reason includes short sleep and the low HRV week. | D |
-| D.both | PPPFU | Rest replaces the offer; first reason includes short sleep and the low HRV week. | D |
-| L.tired | PFPFU | Low energy is named. The lift choice is optional; the run option explains why no example is offered. | D |
-| D.tired | PPPFP | Low energy is named. The lift choice is optional; the run option explains why no example is offered. | D |
-| L.gap | PPPFF | Two comparable readings are insufficient; the first reason names the coverage gap. | D |
-| D.gap | PPFFF | Two comparable readings are insufficient; the first reason names the coverage gap. | D |
-| L.mixed | PPPFF | RMSSD and SDNN remain separate; the first reason names the insufficient SDNN coverage. | D |
-| D.mixed | PPFFF | RMSSD and SDNN remain separate; the first reason names the insufficient SDNN coverage. | D |
-| L.missing | PPPPP | Unknown readiness prompts connection of health data; no run example. | D |
+| L.usual | PPPPU | Normal inputs start A at RPE 9. | D |
+| D.usual | PPFPF | Normal inputs retain the 15-minute easy option and name tomorrow's session. | D |
+| L.single | PPPPP | One low HRV value retains A at RPE 9. | D |
+| D.single | PPFPF | One low HRV value retains the short easy option. | D |
+| L.sustained | PFPFU | Amber offers a light lift choice. The saved-draft check uses short sleep, not this case. | D |
+| D.sustained | PPFFF | The short easy option names tomorrow's session and the low HRV week. | D |
+| L.pulse | PPPFU | Rest replaces A; the first reason includes the 9 bpm pulse rise and low HRV week. | D |
+| D.pulse | PPPFU | Rest removes the run offer; the first reason includes the pulse rise and low HRV week. | D |
+| L.short | PFPFU | The light choice reaches the saved draft at RPE 6; the original remains RPE 9. | D |
+| D.short | PPFFF | The short easy option names tomorrow's session; the first reason names five hours of sleep. | D |
+| L.both | PPPFU | Rest replaces A; the first reason includes short sleep and the low HRV week. | D |
+| D.both | PPPFU | Rest removes the run offer; the first reason includes short sleep and the low HRV week. | D |
+| L.tired | PFPFU | Low energy is named and a light lift choice is offered; this case does not test the saved draft. | D |
+| D.tired | PPPFP | The run example is withheld and the option explains the 1/5 energy condition. | D |
+| L.gap | PPPFF | The first reason names the two comparable readings and the coverage requirement. | D |
+| D.gap | PPFFF | The first reason names the coverage gap; the calendar still limits the easy option. | D |
+| L.mixed | PPPFF | The first reason names insufficient comparable SDNN coverage. | D |
+| D.mixed | PPFFF | The first reason names insufficient SDNN coverage; the easy option names tomorrow's session. | D |
+| L.missing | PPPPP | Unknown readiness prompts connection of health data. | D |
 | D.missing | PPPPP | Unknown readiness prompts connection of health data; no run example. | D |
-| L.heavy | PPPPP | Lift retains RPE 8 cap; run reason names reported heavy legs and tomorrow’s session without claiming freshness. | D |
-| D.heavy | PFFFF | Lift retains RPE 8 cap; run reason names reported heavy legs and tomorrow’s session without claiming freshness. | D |
-| L.sick | PPPPP | Rest suppresses the run offer and retains symptom guidance. | D |
+| L.heavy | PPPPP | The lift retains the RPE 8 cap and blocks an easy-set increase. | D |
+| D.heavy | PFFFF | The run reason names reported heavy legs and tomorrow's session without claiming freshness. | D |
+| L.sick | PPPPP | Rest replaces A and retains symptom guidance. | D |
 | D.sick | PPPPP | Rest suppresses the run offer and retains symptom guidance. | D |
 | L.warning | PPPPP | Warning takes priority, with the advice disclaimer and urgency detail. | D |
-| D.warning | PPPPP | Warning takes priority, with the advice disclaimer and urgency detail. | D |
+| D.warning | PPPPP | Warning suppresses the run offer and retains the advice disclaimer and urgency detail. | D |
 | Set.5 | PPPPU | Two easy sets can propose an increase only without a cap. | D |
 | Set.9 | PPPUU | Two sets at RPE 9 hold the target; no explanation was observed for silence. | D |
 | Set.10 | PPPPU | RPE 10 can reduce the next set; the active target remains the reference. | D |
