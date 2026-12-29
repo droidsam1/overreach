@@ -80,6 +80,12 @@ gained no power after 6 cycles and could report a training block as a cycle effe
 - The screen says how much data there is. Smaller effects may need years, and some will never be separable from
   noise.
 
+## Update 2026-12-29 — today's symptoms can turn the verdict amber
+
+Extends layer 3. Pain or low energy in today's check-in turns Today's verdict amber. The reason names the
+symptom, never the phase, and offers training by effort and the other options. The athlete can still keep the
+plan, and warning signs keep precedence.
+
 ## Injury prevention
 
 Neuromuscular warm-up programmes reduce ACL injuries in female athletes whatever the cycle day. That is a
