@@ -269,6 +269,23 @@ struct GarminClientTests {
         }
     }
 
+    @Test func longRetryAfterStopsWithoutAnEarlyRetry() async throws {
+        let garmin = FakeGarmin()
+        let waits = WaitRecorder()
+        let client = GarminClient(
+            transport: garmin, token: GarminToken(value: "t", expiresAt: .distantFuture), clock: { fixtureNow },
+            sleep: { await waits.record($0) }, jitter: { 1 }
+        )
+        let day = CalendarDay(year: 2026, month: 1, day: 8)
+        await garmin.queue(GarminHTTPResponse(status: 429, retryAfter: 7_200))
+        await #expect(throws: GarminAccountError.rateLimited) {
+            try await client.data(for: .vo2Max(day...day), key: "k")
+        }
+        #expect(await garmin.requests.count == 1)
+        #expect(await waits.waits.isEmpty)
+        #expect(await client.rateLimitUntil == fixtureNow.addingTimeInterval(7_200))
+    }
+
     @Test func aRejectedTokenIsMintedAgainOnceThenTheKeyIsRejected() async throws {
         let garmin = FakeGarmin()
         let client = GarminClient(

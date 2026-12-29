@@ -175,6 +175,8 @@ public actor GarminClient {
                 rateLimitUntil = max(rateLimitUntil ?? .distantPast, clock().addingTimeInterval(delay))
             }
             guard Self.isRetryable(response.status), attempt < Self.retryDelays.count else { return response }
+            // A long server delay belongs to the next sync, not a shortened retry.
+            if let retryAfter = response.retryAfter, retryAfter > 60 { return response }
             let delay = response.retryAfter.map { min($0, 60) } ?? Self.retryDelays[attempt] * jitter()
             attempt += 1
             await sleep(delay)
