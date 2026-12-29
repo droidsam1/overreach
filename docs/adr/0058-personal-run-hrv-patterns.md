@@ -29,3 +29,11 @@ observations vary. Users with a recorded natural cycle need phase matching befor
 Performance, return to baseline, resting HR response and deload effects require separate designs and
 validation. Threshold calibration would require a separately approved opt-in with bounded changes,
 an explanation and reset, and must preserve safety pathways.
+
+## Retrospective comparisons
+
+The [comparable observations specification](../design/readiness-and-hybrid-planning.md#comparable-personal-observations)
+defines separate proposed lifting, running and recovery comparisons, including fixed lags,
+held-out checks and abstention. It does not change the accepted pilot or authorize
+calibration, sharing or new advice. Derived state remains local and can be discarded
+and recomputed from corrected records.

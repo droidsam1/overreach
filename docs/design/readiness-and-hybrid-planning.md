@@ -104,6 +104,83 @@ and volume responses, use repeated comparable blocks and account for accumulated
 fitness. Prespecify outcomes and lags, account for serial dependence and multiple comparisons, and
 validate on later histories before proposing a calibration.
 
+#### Comparable personal observations
+
+[ADR-0058](../adr/0058-personal-run-hrv-patterns.md) remains the authority for the shipped
+Garmin pilot. This proposed retrospective specification enables no new insight,
+calibration or advice.
+
+Use a 90-day local-date lookback ending at the evaluation cutoff. Include only completed,
+deduplicated sessions and measurements available at the cutoff. Record session ID,
+actual start/end, source and protocol, prescription version, local date and context.
+Match within one athlete and comparable training phase, with the same exercise or run
+protocol and measurement source. Exclude unknown identity, timing or required fields.
+Do not treat absent logs as rest or impute outcomes. Exclude windows with illness, pain,
+travel, unusual stress, competing sessions or known measurement changes. Disclose unknown
+optional context and abstain when it prevents a match. For a recorded natural cycle require
+the same confirmed phase. Unknown phase or changed hormonal context prevents matching.
+A device or protocol change starts a separate series. Apple SDNN and Garmin RMSSD cannot
+be pooled. Do not infer cycle phase from HRV.
+
+Fix the outcome and lag before inspecting results. The following floors and matching
+tolerances are proposed conservative product heuristics, without validated physiological
+thresholds. Require 12 eligible independent pairs in discovery and 6 in a later held-out
+period. Split chronologically at a date chosen before analysis, with a gap at least as
+long as the longest outcome window. Each session and measurement can contribute once.
+Match without replacement by closest date within 14 days, breaking ties by stable ID,
+without looking at outcomes. Abstain if floors, comparability or independent time blocks
+are unavailable.
+
+| Question | Exposure and matching | Fixed outcome and held-out comparison |
+| --- | --- | --- |
+| Lifting | Compare the same exercise, equipment, range of motion and set order after a lower versus usual prior-day training dose. Use recorded hard sets and kg separately, with dose categories specified before selection. Require the same planned load, reps and effort target. | Compare first working-set completed reps at prescribed kg and recorded RPE at the next session 24–48 hours later. Analyze reps and RPE separately. Repeat the identical match and outcome in the held-out period. Stop if target or technique changed. |
+| Running | Compare the same route or treadmill grade, run purpose, duration and prescribed intensity after a lower versus usual prior-day training dose, measured in minutes and distance separately. Require the same pace or HR protocol. | Compare mean speed in m/s at matched HR in bpm on the next comparable run 24–48 hours later. Use the same HR device and exclude races, intervals and materially different weather. Repeat in held-out sessions. Missing route, grade or HR prevents comparison. |
+| Recovery | Compare matched training days of the same session type and duration with a prespecified lower versus usual dose in minutes or recorded sets. Keep timing and sleep opportunity comparable. | Compare same-device overnight RMSSD in ms from the night before to the first night after the session, as percentage change from the positive baseline. Analyze resting HR in bpm separately if specified in advance. Repeat in held-out nights. Never infer time to baseline from one night. |
+
+For the proposed dose contrast, define lower as at most 75% of the preceding
+four comparable weeks' median dose and usual as 90–110% of that median. Require
+four complete weeks with a positive median before either category. Keep dose units
+separate and fix the dose measure per question before selection. These cutoffs are
+heuristics. For lifting use hard sets with recorded effort and compare load in kg
+separately. For running use minutes within the same intensity category. For recovery
+use minutes for runs or hard sets for lifts. Exclude intermediate doses.
+Require comparable preceding four-week training and performance trends; if the
+categories occur only in different phases or fitness trends, abstain.
+
+For time to baseline, separately prespecify nights 1, 2 and 3, a pre-session reference
+range and matched non-training nights. Report the first observed return only when all
+preceding nights are measured. Otherwise mark the observation incomplete. Exclude
+intervening training and overlapping windows. A return inside a range can reflect
+measurement noise or regression to the mean.
+
+A qualifying lift pair might use the same squat machine, 60 kg for 8 prescribed reps
+and RPE 7, with 8 versus 6 completed reps 36 hours after matched exposures. Reject a
+pair if the second prescription changed to 50 kg for 12 reps, even if estimated strength
+increased. Likewise reject a faster run on a downhill route after a watch change. A
+recovery reading of 50 to 45 ms gives −10%, but a second hard session before sleep makes
+the attribution ambiguous and excludes it.
+
+Match recent fitness using prior comparable performance and training history available
+before exposure. Separate changed prescriptions, equipment and training phases; abstain
+when fitness drift or competing sessions cannot be separated from the exposure. Selection
+of training based on readiness can itself explain differences. Summarize paired differences,
+counts, missingness and observed spread in each period. Adjacent days are correlated.
+Use time-block resampling only with enough independent blocks, and report uncertainty
+separately from observed spread. Prespecify one primary outcome and lag per question;
+additional outcomes require multiplicity control and a new held-out test. Do not search
+lags until one appears favorable. Require consistent held-out direction and uncertainty
+that supports the prespecified comparison before considering future display. If uncertainty
+cannot be estimated reliably, abstain. These comparisons cannot establish causality or
+optimal training.
+
+Keep derived pairs, summaries and evaluation state on device. Exclude them from backups,
+reports and AI context. Reset by discarding derived state and recomputing from current
+local records after correction, deletion or a protocol change. No persisted calibration
+is introduced. Open questions include practical effect sizes, reliable matching tolerances,
+cycle phase verification, minimum independent blocks and prospective replication. Any
+calibration needs a separate opt-in decision, bounded changes, explanation and reset,
+with existing safety pathways preserved.
+
 ### 3. Ask a question that changes the decision
 
 The first delivery ([#76](https://github.com/droidsam1/overreach/pull/76)) asked about unusual stress or new
