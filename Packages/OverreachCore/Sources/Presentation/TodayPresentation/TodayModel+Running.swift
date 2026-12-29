@@ -187,6 +187,9 @@ extension TodayModel {
                 goal.setRunningSchedule(schedule)
                 profile.goal = goal
             }
+        } catch is CancellationError {
+            choiceChanged(now: now)
+            return
         } catch {
             choiceFailed { [weak self] in await self?.saveRunningAdjustment(adjustment, now: now) }
             return
