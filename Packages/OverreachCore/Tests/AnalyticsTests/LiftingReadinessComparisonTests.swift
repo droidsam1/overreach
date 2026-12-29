@@ -90,4 +90,27 @@ struct LiftingReadinessComparisonTests {
         #expect(result.discovery.exclusions[.incomplete] == 1)
         #expect(!result.hasMinimumEffortPairs)
     }
+
+    @Test func heldOutReadingCannotPrecedeSplitAcrossDaylightSaving() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Madrid"))
+        let split = try #require(ISO8601DateFormatter().date(from: "2026-03-28T09:00:00Z"))
+        let heldOut = try #require(calendar.date(byAdding: .day, value: 1, to: split))
+        #expect(heldOut.timeIntervalSince(split) == 23 * 3600)
+        let fixture = observation(day: 0, sleep: 5)
+        var session = fixture.session
+        session.startedAt = heldOut.addingTimeInterval(1800)
+        session.endedAt = heldOut.addingTimeInterval(5400)
+        let reading = LiftingReadinessComparison.Reading(
+            signal: .sleepHours, value: 5, availableAt: split.addingTimeInterval(-900), source: "watch"
+        )
+        let observation = LiftingReadinessComparison.Observation(
+            session: session, entryID: fixture.entryID, context: context, contextEligible: true, readings: [reading]
+        )
+        let result = LiftingReadinessComparison.evaluate(
+            [observation], contract: contract, through: heldOut.addingTimeInterval(7200),
+            split: split, calendar: calendar
+        )
+        #expect(result.heldOut.exclusions[.reading] == 1)
+    }
 }

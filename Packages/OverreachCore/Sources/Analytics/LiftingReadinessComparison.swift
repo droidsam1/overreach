@@ -134,14 +134,18 @@ public enum LiftingReadinessComparison {
         let heldOut = observations.filter { $0.session.startedAt >= max(start, heldOutStart) }
         return Evaluation(
             discovery: compare(discovery, contract: contract, through: min(split, cutoff)),
-            heldOut: compare(heldOut, contract: contract, through: cutoff)
+            heldOut: compare(heldOut, contract: contract, through: cutoff, readingFloor: split,
+                             excludedIDs: Set(discovery.map { $0.session.id }))
         )
     }
 
-    private static func compare(_ observations: [Observation], contract: Contract, through cutoff: Date) -> Result {
+    private static func compare(
+        _ observations: [Observation], contract: Contract, through cutoff: Date, readingFloor: Date? = nil,
+        excludedIDs: Set<UUID> = []
+    ) -> Result {
         var excluded: [Exclusion: Int] = [:]
         func reject(_ reason: Exclusion) { excluded[reason, default: 0] += 1 }
-        var seen = Set<UUID>()
+        var seen = excludedIDs
         var candidates: [Candidate] = []
         let ordered = observations.sorted {
             ($0.session.startedAt, $0.session.id.uuidString, $0.entryID.uuidString)
@@ -150,7 +154,7 @@ public enum LiftingReadinessComparison {
         for observation in ordered {
             let session = observation.session
             guard seen.insert(session.id).inserted else { reject(.duplicate); continue }
-            switch candidate(for: observation, contract: contract, through: cutoff) {
+            switch candidate(for: observation, contract: contract, through: cutoff, readingFloor: readingFloor) {
             case let .success(value): candidates.append(value)
             case let .failure(reason): reject(reason)
             }
@@ -191,7 +195,7 @@ public enum LiftingReadinessComparison {
     }
 
     private static func candidate(
-        for observation: Observation, contract: Contract, through cutoff: Date
+        for observation: Observation, contract: Contract, through cutoff: Date, readingFloor: Date?
     ) -> Swift.Result<Candidate, Exclusion> {
         let session = observation.session
         guard session.isCompleted(through: cutoff), let end = session.endedAt, end >= session.startedAt
@@ -210,7 +214,7 @@ public enum LiftingReadinessComparison {
               let set = firstWorkingSet(entry: entry, target: target), let reps = set.reps, reps > 0,
               let actual = set.weightKg, actual.isFinite, StrengthPerformance.sameLoad(actual, load)
         else { return .failure(.target) }
-        let contrast = readingContrast(observation, contract: contract)
+        let contrast = readingContrast(observation, contract: contract, floor: readingFloor)
         switch contrast {
         case let .failure(reason): return .failure(reason)
         case let .success((exposed, readingTime)):
@@ -222,12 +226,13 @@ public enum LiftingReadinessComparison {
     }
 
     private static func readingContrast(
-        _ observation: Observation, contract: Contract
+        _ observation: Observation, contract: Contract, floor: Date?
     ) -> Swift.Result<(Bool, Date), Exclusion> {
         let start = observation.session.startedAt
-        let readings = observation.readings.filter {
-            $0.signal == contract.signal && $0.source == contract.source && !$0.source.isEmpty
-                && $0.availableAt < start && start.timeIntervalSince($0.availableAt) <= 86400 && $0.value.isFinite
+        let readings = observation.readings.filter { reading in
+            reading.signal == contract.signal && reading.source == contract.source && !reading.source.isEmpty
+                && reading.availableAt < start && start.timeIntervalSince(reading.availableAt) <= 86400
+                && reading.value.isFinite && (floor.map { reading.availableAt >= $0 } ?? true)
         }
         guard readings.count == 1, let reading = readings.first else { return .failure(.reading) }
         let exposed = contract.exposed.contains(reading.value)
