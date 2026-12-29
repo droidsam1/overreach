@@ -71,8 +71,8 @@ Record the following stages separately using the exposure and saved set IDs wher
 | Stage | Count or observation |
 | --- | --- |
 | Offer | Unique displayed or automatically executed exposures, by revision, direction and mode. Exclude withdrawn exposures from response denominators and report them separately. |
-| Response | Applied, changed, dismissed and ignored among eligible offers. Preserve unknown actions. Acceptance is applied offers divided by eligible offers, with automatic application reported separately. An override is a changed or dismissed offer among eligible offers. |
-| Work | Link saved completed sets by ID. For #520 count followed sets with wasApplied, no dismissal and the proposed load (within 0.001 kg). Among followed sets with valid RPE, count RPE in (proposed target minus 1, target plus 1] and RPE 10. Report missing ratings over followed sets. Count reps below proposed reps among followed sets with recorded reps. Report other linked work and offers without completed sets separately. |
+| Response | Applied, changed, dismissed and ignored among eligible offers. Preserve unknown actions. Acceptance is applied offers divided by eligible offers, with automatic application reported separately. For pilot overrides count changed or dismissed sets with wasApplied over all sets with wasApplied, including matching sets and Undo. |
+| Work | Link saved completed sets by ID. For #520 count followed sets with wasApplied, no dismissal and the proposed load (absolute difference below 0.001 kg, or both absent). Among followed sets with RPE in 0...10, count RPE in (proposed target minus 1, target plus 1] and RPE 10. Report missing ratings over followed sets. Count reps below proposed reps among followed sets with recorded reps. Report other linked work and offers without completed sets separately. |
 | Later outcome | At the next comparable session, record the prespecified performance or recovery measure and its date. Keep the original plan, revisions and actual work distinct. Missing follow-up stays missing. |
 
 For adherence, count completed planned sessions over sessions scheduled at window start. Report
@@ -109,8 +109,8 @@ plan has 8 sessions and 6 completions, or 6/8. Weeks 1–2 have 2/4 original com
 3–4 have 3/4. The moved session remains attached to its original window for the primary measure.
 | Measure | Synthetic observation |
 | --- | --- |
-| Manual increases | 4 offers, 1 applied, 1 changed, 1 dismissed, 1 ignored. Acceptance 1/4; overrides 2/4. |
-| Automatic reductions | 3 offers, 3 applied, 1 later changed. Report automatic applications 3/3 and later overrides 1/3 separately. Direction-matched mode comparison is unavailable. |
+| Manual increases | 4 offers, 1 applied, 1 changed, 1 dismissed, 1 ignored. Offer acceptance 1/4. Across applied sets, 1 of 3 was later dismissed. |
+| Automatic reductions | 3 offers, 3 applied, 1 later changed. Report automatic applications 3/3 and 1 changed set among 3 applied sets (1/3 overrides). Direction-matched mode comparison is unavailable. |
 | Linked work | 5 completed linked sets, 4 followed at the proposed load and 1 changed load. Of the 4 followed sets, 3 are rated, 2 in band and 1 at RPE 10. Report 2/3 in band, 1/3 at RPE 10 and 1/4 missing ratings. One of 4 followed sets with reps missed the target (1/4). Two offers have no linked completed set. |
 | Follow-up | 2 comparable strength pairs, 1 matched run and 3 paired recovery nights. One adverse report prompted a stop; later observations are unavailable. |
 
