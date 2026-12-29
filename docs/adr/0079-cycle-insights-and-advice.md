@@ -7,7 +7,7 @@
 
 Athletes want to know what each phase is like, how it affects strength, effort and running, and what to do.
 Group averages do not support it: phase effects on strength, power and VO2max are absent to trivial, perceived
-exertion shows none, and phase-based programmes have no demonstrated advantage (`cycle-guidance-content`).
+exertion in aerobic exercise shows none, and phase-based programmes have no demonstrated advantage (`cycle-guidance-content`).
 Symptoms are common and matter for how training feels. Resting heart rate and temperature do rise, and HRV
 falls, after ovulation (`cycle-phase-baselines`). Individuals may differ, so the athlete's own history is the
 only basis for a personal statement.

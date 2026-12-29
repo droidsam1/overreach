@@ -140,8 +140,8 @@ Meet carbohydrate needs in all phases; protein 1.4–2.2 g/kg/day, upper end in 
 availability first. Refs: ISSN position stand, Sims et al. 2023. Reviewed 2026-11-16.
 
 ### `cycle-prediction-interval` — moderate (centre), heuristic (width)
-In 186,000 tracker users, the mean or median of past cycle lengths predicted the next start almost as well as
-learned models until the cycle ran long. Within-person spread is lowest at 35–39 and higher under 20 and from 45.
+In 186,000 tracker users, a learned model beat the mean and median of past cycle lengths, by little at the start of
+a cycle (RMSE 7.4 against 7.5 days) and by much more once it ran long. Within-person spread is lowest at 35–39 and higher under 20 and from 45.
 → Median of the last n ≤ 6 cycles; 80 % range with s² = (3·σ0² + Σ(Lᵢ − median)²) / (2 + n), σ0 = 4 days at 26–41
 and 5 days otherwise, half-width t₀.₉₀ (one-sided quantile, n + 2 degrees of freedom) · s · √(1 + 1/n), rounded
 outwards to whole days. No range from 50, where within-person spread reaches about 11 days; the tracker study
@@ -163,10 +163,13 @@ doi 10.2196/60667. Reviewed 2026-12-29 (abstracts).
 ### `cycle-fertile-window` — strong (biology and limits of dates), moderate (LH-anchored display)
 Conception happens in the six days ending on ovulation. From dates alone the window is unpredictable: only about
 30 % of women have it entirely within days 10–17, and apps using cycle length named the ovulation day at most 21 %
-of the time. Fertility-awareness methods that avoid pregnancy rely on prospective signals and protocols, with
-typical-use pregnancy rates from about 2 to 34 per 100 woman-years and no high-quality study. → Show a window only
-from a positive LH test (that day and 2 more) or afterwards around an estimated ovulation; never from dates, never
-"safe days". Refs: Wilcox et al. 1995, NEJM, doi 10.1056/NEJM199512073332301; Wilcox et al. 2000, BMJ,
+of the time. Fertility-awareness methods that avoid pregnancy rely on defined protocols, some calendar-based, most using daily
+signals, with typical-use pregnancy rates from about 2 to 34 per 100 woman-years and no high-quality study. The LH
+timing comes from a home hormone monitor in one 53-woman study of 21–42 day cycles, not from generic strips. → Show
+a window only from a positive LH test (that day and 2 more; afterwards 5 days before to 2 after); none under 18,
+outside 21–42 day cycles or with prolonged or repeated positives; never from dates or temperature, never "safe
+days". The day limits are our heuristic.
+Refs: Wilcox et al. 1995, NEJM, doi 10.1056/NEJM199512073332301; Wilcox et al. 2000, BMJ,
 doi 10.1136/bmj.321.7271.1259; Johnson et al. 2018, doi 10.1080/03007995.2018.1475348; Peragallo Urrutia et al.
 2018, Obstet Gynecol, doi 10.1097/AOG.0000000000002784; Behre et al. 2000. Reviewed 2026-12-29 (abstracts).
 
@@ -193,7 +196,7 @@ doi 10.1136/bmjsem-2025-002769; McNulty et al. 2020. Reviewed 2026-12-29.
 
 ### `cycle-guidance-content` — limited
 Phase descriptions are education, not advice. Strength, power and VO2max differ trivially or not at all between
-phases; meta-analyses find no effect on perceived exertion; a 12-week randomised trial found no gain from
+phases; a meta-analysis of aerobic exercise finds no effect on perceived exertion; a 12-week randomised trial found no gain from
 phase-based volume; running economy may be slightly worse mid-luteal (conflicting); exercise core temperature is
 higher in the luteal phase. Injury evidence is very uncertain, so no daily risk is shown. Refs: Prado et al. 2024 (perceived
 exertion), PMID 38659609; Goldsmith and Glaister 2020 (running economy, 10 runners),
