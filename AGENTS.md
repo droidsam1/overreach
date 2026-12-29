@@ -33,7 +33,7 @@ Packages/
     Analytics             Load, progression, fatigue, ACWR, readiness rules (pure functions)
     StrongImport          Strong CSV parsing + exercise → muscle-group mapping
     GarminImport          Garmin Personal API responses → domain values, endpoints, sync plan (ADR-0022)
-    WeatherImport         Weather responses → domain values
+    WeatherImport         Forecast and archive responses, provider selection (ADR-0046) → domain values
     Reports               Markdown report for sharing with ChatGPT/Claude
     AIExchange            Versioned messages exchanged with AI chat apps (ADR-0017, docs/ai-exchange.md)
     TrainingServices      Application layer: reads sources once, answers shared training questions (ADR-0035)
@@ -43,7 +43,7 @@ Packages/
   OverreachKit/           Apple frameworks (SwiftUI, SwiftData, HealthKit, Keychain)
     Persistence           SwiftData repositories, device-local drafts and portable backups (ADR-0004/0018)
     HealthKitSource       Apple Health reader/writer
-    WeatherSource         Weather client
+    WeatherSource         Weather provider clients, keys and setup (ADR-0046)
     GarminSource          Garmin Connect Personal API client (optional, isolated; ADR-0022)
     AIKit                 Model server adapters for the Domain LLMProvider protocol
     LocalAlerts           Local notifications (rest timer, Garmin key expiry reminder)
