@@ -36,7 +36,7 @@ simple median of past cycles is a sound baseline: a learned model beat it only n
    Both signals can be wrong, for example with PCOS or a cycle without ovulation, and a missing signal is never
    read as "you did not ovulate". Temperature ships only if replaying the athlete's own history shows it does not
    worsen the next-period error.
-   **A fertile window is shown only from a positive LH test** (`cycle-fertile-window`, limited evidence): "likely fertile" on that day
+   **A fertile window is shown only from a positive LH test** (`cycle-fertile-window`, limited evidence, shown by the owner's choice): "likely fertile" on that day
    and the next 2; afterwards, "may have been fertile" from 5 days before the test to 2 days after. Temperature and
    dates alone give no window, and there are **no "safe days"**: nothing the app can compute shows that a day is
    infertile. It is labelled an estimate, not medical advice and not contraception, and says other days may also be
