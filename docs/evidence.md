@@ -159,6 +159,7 @@ temperature rise (3 nights above the previous 6, heuristic) checked against the 
 the follicular/luteal boundary. Refs: Behre et al. 2000, Hum Reprod,
 doi 10.1093/humrep/15.12.2478; Bull et al. 2019, doi 10.1038/s41746-019-0152-7; Wang et al. 2025, Hum Reprod, doi 10.1093/humrep/deaf005; Thigpen et al. 2025, J Med Internet Res,
 doi 10.2196/60667. Reviewed 2026-12-29 (abstracts).
+A positive can also come well before ovulation (see `cycle-fertile-window`), so this boundary is an estimate.
 
 ### `cycle-fertile-window` — limited (observational), heuristic (day and age limits)
 Conception happens in the six days ending on ovulation. From dates alone the window is unpredictable: only about
@@ -168,11 +169,13 @@ signals, with typical-use pregnancy rates from about 2 to 34 per 100 woman-years
 timing comes from a home hormone monitor in one 53-woman study of 21–42 day cycles in women aged 18–39, not from
 generic strips. That PCOS and perimenopause can mislead LH tests is a caution we did not source from a study. In women
 trying to conceive (under 40), urinary ovulation tests probably raise live births (moderate, one trial); that does
-not validate the days shown here. In one cohort with ultrasound, the first urine LH of at least 15 mIU/mL (laboratory
-assay) fell within 1 day of ovulation in 70 % of cycles and within 2 in 81 %, and an isolated rise before ovulation
-occurred in 31 %. Five strips agreed 92–97 % with serum LH but detected 38–77 % of surges (23 patients), and line
-tests are often misread. No study validates the retrospective days. The owner chose on 2026-12-29 to show the window
-on this limited evidence. → Show
+not validate the days shown here. In one cohort with ultrasound, the first urine LH of at least 15 mIU/mL (laboratory assay) fell within 1 day of
+ovulation in 70 % and within 2 days in 81 % of the 243 of 283 ovulatory cycles that reached it. In the same cohort,
+at a 25 mIU/mL threshold, a positive followed by three negatives came before ovulation in 31 % of cycles, and the
+authors advise against using LH alone to define the end of the fertile window; the end shown here is therefore only
+an estimate. Five strips agreed 92–97 % with serum LH but detected 38–77 % of surges (23 patients, 13 with a surge),
+and line tests are often misread. We found no study that validates the retrospective days. The owner chose on
+2026-12-29 to show the window on this limited evidence. → Show
 a window only from a positive LH test (that day and 2 more; afterwards 5 days before to 2 after); none with unknown
 age, under 18 or from age 50, before the first complete cycle, outside 21–42 day cycles or with prolonged or
 repeated positives; never from dates or temperature, never "safe days". The day and age limits are our heuristic.
