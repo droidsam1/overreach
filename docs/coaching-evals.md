@@ -72,7 +72,7 @@ Record the following stages separately using the exposure and saved set IDs wher
 | --- | --- |
 | Offer | Unique displayed or automatically executed exposures, by revision, direction and mode. Exclude withdrawn exposures from response denominators and report them separately. |
 | Response | Applied, changed, dismissed and ignored among eligible offers. Preserve unknown actions. Acceptance is applied offers divided by eligible offers, with automatic application reported separately. An override is a changed or dismissed offer among eligible offers. |
-| Work | Link the next completed set to its actual load, reps and explicitly recorded RPE. Count sets in the registered effort band among rated linked sets, and RPE 10 among rated linked sets. Report unrated sets and offers without a completed linked set. Count missed reps against the adjusted target among completed sets using that load. |
+| Work | Link the next completed set to its actual load, reps and explicitly recorded RPE. For the next-set pilot use the proposed target RPE and count rated linked sets with RPE above target minus 1 and at most target plus 1, as in ADR-0073. Count RPE 10 among rated linked sets. Missing targets make the band unavailable. Report unrated sets and offers without a completed linked set. Count missed reps against the adjusted target among completed sets using that load. |
 | Later outcome | At the next comparable session, record the prespecified performance or recovery measure and its date. Keep the original plan, revisions and actual work distinct. Missing follow-up stays missing. |
 
 For adherence, count completed planned sessions over sessions scheduled at window start. Report
