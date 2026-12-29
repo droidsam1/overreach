@@ -11,7 +11,7 @@ windows and says the app is not a cycle tracker. In the code, the manual entry w
 `CycleSymptoms` is not used, so a person without another tracking app gets nothing.
 
 Dates alone cannot confirm a hormonal phase or ovulation. Cycle length varies within and between people. A
-simple median of past cycles predicts the next start about as well as learned models until the cycle runs long
+simple median of past cycles is a sound baseline: a learned model beat it only narrowly at the start of a cycle
 (`cycle-prediction-interval`). Software that supports contraception or conception can be a medical device
 (EU Regulation 2017/745; 21 CFR 884.5370).
 
@@ -36,11 +36,14 @@ simple median of past cycles predicts the next start about as well as learned mo
    Both signals can be wrong, for example with PCOS or a cycle without ovulation, and a missing signal is never
    read as "you did not ovulate". Temperature ships only if replaying the athlete's own history shows it does not
    worsen the next-period error.
-   **A fertile window is shown only where the evidence supports it** (`cycle-fertile-window`): from a positive LH
-   test (that day and the next 2), and afterwards around an estimated ovulation. It is labelled an estimate, not
-   medical advice and not contraception, and says earlier days may also have been fertile. No window from dates
-   alone, and **no "safe days"**: nothing the app can compute shows that a day is infertile. Widening either needs
-   strong evidence for the method actually used and a new decision.
+   **A fertile window is shown only from a positive LH test** (`cycle-fertile-window`): "likely fertile" on that day
+   and the next 2; afterwards, "may have been fertile" from 5 days before the test to 2 days after. Temperature and
+   dates alone give no window, and there are **no "safe days"**: nothing the app can compute shows that a day is
+   infertile. It is labelled an estimate, not medical advice and not contraception, and says other days may also be
+   fertile. No window under 18, when recent cycles fall outside 21–42 days, or when positives appear on more than
+   3 days of one cycle or again after a negative; then no boundary moves either, and a note says PCOS and
+   perimenopause can make these tests misleading. Widening any of this needs strong evidence for the method used
+   and a new decision.
 6. **Regularity** uses FIGO bleeding parameters: 24–38 days between periods, up to 8 days of bleeding, and
    longest minus shortest cycle up to 9 days (ages 18–25 and 42–45) or 7 days (26–41) (`cycle-regularity`). It
    needs 3 complete cycles. No label under 18, over 45 or with hormonal contraception; with no known age the
