@@ -5,7 +5,7 @@ extension RunningRecoveryComparison {
     /// Everything that has to be equal for two runs to be compared.
     struct Key: Hashable {
         let protocolName: String
-        let context: Context
+        var context: Context
         let source: DataSourceKind
         let kind: RunActivity.Kind
         /// Segment conditions, grade and duration band for the heart rate anchor.
@@ -64,8 +64,11 @@ extension RunningRecoveryComparison {
             }
             var outcome = candidate(observation, run: merged, anchor: contract.anchor, through: cutoff, day: day)
             if case let .success(value) = outcome {
-                if earlier[value.key, default: 0] < familiarityFloor { outcome = .failure(.unfamiliar) }
-                earlier[value.key, default: 0] += 1
+                // Knowing a route does not depend on the cycle phase; only matching does.
+                var familiarity = value.key
+                familiarity.context = value.key.context.ignoringCyclePhase
+                if earlier[familiarity, default: 0] < familiarityFloor { outcome = .failure(.unfamiliar) }
+                earlier[familiarity, default: 0] += 1
             }
             return Screened(day: day, outcome: outcome)
         }

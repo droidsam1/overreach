@@ -98,6 +98,14 @@ struct RunningRecoveryComparisonTests {
         #expect(abs(spread.range.upperBound + 0.125) < 0.000_1)
     }
 
+    @Test func pairsOnlyWithinACyclePhaseWithoutRestartingFamiliarity() {
+        var runs = history()
+        runs[37] = observation(index: 37, cyclePhase: "luteal")
+        let result = evaluate(runs)
+        #expect(result.heldOut.pairs == 5)
+        #expect(result.heldOut.exclusions[.unfamiliar] == nil)
+    }
+
     @Test func keepsATimeTrialMarkFromTheDroppedCopy() {
         let original = history()
         var copy = original[37].run
@@ -133,7 +141,7 @@ struct RunningRecoveryComparisonTests {
     }
 
     private func observation(
-        index: Int, change: String = "", overrides: [String: Double] = [:]
+        index: Int, change: String = "", overrides: [String: Double] = [:], cyclePhase: String? = nil
     ) -> Comparison.Observation {
         let date = day(overrides["day"].map(Int.init) ?? (index < 26 ? index : index + 30))
         let duration = overrides["duration"] ?? 1_200
@@ -165,7 +173,9 @@ struct RunningRecoveryComparisonTests {
         )
         return Comparison.Observation(
             run: run, report: report,
-            context: .init(route: change == "route" ? "Hill" : "Park", sensorID: sensor, phase: "base"),
+            context: .init(
+                route: change == "route" ? "Hill" : "Park", sensorID: sensor, phase: "base", cyclePhase: cyclePhase
+            ),
             contextEligible: change != "context",
             temperatureCelsius: change == "weather"
                 ? nil : overrides["temperature"] ?? (change == "hot" ? 30 : 12),

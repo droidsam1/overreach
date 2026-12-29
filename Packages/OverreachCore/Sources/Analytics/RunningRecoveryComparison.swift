@@ -42,6 +42,8 @@ public enum RunningRecoveryComparison {
             self.phase = phase
             self.cyclePhase = cyclePhase
         }
+
+        var ignoringCyclePhase: Context { Context(route: route, sensorID: sensorID, phase: phase) }
     }
 
     public struct Observation: Sendable {
