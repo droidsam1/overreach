@@ -81,6 +81,7 @@ public final class PlanModel {
     public var isSavingRunningPain: Bool { isSavingProfile }
     var availableRoutines: [Routine] = []
 
+    let diagnostics: any DiagnosticSink
     let profiles: any ProfileRepository
     var dayTraining = DayTraining()
     let workouts: any WorkoutRepository
@@ -113,8 +114,10 @@ public final class PlanModel {
         runTemperature: @escaping @Sendable (RunActivity) async -> Double? = { _ in nil },
         runEnvironmentalAssessment: @escaping @Sendable (RunActivity) async -> RunEnvironmentalAssessment? =
             { _ in nil },
-        runningTrack: @escaping @Sendable (RunActivity) async -> RunningTrack? = { _ in nil }
+        runningTrack: @escaping @Sendable (RunActivity) async -> RunningTrack? = { _ in nil },
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()
     ) {
+        self.diagnostics = diagnostics
         self.profiles = profiles
         self.workouts = workouts
         self.exercises = exercises
@@ -141,7 +144,7 @@ public final class PlanModel {
         return MaintenanceModel(
             planning: MaintenancePlanning(profiles: profiles, routines: routines,
                                           exercises: exercises, progression: progression),
-            profiles: profiles, now: now, calendar: calendar
+            profiles: profiles, now: now, calendar: calendar, diagnostics: diagnostics
         )
     }
 
@@ -179,6 +182,7 @@ public final class PlanModel {
         calendarWeekRead = nil
         calendarWeekReadID = UUID()
         defer { calendarReadRevision = UUID() }
+        let attempt = DiagnosticAttempt(.planLoad, sink: diagnostics)
         let load = UUID()
         activeLoad = load
         weekSessionsAvailable = false
@@ -192,7 +196,10 @@ public final class PlanModel {
         currentBlock = nil
         do {
             let loadedProfile = try await profiles.profile()
-            guard activeLoad == load else { return }
+            guard activeLoad == load else {
+                await attempt.finish(.cancelled)
+                return
+            }
             profile = loadedProfile
             let now = clock()
             currentBlock = declaredCalendarBlock(at: now)
@@ -219,20 +226,23 @@ public final class PlanModel {
                 let (reading, _) = await SourceReader(sources: runSources).readPlanRuns(
                     from: start, to: now, choices: activityMatchChoices().runs
                 )
-                guard activeLoad == load else { return }
+                guard activeLoad == load else { throw CancellationError() }
                 recentRuns = reading.activities
                 recentRunHistoryComplete = reading.didRead && !reading.failed
                 recentCardio = await readRecentCardio(from: start, to: now)
-                guard activeLoad == load else { return }
+                guard activeLoad == load else { throw CancellationError() }
                 throw error
             }
-            guard activeLoad == load else { return }
+            guard activeLoad == load else { throw CancellationError() }
             errorMessage = nil
             if showsHybridCalendar { await loadCalendarRoutines() }
-            guard activeLoad == load else { return }
+            guard activeLoad == load else { throw CancellationError() }
             await analyse(sessions: sessions, from: start, now: now)
             await loadPostMarathonReturn(now: now, profile: profile, load: load)
+            await attempt.finish(activeLoad == load ? .succeeded : .cancelled)
         } catch {
+            let cancelled = error is CancellationError || activeLoad != load
+            await attempt.finish(cancelled ? .cancelled : .failed(reason: .persistence))
             guard activeLoad == load else { return }
             isAnalysing = false
             blockStrengthCandidate = nil
@@ -326,12 +336,15 @@ public final class PlanModel {
         guard !isSavingProfile else { return false }
         isSavingProfile = true
         defer { isSavingProfile = false }
+        let attempt = DiagnosticAttempt(.planSave, sink: diagnostics)
         do {
             try await profiles.updateProfile { change(&$0) }
+            await attempt.finish(.succeeded)
             savedChangeCount += 1
             await load()
             return true
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             errorMessage = L10n.text("Could not save your plan. Try again.")
             return false
         }

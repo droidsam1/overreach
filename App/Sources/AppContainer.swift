@@ -364,7 +364,7 @@ final class AppContainer {
         )
         return RoutinesModel(
             routines: routines, exercises: exercises, backup: backup, profiles: profiles, workouts: workouts,
-            checkIns: checkIns, training: training
+            checkIns: checkIns, training: training, diagnostics: diagnostics
         )
     }
 
@@ -444,10 +444,10 @@ final class AppContainer {
                 guard let weather = await runWeather?.weather(for: run) else { return nil }
                 return RunEnvironmentalAssessment(weather: weather)
             },
-            runningTrack: { [trackSource] in await trackSource?.runningTrack(for: $0) }
+            runningTrack: { [trackSource] in await trackSource?.runningTrack(for: $0) },
+            diagnostics: diagnostics
         )
     }
-
     func makeExercisesModel() -> ExercisesModel {
         ExercisesModel(
             workouts: workouts, exercises: exercises, progression: progression, routines: routines, backup: backup,

@@ -12,13 +12,14 @@ public enum DiagnosticOperation: String, Codable, CaseIterable, Sendable {
     case workoutStart, workoutResume, workoutLog, workoutDraftRead, workoutDraftClear
     case planPreview, planImport
     case trainingMetrics, trainingRuns, trainingHistory, trainingCheckIn
+    case planLoad, planSave, planSchedule, routineLoad, routineSave, routineDelete
 }
 
 /// Why an operation failed. Callers map errors to a case; error text is never stored.
 public enum DiagnosticFailure: String, Codable, CaseIterable, Sendable {
     case notConfigured, unauthorized, permissionDenied, rateLimited, transport, decoding, persistence
     case unavailable, unknown
-    case invalidPlan, missingRoutine, missingInputs, calculation
+    case invalidPlan, missingRoutine, missingInputs, calculation, conflict
 }
 
 public enum DiagnosticOutcome: Codable, Hashable, Sendable {

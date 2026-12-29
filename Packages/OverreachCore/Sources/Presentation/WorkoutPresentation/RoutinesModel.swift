@@ -81,6 +81,7 @@ public final class RoutinesModel {
     public private(set) var sections: [RoutineSection] = []
 
     @ObservationIgnored private var loadVersion = 0
+    private let diagnostics: any DiagnosticSink
     private let repository: any RoutineRepository
     private let exerciseRepository: any ExerciseRepository
     private let backup: (any BackupService)?
@@ -113,8 +114,10 @@ public final class RoutinesModel {
         training: TrainingRecordLoader? = nil,
         format: Format = Format(),
         calendar: Calendar = .current,
-        clock: @escaping @Sendable () -> Date = { Date() }
+        clock: @escaping @Sendable () -> Date = { Date() },
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()
     ) {
+        self.diagnostics = diagnostics
         repository = routines
         exerciseRepository = exercises
         self.backup = backup
@@ -182,16 +185,23 @@ public final class RoutinesModel {
     // MARK: Intents
 
     public func load() async {
+        let attempt = DiagnosticAttempt(.routineLoad, sink: diagnostics)
         loadVersion += 1
         let version = loadVersion
         do {
             let exercises = try await exerciseRepository.allExercises()
             let saved = try await repository.allRoutines()
-            guard version == loadVersion else { return }
+            guard version == loadVersion else {
+                await attempt.finish(.cancelled)
+                return
+            }
             catalog = exercises
             routines = saved
             failure = nil
+            await attempt.finish(.succeeded)
         } catch {
+            let cancelled = error is CancellationError || version != loadVersion
+            await attempt.finish(cancelled ? .cancelled : .failed(reason: .persistence))
             guard version == loadVersion else { return }
             failure = .load
         }
@@ -201,13 +211,16 @@ public final class RoutinesModel {
     /// Accepts a proposed change: the plan in the profile is updated and the follow-up recomputed.
     public func accept(_ check: PlanCheckRow) async {
         guard check.adjustment.changesThePlan, let profiles else { return }
+        let attempt = DiagnosticAttempt(.planSave, sink: diagnostics)
         do {
             try await profiles.updateProfile { [calendar] profile in
                 profile.declaredBlocks = PlanReviewer.applying(
                     check.adjustment, to: check.block, in: profile.declaredBlocks, calendar: calendar
                 )
             }
+            await attempt.finish(.succeeded)
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             failure = .changePlan
             return
         }
@@ -431,8 +444,10 @@ public final class RoutinesModel {
     }
 
     public func delete(_ routineID: UUID) async {
+        let attempt = DiagnosticAttempt(.routineDelete, sink: diagnostics)
         do {
             try await repository.deleteRoutine(id: routineID)
+            await attempt.finish(.succeeded)
             routines.removeAll { $0.id == routineID }
             sections = sections.compactMap { section in
                 let rows = section.rows.filter { $0.id != routineID }
@@ -443,15 +458,19 @@ public final class RoutinesModel {
             }
             await backup?.backUpIfConfigured(now: clock())
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             failure = .delete
         }
     }
 
     /// Saves a routine and refreshes the list. Returns false on failure.
     func save(_ routine: Routine) async -> Bool {
+        let attempt = DiagnosticAttempt(.routineSave, sink: diagnostics)
         do {
             try await repository.save(routine)
+            await attempt.finish(.succeeded)
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             failure = .save
             return false
         }
