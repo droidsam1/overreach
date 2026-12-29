@@ -83,10 +83,12 @@ Extends §2 and replaces the earlier 3-of-6 widening rule of §3 (`cycle-predict
 - **Widening** (§3) applies to whichever model ships; hits are counted against the range before widening.
 - **It ships only if it wins**, against the §2 baseline read as a distribution (Student t, n + 2 degrees of
   freedom, location the median, scale s·√(1 + 1/n), in whole days). Walk-forward, forecasting at day 0 and, while
-  no period has started, days 14, 28 and 35: the 95 % interval of the CRPS difference (bootstrap by woman) must be
-  below zero, day-0 80 % coverage between 77 % and 86 %, and the mean absolute error of the predictive median no
-  more than 0.1 days worse than the median of the last 6 cycles. Otherwise the baseline ships, with the elapsed-day
-  update only if that passes the same test.
+  no period has started, days 14, 28 and 35, with CRPS averaged per woman over all those forecasts. First the
+  baseline with the elapsed-day update (the same distribution, days already passed removed and the rest rescaled)
+  must beat the unconditioned one; then the full model must beat whichever of the two would ship. "Beat" means the
+  95 % interval of the CRPS difference (bootstrap by woman) is below zero, day-0 80 % coverage is between 77 % and
+  86 %, and the day-0 mean absolute error of the predictive median is no more than 0.1 days worse than the median
+  of the last 6 cycles.
 - **Validation data.** Synthetic cohorts in CI check that the code is correct and calibrated. The decision is taken
   on the Creighton cycle-length corpus (CC BY-NC 3.0), run locally: not committed, not redistributed, and no
   constant is fitted to it. It describes selected regular cycles, so it says nothing about athletes or irregular
