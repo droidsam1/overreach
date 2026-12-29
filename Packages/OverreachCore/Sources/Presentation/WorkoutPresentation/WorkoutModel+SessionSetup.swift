@@ -109,11 +109,12 @@ extension WorkoutModel {
         let sessions = await recentSessions(now: now)
         let cap = rotationCap?.maximumRPE ?? rotationRPECap
         let dose = adaptedDose(for: routine, returnAfterBreakDays: returnAfterBreakDays)
-        let original = await prepareRoutine(routine, dose: dose == nil ? currentDose : .original,
-                                            cap: cap, sessions: sessions, now: now)
+        // A planned variant is offered against the base routine (ADR-0064); everything else keeps the week's dose.
+        let originalDose: WorkoutDose = if case .variant = dose { .original } else { currentDose }
+        let original = await prepareRoutine(routine, dose: originalDose, cap: cap, sessions: sessions, now: now)
         if offerLightChoice, dose == nil {
             let lightCap = min(cap ?? 6, 6)
-            let light = await prepareRoutine(routine, dose: dose == nil ? currentDose : .original,
+            let light = await prepareRoutine(routine, dose: originalDose,
                                              cap: lightCap, sessions: sessions, now: now, scaleLightLoad: true)
             if !original.isEmpty, !light.isEmpty {
                 routinePreview = RoutinePreview(
@@ -122,7 +123,8 @@ extension WorkoutModel {
                     original: original.map { RoutinePreview.row(for: $0, format: format) },
                     adapted: light.map { RoutinePreview.row(for: $0, format: format) },
                     routine: routine, originalDrafts: original, adaptedDrafts: light,
-                    adjustment: dose == nil ? currentDose : .original, rotationRPECap: cap, rotationCap: rotationCap,
+                    adjustment: originalDose, originalDose: originalDose,
+                    rotationRPECap: cap, rotationCap: rotationCap,
                     startsFromRotationHistory: startsFromRotationHistory
                 )
                 isPreparingSession = false
@@ -136,7 +138,7 @@ extension WorkoutModel {
                     reason: reason, original: original.map { RoutinePreview.row(for: $0, format: format) },
                     adapted: previewRows(drafts: adapted, routine: routine, dose: dose),
                     routine: routine, originalDrafts: original, adaptedDrafts: adapted,
-                    adjustment: dose, rotationRPECap: cap, rotationCap: rotationCap,
+                    adjustment: dose, originalDose: originalDose, rotationRPECap: cap, rotationCap: rotationCap,
                     startsFromRotationHistory: startsFromRotationHistory
                 )
                 isPreparingSession = false
@@ -144,7 +146,7 @@ extension WorkoutModel {
             }
         }
         beginPreparedRoutine(
-            routine, drafts: original, dose: dose == nil ? currentDose : .original,
+            routine, drafts: original, dose: originalDose,
             rotation: .init(cap: cap, usesLightLoad: false, outcome: rotationCap,
                             fromHistory: startsFromRotationHistory)
         )
@@ -159,8 +161,7 @@ extension WorkoutModel {
         routinePreview = nil
         beginPreparedRoutine(
             preview.routine, drafts: adapted ? preview.adaptedDrafts : preview.originalDrafts,
-            // Both light choices were prepared with the week's dose; only the cap and load differ.
-            dose: adapted || preview.isLightChoice ? preview.adjustment : .original,
+            dose: adapted ? preview.adjustment : preview.originalDose,
             rotation: .init(cap: adapted ? (preview.adaptedCap ?? preview.rotationRPECap) : preview.rotationRPECap,
                             usesLightLoad: adapted && preview.isLightChoice, outcome: preview.rotationCap,
                             fromHistory: preview.startsFromRotationHistory)
@@ -172,6 +173,8 @@ extension WorkoutModel {
         if let variant = AdaptedRoutineTargets.variant(in: plannedWeek?.adjustment, routineID: routine.id) {
             return .variant(variant)
         }
+        // The caller's days can be stale: never offer the return session over a week that already reduces.
+        guard !currentDose.isReduced else { return nil }
         return returnAfterBreakDays.map { .returnAfterBreak(daysOff: $0) }
     }
 

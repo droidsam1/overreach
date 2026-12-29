@@ -28,7 +28,8 @@ The next plain week resumes the base prescription without rewriting history or t
 
 Explicitly planned return weeks are allowed independently of the automatic strength-break threshold. Detected
 breaks offer an optional easier session through the existing strength-specific state. Illness keeps its existing
-symptom-led flow. No automatic multiweek return ramp is introduced: the available retraining evidence does not
+symptom-led flow. The optional return session is not offered in a week that already reduces sets or effort (an accepted
+deload or a planned reduction): that week's dose applies. No automatic multiweek return ramp is introduced: the available retraining evidence does not
 establish a dose after a short vacation. See `retraining-after-break` and `deload-design` in the evidence register.
 
 ## Consequences
