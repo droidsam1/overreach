@@ -689,6 +689,21 @@ class ReviewTierTests(unittest.TestCase):
                     with patch.object(review_tier, "git", side_effect=["base\n", candidate + "\0", ""]):
                         self.assertEqual(review_tier.review_tier("main"), ("owner", [candidate]))
 
+    def test_agent_guardrails_require_owner_review(self):
+        paths = (
+            "AGENTS.md", "CODING_STANDARDS.md", ".agents/skills/ship-next/SKILL.md",
+            ".claude/skills/review/SKILL.md", ".codex/config.toml",
+            "scripts/hooks/pre-commit", "scripts/check-repo.py", "scripts/check-local.py",
+        )
+        for path in paths:
+            with self.subTest(path=path):
+                with patch.object(review_tier, "git", side_effect=["base\n", path + "\0", ""]):
+                    self.assertEqual(review_tier.review_tier("main"), ("owner", [path]))
+
+    def test_ordinary_document_remains_agent_tier(self):
+        with patch.object(review_tier, "git", side_effect=["base\n", "docs/product.md\0", ""]):
+            self.assertEqual(review_tier.review_tier("main"), ("agent", []))
+
     def test_committed_diff_classifies_rules_and_ignores_base_only_changes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
