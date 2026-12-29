@@ -26,7 +26,7 @@ Three layers, always shown apart. None changes load, volume or rest from the cal
    abstention of the
    [comparable observations specification](../design/readiness-and-hybrid-planning.md#comparable-personal-observations),
    with its own floor: at least 4 complete cycles with data in both windows, and a difference above the outcome's
-   minimum size, in the same direction, in 4 of 4 or at least 5 of 6. Before shipping, a replay with shuffled
+   minimum size, in the same direction, over the last 6 such cycles with at most one disagreeing (all 4 when there are only 4). Before shipping, a replay with shuffled
    window labels must produce any pattern in under 5 % of histories. It shows counts and spread. "No consistent
    difference" is a normal result. It changes no target.
 3. **Today's options** come from today's symptoms and readiness, in any phase (`cycle-symptoms`): keep the plan,
@@ -48,6 +48,7 @@ Around those layers:
     consecutive cycles under 24 days.
   - Cycle-length and bleeding-duration triggers do not apply with hormonal contraception, pregnancy or postpartum.
     The urgent message applies in every state.
+    With hormonal contraception, bleeding between periods counts only when it is new or persistent.
   - The new notes do not hide training suggestions, except the urgent one.
 
 ## Consequences

@@ -178,14 +178,14 @@ pattern. No validated single-athlete method was found. Recall overstates symptom
 (Badier et al. 2025, doi 10.3389/fspor.2025.1693190). Direction alone is noise: 3 of 4 cycles agree by chance in
 most comparisons. → Fixed short list of outcomes, windows from logged events, at least 4 cycles, a minimum
 difference (1 rep, RPE 0.5, running or resting heart rate 3 bpm, sleep 30 min, HRV 10 %, symptom severity 1) in
-4 of 4 or 5 of 6, under 5 % false patterns on shuffled labels, counts shown, no causal claim and no target change. Refs: UEFA consensus 2025,
+the last 6 with at most one disagreeing (all of 4), under 5 % false patterns on shuffled labels, counts shown, no causal claim and no target change. Refs: UEFA consensus 2025,
 doi 10.1136/bmjsem-2025-002769; McNulty et al. 2020. Reviewed 2026-12-29.
 
 ### `cycle-guidance-content` — limited
 Phase descriptions are education, not advice. Strength, power and VO2max differ trivially or not at all between
 phases; meta-analyses find no effect on perceived exertion; a 12-week randomised trial found no gain from
 phase-based volume; running economy may be slightly worse mid-luteal (conflicting); exercise core temperature is
-higher in the luteal phase. Injury signals conflict, so no daily risk is shown. Refs: Prado et al. 2024 (perceived
+higher in the luteal phase. Injury evidence is very uncertain, so no daily risk is shown. Refs: Prado et al. 2024 (perceived
 exertion), PMID 38659609; Goldsmith and Glaister 2020 (running economy, 10 runners),
 doi 10.23736/S0022-4707.20.10229-9; Martin et al. 2021, doi 10.3389/fspor.2021.616999; McNulty et al. 2020,
 doi 10.1007/s40279-020-01319-3; Colenso-Semple et al. 2023, doi 10.3389/fspor.2023.1054542; D'Souza et al. 2026,
