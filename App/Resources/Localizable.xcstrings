@@ -154,6 +154,23 @@
         }
       }
     },
+    "1 = very easy · 10 = maximal effort": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 = muy fácil · 10 = esfuerzo máximo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 = moi doado · 10 = esforzo máximo"
+          }
+        }
+      }
+    },
     "1 comparable race from this source": {
       "extractionState": "manual",
       "localizations": {
@@ -609,6 +626,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un ritmo que che permita falar mantén o esforzo suave. A duración é unha estimación práctica."
+          }
+        }
+      }
+    },
+    "A daily notification that opens Today, so you can log how you feel.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una notificación diaria que abre Hoy para que anotes cómo estás."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unha notificación diaria que abre Hoxe para que anotes como estás."
           }
         }
       }
@@ -2037,6 +2071,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tras a carreira, non subas a carga e queda como máximo en {1}."
+          }
+        }
+      }
+    },
+    "After your session (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de la sesión (opcional)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despois da sesión (opcional)"
           }
         }
       }
@@ -7421,6 +7472,23 @@
         }
       }
     },
+    "Could not read today's check-in. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer el registro de hoy. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido ler o rexistro de hoxe. Téntao de novo."
+          }
+        }
+      }
+    },
     "Could not read your exercises and routines. Try again.": {
       "extractionState": "manual",
       "localizations": {
@@ -7876,6 +7944,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puido gardar o teu perfil. Téntao de novo."
+          }
+        }
+      }
+    },
+    "Could not schedule the reminder. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo programar el recordatorio. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido programar o recordatorio. Téntao de novo."
           }
         }
       }
@@ -8352,6 +8437,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rexistro diario"
+          }
+        }
+      }
+    },
+    "Daily check-in reminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorio del registro diario"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorio do rexistro diario"
           }
         }
       }
@@ -13762,6 +13864,23 @@
         }
       }
     },
+    "How hard was the whole session?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo de dura fue la sesión completa?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canto de dura foi a sesión enteira?"
+          }
+        }
+      }
+    },
     "How hard was your run?": {
       "extractionState": "manual",
       "localizations": {
@@ -17260,6 +17379,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rexistrar este adestramento"
+          }
+        }
+      }
+    },
+    "Log today's soreness or discomfort": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotar agujetas o molestias de hoy"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotar maniotas ou molestias de hoxe"
           }
         }
       }
@@ -21190,6 +21326,23 @@
         }
       }
     },
+    "Notifications are off for Overreach. Allow them in iPhone Settings to get the reminder.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones de Overreach están desactivadas. Actívalas en Ajustes del iPhone para recibir el recordatorio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As notificacións de Overreach están desactivadas. Actívaas nos Axustes do iPhone para recibir o recordatorio."
+          }
+        }
+      }
+    },
     "Now stalled: next time, open its target to see why and what to try.": {
       "extractionState": "manual",
       "localizations": {
@@ -21611,6 +21764,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir un ficheiro de plan de Overreach para revisalo."
+          }
+        }
+      }
+    },
+    "Open iPhone Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes del iPhone"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir os Axustes do iPhone"
           }
         }
       }
@@ -28976,6 +29146,23 @@
         }
       }
     },
+    "Save note": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar nota"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardar nota"
+          }
+        }
+      }
+    },
     "Save sleep window": {
       "extractionState": "manual",
       "localizations": {
@@ -29074,6 +29261,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "“{1}” gardouse nas túas rutinas."
+          }
+        }
+      }
+    },
+    "Saved: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardado: {1}"
           }
         }
       }
@@ -29397,6 +29601,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviar pregunta"
+          }
+        }
+      }
+    },
+    "Sensations or anything worth remembering": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensaciones o algo que quieras recordar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensacións ou algo que queiras lembrar"
           }
         }
       }
@@ -35432,6 +35653,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tormentas eléctricas"
+          }
+        }
+      }
+    },
+    "Time": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora"
           }
         }
       }

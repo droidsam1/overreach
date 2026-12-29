@@ -84,35 +84,47 @@ extension TodayView {
     var quickCheckInPrompt: some View {
         TodayPromptCard(
             title: Text(model.checkInButtonTitle),
-            detail: Text("Your answer can change today's recommendation."),
+            detail: model.checkInAsksOnlyDeviationCause
+                ? nil : Text("Your answer can change today's recommendation."),
             dismiss: model.dismissPendingPrompt
         ) {
-            AnswerScale(
-                options: model.quickCheckIn.map {
-                    AnswerOption(id: String($0.value), symbolName: $0.symbolName, label: $0.name)
-                },
-                selectedID: (savingEnergy ?? model.checkIn?.energy).map { String($0) },
-                playsSelectionFeedback: false
-            ) { id in
-                guard savingEnergy == nil, let answer = Int(id) else { return }
-                savingEnergy = answer
-                Task {
-                    if await model.answerQuickCheckIn(answer) { savedCheckInCount += 1 }
-                    if model.quickCheckInNeedsDetails || model.checkIn?.energy != answer {
-                        let sheet = model.makeCheckInModel()
-                        sheet?.energy = answer
-                        checkInSheet = sheet
-                    }
-                    savingEnergy = nil
-                }
+            if model.checkInAsksOnlyDeviationCause {
+                Button("Check in") { checkInSheet = model.makeCheckInModel() }
+                    .buttonStyle(SecondaryButtonStyle())
+            } else {
+                quickEnergyScale
             }
-            if let summary = model.checkInSummary {
-                Text(summary).font(.caption).foregroundStyle(.secondary)
-            }
-            Button(model.quickCheckInMoreTitle) { checkInSheet = model.makeCheckInModel() }
-                .controlSize(.large)
         }
         .disabled(savingEnergy != nil)
+    }
+
+    @ViewBuilder private var quickEnergyScale: some View {
+        AnswerScale(
+            options: model.quickCheckIn.map {
+                AnswerOption(id: String($0.value), symbolName: $0.symbolName, label: $0.name)
+            },
+            selectedID: (savingEnergy ?? model.checkIn?.energy).map { String($0) },
+            playsSelectionFeedback: false
+        ) { id in
+            guard savingEnergy == nil, let answer = Int(id) else { return }
+            savingEnergy = answer
+            Task {
+                if await model.answerQuickCheckIn(answer, continuing: workoutContinuation) {
+                    savedCheckInCount += 1
+                }
+                if model.quickCheckInNeedsDetails || model.checkIn?.energy != answer {
+                    let sheet = model.makeCheckInModel()
+                    sheet?.energy = answer
+                    checkInSheet = sheet
+                }
+                savingEnergy = nil
+            }
+        }
+        if let summary = model.checkInSummary {
+            Text(summary).font(.caption).foregroundStyle(.secondary)
+        }
+        Button(model.quickCheckInMoreTitle) { checkInSheet = model.makeCheckInModel() }
+            .controlSize(.large)
     }
 
     @ViewBuilder var sourceFailurePrompt: some View {

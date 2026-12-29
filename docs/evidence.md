@@ -566,6 +566,7 @@ estimated". The comparison is withheld, with the reason, when a session has no d
 exists for its discipline, when fewer than half of the sessions in either window have a measured effort, or when runs
 could not be read. Missing effort never counts as zero, which would make the week look light. The 50 % floor and
 median imputation are product defaults, not research findings. Reviewed 2026-12-08.
+The report of a strength workout asks for its session effort (1–10); answering is optional.
 
 ### `deload-practice` — limited
 Competitive strength and physique athletes report deloads of about 6 days every 5–6 weeks, mainly to manage

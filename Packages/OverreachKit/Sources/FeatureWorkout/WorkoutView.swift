@@ -89,7 +89,7 @@ public struct WorkoutView: View {
                 let change = report.routineVolumeChange
                 SessionReportSheet(
                     content: SessionReportContent(report, pilotResults: model.adjustmentPilotResults),
-                    volumeLabel: change?.label,
+                    feedback: model.feedbackSection(report), volumeLabel: change?.label,
                     originalSets: change?.originalSets ?? 0, combinedSets: change?.combinedSets ?? 0
                 ) { sets in
                     guard let change else { return false }

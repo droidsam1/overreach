@@ -45,9 +45,33 @@ extension TodayModel {
 
     /// The check-in button only shows when check-ins can be stored.
     public var showsCheckIn: Bool { checkIns != nil }
+    /// The check-in card holds Today's single prompt slot only while an answer is missing: today's energy, a context
+    /// question, the cause of an HRV or resting HR deviation, or the warm-up leg response.
+    var hasSomethingToAskInCheckIn: Bool {
+        showsCheckIn && (checkIn?.energy == nil || suggestedContextQuestion != nil || shouldAskLegResponse
+            || asksDeviationCause)
+    }
+
+    /// Only the cause of the deviation is left: the card asks that and opens the check-in, with no energy scale.
+    public var checkInAsksOnlyDeviationCause: Bool {
+        showsCheckIn && checkIn?.energy != nil && suggestedContextQuestion == nil && !shouldAskLegResponse
+            && asksDeviationCause
+    }
+
+    private var asksDeviationCause: Bool {
+        !isLoading && checkIn?.deviationCause == nil && ReadinessRules.asksForDeviationCause(readiness)
+    }
+
+    /// The toolbar route to the check-in, which stays once the card has left; `nil` hides it.
+    public var checkInToolbarTitle: String? {
+        guard showsCheckIn, loadedDay != nil else { return nil }
+        return checkIn == nil ? L10n.text("How do you feel today?") : L10n.text("Edit today's check-in")
+    }
+
     public var checkInButtonTitle: String {
         if let title = CheckInModel.title(for: suggestedContextQuestion) { return title }
         if shouldAskLegResponse { return CheckInModel.warmupQuestion }
+        if checkInAsksOnlyDeviationCause { return CheckInModel.deviationQuestion }
         return checkIn == nil ? L10n.text("How do you feel today?") : L10n.text("Edit today's check-in")
     }
 
@@ -108,9 +132,11 @@ extension TodayModel {
     /// Saves the one-tap answer and reloads. When the answer changes the decision (`quickCheckInNeedsDetails`),
     /// the view opens the full check-in next.
     @discardableResult
-    public func answerQuickCheckIn(_ answer: Int, now: Date = .now) async -> Bool {
+    public func answerQuickCheckIn(
+        _ answer: Int, continuing workout: WorkoutContinuation? = nil, now: Date = .now
+    ) async -> Bool {
         quickCheckInNeedsDetails = QuickCheckIn.needsDetails(answer, settings: readinessSettings)
-        return await saveQuickCheckIn(answer, now: now)
+        return await saveQuickCheckIn(answer, continuing: workout, now: now)
     }
 
     /// The check-in sheet for today. After it saves, call `load()` to update the light.

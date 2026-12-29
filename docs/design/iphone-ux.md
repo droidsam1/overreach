@@ -57,6 +57,10 @@ performance charts remain available under **Strength and running results**.
 The Recovery and Recent load details include 30- and 90-day trends ([#127](https://github.com/droidsam1/overreach/issues/127)).
 Keep missing days visible, compare one HRV source and protocol at a time, and label the shorter first bucket
 in weekly totals. Provide a text summary for VoiceOver and use the device review to check large text.
+Feedback questions are optional ([ADR-0077](../adr/0077-optional-feedback-prompts.md)). The check-in card
+leaves Today once nothing is left to ask; the toolbar button edits today's answers. The session report asks for
+effort and notes and links to the check-in for soreness or pain, without blocking **Done**.
+
 The [tab trial](https://github.com/droidsam1/overreach/issues/150) gives Recovery a tab and moves Settings
 to the Today toolbar. Compare standalone recovery lookup and Settings discovery in the
 [device review](https://github.com/droidsam1/overreach/issues/21) before deciding whether to keep the layout.

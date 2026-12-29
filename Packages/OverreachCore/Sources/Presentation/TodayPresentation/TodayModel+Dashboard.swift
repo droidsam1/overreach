@@ -161,7 +161,7 @@ extension TodayModel {
         guard showsReadinessCard else { return facts }
         facts.sourceFailure = showsSourceWarning || trainingReadNote != nil
         if symptomAdvice == nil, case .confirmBreak = deloadAdvice?.state { facts.confirmBreak = true }
-        facts.checkIn = showsCheckIn
+        facts.checkIn = hasSomethingToAskInCheckIn
         facts.deloadFollowUp = workout == nil && symptomAdvice == nil && readiness.level != .red
             && !restLoggedToday && deloadFollowUp != nil
         facts.connectHealth = showsConnectHealth

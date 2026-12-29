@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- After a strength workout, the report asks (optionally) how hard the session was from 1 to 10, lets you note
+  sensations and opens today's check-in for soreness or pain. Reopening a session shows the saved answer.
+- An optional daily check-in reminder in Settings, off by default, with the time you choose.
 - Server chat (Beta) can ask your model for a plan. The app checks the reply, shows problems and warnings, and imports it only after you review and confirm it (#928).
 - Tap a day in Today or Plan to read its planned, optional, completed and missed activities, including recorded rides and swims (#954).
 - The week strip shows the run on days that also have a lift (a small badge: done, planned, optional or missed) and has a one-line legend. Plan shows recorded cycling and
@@ -72,6 +75,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Today's check-in card leaves once answered, so the other questions below it can show. A button at the top of
+  Today edits the check-in.
 - Today still asks about the effort and pain of a run when another activity source cannot be read.
 - Opening a plan shows a single preview that closes after saving or cancelling. Diagnostics records plan checks
   and saves, and keeps the latest repeated Apple Health permission denial for each operation.

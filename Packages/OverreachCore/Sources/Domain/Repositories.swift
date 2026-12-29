@@ -171,6 +171,22 @@ public protocol LocalReminderScheduler: Sendable {
     func cancel(id: String) async
 }
 
+/// Whether the app may show notifications.
+public enum NotificationPermission: Sendable {
+    case granted, denied, notAsked
+}
+
+/// A notification repeated every day at a time the user chose, identified by a stable id.
+public protocol DailyReminderScheduler: Sendable {
+    /// Asks for permission the first time; false when notifications are not allowed.
+    func requestPermission() async -> Bool
+    /// The current permission, without asking.
+    func permission() async -> NotificationPermission
+    /// Replaces the reminder with the same id. False when it could not be scheduled.
+    func scheduleDaily(id: String, hour: Int, minute: Int, title: String, body: String) async -> Bool
+    func cancelDaily(id: String) async
+}
+
 /// Alerts the user when a rest ends while the app is in the background. There is at most one pending alert.
 public protocol RestAlertScheduler: Sendable {
     func scheduleRestEnd(at date: Date, title: String, body: String) async
