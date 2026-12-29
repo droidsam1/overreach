@@ -207,7 +207,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                             with: "{uuid}", options: .regularExpression
                         )
                     } else if let label = element?.label, !label.isEmpty {
-                        identity = "label:" + normalizedLabel(label)
+                        identity = "label:" + self.normalizedLabel(label)
                     } else {
                         identity = "unattributed:" + issue.detailedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
                     }
