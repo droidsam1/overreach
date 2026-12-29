@@ -110,6 +110,7 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 93. [#1114](https://github.com/droidsam1/overreach/issues/1114) — Add practical cycle notes for heat, race week and fuelling.
 94. [#1115](https://github.com/droidsam1/overreach/issues/1115) — Include the cycle log in reports and Ask AI on opt-in.
 95. [#1117](https://github.com/droidsam1/overreach/issues/1117) — Show an estimated fertile window from logged LH tests.
+96. [#1118](https://github.com/droidsam1/overreach/issues/1118) — Offer a neuromuscular warm-up to reduce lower-limb injuries.
 
 ## Tracking
 
