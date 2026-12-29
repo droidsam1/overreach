@@ -56,7 +56,7 @@ struct PersonalRecoveryResponseTests {
 
     @Test func controlCannotReuseTheExposureOutcomeAsItsBaseline() {
         let days = (-30 ... -10).map { offset -> PersonalRecoveryResponse.Day in
-            let values: [Int: Double] = [-21: 50, -17: 45, -13: 50]
+            let values: [Int: Double] = [-20: 50, -17: 45, -14: 50]
             return .init(day: cutoff.adding(days: offset, calendar: calendar), key: key,
                          exposure: offset == -20 ? .familiarRun : nil, confirmedRest: offset != -20,
                          rmssd: values[offset], pulse: nil)
@@ -73,6 +73,28 @@ struct PersonalRecoveryResponseTests {
         )
         #expect(result.runs == nil)
         #expect(result.heavyLegs == nil)
+    }
+
+    @Test func reportsBothPeriodsWhenIndependentPairsMeetFloors() throws {
+        for exposure in [PersonalRecoveryResponse.Exposure.familiarRun, .heavyLegs] {
+            let events = Set((0..<12).map { -85 + 4 * $0 } + (0..<6).map { -24 + 4 * $0 })
+            let days = (-90 ..< 0).map { offset -> PersonalRecoveryResponse.Day in
+                let event = events.contains(offset)
+                let after = events.contains(offset - 1)
+                return .init(day: cutoff.adding(days: offset, calendar: calendar), key: key,
+                             exposure: event ? exposure : nil, confirmedRest: !event,
+                             rmssd: after ? 45 : 50, pulse: 60)
+            }
+            let result = PersonalRecoveryResponse.compare(
+                days: days, before: cutoff, split: cutoff.adding(days: -30, calendar: calendar),
+                lag: 1, metric: .overnightRMSSD, calendar: calendar
+            )
+            let series = try #require(exposure == .familiarRun ? result.runs : result.heavyLegs)
+            #expect(series.discovery.count == 12)
+            #expect(series.heldOut.count == 6)
+            #expect(series.discovery.medianDifference == -10)
+            #expect(series.heldOut.medianDifference == -10)
+        }
     }
 
     private func fixture() -> [PersonalRecoveryResponse.Day] {

@@ -118,7 +118,7 @@ public enum PersonalRecoveryResponse {
         var legs: [Double] = []
 
         func reserve(_ anchor: Day) {
-            for offset in -1...lag { used.insert(anchor.day.adding(days: offset, calendar: calendar)) }
+            for offset in 0...lag { used.insert(anchor.day.adding(days: offset, calendar: calendar)) }
         }
 
         for anchor in anchors where anchor.exposure != nil {
@@ -164,7 +164,8 @@ public enum PersonalRecoveryResponse {
         let (unique, start, cutoff) = (context.unique, context.start, context.cutoff)
         let (lag, metric, calendar) = (context.lag, context.metric, context.calendar)
         guard isClear(anchor, rest: rest, context: context, used: used) else { return nil }
-        let previous = anchor.day.adding(days: -1, calendar: calendar)
+        // The overnight reading ending on the event day precedes the session.
+        let previous = anchor.day
         let end = anchor.day.adding(days: lag, calendar: calendar)
         guard let baseline = unique[previous], let outcome = unique[end] else { return nil }
         switch metric {
@@ -191,14 +192,13 @@ public enum PersonalRecoveryResponse {
         let previous = anchor.day.adding(days: -1, calendar: calendar)
         let end = anchor.day.adding(days: lag, calendar: calendar)
         guard previous >= start, end < cutoff else { return false }
-        // A recent session can affect even a nominal rest night. Require a clear
-        // three-day lead-in for both exposures and controls.
-        for offset in -3 ... -1 {
+        // Require a confirmed rest day before each event or control anchor.
+        for offset in -1 ... -1 {
             let date = anchor.day.adding(days: offset, calendar: calendar)
             guard date >= start, let item = unique[date], item.key == anchor.key,
                   item.confirmedRest, item.exposure == nil, !item.confounded else { return false }
         }
-        for offset in -1...lag {
+        for offset in 0...lag {
             let date = anchor.day.adding(days: offset, calendar: calendar)
             guard !used.contains(date), let item = unique[date], item.key == anchor.key,
                   !item.confounded else { return false }
