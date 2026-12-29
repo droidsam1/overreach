@@ -1,6 +1,6 @@
 # 0078 — Cycle log, next-period prediction and regularity
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-29
 
 ## Context
@@ -30,13 +30,17 @@ simple median of past cycles predicts the next start about as well as learned mo
    6 scored predictions, if 3 or fewer of the last 6 held the real start, the range is widened by half until 4 of
    the last 6 do.
 4. **Phases stay estimates** and are labelled as such, with the method: dates, LH test or wrist temperature.
-5. **Ovulation evidence is used only after the fact**, replacing "never estimates ovulation" in ADR-0009 for this
-   use (`cycle-retrospective-ovulation`). A positive LH test, applied from 2 days after it, or later a sustained
-   wrist-temperature rise, moves the follicular/luteal boundary and refines the next-period range. The app shows
-   "luteal phase probably since about <date>". It never shows a fertile window, safe days or a future ovulation
-   date, and says it is not for contraception or trying to conceive. Both signals can be wrong, for example with
-   PCOS or a cycle without ovulation, and a missing signal is never read as "you did not ovulate". Temperature
-   ships only if replaying the athlete's own history shows it does not worsen the next-period error.
+5. **Ovulation is estimated**, replacing "never estimates ovulation" in ADR-0009 (`cycle-retrospective-ovulation`).
+   A positive LH test, applied from 2 days after it, or later a sustained wrist-temperature rise, moves the
+   follicular/luteal boundary and refines the next-period range: "luteal phase probably since about <date>".
+   Both signals can be wrong, for example with PCOS or a cycle without ovulation, and a missing signal is never
+   read as "you did not ovulate". Temperature ships only if replaying the athlete's own history shows it does not
+   worsen the next-period error.
+   **A fertile window is shown only where the evidence supports it** (`cycle-fertile-window`): from a positive LH
+   test (that day and the next 2), and afterwards around an estimated ovulation. It is labelled an estimate, not
+   medical advice and not contraception, and says earlier days may also have been fertile. No window from dates
+   alone, and **no "safe days"**: nothing the app can compute shows that a day is infertile. Widening either needs
+   strong evidence for the method actually used and a new decision.
 6. **Regularity** uses FIGO bleeding parameters: 24–38 days between periods, up to 8 days of bleeding, and
    longest minus shortest cycle up to 9 days (ages 18–25 and 42–45) or 7 days (26–41) (`cycle-regularity`). It
    needs 3 complete cycles. No label under 18, over 45 or with hormonal contraception; with no known age the
@@ -46,17 +50,20 @@ simple median of past cycles predicts the next start about as well as learned mo
 7. **Predictions pause** for pregnancy, postpartum and breastfeeding, and are off with hormonal contraception and
    menopause. Bleeding on hormonal contraception is not a period. After a pause, older cycles do not feed the
    prediction and the gap is not a cycle.
-8. **Privacy.** The cycle log stays on the device. It is excluded from the automatic backups the app writes to the
-   athlete's folder (which may be in iCloud Drive) and from the device's iCloud backup, as required by App Store
-   guideline 5.1.3. It is included only in an export the athlete starts, after saying so. Restoring a file without
-   cycle data never erases the log. It can be deleted on its own, and goes into reports or Ask AI only with the
-   existing opt-in, off by default.
+8. **Privacy.** The cycle log stays on the device and in the athlete's own backups: it is part of the automatic
+   backups and the device backup, so it survives a lost phone, even when the chosen folder is in iCloud Drive.
+   Restoring a file without cycle data never erases the log. It can be deleted on its own (older backups keep
+   their copy), and goes into reports or Ask AI only with the existing opt-in, off by default.
 
 ## Consequences
 
 - One more persisted type: the backup format changes and needs a migration (ADR-0018).
 - The app owns health data it used to only read, and must keep it deletable.
-- A lost phone loses the log unless the athlete exported it or the entries are also in Apple Health.
+- Backups in iCloud hold health data. App Store guideline 5.1.3(ii) forbids storing personal health information
+  in iCloud, so revisit this before any App Store submission.
+- A fertile window can make the app a medical device under EU Regulation 2017/745 ("control or support of
+  conception"); a disclaimer does not settle that. Revisit before distributing the app widely.
+- Someone may still read days outside the window as infertile. The screen must say they are not.
 - Ranges will look wide for irregular cycles. That is the honest answer.
 - Perimenopause, PCOS and adolescence get logging and referral notes, not special models.
 

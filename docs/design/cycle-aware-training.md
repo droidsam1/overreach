@@ -1,7 +1,7 @@
 # Cycle-aware training
 
 The app includes phase estimation from Apple Health flow and phase-aware baselines; manual period entry and
-symptom logging are not built (proposed in [ADR-0078](../adr/0078-cycle-log-prediction-and-regularity.md) and
+symptom logging are not built (decided in [ADR-0078](../adr/0078-cycle-log-prediction-and-regularity.md) and
 [ADR-0079](../adr/0079-cycle-insights-and-advice.md)). This design also records
 proposals for later work. See ADR-0009 for the decision and evidence.
 
@@ -73,6 +73,8 @@ public struct CyclePhaseEstimate: Hashable, Sendable {
   - **late luteal**: `N − 5 … N − 1`.
   No ovulatory window: a calendar cannot place ovulation (± several days), and the app never shows ovulation
   or fertility. `CyclePhase.ovulatory` stays in the enum for a future LH-test source and is not produced.
+  This is the current behaviour; [ADR-0078](../adr/0078-cycle-log-prediction-and-regularity.md) §5 adds an
+  LH-anchored estimate and fertile window.
 - Confidence is **high** only with ≥ 2 complete cycles, all of the last 6 within 21–35 days, a spread
   (max − min) ≤ 7 days and today ≤ `N + 3`. Otherwise **low**, and a low estimate is shown as context at most;
   no rule uses it.
@@ -154,7 +156,7 @@ counted towards stall detection. The reason shown names the symptom, not the pha
 
 ## Personal pattern detection (phase 3)
 
-[ADR-0079](../adr/0079-cycle-insights-and-advice.md) proposes the rule (`cycle-personal-patterns`): logged-event
+[ADR-0079](../adr/0079-cycle-insights-and-advice.md) sets the rule (`cycle-personal-patterns`): logged-event
 windows, at least 4 cycles, a minimum difference per outcome in all of 4 or all but one of 5–6, and a shuffled-label replay
 before shipping. A pattern is shown as an observation and changes no target.
 

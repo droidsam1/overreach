@@ -1,6 +1,6 @@
 # 0079 — Cycle insights and advice
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-29
 
 ## Context
