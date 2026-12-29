@@ -11,12 +11,11 @@ Everything below appears only with cycle tracking on, which is off by default.
 | Profile | How tracking is turned on |
 | --- | --- |
 | Sex not set | Today asks once when there are recovery readings; Settings → Training profile |
-| Female | Settings → Training profile (and the setup question, where asked) |
-| Male, or "prefer not to say" | Not offered; choosing either turns tracking off |
+| Female or "prefer not to say" | Settings → Training profile (and the setup question, where asked) |
+| Male | Not offered; choosing it turns tracking off |
 
-With tracking off there is no cycle row, prompt, note or calendar mark anywhere.
-
-"Prefer not to say" hiding the option is current behaviour, not a decision of this design.
+With tracking off there is no cycle row, prompt, note or calendar mark anywhere. The owner decided on 2026-12-29
+that "prefer not to say" can turn it on. Exact rules and test values: [implementation](cycle-implementation.md).
 
 ## Routes
 
