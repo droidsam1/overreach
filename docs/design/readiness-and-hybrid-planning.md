@@ -198,6 +198,15 @@ reps and separately for recorded RPE. Missing effort contributes no RPE differen
 The 12 discovery and 6 held-out pair floors are heuristics. The result provides
 no uncertainty estimate or causal inference and does not change readiness or loads.
 It has no UI, storage, backup, report or AI export integration.
+The local `RunningRecoveryComparison` describes speed at comparable reported effort or segment heart
+rate after two prespecified bands of one same-day recovery signal. It uses this recovery contrast instead
+of the prior-day training dose in the table above. The caller confirms route or treadmill grade, sensor,
+training phase and other context. Protocol identity and comparability come from the run's effort report.
+Interrupted, unconfirmed and hot runs, outdoor runs without a temperature, and the first two recordings of
+a protocol on a route are excluded. Matches need the same source, sensor and kind, duration within 15%,
+temperature within 5 °C, and effort within 0.5 or heart rate within 5 bpm. These tolerances are heuristics.
+Paired median and range in m/s appear only with 12 discovery and 6 held-out pairs. The result gives no
+uncertainty estimate, race prediction or pace advice, and has no UI, storage, backup, report or AI export.
 
 ### 3. Ask a question that changes the decision
 
