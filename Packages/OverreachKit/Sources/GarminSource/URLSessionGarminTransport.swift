@@ -29,7 +29,7 @@ public struct URLSessionGarminTransport: GarminTransport {
         }
         let (data, response) = try await session.data(for: urlRequest)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-        let retryAfter = http.value(forHTTPHeaderField: "Retry-After").flatMap(TimeInterval.init)
+        let retryAfter = GarminHTTPResponse.retryDelay(http.value(forHTTPHeaderField: "Retry-After"))
         return GarminHTTPResponse(status: http.statusCode, body: data, retryAfter: retryAfter)
     }
 }

@@ -51,7 +51,8 @@ enum PlanFollowUpText {
     static func rows(
         _ review: PlanReview, today: PlanToday? = nil, format: Format = Format(),
         routines: [Routine] = [], exercises: [UUID: Exercise] = [:],
-        exerciseSettings: [UUID: ProgressionSettings]? = nil
+        exerciseSettings: [UUID: ProgressionSettings]? = nil, evaluationDay: CalendarDay? = nil,
+        maintenance: StrengthMaintenanceIntent? = nil, calendar: Calendar = .current
     ) -> [PlanCheckRow] {
         let blockName = review.block.name ?? review.block.focus.displayName
         return review.adjustments.enumerated().map { index, adjustment in
@@ -62,7 +63,8 @@ enum PlanFollowUpText {
                 readingEvidence = PlanEvidence.frequency
                 dose = PlanDoseText.preview(PlanDosePreview.fewerSessions(
                     to: perWeek, block: review.block, routines: routines, exercises: exercises,
-                    exerciseSettings: exerciseSettings
+                    exerciseSettings: exerciseSettings, evaluationDay: evaluationDay, maintenance: maintenance,
+                    calendar: calendar
                 ), format: format)
             } else {
                 dose = []
