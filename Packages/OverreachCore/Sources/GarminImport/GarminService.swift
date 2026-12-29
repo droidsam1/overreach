@@ -124,8 +124,9 @@ public actor GarminService: GarminAccount, GarminDataUpdates, MetricsSource, Act
                 await attempt.finish(outcome, counts: DiagnosticCounts(
                     decoded: result.decodedRecords, skipped: result.skippedRecords
                 ))
-                retryAfter = nil
-                lastFailure = nil
+                let limit = await client.rateLimitUntil
+                retryAfter = limit.flatMap { $0 > clock() ? $0 : nil }
+                lastFailure = retryAfter == nil ? nil : .rateLimited
                 for listener in listeners.values { listener.yield(()) }
                 return result
             } catch {

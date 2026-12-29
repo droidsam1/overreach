@@ -54,6 +54,19 @@ struct GarminCachedRefreshTests {
         #expect(!(try await service.runs(from: .distantPast, to: .distantFuture)).isEmpty)
     }
 
+    @Test func optionalRateLimitsDelayTheNextAutomaticSync() async throws {
+        let garmin = FakeGarmin()
+        let clock = TestClock(fixtureNow)
+        await garmin.respond(to: "/splits", with: GarminHTTPResponse(status: 429, retryAfter: 7_200))
+        let service = makeService(garmin: garmin, secrets: MemorySecrets(key: key), clock: clock)
+        _ = try await service.sync { _ in }
+        let count = await garmin.requests.count
+        clock.advance(GarminService.autoSyncInterval + 1)
+        let day = CalendarDay(year: 2026, month: 1, day: 8)
+        _ = try await service.dailyMetrics(in: day...day)
+        #expect(await garmin.requests.count == count)
+    }
+
     @Test func failuresBackOffWithoutCacheAndAfterTheIntervalRetry() async throws {
         let garmin = FakeGarmin()
         let clock = TestClock(fixtureNow)
