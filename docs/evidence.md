@@ -2322,3 +2322,16 @@ not a demonstrated safe increase. The warning is advisory and does not change pr
 Reviewed 2026-12-27.
 
 The next progression stretch is also accepted when the app removes the last walk break.
+
+### `personal-comparable-observations` — heuristic
+
+The proposed [retrospective specification](design/readiness-and-hybrid-planning.md#comparable-personal-observations)
+uses fixed comparisons and a chronological holdout. The sample floors, matching windows
+and lags are product heuristics. They have no validated individual performance threshold.
+[Self-tracked time series methods](https://statsof1.org/2018_daza_latexversion.pdf) describe
+the assumptions needed to interpret observational associations causally.
+[Load–velocity prediction review](https://doi.org/10.1007/s40279-023-01854-9) cautions
+about individual strength estimation. [Wearable review](https://doi.org/10.1016/j.jacc.2023.04.054)
+describes measurement and context limitations. Neither validates the proposed gates.
+The [HRV-guided training review](https://doi.org/10.1111/sms.13802) does not establish
+that these retrospective associations improve prescriptions. Reviewed 2026-12-29.
