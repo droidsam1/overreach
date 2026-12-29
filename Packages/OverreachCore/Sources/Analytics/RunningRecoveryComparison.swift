@@ -4,6 +4,8 @@ import Foundation
 /// Local, descriptive comparison of running speed at comparable effort or heart rate after two prior recovery
 /// states. It predicts nothing and never changes pace advice (`personal-comparable-observations`, heuristic).
 public enum RunningRecoveryComparison {
+    public static let evidence = EvidenceReference(key: "personal-comparable-observations", level: .heuristic)
+
     public enum Signal: Hashable, Sendable {
         case sleepHours, restingPulse, hrv(HRVSeriesID), energy, soreness
     }
@@ -30,11 +32,15 @@ public enum RunningRecoveryComparison {
         public let route: String
         public let sensorID: String
         public let phase: String
+        /// The confirmed phase of a recorded natural cycle; nil only when no natural cycle is recorded.
+        /// An unknown phase or changed hormonal context makes the observation ineligible.
+        public let cyclePhase: String?
 
-        public init(route: String, sensorID: String, phase: String) {
+        public init(route: String, sensorID: String, phase: String, cyclePhase: String? = nil) {
             self.route = route
             self.sensorID = sensorID
             self.phase = phase
+            self.cyclePhase = cyclePhase
         }
     }
 
@@ -43,7 +49,8 @@ public enum RunningRecoveryComparison {
         /// Carries the athlete-confirmed protocol name and comparability answers, and the reported effort.
         public let report: RunEffortReport
         public let context: Context?
-        /// False when illness, pain, travel, unusual stress, competing sessions or cycle context prevent a match.
+        /// False unless recent fitness is confirmed comparable, or when illness, pain, travel, unusual stress,
+        /// competing sessions or cycle context prevent a match.
         public let contextEligible: Bool
         public let temperatureCelsius: Double?
         public let humidityPercent: Double?

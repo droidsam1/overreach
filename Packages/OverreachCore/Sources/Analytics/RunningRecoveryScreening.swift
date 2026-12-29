@@ -45,7 +45,11 @@ extension RunningRecoveryComparison {
     static func screen(
         _ observations: [Observation], contract: Contract, through cutoff: Date, calendar: Calendar
     ) -> [Screened] {
-        let canonical = Set(RunDeduplication.removingDuplicates(observations.map(\.run)).map(identity))
+        // The merged record keeps details only the dropped copy had, such as the time-trial mark.
+        let canonical = Dictionary(
+            RunDeduplication.removingDuplicates(observations.map(\.run)).map { (identity($0), $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
         var seen: Set<String> = []
         var earlier: [Key: Int] = [:]
         let ordered = observations.sorted {
@@ -55,10 +59,10 @@ extension RunningRecoveryComparison {
             let run = observation.run
             let id = identity(run)
             let day = CalendarDay(run.startedAt, calendar: calendar)
-            guard canonical.contains(id), seen.insert(id).inserted else {
+            guard let merged = canonical[id], seen.insert(id).inserted else {
                 return Screened(day: day, outcome: .failure(.duplicate))
             }
-            var outcome = candidate(observation, anchor: contract.anchor, through: cutoff, day: day)
+            var outcome = candidate(observation, run: merged, anchor: contract.anchor, through: cutoff, day: day)
             if case let .success(value) = outcome {
                 if earlier[value.key, default: 0] < familiarityFloor { outcome = .failure(.unfamiliar) }
                 earlier[value.key, default: 0] += 1
@@ -84,12 +88,11 @@ extension RunningRecoveryComparison {
     private static func identity(_ run: RunActivity) -> String { "\(run.source.rawValue):\(run.id)" }
 
     private static func candidate(
-        _ observation: Observation, anchor: Anchor, through cutoff: Date, day: CalendarDay
+        _ observation: Observation, run: RunActivity, anchor: Anchor, through cutoff: Date, day: CalendarDay
     ) -> Swift.Result<Candidate, Exclusion> {
-        if let reason = runExclusion(observation.run, through: cutoff) ?? conditionExclusion(observation) {
+        if let reason = runExclusion(run, through: cutoff) ?? conditionExclusion(observation) {
             return .failure(reason)
         }
-        let run = observation.run
         let report = observation.report
         guard report.activityID == run.id, report.source == run.source, let name = report.easyRunProtocol,
               report.conditionsComparable == true, report.progressionComparable == true, let kind = run.kind
