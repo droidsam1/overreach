@@ -143,7 +143,7 @@ appetite may rise, no target changes. Refs: Sims et al. 2023 (ISSN); J Physiol 2
 J Physiol 2026, doi 10.1113/jp292285 (progesterone, n=20); Nutr Rev 2025, doi 10.1093/nutrit/nuae093. Reviewed
 2026-12-29 (abstracts).
 
-### `cycle-prediction-interval` — moderate (centre), heuristic (width)
+### `cycle-prediction-interval` — limited (centre), heuristic (width)
 In 186,000 tracker users, a learned model beat the mean and median of past cycle lengths, by little at the start of
 a cycle (RMSE 7.4 against 7.5 days) and by much more once it ran long. Within-person spread is lowest at 35–39 and higher under 20 and from 45.
 → Median of the last n ≤ 6 cycles; 80 % range with s² = (3·σ0² + Σ(Lᵢ − median)²) / (2 + n), σ0 = 4 days at 26–41
@@ -175,7 +175,7 @@ the follicular/luteal boundary. Refs: Behre et al. 2000, Hum Reprod,
 doi 10.1093/humrep/15.12.2478; Bull et al. 2019, doi 10.1038/s41746-019-0152-7; Wang et al. 2025, Hum Reprod, doi 10.1093/humrep/deaf005; Thigpen et al. 2025, J Med Internet Res,
 doi 10.2196/60667. Reviewed 2026-12-29 (abstracts).
 
-### `cycle-fertile-window` — strong (biology and limits of dates), moderate (LH-anchored display)
+### `cycle-fertile-window` — limited (observational), heuristic (day and age limits)
 Conception happens in the six days ending on ovulation. From dates alone the window is unpredictable: only about
 30 % of women have it entirely within days 10–17, and apps using cycle length named the ovulation day at most 21 %
 of the time. Fertility-awareness methods that avoid pregnancy rely on defined protocols, some calendar-based, most using daily
@@ -189,7 +189,7 @@ Refs: Wilcox et al. 1995, NEJM, doi 10.1056/NEJM199512073332301; Wilcox et al. 2
 doi 10.1136/bmj.321.7271.1259; Johnson et al. 2018, doi 10.1080/03007995.2018.1475348; Peragallo Urrutia et al.
 2018, Obstet Gynecol, doi 10.1097/AOG.0000000000002784; Behre et al. 2000. Reviewed 2026-12-29 (abstracts).
 
-### `cycle-regularity` — moderate (FIGO consensus ranges), heuristic (repetition, urgency and wording)
+### `cycle-regularity` — limited (FIGO consensus ranges), heuristic (repetition, urgency and wording)
 FIGO normal bleeding: 24–38 days between periods, up to 8 days, shortest-to-longest variation up to 7–9 days by
 age. Athletes often report heavy bleeding (about a third to a half in one survey), linked to self-reported anaemia,
 and few seek advice. → Labels need 3 cycles, ages 18–45. "Worth discussing with a doctor" for bleeding

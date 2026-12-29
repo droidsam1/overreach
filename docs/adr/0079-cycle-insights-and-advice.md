@@ -26,7 +26,8 @@ Three layers, always shown apart. None changes load, volume or rest from the cal
    named in advance per question: RPE at matched load (lifting), heart rate at matched pace (running), resting heart
    rate (recovery) and logged symptom severity. Reps, sleep and HRV are secondary and shown as exploratory. It
    reuses the matching and exclusions of the
-   [comparable observations specification](../design/readiness-and-hybrid-planning.md#comparable-personal-observations).
+   [comparable observations specification](../design/readiness-and-hybrid-planning.md#comparable-personal-observations),
+   except that the 90-day lookback and the same-phase requirement do not apply.
    The method is in the update below. It changes no target.
 3. **Today's options** come from the symptoms in today's cycle log and from readiness, in any phase (`cycle-symptoms`): keep the plan,
    train by effort, cut sets, swap for an easy run, or rest. The athlete chooses. A target missed on such a day
@@ -43,7 +44,7 @@ Around those layers:
   - *Seek care now:* soaking a pad or tampon every hour for several hours, heavy bleeding with fainting or
     dizziness, or any bleeding during a recorded pregnancy.
   - *Worth discussing with a doctor:* the `menstrual-red-flag` triggers; bleeding over 8 days, between periods or
-    after menopause; heavy-bleeding signs; period pain that stops daily activities; and, from age 18, two
+    after 12 months without a period; heavy-bleeding signs; period pain that stops daily activities; and, from age 18, two
     consecutive cycles under 24 days.
   - Cycle-length and bleeding-duration triggers do not apply with hormonal contraception, pregnancy or postpartum.
     The urgent message applies in every state.
