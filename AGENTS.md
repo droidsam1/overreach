@@ -88,8 +88,7 @@ When a change would grow a [budgeted Swift file](scripts/file-size-budget.json),
 ## Working in parallel
 
 - Batch related implementation steps with [implement-batch](.agents/skills/implement-batch/SKILL.md) when delegation
-  is available
-  ([ADR-0071](docs/adr/0071-batch-implementation.md)). Start with at most two subagents for independent workstreams.
+  is available ([ADR-0071](docs/adr/0071-batch-implementation.md)). Start with at most two subagents for independent workstreams.
 - Give each subagent a fresh context and the model selected for its role. Include the issue, worktree, owned
   files, interface, checks and handoff. Escalate for harder work or failed acceptance checks.
 - Subagents hand off the PR, SHA, checks and blockers, then stop polling. One coordinator follows the
