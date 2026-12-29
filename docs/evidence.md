@@ -154,7 +154,7 @@ time) and the missed-log threshold (over median + 15 days,
 or about twice the median) are unvalidated heuristics. Refs: Li K et al. 2021, JAMIA, doi 10.1093/jamia/ocab182; Li H et al. 2023, npj Digit Med,
 doi 10.1038/s41746-023-00848-1. Reviewed 2026-12-29 (abstracts).
 
-### `cycle-prediction-model` — moderate (elapsed days), heuristic (model constants)
+### `cycle-prediction-model` — limited (elapsed days, observational), heuristic (model constants)
 At the start of a cycle no published model beats the median by much (RMSE 7.38 against 7.49 days in 186,000
 users). Conditioning on the days already elapsed and allowing for missed logs matters later: 8.6 against 9.4 days
 on day 30 and 11.8 against 23.4 on day 40. In 53 healthy women followed for a year, the luteal phase varied within
