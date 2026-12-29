@@ -1,6 +1,8 @@
 # Cycle-aware training
 
-The app includes cycle tracking, phase estimation and phase-aware baselines. This design also records
+The app includes phase estimation from Apple Health flow and phase-aware baselines; manual period entry and
+symptom logging are not built (proposed in [ADR-0078](../adr/0078-cycle-log-prediction-and-regularity.md) and
+[ADR-0079](../adr/0079-cycle-insights-and-advice.md)). This design also records
 proposals for later work. See ADR-0009 for the decision and evidence.
 
 ## Principle
@@ -152,10 +154,9 @@ counted towards stall detection. The reason shown names the symptom, not the pha
 
 ## Personal pattern detection (phase 3)
 
-After ≥ 3 cycles with training in several phases, compare per-phase e1RM at matched loads, RPE at matched
-loads and run HR at matched pace. Only a consistent difference (e.g. > 3 % e1RM, same direction in ≥ 3
-cycles) produces an insight such as *"Your bench RPE is ~0.5 higher in the late luteal phase; targets on
-those days use RPE."* Otherwise nothing is shown.
+[ADR-0079](../adr/0079-cycle-insights-and-advice.md) proposes the rule (`cycle-personal-patterns`): logged-event
+windows, at least 4 cycles, a minimum difference per outcome in 4 of 4 or 5 of 6, and a shuffled-label replay
+before shipping. A pattern is shown as an observation and changes no target.
 
 ## Privacy
 
