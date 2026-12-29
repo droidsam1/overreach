@@ -141,10 +141,10 @@ availability first. Refs: ISSN position stand, Sims et al. 2023. Reviewed 2026-1
 
 ### `cycle-prediction-interval` — limited (centre), heuristic (width)
 In 186,000 tracker users, a learned model beat the mean and median of past cycle lengths, by little at the start of
-a cycle (RMSE 7.4 against 7.5 days) and by much more once it ran long. Within-person spread is lowest at 35–39 and higher under 20 and from 45.
+a cycle (RMSE 7.4 against 7.5 days) and by much more once it ran long. In a separate Apple Women’s Health Study analysis of 12,608 participants and 165,668 cycles, within-person spread is lowest at 35–39 and higher under 20 and at 45–49.
 → Median of the last n ≤ 6 cycles; 80 % range with s² = (3·σ0² + Σ(Lᵢ − median)²) / (2 + n), σ0 = 4 days at 26–41
 and 5 days otherwise, half-width t₀.₉₀ (one-sided quantile, n + 2 degrees of freedom) · s · √(1 + 1/n), rounded
-outwards to whole days. No range from 50, where within-person spread reaches about 11 days; the tracker study
+outwards to whole days. No range from 50, as variability increases; the predictor study
 covered ages 21–33. The prior, its weight, the coverage check and the missed-log threshold (over median + 15 days,
 or about twice the median) are unvalidated heuristics. Refs: Li K et al. 2021, JAMIA, doi 10.1093/jamia/ocab182; Li H et al. 2023, npj Digit Med,
 doi 10.1038/s41746-023-00848-1. Reviewed 2026-12-29 (abstracts).
