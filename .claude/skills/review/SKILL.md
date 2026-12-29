@@ -17,8 +17,7 @@ Read the code and run checks at that head. Keep the implementer's conversation o
    check each changed hunk against them. Try to break the change with a counterexample, including failure or
    retry paths where relevant. Open surrounding code only when a hunk depends on it.
    Independently derive affected consumers from the user outcome, linked reports and repository search. Compare
-   that list with the PR's surface map and evidence; use #861 as a counterexample by checking History against
-   calendar and Today, with coaching effects still deferred to #862. Follow
+   that list with the PR's surface map and evidence. Follow
    [task intent and surface coverage](../../../CODING_STANDARDS.md#task-intent-and-surface-coverage).
 4. Report findings most severe first, each with `file:line`, the rule it breaks and a concrete fix. Say plainly
    when there are none. Done when every changed file was checked against its sections.
