@@ -40,7 +40,7 @@ simple median of past cycles is a sound baseline: a learned model beat it only n
    and the next 2; afterwards, "may have been fertile" from 5 days before the test to 2 days after. Temperature and
    dates alone give no window, and there are **no "safe days"**: nothing the app can compute shows that a day is
    infertile. It is labelled an estimate, not medical advice and not contraception, and says other days may also be
-   fertile. No window under 18, when recent cycles fall outside 21–42 days, or when positives appear on more than
+   fertile. No window with unknown age or under 18, before the first complete cycle, when recent cycles fall outside 21–42 days, or when positives appear on more than
    3 days of one cycle or again after a negative; then no boundary moves either, and a note says PCOS and
    perimenopause can make these tests misleading. Widening any of this needs strong evidence for the method used
    and a new decision.
