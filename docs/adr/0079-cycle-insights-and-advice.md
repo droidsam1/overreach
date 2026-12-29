@@ -28,7 +28,7 @@ Three layers, always shown apart. None changes load, volume or rest from the cal
    reuses the matching and exclusions of the
    [comparable observations specification](../design/readiness-and-hybrid-planning.md#comparable-personal-observations).
    The method is in the update below. It changes no target.
-3. **Today's options** come from today's symptoms and readiness, in any phase (`cycle-symptoms`): keep the plan,
+3. **Today's options** come from the symptoms in today's cycle log and from readiness, in any phase (`cycle-symptoms`): keep the plan,
    train by effort, cut sets, swap for an easy run, or rest. The athlete chooses. A target missed on such a day
    does not count towards a stall.
 
@@ -82,7 +82,7 @@ gained no power after 6 cycles and could report a training block as a cycle effe
 
 ## Update 2026-12-29 — today's symptoms can turn the verdict amber
 
-Extends layer 3. Pain or low energy in today's check-in turns Today's verdict amber. The reason names the
+Extends layer 3. Pain logged in today's cycle log, or low energy in today's check-in, turns Today's verdict amber. The reason names the
 symptom, never the phase, and offers training by effort and the other options. The athlete can still keep the
 plan, and warning signs keep precedence.
 

@@ -81,8 +81,8 @@ Extends §2 and replaces the earlier 3-of-6 widening rule of §3 (`cycle-predict
   posterior over her mean and spread with an age prior. A logged length can be an ordinary cycle, a real long cycle
   or one that hides a missed log. It runs on the device, without sampling.
 - **It updates every day.** While no period has started, lengths already passed get no probability, so the shown
-  range moves forward. This is where published models gain most. The range computed when the cycle starts is kept:
-  it is the one scored (§3), and once today passes its upper end the late-period rule of §2 applies.
+  range moves forward. This is where published models gain most. The range as of the cycle's first day, recomputed
+  from the log, is the one scored (§3), and once today passes its upper end the late-period rule of §2 applies.
 - **Widening** (§3) applies to whichever model ships; hits are counted against the range before widening.
 - **It ships only if it wins**, against the §2 baseline read as a distribution (Student t, n + 2 degrees of
   freedom, location the median, scale s·√(1 + 1/n), in whole days). Walk-forward, forecasting at day 0 and, while
