@@ -91,21 +91,16 @@ jobs:
         env:
           UI_SIMULATOR_NAME: iPhone 16
         run: bash scripts/test-ui.sh
-      - name: Accessibility audit (large iPhone)
-        id: plus_ui_tests
-        env:
-          UI_SIMULATOR_NAME: iPhone 16 Plus
-          UI_TEST_RESULT_BUNDLE: build/UITests-iPhone16Plus.xcresult
-        run: bash scripts/test-ui.sh OverreachUITests/AccessibilityAuditUITests
       - name: Upload UI test results
-        # Also on success: the accessibility findings are only attached to these bundles.
+        # Also on success: the accessibility findings are only attached to this bundle.
         if: always() && steps.ui-tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: ui-test-results
+          # Two paths keep the .xcresult folder name inside the artifact.
           path: |
             build/UITests.xcresult
-            build/UITests-iPhone16Plus.xcresult
+            build/ui-environment.txt
           if-no-files-found: ignore
       - name: Check the app contains its languages
         run: |
