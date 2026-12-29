@@ -25,7 +25,7 @@ Three layers, always shown apart. None changes load, volume or rest from the cal
    at matched pace, sleep, resting heart rate, HRV and logged symptoms. It reuses the matching, exclusions and
    abstention of the
    [comparable observations specification](../design/readiness-and-hybrid-planning.md#comparable-personal-observations),
-   with its own floor: at least 4 complete cycles with data in both windows, and a difference above the outcome's
+   except that the 90-day lookback and the same-phase requirement do not apply, and with its own floor: at least 4 complete cycles with data in both windows, and a difference above the outcome's
    minimum size, in the same direction, over the last 6 such cycles with at most one disagreeing (all 4 when there are only 4). Before shipping, a replay with shuffled
    window labels must produce any pattern in under 5 % of histories. It shows counts and spread. "No consistent
    difference" is a normal result. It changes no target.
@@ -44,7 +44,7 @@ Around those layers:
   - *Seek care now:* soaking a pad or tampon every hour for several hours, heavy bleeding with fainting or
     dizziness, or any bleeding during a recorded pregnancy.
   - *Worth discussing with a doctor:* the `menstrual-red-flag` triggers; bleeding over 8 days, between periods or
-    after menopause; heavy-bleeding signs; period pain that stops daily activities; and, from age 18, two
+    after 12 months without a period; heavy-bleeding signs; period pain that stops daily activities; and, from age 18, two
     consecutive cycles under 24 days.
   - Cycle-length and bleeding-duration triggers do not apply with hormonal contraception, pregnancy or postpartum.
     The urgent message applies in every state.
