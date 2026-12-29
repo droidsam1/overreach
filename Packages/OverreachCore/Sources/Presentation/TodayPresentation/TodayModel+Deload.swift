@@ -22,13 +22,18 @@ extension TodayModel {
 
     /// Accepts the proposed deload: a deload week from today. It also resets "weeks since the last deload".
     public func acceptDeload(now: Date = .now) async {
-        guard let profiles else { return }
         let today = CalendarDay(now, calendar: calendar)
         let plan = deloadPlan
         let record = DeloadRecord(
             start: today, days: plan.durationDays, forLifeStress: plan == .stressAware ? true : nil,
             followUp: DeloadFollowUp(acceptedOn: today)
         )
+        await saveDeload(record, now: now)
+    }
+
+    private func saveDeload(_ record: DeloadRecord, now: Date) async {
+        guard let profiles else { return }
+        let today = record.start
         do {
             try await profiles.updateProfile { profile in
                 // A second tap on the same proposal must not record it twice.
@@ -36,7 +41,7 @@ extension TodayModel {
                 profile.deloadPostponedUntil = nil
             }
         } catch {
-            choiceFailed { [weak self] in await self?.acceptDeload(now: now) }
+            choiceFailed { [weak self] in await self?.saveDeload(record, now: now) }
             return
         }
         choiceSaved()
@@ -80,15 +85,20 @@ extension TodayModel {
     /// Answers whether a detected break counted as a deload, as Plan does (ADR-0029). A yes resets the deload
     /// interval; a no lets the proposal through.
     public func reviewBreak(accepted: Bool, now: Date = .now) async {
-        guard let profiles, case let .confirmBreak(period) = deloadAdvice?.state else { return }
+        guard case let .confirmBreak(period) = deloadAdvice?.state else { return }
         let decision = DeloadDecision(
             start: period.start, end: period.end, reason: period.reason, accepted: accepted,
             discipline: period.discipline
         )
+        await saveBreakDecision(decision, now: now)
+    }
+
+    private func saveBreakDecision(_ decision: DeloadDecision, now: Date) async {
+        guard let profiles else { return }
         do {
             try await profiles.updateProfile { $0.recordDeloadDecision(decision) }
         } catch {
-            choiceFailed { [weak self] in await self?.reviewBreak(accepted: accepted, now: now) }
+            choiceFailed { [weak self] in await self?.saveBreakDecision(decision, now: now) }
             return
         }
         choiceSaved()

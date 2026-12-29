@@ -624,6 +624,7 @@ struct TodayWeekTests {
         await model.applyRunningAdjustment(now: now)
         #expect(model.choiceSaveError != nil)
         #expect(await store.profile().goal?.scheduledRuns.first == run)
+        model.keepPlannedRun(now: now)
         await store.setFailing(false)
         await model.retryChoiceSave()
         #expect(model.choiceSaveError == nil)
