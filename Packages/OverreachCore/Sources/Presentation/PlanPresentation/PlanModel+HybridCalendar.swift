@@ -70,9 +70,13 @@ extension PlanModel {
     }
 
     public func loadCalendarRoutines() async {
+        guard let routines else { availableRoutines = []; return }
+        let attempt = DiagnosticAttempt(.routineLoad, sink: diagnostics)
         do {
-            availableRoutines = try await routines?.allRoutines() ?? []
+            availableRoutines = try await routines.allRoutines()
+            await attempt.finish(.succeeded)
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             errorMessage = L10n.text("Could not load your routines.")
         }
     }

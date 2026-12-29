@@ -85,12 +85,15 @@ extension PlanModel {
               let step = lift.nextStep, let settings = lift.applying(step) else { return }
         isApplyingLiftChange = true
         defer { isApplyingLiftChange = false }
+        let attempt = DiagnosticAttempt(.planSave, sink: diagnostics)
         do {
             try await progression.save(settings, for: exerciseID)
+            await attempt.finish(.succeeded)
             savedChangeCount += 1
             changedLifts.insert(exerciseID)
             errorMessage = nil
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             errorMessage = L10n.text("Could not save the exercise settings. Try again.")
         }
     }
