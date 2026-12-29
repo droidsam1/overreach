@@ -77,15 +77,22 @@ Extends §2 and replaces the earlier 3-of-6 widening rule of §3 (`cycle-predict
 - **A distribution, not only a range.** For each possible length the model gives a probability, from a small grid
   posterior over her mean and spread with an age prior. A logged length can be an ordinary cycle, a real long cycle
   or one that hides a missed log. It runs on the device, without sampling.
-- **It updates every day.** While no period has started, lengths already passed get no probability, so the range
-  moves forward and can widen. This is where published models gain most. Past the upper end, the late-period rule
-  of §2 still applies.
-- **It ships only if it wins.** A walk-forward replay must show a lower CRPS than the §2 baseline, 80 % coverage
-  between 77 % and 86 %, and a median error no more than 0.1 days worse than a plain median. Otherwise the baseline
-  ships, with the elapsed-day update only if that passes the same test.
-- **Validation data.** Synthetic cohorts in CI. The Creighton cycle-length corpus (CC BY-NC 3.0) is used for a
-  local, offline check: not committed, not redistributed, and no constant is fitted to it. It describes selected
-  regular cycles, so it says nothing about athletes or irregular ones.
+- **It updates every day.** While no period has started, lengths already passed get no probability, so the shown
+  range moves forward. This is where published models gain most. The range computed when the cycle starts is kept:
+  it is the one scored (§3), and once today passes its upper end the late-period rule of §2 applies.
+- **Widening** (§3) applies to whichever model ships; hits are counted against the range before widening.
+- **It ships only if it wins**, against the §2 baseline read as a distribution (Student t, n + 2 degrees of
+  freedom, location the median, scale s·√(1 + 1/n), in whole days). Walk-forward, forecasting at day 0 and, while
+  no period has started, days 14, 28 and 35: the 95 % interval of the CRPS difference (bootstrap by woman) must be
+  below zero, day-0 80 % coverage between 77 % and 86 %, and the mean absolute error of the predictive median no
+  more than 0.1 days worse than the median of the last 6 cycles. Otherwise the baseline ships, with the elapsed-day
+  update only if that passes the same test.
+- **Validation data.** Synthetic cohorts in CI check that the code is correct and calibrated. The decision is taken
+  on the Creighton cycle-length corpus (CC BY-NC 3.0), run locally: not committed, not redistributed, and no
+  constant is fitted to it. It describes selected regular cycles, so it says nothing about athletes or irregular
+  ones.
+- The grid, age priors (also for unknown age) and the long-cycle and missed-log weights are fixed, with their
+  sources, in the implementing task before the test is run.
 - Dochia (MIT) is a useful comparison arm. Its ovulation module and constants are not adopted.
 
 ## References

@@ -209,8 +209,11 @@ effect. Recall overstates symptoms compared with daily logs.
 m = 1 rep, RPE 0.5, running or resting heart rate 3 bpm, sleep 30 min, HRV 10 %, symptom severity 1. A difference
 needs |estimate| > m and |estimate|/SD > 2.69 (0.05 split over 7 outcomes); "no meaningful difference" needs 90 %
 posterior probability within ±m. In our simulation, with assumed noise, false differences stayed under 1 % per
-outcome per review (about 3 % ever over 39 cycles), and power for an RPE effect of 1.5 m was about 19 % at 6
-cycles, 53 % at 13 and 86 % at 26. Every threshold is a heuristic. Refs: Taylor et al. 2024, MSSE,
+outcome per review. With the two-review confirmation they were under 0.5 % per outcome over 37 cycles, and an
+RPE effect of 1.5 m was shown in about 15 % of cases by 9 cycles, 32 % by 13, 53 % by 19 and 74 % by 25. The
+simulation assumed independent cycles with day noise SD 1 RPE (AR(1) 0.3), 2 sessions in the window and 8 outside,
+between-cycle effect SD 0.5 m, a known noise prior and no covariate adjustment, so the fix for training blocks is
+untested; the replay gate of ADR-0079 covers it. Every threshold is a heuristic. Refs: Taylor et al. 2024, MSSE,
 doi 10.1249/mss.0000000000003447; Am J Physiol Regul 2026, doi 10.1152/ajpregu.00028.2026; UEFA consensus 2025,
 doi 10.1136/bmjsem-2025-002769; Badier et al. 2025, doi 10.3389/fspor.2025.1693190. Reviewed 2026-12-29
 (abstracts).
@@ -232,6 +235,11 @@ doi 10.1007/s40279-020-01317-5; Niering et al. 2024, doi 10.3390/sports12010031;
 doi 10.1519/JSC.0000000000003878; Front Sports Act Living 2026, doi 10.3389/fspor.2026.1878668; Sports Med 2026,
 doi 10.1007/s40279-026-02459-8; Kissow et al. 2025, doi 10.1016/j.mcpro.2025.101053; ventilation meta-analysis
 2025, doi 10.1016/j.resp.2025.104468. Reviewed 2026-12-29 (abstracts).
+
+### `neuromuscular-warm-up` — strong (ACL), limited (all lower-limb injuries)
+In female athletes, neuromuscular training programmes reduced ACL injuries (RR 0.39, 0.25–0.60, high certainty);
+for all lower-limb injuries the effect is uncertain (RR 0.81, 0.61–1.08). → A future optional warm-up, independent
+of the cycle. Refs: IOC FAIR 2025 meta-analyses, doi 10.1136/bjsports-2025-109910. Reviewed 2026-12-29 (abstract).
 
 ### `cycle-practical-notes` — limited
 Iron deficiency is common in female athletes and lowers endurance performance; heavy bleeding is linked to it.

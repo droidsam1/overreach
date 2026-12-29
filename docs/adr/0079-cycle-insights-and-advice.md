@@ -6,7 +6,8 @@
 ## Context
 
 Athletes want to know what each phase is like, how it affects strength, effort and running, and what to do.
-Group averages do not support it: phase effects on strength, power and VO2max are absent to trivial, perceived
+Group averages do not support it, with low certainty and isolated exceptions: phase effects on strength, power
+and VO2max are on average absent to trivial, perceived
 exertion in aerobic exercise shows none, and phase-based programmes have no demonstrated advantage (`cycle-guidance-content`).
 Symptoms are common and matter for how training feels. Resting heart rate and temperature do rise, and HRV
 falls, after ovulation (`cycle-phase-baselines`). Individuals may differ, so the athlete's own history is the
@@ -61,26 +62,28 @@ Around those layers:
 Replaces the earlier "4 of 4 or all but one of 5–6 cycles" rule, which in simulation missed most real effects,
 gained no power after 6 cycles and could report a training block as a cycle effect (`cycle-personal-patterns`).
 
-- **One contrast per cycle** (window against the rest), adjusted first for training week and deload, load of the
-  previous 7 days, sleep, a slow fitness trend and, for runs, temperature. No result when the window and the
-  training block cannot be told apart.
-- **Shrunk estimate over all complete cycles:** prior centred on no effect with the outcome's minimum size as its
-  spread, her variance shrunk towards her usual noise.
-- **Three results.** *Difference:* larger than the minimum and clear after allowing for all outcomes tested.
-  *Probably no meaningful difference:* at least 90 % probability of being under the minimum. *Cannot tell yet:*
-  everything else.
-- **Fixed review points** (6, 9 and 13 cycles, then every 6), no recalculating after each cycle. A difference is
-  shown once the next review confirms it. No result before 4 cycles.
+- **One contrast per cycle.** The primary window is the 5 days before the period against the other non-bleeding
+  days; other windows are exploratory and unlabelled. Sessions are first adjusted by a linear fit, without the
+  window label, on training-block week (or deload flag), load of the previous 7 days, previous night's sleep (not
+  when sleep is the outcome), a linear time trend and, for runs, temperature. No result when the window label's
+  variance inflation against those terms exceeds 5.
+- **Shrunk estimate** over all n complete cycles with contrasts cᵢ (mean c̄, squared deviations SS), minimum size
+  m: s² = (3σ0² + SS)/(n + 2), V = 1/(1/m² + n/s²), μ = V·n·c̄/s². σ0 = her adjusted session standard deviation,
+  ignoring labels, times √(1/a + 1/b), with a and b the usual sessions per cycle inside and outside the window.
+- **Three results.** *Difference:* |μ| > m and |μ|/√V > 2.69. *Probably no meaningful difference:* probability of
+  |effect| < m at least 90 % under N(μ, V). *Cannot tell yet:* everything else.
+- **Review points** at 6, 9 and 13 cycles, then every 6. A result is shown only when two consecutive reviews agree,
+  so nothing appears before 9 cycles.
 - **Gate before shipping:** replay on synthetic histories with correlated noise, gaps, training blocks aligned or
   not with the cycle and fitness drift, plus shuffled and shifted window labels. At most 5 % of no-effect histories
-  show any difference.
-- The screen says how much data there is. Smaller effects may need a year or more, and some will never be
-  separable from noise.
+  show any difference, counting all primary outcomes and all reviews up to 39 cycles.
+- The screen says how much data there is. Smaller effects may need years, and some will never be separable from
+  noise.
 
 ## Injury prevention
 
 Neuromuscular warm-up programmes reduce ACL injuries in female athletes whatever the cycle day. That is a
-training feature, not a cycle warning, and belongs to its own task.
+training feature, not a cycle warning, and belongs to its own task (`neuromuscular-warm-up`).
 
 ## References
 
