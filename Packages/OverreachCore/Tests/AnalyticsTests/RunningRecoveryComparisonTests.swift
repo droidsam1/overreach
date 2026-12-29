@@ -153,7 +153,8 @@ struct RunningRecoveryComparisonTests {
         let segment = ComparableRunningHeartRate.Segment(
             run: run, offsetSeconds: 600, durationSeconds: 300,
             paceSecondsPerKilometer: short ? 360...360 : 340...340, gradePercent: 0...1,
-            heartRateBPM: overrides["heartRate"] ?? 140, heartRateCoverage: 0.95, sensorID: sensor, conditionsID: "mild",
+            heartRateBPM: overrides["heartRate"] ?? 140, heartRateCoverage: 0.95,
+            sensorID: sensor, conditionsID: "mild",
             isSubmaximal: true, hasPauses: false
         )
         let hours: Double = change == "middle" ? 6.5 : short ? 5 : 8
