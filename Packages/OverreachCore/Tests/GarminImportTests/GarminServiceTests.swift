@@ -286,6 +286,13 @@ struct GarminClientTests {
         #expect(await client.rateLimitUntil == fixtureNow.addingTimeInterval(7_200))
     }
 
+    @Test func retryAfterAcceptsSecondsAndHTTPDate() {
+        let now = Date(timeIntervalSince1970: 0)
+        #expect(GarminHTTPResponse.retryDelay("120", now: now) == 120)
+        #expect(GarminHTTPResponse.retryDelay("Thu, 01 Jan 1970 00:02:00 GMT", now: now) == 120)
+        #expect(GarminHTTPResponse.retryDelay("invalid", now: now) == nil)
+    }
+
     @Test func longServerRetryAfterIsPreserved() async throws {
         let garmin = FakeGarmin()
         let client = GarminClient(
@@ -299,6 +306,10 @@ struct GarminClientTests {
         }
         #expect(await garmin.requests.count == 1)
         #expect(await client.rateLimitUntil == fixtureNow.addingTimeInterval(7_200))
+        await #expect(throws: GarminAccountError.garminUnavailable) {
+            try await client.data(for: .vo2Max(day...day), key: "k")
+        }
+        #expect(await garmin.requests.count == 1)
     }
 
     @Test func aRejectedTokenIsMintedAgainOnceThenTheKeyIsRejected() async throws {

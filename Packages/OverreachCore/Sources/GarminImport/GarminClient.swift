@@ -21,6 +21,17 @@ public struct GarminHTTPResponse: Sendable {
     /// Seconds from a `Retry-After` header, if Garmin sent one.
     public var retryAfter: TimeInterval?
 
+    /// Accepts both HTTP-date and delay-seconds forms of Retry-After.
+    public static func retryDelay(_ header: String?, now: Date = Date()) -> TimeInterval? {
+        guard let header else { return nil }
+        if let seconds = TimeInterval(header), seconds.isFinite { return max(0, seconds) }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
+        return formatter.date(from: header).map { max(0, $0.timeIntervalSince(now)) }
+    }
+
     public init(status: Int, body: Data = Data(), retryAfter: TimeInterval? = nil) {
         self.status = status
         self.body = body
@@ -61,6 +72,7 @@ public actor GarminClient {
     private let jitter: @Sendable () -> Double
     private var token: GarminToken?
     private var lastRequest: Date?
+    private var deferredFailure: (until: Date, error: GarminAccountError)?
     public private(set) var rateLimitUntil: Date?
 
     public init(
@@ -157,6 +169,8 @@ public actor GarminClient {
 
     /// Sends with spacing and bounded retries for rate limits and server errors.
     private func send(_ request: GarminHTTPRequest) async throws(GarminAccountError) -> GarminHTTPResponse {
+        if let deferredFailure, clock() < deferredFailure.until { throw deferredFailure.error }
+        deferredFailure = nil
         var attempt = 0
         while true {
             if let lastRequest {
@@ -171,11 +185,18 @@ public actor GarminClient {
                 throw .offline
             }
             if response.status == 429 || response.status == 427
-                || (Self.isRetryable(response.status) && (response.retryAfter ?? 0) > 60) {
+                || (Self.isRetryable(response.status) && (response.retryAfter ?? 0) > 0) {
                 let delay = max(0, response.retryAfter ?? 0)
                 rateLimitUntil = max(rateLimitUntil ?? .distantPast, clock().addingTimeInterval(delay))
             }
-            guard Self.isRetryable(response.status), attempt < Self.retryDelays.count else { return response }
+            guard Self.isRetryable(response.status) else { return response }
+            if (response.retryAfter ?? 0) > 0,
+               (response.retryAfter ?? 0) > 60 || attempt >= Self.retryDelays.count {
+                deferredFailure = (
+                    clock().addingTimeInterval(response.retryAfter ?? 0), Self.error(for: response.status)
+                )
+            }
+            guard attempt < Self.retryDelays.count else { return response }
             // A long server delay belongs to the next sync, not a shortened retry.
             if let retryAfter = response.retryAfter, retryAfter > 60 { return response }
             let delay = response.retryAfter.map { min($0, 60) } ?? Self.retryDelays[attempt] * jitter()
