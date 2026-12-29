@@ -37,14 +37,14 @@ From the cycle screen: Log today (sheet) · Calendar · This phase · Your patte
 The reason names the symptom, never the phase. Warning signs keep precedence. The athlete can keep the plan.
 Your week states the period day or predicted range as text and marks no predicted day.
 
-The amber verdict goes further than ADR-0079, which only offers options; the ADR needs that line.
+The symptoms come from today's cycle log. Exact rules: [implementation](cycle-implementation.md), S9.
 
 ## Screens
 
 | Screen | Default view | Behind a tap |
 | --- | --- | --- |
 | Cycle | Cycle day and estimated phase with its method, next-period range, timeline, **Log today** | The four rows below it |
-| Log (sheet) | Flow and symptoms on a four-step scale; all optional | LH test; heavy bleeding, dizziness, notes |
+| Log (sheet) | Flow (with spotting) and symptoms on a four-step scale; all optional | LH test; bleeding signs, notes; delete all cycle data |
 | Calendar | Month with logged period (filled) and predicted range (dashed) | Tap a day to log or correct |
 | This phase | Estimated phase, plain description, one row per outcome with its evidence level | Your data, sources |
 | Your patterns | Observed, no consistent difference, not enough data yet | The compared sessions |

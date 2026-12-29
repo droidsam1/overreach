@@ -14,15 +14,25 @@ Decisions: ADR-0078 (log, prediction, regularity) and ADR-0079 (insights and adv
 - New behaviour goes in new files. All new text needs es and gl (`scripts/add-strings.py`).
 - Rules are pure functions in `Analytics` with Swift Testing tests in `AnalyticsTests`.
 
-## S1. Who can track
+## S1. Who can track, and age
 
 `showsCycleTracking` is `sex != .male`. Only choosing male turns tracking off; "prefer not to say" (`.unspecified`)
 and not set keep the option. The Today profile question stays limited to `sex == nil`.
 
+Training profile gets a **birth year** field (`AthleteProfile.birthYear`, nothing sets it today), optional, shown
+when the option is shown. Age is `current year − birthYear`. For the "under 18" gates use that value minus 1, so a
+birthday not yet reached never unlocks anything. Unknown age follows each rule's "unknown" case.
+
 ## S2. Log types (`Domain/CycleLog.swift`)
 
 ```swift
-public enum LoggedFlow: String, Codable, Sendable, CaseIterable { case none, unspecified, light, medium, heavy }
+public enum LoggedFlow: String, Codable, Sendable, CaseIterable {
+    case noFlow, spotting, unspecified, light, medium, heavy     // never name a case `none`
+}
+public enum LongCycleAnswer: String, Codable, Sendable { case realCycle, missedLog }
+public enum BleedingSign: String, Codable, Sendable, CaseIterable {
+    case soakingHourly, faintOrDizzy, largeClots, doubleProtection, changingEvery2h, flooding, stopsActivities
+}
 public enum LHTestResult: String, Codable, Sendable { case positive, negative }
 
 public struct CycleDayLog: Hashable, Codable, Sendable {
@@ -31,6 +41,9 @@ public struct CycleDayLog: Hashable, Codable, Sendable {
     public var isPeriodStart: Bool
     public var symptoms: CycleSymptoms?   // each 0...3
     public var lhTest: LHTestResult?
+    public var bleedingSigns: Set<BleedingSign>?
+    public var note: String?
+    public var longCycle: LongCycleAnswer?  // on the start day that closes a long cycle
 }
 
 public protocol CycleLogRepository: Sendable {
@@ -43,10 +56,11 @@ public protocol CycleLogRepository: Sendable {
 
 Merge, `CycleLogMerge.events(health: [MenstrualEvent], logs: [CycleDayLog]) -> [MenstrualEvent]`, sorted by day:
 
-- `flow == .none`: no event that day, even if Health has one.
-- Any other `flow`: one manual event replaces Health's (`unspecified`, `light`, `medium`, `heavy` map to
-  `MenstrualFlow`); `isCycleStart = isPeriodStart`.
-- `flow == nil`: keep Health's event; `isPeriodStart` alone creates an `unspecified` manual event.
+- `noFlow` or `spotting`: no event that day, even if Health has one. Spotting never starts a cycle.
+- `unspecified`, `light`, `medium`, `heavy`: one manual event replaces Health's (same names in `MenstrualFlow`);
+  `isCycleStart = isPeriodStart`.
+- `flow == nil`: keep Health's event, setting its `isCycleStart` when `isPeriodStart`; with no Health event,
+  `isPeriodStart` creates an `unspecified` manual event.
 
 `LoggedCycleSource: CycleSource` wraps an optional Health `CycleSource` and the repository and returns the merge.
 A Health failure still returns the manual events. Nothing is written to Health.
@@ -58,25 +72,31 @@ A Health failure still returns the manual events. Nothing is written to Health.
 logs in the file and never deletes others; a file without the field changes nothing. Automatic and device backups
 include them.
 
+The log screen offers "delete all cycle data" with a confirmation (`deleteAllCycleLogs`).
+
 ## S4. Modes and pauses
 
 `CycleTrackingMode` adds `pregnancy` and `postpartum` (postpartum covers breastfeeding). Predictions, phases, fertile window and regularity
-exist only in `naturalCycle`. `AthleteProfile.cyclePausedUntil: CalendarDay?` is set to the day natural cycle is
-chosen again after any other non-off mode; cycles starting before it are ignored for prediction, regularity and
-patterns, and the gap is not a cycle.
+exist only in `naturalCycle`. The profile gets `cyclePausePending: Bool` and `cyclePausedUntil: CalendarDay?`.
+Choosing pregnancy, postpartum, hormonal contraception or menopause sets the flag. Choosing natural cycle while it
+is set (even after passing through `off`) stores today in `cyclePausedUntil` and clears it. Cycles starting before
+that day are ignored for prediction, regularity, referrals and patterns, and the gap is not a cycle.
 
 ## S5. Cycles and next period (`cycle-prediction-interval`)
 
 Cycle starts: `CyclePhaseEstimator.cycleStarts`. A complete length is the days between two starts.
 
 - **Probably missed log:** length > median of the *other* lengths + 15, or ≥ 1.8 × that median (heuristic). Needs
-  two or more lengths. Return it as a question; until answered, leave it out of the estimate and keep it in the log.
+  two or more lengths. Ask on the cycle screen "Did you miss logging a period?" and store the answer in `longCycle`.
+  Unanswered or `missedLog`: leave that length out of the estimate, regularity and the fertile-window check, keeping
+  it in the log. `realCycle`: use it.
 - **Range:** n = up to 6 latest lengths, m their median (may be x.5). `s² = (3·σ0² + Σ(L−m)²) / (n+2)`, σ0 = 4
   at ages 26–41, else 5 (also unknown age). `half = t(n+2) · s · √(1 + 1/n)`, with t one-sided 0.90:
   n=1…6 → 1.638, 1.533, 1.476, 1.440, 1.415, 1.397. Days after the last start: `floor(m−half) ... ceil(m+half)`.
   Priors and width are heuristic.
 - **No range:** no complete length, age ≥ 50, or mode not `naturalCycle`.
-- **Late:** today is after the upper day. Show "late", offer to log, add the pregnancy-test line, give no new date.
+- **Late:** today is after the upper day. Show "Your period is later than the estimate", a button "Log period" and
+  "If you could be pregnant, consider a test", with no new date.
 
 | Lengths (oldest first) | Age | Range (days) | Widened |
 | --- | --- | --- | --- |
@@ -85,15 +105,18 @@ Cycle starts: `CyclePhaseEstimator.cycleStarts`. A complete length is the days b
 | 26, 35, 29, 31, 28, 33 | 22 | 23–37 | 20–40 |
 
 **Scoring and widening.** No stored predictions: recompute walk-forward from the log, each cycle predicted from the
-ones before it. A hit is a real length inside the **unwidened** range. From 12 scored: if ≤ 6 of the last 12 hit,
-multiply `half` by 1.5 until ≥ 8 of the last 12 hit. This recomputation replaces a stored range.
+ones before it. Scored cycles are every complete length with at least one earlier length, missed logs excluded. A
+hit is a real length inside the **unwidened** range. Replay in order, starting not widened: from 12 scored, turn
+widening on when ≤ 6 of the last 12 hit and off when ≥ 8 do; in between keep the state. Widened means `half × 1.5`,
+once, never compounded. ADR-0078 says the day-one range is kept; recomputing differs only if past days are edited.
 
 ## S6. Predictive model (`cycle-prediction-model`)
 
 Elapsed-day update: take the S5 baseline as a discrete distribution over whole lengths (Student t, n+2 degrees of
 freedom, location m, scale `s·√(1+1/n)`, mass of `[d−0.5, d+0.5]`, d = 10…90, renormalised). While no period has
 started on cycle day k, set lengths < k to zero and renormalise. Shown range: the 10th to 90th percentile.
-It ships only through the replay of ADR-0078's update. The full grid model has no fixed priors yet: its task must
+It goes on screen only after it passes the replay of ADR-0078's update, which
+includes the owner running the Creighton corpus locally (downloading it needs the owner's permission). The full grid model has no fixed priors yet: its task must
 propose them with sources and is not for a small model.
 
 ## S7. Luteal boundary and fertile window
@@ -107,7 +130,7 @@ Fertile window (`cycle-fertile-window`), only from a positive LH test (P = first
 - While today ≤ P+2: "likely fertile" P…P+2. Later: "may have been fertile" P−5…P+2.
 - None if: age unknown or < 18; no complete cycle; any of the last 6 lengths outside 21–42; positives on more
   than 3 days of the cycle, or a positive after a negative that followed a positive; mode not `naturalCycle`.
-  In the last two LH cases move no boundary and show the PCOS and perimenopause note.
+  In the last two LH cases (more than 3 days, positive after negative) move no boundary and show the PCOS and perimenopause note.
 - Always with: estimate, not medical advice, not contraception; earlier days may also have been fertile; days
   outside are not safe. Never "safe days", never from dates or temperature.
 
@@ -117,46 +140,78 @@ boundary, and only if a replay shows next-period absolute error is not worse wit
 
 ## S8. Regularity and referrals (`cycle-regularity`)
 
-Needs 3 complete lengths (latest 6). Regular when every length is 24–38, max−min ≤ 9 (ages 18–25, 42–45, unknown)
+Needs 3 usable lengths (latest 6). Regular when every length is 24–38, max−min ≤ 9 (ages 18–25, 42–45, unknown)
 or ≤ 7 (26–41), and no bleeding lasted over 8 days. No label under 18, over 45, or outside `naturalCycle`.
 Result: `regular`, `irregular(reasons)`, `notEnoughData`, `notApplicable`.
 
-Referral wording names no condition. **Seek care now** (hides training suggestions): soaking a pad or tampon every
-hour for several hours; heavy bleeding with fainting or dizziness; bleeding in a recorded pregnancy. **Worth
-discussing with a doctor** (hides nothing): `MenstrualRedFlags` reasons; bleeding over 8 days, between periods or
-after menopause; two of large clots, double protection, changing every 2 hours or less, flooding; pain that stops
-daily activities; from 18, two consecutive cycles under 24 days. Length and duration triggers are off in
-hormonal contraception, pregnancy and postpartum. Never show "regular" or "normal" beside a referral.
+Referral wording names no condition. "Recent" is today or yesterday. Windows are **heuristic**.
 
-The heavy-bleeding answers need a field: `CycleDayLog.bleedingSigns: Set<BleedingSign>?` with
-`soakingHourly, faintOrDizzy, largeClots, doubleProtection, changingEvery2h, flooding, stopsActivities`.
+**Seek care now**, while true, hides every training suggestion on Today:
+
+- a recent log with `soakingHourly`;
+- a recent log with `faintOrDizzy` and flow `heavy` or `soakingHourly`;
+- mode `pregnancy` and a recent log with any flow except `noFlow` (spotting counts).
+
+**Worth discussing with a doctor** (hides nothing), over the last 90 days unless said:
+
+| Trigger | Predicate | Modes |
+| --- | --- | --- |
+| Long bleeding | more than 8 consecutive bleeding days | natural |
+| Between periods | `spotting` more than 8 days after a cycle start | natural |
+| Between periods, hormonal | spotting in each of the last three 30-day blocks; or in the last 30 days and none in the 180 before, with logs older than 210 days | hormonal |
+| After menopause | any flow or spotting | menopause |
+| Heavy signs | two different of `largeClots`, `doubleProtection`, `changingEvery2h`, `flooding` | every mode but off |
+| Pain | `stopsActivities` | every mode but off |
+| Short cycles | the two latest usable lengths under 24, age known and ≥ 18 | natural |
+| `MenstrualRedFlags` | its reasons, with `coveredFrom` = later of first manual log and `cyclePausedUntil`; skip with no manual log | natural |
+
+Never show "regular" or "normal" beside a referral.
 
 ## S9. Today's symptoms (`cycle-symptoms`)
 
-In any phase, when today's log has cramps ≥ 2 or headache ≥ 2 (heuristic), add the readiness reason
-`cycleSymptom(kind)`: amber at least, never red by itself, not a physiological signal. Fatigue ≥ 2 counts as the
-existing unusual fatigue and is not counted twice with low energy. Bloating alone changes nothing. Warning signs
-and illness keep precedence. The text names the symptom, never the phase. A missed target on such a day does not
-count towards a stall. Add the threshold to the `cycle-symptoms` evidence entry.
+The source is today's `CycleDayLog.symptoms`, in every mode except `off`. `TrainingRecordLoader` reads it (today
+`readCycle` returns nil outside `naturalCycle`, so read it separately), `DailyAssessment` passes it on, and
+`ReadinessRules.readiness` gets `cycleSymptoms: CycleSymptoms? = nil`.
 
-The flow question is a `TodayPrompt.periodFlow` with answers none, light, medium, heavy. It applies on period days
-and inside the predicted range, when today has no flow answer, and ranks just before `checkIn` only then.
+- Cramps ≥ 2 or headache ≥ 2 (**heuristic**) adds `cycleSymptom(kind)`: amber at least. It does not count towards
+  `redSignals` and is not physiological.
+- Fatigue ≥ 2 adds `unusualFatigue`, unless low energy or that reason is already there. Bloating changes nothing.
+- Warning signs and illness keep precedence. The text names the symptom, never the phase.
+- `cycleSymptom` returns true in `isPrivateCheckInContext`.
+- A missed target on a day whose log meets the threshold does not count towards a stall. Derive it from the logs
+  (nothing is stored) and pass the days to the `StallDetection` callers (`LiftStatus`, `SessionReview`).
+
+Options on Today, saved like other Today choices, all **heuristic** and chosen by the athlete:
+
+| Option | Effect |
+| --- | --- |
+| Keep the plan | Nothing changes |
+| By effort | Same exercises and sets; loads by feel, at most RPE 7 |
+| Fewer sets | One working set less per exercise, never below 1 |
+| Easy run | Conversational pace, no longer than the planned session |
+| Rest | No session today |
+
+The flow question is a `TodayPrompt.periodFlow` with answers none, spotting, light, medium, heavy. It shows when
+today has no flow answer and either yesterday had bleeding (merged events, any mode but off) or today is inside the
+predicted range (natural). It ranks just before `checkIn`.
 
 ## S10. Phase texts (`cycle-guidance-content`)
 
-Show the evidence level beside each. These are the only claims allowed; adversarial review before merge.
+Show the evidence level beside each. These are the only claims allowed; adversarial review before merge. The
+estimated `CyclePhase` selects: `menstrual` Period, `follicular` Before ovulation, `luteal` Early luteal,
+`lateLuteal` Days before the period. With `unknown` select none. Around ovulation is only ever picked by hand.
 
 | Phase | Text | Level |
 | --- | --- | --- |
 | Period | Some people have cramps, tiredness or heavy legs; others notice nothing. Train by how you feel. | moderate (symptoms) |
-| Before ovulation | On average, strength and endurance differ little or not at all from other phases. | low |
-| Around ovulation | A date estimate cannot tell when ovulation happens. No training change is supported. | low |
+| Before ovulation | On average, strength and endurance differ little or not at all from other phases. | limited |
+| Around ovulation | A date estimate cannot tell when ovulation happens. No training change is supported. | limited |
 | Early luteal | Temperature and breathing rate can be a bit higher. The same effort may feel warmer in the heat. | limited |
 | Days before the period | Some people notice bloating, mood changes or tiredness. Nothing says you will have a bad day. | limited |
 
 | Outcome row | Text | Level |
 | --- | --- | --- |
-| Strength | Average differences between phases are trivial and uncertain. | low |
+| Strength | Average differences between phases are trivial and uncertain. | limited |
 | Effort | Perceived effort in aerobic exercise shows no difference on average. | limited |
 | Running | Heart rate at the same pace can run slightly higher after ovulation; economy findings conflict. | limited |
 | Recovery | Resting heart rate rises a little and HRV falls after ovulation for many people. | moderate |
@@ -165,18 +220,27 @@ The ovulation text is never tied to the current day.
 
 ## S11. Personal patterns (`cycle-personal-patterns`)
 
-Outcomes and minimum size m: reps 1, RPE 0.5, running heart rate 3 bpm, resting heart rate 3 bpm, sleep 30 min,
-HRV 10 %, symptom severity 1. Primary window: the 5 days before the next period against other non-bleeding days.
-Reuse the matching and exclusions of
-[comparable observations](readiness-and-hybrid-planning.md#comparable-personal-observations).
+| Outcome | Session or day value | m | Role |
+| --- | --- | --- | --- |
+| Lifting RPE | Per exercise and identical kg with ≥ 3 sessions: mean set RPE minus its overall mean; session = mean | 0.5 | primary |
+| Reps | Same grouping, using reps | 1 | secondary |
+| Run heart rate | Average HR of runs ≥ 20 min with pace within 10 % of her median; pace is an extra covariate | 3 bpm | primary |
+| Resting heart rate | Daily value | 3 bpm | primary |
+| Symptom severity | `maxSeverity` of a day with logged symptoms | 1 | primary |
+| Sleep | Minutes per night | 30 | secondary |
+| HRV | 100 × ln(value), only the statistic (SDNN or RMSSD) with most days | 10 | secondary |
+
+Primary window: the 5 days before the next period against other non-bleeding days. Exclude only days marked sick,
+with warning signs, or in a detected deload for reps. Do **not** apply the pair matching, 90-day window or
+same-phase rule of the comparable observations specification.
 
 1. One contrast per complete cycle: mean in window − mean outside, of adjusted values. A cycle without both sides
    is skipped.
 2. Adjustment before contrasting: least squares of the value, without the window label, on training-block week (or
-   deload flag), previous 7 days' load, previous night's sleep (not for sleep), linear day index and, for runs,
-   temperature. Use the residuals. No result if the window label's variance inflation factor on those terms is > 5.
-3. σ0 = adjusted session SD ignoring labels × √(1/a + 1/b), a and b the usual sessions per cycle inside and
-   outside. With n contrasts, mean c̄, squared deviations SS:
+   whole weeks since the last detected deload, capped at 8), summed session-RPE load of the previous 7 days
+   (`Workload`), previous night's sleep (not for sleep), linear day index and, for runs, temperature. Use the residuals. No result if the window label's variance inflation factor on those terms is > 5.
+3. σ0 = adjusted session SD ignoring labels × √(1/a + 1/b), a and b the median sessions (or days) per complete cycle
+   inside and outside. With n contrasts, mean c̄, squared deviations SS:
    `s² = (3σ0² + SS)/(n+2)`, `V = 1/(1/m² + n/s²)`, `μ = V·n·c̄/s²`.
 4. `difference`: |μ| > m and |μ|/√V > 2.69. `noMeaningfulDifference`: Φ((m−μ)/√V) − Φ((−m−μ)/√V) ≥ 0.9. Else
    `cannotTell`.
@@ -194,10 +258,16 @@ reviews up to 39 cycles. No result changes a target.
 
 ## S12. Practical notes and export
 
-Notes only when relevant (`cycle-practical-notes`, `cycle-luteal-nutrition`): hot day in the likely luteal window
-("you may run warmer"); checklist when a race or key session falls in the predicted bleeding range; after logged
-heavy bleeding, suggest asking a doctor for a ferritin check; eat enough in every phase, same protein range all
-month. No load change, supplement or medicine dose.
+Shown on the cycle screen only (`cycle-practical-notes`, `cycle-luteal-nutrition`):
+
+| Note | Trigger |
+| --- | --- |
+| "You may run warmer" | `RunHeatContext` gives a tier today and the estimate is `luteal` or `lateLuteal` |
+| Race checklist | the training goal's target date falls inside the predicted bleeding range |
+| Ask a doctor about a ferritin check | `heavy` flow on 2+ days of the latest period, or a heavy sign in 90 days |
+| Eat enough in every phase, same protein range all month | on the This phase screen |
+
+No load change, supplement or medicine dose.
 
 Reports and Ask AI include cycle day, window, symptoms and regularity only with the existing opt-in (off). Never
 the fertile window or LH tests.
