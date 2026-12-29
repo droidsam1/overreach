@@ -40,10 +40,13 @@ simple median of past cycles is a sound baseline: a learned model beat it only n
    and the next 2; afterwards, "may have been fertile" from 5 days before the test to 2 days after. Temperature and
    dates alone give no window, and there are **no "safe days"**: nothing the app can compute shows that a day is
    infertile. It is labelled an estimate, not medical advice and not contraception, and says other days may also be
-   fertile. No window with unknown age or under 18, before the first complete cycle, when recent cycles fall outside 21–42 days, or when positives appear on more than
-   3 days of one cycle or again after a negative; then no boundary moves either, and a note says PCOS and
-   perimenopause can make these tests misleading. Widening any of this needs strong evidence for the method used
-   and a new decision.
+   fertile. No window with unknown age, under 18 or from age 50,
+   before the first complete cycle, or when recent cycles fall outside 21–42 days; the boundary still moves in these
+   cases. Age is the current year minus the birth year minus 1, so nobody under 18 counts as 18. When positives
+   appear on more than 3 days of one cycle or again after a negative, there is no window and no boundary move, and a
+   note says PCOS and perimenopause can make these tests misleading. The window is anchored on the cycle's first
+   positive, and the luteal note appears once "likely fertile" has ended. Widening any of this needs strong evidence
+   for the method used and a new decision.
 6. **Regularity** uses FIGO bleeding parameters: 24–38 days between periods, up to 8 days of bleeding, and
    longest minus shortest cycle up to 9 days (ages 18–25 and 42–45) or 7 days (26–41) (`cycle-regularity`). It
    needs 3 complete cycles. No label under 18, over 45 or with hormonal contraception; with no known age the
@@ -51,7 +54,7 @@ simple median of past cycles is a sound baseline: a learned model beat it only n
    confidence gate of `cycle-phase-estimation`; `menstrual-red-flag` keeps its own thresholds, and a referral is
    never shown next to the word "normal".
 7. **Predictions pause** for pregnancy, postpartum and breastfeeding, and are off with hormonal contraception and
-   menopause. Bleeding on hormonal contraception is not a period. After a pause, older cycles do not feed the
+   menopause; then there is also no fertile window and no LH boundary. Bleeding on hormonal contraception is not a period. After a pause, older cycles do not feed the
    prediction and the gap is not a cycle.
 8. **Privacy.** The cycle log stays on the device and in the athlete's own backups: it is part of the automatic
    backups and the device backup, so it survives a lost phone, even when the chosen folder is in iCloud Drive.
@@ -99,4 +102,5 @@ Extends §2 and replaces the earlier 3-of-6 widening rule of §3 (`cycle-predict
 
 ## References
 
-See `docs/evidence.md`: `cycle-prediction-model`, `cycle-prediction-interval`, `cycle-retrospective-ovulation`, `cycle-regularity`.
+See `docs/evidence.md`: `cycle-prediction-model`, `cycle-prediction-interval`, `cycle-retrospective-ovulation`,
+`cycle-fertile-window`, `cycle-regularity`.

@@ -180,10 +180,11 @@ Conception happens in the six days ending on ovulation. From dates alone the win
 30 % of women have it entirely within days 10–17, and apps using cycle length named the ovulation day at most 21 %
 of the time. Fertility-awareness methods that avoid pregnancy rely on defined protocols, some calendar-based, most using daily
 signals, with typical-use pregnancy rates from about 2 to 34 per 100 woman-years and no high-quality study. The LH
-timing comes from a home hormone monitor in one 53-woman study of 21–42 day cycles, not from generic strips. → Show
-a window only from a positive LH test (that day and 2 more; afterwards 5 days before to 2 after); none under 18,
-outside 21–42 day cycles or with prolonged or repeated positives; never from dates or temperature, never "safe
-days". The day limits are our heuristic.
+timing comes from a home hormone monitor in one 53-woman study of 21–42 day cycles in women aged 18–39, not from
+generic strips. That PCOS and perimenopause can mislead LH tests is a caution we did not source from a study. → Show
+a window only from a positive LH test (that day and 2 more; afterwards 5 days before to 2 after); none with unknown
+age, under 18 or from age 50, before the first complete cycle, outside 21–42 day cycles or with prolonged or
+repeated positives; never from dates or temperature, never "safe days". The day and age limits are our heuristic.
 Refs: Wilcox et al. 1995, NEJM, doi 10.1056/NEJM199512073332301; Wilcox et al. 2000, BMJ,
 doi 10.1136/bmj.321.7271.1259; Johnson et al. 2018, doi 10.1080/03007995.2018.1475348; Peragallo Urrutia et al.
 2018, Obstet Gynecol, doi 10.1097/AOG.0000000000002784; Behre et al. 2000. Reviewed 2026-12-29 (abstracts).
