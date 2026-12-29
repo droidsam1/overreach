@@ -219,7 +219,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         for finding in findings {
             if let entry = allowed[finding], entry.issue.hasPrefix("https://github.com/droidsam1/overreach/issues/"),
                !entry.reason.isEmpty {
-                if let maximum = entry.maximumCount, let count = counts[finding], count > maximum {
+                if let count = counts[finding], count > (entry.maximumCount ?? 1) {
+                    let maximum = entry.maximumCount ?? 1
                     XCTFail("Accessibility finding exceeded observed count: \(finding) (\(count) > \(maximum))")
                 }
                 print("ACCESSIBILITY_ALLOWLISTED: \(finding) \(entry.issue)")
