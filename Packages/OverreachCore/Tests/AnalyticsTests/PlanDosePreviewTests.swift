@@ -112,6 +112,76 @@ struct PlanDosePreviewTests {
         #expect(preview(plan, routines: [routine]).after != nil)
     }
 
+    @Test func selectedWeekMatchesLaunchedTargetsWithoutRedistribution() throws {
+        let squatRoutine = routine(squat, sets: 3)
+        let rowRoutine = routine(row, sets: 5)
+        let routines = [squatRoutine, rowRoutine]
+        var plan = block(routines, weeks: 4)
+        plan.optionalRoutineIDs = [UUID()]
+        plan.weekAdjustments = [.init(week: 2, setsMultiplier: 0.5, routineVariants: [
+            .init(routineID: squatRoutine.id, reason: .deload, exercises: [
+                .init(exerciseID: squat.id, workingSets: 4),
+            ]),
+        ])]
+        let day = CalendarDay(year: 2026, month: 12, day: 9)
+        let maintenance = StrengthMaintenanceIntent(
+            start: day, end: day, review: day, priority: .busySchedule,
+            exerciseIDs: [row.id], muscleGroups: [.lats],
+            doses: [.init(routineID: rowRoutine.id, exerciseID: row.id, originalSets: 5, sets: 2)]
+        )
+        let dose = PlanDosePreview.fewerSessions(
+            to: 1, block: plan, routines: routines, exercises: [squat.id: squat, row.id: row],
+            exerciseSettings: [:], evaluationDay: day, maintenance: maintenance,
+            calendar: Calendar(identifier: .gregorian)
+        )
+        let adjustment = try #require(plan.adjustment(week: 2))
+        let variant = try #require(AdaptedRoutineTargets.variant(in: adjustment, routineID: squatRoutine.id))
+        let squatTarget = RoutineExerciseTargets.resolve(
+            squat, sessions: [], stored: nil,
+            context: .init(routine: squatRoutine, focus: squatRoutine.focus, dose: .variant(variant))
+        )
+        let rowTarget = RoutineExerciseTargets.resolve(
+            row, sessions: [], stored: nil,
+            context: .init(routine: rowRoutine, focus: rowRoutine.focus, dose: .plannedWeek(2, adjustment),
+                           maintenanceSets: 2)
+        )
+        #expect(squatTarget.sets.count == 4)
+        #expect(rowTarget.sets.count == 2)
+        #expect(dose.selectedWeek == 2)
+        #expect(dose.hasOptionalSessions)
+        #expect(dose.before?.weekly.workingSets == Double(2 * squatTarget.sets.count + rowTarget.sets.count))
+        #expect(dose.after?.weekly.workingSets == Double(squatTarget.sets.count))
+        #expect(dose.after?.weekly.directSets[.lats] == nil)
+        #expect(plan.routineIDs == routines.map(\.id))
+        let rounded = MuscleBalance.weekProjection(
+            block: plan, context: .init(week: 2, day: day), routines: routines,
+            exercises: [squat.id: squat, row.id: row], exerciseSettings: [:]
+        )
+        #expect(rounded?.weekly.workingSets == 11) // The first routine repeats; 5 × 0.5 rounds to 3.
+        let base = MuscleBalance.projection(
+            block: plan, routines: routines, exercises: [squat.id: squat, row.id: row], exerciseSettings: [:]
+        )
+        #expect(dose.baseWeeklySets == base?.weekly.workingSets)
+        #expect(base?.weekly.workingSets != dose.before?.weekly.workingSets)
+    }
+
+    @Test func omittedVariantDoesNotRedistributeAndMissingDayRemainsUnknown() {
+        let first = routine(squat, sets: 3)
+        let second = routine(row, sets: 5)
+        var plan = block([first, second])
+        plan.weekAdjustments = [.init(week: 1, routineVariants: [
+            .init(routineID: first.id, reason: .deload, exercises: [.init(exerciseID: squat.id, omitted: true)]),
+        ])]
+        let day = plan.start
+        let dose = PlanDosePreview.fewerSessions(
+            to: 1, block: plan, routines: [first, second], exercises: [squat.id: squat, row.id: row],
+            exerciseSettings: [:], evaluationDay: day
+        )
+        #expect(dose.before?.weekly.workingSets == 5)
+        #expect(dose.after?.weekly.workingSets == 0)
+        #expect(preview(plan, routines: [first, second]).unknowns == [.weekOverrides])
+    }
+
     @Test func highSingleSessionWorkIsNotRedistributedOrHidden() {
         let routine = routine(squat, sets: 12)
         let dose = preview(block([routine]), routines: [routine])

@@ -6,9 +6,15 @@ enum PlanDoseText {
     static func preview(_ dose: PlanDosePreview, format: Format) -> [String] {
         var result: [String]
         if let before = dose.before, let after = dose.after {
-            result = knownDose(before: before, after: after, reduces: dose.reducesDose == true, format: format)
+            result = knownDose(before: before, after: after, reduces: dose.reducesDose == true,
+                               week: dose.selectedWeek, format: format)
         } else {
             result = unknownDose(dose.unknowns)
+        }
+        if let base = dose.baseWeeklySets {
+            result.append(L10n.format(
+                "Base rotation at original cadence: {1} working sets/week.", format.number(base)
+            ))
         }
         if dose.hasOptionalSessions {
             result.append(L10n.text(
@@ -31,12 +37,20 @@ enum PlanDoseText {
     }
 
     private static func knownDose(
-        before: MuscleBalance.Input, after: MuscleBalance.Input, reduces: Bool, format: Format
+        before: MuscleBalance.Input, after: MuscleBalance.Input, reduces: Bool, week: Int?, format: Format
     ) -> [String] {
-        var result = [L10n.format(
-            "Target rotation average: {1} → {2} working sets/week.",
-            format.number(before.weekly.workingSets), format.number(after.weekly.workingSets)
-        )]
+        var result: [String]
+        if let week {
+            result = [L10n.format(
+                "Week {1} at target cadence: {2} → {3} working sets.",
+                String(week), format.number(before.weekly.workingSets), format.number(after.weekly.workingSets)
+            )]
+        } else {
+            result = [L10n.format(
+                "Target rotation average: {1} → {2} working sets/week.",
+                format.number(before.weekly.workingSets), format.number(after.weekly.workingSets)
+            )]
+        }
         if reduces {
             result.append(L10n.format(
                 "This removes {1} working sets/week on average. Equal gains are not guaranteed.",
@@ -47,10 +61,16 @@ enum PlanDoseText {
                 "The total set count is unchanged in this projection; individual muscles may still lose work."
             ))
         }
-        result.append(L10n.text(
+        if week != nil {
+            result.append(L10n.text(
+                "This week uses its planned adjustments and active maintenance caps. Base routines remain unchanged."
+            ))
+        } else {
+            result.append(L10n.text(
             "Averages follow the base rotation over the block, or a full rotation without an end date. "
                 + "Defaults fill unspecified sets. Unilateral sets count once per side, not twice."
-        ))
+            ))
+        }
         if before.weekly.hasUnmappedSets || after.weekly.hasUnmappedSets {
             result.append(L10n.text("Some muscle mappings are missing; muscle totals below are partial."))
         }

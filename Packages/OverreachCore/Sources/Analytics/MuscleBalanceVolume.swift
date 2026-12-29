@@ -149,6 +149,62 @@ extension MuscleBalance {
         )
     }
 
+    public struct WeekProjectionContext: Sendable {
+        public let week: Int
+        public let day: CalendarDay
+        public let maintenance: StrengthMaintenanceIntent?
+
+        public init(week: Int, day: CalendarDay, maintenance: StrengthMaintenanceIntent? = nil) {
+            self.week = week
+            self.day = day
+            self.maintenance = maintenance
+        }
+    }
+
+    /// One target week, using the same dose resolution and maintenance ceiling as workout setup.
+    /// Optional routines remain outside the required rotation.
+    public static func weekProjection(
+        block: TrainingBlock, context: WeekProjectionContext, routines: [Routine],
+        exercises: [UUID: Exercise], exerciseSettings: [UUID: ProgressionSettings]
+    ) -> Input? {
+        let week = context.week
+        let day = context.day
+        let maintenance = context.maintenance
+        let byID = Dictionary(routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let rotation = block.routineIDs.compactMap { byID[$0] }
+        guard !rotation.isEmpty, rotation.count == block.routineIDs.count, week > 0 else { return nil }
+        let adjustment = block.adjustment(week: week)
+        let sessions = rotation.map { routine in
+            var volume = SessionVolume()
+            let dose: RoutineSessionDose
+            if let variant = AdaptedRoutineTargets.variant(in: adjustment, routineID: routine.id) {
+                dose = .variant(variant)
+            } else if let adjustment {
+                dose = .plannedWeek(week, adjustment)
+            } else {
+                dose = .original
+            }
+            for id in routine.exerciseIDs {
+                guard let exercise = exercises[id] else { continue }
+                let cap = StrengthMaintenance.setsCap(
+                    intent: maintenance, day: day, routineID: routine.id, exerciseID: id
+                )
+                let result = RoutineExerciseTargets.resolve(
+                    exercise, sessions: [], stored: exerciseSettings[id],
+                    context: .init(routine: routine, focus: routine.focus, dose: dose, maintenanceSets: cap)
+                )
+                volume.record(result.sets.count, of: exercise)
+            }
+            return volume
+        }
+        let count = block.plannedSessionsPerWeek
+        let weekly = rotationAverage(sessions, perWeek: count, weeks: 1)
+        let (turns, remainder) = count.quotientAndRemainder(dividingBy: sessions.count)
+        // Keep individual sessions for checks without allocating an unbounded cadence.
+        let used = turns > 0 ? sessions : Array(sessions.prefix(remainder))
+        return Input(weekly: weekly, sessions: used, pullingWindow: weekly, hamstringWindow: weekly)
+    }
+
     private static func rotationAverage(_ sessions: [SessionVolume], perWeek: Int, weeks: Int?) -> SessionVolume {
         guard let weeks else { return combined(sessions, weight: Double(perWeek) / Double(sessions.count)) }
         let count = sessionCount(perWeek: perWeek, weeks: weeks)

@@ -3630,6 +3630,23 @@
         }
       }
     },
+    "Base rotation at original cadence: {1} working sets/week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotación base con la frecuencia original: {1} series efectivas/semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotación base coa frecuencia orixinal: {1} series efectivas/semana."
+          }
+        }
+      }
+    },
     "Based on a recent session · {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -35572,6 +35589,23 @@
         }
       }
     },
+    "This week uses its planned adjustments and active maintenance caps. Base routines remain unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana usa sus ajustes previstos y los límites de mantenimiento activos. Las rutinas base no cambian."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana usa os seus axustes previstos e os límites de mantemento activos. As rutinas base non cambian."
+          }
+        }
+      }
+    },
     "This week: {1} of {2} sessions": {
       "extractionState": "manual",
       "localizations": {
@@ -39274,6 +39308,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plan semanal actualizado"
+          }
+        }
+      }
+    },
+    "Week {1} at target cadence: {2} → {3} working sets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} con la frecuencia objetivo: {2} → {3} series efectivas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} coa frecuencia obxectivo: {2} → {3} series efectivas."
           }
         }
       }
