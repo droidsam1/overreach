@@ -61,7 +61,7 @@ A new evidence review (`docs/evidence.md`: `cycle-phase-baselines`, `cycle-phase
 
 [ADR-0078](0078-cycle-log-prediction-and-regularity.md) (cycle log, prediction, ovulation and fertile window) and
 [ADR-0079](0079-cycle-insights-and-advice.md) (insights and advice) replace the "we do not build a cycle tracker" part
-of §3 and the "never estimates ovulation or fertility" part of the 2026-11-20 update. §1 stands.
+of §3, §5's personal-pattern rule (now 4 cycles, no target change) and the "never estimates ovulation or fertility" part of the 2026-11-20 update. §1 stands.
 
 ## References
 
