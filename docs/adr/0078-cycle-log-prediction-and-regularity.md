@@ -25,10 +25,10 @@ simple median of past cycles is a sound baseline: a learned model beat it only n
    is short. No date before the first complete cycle, and none from age 50. Once the range has passed, the app says
    the period is late, offers to log a missed one, adds "if you could be pregnant, consider a test" and gives no
    new date. A probably missed log is asked about; unanswered, that cycle is left out of the estimate and kept in
-   the log.
+   the log. Width and centre are the baseline that the predictive model (see the update below) has to beat.
 3. **Every prediction is scored** when the period arrives, on the device. The screen shows the recent error. From
-   6 scored predictions, if 3 or fewer of the last 6 held the real start, the range is widened by half until 4 of
-   the last 6 do.
+   12 scored predictions, if 6 or fewer of the last 12 held the real start, the range is widened by half until 8 of
+   the last 12 do.
 4. **Phases stay estimates** and are labelled as such, with the method: dates, LH test or wrist temperature.
 5. **Ovulation is estimated**, replacing "never estimates ovulation" in ADR-0009 (`cycle-retrospective-ovulation`).
    A positive LH test, applied from 2 days after it, or later a sustained wrist-temperature rise, moves the
@@ -70,6 +70,24 @@ simple median of past cycles is a sound baseline: a learned model beat it only n
 - Ranges will look wide for irregular cycles. That is the honest answer.
 - Perimenopause, PCOS and adolescence get logging and referral notes, not special models.
 
+## Update 2026-12-29 — predictive distribution
+
+Extends §2 and replaces the earlier 3-of-6 widening rule of §3 (`cycle-prediction-model`).
+
+- **A distribution, not only a range.** For each possible length the model gives a probability, from a small grid
+  posterior over her mean and spread with an age prior. A logged length can be an ordinary cycle, a real long cycle
+  or one that hides a missed log. It runs on the device, without sampling.
+- **It updates every day.** While no period has started, lengths already passed get no probability, so the range
+  moves forward and can widen. This is where published models gain most. Past the upper end, the late-period rule
+  of §2 still applies.
+- **It ships only if it wins.** A walk-forward replay must show a lower CRPS than the §2 baseline, 80 % coverage
+  between 77 % and 86 %, and a median error no more than 0.1 days worse than a plain median. Otherwise the baseline
+  ships, with the elapsed-day update only if that passes the same test.
+- **Validation data.** Synthetic cohorts in CI. The Creighton cycle-length corpus (CC BY-NC 3.0) is used for a
+  local, offline check: not committed, not redistributed, and no constant is fitted to it. It describes selected
+  regular cycles, so it says nothing about athletes or irregular ones.
+- Dochia (MIT) is a useful comparison arm. Its ovulation module and constants are not adopted.
+
 ## References
 
-See `docs/evidence.md`: `cycle-prediction-interval`, `cycle-retrospective-ovulation`, `cycle-regularity`.
+See `docs/evidence.md`: `cycle-prediction-model`, `cycle-prediction-interval`, `cycle-retrospective-ovulation`, `cycle-regularity`.

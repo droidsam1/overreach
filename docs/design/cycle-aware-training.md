@@ -156,9 +156,9 @@ counted towards stall detection. The reason shown names the symptom, not the pha
 
 ## Personal pattern detection (phase 3)
 
-[ADR-0079](../adr/0079-cycle-insights-and-advice.md) sets the rule (`cycle-personal-patterns`): logged-event
-windows, at least 4 cycles, a minimum difference per outcome in all of 4 or all but one of 5–6, and a shuffled-label replay
-before shipping. A pattern is shown as an observation and changes no target.
+[ADR-0079](../adr/0079-cycle-insights-and-advice.md) sets the method (`cycle-personal-patterns`): one adjusted contrast
+per cycle, shrunk towards no effect, three results including "cannot tell yet", fixed review points. A pattern is
+an observation and changes no target.
 
 ## Privacy
 
