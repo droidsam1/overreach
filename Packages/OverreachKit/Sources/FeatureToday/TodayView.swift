@@ -21,6 +21,7 @@ public struct TodayView: View {
     var forecastModel: TodayForecastModel?
     var forecastSettings: (() -> AnyView)?
     var forecastDiagnostics: ((UUID) -> Void)?
+    var trainingDiagnostics: ((UUID) -> Void)?
     @State var painPrompt: RunPainPrompt?
     @State var savingRunEffort = false
     @State var runEffortSaveFailed = false
@@ -80,6 +81,12 @@ public struct TodayView: View {
         copy.showsSettings = isPresented
         copy.settingsDestination = { AnyView(destination()) }
         copy.settingsBadgeCount = badgeCount
+        return copy
+    }
+
+    public func diagnostics(_ action: @escaping (UUID) -> Void) -> TodayView {
+        var copy = self
+        copy.trainingDiagnostics = action
         return copy
     }
 

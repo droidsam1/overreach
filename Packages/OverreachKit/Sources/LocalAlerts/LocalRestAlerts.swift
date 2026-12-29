@@ -9,11 +9,20 @@ public struct LocalRestAlerts: RestAlertScheduler {
 
     public init() {}
 
-    public func scheduleRestEnd(at date: Date, title: String, body: String) async {
+    public func scheduleRestEnd(at date: Date, title: String, body: String) async -> DiagnosticOutcome {
         let center = UNUserNotificationCenter.current()
-        guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
+        do {
+            guard try await center.requestAuthorization(options: [.alert, .sound]) else {
+                return .failed(reason: .permissionDenied)
+            }
+        } catch is CancellationError {
+            return .cancelled
+        } catch {
+            return .failed(reason: .unavailable)
+        }
+        guard !Task.isCancelled else { return .cancelled }
         let interval = date.timeIntervalSinceNow
-        guard interval > 0 else { return }
+        guard interval > 0 else { return .cancelled }
 
         let content = UNMutableNotificationContent()
         content.title = title
@@ -21,7 +30,14 @@ public struct LocalRestAlerts: RestAlertScheduler {
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
         // Same identifier: replaces the alert of the previous rest.
-        try? await center.add(UNNotificationRequest(identifier: Self.identifier, content: content, trigger: trigger))
+        do {
+            try await center.add(UNNotificationRequest(identifier: Self.identifier, content: content, trigger: trigger))
+            return .succeeded
+        } catch is CancellationError {
+            return .cancelled
+        } catch {
+            return .failed(reason: .unavailable)
+        }
     }
 
     public func cancelRestEnd() async {

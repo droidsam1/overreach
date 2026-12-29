@@ -96,11 +96,33 @@ public final class DiagnosticsModel {
         case .healthAuthorization: L10n.text("Health authorization")
         case .healthDelete: L10n.text("Health delete")
         case .trainingAssessment: L10n.text("Training assessment")
-        case .workoutDraftSave: L10n.text("Workout draft save")
-        case .workoutCompletion: L10n.text("Workout completion")
         case .restAlert: L10n.text("Rest alert")
         case .planPreview: L10n.text("Plan preview")
         case .planImport: L10n.text("Plan import")
+        default: workoutTitle(operation)
+        }
+    }
+
+    private static func workoutTitle(_ operation: DiagnosticOperation) -> String {
+        switch operation {
+        case .workoutDraftSave: L10n.text("Workout draft save")
+        case .workoutDraftRead: L10n.text("Workout draft read")
+        case .workoutDraftClear: L10n.text("Workout draft removal")
+        case .workoutStart: L10n.text("Workout start")
+        case .workoutResume: L10n.text("Workout resume")
+        case .workoutLog: L10n.text("Workout set logging")
+        case .workoutCompletion: L10n.text("Workout completion")
+        default: trainingTitle(operation)
+        }
+    }
+
+    private static func trainingTitle(_ operation: DiagnosticOperation) -> String {
+        switch operation {
+        case .trainingMetrics: L10n.text("Training metrics")
+        case .trainingRuns: L10n.text("Training runs")
+        case .trainingHistory: L10n.text("Training history")
+        case .trainingCheckIn: L10n.text("Training check-in")
+        default: L10n.text("Training assessment")
         }
     }
 
@@ -128,6 +150,8 @@ public final class DiagnosticsModel {
         case .unknown: L10n.text("Unknown error")
         case .invalidPlan: L10n.text("Invalid plan")
         case .missingRoutine: L10n.text("Missing routine")
+        case .missingInputs: L10n.text("Missing inputs")
+        case .calculation: L10n.text("Calculation error")
         }
     }
 }

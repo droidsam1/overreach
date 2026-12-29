@@ -27,11 +27,8 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 ## Ready to implement
 
 11. [#1057](https://github.com/droidsam1/overreach/issues/1057) — Show cached Garmin data without waiting for a sync.
-13. [#1012](https://github.com/droidsam1/overreach/issues/1012) — Define a prospective check of coaching outcomes.
 14. [#1010](https://github.com/droidsam1/overreach/issues/1010) — Recheck the 48 coaching decisions after the fixes.
 15. [#1061](https://github.com/droidsam1/overreach/issues/1061) — Add the diagnostics rule to the coding standards.
-16. [#730](https://github.com/droidsam1/overreach/issues/730) — Explain Today and training assessment failures.
-17. [#731](https://github.com/droidsam1/overreach/issues/731) — Trace workout drafts, completion and rest alerts.
 18. [#732](https://github.com/droidsam1/overreach/issues/732) — Trace plan and routine operations.
 19. [#733](https://github.com/droidsam1/overreach/issues/733) — Trace History, Exercises and Trends failures.
 20. [#734](https://github.com/droidsam1/overreach/issues/734) — Trace imports, backup and restore.
@@ -42,7 +39,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 25. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
 26. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
 27. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
-28. [#1027](https://github.com/droidsam1/overreach/issues/1027) — Map lifting guidance to evidence and actual app decisions.
 29. [#1039](https://github.com/droidsam1/overreach/issues/1039) — Account for weekly variants in the muscle dose preview.
 30. [#1013](https://github.com/droidsam1/overreach/issues/1013) — Compare recovery readings after runs and leg training.
 31. [#1014](https://github.com/droidsam1/overreach/issues/1014) — Compare pre-session signals with later lifting performance.

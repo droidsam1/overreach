@@ -143,6 +143,10 @@ extension TodayView {
                 .labelStyle(.iconOnly)
                 .accessibilityLabel("Dismiss")
         }
+        if model.showsSourceWarning || model.trainingReadNote != nil,
+           let id = model.diagnosticAttemptID, let trainingDiagnostics {
+            Button("View diagnostic details") { trainingDiagnostics(id) }
+        }
         retryLoad(prominent: false)
     }
 

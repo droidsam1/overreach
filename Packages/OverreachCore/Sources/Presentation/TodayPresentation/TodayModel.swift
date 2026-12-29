@@ -10,13 +10,13 @@ import TrainingServices
 @MainActor
 @Observable
 public final class TodayModel {
-    public private(set) var metrics: DailyMetrics?
+    public internal(set) var metrics: DailyMetrics?
     /// The last 7 days (today included), merged across sources, oldest first. Days without data are left out.
-    public private(set) var week: [DailyMetrics] = []
+    public internal(set) var week: [DailyMetrics] = []
     /// The week plus the week before it, so readings before an early race in the week can be compared.
     var recentNights: [DailyMetrics] = []
-    public private(set) var readiness = Readiness(level: .unknown, reasons: [.missingData])
-    public private(set) var isLoading = false
+    public internal(set) var readiness = Readiness(level: .unknown, reasons: [.missingData])
+    public internal(set) var isLoading = false
     /// Sources that failed during the last load. The screen still shows whatever the others returned.
     public private(set) var failedSources: [DataSourceKind] = []
     /// Why each failed source failed (the system's own message), so the screen can say more than "failed".
@@ -24,7 +24,7 @@ public final class TodayModel {
     var dismissedSourceWarningSignature: String?
     let saveDismissedSourceWarningSignature: @MainActor (String?) -> Void
     /// Set when asking a source for access failed, e.g. Apple Health without the HealthKit entitlement.
-    public private(set) var accessError: String?
+    public internal(set) var accessError: String?
     /// Today's check-in, once filled in.
     public private(set) var checkIn: CheckIn?
     /// Optional fuelling context or a clinician referral; never a nutrition target (ADR-0059).
@@ -113,7 +113,7 @@ public final class TodayModel {
     var optionalStrengthDay: CalendarDay?
     var chosenWorkout: (day: CalendarDay, id: String)?
     var trainingReadFailed = false
-    private var activeLoad: UUID?
+    var activeLoad: UUID?
     var loadedDay: CalendarDay?
     /// Today was marked as a deliberate rest (ADR-0041, rule 7).
     public internal(set) var restLoggedToday = false
@@ -161,9 +161,12 @@ public final class TodayModel {
     var movementNow: Date?
     var usualSteps: Double?
 
-    private let recordLoader: TrainingRecordLoader
+    let diagnostics: any DiagnosticSink
+    public internal(set) var diagnosticAttemptID: UUID?
+    var assessmentFailed = false
+    let recordLoader: TrainingRecordLoader
     private let activityMatchChoices: @MainActor () -> ActivityMatchChoices
-    private let sources: [any MetricsSource]
+    let sources: [any MetricsSource]
     let garmin: (any GarminAccount)?
     let profiles: (any ProfileRepository)?
     private let bodyMass: (any BodyMassSource)?
@@ -232,8 +235,9 @@ public final class TodayModel {
         saveDismissedSourceWarningSignature: @escaping @MainActor (String?) -> Void = { _ in },
         rotationFeedback: RotationFeedback = RotationFeedback(),
         readinessSettings: ReadinessRules.Settings = ReadinessRules.Settings(), calendar: Calendar = .current,
-        format: Format = Format()
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal(), format: Format = Format()
     ) {
+        self.diagnostics = diagnostics
         self.bodyMass = bodyMass
         self.rotationFeedback = rotationFeedback
         self.activityMatchChoices = activityMatchChoices
@@ -264,6 +268,11 @@ public final class TodayModel {
 
     public func load(now: Date = .now) async {
         let loadID = UUID()
+        let trace = DiagnosticTrace(sink: diagnostics, id: loadID)
+        guard !Task.isCancelled else {
+            await trace.record(.trainingAssessment, .cancelled)
+            return
+        }
         activeLoad = loadID
         activeLoadCount += 1
         isLoading = true
@@ -276,48 +285,38 @@ public final class TodayModel {
 
         let calendar = calendar
         let today = CalendarDay(now, calendar: calendar)
-        if loadedDay != today {
-            loadedDay = nil
-            resetForLoad()
-        }
-        if optionalStrengthDay != today { optionalStrengthDay = nil }
         let storedProfile = try? await profiles?.profile()
         async let garminConnection = garmin?.connection()
         let matchChoices = activityMatchChoices()
         let snapshot = await recordLoader.load(
             now: now, profile: storedProfile, settings: readinessSettings,
-            activityMatchChoices: matchChoices, calendar: calendar
+            activityMatchChoices: matchChoices, calendar: calendar, diagnostics: trace
         )
-        guard activeLoad == loadID else { return }
-        var profile = storedProfile
-        var linkSuggestions: [RunLinkSuggestion] = []
-        if let storedProfile, let profiles {
-            let runs = RunDeduplication.resolve(snapshot.runOriginals, choices: matchChoices.runs)
-                .activities(for: .planCompletion)
-            profile = await RunCompletionSync.reconcile(
-                storedProfile, runs: runs, sessions: snapshot.sessionsFailed ? [] : snapshot.record.sessions,
-                repository: profiles, now: now, calendar: calendar
-            )
-            if let goal = profile?.goal, goal.kind == .hybrid {
-                let candidates = runs.map { $0.applying(profile?.timeTrialRuns ?? []) }
-                linkSuggestions = NearbyRunMatching.find(
-                    schedule: goal.scheduledRuns, runs: candidates, now: now, calendar: calendar
-                ).suggested.map { RunLinkSuggestion($0, calendar: calendar) }
-            }
+        guard activeLoad == loadID, !Task.isCancelled else {
+            await trace.record(.trainingAssessment, .cancelled)
+            return
         }
+        let (profile, linkSuggestions) = await reconcileProfile(
+            storedProfile, snapshot: snapshot, choices: matchChoices, now: now
+        )
         let fuelling = await snapshot.fuellingAssessment(
             profile: profile, source: bodyMass, now: now, calendar: calendar
         )
-        let settings = readinessSettings
-        let (assessment, weekReplan) = await Task.detached(priority: .userInitiated) {
-            let assessment = snapshot.assessment(profile: profile, now: now, settings: settings, calendar: calendar)
-            let weekReplan = snapshot.weekReplan(
-                profile: profile, now: now, readinessSettings: settings, calendar: calendar
-            )
-            return (assessment, weekReplan)
-        }.value
+        let (assessment, weekReplan) = await assess(snapshot, profile: profile, now: now)
         let garminConnected = await garminConnection != nil
-        guard activeLoad == loadID else { return }
+        guard activeLoad == loadID, !Task.isCancelled else {
+            await trace.record(.trainingAssessment, .cancelled)
+            return
+        }
+        guard let assessment else {
+            await showCalculationFailure(trace, today: today)
+            return
+        }
+        await recordAssessment(assessment, trace: trace)
+        guard activeLoad == loadID, !Task.isCancelled else { return }
+        diagnosticAttemptID = loadID
+        assessmentFailed = false
+        if optionalStrengthDay != today { optionalStrengthDay = nil }
         resetForLoad()
         runLinkSuggestions = linkSuggestions
         if let profile { format.weightUnit = profile.weightUnit }
@@ -383,17 +382,7 @@ public final class TodayModel {
         loggedRunCount = snapshot.runOriginals.count
     }
 
-    func date(_ day: CalendarDay) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = format.locale
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
-        return formatter.string(from: day.startDate(in: calendar))
-    }
-
-    private func resetForLoad() {
+    func resetForLoad() {
         newSectionHints = []
         scheduledStrengthToday = nil
         pendingBlockStrength = nil
@@ -596,18 +585,4 @@ public final class TodayModel {
         updateStrengthChoices()
     }
 
-    /// Asks every source for access (the Apple Health permission sheet), then reloads.
-    public func connectHealth(now: Date = .now) async {
-        accessError = nil
-        for source in sources {
-            do {
-                try await source.requestAccess()
-            } catch {
-                accessError = L10n.format(
-                    "{1} could not ask for permission: {2}", source.kind.displayName, error.localizedDescription
-                )
-            }
-        }
-        await load(now: now)
-    }
 }

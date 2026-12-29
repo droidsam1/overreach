@@ -162,6 +162,9 @@ public final class WorkoutModel {
     private let health: (any HealthWorkoutWriter)?
     let profiles: (any ProfileRepository)?
     var strengthMaintenance: StrengthMaintenanceIntent?
+    let diagnostics: any DiagnosticSink
+    @ObservationIgnored var diagnosticTask: Task<Void, Never>?
+    @ObservationIgnored var lastDraftSaveOutcome: DiagnosticOutcome?
     let clock: @Sendable () -> Date
 
     /// How far back history is read to compute targets and stalls.
@@ -177,6 +180,7 @@ public final class WorkoutModel {
         profiles: (any ProfileRepository)? = nil,
         draftStore: (any WorkoutDraftStore)? = nil,
         routines: (any RoutineRepository)? = nil,
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal(),
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.workouts = workouts
@@ -188,7 +192,8 @@ public final class WorkoutModel {
         self.health = health
         self.profiles = profiles
         self.clock = clock
-        rest = RestTimerModel(alerts: restAlerts, clock: clock)
+        self.diagnostics = diagnostics
+        rest = RestTimerModel(alerts: restAlerts, diagnostics: diagnostics, clock: clock)
         rest.onChange = { [weak self] in self?.saveDraft() }
         readSavedDraft()
     }
@@ -238,6 +243,7 @@ public final class WorkoutModel {
         }
         guard !entries.isEmpty else {
             guard clearStoredDraft() else { return false }
+            trace(.workoutCompletion, .empty)
             close()
             return true
         }
@@ -258,11 +264,13 @@ public final class WorkoutModel {
         do {
             try await workouts.save(finished)
         } catch {
+            trace(.workoutCompletion, error is CancellationError ? .cancelled : .failed(reason: .persistence))
             isSavingSession = false
             failure = .saveSession
             return false
         }
 
+        trace(.workoutCompletion, .succeeded)
         // If the app stops after the commit but before cleanup, resume finds the finished session by this same ID.
         if !clearStoredDraft() {
             pendingDraft = draft

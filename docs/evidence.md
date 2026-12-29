@@ -250,6 +250,93 @@ warmer. A race checklist is coaching practice (heuristic). Refs: Pengelly et al.
 doi 10.1016/j.jshs.2024.101009; Giersch et al. 2020, doi 10.1016/j.jsams.2020.05.014. Reviewed 2026-12-29
 (abstracts).
 
+### `cycle-prediction-interval` — limited (centre), heuristic (width)
+In 186,000 tracker users, a learned model beat the mean and median of past cycle lengths, by little at the start of
+a cycle (RMSE 7.4 against 7.5 days) and by much more once it ran long. In a separate Apple Women’s Health Study analysis of 12,608 participants and 165,668 cycles, within-person spread is lowest at 35–39 and higher under 20 and at 45–49.
+→ Median of the last n ≤ 6 cycles; 80 % range with s² = (3·σ0² + Σ(Lᵢ − median)²) / (2 + n), σ0 = 4 days at 26–41
+and 5 days otherwise, half-width t₀.₉₀ (one-sided quantile, n + 2 degrees of freedom) · s · √(1 + 1/n), rounded
+outwards to whole days. No range from 50, as variability increases; the predictor study
+covered ages 21–33. The prior, its weight, the coverage check and the missed-log threshold (over median + 15 days,
+or about twice the median) are unvalidated heuristics. Refs: Li K et al. 2021, JAMIA, doi 10.1093/jamia/ocab182; Li H et al. 2023, npj Digit Med,
+doi 10.1038/s41746-023-00848-1. Reviewed 2026-12-29 (abstracts).
+
+### `cycle-retrospective-ovulation` — limited
+Wrist or finger temperature places ovulation after the fact with a mean error of about 1.2–1.6 days, not in every
+cycle, in studies run or funded by the device makers. Calendar estimates miss by about 3.4 days. Those figures do
+not transfer to a rule of our own, and temperature also gave estimates in simulated cycles without ovulation.
+Ovulation followed the serum LH surge by 1–2 days in most cycles of a 53-woman study. → Use a logged LH test from
+2 days after it (next period: test + 13.4 days, spread 2.4, until 3 personal luteal lengths are known), or a
+temperature rise (3 nights above the previous 6, heuristic) checked against the athlete's history, only to place
+the follicular/luteal boundary. Refs: Behre et al. 2000, Hum Reprod,
+doi 10.1093/humrep/15.12.2478; Bull et al. 2019, doi 10.1038/s41746-019-0152-7; Wang et al. 2025, Hum Reprod, doi 10.1093/humrep/deaf005; Thigpen et al. 2025, J Med Internet Res,
+doi 10.2196/60667. Reviewed 2026-12-29 (abstracts).
+A positive can also come well before ovulation (see `cycle-fertile-window`), so this boundary is an estimate.
+
+### `cycle-fertile-window` — limited (observational), heuristic (day and age limits)
+Conception happens in the six days ending on ovulation. From dates alone the window is unpredictable: only about
+30 % of women have it entirely within days 10–17, and apps using cycle length named the ovulation day at most 21 %
+of the time. Fertility-awareness methods that avoid pregnancy rely on defined protocols, some calendar-based, most using daily
+signals, with typical-use pregnancy rates from about 2 to 34 per 100 woman-years and no high-quality study. The LH
+timing comes from a home hormone monitor in one 53-woman study of 21–42 day cycles in women aged 18–39, not from
+generic strips. That PCOS and perimenopause can mislead LH tests is a caution we did not source from a study. In women
+trying to conceive (under 40), urinary ovulation tests probably raise live births (moderate, one trial); that does
+not validate the days shown here. In one cohort with ultrasound, the first urine LH of at least 15 mIU/mL (laboratory assay) fell within 1 day of
+ovulation in 70 % and within 2 days in 81 % of the 243 of 283 ovulatory cycles that reached it. In the same cohort,
+at a 25 mIU/mL threshold, a positive followed by three negatives came before ovulation in 31 % of cycles, and the
+authors advise against using LH alone to define the end of the fertile window; the end shown here is therefore only
+an estimate. Five strips agreed 92–97 % with serum LH but detected 38–77 % of surges (23 patients, 13 with a surge),
+and line tests are often misread. We found no study that validates the retrospective days. The owner chose on
+2026-12-29 to show the window on this limited evidence. → Show
+a window only from a positive LH test (that day and 2 more; afterwards 5 days before to 2 after); none with unknown
+age, under 18 or from age 50, before the first complete cycle, outside 21–42 day cycles or with prolonged or
+repeated positives; never from dates or temperature, never "safe days". The day and age limits are our heuristic.
+Refs: Wilcox et al. 1995, NEJM, doi 10.1056/NEJM199512073332301; Wilcox et al. 2000, BMJ,
+doi 10.1136/bmj.321.7271.1259; Johnson et al. 2018, doi 10.1080/03007995.2018.1475348; Peragallo Urrutia et al.
+2018, Obstet Gynecol, doi 10.1097/AOG.0000000000002784; Behre et al. 2000; Gibbons et al. 2023, Cochrane,
+doi 10.1002/14651858.CD011345.pub3; one 107-woman cohort: doi 10.3389/fpubh.2017.00320 and
+doi 10.3389/fendo.2026.1992715; strips: doi 10.1016/j.fertnstert.2024.09.031; reading: doi 10.1517/17530059.2011.617737. Reviewed 2026-12-29 (abstracts).
+
+### `cycle-regularity` — limited (FIGO consensus ranges), heuristic (repetition, urgency and wording)
+FIGO normal bleeding: 24–38 days between periods, up to 8 days, shortest-to-longest variation up to 7–9 days by
+age. Athletes often report heavy bleeding (about a third to a half in one survey), linked to self-reported anaemia,
+and few seek advice. → Labels need 3 cycles, ages 18–45. "Worth discussing with a doctor" for bleeding
+over 8 days, between periods or after menopause, pain that stops daily activities, two consecutive cycles under
+24 days from age 18 (heuristic), or 2 of: large clots, double protection, changing every 2 hours or less,
+flooding. "Seek care now" for soaking through protection every hour for several hours (a CDC heavy-bleeding
+sign; treating it as urgent is our heuristic), heavy bleeding with fainting or dizziness, or bleeding in
+pregnancy. Refs: Munro et al. 2018, doi 10.1002/ijgo.12666; Jain et al. 2023, doi 10.1002/ijgo.14946;
+[CDC](https://www.cdc.gov/female-blood-disorders/about/heavy-menstrual-bleeding.html); Bruinvels et al. 2016, PLoS One,
+doi 10.1371/journal.pone.0149881. Reviewed 2026-12-29 (abstracts).
+
+### `cycle-personal-patterns` — heuristic
+Effects differ between people, and consensus asks for at least three cycles before describing an individual
+pattern. No validated single-athlete method was found. Recall overstates symptoms compared with daily logs
+(Badier et al. 2025, doi 10.3389/fspor.2025.1693190). Direction alone is noise: 3 of 4 cycles agree by chance in
+most comparisons. → Fixed short list of outcomes, windows from logged events, at least 4 cycles, a minimum
+difference (1 rep, RPE 0.5, running or resting heart rate 3 bpm, sleep 30 min, HRV 10 %, symptom severity 1) in
+the last 6 with at most one disagreeing (all of 4), under 5 % false patterns on shuffled labels, counts shown, no causal claim and no target change. Refs: UEFA consensus 2025,
+doi 10.1136/bmjsem-2025-002769; McNulty et al. 2020. Reviewed 2026-12-29.
+
+### `cycle-guidance-content` — limited
+Phase descriptions are education, not advice. Strength, power and VO2max differ trivially or not at all between
+phases; a meta-analysis of aerobic exercise finds no effect on perceived exertion; a 12-week randomised trial found no gain from
+phase-based volume; running economy may be slightly worse mid-luteal (conflicting); exercise core temperature is
+higher in the luteal phase. Injury evidence is very uncertain, so no daily risk is shown. Refs: Prado et al. 2024 (perceived
+exertion), PMID 38659609; Goldsmith and Glaister 2020 (running economy, 10 runners),
+doi 10.23736/S0022-4707.20.10229-9; Martin et al. 2021, doi 10.3389/fspor.2021.616999; McNulty et al. 2020,
+doi 10.1007/s40279-020-01319-3; Colenso-Semple et al. 2023, doi 10.3389/fspor.2023.1054542; D'Souza et al. 2026,
+MSSE, doi 10.1249/mss.0000000000004031; Schlie et al. 2025, doi 10.1152/japplphysiol.00223.2025; Giersch et al.
+2020, doi 10.1016/j.jsams.2020.05.014; Elliott-Sale et al. 2020 (oral contraceptives),
+doi 10.1007/s40279-020-01317-5. Reviewed 2026-12-29 (abstracts).
+
+### `cycle-practical-notes` — limited
+Iron deficiency is common in female athletes and lowers endurance performance; heavy bleeding is linked to it.
+Exercise core temperature is higher in the luteal phase, with mixed performance effects. → After heavy bleeding,
+suggest asking for a ferritin check, never a supplement. On a hot day in the likely luteal window, say she may run
+warmer. A race checklist is coaching practice (heuristic). Refs: Pengelly et al. 2025,
+doi 10.1016/j.jshs.2024.101009; Giersch et al. 2020, doi 10.1016/j.jsams.2020.05.014. Reviewed 2026-12-29
+(abstracts).
+
 ## Daily activity
 
 ### `walking-active-recovery` — moderate
