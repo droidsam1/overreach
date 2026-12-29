@@ -76,6 +76,8 @@ public final class WorkoutModel {
         }
     }
     public internal(set) var isSavingProgression = false
+    public internal(set) var effortSaveError: String?
+    @ObservationIgnored var failedEffortScale: EffortScale?
     public internal(set) var progressionSaveError: String?
     /// The summary of the session just finished; set it to `nil` to dismiss it.
     public var summary: SessionReport?

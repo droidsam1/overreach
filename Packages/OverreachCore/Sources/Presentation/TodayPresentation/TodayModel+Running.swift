@@ -165,7 +165,12 @@ extension TodayModel {
 
     /// Replaces today's planned run with the easy run Today proposed. The entry keeps its identity and dates.
     public func applyRunningAdjustment(now: Date = .now) async {
-        guard let adjustment = runningOption?.adjustment, let profiles else { return }
+        guard let adjustment = runningOption?.adjustment else { return }
+        await saveRunningAdjustment(adjustment, now: now)
+    }
+
+    private func saveRunningAdjustment(_ adjustment: RunningOption.Adjustment, now: Date) async {
+        guard let profiles else { return }
         let today = CalendarDay(now, calendar: calendar)
         let tomorrow = today.adding(days: 1, calendar: calendar)
         do {
@@ -182,12 +187,20 @@ extension TodayModel {
                 goal.setRunningSchedule(schedule)
                 profile.goal = goal
             }
-        } catch { return }
+        } catch is CancellationError {
+            choiceChanged(now: now)
+            return
+        } catch {
+            choiceFailed { [weak self] in await self?.saveRunningAdjustment(adjustment, now: now) }
+            return
+        }
+        choiceSaved()
         await load(now: now)
     }
 
     /// Keeps the planned run as scheduled and stops proposing a change for the rest of today. Nothing is saved.
     public func keepPlannedRun(now: Date = .now) {
+        choiceSaved()
         keptPlannedRunDay = CalendarDay(now, calendar: calendar)
         runningOption = nil
         if case .runEasy = heroTrainingAction { heroTrainingAction = .reviewRun }

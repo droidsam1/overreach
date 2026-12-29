@@ -138,6 +138,7 @@ public struct TodayView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.large) {
+                    choiceNotice
                     effortContextCard
                     visibleBlocks
                 }

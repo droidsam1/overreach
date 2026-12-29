@@ -84,6 +84,29 @@ struct RestDayTests {
         #expect(try await store.profile().restDays.count == 1)
     }
 
+    @Test func failedRestAndUndoCanBeRetried() async throws {
+        let store = TestStore()
+        let model = await loadedModel(store: store)
+        await store.setFailing(true)
+        await model.logRest(now: now)
+        #expect(model.choiceSaveError != nil)
+        #expect(!model.restLoggedToday)
+        #expect(await store.profile().restDays.isEmpty)
+        await store.setFailing(false)
+        await model.retryChoiceSave()
+        #expect(model.choiceSaveError == nil)
+        #expect(model.restLoggedToday)
+        await store.setFailing(true)
+        await model.undoRest(now: now)
+        #expect(model.choiceSaveError != nil)
+        #expect(model.restLoggedToday)
+        await store.setFailing(false)
+        await model.retryChoiceSave()
+        #expect(model.choiceSaveError == nil)
+        #expect(!model.restLoggedToday)
+        #expect(await store.profile().restDays.isEmpty)
+    }
+
     @Test func profilesWithoutRestDaysStillDecode() throws {
         let json = #"{"cycleTracking":"off","declaredBlocks":[],"deloads":[]}"#
         let profile = try JSONDecoder().decode(AthleteProfile.self, from: Data(json.utf8))

@@ -446,6 +446,54 @@ struct DeloadAdviceTests {
         }
     }
 
+    @Test func failedDeloadChoicesRemainAvailableAndRetry() async throws {
+        let store = TestStore(exercises: [squat, bench], sessions: stalledSessions)
+        try await store.save(mainLift, for: squat.id)
+        try await store.save(mainLift, for: bench.id)
+        let model = TodayModel(
+            sources: [DayMetrics(days: metrics(poorWeek: true))], profiles: store, workouts: store, exercises: store,
+            progression: store, calendar: calendar, format: format
+        )
+        await model.load(now: now)
+        await store.setFailing(true)
+        await model.postponeDeload(now: now)
+        #expect(model.choiceSaveError != nil)
+        #expect(model.deloadAdvice != nil)
+        #expect(await store.profile().deloadPostponedUntil == nil)
+        await store.setFailing(false)
+        await model.load(now: now)
+        await model.retryChoiceSave()
+        #expect(model.choiceSaveError == nil)
+        #expect(await store.profile().deloadPostponedUntil != nil)
+        await store.setFailing(true)
+        await model.acceptDeload(now: now)
+        #expect(model.choiceSaveError != nil)
+        #expect(await store.profile().deloads.isEmpty)
+        await store.setFailing(false)
+        await model.load(now: now)
+        await model.retryChoiceSave()
+        #expect(model.choiceSaveError == nil)
+        #expect(await store.profile().deloads.count == 1)
+    }
+
+    @Test func failedBreakReviewCanBeRetried() async throws {
+        let store = try await breakStore()
+        let model = TodayModel(
+            sources: [DayMetrics(days: metrics(poorWeek: true))], profiles: store, workouts: store, exercises: store,
+            progression: store, calendar: calendar, format: format
+        )
+        await model.load(now: now)
+        await store.setFailing(true)
+        await model.reviewBreak(accepted: true, now: now)
+        #expect(model.choiceSaveError != nil)
+        #expect(await store.profile().deloadDecisions.isEmpty)
+        await store.setFailing(false)
+        await model.load(now: now)
+        await model.retryChoiceSave()
+        #expect(model.choiceSaveError == nil)
+        #expect(await store.profile().deloadDecisions.map(\.accepted) == [true])
+    }
+
     @Test func theProposalShowsTheNextSessionWithTheDeloadApplied() async throws {
         let store = TestStore(exercises: [squat, bench], sessions: stalledSessions)
         try await store.save(mainLift, for: squat.id)

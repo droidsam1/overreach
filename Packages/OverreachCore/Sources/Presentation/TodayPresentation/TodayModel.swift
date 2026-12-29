@@ -32,7 +32,6 @@ public final class TodayModel {
     /// What to do with today's localized pain or soreness area, when the check-in reports one (ADR-0051).
     public private(set) var painGuidance: PainGuidanceCard?
     private var sleepDurationChange: SleepDurationChange.Finding?
-
     /// Supporting sleep context only: this observation never changes the readiness light or hero.
     public var sleepDurationExplanation: String? {
         guard showsTrainingGuidance, symptomAdvice == nil, visiblePainGuidance == nil,
@@ -92,12 +91,13 @@ public final class TodayModel {
     var rotationDecision: TodayRotationDecision?
     var legResponseRelevant = false
     var liftRunContext: LiftRunContext?
-
     var rotationSwapRoutine: Routine?
     var nameBasedRotationRoutine: UUID?
     var dismissedRotationDay: CalendarDay?
     let saveDismissedRotationDay: @MainActor (CalendarDay) -> Void
     public internal(set) var isAcceptingRotation = false
+    public internal(set) var choiceSaveError: String?
+    @ObservationIgnored var retryChoice: (@MainActor () async -> Void)?
     public internal(set) var rotationSaveError: String?
     var heroTrainingAction: NextAction = .train
     /// A deload proposal (training reinforced by recovery, `deload-recovery-signals`) or the deload week in progress.

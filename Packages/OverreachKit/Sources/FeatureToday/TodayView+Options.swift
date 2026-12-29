@@ -5,6 +5,13 @@ import SwiftUI
 import TodayPresentation
 
 extension TodayView {
+    @ViewBuilder var choiceNotice: some View {
+        if let message = model.choiceSaveError {
+            InlineNotice(Text(verbatim: message), tone: .critical,
+                         retry: { Task { await model.retryChoiceSave() } })
+        }
+    }
+
     @ViewBuilder var effortContextCard: some View {
         if let effortContext = model.easyRunEffortContext {
             Card(radius: Radius.tile) {
@@ -22,6 +29,7 @@ extension TodayView {
     /// their place below the reasons.
     var whyScreen: some View {
         TodayWhyView(model: model) {
+            choiceNotice
             if let option = model.runningOption, !option.isOptional { easyRun(option).whyExtraCard() }
             if model.symptomAdvice == nil, primary != .deload,
                let advice = model.deloadAdvice, !advice.isBreakConfirmation {
@@ -39,6 +47,7 @@ extension TodayView {
     var optionsScreen: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.medium) {
+                choiceNotice
                 ForEach(model.optionCards) { card in optionCard(card) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -258,6 +267,7 @@ extension TodayView {
     var runDetails: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.medium) {
+                choiceNotice
                 ForEach(model.scheduledRunsToday) { run in
                     SessionDetailHeader(activity: .run, title: run.title, subtitle: run.status ?? L10n.text("Today"))
                 }
