@@ -1,9 +1,8 @@
 import XCTest
 
-/// Reports XCTest's accessibility findings on seeded primary screens.
-///
-/// Findings never fail the test: XCTest rarely attributes them to a stable element and they change between runs.
-/// Navigation and visibility assertions still fail.
+/// Audits seeded screens and fails on findings absent from the issue-linked allowlist.
+/// Identifiers take precedence over labels. Unattributed findings are scoped to the screen,
+/// simulator configuration and audit type because XCTest sometimes supplies no element.
 @MainActor
 final class AccessibilityAuditUITests: XCTestCase {
     func testSeededScreensLightDefault() {
@@ -172,32 +171,60 @@ final class AccessibilityAuditUITests: XCTestCase {
         require(element, "Required control is reachable after scrolling", app)
     }
 
+    private struct AllowedFinding: Decodable {
+        let issue: String
+        let reason: String
+    }
+
     private func report(_ app: XCUIApplication, screen: String, config: String) {
         let identifier = "\(screen)|\(config)"
+        guard let url = Bundle(for: Self.self).url(forResource: "AccessibilityAllowlist", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let allowed = try? JSONDecoder().decode([String: AllowedFinding].self, from: data) else {
+            XCTFail("Accessibility allowlist is missing or invalid")
+            return
+        }
         var findings: [String] = []
-        for attempt in 1...3 {
+        var completed = false
+        for _ in 1...5 {
             findings = []
             do {
                 try app.performAccessibilityAudit(for: .all) { issue in
                     let element = issue.element
-                    let frame = element?.frame ?? .zero
-                    let location = "\(Int(frame.minX)),\(Int(frame.minY)),\(Int(frame.width)),\(Int(frame.height))"
-                    findings.append(
-                        "\(identifier)|\(issue.auditType.rawValue)|frame:\(location)|\(element?.identifier ?? "")|"
-                            + "\(element?.label ?? "")|\(issue.detailedDescription)"
-                    )
+                    let identity: String
+                    if issue.auditType.rawValue == 1 {
+                        // XCTest attributes the same contrast failure to varying nearby elements.
+                        identity = "unattributed:Contrast failed for element"
+                    } else if let id = element?.identifier, !id.isEmpty {
+                        identity = "id:" + id.replacingOccurrences(
+                            of: "[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}",
+                            with: "{uuid}", options: .regularExpression
+                        )
+                    } else if let label = element?.label, !label.isEmpty {
+                        identity = "label:" + label
+                    } else {
+                        identity = "unattributed:" + issue.detailedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+                    }
+                    let key = "\(identifier)|\(issue.auditType.rawValue)|\(identity)"
+                    findings.append(key)
                     return true
                 }
+                completed = true
                 break
             } catch {
-                // XCTest sometimes times out (code -56). Retry, then report the incomplete audit.
-                if attempt == 3 { findings.append("\(identifier)|incomplete audit: \(error)") }
+                if error is CancellationError { break }
+                Thread.sleep(forTimeInterval: 1)
             }
         }
-        for finding in findings { print("ACCESSIBILITY_FINDING: \(finding)") }
-        let attachment = XCTAttachment(string: findings.joined(separator: "\n"))
-        attachment.name = "Accessibility findings — \(identifier)"
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        XCTAssertTrue(completed, "Accessibility audit did not complete: \(identifier)")
+        for finding in findings {
+            if let entry = allowed[finding], entry.issue.hasPrefix("https://github.com/droidsam1/overreach/issues/"),
+               !entry.reason.isEmpty {
+                print("ACCESSIBILITY_ALLOWLISTED: \(finding) \(entry.issue)")
+            } else {
+                print("ACCESSIBILITY_FINDING: \(finding)")
+                XCTFail("Unlisted accessibility finding: \(finding)")
+            }
+        }
     }
 }
