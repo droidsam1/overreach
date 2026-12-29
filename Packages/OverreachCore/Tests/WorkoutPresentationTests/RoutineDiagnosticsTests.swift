@@ -2,7 +2,7 @@ import Domain
 import Fixtures
 import Foundation
 import Testing
-import WorkoutPresentation
+@testable import WorkoutPresentation
 
 private actor RoutineJournal: DiagnosticJournal {
     private var entries: [DiagnosticEvent] = []
@@ -30,6 +30,23 @@ private actor RoutineStore: RoutineRepository {
 
 @MainActor
 struct RoutineDiagnosticsTests {
+    @Test func routinePreflightDistinguishesReadFailureCancellationAndConflict() async {
+        let routines = RoutineStore()
+        let journal = RoutineJournal()
+        let model = RoutinesModel(routines: routines, exercises: TestStore(), diagnostics: journal)
+        let routine = Routine(name: "Private", exerciseIDs: [])
+        await routines.setMode(.fail)
+        #expect(await model.checkCurrent(routine) == .unavailable)
+        await routines.setMode(.cancel)
+        #expect(await model.checkCurrent(routine) == .cancelled)
+        await routines.setMode(.succeed)
+        #expect(await model.checkCurrent(routine) == .changed)
+        try? await routines.save(routine)
+        #expect(await model.checkCurrent(routine) == .current)
+        let outcomes = await journal.events().map(\.outcome)
+        #expect(outcomes == [.failed(reason: .persistence), .cancelled, .failed(reason: .conflict), .succeeded])
+    }
+
     @Test func routineFailuresCancellationAndRetry() async {
         let exercise = Exercise(name: "Private", primaryMuscles: [.chest], equipment: .barbell)
         let exercises = TestStore(exercises: [exercise])

@@ -69,6 +69,10 @@ extension PlanModel {
         return L10n.format("Exercises: {1}", names.joined(separator: " · "))
     }
 
+    func analysisRoutines() async -> [Routine]? {
+        do { return try await routines?.allRoutines() ?? [] } catch { return nil }
+    }
+
     public func loadCalendarRoutines() async {
         guard let routines else { availableRoutines = []; return }
         let attempt = DiagnosticAttempt(.routineLoad, sink: diagnostics)

@@ -177,9 +177,23 @@ public final class RoutinesModel {
         await RoutineOrderReview.assess(routine: routine, profiles: profiles, earlierWorkCanMove: earlierWorkCanMove)
     }
 
-    func isCurrent(_ routine: Routine) async -> Bool {
-        guard let saved = try? await repository.allRoutines() else { return false }
-        return saved.first { $0.id == routine.id } == routine
+    enum CurrentCheck { case current, changed, unavailable, cancelled }
+
+    func checkCurrent(_ routine: Routine) async -> CurrentCheck {
+        let attempt = DiagnosticAttempt(.routineLoad, sink: diagnostics)
+        do {
+            let saved = try await repository.allRoutines()
+            let current = saved.first { $0.id == routine.id } == routine
+            await attempt.finish(current ? .succeeded : .failed(reason: .conflict))
+            return current ? .current : .changed
+        } catch {
+            if error is CancellationError {
+                await attempt.finish(.cancelled)
+                return .cancelled
+            }
+            await attempt.finish(.failed(reason: .persistence))
+            return .unavailable
+        }
     }
 
     // MARK: Intents

@@ -26,6 +26,7 @@ public final class PlanModel {
     public private(set) var weekReplanDetails: WeekReplanDetails?
     public internal(set) var postMarathonReturnReview: PostMarathonReturnReview?
     var activeLoad = UUID()
+    private var analysisComplete = false
     public var canUndoWeekReplan: Bool { profile.weekReplanUndo?.applies(to: profile.goal) == true }
     public var canUndoPostMarathonReturn: Bool {
         profile.postMarathonReturnUndo?.applies(to: profile.goal) == true
@@ -239,7 +240,7 @@ public final class PlanModel {
             guard activeLoad == load else { throw CancellationError() }
             await analyse(sessions: sessions, from: start, now: now)
             await loadPostMarathonReturn(now: now, profile: profile, load: load)
-            await attempt.finish(activeLoad == load ? .succeeded : .cancelled)
+            await attempt.finish(activeLoad != load ? .cancelled : analysisComplete ? .succeeded : .partial)
         } catch {
             let cancelled = error is CancellationError || activeLoad != load
             await attempt.finish(cancelled ? .cancelled : .failed(reason: .persistence))
@@ -369,7 +370,8 @@ public final class PlanModel {
         }
         let exercises = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let calendar = calendar
-        let routines = (try? await routines?.allRoutines()) ?? []
+        let loadedRoutines = await analysisRoutines()
+        let routines = loadedRoutines ?? []
         let (runReading, eligibleRuns) = await SourceReader(sources: runSources).readPlanRuns(
             from: start, to: now, choices: activityMatchChoices().runs
         )
@@ -446,6 +448,7 @@ public final class PlanModel {
         weeksSinceDeload = analysis.weeksSinceDeload
         lastRecoveryKind = analysis.lastRecoveryKind
         stalledLifts = analysis.liftsToUnblock
+        analysisComplete = settingsLoaded && loadedRoutines != nil
     }
 
     private func makeSkillGoalRows(routines: [Routine], sessions: [StrengthSession]) -> [SkillGoalRow] {

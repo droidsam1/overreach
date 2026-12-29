@@ -232,9 +232,17 @@ public final class RoutineEditorModel: Identifiable {
     /// Saves the routine. Returns true when the screen can close.
     public func save() async -> Bool {
         guard canSave else { return false }
-        if appliedOrder, let original, !(await list.isCurrent(original)) {
-            orderMessage = L10n.text("The routine changed elsewhere. Reopen it before saving this order.")
-            return false
+        if appliedOrder, let original {
+            switch await list.checkCurrent(original) {
+            case .current: break
+            case .changed:
+                orderMessage = L10n.text("The routine changed elsewhere. Reopen it before saving this order.")
+                return false
+            case .unavailable:
+                orderMessage = L10n.text("Could not load your routines.")
+                return false
+            case .cancelled: return false
+            }
         }
         return await list.save(draft)
     }
