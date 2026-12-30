@@ -33,7 +33,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 22. [#736](https://github.com/droidsam1/overreach/issues/736) — Trace startup, store recovery and background work.
 23. [#737](https://github.com/droidsam1/overreach/issues/737) — Collect safe crash and hang diagnostics with MetricKit.
 24. [#738](https://github.com/droidsam1/overreach/issues/738) — Audit diagnostic coverage and validate a signed IPA.
-25. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
 26. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
 27. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
 31. [#1014](https://github.com/droidsam1/overreach/issues/1014) — Compare pre-session signals with later lifting performance.

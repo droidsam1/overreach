@@ -153,6 +153,10 @@ targets:
     platform: iOS
     sources:
       - path: UITests
+        excludes:
+          - AccessibilityAllowlist.json
+      - path: UITests/AccessibilityAllowlist.json
+        buildPhase: resources
     dependencies:
       - target: Overreach
     settings:
