@@ -57,7 +57,8 @@ cannot resolve, or a required authorization. Report the first incomplete milesto
 
 - **Checks only.** Run `python3 scripts/watch-prs.py 123 124` once for the batch. Report green and stop.
 - **Authorized merge.** Mark the PR ready and run `python3 scripts/merge-pr.py 123`. The passing review
-  and green CI must match the head for either risk tier. It squash-merges and deletes the
+  and green CI must match the head for either risk tier. A failed accessibility audit only warns (ADR-0080): if
+  the PR changes UI, read its findings and fix those it caused. It squash-merges and deletes the
   remote branch and its clean local task worktree/branch. If the worktree has uncommitted changes, it keeps the
   worktree and local branch and reports the path.
 - **Authorized batch.** Collect trusted owners’ explicit handoffs. Run one coordinator from a trusted checkout

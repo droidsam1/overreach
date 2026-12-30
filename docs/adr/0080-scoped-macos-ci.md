@@ -23,7 +23,15 @@ it, ran the whole accessibility audit and uploaded the full result bundle every 
 - The app and UI tests are built once (`build-for-testing`, then `test-without-building`).
 - A passing job uploads the exported attachments; a failing one uploads the full `.xcresult`, which holds them.
 
+## Amendment (2026-12-31): the audit does not block merges
+
+The audit kept failing on simulator timeouts and on findings that differed between runs, so unrelated PRs could not
+merge. `scripts/merge-pr.py` still waits for it, and prints a warning instead of refusing when it does not pass.
+Branch protection does not require it. Make it blocking again once it is stable (https://github.com/droidsam1/overreach/issues/1193).
+
 ## Consequences
+
+- An accessibility regression can merge if the warning is ignored: read the failed audit of a PR that changes UI.
 
 - A finding specific to dark with default text, light with accessibility text, or caused by a change outside the
   UI paths, appears in the nightly run after the merge.
