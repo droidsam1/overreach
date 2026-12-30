@@ -161,6 +161,8 @@ public enum WeekReplanner {
         /// The whole schedule after the changes, entries in their original order.
         public let runs: [PlannedRun]
         public let strength: [PlannedStrength]
+        /// Same-day run and strength pairs of that schedule, acute fatigue apart from long-term interference.
+        public let pairings: [PlannedPairing]
 
         public var evidence: [EvidenceReference] {
             [WeekReplanner.evidence, WeekReplanner.missedSessionEvidence,
@@ -240,7 +242,7 @@ public enum WeekReplanner {
         return Proposal(
             effortReviews: plan.effortReviews, triggers: plan.triggers, changes: plan.changes,
             reasons: plan.reasons, notMadeUp: plan.notMadeUp,
-            runs: plan.goal.scheduledRuns, strength: plan.goal.scheduledStrength
+            runs: plan.goal.scheduledRuns, strength: plan.goal.scheduledStrength, pairings: plan.plannedPairings()
         )
     }
 }
