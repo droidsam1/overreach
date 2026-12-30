@@ -22,9 +22,15 @@ jobs:
           fetch-depth: 0  # the diff is taken against the PR base
       - name: Decide which macOS jobs this change needs
         id: scope
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: python3 scripts/ci_scope.py --event "$GITHUB_EVENT_NAME" --base "${BASE_REF:+origin/$BASE_REF}"
+        # Always against main, also for a stacked PR: retargeting it does not re-run CI. A change to the scope rules
+        # runs every job, so a PR cannot use its own rules to skip them.
+        run: |
+          if [[ $GITHUB_EVENT_NAME == pull_request ]] &&
+              ! git diff --quiet origin/main...HEAD -- .github/workflows/ci.yml scripts/ci_scope.py; then
+            printf 'apple=true\nui=true\n' | tee -a "$GITHUB_OUTPUT"
+          else
+            python3 scripts/ci_scope.py --event "$GITHUB_EVENT_NAME" --base origin/main
+          fi
 
   repository:
     name: Repository rules and translations
@@ -104,6 +110,7 @@ jobs:
             -derivedDataPath build \
             -scheme Overreach \
             -destination 'generic/platform=iOS Simulator' \
+            ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO
       - name: UI tests (simulator)
         id: ui-tests
@@ -127,7 +134,7 @@ jobs:
             build/ui-environment.txt
           if-no-files-found: ignore
       - name: Upload full result bundle
-        if: failure() && steps.ui-tests.outcome != 'skipped'
+        if: (failure() || cancelled()) && steps.ui-tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: ui-test-xcresult
@@ -181,7 +188,7 @@ jobs:
             build/ui-environment.txt
           if-no-files-found: ignore
       - name: Upload full result bundle
-        if: failure() && steps.audit.outcome != 'skipped'
+        if: (failure() || cancelled()) && steps.audit.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: accessibility-audit-iphone-16-xcresult

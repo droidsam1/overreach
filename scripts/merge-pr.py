@@ -71,10 +71,8 @@ def require_review(data):
 
 def pr_paths(data):
     """Old and new names of every file the PR changes, or None when the whole list cannot be read."""
-    code, output, _ = gh("api", "--paginate", "--slurp",
-                         f"repos/{{owner}}/{{repo}}/pulls/{data['number']}/files", check=False)
-    if code != 0:
-        return None
+    # A failed request is retried and then stops the script with the API error, not as a failed check.
+    _, output, _ = gh("api", "--paginate", "--slurp", f"repos/{{owner}}/{{repo}}/pulls/{data['number']}/files")
     try:
         files = [file for page in json.loads(output) for file in page]
         if len(files) != data["changedFiles"] or len(files) >= MAX_PR_FILES:

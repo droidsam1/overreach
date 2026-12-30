@@ -14,13 +14,14 @@ it, ran the whole accessibility audit and uploaded the full result bundle every 
   when every changed path is on a safe list (documentation, agent files, scripts that job does not run). The audit
   runs only when UI paths, a package manifest or its own machinery changed. Unknown paths and unreadable diffs run
   both. A push to `main` runs the build and tests, not the audit.
+- A PR is always compared with `main`, whatever its base, and a change to `ci.yml` or `ci_scope.py` runs both jobs.
 - The jobs depend on the scope job and run unless it said no. A skipped required check passes branch protection, so
   `scripts/merge-pr.py` accepts a skip only if the scope job succeeded and it reaches the same answer from the PR's
   file list.
 - A PR audits light with default text and dark with accessibility text on iPhone 16. The nightly workflow runs all
   four configurations on iPhone 16 and iPhone 16 Plus.
 - The app and UI tests are built once (`build-for-testing`, then `test-without-building`).
-- Exported attachments are uploaded always; the full `.xcresult` only when the job fails.
+- Exported attachments are uploaded always; the full `.xcresult` only when the job fails or is cancelled.
 
 ## Consequences
 

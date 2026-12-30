@@ -689,8 +689,8 @@ class SkippedJobTests(unittest.TestCase):
             checks.append(dict(name=SCOPE_JOB, status="COMPLETED", conclusion=scope))
         return dict(number=7, changedFiles=changed, statusCheckRollup=checks)
 
-    def state(self, data, files, code=0):
-        with patch.object(merger, "gh", return_value=(code, json.dumps([files]), "")):
+    def state(self, data, files):
+        with patch.object(merger, "gh", return_value=(0, json.dumps([files]), "")):
             return merger.check_state(data["statusCheckRollup"], merger.skippable_jobs(data))[0]
 
     def test_accepts_skips_the_changed_files_allow(self):
@@ -709,7 +709,6 @@ class SkippedJobTests(unittest.TestCase):
                 self.assertEqual(self.state(self.data({APPLE_JOB}, scope), self.SAFE), "failed")
 
     def test_refuses_when_the_file_list_is_unreadable_or_truncated(self):
-        self.assertEqual(self.state(self.data({APPLE_JOB}), self.SAFE, code=1), "failed")
         self.assertEqual(self.state(self.data({APPLE_JOB}, changed=2), self.SAFE), "failed")
         self.assertEqual(self.state(self.data({APPLE_JOB}, changed=3000), self.SAFE * 3000), "failed")
         self.assertEqual(self.state(self.data({APPLE_JOB}, changed=0), []), "failed")
