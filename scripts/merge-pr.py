@@ -22,7 +22,8 @@ import time
 from pathlib import Path
 
 import ci_scope
-from pr_checks import ACCESSIBILITY_JOB, APPLE_JOB, CI_JOBS, SCOPE_JOB, latest_checks, missing_jobs
+from pr_checks import (ACCESSIBILITY_JOB, ADVISORY_JOBS, APPLE_JOB, CI_JOBS, SCOPE_JOB, latest_checks,
+                       missing_jobs)
 from review_record import latest_review
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -97,10 +98,11 @@ def skippable_jobs(data):
     return {job for job, needed in ((APPLE_JOB, apple), (ACCESSIBILITY_JOB, ui)) if job in skipped and not needed}
 
 
-def check_state(rollup, skippable=frozenset()):
+def check_state(rollup, skippable=frozenset(), advisory=None):
     """Return (state, failed names) where state is passed, failed or pending.
 
-    A required job must succeed, unless it was skipped and is in `skippable`.
+    A required job must succeed, unless it was skipped and is in `skippable`. An advisory job must still finish,
+    but its failure is added to `advisory` instead of failing the PR.
     """
     if not rollup:
         return "pending", []
@@ -115,7 +117,10 @@ def check_state(rollup, skippable=frozenset()):
             pending = True
         elif outcome in FAILED or (check.get("name") in CI_JOBS and outcome in PASSED - {"SUCCESS"}
                                    and not (outcome == "SKIPPED" and check.get("name") in skippable)):
-            failed.append(name)
+            if check.get("name") not in ADVISORY_JOBS:
+                failed.append(name)
+            elif advisory is not None:
+                advisory.append(f"{name} ({outcome.lower()})")
         elif outcome not in PASSED:
             pending = True
     if failed:
@@ -179,13 +184,17 @@ def wait_for_checks(pr, interval, timeout, expected=None, update=False):
             update = False
             last = None
             continue
-        state, failed = check_state(data["statusCheckRollup"], skippable_jobs(data))
+        advisory = []
+        state, failed = check_state(data["statusCheckRollup"], skippable_jobs(data), advisory)
         if state == "passed" and missing_jobs(data["statusCheckRollup"]):
             state = "pending"
         if state != last:
             print(f"#{data['number']}: checks {state}", flush=True)
             last = state
         if state == "passed" and data["mergeable"] == "MERGEABLE":
+            for check in advisory:
+                print(f"WARN #{data['number']}: {check} did not pass and does not block the merge. "
+                      f"Read it with `scripts/ci-failures.py {data['number']}`.", flush=True)
             return data
         if state == "failed":
             sys.exit(f"#{data['number']}: failed checks: {', '.join(failed)}. "

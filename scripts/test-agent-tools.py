@@ -713,6 +713,20 @@ class SkippedJobTests(unittest.TestCase):
         self.assertEqual(self.state(self.data({APPLE_JOB}, changed=3000), self.SAFE * 3000), "failed")
         self.assertEqual(self.state(self.data({APPLE_JOB}, changed=0), []), "failed")
 
+    def test_failed_audit_is_reported_and_does_not_block(self):
+        for conclusion in ("FAILURE", "CANCELLED", "TIMED_OUT", "SKIPPED"):
+            checks = [dict(name=job, status="COMPLETED",
+                           conclusion=conclusion if job == ACCESSIBILITY_JOB else "SUCCESS") for job in CI_JOBS]
+            with self.subTest(conclusion=conclusion):
+                advisory = []
+                self.assertEqual(merger.check_state(checks, advisory=advisory), ("passed", []))
+                self.assertEqual(advisory, [f"{ACCESSIBILITY_JOB} ({conclusion.lower()})"])
+
+    def test_running_audit_is_still_awaited(self):
+        checks = [dict(name=job, status="IN_PROGRESS" if job == ACCESSIBILITY_JOB else "COMPLETED",
+                       conclusion="SUCCESS") for job in CI_JOBS]
+        self.assertEqual(merger.check_state(checks), ("pending", []))
+
     def test_other_required_jobs_may_not_be_skipped(self):
         self.assertEqual(self.state(self.data({"Core tests (Linux)"}), self.SAFE), "failed")
 
