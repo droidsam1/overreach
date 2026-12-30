@@ -35,13 +35,13 @@ jobs:
           UI_SIMULATOR_NAME: ${{ matrix.device }}
         run: bash scripts/test-ui.sh OverreachUITests/AccessibilityAuditUITests
       - name: Export capture attachments
-        if: always() && steps.audit.outcome != 'skipped'
+        if: success() && steps.audit.outcome != 'skipped'
         run: |
           if [ -d build/UITests.xcresult ]; then
             xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/captures
           fi
       - name: Upload captures
-        if: always() && steps.audit.outcome != 'skipped'
+        if: success() && steps.audit.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: accessibility-audit-${{ matrix.slug }}
