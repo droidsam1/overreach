@@ -123,8 +123,9 @@ doi 10.1080/02640414.2025.2583013. Reviewed 2026-11-20.
 ### `cycle-symptoms` — moderate
 Most athletes report cycle symptoms (~74 % negative symptoms, ~32 % dysmenorrhoea; ~4 % miss training), but which
 phase and how much varies widely between people and studies; few athletes plan training around the cycle.
-→ Symptoms logged in the check-in drive autoregulation (RPE-based targets) on the day, for any phase; the reason
-names the symptom, never the phase. Refs: Taim et al. 2023, Sports Med 53:1963 (systematic review, 60 studies,
+→ Symptoms logged on the day offer autoregulation (RPE-based targets), for any phase; the reason names the symptom,
+never the phase. Cramps or headache at severity 2–3 of 3 in the cycle log also turns Today amber, never red on its
+own; the threshold is our heuristic. Refs: Taim et al. 2023, Sports Med 53:1963 (systematic review, 60 studies,
 6,380 athletes); McNamara et al. 2022, Front Physiol 13:964238 (survey, 1,086 athletes); JSAMS 2024 scoping review.
 Reviewed 2026-11-20.
 
@@ -135,9 +136,13 @@ women. → With hormonal contraception or menopause no phase is estimated and th
 pill-week effect is too small and inconsistent for a rule. Refs: Stone et al. 2026, Physiol Rep,
 doi 10.14814/phy2.71175; wearable HRV living review (Sports Med 2025). Reviewed 2026-11-20.
 
-### `cycle-luteal-nutrition` — moderate
-Meet carbohydrate needs in all phases; protein 1.4–2.2 g/kg/day, upper end in the luteal phase; energy
-availability first. Refs: ISSN position stand, Sims et al. 2023. Reviewed 2026-11-16.
+### `cycle-luteal-nutrition` — limited
+Meet carbohydrate and energy needs in all phases; protein 1.4–2.2 g/kg/day, the same all month. The ISSN stand
+suggests the upper end in the luteal phase, but trials with verified hormones found no phase or progesterone effect
+on muscle protein synthesis. Energy intake runs about 168 kcal/day higher in the luteal phase, with weak methods:
+appetite may rise, no target changes. Refs: Sims et al. 2023 (ISSN); J Physiol 2025, doi 10.1113/jp287342 (n=12);
+J Physiol 2026, doi 10.1113/jp292285 (progesterone, n=20); Nutr Rev 2025, doi 10.1093/nutrit/nuae093. Reviewed
+2026-12-29 (abstracts).
 
 ### `cycle-prediction-interval` — limited (centre), heuristic (width)
 In 186,000 tracker users, a learned model beat the mean and median of past cycle lengths, by little at the start of
@@ -145,9 +150,20 @@ a cycle (RMSE 7.4 against 7.5 days) and by much more once it ran long. In a sepa
 → Median of the last n ≤ 6 cycles; 80 % range with s² = (3·σ0² + Σ(Lᵢ − median)²) / (2 + n), σ0 = 4 days at 26–41
 and 5 days otherwise, half-width t₀.₉₀ (one-sided quantile, n + 2 degrees of freedom) · s · √(1 + 1/n), rounded
 outwards to whole days. No range from 50, as variability increases; the predictor study
-covered ages 21–33. The prior, its weight, the coverage check and the missed-log threshold (over median + 15 days,
+covered ages 21–33. The prior, its weight, the coverage check (6 or fewer of the last 12, which a calibrated range
+does about 2 % of the time) and the missed-log threshold (over median + 15 days,
 or about twice the median) are unvalidated heuristics. Refs: Li K et al. 2021, JAMIA, doi 10.1093/jamia/ocab182; Li H et al. 2023, npj Digit Med,
 doi 10.1038/s41746-023-00848-1. Reviewed 2026-12-29 (abstracts).
+
+### `cycle-prediction-model` — limited (elapsed days, observational), heuristic (model constants)
+At the start of a cycle the model of Li et al. 2021 beat the median by little (RMSE 7.38 against 7.49 days in
+186,000 users). Conditioning on the days already elapsed and allowing for missed logs matters later: 8.6 against 9.4 days
+for the median on day 30 and 11.8 against 23.4 on day 40. In 53 healthy women followed for a year, the luteal phase varied within
+the same woman too (median variance 3.0 days²), so it is not a fixed 14 days.
+→ Predictive distribution over the length, updated daily, adopted only if a walk-forward replay beats the baseline
+of `cycle-prediction-interval`. All priors and mixture weights are unvalidated. Refs: Li K et al. 2021,
+doi 10.1093/jamia/ocab182; Henry et al. 2024, Hum Reprod, doi 10.1093/humrep/deae215; Creighton corpus
+(CC BY-NC 3.0, evaluation only), doi 10.7278/rgp0q-5p086. Reviewed 2026-12-29.
 
 ### `cycle-retrospective-ovulation` — limited
 Wrist or finger temperature places ovulation after the fact with a mean error of about 1.2–1.6 days, not in every
@@ -198,17 +214,29 @@ pregnancy. Refs: Munro et al. 2018, doi 10.1002/ijgo.12666; Jain et al. 2023, do
 doi 10.1371/journal.pone.0149881. Reviewed 2026-12-29 (abstracts).
 
 ### `cycle-personal-patterns` — heuristic
-Effects differ between people, and consensus asks for at least three cycles before describing an individual
-pattern. No validated single-athlete method was found. Recall overstates symptoms compared with daily logs
-(Badier et al. 2025, doi 10.3389/fspor.2025.1693190). Direction alone is noise: 3 of 4 cycles agree by chance in
-most comparisons. → Fixed short list of outcomes, windows from logged events, at least 4 cycles, a minimum
-difference (1 rep, RPE 0.5, running or resting heart rate 3 bpm, sleep 30 min, HRV 10 %, symptom severity 1) in
-the last 6 with at most one disagreeing (all of 4), under 5 % false patterns on shuffled labels, counts shown, no causal claim and no target change. Refs: UEFA consensus 2025,
-doi 10.1136/bmjsem-2025-002769; McNulty et al. 2020. Reviewed 2026-12-29.
+Effects differ between people and may not repeat: in 21 hormone-verified endurance athletes, individual patterns in
+VO2peak showed no consistent best phase, and HRV curves differ by person. No validated single-athlete method was
+found. The UEFA "three consecutive cycles" concerns tracking bleeding and symptoms, not proving a performance
+effect. Recall overstates symptoms compared with daily logs.
+→ One adjusted contrast per cycle, shrunk towards no effect (prior N(0, m²), variance with 3 pseudo-observations),
+m = 1 rep, RPE 0.5, running or resting heart rate 3 bpm, sleep 30 min, HRV 10 %, symptom severity 1. A difference
+needs |estimate| > m and |estimate|/SD > 2.69 (0.05 split over 7 outcomes); "no meaningful difference" needs 90 %
+posterior probability within ±m. In our simulation, with assumed noise, false differences stayed under 1 % per
+outcome per review. With the two-review confirmation they were under 0.5 % per outcome over 37 cycles, and an
+RPE effect of 1.5 m was shown in about 15 % of cases by 9 cycles, 32 % by 13, 53 % by 19 and 74 % by 25. The
+simulation assumed independent cycles with day noise SD 1 RPE (AR(1) 0.3), 2 sessions in the window and 8 outside,
+between-cycle effect SD 0.5 m, a known noise prior and no covariate adjustment, so the fix for training blocks is
+untested; the replay gate of ADR-0079 covers it. Every threshold is a heuristic. Refs: Taylor et al. 2024, MSSE,
+doi 10.1249/mss.0000000000003447; Am J Physiol Regul 2026, doi 10.1152/ajpregu.00028.2026; UEFA consensus 2025,
+doi 10.1136/bmjsem-2025-002769; Badier et al. 2025, doi 10.3389/fspor.2025.1693190. Reviewed 2026-12-29
+(abstracts).
 
 ### `cycle-guidance-content` — limited
 Phase descriptions are education, not advice. Strength, power and VO2max differ trivially or not at all between
-phases; a meta-analysis of aerobic exercise finds no effect on perceived exertion; a 12-week randomised trial found no gain from
+phases on average, with low or very low certainty; one meta-analysis finds lower maximal strength early in the
+follicular phase, and a hormone-verified study of 28 found negligible differences. Soreness and strength loss after
+damaging exercise may be larger early in the follicular phase (a 2026 review disagrees), one short sprint-interval
+trial favoured follicular loading, and breathing is higher in the luteal phase. A meta-analysis of aerobic exercise finds no effect on perceived exertion; a 12-week randomised trial found no gain from
 phase-based volume; running economy may be slightly worse mid-luteal (conflicting); exercise core temperature is
 higher in the luteal phase. Injury evidence is very uncertain, so no daily risk is shown. Refs: Prado et al. 2024 (perceived
 exertion), PMID 38659609; Goldsmith and Glaister 2020 (running economy, 10 runners),
@@ -216,7 +244,15 @@ doi 10.23736/S0022-4707.20.10229-9; Martin et al. 2021, doi 10.3389/fspor.2021.6
 doi 10.1007/s40279-020-01319-3; Colenso-Semple et al. 2023, doi 10.3389/fspor.2023.1054542; D'Souza et al. 2026,
 MSSE, doi 10.1249/mss.0000000000004031; Schlie et al. 2025, doi 10.1152/japplphysiol.00223.2025; Giersch et al.
 2020, doi 10.1016/j.jsams.2020.05.014; Elliott-Sale et al. 2020 (oral contraceptives),
-doi 10.1007/s40279-020-01317-5. Reviewed 2026-12-29 (abstracts).
+doi 10.1007/s40279-020-01317-5; Niering et al. 2024, doi 10.3390/sports12010031; Romero-Parra et al. 2021,
+doi 10.1519/JSC.0000000000003878; Front Sports Act Living 2026, doi 10.3389/fspor.2026.1878668; Sports Med 2026,
+doi 10.1007/s40279-026-02459-8; Kissow et al. 2025, doi 10.1016/j.mcpro.2025.101053; ventilation meta-analysis
+2025, doi 10.1016/j.resp.2025.104468. Reviewed 2026-12-29 (abstracts).
+
+### `neuromuscular-warm-up` — strong (ACL), limited (all lower-limb injuries)
+In female athletes, neuromuscular training programmes reduced ACL injuries (RR 0.39, 0.25–0.60, high certainty);
+for all lower-limb injuries the effect is uncertain (RR 0.81, 0.61–1.08). → A future optional warm-up, independent
+of the cycle. Refs: IOC FAIR 2025 meta-analyses, doi 10.1136/bjsports-2025-109910. Reviewed 2026-12-29 (abstract).
 
 ### `cycle-practical-notes` — limited
 Iron deficiency is common in female athletes and lowers endurance performance; heavy bleeding is linked to it.

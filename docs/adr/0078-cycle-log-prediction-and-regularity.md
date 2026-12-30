@@ -25,10 +25,10 @@ simple median of past cycles is a sound baseline: a learned model beat it only n
    is short. No date before the first complete cycle, and none from age 50. Once the range has passed, the app says
    the period is late, offers to log a missed one, adds "if you could be pregnant, consider a test" and gives no
    new date. A probably missed log is asked about; unanswered, that cycle is left out of the estimate and kept in
-   the log.
+   the log. Width and centre are the baseline that the predictive model (see the update below) has to beat.
 3. **Every prediction is scored** when the period arrives, on the device. The screen shows the recent error. From
-   6 scored predictions, if 3 or fewer of the last 6 held the real start, the range is widened by half until 4 of
-   the last 6 do.
+   12 scored predictions, if 6 or fewer of the last 12 held the real start, the range is widened by half until 8 of
+   the last 12 do.
 4. **Phases stay estimates** and are labelled as such, with the method: dates, LH test or wrist temperature.
 5. **Ovulation is estimated**, replacing "never estimates ovulation" in ADR-0009 (`cycle-retrospective-ovulation`).
    A positive LH test, applied from 2 days after it, or later a sustained wrist-temperature rise, moves the
@@ -74,7 +74,34 @@ simple median of past cycles is a sound baseline: a learned model beat it only n
 - Ranges will look wide for irregular cycles. That is the honest answer.
 - Perimenopause, PCOS and adolescence get logging and referral notes, not special models.
 
+## Update 2026-12-29 — predictive distribution
+
+Extends §2 and replaces the earlier 3-of-6 widening rule of §3 (`cycle-prediction-model`).
+
+- **A distribution, not only a range.** For each possible length the model gives a probability, from a small grid
+  posterior over her mean and spread with an age prior. A logged length can be an ordinary cycle, a real long cycle
+  or one that hides a missed log. It runs on the device, without sampling.
+- **It updates every day.** While no period has started, lengths already passed get no probability, so the shown
+  range moves forward. This is where published models gain most. The range as of the cycle's first day, recomputed
+  from the log, is the one scored (§3), and once today passes its upper end the late-period rule of §2 applies.
+- **Widening** (§3) applies to whichever model ships; hits are counted against the range before widening.
+- **It ships only if it wins**, against the §2 baseline read as a distribution (Student t, n + 2 degrees of
+  freedom, location the median, scale s·√(1 + 1/n), in whole days). Walk-forward, forecasting at day 0 and, while
+  no period has started, days 14, 28 and 35, with CRPS averaged per woman over all those forecasts. First the
+  baseline with the elapsed-day update (the same distribution, days already passed removed and the rest rescaled)
+  must beat the unconditioned one; then the full model must beat whichever of the two would ship. "Beat" means the
+  95 % interval of the CRPS difference (bootstrap by woman) is below zero, day-0 80 % coverage is between 77 % and
+  86 %, and the day-0 mean absolute error of the predictive median is no more than 0.1 days worse than the median
+  of the last 6 cycles.
+- **Validation data.** Synthetic cohorts in CI check that the code is correct and calibrated. The decision is taken
+  on the Creighton cycle-length corpus (CC BY-NC 3.0), run locally: not committed, not redistributed, and no
+  constant is fitted to it. It describes selected regular cycles, so it says nothing about athletes or irregular
+  ones.
+- The grid, age priors (also for unknown age) and the long-cycle and missed-log weights are fixed, with their
+  sources, in the implementing task before the test is run.
+- Dochia (MIT) is a useful comparison arm. Its ovulation module and constants are not adopted.
+
 ## References
 
-See `docs/evidence.md`: `cycle-prediction-interval`, `cycle-retrospective-ovulation`, `cycle-fertile-window`,
-`cycle-regularity`.
+See `docs/evidence.md`: `cycle-prediction-model`, `cycle-prediction-interval`, `cycle-retrospective-ovulation`,
+`cycle-fertile-window`, `cycle-regularity`.
