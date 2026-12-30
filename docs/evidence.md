@@ -340,6 +340,18 @@ Refs: [Helms et al. 2018, load trial](https://doi.org/10.3389/fphys.2018.00247) 
 [ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/) (first part of the full text read).
 Reviewed 2026-12-27.
 
+### `high-effort-reduction` — heuristic
+When at least half of the latest working sets were failed or rated at least 2 RPE above the target, make the next
+target easier. RPE is anchored to reps in reserve ([`rir-based-rpe`](#rir-based-rpe--moderate)), so double
+progression takes one rep off per RPE above target (median across sets), within its range, then one load step.
+The 2-point margin follows the immediate trigger of
+[`intra-session-adjustment`](#intra-session-adjustment--heuristic) and sits beyond the roughly one-rep average error
+of RIR estimates ([`rir-estimation`](#rir-estimation--moderate)). The margin, the half-of-sets share, the step sizes,
+the 2.5 kg step for added bodyweight load and using hard sets from reduced days are product choices; no source
+checked validates them. It remains uncertain whether reducing beats holding, and logged RPE can be wrong.
+Refs: [Halperin et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/),
+[`intra-session-fatigue`](#intra-session-fatigue--moderate). Reviewed 2026-12-30.
+
 ### `equipment-adjusted-target` — heuristic
 For a selectable load, match the estimated demand of each planned set at its target effort, within the
 active rep range. Keep fixed reps in fixed-rep schemes and label differences in demand. The strength estimate
@@ -439,8 +451,8 @@ at the same recorded straight-set prescription. In each exposure require ratings
 sets, at least two off-target ratings in the same direction and a majority of rated sets in that direction,
 with no ratings in the opposite direction. Easier means RPE ≤ target − 1; harder means RPE > target + 1.
 A recorded reduction after RPE 10 or at least target + 2 can retain that hard observation even when fewer
-unchanged sets remain. Missing provenance, reduced days and changed equipment or prescriptions suppress
-comparison. Shared previous-session IDs identify co-occurrence across exercises; they do not prove a cause
+unchanged sets remain. Missing provenance and changed equipment or prescriptions suppress comparison. A completed
+reduced day can only report harder, matched on load and reps. Shared previous-session IDs identify co-occurrence across exercises; they do not prove a cause
 or a need for deload. The window, coverage, effort thresholds and accepted-reduction exception are product
 heuristics. See [the design](design/progression-engine.md#repeated-effort-differences-between-sessions).
 Refs: [Halperin et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/),

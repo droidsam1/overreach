@@ -33,6 +33,8 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     case resetAfterMisses(consecutiveMisses: Int)
     /// A linear-load reset where at least one of the counted sessions completed its reps at high effort.
     case resetAfterHighEffortOrMisses(consecutiveSessions: Int)
+    /// Half or more of the latest working sets were far above the target effort, so the target got easier.
+    case reducedAfterHighEffort(onReducedDay: Bool)
     case nextRepBlock(reps: Int)
     case loadFromEstimatedOneRepMax(estimateKg: Double, percent: Double)
     case noLoadIncrementAvailable
@@ -61,6 +63,8 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
             ProgressionEvidence.equipmentAdjustedTarget
         case .lighterStartForProfile, .loadFromEstimatedOneRepMax:
             ProgressionEvidence.rirBasedRPE
+        case .reducedAfterHighEffort:
+            ProgressionEvidence.highEffortReduction
         case .lightEffortCap:
             EasyStrengthAdjustment.evidence
         case .rotationEffortCap:
@@ -123,6 +127,13 @@ public enum ProgressionTargets {
             // A routine's prescription replaces a choice made from a logged baseline.
             settings.requiresLoggedEffort = nil
         }
+        if let exercise, exercise.effectiveProgressionProfile == .assistedBodyweight {
+            // Logged weight is help: an easier target adds it. An automatic increment of 0 only stops new load.
+            settings.assistanceStepKg = settings.incrementKg > 0 ? settings.incrementKg
+                : ProgressionSettings.defaultIncrement(for: exercise.equipment, weightUnit: weightUnit)
+        } else if exercise?.equipment == .bodyweight, settings.incrementKg <= 0 {
+            settings.reductionStepKg = ProgressionSettings.defaultIncrement(for: .other, weightUnit: weightUnit)
+        }
         return settings
     }
 
@@ -138,6 +149,16 @@ public enum ProgressionTargets {
         history: [ExerciseExposure], settings: ProgressionSettings, startFromBaseline: Bool = false,
         weightUnit: WeightUnit = .kilograms
     ) -> ExerciseTarget {
+        let target = countingTarget(
+            history: history, settings: settings, startFromBaseline: startFromBaseline, weightUnit: weightUnit
+        )
+        return applyingReducedDays(history.last?.reducedDays ?? [], to: target, settings: settings)
+    }
+
+    /// The target from the sessions that count for progression.
+    private static func countingTarget(
+        history: [ExerciseExposure], settings: ProgressionSettings, startFromBaseline: Bool, weightUnit: WeightUnit
+    ) -> ExerciseTarget {
         let history = history.filter { !$0.usesDifferentEquipment }
         let scheme = settings.scheme
         guard let last = history.last else {
@@ -147,15 +168,12 @@ public enum ProgressionTargets {
         }
 
         if startFromBaseline, history.count == 1, FirstProgression.isUsable(last) {
-            return FirstProgression.repeatSets(from: last, rpe: scheme.targetRPE, reason: .repeatBaseline)
+            return easierBaseline(from: last, settings: settings)
+                ?? FirstProgression.repeatSets(from: last, rpe: scheme.targetRPE, reason: .repeatBaseline)
         }
         if settings.requiresLoggedEffort == true,
            let lighter = FirstProgression.lighterStart(from: last, settings: settings) {
             return lighter
-        }
-        if settings.requiresLoggedEffort == true,
-           let hold = FirstProgression.hold(from: last, settings: settings) {
-            return hold
         }
         var target = nextTarget(history: history, last: last, settings: settings)
         // Align new loads to a pound grid when the configured jump uses quarter-pound steps.
@@ -168,6 +186,14 @@ public enum ProgressionTargets {
                 guard let load = target.sets[index].weightKg, load != previous else { continue }
                 target.sets[index].weightKg = LoadPrescription.round(load, toIncrement: settings.incrementKg)
             }
+        }
+        // A reduction outranks the holds below, which repeat the last work or block added assistance.
+        if target.reasons.contains(where: \.isReduction) {
+            return target
+        }
+        if settings.requiresLoggedEffort == true,
+           let hold = FirstProgression.hold(from: last, settings: settings) {
+            return hold
         }
         if let hold = holdLoadIncrease(target, from: last) {
             return hold
@@ -184,7 +210,14 @@ public enum ProgressionTargets {
         _ target: ExerciseTarget, from last: ExerciseExposure
     ) -> ExerciseTarget? {
         let workingWeight = last.workingWeightKg
-        guard workingWeight > 0, target.sets.contains(where: { ($0.weightKg ?? 0) > workingWeight + 0.0001 }),
+        // More weight after misses is more help on assisted work, so it is not an increase to hold back.
+        let eases = target.reasons.contains { reason in
+            switch reason {
+            case .belowRangeTwice, .resetAfterMisses: true
+            default: false
+            }
+        }
+        guard !eases, workingWeight > 0, target.sets.contains(where: { ($0.weightKg ?? 0) > workingWeight + 0.0001 }),
               last.setsAtWorkingWeight.contains(where: { !(1...10).contains($0.rpe ?? 0) })
         else { return nil }
         let topReps = target.reasons.compactMap { reason -> Int? in
@@ -205,17 +238,17 @@ public enum ProgressionTargets {
         case let .doubleProgression(sets, minReps, maxReps, rpe):
             return doubleProgression(
                 history: history, last: last, sets: max(1, sets),
-                range: min(minReps, maxReps)...max(minReps, maxReps), rpe: rpe, increment: settings.incrementKg
+                range: min(minReps, maxReps)...max(minReps, maxReps), rpe: rpe, settings: settings
             )
         case let .linearLoad(sets, reps, rpe):
             return linearLoad(history: history, last: last, sets: max(1, sets), reps: reps, rpe: rpe,
-                              increment: settings.incrementKg)
+                              settings: settings)
         case let .repCycle(sets, blocks, rpe):
             return repCycle(history: history, last: last, sets: max(1, sets), blocks: blocks, rpe: rpe,
-                            increment: settings.incrementKg)
+                            settings: settings)
         case let .rpeBased(sets, reps, rpe):
             return estimateBased(history: history, last: last, sets: max(1, sets), reps: reps, rpe: rpe,
-                                 increment: settings.incrementKg, extraReasons: [])
+                                 settings: settings, extraReasons: [])
         }
     }
 
@@ -236,8 +269,9 @@ public enum ProgressionTargets {
 
     private static func doubleProgression(
         history: [ExerciseExposure], last: ExerciseExposure, sets: Int,
-        range: ClosedRange<Int>, rpe: Double, increment: Double
+        range: ClosedRange<Int>, rpe: Double, settings: ProgressionSettings
     ) -> ExerciseTarget {
+        let increment = settings.incrementKg
         let weight = last.workingWeightKg
         let done = last.setsAtWorkingWeight
         let reachedTop = done.count >= sets && done.allSatisfy { set in
@@ -263,8 +297,16 @@ public enum ProgressionTargets {
         if history.count >= 2, increment > 0, belowRange(last),
            belowRange(history[history.count - 2]),
            abs(history[history.count - 2].workingWeightKg - weight) < 0.001 {
-            return uniform(sets: sets, weight: max(0, weight - increment), reps: range.lowerBound, rpe: rpe,
+            // On assisted work the easier step is more help, never less.
+            let easier = settings.assistanceStepKg.map { weight + $0 } ?? max(0, weight - increment)
+            return uniform(sets: sets, weight: easier, reps: range.lowerBound, rpe: rpe,
                            reasons: [.belowRangeTwice])
+        }
+
+        if let easier = easierRepTarget(
+            from: last, sets: sets, range: range, rpe: rpe, settings: settings
+        ) {
+            return easier
         }
 
         return nextRepTargets(from: done, weight: weight, sets: sets, range: range, rpe: rpe)
@@ -302,8 +344,10 @@ public enum ProgressionTargets {
     }
 
     private static func linearLoad(
-        history: [ExerciseExposure], last: ExerciseExposure, sets: Int, reps: Int, rpe: Double, increment: Double
+        history: [ExerciseExposure], last: ExerciseExposure, sets: Int, reps: Int, rpe: Double,
+        settings: ProgressionSettings
     ) -> ExerciseTarget {
+        let increment = settings.incrementKg
         let weight = last.workingWeightKg
         let completedReps = { (exposure: ExerciseExposure) -> Bool in
             let done = exposure.setsAtWorkingWeight
@@ -312,6 +356,7 @@ public enum ProgressionTargets {
         let succeeded = { (exposure: ExerciseExposure) -> Bool in
             completedReps(exposure)
                 && exposure.setsAtWorkingWeight.allSatisfy { rpeAllowsProgress($0.rpe, target: rpe) }
+                && !isClearlyHard(exposure.setsAtWorkingWeight, target: max(rpe, exposure.prescribedRPE ?? 0))
         }
 
         if succeeded(last) {
@@ -330,11 +375,18 @@ public enum ProgressionTargets {
             includesHighEffort = includesHighEffort || completedReps(exposure)
         }
         if misses >= missesBeforeReset {
-            let reset = LoadPrescription.round(weight * resetFactor, toIncrement: increment)
+            // A tenth of the help would make assisted work harder: add one step of help instead.
+            let reset = settings.assistanceStepKg.map { weight + $0 }
+                ?? LoadPrescription.round(weight * resetFactor, toIncrement: increment)
             let reason: ProgressionReason = includesHighEffort
                 ? .resetAfterHighEffortOrMisses(consecutiveSessions: misses)
                 : .resetAfterMisses(consecutiveMisses: misses)
             return uniform(sets: sets, weight: reset, reps: reps, rpe: rpe, reasons: [reason])
+        }
+        if isClearlyHard(last.setsAtWorkingWeight, target: max(rpe, last.prescribedRPE ?? 0)),
+           let easier = easierLoad(than: weight, settings: settings) {
+            return uniform(sets: sets, weight: easier, reps: reps, rpe: rpe,
+                           reasons: [.reducedAfterHighEffort(onReducedDay: false)])
         }
         let reason: ProgressionReason = completedReps(last)
             ? .holdLoadAfterHighEffort : .repeatAfterMiss(consecutiveMisses: misses)
@@ -342,27 +394,33 @@ public enum ProgressionTargets {
     }
 
     private static func repCycle(
-        history: [ExerciseExposure], last: ExerciseExposure, sets: Int, blocks: [Int], rpe: Double, increment: Double
+        history: [ExerciseExposure], last: ExerciseExposure, sets: Int, blocks: [Int], rpe: Double,
+        settings: ProgressionSettings
     ) -> ExerciseTarget {
         let blocks = blocks.filter { $0 > 0 }
         guard !blocks.isEmpty else {
-            return estimateBased(history: history, last: last, sets: sets, reps: 8, rpe: rpe, increment: increment,
+            return estimateBased(history: history, last: last, sets: sets, reps: 8, rpe: rpe, settings: settings,
                                  extraReasons: [])
         }
         let lastReps = last.setsAtWorkingWeight.compactMap(\.reps).sorted()
         let typical = lastReps.isEmpty ? blocks[0] : lastReps[lastReps.count / 2]
         let current = blocks.indices.min { abs(blocks[$0] - typical) < abs(blocks[$1] - typical) } ?? 0
         let nextReps = blocks[(current + 1) % blocks.count]
-        return estimateBased(history: history, last: last, sets: sets, reps: nextReps, rpe: rpe, increment: increment,
+        return estimateBased(history: history, last: last, sets: sets, reps: nextReps, rpe: rpe, settings: settings,
                              extraReasons: [.nextRepBlock(reps: nextReps)])
     }
 
     /// Load = latest estimated 1RM × fraction for reps @ RPE. Falls back to repeating the last load.
     private static func estimateBased(
         history: [ExerciseExposure], last: ExerciseExposure, sets: Int, reps: Int, rpe: Double,
-        increment: Double, extraReasons: [ProgressionReason]
+        settings: ProgressionSettings, extraReasons: [ProgressionReason]
     ) -> ExerciseTarget {
+        let increment = settings.incrementKg
         let reps = max(1, reps)
+        if isClearlyHard(last.setsAtWorkingWeight, target: max(rpe, last.prescribedRPE ?? 0)),
+           let easier = easierEstimate(from: last, sets: sets, reps: reps, rpe: rpe, settings: settings) {
+            return easier
+        }
         let estimate = last.bestEstimatedOneRepMax ?? history.reversed().lazy.compactMap(\.bestEstimatedOneRepMax).first
         guard let estimate, let fraction = LoadPrescription.fractionOfOneRepMax(reps: reps, rpe: rpe) else {
             return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe, reasons: extraReasons)
@@ -379,7 +437,7 @@ public enum ProgressionTargets {
         return rpe <= target + rpeTolerance
     }
 
-    private static func uniform(
+    static func uniform(
         sets: Int, weight: Double, reps: Int, rpe: Double, reasons: [ProgressionReason]
     ) -> ExerciseTarget {
         ExerciseTarget(

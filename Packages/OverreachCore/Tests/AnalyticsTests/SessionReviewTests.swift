@@ -60,8 +60,8 @@ struct SessionReviewTests {
         let result = review(today, target: target(60, [10, 10, 10]), history: history)
         #expect(result.exercises.first?.outcome == .met)
         #expect(result.exercisesOnTarget == 1 && result.exercisesWithTarget == 1)
-        #expect(ExerciseExposure.history(of: bench.id, in: history + [today])
-            == ExerciseExposure.history(of: bench.id, in: history))
+        #expect(ExerciseExposure.history(of: bench.id, in: history + [today]).map(\.sets)
+            == ExerciseExposure.history(of: bench.id, in: history).map(\.sets))
         #expect(result.exercises.first?.statusBefore == result.exercises.first?.statusAfter)
 
         today.entries[0].sets[1].reps = 7

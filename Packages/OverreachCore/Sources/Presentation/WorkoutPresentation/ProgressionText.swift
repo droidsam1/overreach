@@ -100,7 +100,8 @@ extension ProgressionReason {
     func instruction(_ context: ReasonContext) -> String {
         switch self {
         case .noHistory, .lighterStartForProfile, .repeatBaseline, .repeatWithoutEffort, .repeatAfterHighEffort,
-             .holdLoadAfterHighEffort, .repeatBeforeLoadJump, .repeatBeforeLargeRepRangeJump:
+             .holdLoadAfterHighEffort, .repeatBeforeLoadJump, .repeatBeforeLargeRepRangeJump,
+             .reducedAfterHighEffort:
             return baselineInstruction(context)
         case .topOfRangeReached, .addRepsBeforeLoad, .belowRangeTwice, .allRepsCompleted, .repeatAfterMiss,
              .resetAfterMisses, .resetAfterHighEffortOrMisses, .nextRepBlock, .loadFromEstimatedOneRepMax:
@@ -132,7 +133,7 @@ extension ProgressionReason {
             return L10n.text(
                 "Keep the last load. A smaller weight increment in exercise settings can help you progress."
             )
-        case .repeatBeforeLargeRepRangeJump:
+        case .repeatBeforeLargeRepRangeJump, .reducedAfterHighEffort:
             return holdExplanation(for: context.exercise, target: context.target) ?? ""
         default: preconditionFailure("Expected a baseline reason")
         }

@@ -48,7 +48,9 @@ struct FirstProgressionTests {
     @Test func failureFlagsAndOversizedEquipmentJumpsAreRespected() {
         let failed = exposure(weight: 100, rpe: 8, kind: .failure)
         let choices = FirstProgression.choices(from: failed, settings: settings)
-        #expect(choices.allSatisfy { $0.target.reasons == [.repeatAfterHighEffort] })
+        // Sets logged to failure are clearly high effort: the presets start easier, never with more.
+        #expect(choices.allSatisfy { $0.target.reasons == [.reducedAfterHighEffort(onReducedDay: false)] })
+        #expect(choices.allSatisfy { ($0.target.sets.first?.weightKg ?? .infinity) <= 100 })
         let light = exposure(weight: 10, rpe: 8)
         #expect(FirstProgression.choices(from: light, settings: settings).map(\.strategy) == [.repetitions])
         let bodyweight = exposure(weight: nil, rpe: 8)

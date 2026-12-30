@@ -10430,6 +10430,23 @@
         }
       }
     },
+    "Effort on a lighter day was well above your usual target, so this target is easier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En un día suave el esfuerzo quedó muy por encima de tu objetivo habitual, así que este objetivo es más fácil."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nun día suave o esforzo quedou moi por riba do teu obxectivo habitual, así que este obxectivo é máis doado."
+          }
+        }
+      }
+    },
     "Effort was high. Do fewer reps if you need more reps in reserve.": {
       "extractionState": "manual",
       "localizations": {
@@ -10460,6 +10477,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O esforzo foi alto. Fai menos repeticións ou usa menos peso se precisas máis repeticións en reserva."
+          }
+        }
+      }
+    },
+    "Effort was well above the target, so this target is easier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El esfuerzo quedó muy por encima del objetivo, así que este objetivo es más fácil."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esforzo quedou moi por riba do obxectivo, así que este obxectivo é máis doado."
           }
         }
       }
@@ -19389,6 +19423,23 @@
         }
       }
     },
+    "Next set: {1} reps at {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente serie: {1} repeticiones a {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguinte serie: {1} repeticións a {2}"
+          }
+        }
+      }
+    },
     "Next step": {
       "extractionState": "manual",
       "localizations": {
@@ -28020,6 +28071,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisa o informe e confírmao para poder copialo e compartilo."
+          }
+        }
+      }
+    },
+    "Review the reps for the next set.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa las repeticiones de la siguiente serie."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa as repeticións da seguinte serie."
           }
         }
       }
