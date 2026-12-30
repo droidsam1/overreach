@@ -5,6 +5,7 @@ import XCTest
 /// simulator configuration and audit type because XCTest sometimes supplies no element.
 @MainActor
 final class AccessibilityAuditUITests: XCTestCase {
+    private var auditFailures: [String] = []
     func testSeededScreensLightDefault() {
         audit(appearance: "light", textSize: "default")
     }
@@ -23,6 +24,7 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     private func audit(appearance: String, textSize: String) {
         continueAfterFailure = false
+        auditFailures = []
         let app = XCUIApplication()
         let category = textSize == "accessibility" ? "UICTContentSizeCategoryAccessibilityXXXL" : "UICTContentSizeCategoryL"
         let device = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? "simulator"
@@ -146,6 +148,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         require(firstStep, "Garmin setup instructions", app)
         report(app, screen: "Garmin setup", config: config)
         app.terminate()
+        XCTAssertTrue(auditFailures.isEmpty, auditFailures.joined(separator: "\n"))
     }
 
     private func launch(_ app: XCUIApplication, appearance: String, category: String) {
@@ -222,19 +225,23 @@ final class AccessibilityAuditUITests: XCTestCase {
                 Thread.sleep(forTimeInterval: 1)
             }
         }
-        XCTAssertTrue(completed, "Accessibility audit did not complete: \(identifier)")
+        if !completed {
+            auditFailures.append("Accessibility audit did not complete: \(identifier)")
+        }
         let counts = Dictionary(grouping: findings, by: { $0 }).mapValues(\.count)
         for finding in findings {
             if let entry = allowed[finding], entry.issue.hasPrefix("https://github.com/droidsam1/overreach/issues/"),
                !entry.reason.isEmpty {
                 if let count = counts[finding], count > (entry.maximumCount ?? 1) {
                     let maximum = entry.maximumCount ?? 1
-                    XCTFail("Accessibility finding exceeded observed count: \(finding) (\(count) > \(maximum))")
+                    let failure = "Accessibility finding exceeded observed count: \(finding) (\(count) > \(maximum))"
+                    if !auditFailures.contains(failure) { auditFailures.append(failure) }
                 }
                 print("ACCESSIBILITY_ALLOWLISTED: \(finding) \(entry.issue)")
             } else {
                 print("ACCESSIBILITY_FINDING: \(finding)")
-                XCTFail("Unlisted accessibility finding: \(finding)")
+                let failure = "Unlisted accessibility finding: \(finding)"
+                if !auditFailures.contains(failure) { auditFailures.append(failure) }
             }
         }
     }
