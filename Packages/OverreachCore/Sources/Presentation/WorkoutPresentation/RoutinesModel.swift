@@ -5,45 +5,6 @@ import Observation
 import PresentationKit
 import TrainingServices
 
-/// One routine as shown in the list.
-public struct RoutineRow: Identifiable, Hashable, Sendable {
-    public let routine: Routine
-    /// "Squat, Leg Press, Calf Raise"
-    public let exerciseList: String
-    public let focus: String?
-    /// The plan's or the rotation's next session.
-    public var isNext: Bool = false
-    /// "Done 3 weeks ago", "Not done yet"
-    public var lastDone: String?
-    /// An optional routine of the running block (skill, mobility): offered, never counted as planned or missed.
-    public var isOptional: Bool = false
-    /// "Skill" or "Mobility"; `nil` for a strength routine.
-    public var kindLabel: String? { routine.nonStrengthKindName }
-    /// "Next" on the next session, "Optional" on an optional routine of the running block.
-    public var badge: String? {
-        if isNext { return L10n.text("Next") }
-        return isOptional ? L10n.text("Optional") : nil
-    }
-    /// "Mobility · Hip focus · Done 3 weeks ago"
-    public var caption: String { [kindLabel, focus, lastDone].compactMap(\.self).joined(separator: " · ") }
-
-    public var id: UUID { routine.id }
-    public var name: String { routine.name }
-}
-
-/// The session a training plan has next, as shown at the top of Train.
-public struct UpNextRow: Hashable, Sendable {
-    public let routine: Routine
-    /// "Upper A"
-    public let title: String
-    /// "Strength · week 2 of 6"
-    public let detail: String
-    /// "Bench Press, Row"
-    public let exerciseList: String
-    /// "This week: 1 of 3 sessions"
-    public let weekProgress: String?
-}
-
 /// The saved routines (issue #15), and the next session of the training plan (issue #34). Starting one is done by
 /// `WorkoutModel.start(_:)`.
 @MainActor
@@ -81,6 +42,7 @@ public final class RoutinesModel {
     public private(set) var sections: [RoutineSection] = []
 
     @ObservationIgnored private var loadVersion = 0
+    private let diagnostics: any DiagnosticSink
     private let repository: any RoutineRepository
     private let exerciseRepository: any ExerciseRepository
     private let backup: (any BackupService)?
@@ -113,8 +75,10 @@ public final class RoutinesModel {
         training: TrainingRecordLoader? = nil,
         format: Format = Format(),
         calendar: Calendar = .current,
-        clock: @escaping @Sendable () -> Date = { Date() }
+        clock: @escaping @Sendable () -> Date = { Date() },
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()
     ) {
+        self.diagnostics = diagnostics
         repository = routines
         exerciseRepository = exercises
         self.backup = backup
@@ -174,24 +138,45 @@ public final class RoutinesModel {
         await RoutineOrderReview.assess(routine: routine, profiles: profiles, earlierWorkCanMove: earlierWorkCanMove)
     }
 
-    func isCurrent(_ routine: Routine) async -> Bool {
-        guard let saved = try? await repository.allRoutines() else { return false }
-        return saved.first { $0.id == routine.id } == routine
+    enum CurrentCheck { case current, changed, unavailable, cancelled }
+
+    func checkCurrent(_ routine: Routine) async -> CurrentCheck {
+        let attempt = DiagnosticAttempt(.routineLoad, sink: diagnostics)
+        do {
+            let saved = try await repository.allRoutines()
+            let current = saved.first { $0.id == routine.id } == routine
+            await attempt.finish(current ? .succeeded : .failed(reason: .conflict))
+            return current ? .current : .changed
+        } catch {
+            if error is CancellationError {
+                await attempt.finish(.cancelled)
+                return .cancelled
+            }
+            await attempt.finish(.failed(reason: .persistence))
+            return .unavailable
+        }
     }
 
     // MARK: Intents
 
     public func load() async {
+        let attempt = DiagnosticAttempt(.routineLoad, sink: diagnostics)
         loadVersion += 1
         let version = loadVersion
         do {
             let exercises = try await exerciseRepository.allExercises()
             let saved = try await repository.allRoutines()
-            guard version == loadVersion else { return }
+            guard version == loadVersion else {
+                await attempt.finish(.cancelled)
+                return
+            }
             catalog = exercises
             routines = saved
             failure = nil
+            await attempt.finish(.succeeded)
         } catch {
+            let cancelled = error is CancellationError || version != loadVersion
+            await attempt.finish(cancelled ? .cancelled : .failed(reason: .persistence))
             guard version == loadVersion else { return }
             failure = .load
         }
@@ -201,13 +186,16 @@ public final class RoutinesModel {
     /// Accepts a proposed change: the plan in the profile is updated and the follow-up recomputed.
     public func accept(_ check: PlanCheckRow) async {
         guard check.adjustment.changesThePlan, let profiles else { return }
+        let attempt = DiagnosticAttempt(.planSave, sink: diagnostics)
         do {
             try await profiles.updateProfile { [calendar] profile in
                 profile.declaredBlocks = PlanReviewer.applying(
                     check.adjustment, to: check.block, in: profile.declaredBlocks, calendar: calendar
                 )
             }
+            await attempt.finish(.succeeded)
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             failure = .changePlan
             return
         }
@@ -431,8 +419,10 @@ public final class RoutinesModel {
     }
 
     public func delete(_ routineID: UUID) async {
+        let attempt = DiagnosticAttempt(.routineDelete, sink: diagnostics)
         do {
             try await repository.deleteRoutine(id: routineID)
+            await attempt.finish(.succeeded)
             routines.removeAll { $0.id == routineID }
             sections = sections.compactMap { section in
                 let rows = section.rows.filter { $0.id != routineID }
@@ -443,15 +433,19 @@ public final class RoutinesModel {
             }
             await backup?.backUpIfConfigured(now: clock())
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             failure = .delete
         }
     }
 
     /// Saves a routine and refreshes the list. Returns false on failure.
     func save(_ routine: Routine) async -> Bool {
+        let attempt = DiagnosticAttempt(.routineSave, sink: diagnostics)
         do {
             try await repository.save(routine)
+            await attempt.finish(.succeeded)
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             failure = .save
             return false
         }

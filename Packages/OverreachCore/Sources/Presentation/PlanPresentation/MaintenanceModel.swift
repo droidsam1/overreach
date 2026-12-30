@@ -51,6 +51,7 @@ public final class MaintenanceModel {
     private var snapshot: MaintenancePlanning.Snapshot?
     private var undoIntent: StrengthMaintenanceIntent?
     private var savedIntent: StrengthMaintenanceIntent?
+    private let diagnostics: any DiagnosticSink
     private let planning: MaintenancePlanning
     private let profiles: any ProfileRepository
     private let calendar: Calendar
@@ -62,7 +63,8 @@ public final class MaintenanceModel {
     private var retryAction: RetryAction?
 
     public init(planning: MaintenancePlanning, profiles: any ProfileRepository, now: Date,
-                calendar: Calendar = .current) {
+                calendar: Calendar = .current, diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()) {
+        self.diagnostics = diagnostics
         self.planning = planning
         self.profiles = profiles
         self.calendar = calendar
@@ -110,6 +112,7 @@ public final class MaintenanceModel {
     }
 
     public func load() async {
+        let attempt = DiagnosticAttempt(.planLoad, sink: diagnostics)
         let isRetry = errorMessage != nil
         let savedStart = start
         let savedEnd = end
@@ -126,6 +129,7 @@ public final class MaintenanceModel {
                 if previousSnapshot.profile.strengthMaintenance != loaded.profile.strengthMaintenance {
                     errorMessage = L10n.text("The plan changed. Review the refreshed preview before confirming.")
                     retryAction = .load
+                    await attempt.finish(.failed(reason: .conflict))
                     return
                 }
             } else if isRetry {
@@ -151,7 +155,9 @@ public final class MaintenanceModel {
             }
             errorMessage = nil
             retryAction = nil
+            await attempt.finish(.succeeded)
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             errorMessage = L10n.text("Could not load your plan.")
             retryAction = .load
         }
@@ -228,11 +234,14 @@ public final class MaintenanceModel {
                       validateSnapshot: Bool, retryAction failedSave: RetryAction) async {
         isSaving = true
         defer { isSaving = false }
+        let attempt = DiagnosticAttempt(.planSave, sink: diagnostics)
         do {
             let current = try await planning.snapshot()
             guard current.profile.strengthMaintenance == expected,
                   !validateSnapshot || current == snapshot else {
                 errorMessage = L10n.text("The plan changed. Reload the preview before confirming.")
+                retryAction = .load
+                await attempt.finish(.failed(reason: .conflict))
                 return
             }
             var updated = current.profile
@@ -249,10 +258,13 @@ public final class MaintenanceModel {
             snapshot = current.replacingProfile(updated)
             errorMessage = nil
             retryAction = nil
+            await attempt.finish(.succeeded)
         } catch SaveError.stale {
+            await attempt.finish(.failed(reason: .conflict))
             errorMessage = L10n.text("The plan changed. Reload the preview before confirming.")
             retryAction = .load
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             errorMessage = L10n.text("Could not save your plan. Try again.")
             retryAction = failedSave
         }

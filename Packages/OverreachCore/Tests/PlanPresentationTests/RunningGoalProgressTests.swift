@@ -21,14 +21,17 @@ struct RunningGoalProgressTests {
                           completion: PlannedRunCompletion(activity))
     }
 
-    private func model(entries: [PlannedRun], goal: RunningGoal) async throws -> (PlanModel, TestStore) {
+    private func model(entries: [PlannedRun], goal: RunningGoal,
+                       diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()
+    ) async throws -> (PlanModel, TestStore) {
         var trainingGoal = TrainingGoal(kind: .hybrid, running: goal)
         trainingGoal.setRunningSchedule(entries)
         let store = TestStore()
         try await store.save(AthleteProfile(goal: trainingGoal))
         let fixedNow = now
         let model = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
-                              clock: { fixedNow }, calendar: calendar)
+                              clock: { fixedNow }, calendar: calendar,
+                              diagnostics: diagnostics)
         await model.load()
         return (model, store)
     }
@@ -206,10 +209,20 @@ struct RunningGoalProgressTests {
 
     @Test func savingAReportForAnUnlinkedRunLeavesTheScheduleAlone() async throws {
         let entry = linkedRun()
-        let (model, store) = try await model(entries: [entry], goal: RunningGoal(distanceMeters: 5_000))
+        let journal = RunningPlanJournal()
+        let (model, store) = try await model(entries: [entry], goal: RunningGoal(distanceMeters: 5_000),
+                                             diagnostics: journal)
         let row = try #require(model.runningGoalProgress?.rows.first)
         #expect(await model.removeRunningEntry(entry.id))
         #expect(!(await model.saveRunningPain(row, during: false, after: false)))
         #expect(try await store.profile().goal?.scheduledRuns.isEmpty == true)
+        let events = await journal.events()
+        #expect(events.contains { $0.operation == .planSave && $0.outcome == .failed(reason: .conflict) })
     }
+}
+
+private actor RunningPlanJournal: DiagnosticSink {
+    private var entries: [DiagnosticEvent] = []
+    func record(_ event: DiagnosticEvent) { entries.append(event) }
+    func events() -> [DiagnosticEvent] { entries }
 }

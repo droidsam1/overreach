@@ -145,12 +145,17 @@ extension PlanModel {
         guard showsHybridCalendar, !isSavingProfile else { return false }
         isSavingProfile = true
         defer { isSavingProfile = false }
+        let attempt = DiagnosticAttempt(.planSchedule, sink: diagnostics)
         do {
             // `change` needs this model, so it runs here and commits only if nobody wrote meanwhile.
             while true {
+                try Task.checkCancellation()
                 let read = try await profiles.profile()
                 var updated = read
-                guard var goal = updated.goal, goal.kind == .hybrid, change(&goal) else { return false }
+                guard var goal = updated.goal, goal.kind == .hybrid, change(&goal) else {
+                    await attempt.finish(.failed(reason: .conflict))
+                    return false
+                }
                 updated.goal = goal
                 do {
                     try await profiles.updateProfile { [updated] stored in
@@ -163,9 +168,11 @@ extension PlanModel {
                 savedChangeCount += 1
                 profile = updated
                 errorMessage = nil
+                await attempt.finish(.succeeded)
                 return true
             }
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             errorMessage = L10n.text("Could not save your plan. Try again.")
             return false
         }

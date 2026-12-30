@@ -99,7 +99,21 @@ public final class DiagnosticsModel {
         case .restAlert: L10n.text("Rest alert")
         case .planPreview: L10n.text("Plan preview")
         case .planImport: L10n.text("Plan import")
+        case .planLoad, .planSave, .planSchedule, .routineLoad, .routineSave, .routineDelete:
+            planTitle(operation)
         default: workoutTitle(operation)
+        }
+    }
+
+    private static func planTitle(_ operation: DiagnosticOperation) -> String {
+        switch operation {
+        case .planLoad: L10n.text("Plan load")
+        case .planSave: L10n.text("Plan save")
+        case .planSchedule: L10n.text("Plan scheduling")
+        case .routineLoad: L10n.text("Routine load")
+        case .routineSave: L10n.text("Routine save")
+        case .routineDelete: L10n.text("Routine deletion")
+        default: L10n.text("Plan")
         }
     }
 
@@ -152,6 +166,7 @@ public final class DiagnosticsModel {
         case .missingRoutine: L10n.text("Missing routine")
         case .missingInputs: L10n.text("Missing inputs")
         case .calculation: L10n.text("Calculation error")
+        case .conflict: L10n.text("Conflicting change")
         }
     }
 }

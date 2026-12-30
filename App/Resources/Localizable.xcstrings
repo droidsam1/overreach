@@ -6282,6 +6282,23 @@
         }
       }
     },
+    "Conflicting change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio en conflicto"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio en conflito"
+          }
+        }
+      }
+    },
     "Connect": {
       "extractionState": "manual",
       "localizations": {
@@ -23672,6 +23689,23 @@
         }
       }
     },
+    "Plan load": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga del plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga do plan"
+          }
+        }
+      }
+    },
     "Plan my next block": {
       "extractionState": "manual",
       "localizations": {
@@ -23719,6 +23753,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Progreso do plan e historial de recuperación"
+          }
+        }
+      }
+    },
+    "Plan save": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado del plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardado do plan"
+          }
+        }
+      }
+    },
+    "Plan scheduling": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programación del plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programación do plan"
           }
         }
       }
@@ -28194,6 +28262,40 @@
         }
       }
     },
+    "Routine deletion": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminación de rutina"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminación de rutina"
+          }
+        }
+      }
+    },
+    "Routine load": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga de rutinas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga de rutinas"
+          }
+        }
+      }
+    },
     "Routine name": {
       "extractionState": "manual",
       "localizations": {
@@ -28275,6 +28377,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisión da rutina · Máis difíciles tanto nesta sesión coma o {1}: {2}."
+          }
+        }
+      }
+    },
+    "Routine save": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado de rutina"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardado de rutina"
           }
         }
       }
