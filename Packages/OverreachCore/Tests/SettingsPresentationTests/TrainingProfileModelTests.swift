@@ -111,4 +111,23 @@ struct TrainingProfileModelTests {
         model.sex = .male
         #expect(!model.showsCycleTracking && model.cycleTracking == .off)
     }
+
+    @Test func theBirthYearIsOptionalSavedAndEditableWithoutReplacingOtherFields() async throws {
+        let store = TestStore()
+        try await store.save(AthleteProfile(sex: .female, goal: TrainingGoal(kind: .hybrid)))
+        let model = TrainingProfileModel(profiles: store, currentYear: 2026)
+        await model.load()
+        #expect(model.birthYear == nil)
+        #expect(model.birthYearOptions.first == 2026 && model.birthYearOptions.last == 1926)
+
+        // The screen is dismissed after saving, so each edit uses a new model.
+        for year in [1990, 1991, nil] {
+            let editor = TrainingProfileModel(profiles: store, currentYear: 2026)
+            await editor.load()
+            editor.birthYear = year
+            #expect(await editor.save())
+            let saved = try await store.profile()
+            #expect(saved.birthYear == year && saved.sex == .female && saved.goal?.kind == .hybrid)
+        }
+    }
 }

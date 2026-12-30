@@ -17,6 +17,7 @@ public final class TrainingProfileModel {
             if sex != oldValue && sex == .male { cycleTracking = .off }
         }
     }
+    public var birthYear: Int?
     public var cycleTracking: CycleTrackingMode = .off
     public var noPeriodForAYear: Bool?
     public var walkingRoutine = WalkingRoutine()
@@ -26,8 +27,18 @@ public final class TrainingProfileModel {
     public let sexOptions = BiologicalSex.allCases.map { Option(value: $0, name: $0.displayName) }
     public let cycleOptions = CycleTrackingMode.allCases.map { Option(value: $0, name: $0.displayName) }
 
-    public init(profiles: any ProfileRepository) {
+    private let currentYear: Int
+
+    public init(profiles: any ProfileRepository, currentYear: Int = CalendarDay(Date()).year) {
         self.profiles = profiles
+        self.currentYear = currentYear
+    }
+
+    /// The last hundred years, newest first, plus a stored year outside them so it stays selected.
+    public var birthYearOptions: [Int] {
+        let years = Array(((currentYear - 100)...currentYear).reversed())
+        guard let stored = original?.birthYear, !years.contains(stored) else { return years }
+        return years + [stored]
     }
 
     public var isLoaded: Bool { original != nil }
@@ -65,6 +76,7 @@ public final class TrainingProfileModel {
             original = stored
             goalKind = stored.goal?.kind
             sex = stored.sex
+            birthYear = stored.birthYear
             cycleTracking = stored.cycleTracking
             noPeriodForAYear = stored.noPeriodForAYear
             walkingRoutine = stored.walkingRoutine
@@ -83,7 +95,7 @@ public final class TrainingProfileModel {
         do {
             let (goalKind, sex, cycleTracking, wearables) = (goalKind, sex, cycleTracking, wearables)
             let (walking, showsCycle) = (walkingRoutine, showsCycleTracking)
-            let noPeriodForAYear = noPeriodForAYear
+            let (noPeriodForAYear, birthYear) = (noPeriodForAYear, birthYear)
             try await profiles.updateProfile { updated in
                 if let goalKind, goalKind != original.goal?.kind {
                     var goal = updated.goal ?? TrainingGoal(kind: goalKind)
@@ -91,6 +103,7 @@ public final class TrainingProfileModel {
                     updated.goal = goal
                 }
                 if sex != original.sex { updated.sex = sex }
+                if birthYear != original.birthYear { updated.birthYear = birthYear }
                 if cycleTracking != original.cycleTracking || (sex != original.sex && !showsCycle) {
                     updated.cycleTracking = cycleTracking
                 }

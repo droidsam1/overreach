@@ -73,6 +73,12 @@ public struct TrainingProfileView: View {
                 }
             }
             if model.showsCycleTracking {
+                Picker("Birth year", selection: $model.birthYear) {
+                    Text("Not provided").tag(Int?.none)
+                    ForEach(model.birthYearOptions, id: \.self) { year in
+                        Text(verbatim: String(year)).tag(Int?.some(year))
+                    }
+                }
                 Picker("Cycle tracking", selection: $model.cycleTracking) {
                     ForEach(model.cycleOptions) { option in
                         Text(option.name).tag(option.value)

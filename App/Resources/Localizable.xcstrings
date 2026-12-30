@@ -3936,6 +3936,23 @@
         }
       }
     },
+    "Birth year": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Año de nacimiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano de nacemento"
+          }
+        }
+      }
+    },
     "Block week {1} · {2}–{3}": {
       "extractionState": "manual",
       "localizations": {
