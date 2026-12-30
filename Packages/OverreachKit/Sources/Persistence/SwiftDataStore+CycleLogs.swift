@@ -29,7 +29,8 @@ extension SwiftDataStore: CycleLogRepository {
     public func save(_ log: CycleDayLog) throws {
         let key = log.day.description
         let payload = try JSONEncoder().encode(log)
-        let existing = try modelContext.fetch(FetchDescriptor<CycleLogRecord>(predicate: #Predicate { $0.dayKey == key }))
+        let descriptor = FetchDescriptor<CycleLogRecord>(predicate: #Predicate { $0.dayKey == key })
+        let existing = try modelContext.fetch(descriptor)
         if let record = existing.first {
             record.payload = payload
         } else {
