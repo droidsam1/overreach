@@ -2,6 +2,7 @@
 """Merge a PR after independent review and CI pass for its head, then delete its branches.
 
 Replaces `gh pr merge --delete-branch`, which fails after merging when `main` is checked out in another worktree.
+A macOS job may be skipped only when scripts/ci_scope.py says the PR's files do not need it.
 Steps: wait for CI, verify the review for that head, squash-merge, delete the remote branch, delete the local branch when no
 worktree has it checked out, and print the command that removes the PR's worktree.
 
@@ -20,12 +21,14 @@ import tempfile
 import time
 from pathlib import Path
 
-from pr_checks import CI_JOBS, latest_checks, missing_jobs
+import ci_scope
+from pr_checks import ACCESSIBILITY_JOB, APPLE_JOB, CI_JOBS, SCOPE_JOB, latest_checks, missing_jobs
 from review_record import latest_review
 
 ROOT = Path(__file__).resolve().parent.parent
 FAILED = {"FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"}
 PASSED = {"SUCCESS", "NEUTRAL", "SKIPPED"}
+MAX_PR_FILES = 3000  # GitHub lists no more files than this for a PR
 
 
 def gh(*args, check=True):
@@ -45,7 +48,7 @@ def gh(*args, check=True):
 
 def view(pr):
     fields = ("number,state,headRefName,headRefOid,title,url,mergeable,statusCheckRollup,"
-              "baseRefName,isDraft,isCrossRepository,mergeStateStatus,body")
+              "baseRefName,isDraft,isCrossRepository,mergeStateStatus,body,changedFiles")
     args = ["pr", "view", "--json", fields] + ([pr] if pr else [])
     return json.loads(gh(*args)[1])
 
@@ -66,8 +69,39 @@ def require_review(data):
     if review is None or review["verdict"] != "pass":
         sys.exit(f"#{number}: a passing independent review is required for the current head.")
 
-def check_state(rollup):
-    """Return (state, failed names) where state is passed, failed or pending."""
+def pr_paths(data):
+    """Old and new names of every file the PR changes, or None when the whole list cannot be read."""
+    # A failed request is retried and then stops the script with the API error, not as a failed check.
+    _, output, _ = gh("api", "--paginate", "--slurp", f"repos/{{owner}}/{{repo}}/pulls/{data['number']}/files")
+    try:
+        files = [file for page in json.loads(output) for file in page]
+        if len(files) != data["changedFiles"] or len(files) >= MAX_PR_FILES:
+            return None
+        return [file[key] for file in files for key in ("filename", "previous_filename") if key in file]
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def skippable_jobs(data):
+    """The skipped macOS jobs to accept: the scope job succeeded and the PR's files do not need them."""
+    checks = latest_checks(data["statusCheckRollup"] or [])
+    skipped = {check.get("name") for check in checks if check.get("conclusion") == "SKIPPED"}
+    skipped &= {APPLE_JOB, ACCESSIBILITY_JOB}
+    scopes = [check.get("conclusion") for check in checks if check.get("name") == SCOPE_JOB]
+    if not skipped or not scopes or any(conclusion != "SUCCESS" for conclusion in scopes):
+        return set()
+    paths = pr_paths(data)
+    if not paths:
+        return set()
+    apple, ui = ci_scope.scope(paths)
+    return {job for job, needed in ((APPLE_JOB, apple), (ACCESSIBILITY_JOB, ui)) if job in skipped and not needed}
+
+
+def check_state(rollup, skippable=frozenset()):
+    """Return (state, failed names) where state is passed, failed or pending.
+
+    A required job must succeed, unless it was skipped and is in `skippable`.
+    """
     if not rollup:
         return "pending", []
     failed, pending = [], False
@@ -79,7 +113,8 @@ def check_state(rollup):
             outcome = {"PENDING": None, "EXPECTED": None}.get(check.get("state"), check.get("state"))
         if outcome is None:
             pending = True
-        elif outcome in FAILED or (check.get("name") in CI_JOBS and outcome in PASSED - {"SUCCESS"}):
+        elif outcome in FAILED or (check.get("name") in CI_JOBS and outcome in PASSED - {"SUCCESS"}
+                                   and not (outcome == "SKIPPED" and check.get("name") in skippable)):
             failed.append(name)
         elif outcome not in PASSED:
             pending = True
@@ -144,7 +179,7 @@ def wait_for_checks(pr, interval, timeout, expected=None, update=False):
             update = False
             last = None
             continue
-        state, failed = check_state(data["statusCheckRollup"])
+        state, failed = check_state(data["statusCheckRollup"], skippable_jobs(data))
         if state == "passed" and missing_jobs(data["statusCheckRollup"]):
             state = "pending"
         if state != last:

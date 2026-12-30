@@ -1,6 +1,7 @@
-name: Accessibility audit (large iPhone)
+name: Accessibility audit (nightly)
 
-# Nightly rather than per PR: it takes about half an hour. CI already runs the same audit on iPhone 16.
+# All four configurations on both iPhone sizes. A PR only runs two of them on iPhone 16, and only when it can
+# change the UI (ci.yml, ADR-0080).
 on:
   schedule:
     - cron: "17 3 * * *"
@@ -8,9 +9,17 @@ on:
 
 jobs:
   audit:
-    name: Accessibility audit (iPhone 16 Plus)
+    name: Nightly accessibility audit (${{ matrix.device }})
     runs-on: macos-15
-    timeout-minutes: 75
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iPhone 16
+            slug: iphone-16
+          - device: iPhone 16 Plus
+            slug: iphone-16-plus
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
@@ -21,15 +30,30 @@ jobs:
         working-directory: App
         run: xcodegen generate
       - name: Run the audit
+        id: audit
         env:
-          UI_SIMULATOR_NAME: iPhone 16 Plus
+          UI_SIMULATOR_NAME: ${{ matrix.device }}
         run: bash scripts/test-ui.sh OverreachUITests/AccessibilityAuditUITests
-      - name: Upload results
-        # Also on success: the accessibility findings are only attached to this bundle.
-        if: always()
+      - name: Export capture attachments
+        if: success() && steps.audit.outcome != 'skipped'
+        run: |
+          if [ -d build/UITests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/captures
+          fi
+      - name: Upload captures
+        if: success() && steps.audit.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
-          name: accessibility-audit-iphone-16-plus
+          name: accessibility-audit-${{ matrix.slug }}
+          path: |
+            build/captures
+            build/ui-environment.txt
+          if-no-files-found: ignore
+      - name: Upload full result bundle
+        if: (failure() || cancelled()) && steps.audit.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-audit-${{ matrix.slug }}-xcresult
           # Two paths keep the .xcresult folder name inside the artifact.
           path: |
             build/UITests.xcresult

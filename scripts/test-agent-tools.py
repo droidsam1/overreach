@@ -13,7 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from pr_checks import CI_JOBS
+from pr_checks import ACCESSIBILITY_JOB, APPLE_JOB, CI_JOBS, SCOPE_JOB
 from review_record import render_review
 
 
@@ -464,7 +464,7 @@ class WatchTests(unittest.TestCase):
         workflow = Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml"
         jobs = {line.strip()[6:] for line in workflow.read_text(encoding="utf-8").splitlines()
                 if line.startswith("    name: ")}
-        self.assertEqual(CI_JOBS, jobs)
+        self.assertEqual(CI_JOBS | {SCOPE_JOB}, jobs)
 
     def test_quick_check_alone_cannot_signal_green(self):
         quick = dict(name="Fixes add a regression test", status="COMPLETED", conclusion="SUCCESS")
@@ -676,6 +676,50 @@ class MergeReviewTests(unittest.TestCase):
                     self.assertRaisesRegex(SystemExit, "complete the PR body"):
                 merger.require_review(self.pr | {"body": body})
             gh.assert_not_called()
+
+
+class SkippedJobTests(unittest.TestCase):
+    SAFE = [dict(filename="docs/product.md")]
+    NOT_UI = [dict(filename="Packages/OverreachCore/Sources/Domain/Workout.swift")]
+
+    def data(self, skipped, scope="SUCCESS", changed=1):
+        checks = [dict(name=job, status="COMPLETED", conclusion="SKIPPED" if job in skipped else "SUCCESS")
+                  for job in CI_JOBS]
+        if scope:
+            checks.append(dict(name=SCOPE_JOB, status="COMPLETED", conclusion=scope))
+        return dict(number=7, changedFiles=changed, statusCheckRollup=checks)
+
+    def state(self, data, files):
+        with patch.object(merger, "gh", return_value=(0, json.dumps([files]), "")):
+            return merger.check_state(data["statusCheckRollup"], merger.skippable_jobs(data))[0]
+
+    def test_accepts_skips_the_changed_files_allow(self):
+        both = {APPLE_JOB, ACCESSIBILITY_JOB}
+        self.assertEqual(self.state(self.data(both), self.SAFE), "passed")
+        self.assertEqual(self.state(self.data({ACCESSIBILITY_JOB}), self.NOT_UI), "passed")
+        self.assertEqual(self.state(self.data({APPLE_JOB}), self.NOT_UI), "failed")
+
+    def test_old_name_of_a_rename_counts(self):
+        files = [dict(filename="docs/old.md", previous_filename="App/Sources/RootView.swift")]
+        self.assertEqual(self.state(self.data({APPLE_JOB}), files), "failed")
+
+    def test_refuses_without_a_successful_scope_job(self):
+        for scope in (None, "FAILURE", "CANCELLED", "SKIPPED"):
+            with self.subTest(scope=scope):
+                self.assertEqual(self.state(self.data({APPLE_JOB}, scope), self.SAFE), "failed")
+
+    def test_refuses_when_the_file_list_is_unreadable_or_truncated(self):
+        self.assertEqual(self.state(self.data({APPLE_JOB}, changed=2), self.SAFE), "failed")
+        self.assertEqual(self.state(self.data({APPLE_JOB}, changed=3000), self.SAFE * 3000), "failed")
+        self.assertEqual(self.state(self.data({APPLE_JOB}, changed=0), []), "failed")
+
+    def test_other_required_jobs_may_not_be_skipped(self):
+        self.assertEqual(self.state(self.data({"Core tests (Linux)"}), self.SAFE), "failed")
+
+    def test_reads_no_files_when_nothing_was_skipped(self):
+        with patch.object(merger, "gh") as gh:
+            self.assertEqual(merger.skippable_jobs(self.data(set())), set())
+        gh.assert_not_called()
 
 
 class ReviewTierTests(unittest.TestCase):

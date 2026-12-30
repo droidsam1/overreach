@@ -26,9 +26,9 @@ final class GarminSetupUITests: XCTestCase {
                 app.swipeUp()
             }
             XCTAssertTrue(connectGarmin.isHittable, "Garmin setup is reachable in Settings")
-            connectGarmin.tap()
+            tapVisiblePart(of: connectGarmin, in: app)
             let getStarted = app.buttons["Get started"]
-            XCTAssertTrue(getStarted.waitForExistence(timeout: 5))
+            XCTAssertTrue(getStarted.waitForExistence(timeout: 5), "Garmin setup opens\n\(app.debugDescription)")
             getStarted.tap()
 
             let firstStep = app.descendants(matching: .any)["Step 1"]
@@ -61,5 +61,24 @@ final class GarminSetupUITests: XCTestCase {
             add(screenshot)
             app.terminate()
         }
+    }
+
+    /// At accessibility sizes the row is taller than the space left above the tab bar, so its center, where
+    /// `tap()` lands, can be behind the bar. Same approach as `AccessibilityAuditUITests`.
+    private func tapVisiblePart(of element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<3 where element.frame.midY > app.frame.midY + 120 {
+            app.swipeUp(velocity: .slow)
+        }
+        let appFrame = app.frame
+        var viewport = appFrame
+        if app.tabBars.firstMatch.exists {
+            viewport.size.height = min(viewport.height, app.tabBars.firstMatch.frame.minY - viewport.minY)
+        }
+        let visible = element.frame.intersection(viewport)
+        XCTAssertFalse(visible.isNull || visible.isEmpty, "Garmin connection must be visible")
+        app.coordinate(withNormalizedOffset: CGVector(
+            dx: (visible.midX - appFrame.minX) / appFrame.width,
+            dy: (visible.midY - appFrame.minY) / appFrame.height
+        )).tap()
     }
 }
