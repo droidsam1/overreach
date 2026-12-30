@@ -152,6 +152,18 @@ struct BackupCodecTests {
         #expect(migrated.formatVersion == BackupDocument.currentFormatVersion)
     }
 
+    @Test(arguments: [CycleTrackingMode.pregnancy, .postpartum, .menopause])
+    func pausedModesRoundTripAndOlderProfilesDecodeUnchanged(mode: CycleTrackingMode) throws {
+        var document = sampleDocument()
+        document.profile.cycleTracking = mode
+        document.profile.noPeriodForAYear = true
+        #expect(try BackupCodec.decode(BackupCodec.encode(document)) == document)
+        let old = Data(#"{"formatVersion": 12, "createdAt": 0, "profile": {"cycleTracking": "menopause"}}"#.utf8)
+        let migrated = try BackupCodec.decode(old)
+        #expect(migrated.profile == AthleteProfile(cycleTracking: .menopause))
+        #expect(migrated.formatVersion == BackupDocument.currentFormatVersion)
+    }
+
     @Test func rejectsNewerFormatsAndOtherFiles() {
         #expect(throws: BackupError.newerFormat(99)) {
             try BackupCodec.decode(Data(#"{"formatVersion": 99, "createdAt": 0}"#.utf8))

@@ -205,6 +205,8 @@ extension CycleTrackingMode {
         case .naturalCycle: L10n.text("Natural cycle")
         case .hormonalContraception: L10n.text("Hormonal contraception")
         case .menopause: L10n.text("Peri- or post-menopause")
+        case .pregnancy: L10n.text("Pregnancy")
+        case .postpartum: L10n.text("Postpartum or breastfeeding")
         }
     }
 }

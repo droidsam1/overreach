@@ -31,7 +31,7 @@ struct CyclePhaseEstimatorTests {
 
     // MARK: - Modes and missing data
 
-    @Test(arguments: [CycleTrackingMode.off, .hormonalContraception, .menopause])
+    @Test(arguments: [CycleTrackingMode.off, .hormonalContraception, .menopause, .pregnancy, .postpartum])
     func onlyANaturalCycleGetsAPhase(mode: CycleTrackingMode) {
         let events = periods(starts(lengths: [28, 28, 28], lastStart: -10))
         #expect(estimate(events, mode: mode) == nil)

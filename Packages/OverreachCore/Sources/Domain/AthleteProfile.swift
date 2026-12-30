@@ -46,6 +46,10 @@ public enum CycleTrackingMode: String, Codable, Sendable, CaseIterable {
     case hormonalContraception
     /// Peri- or post-menopause: no phase estimate; symptoms are still logged.
     case menopause
+    /// Pregnancy: no phase estimate.
+    case pregnancy
+    /// Postpartum or breastfeeding: no phase estimate.
+    case postpartum
 
     /// Whether a cycle phase should be estimated for this mode.
     public var estimatesPhase: Bool { self == .naturalCycle }
@@ -96,6 +100,9 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
     public var maxHeartRate: Double?
     public var restingHeartRate: Double?
     public var cycleTracking: CycleTrackingMode
+    /// In `menopause` mode (which covers perimenopause): whether the last period was more than 12 months ago.
+    /// `nil`: not answered.
+    public var noPeriodForAYear: Bool?
     public var walkingRoutine: WalkingRoutine
     /// Current goal; `nil` until the user sets one (the app then assumes `.general`).
     public var goal: TrainingGoal?
@@ -220,6 +227,7 @@ extension AthleteProfile {
         case timeTrialRuns, effortReports
         case bodyMassTrendEnabled, intentionalWeightChangeUntil, fuellingContext, strengthMaintenance
         case recommendationRecording, recommendationRecordingTurnedOnAt, automaticNextSetAdjustment
+        case noPeriodForAYear
     }
 
     /// Tolerant decoding: fields added in later versions fall back to their defaults, so older stores and
@@ -264,6 +272,7 @@ extension AthleteProfile {
             StrengthMaintenanceIntent.self, forKey: .strengthMaintenance
         )
         effortReports = try container.decodeIfPresent([RunEffortReport].self, forKey: .effortReports)
+        noPeriodForAYear = try container.decodeIfPresent(Bool.self, forKey: .noPeriodForAYear)
         fuellingContext = try container.decodeIfPresent(FuellingContextSettings.self, forKey: .fuellingContext)
         bodyMassTrendEnabled = try container.decodeIfPresent(Bool.self, forKey: .bodyMassTrendEnabled)
         intentionalWeightChangeUntil = try container.decodeIfPresent(

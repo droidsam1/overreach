@@ -18,6 +18,7 @@ public final class TrainingProfileModel {
         }
     }
     public var cycleTracking: CycleTrackingMode = .off
+    public var noPeriodForAYear: Bool?
     public var walkingRoutine = WalkingRoutine()
     public private(set) var wearables: Set<Wearable> = []
 
@@ -32,6 +33,7 @@ public final class TrainingProfileModel {
     public var isLoaded: Bool { original != nil }
     public var canSave: Bool { isLoaded && !isSaving }
     public var showsCycleTracking: Bool { sex == .female || sex == nil }
+    public var asksAboutLastPeriod: Bool { showsCycleTracking && cycleTracking == .menopause }
     public var showsWalkDetails: Bool { walkingRoutine.hasDog || (walkingRoutine.usualWalksPerDay ?? 0) > 0 }
 
     public var walkOptions: [Int] {
@@ -64,6 +66,7 @@ public final class TrainingProfileModel {
             goalKind = stored.goal?.kind
             sex = stored.sex
             cycleTracking = stored.cycleTracking
+            noPeriodForAYear = stored.noPeriodForAYear
             walkingRoutine = stored.walkingRoutine
             wearables = stored.wearables
             errorMessage = nil
@@ -80,6 +83,7 @@ public final class TrainingProfileModel {
         do {
             let (goalKind, sex, cycleTracking, wearables) = (goalKind, sex, cycleTracking, wearables)
             let (walking, showsCycle) = (walkingRoutine, showsCycleTracking)
+            let noPeriodForAYear = noPeriodForAYear
             try await profiles.updateProfile { updated in
                 if let goalKind, goalKind != original.goal?.kind {
                     var goal = updated.goal ?? TrainingGoal(kind: goalKind)
@@ -90,6 +94,7 @@ public final class TrainingProfileModel {
                 if cycleTracking != original.cycleTracking || (sex != original.sex && !showsCycle) {
                     updated.cycleTracking = cycleTracking
                 }
+                if noPeriodForAYear != original.noPeriodForAYear { updated.noPeriodForAYear = noPeriodForAYear }
                 if wearables != original.wearables { updated.wearables = wearables }
                 Self.applyWalkingChanges(walking, from: original.walkingRoutine, to: &updated.walkingRoutine)
             }

@@ -8,6 +8,8 @@ import PresentationKit
 public enum ProfileQuestion: String, Codable, CaseIterable, Sendable {
     /// Whether recovery should account for a menstrual cycle (phase-aware HRV and resting heart rate baselines).
     case cycleTracking
+    /// The follow-up when the cycle question was answered with menopause.
+    case lastPeriod
     /// Whether the walks Health shows are dog walks, which unlocks "With your dog?" on each walk.
     case walkingRoutine
 
@@ -29,6 +31,7 @@ public enum ProfileQuestion: String, Codable, CaseIterable, Sendable {
     static func next(_ facts: Facts, today: CalendarDay, log: ProfileQuestionLog) -> ProfileQuestion? {
         allCases.first { question in
             question.isRelevant(facts) && !log.isAnswered(question) && !log.isPostponed(question, on: today)
+                && (question != .lastPeriod || log.isAnswered(.cycleTracking))
         }
     }
 
@@ -38,6 +41,9 @@ public enum ProfileQuestion: String, Codable, CaseIterable, Sendable {
             // Only people who never said anything about their sex: "female" was asked about the cycle in the
             // setup, "male" and "prefer not to say" have nothing to answer.
             facts.profile.sex == nil && facts.profile.cycleTracking == .off && facts.hasRecoveryReadings
+        case .lastPeriod:
+            facts.profile.sex != .male && facts.profile.cycleTracking == .menopause
+                && facts.profile.noPeriodForAYear == nil
         case .walkingRoutine:
             facts.profile.walkingRoutine == WalkingRoutine() && facts.recentWalks >= Self.walksNeeded
         }
@@ -56,6 +62,16 @@ public enum ProfileQuestion: String, Codable, CaseIterable, Sendable {
                 answers: [CycleTrackingMode.naturalCycle, .hormonalContraception, .menopause].map {
                     ProfileQuestionCard.Answer(id: $0.rawValue, title: $0.displayName)
                 } + [ProfileQuestionCard.Answer(id: ProfileQuestionCard.noAnswer, title: L10n.text("Not for me"))]
+            )
+        case .lastPeriod:
+            ProfileQuestionCard(
+                question: self,
+                title: L10n.text("Was your last period more than 12 months ago?"),
+                detail: L10n.text("It stays on your device."),
+                answers: [
+                    ProfileQuestionCard.Answer(id: ProfileQuestionCard.yesAnswer, title: L10n.text("Yes")),
+                    ProfileQuestionCard.Answer(id: ProfileQuestionCard.noAnswer, title: L10n.text("No"))
+                ]
             )
         case .walkingRoutine:
             ProfileQuestionCard(
@@ -77,6 +93,8 @@ public enum ProfileQuestion: String, Codable, CaseIterable, Sendable {
         case .cycleTracking:
             guard let mode = CycleTrackingMode(rawValue: answer), mode != .off else { return nil }
             updated.cycleTracking = mode
+        case .lastPeriod:
+            updated.noPeriodForAYear = answer == ProfileQuestionCard.yesAnswer
         case .walkingRoutine:
             guard answer == ProfileQuestionCard.yesAnswer else { return nil }
             updated.walkingRoutine.hasDog = true

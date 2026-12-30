@@ -79,6 +79,13 @@ public struct TrainingProfileView: View {
                     }
                 }
             }
+            if model.asksAboutLastPeriod {
+                Picker("Was your last period more than 12 months ago?", selection: $model.noPeriodForAYear) {
+                    Text("Not provided").tag(Bool?.none)
+                    Text("Yes").tag(Bool?.some(true))
+                    Text("No").tag(Bool?.some(false))
+                }
+            }
         } header: {
             Text("About you")
         } footer: {

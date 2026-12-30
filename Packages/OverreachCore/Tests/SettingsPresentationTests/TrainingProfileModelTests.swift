@@ -81,4 +81,19 @@ struct TrainingProfileModelTests {
         #expect(model.errorMessage == nil)
         #expect(try await store.profile().walkingRoutine == WalkingRoutine())
     }
+
+    @Test func menopauseAsksAboutTheLastPeriodAndSavesTheAnswer() async throws {
+        let store = TestStore()
+        let model = TrainingProfileModel(profiles: store)
+        await model.load()
+        #expect(!model.asksAboutLastPeriod)
+        model.cycleTracking = .menopause
+        #expect(model.asksAboutLastPeriod)
+        model.noPeriodForAYear = true
+        #expect(await model.save())
+        #expect(try await store.profile().noPeriodForAYear == true)
+
+        model.sex = .male
+        #expect(!model.asksAboutLastPeriod)
+    }
 }
