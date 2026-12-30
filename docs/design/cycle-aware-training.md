@@ -87,8 +87,8 @@ public struct CyclePhaseEstimate: Hashable, Sendable {
 | 0 — Foundation | Domain types above and `CycleSource` protocol. ADR-0009. No behaviour. |
 | 1 — v0.1 | Progression engine takes an optional context parameter so phase 2 does not change signatures. |
 | 2 — v0.2 | `HealthKitSource` implements `CycleSource` (`menstrualFlow` + symptom types; Garmin's cycle endpoint later). Today asks the tracking mode in context (ADR-0041); Settings → Training profile edits sex and mode. Check-in: "period started today" + symptoms. `CyclePhaseEstimator`. **Phase-aware HRV / resting HR baselines** for the readiness light and deload signals. |
-| 3 — Intelligence | Report includes phase, cycle day and symptoms (opt-in). Symptom-driven autoregulation. Running: luteal phase raises HR at a given pace and heat strain, so HR-based run load is read with that context. Personal per-phase analysis after ≥ 4 cycles (ADR-0079). |
-| Later — Nutrition | New `NutritionSource` + `FeatureNutrition` modules. Energy availability first; protein high end of 1.4–2.2 g/kg/day in luteal; carbohydrates matched to training load in every phase. |
+| 3 — Intelligence | Report includes phase, cycle day and symptoms (opt-in). Symptom-driven autoregulation. Running: luteal phase raises HR at a given pace and heat strain, so HR-based run load is read with that context. Personal per-phase observations as in ADR-0079. |
+| Later — Nutrition | New `NutritionSource` + `FeatureNutrition` modules. Energy availability first; protein 1.4–2.2 g/kg/day, the same all month; carbohydrates matched to training load in every phase. |
 
 ## Phase-aware baselines (phase 2)
 
@@ -150,15 +150,16 @@ and `RecoveryTrend.assess(…, cycle:)`; `HealthKitMetricsSource` implements `Cy
 
 ## Autoregulation (phase 3)
 
-When check-in symptoms or energy are poor (in any phase, for any user), today's targets switch to RPE-based:
-keep the planned reps at target RPE and let the load fall out of it. A missed target on such a day is not
-counted towards stall detection. The reason shown names the symptom, not the phase (`cycle-symptoms`).
+When logged symptoms or check-in energy are poor (in any phase, for any user), Today offers to train by effort:
+keep the planned reps at target RPE and let the load fall out of it. The athlete chooses
+([ADR-0079](../adr/0079-cycle-insights-and-advice.md)). A missed target on such a day is not counted towards stall
+detection. The reason shown names the symptom, not the phase (`cycle-symptoms`).
 
 ## Personal pattern detection (phase 3)
 
-[ADR-0079](../adr/0079-cycle-insights-and-advice.md) sets the rule (`cycle-personal-patterns`): logged-event
-windows, at least 4 cycles, a minimum difference per outcome in all of 4 or all but one of 5–6, and a shuffled-label replay
-before shipping. A pattern is shown as an observation and changes no target.
+[ADR-0079](../adr/0079-cycle-insights-and-advice.md) sets the method (`cycle-personal-patterns`): one adjusted contrast
+per cycle, shrunk towards no effect, three results including "cannot tell yet", fixed review points. A pattern is
+an observation and changes no target.
 
 ## Privacy
 
