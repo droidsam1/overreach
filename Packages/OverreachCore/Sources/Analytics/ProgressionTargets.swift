@@ -35,6 +35,8 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     case resetAfterHighEffortOrMisses(consecutiveSessions: Int)
     /// Half or more of the latest working sets were far above the target effort, so the target got easier.
     case reducedAfterHighEffort(onReducedDay: Bool)
+    /// An estimate from assisted sets cannot set a new load, so the help stays.
+    case holdAssistance
     case nextRepBlock(reps: Int)
     case loadFromEstimatedOneRepMax(estimateKg: Double, percent: Double)
     case noLoadIncrementAvailable
@@ -59,7 +61,7 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
             ProgressionEvidence.linearEffortHold
         case .topOfRangeReached, .addRepsBeforeLoad, .allRepsCompleted, .noLoadIncrementAvailable:
             ProgressionEvidence.loadOrRepProgression
-        case .equipmentAdjusted, .repeatBeforeLargeRepRangeJump:
+        case .equipmentAdjusted, .repeatBeforeLargeRepRangeJump, .holdAssistance:
             ProgressionEvidence.equipmentAdjustedTarget
         case .lighterStartForProfile, .loadFromEstimatedOneRepMax:
             ProgressionEvidence.rirBasedRPE
@@ -152,7 +154,7 @@ public enum ProgressionTargets {
         let target = countingTarget(
             history: history, settings: settings, startFromBaseline: startFromBaseline, weightUnit: weightUnit
         )
-        return applyingReducedDays(history.last?.reducedDays ?? [], to: target, settings: settings)
+        return applyingReducedDays(reducedDays(sinceLastComparableIn: history), to: target, settings: settings)
     }
 
     /// The target from the sessions that count for progression.
@@ -195,29 +197,28 @@ public enum ProgressionTargets {
            let hold = FirstProgression.hold(from: last, settings: settings) {
             return hold
         }
-        if let hold = holdLoadIncrease(target, from: last) {
+        if let hold = holdLoadIncrease(target, from: last, settings: settings) {
             return hold
         }
-        if settings.requiresLoggedEffort == true,
+        // The cap is on lifted load; a share of the help says nothing about it.
+        if settings.requiresLoggedEffort == true, settings.assistanceStepKg == nil,
            FirstProgression.isOversizedLoadStep(target, from: last, scheme: scheme) {
             return FirstProgression.repeatSets(from: last, rpe: scheme.targetRPE, reason: .repeatBeforeLoadJump)
         }
         return target
     }
 
-    /// A lighter target or more repetitions at the same load can still be offered without logged effort.
+    /// An easier target or more repetitions at the same load can still be offered without logged effort.
     private static func holdLoadIncrease(
-        _ target: ExerciseTarget, from last: ExerciseExposure
+        _ target: ExerciseTarget, from last: ExerciseExposure, settings: ProgressionSettings
     ) -> ExerciseTarget? {
         let workingWeight = last.workingWeightKg
-        // More weight after misses is more help on assisted work, so it is not an increase to hold back.
-        let eases = target.reasons.contains { reason in
-            switch reason {
-            case .belowRangeTwice, .resetAfterMisses: true
-            default: false
-            }
+        let assisted = settings.assistanceStepKg != nil
+        // Harder means more weight, or less help on assisted work.
+        let isHarder = { (load: Double) in
+            assisted ? load < workingWeight - 0.0001 : load > workingWeight + 0.0001
         }
-        guard !eases, workingWeight > 0, target.sets.contains(where: { ($0.weightKg ?? 0) > workingWeight + 0.0001 }),
+        guard assisted || workingWeight > 0, target.sets.contains(where: { isHarder($0.weightKg ?? workingWeight) }),
               last.setsAtWorkingWeight.contains(where: { !(1...10).contains($0.rpe ?? 0) })
         else { return nil }
         let topReps = target.reasons.compactMap { reason -> Int? in
@@ -225,8 +226,9 @@ public enum ProgressionTargets {
             return nil
         }.first
         let sets = target.sets.map { set in
-            PlannedSet(weightKg: min(set.weightKg ?? workingWeight, workingWeight),
-                       reps: topReps ?? set.reps, targetRPE: set.targetRPE)
+            let load = set.weightKg ?? workingWeight
+            return PlannedSet(weightKg: isHarder(load) ? workingWeight : load,
+                              reps: topReps ?? set.reps, targetRPE: set.targetRPE)
         }
         return ExerciseTarget(sets: sets, reasons: [.repeatWithoutEffort])
     }
@@ -279,7 +281,12 @@ public enum ProgressionTargets {
         }
 
         if reachedTop {
-            guard increment > 0 else {
+            // On assisted work the next step is less help.
+            if increment > 0, settings.assistanceStepKg != nil, let harder = lessHelp(than: weight, by: increment) {
+                return uniform(sets: sets, weight: harder, reps: range.lowerBound, rpe: rpe,
+                               reasons: [.topOfRangeReached(reps: range.upperBound)])
+            }
+            guard increment > 0, settings.assistanceStepKg == nil else {
                 return uniform(sets: sets, weight: weight, reps: range.upperBound, rpe: rpe,
                                reasons: [.topOfRangeReached(reps: range.upperBound), .noLoadIncrementAvailable])
             }
@@ -296,9 +303,9 @@ public enum ProgressionTargets {
         }
         if history.count >= 2, increment > 0, belowRange(last),
            belowRange(history[history.count - 2]),
-           abs(history[history.count - 2].workingWeightKg - weight) < 0.001 {
-            // On assisted work the easier step is more help, never less.
-            let easier = settings.assistanceStepKg.map { weight + $0 } ?? max(0, weight - increment)
+           abs(history[history.count - 2].workingWeightKg - weight) < 0.001,
+           // On assisted work the easier step is more help, never less.
+           let easier = easierLoad(than: weight, settings: settings) {
             return uniform(sets: sets, weight: easier, reps: range.lowerBound, rpe: rpe,
                            reasons: [.belowRangeTwice])
         }
@@ -360,11 +367,12 @@ public enum ProgressionTargets {
         }
 
         if succeeded(last) {
-            guard increment > 0 else {
+            let harder = settings.assistanceStepKg == nil ? weight + increment : lessHelp(than: weight, by: increment)
+            guard increment > 0, let harder else {
                 return uniform(sets: sets, weight: weight, reps: reps, rpe: rpe,
                                reasons: [.allRepsCompleted, .noLoadIncrementAvailable])
             }
-            return uniform(sets: sets, weight: weight + increment, reps: reps, rpe: rpe, reasons: [.allRepsCompleted])
+            return uniform(sets: sets, weight: harder, reps: reps, rpe: rpe, reasons: [.allRepsCompleted])
         }
 
         var misses = 0
@@ -377,7 +385,7 @@ public enum ProgressionTargets {
         if misses >= missesBeforeReset {
             // A tenth of the help would make assisted work harder: add one step of help instead.
             let reset = settings.assistanceStepKg.map { weight + $0 }
-                ?? LoadPrescription.round(weight * resetFactor, toIncrement: increment)
+                ?? resetLoad(from: weight, increment: increment)
             let reason: ProgressionReason = includesHighEffort
                 ? .resetAfterHighEffortOrMisses(consecutiveSessions: misses)
                 : .resetAfterMisses(consecutiveMisses: misses)
@@ -420,6 +428,10 @@ public enum ProgressionTargets {
         if isClearlyHard(last.setsAtWorkingWeight, target: max(rpe, last.prescribedRPE ?? 0)),
            let easier = easierEstimate(from: last, sets: sets, reps: reps, rpe: rpe, settings: settings) {
             return easier
+        }
+        if settings.assistanceStepKg != nil {
+            return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe,
+                           reasons: extraReasons + [.holdAssistance])
         }
         let estimate = last.bestEstimatedOneRepMax ?? history.reversed().lazy.compactMap(\.bestEstimatedOneRepMax).first
         guard let estimate, let fraction = LoadPrescription.fractionOfOneRepMax(reps: reps, rpe: rpe) else {

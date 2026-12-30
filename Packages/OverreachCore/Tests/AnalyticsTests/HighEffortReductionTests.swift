@@ -44,6 +44,63 @@ struct HighEffortReductionTests {
         #expect(next([exposure([8, 8, 7], [8.5, 8.5, 8.5])]).sets.map(\.reps) == [8, 8, 7])
     }
 
+    @Test func oneNoisySetIsNotEnough() {
+        for efforts: [Double?] in [[10, 7], [7, 10]] {
+            let result = next([exposure([8, 8], efforts)])
+            #expect(!result.reasons.contains(reduced))
+        }
+        #expect(next([exposure([8], [10])]).reasons == [reduced])
+        #expect(next([exposure([8, 8], [10, 10])]).reasons == [reduced])
+    }
+
+    @Test func aLoadedTargetStaysOnTheGridAndNeverReachesZero() {
+        #expect(next([exposure([5, 5, 5], [10, 10, 10], weight: 16)]).sets == target(12.5, 5))
+        #expect(next([exposure([5, 5, 5], [10, 10, 10], weight: 3)]).sets == target(2.5, 5))
+        let oneStep = next([exposure([5, 5, 5], [10, 10, 10], weight: 2.5)])
+        #expect(oneStep.sets == target(2.5, 5))
+        let belowTwice = next([
+            exposure([4, 4, 4], [nil, nil, nil], weight: 2.5),
+            exposure([4, 4, 4], [nil, nil, nil], weight: 2.5, day: 3),
+        ])
+        #expect(belowTwice.sets.allSatisfy { $0.weightKg == 2.5 })
+    }
+
+    @Test func assistedProgressRemovesHelpAndNeverGoesBelowNone() {
+        let double = assistedSettings(range)
+        #expect(double.incrementKg == 5)
+        let top = [exposure([8, 8, 8], [7, 7, 7], weight: 20)]
+        #expect(next(top, double).sets == target(15, 5))
+        #expect(next([exposure([8, 8, 8], [7, 7, 7], weight: 3)], double).sets == target(0, 5))
+        #expect(next([exposure([8, 8, 8], [7, 7, 7], weight: 0)], double).sets == target(0, 8))
+        let linear = assistedSettings(.linearLoad(sets: 3, reps: 5, targetRPE: 8))
+        #expect(next([exposure([5, 5, 5], [8, 8, 8], weight: 20)], linear).sets == target(15, 5, rpe: 8))
+        // Unrated work does not take help away.
+        let unrated = next([exposure([8, 8, 8], [nil, nil, nil], weight: 20)], double)
+        #expect(unrated.sets == target(20, 8))
+        let estimate = assistedSettings(.rpeBased(sets: 3, reps: 3, targetRPE: 8))
+        let held = next([exposure([8, 8, 8], [7, 7, 7], weight: 20)], estimate)
+        #expect(held.sets == target(20, 3, rpe: 8))
+        #expect(held.reasons == [.holdAssistance])
+    }
+
+    @Test func anAssistedFirstSessionThatMissedTheRangeGetsMoreHelp() {
+        let settings = assistedSettings(range)
+        let missed = [exposure([3, 3, 3], [10, 10, 10], weight: 20)]
+        let baseline = ProgressionTargets.next(history: missed, settings: settings, startFromBaseline: true)
+        #expect(baseline.sets == target(25, 5))
+        var chosen = settings
+        chosen.requiresLoggedEffort = true
+        #expect(next(missed, chosen).sets == target(25, 5))
+    }
+
+    private func assistedSettings(_ scheme: ProgressionScheme) -> ProgressionSettings {
+        let assisted = Exercise(
+            name: "Pull Up (Assisted)", primaryMuscles: [.lats], equipment: .machine,
+            progressionProfile: .assistedBodyweight
+        )
+        return ProgressionTargets.settings(for: assisted, stored: nil, prescription: scheme)
+    }
+
     @Test func failedSetsCountWithoutARating() {
         let result = next([exposure([8, 8, 8], [nil, nil, nil], kind: .failure)])
         #expect(result.sets == target(15, 5))
@@ -203,6 +260,48 @@ struct ReducedDayEffortTests {
             #expect(next([full, other]) == unchanged)
         }
         #expect(next([reducedDay(day: 3)]).reasons == [.noHistory])
+    }
+
+    @Test func aHardDayAtTheLoweredLoadLowersAgainButTheSameEvidenceDoesNot() {
+        let first = reducedDay(day: 3, reps: 5)
+        #expect(next([full, first]).sets == target(12.5, 5))
+        #expect(next([full, first, reducedDay(day: 6, weight: 12.5, reps: 5)]).sets == target(10, 5))
+        #expect(next([full, first, reducedDay(day: 6, reps: 5)]).sets == target(12.5, 5))
+        #expect(next([full, first, reducedDay(day: 6, weight: 12.5, reps: 5, rpe: 6)]).sets == target(12.5, 5))
+    }
+
+    @Test func reducedDaysAroundASessionOnOtherEquipmentStillCount() {
+        var other = RecordedExerciseTarget(sets: [], unavailableSetIndices: [], differentEquipment: true)
+        other.isReducedDay = false
+        let elsewhere = StrengthSession(name: "Pull", startedAt: start.addingTimeInterval(4 * 86_400), entries: [
+            ExerciseEntry(
+                exerciseID: exerciseID, sets: [WorkoutSet(weightKg: 30, reps: 8, rpe: 7)],
+                equipmentAdjustedTarget: other
+            )
+        ])
+        #expect(next([full, reducedDay(day: 3), elsewhere]).sets == target(15, 5))
+        #expect(next([full, elsewhere, reducedDay(day: 6)]).sets == target(15, 5))
+    }
+
+    @Test func earlierReasonsSurviveAReducedDayButNotClaimsOfProgress() {
+        var settings = weighted
+        settings.scheme = .linearLoad(sets: 3, reps: 8, targetRPE: 7)
+        func lowered(_ sessions: [StrengthSession]) -> ExerciseTarget {
+            ProgressionTargets.next(
+                history: ExerciseExposure.history(of: exerciseID, in: sessions), settings: settings
+            )
+        }
+        let missed = lowered([full, reducedDay(day: 3)])
+        #expect(missed.sets == target(12.5, 8))
+        #expect(missed.reasons == [
+            .reducedAfterHighEffort(onReducedDay: true), .repeatAfterMiss(consecutiveMisses: 1),
+        ])
+        let completed = StrengthSession(name: "Pull", startedAt: start, entries: [
+            ExerciseEntry(exerciseID: exerciseID, sets: (0..<3).map { _ in WorkoutSet(weightKg: 15, reps: 8, rpe: 7) })
+        ])
+        let progressed = lowered([completed, reducedDay(day: 3, weight: 17.5)])
+        #expect(progressed.reasons == [.reducedAfterHighEffort(onReducedDay: true)])
+        #expect(progressed.sets.first?.weightKg == 15)
     }
 
     @Test func aLaterFullSessionReplacesTheReducedDayEvidence() {

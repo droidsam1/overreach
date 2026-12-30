@@ -10,9 +10,10 @@ extension ProgressionTargets {
         set.kind == .failure || set.rpe.map { $0 >= target + clearEffortMargin && $0 <= 10 } == true
     }
 
-    /// At least half of the sets were clearly hard.
+    /// At least half of the sets were clearly hard, and two of them unless there was only one set.
     static func isClearlyHard(_ sets: [WorkoutSet], target: Double) -> Bool {
-        !sets.isEmpty && sets.count(where: { isClearlyHard($0, target: target) }) * 2 >= sets.count
+        let hard = sets.count(where: { isClearlyHard($0, target: target) })
+        return !sets.isEmpty && hard * 2 >= sets.count && hard >= min(2, sets.count)
     }
 
     /// Typical reps that would have met `target`: each rated set's reps less the RPE above it (one RPE is about one
@@ -36,14 +37,40 @@ extension ProgressionTargets {
         median(sets.compactMap { $0.reps.map(Double.init) }) ?? 0
     }
 
-    /// One step easier than `weight`: less load, or more help on assisted work. `nil` when there is no such step.
+    /// One step easier than `weight`, on the step's grid: less load, never below one step, or more help on
+    /// assisted work. `nil` when there is no such step.
     static func easierLoad(than weight: Double, settings: ProgressionSettings) -> Double? {
         if let step = settings.assistanceStepKg {
-            return step > 0 ? weight + step : nil
+            guard step > 0 else { return nil }
+            let more = LoadPrescription.round(weight + step, toIncrement: step)
+            return more > weight + 0.001 ? more : more + step
         }
         let step = settings.incrementKg > 0 ? settings.incrementKg : settings.reductionStepKg ?? 0
+        guard step > 0, weight > step + 0.001 else { return nil }
+        return max(step, LoadPrescription.round(weight - step, toIncrement: step))
+    }
+
+    /// One step less help, never below none. `nil` when there is no help or no step to take off.
+    static func lessHelp(than weight: Double, by step: Double) -> Double? {
         guard step > 0, weight > 0 else { return nil }
-        return max(0, weight - step)
+        let less = LoadPrescription.round(weight - step, toIncrement: step)
+        return max(0, less < weight - 0.001 ? less : less - step)
+    }
+
+    /// The linear-load reset: a tenth off, on the grid and never below one step.
+    static func resetLoad(from weight: Double, increment: Double) -> Double {
+        let reset = LoadPrescription.round(weight * resetFactor, toIncrement: increment)
+        return increment > 0 && weight > 0 ? min(weight, max(increment, reset)) : reset
+    }
+
+    /// Reduced days after the last session on the usual equipment, oldest first.
+    static func reducedDays(sinceLastComparableIn history: [ExerciseExposure]) -> [ExerciseExposure] {
+        var days: [ExerciseExposure] = []
+        for exposure in history.reversed() {
+            days = exposure.reducedDays + days
+            if !exposure.usesDifferentEquipment { break }
+        }
+        return days
     }
 
     /// Double progression: fewer reps at the same load, down to the bottom of the range; already there, one step
@@ -102,7 +129,8 @@ extension ProgressionTargets {
             }
             if let estimate = median(estimates),
                let fraction = LoadPrescription.fractionOfOneRepMax(reps: reps, rpe: rpe) {
-                load = min(load, LoadPrescription.round(estimate * fraction, toIncrement: settings.incrementKg))
+                let estimated = LoadPrescription.round(estimate * fraction, toIncrement: settings.incrementKg)
+                load = min(load, max(settings.incrementKg, estimated))
             }
         }
         guard load != weight || !repeatsReps else { return nil }
@@ -111,24 +139,39 @@ extension ProgressionTargets {
     }
 
     /// Clearly high effort on a later reduced day, at a load no easier than the target's, makes that target easier.
-    /// Easy or lighter reduced work changes nothing.
+    /// Days apply in order, each to the target the earlier ones left, so work at a lowered load counts and the load
+    /// that was already lowered from does not count again. Easy or lighter reduced work changes nothing.
     static func applyingReducedDays(
         _ days: [ExerciseExposure], to target: ExerciseTarget, settings: ProgressionSettings
     ) -> ExerciseTarget {
-        let rpe = settings.scheme.targetRPE
-        guard let first = target.sets.first else { return target }
-        let planned = first.weightKg ?? 0
-        let day = days.last(where: { day in
-            let load = day.workingWeightKg
-            let asHard = settings.assistanceStepKg == nil ? load >= planned - 0.001 : load <= planned + 0.001
-            return asHard && isClearlyHard(day.setsAtWorkingWeight, target: rpe)
-        })
-        guard let done = day?.setsAtWorkingWeight,
-              let achievable = achievableReps(done, target: rpe),
-              achievable < (target.sets.map(\.reps).max() ?? 0) else { return target }
-        let sets = lowered(target.sets, done: done, achievable: achievable, settings: settings)
+        var sets = target.sets
+        for day in days {
+            let changed = sets != target.sets
+            if let lower = applying(day, to: sets, alreadyLowered: changed, settings: settings) {
+                sets = lower
+            }
+        }
         guard sets != target.sets else { return target }
-        return ExerciseTarget(sets: sets, reasons: [.reducedAfterHighEffort(onReducedDay: true)])
+        return ExerciseTarget(
+            sets: sets,
+            reasons: [.reducedAfterHighEffort(onReducedDay: true)] + target.reasons.filter { !$0.claimsProgress }
+        )
+    }
+
+    private static func applying(
+        _ day: ExerciseExposure, to sets: [PlannedSet], alreadyLowered: Bool, settings: ProgressionSettings
+    ) -> [PlannedSet]? {
+        guard let first = sets.first else { return nil }
+        let rpe = settings.scheme.targetRPE
+        let planned = first.weightKg ?? 0
+        let load = day.workingWeightKg
+        let noEasier = settings.assistanceStepKg == nil ? load >= planned - 0.001 : load <= planned + 0.001
+        let tested = alreadyLowered ? abs(load - planned) < 0.001 : noEasier
+        let done = day.setsAtWorkingWeight
+        guard tested, isClearlyHard(done, target: rpe),
+              let achievable = achievableReps(done, target: rpe),
+              achievable < (sets.map(\.reps).max() ?? 0) else { return nil }
+        return lowered(sets, done: done, achievable: achievable, settings: settings)
     }
 
     /// Fewer reps above the bottom of a range; otherwise one step less load, never more reps than planned.
@@ -153,6 +196,15 @@ extension ProgressionTargets {
 }
 
 extension ProgressionReason {
+    /// The reason announces a step forward, which a lowered or capped target no longer takes.
+    var claimsProgress: Bool {
+        switch self {
+        case .topOfRangeReached, .addRepsBeforeLoad, .allRepsCompleted, .nextRepBlock,
+             .loadFromEstimatedOneRepMax: true
+        default: false
+        }
+    }
+
     /// The target was made easier by logged effort, so no later hold may restore the previous work.
     var isReduction: Bool {
         switch self {

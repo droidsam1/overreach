@@ -30,7 +30,7 @@ sets logged to failure or above the target effort tolerance. A jump that raises 
 
 A set is clearly hard when it was logged as failed or rated at least 2 RPE above the target (the higher of the
 scheme's target and the recorded prescription's). The rule applies when at least half of the latest sets at the
-working load were clearly hard ([evidence](../evidence.md#high-effort-reduction--heuristic), #1187). It comes
+working load, and two of them unless there was only one, were clearly hard ([evidence](../evidence.md#high-effort-reduction--heuristic), #1187). It comes
 before the holds that repeat the last work, including those of a preset chosen from a logged baseline.
 
 | Scheme | Easier next target |
@@ -39,14 +39,17 @@ before the holds that repeat the last work, including those of a preset chosen f
 | Linear load | One step less load. The 3-session reset still takes precedence. |
 | Rep cycle, RPE-based | Estimate from the median set, never above the last load, and at least one step less when the reps are not fewer. |
 
-On assisted work the logged weight is help, so easier means one step more help, in the reset and the
-below-range rule too. A bodyweight exercise with added weight and no configured increment takes 2.5 kg (5 lb)
+On assisted work the logged weight is help. Easier means one step more help, in the reset, the below-range rule
+and a lighter first start too. Progress takes a configured step of help off, never below none; estimate-based
+schemes keep the help, since it cannot be turned into an estimate. Lowered loads stay on the step's grid and at
+least one step. A bodyweight exercise with added weight and no configured increment takes 2.5 kg (5 lb)
 off. Unloaded work never goes below the bottom of the range through this rule. A first session with default
 settings is repeated unless it was clearly hard.
 
 **Reduced days** never count for progression, stalls or deloads. One exception: clearly hard sets on a completed
 reduced day, more recent than the last counting session and at a load no easier than the target's, lower that
-target the same way. Easy or lighter reduced work changes nothing. Sessions under a recorded effort cap,
+target the same way. Days apply in order: after one lowers the load, only work at that lower load counts again.
+Easy or lighter reduced work changes nothing. Sessions under a recorded effort cap,
 changed equipment and unfinished exercises stay excluded.
 
 Time and distance targets (holds, conditioning, default power work) still only repeat or increase.

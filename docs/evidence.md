@@ -341,7 +341,8 @@ Refs: [Helms et al. 2018, load trial](https://doi.org/10.3389/fphys.2018.00247) 
 Reviewed 2026-12-27.
 
 ### `high-effort-reduction` — heuristic
-When at least half of the latest working sets were failed or rated at least 2 RPE above the target, make the next
+When at least half of the latest working sets, and two unless there was only one, were failed or rated at least
+2 RPE above the target, make the next
 target easier. RPE is anchored to reps in reserve ([`rir-based-rpe`](#rir-based-rpe--moderate)), so double
 progression takes one rep off per RPE above target (median across sets), within its range, then one load step.
 The 2-point margin follows the immediate trigger of
