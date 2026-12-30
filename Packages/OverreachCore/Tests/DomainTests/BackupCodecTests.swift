@@ -138,6 +138,20 @@ struct BackupCodecTests {
         #expect(decoded.profile.bodyMassKg == 75)
     }
 
+    @Test func cycleLogsRoundTripAndOlderBackupsHaveNone() throws {
+        var document = sampleDocument()
+        #expect(document.cycleLogs == nil)
+        document.cycleLogs = [CycleDayLog(
+            day: CalendarDay(year: 2026, month: 12, day: 2), flow: .noFlow,
+            symptoms: CycleSymptoms(headache: 1), bleedingSigns: [.flooding], longCycle: .missedLog
+        )]
+        #expect(try BackupCodec.decode(BackupCodec.encode(document)) == document)
+        let old = Data(#"{"formatVersion": 11, "createdAt": 0}"#.utf8)
+        let migrated = try BackupCodec.decode(old)
+        #expect(migrated.cycleLogs == nil)
+        #expect(migrated.formatVersion == BackupDocument.currentFormatVersion)
+    }
+
     @Test func rejectsNewerFormatsAndOtherFiles() {
         #expect(throws: BackupError.newerFormat(99)) {
             try BackupCodec.decode(Data(#"{"formatVersion": 99, "createdAt": 0}"#.utf8))

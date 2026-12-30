@@ -72,7 +72,7 @@ final class AppContainer {
         checkIns: any CheckInRepository,
         progression: any ProgressionSettingsRepository,
         profiles: any ProfileRepository,
-        routines: any RoutineRepository,
+        routines: any RoutineRepository, cycleLogs: any CycleLogRepository,
         importer: any TrainingHistoryImporter = StrongHistoryImporter(),
         backupDestination: any BackupDestination = FolderBackupDestination(),
         workoutDraftStore: (any WorkoutDraftStore)? = nil,
@@ -105,7 +105,7 @@ final class AppContainer {
         self.diagnostics = diagnostics
         self.backup = RepositoryBackupService(
             workouts: workouts, exercises: exercises, checkIns: checkIns, profiles: profiles, progression: progression,
-            routines: routines, destination: backupDestination, appVersion: Self.appVersion,
+            routines: routines, cycleLogs: cycleLogs, destination: backupDestination, appVersion: Self.appVersion,
             garmin: garmin as? any GarminBackupStore
         )
         self.metricsSources = metricsSources
@@ -137,7 +137,7 @@ final class AppContainer {
             let store = SwiftDataStore.make(container: try PersistenceContainer.make())
             return AppContainer(
                 workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
-                routines: store, workoutDraftStore: FileWorkoutDraftStore(),
+                routines: store, cycleLogs: store, workoutDraftStore: FileWorkoutDraftStore(),
                 health: healthWriter, metricsSources: sources, activitySources: [garmin, healthKit],
                 cycleSource: healthKit, bodyMassSource: healthKit, garmin: garmin, weather: weather.source,
                 weatherCredentials: weather.credentials, weatherSelection: weather.selection,
@@ -148,7 +148,7 @@ final class AppContainer {
             let store = InMemoryStore(exercises: ExerciseCatalog.builtIn)
             return AppContainer(
                 workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
-                routines: store,
+                routines: store, cycleLogs: store,
                 health: healthWriter, metricsSources: sources, activitySources: [garmin, healthKit],
                 cycleSource: healthKit, bodyMassSource: healthKit, garmin: garmin, weather: weather.source,
                 weatherCredentials: weather.credentials, weatherSelection: weather.selection,

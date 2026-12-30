@@ -35,7 +35,7 @@ private func makeService(
 ) -> RepositoryBackupService {
     RepositoryBackupService(
         workouts: store, exercises: store, checkIns: store, profiles: store, progression: store, routines: store,
-        destination: destination, appVersion: "test", garmin: garmin
+        cycleLogs: store, destination: destination, appVersion: "test", garmin: garmin
     )
 }
 
@@ -56,6 +56,28 @@ struct BackupServiceTests {
         #expect(entry.day == CalendarDay(year: 2026, month: 12, day: 22))
         #expect(entry.routineID == UUID(uuidString: "20000000-0000-0000-0000-000000000002"))
         #expect(entry.originalDay == nil)
+    }
+
+    @Test func cycleLogsRoundTripAndAFileWithoutThemKeepsTheDeviceLogs() async throws {
+        let log = CycleDayLog(day: CalendarDay(year: 2026, month: 12, day: 2), flow: .medium, isPeriodStart: true)
+        let source = InMemoryStore(exercises: ExerciseCatalog.builtIn)
+        let empty = try await makeService(store: source, destination: MemoryDestination()).exportData(now: .now)
+        await source.save(log)
+        let data = try await makeService(store: source, destination: MemoryDestination()).exportData(now: .now)
+
+        let target = SwiftDataStore.make(container: try PersistenceContainer.make(inMemory: true))
+        let kept = CycleDayLog(day: CalendarDay(year: 2026, month: 11, day: 3), flow: .light)
+        try await target.save(kept)
+        let service = RepositoryBackupService(
+            workouts: target, exercises: target, checkIns: target, profiles: target, progression: target,
+            routines: target, cycleLogs: target, destination: MemoryDestination()
+        )
+        let days = CalendarDay(year: 2026, month: 1, day: 1)...CalendarDay(year: 2026, month: 12, day: 31)
+
+        _ = try await service.restore(from: empty)
+        #expect(try await target.cycleLogs(in: days) == [kept])
+        _ = try await service.restore(from: data)
+        #expect(try await target.cycleLogs(in: days) == [kept, log])
     }
 
     @Test func routinesAreBackedUpAndRestored() async throws {
@@ -93,7 +115,7 @@ struct BackupServiceTests {
         let destination = MemoryDestination()
         let service = RepositoryBackupService(
             workouts: store, exercises: store, checkIns: store, profiles: store, progression: store, routines: store,
-            destination: destination, appVersion: expected.appVersion
+            cycleLogs: store, destination: destination, appVersion: expected.appVersion
         )
 
         #expect(try await service.hasUserData() == false)
@@ -298,7 +320,7 @@ struct RecommendationLogStoreRestoreTests {
     private func service(_ store: SwiftDataStore) -> RepositoryBackupService {
         RepositoryBackupService(
             workouts: store, exercises: store, checkIns: store, profiles: store, progression: store, routines: store,
-            destination: MemoryDestination(), appVersion: "test"
+            cycleLogs: store, destination: MemoryDestination(), appVersion: "test"
         )
     }
 
@@ -375,7 +397,7 @@ struct RecommendationLogStoreRestoreTests {
         let destination = MemoryDestination()
         let service = RepositoryBackupService(
             workouts: store, exercises: store, checkIns: store, profiles: store,
-            progression: store, routines: store, destination: destination
+            progression: store, routines: store, cycleLogs: store, destination: destination
         )
         _ = try await service.backUp(now: now)
         let original = await destination.latest()

@@ -16,7 +16,7 @@ public struct ProgressionSettingsEntry: Hashable, Codable, Sendable {
 /// Built-in catalog exercises are not included unless the user changed them; they are part of the app.
 public struct BackupDocument: Hashable, Codable, Sendable {
     /// Bump when the format changes in a way older apps cannot read.
-    public static let currentFormatVersion = 11
+    public static let currentFormatVersion = 12
 
     public var formatVersion: Int
     public var createdAt: Date
@@ -28,6 +28,8 @@ public struct BackupDocument: Hashable, Codable, Sendable {
     public var progressionSettings: [ProgressionSettingsEntry]
     public var routines: [Routine]
     public var garmin: GarminBackup?
+    /// The cycle log. Absent when nothing was logged and in backups older than version 12.
+    public var cycleLogs: [CycleDayLog]?
 
     public init(
         formatVersion: Int = BackupDocument.currentFormatVersion,
@@ -39,7 +41,8 @@ public struct BackupDocument: Hashable, Codable, Sendable {
         profile: AthleteProfile = AthleteProfile(),
         progressionSettings: [ProgressionSettingsEntry] = [],
         routines: [Routine] = [],
-        garmin: GarminBackup? = nil
+        garmin: GarminBackup? = nil,
+        cycleLogs: [CycleDayLog]? = nil
     ) {
         self.formatVersion = formatVersion
         self.createdAt = createdAt
@@ -51,11 +54,12 @@ public struct BackupDocument: Hashable, Codable, Sendable {
         self.progressionSettings = progressionSettings
         self.routines = routines
         self.garmin = garmin
+        self.cycleLogs = cycleLogs
     }
 
     private enum CodingKeys: String, CodingKey {
         case formatVersion, createdAt, appVersion, sessions, exercises, checkIns, profile, progressionSettings
-        case routines, garmin
+        case routines, garmin, cycleLogs
     }
 
     /// Tolerant decoding: sections added in later versions fall back to empty, so old backups keep loading.
@@ -73,7 +77,8 @@ public struct BackupDocument: Hashable, Codable, Sendable {
                 [ProgressionSettingsEntry].self, forKey: .progressionSettings
             ) ?? [],
             routines: try container.decodeIfPresent([Routine].self, forKey: .routines) ?? [],
-            garmin: try container.decodeIfPresent(GarminBackup.self, forKey: .garmin)
+            garmin: try container.decodeIfPresent(GarminBackup.self, forKey: .garmin),
+            cycleLogs: try container.decodeIfPresent([CycleDayLog].self, forKey: .cycleLogs)
         )
     }
 
@@ -165,13 +170,14 @@ public enum BackupCodec {
     /// Version 9 can preserve cycling and swimming from Garmin.
     /// Version 10 remembers early lift dates and explicit reversals. Older assignments have neither.
     /// Version 11 keeps next-set recommendation logs with workouts. Older sessions have none (ADR-0073).
+    /// Version 12 adds the cycle log. Older backups have none.
     static func migrate(_ data: Data, from version: Int) throws -> Data {
         guard version >= 1 else { throw BackupError.notABackup }
         var current = data
         var step = version
         while step < BackupDocument.currentFormatVersion {
             switch step {
-            case 1, 2, 3, 4, 5, 6, 7, 8, 9, 10:
+            case 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11:
                 guard var object = try JSONSerialization.jsonObject(with: current) as? [String: Any] else {
                     throw BackupError.notABackup
                 }
