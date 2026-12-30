@@ -36,7 +36,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 25. [#837](https://github.com/droidsam1/overreach/issues/837) — Audit accessibility on seeded main screens.
 26. [#838](https://github.com/droidsam1/overreach/issues/838) — Run the device audit and capture matrix.
 27. [#839](https://github.com/droidsam1/overreach/issues/839) — Review simulator captures against the iPhone UX guide.
-30. [#1013](https://github.com/droidsam1/overreach/issues/1013) — Compare recovery readings after runs and leg training.
 31. [#1014](https://github.com/droidsam1/overreach/issues/1014) — Compare pre-session signals with later lifting performance.
 32. [#1015](https://github.com/droidsam1/overreach/issues/1015) — Compare pre-run signals with later running performance.
 33. [#1016](https://github.com/droidsam1/overreach/issues/1016) — Show personal recovery observations with their limits.
