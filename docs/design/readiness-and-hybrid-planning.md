@@ -198,6 +198,7 @@ reps and separately for recorded RPE. Missing effort contributes no RPE differen
 The 12 discovery and 6 held-out pair floors are heuristics. The result provides
 no uncertainty estimate or causal inference and does not change readiness or loads.
 It has no UI, storage, backup, report or AI export integration.
+
 The local `RunningRecoveryComparison` describes speed at comparable reported effort or segment heart
 rate after two prespecified bands of one same-day recovery signal. It uses this recovery contrast
 instead of the prior-day training dose in the table above. The caller confirms route or treadmill
