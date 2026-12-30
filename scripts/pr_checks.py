@@ -4,6 +4,7 @@ CI_JOBS = {
     "Repository rules and translations",
     "Core tests (Linux)",
     "Kit tests, lint and app build (macOS)",
+    "Accessibility audit (iPhone 16)",
 }
 
 

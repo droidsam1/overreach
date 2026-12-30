@@ -106,3 +106,31 @@ jobs:
         run: |
           app=build/Build/Products/Debug-iphonesimulator/Overreach.app
           test -d "$app/es.lproj" && test -d "$app/gl.lproj"
+
+  accessibility:
+    name: Accessibility audit (iPhone 16)
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app || sudo xcode-select -s /Applications/Xcode.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: App
+        run: xcodegen generate
+      - name: Run accessibility audit
+        id: audit
+        env:
+          UI_SIMULATOR_NAME: iPhone 16
+        run: bash scripts/test-ui.sh OverreachUITests/AccessibilityAuditUITests
+      - name: Upload accessibility results
+        if: always() && steps.audit.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-audit-iphone-16
+          path: |
+            build/UITests.xcresult
+            build/ui-environment.txt
+          if-no-files-found: ignore

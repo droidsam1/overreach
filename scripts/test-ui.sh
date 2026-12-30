@@ -12,6 +12,8 @@ if (( $# > 0 )); then
 else
     # Visual review is an explicit workflow, not part of the behavioral regression suite on every PR.
     selection+=("-skip-testing:OverreachUITests/VisualBaselineUITests")
+    # The required accessibility job runs this audit on its own simulator.
+    selection+=("-skip-testing:OverreachUITests/AccessibilityAuditUITests")
 fi
 
 # xcodebuild starts testing while a cold simulator is still booting, and the first tap can be lost. Boot the
