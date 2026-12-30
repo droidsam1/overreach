@@ -330,7 +330,7 @@ final class AppContainer {
             pulseSensors: defaults.dictionary(forKey: pulseKey) as? [String: String] ?? [:],
             savePulseSensors: { defaults.set($0, forKey: pulseKey) },
             balanceDismissals: muscleBalanceDismissals,
-            sleepOpportunity: sleepOpportunityModel
+            sleepOpportunity: sleepOpportunityModel, diagnostics: diagnostics
         )
     }
 
@@ -406,7 +406,8 @@ final class AppContainer {
                 if let data = try? JSONEncoder().encode(choices) {
                     defaults.set(data, forKey: Self.strengthChoicesKey)
                 }
-            }
+            },
+            diagnostics: diagnostics
         )
     }
 
@@ -451,8 +452,7 @@ final class AppContainer {
     func makeExercisesModel() -> ExercisesModel {
         ExercisesModel(
             workouts: workouts, exercises: exercises, progression: progression, routines: routines, backup: backup,
-            profiles: profiles
-        )
+            profiles: profiles, diagnostics: diagnostics)
     }
 
     func makeWhatsNewModel() -> WhatsNewModel {

@@ -48,6 +48,7 @@ public final class HistoryCalendarModel {
     /// Exercise names for the day detail, kept up to date by `HistoryModel`.
     var exerciseNames: [UUID: String] = [:]
 
+    private let diagnostics: any DiagnosticSink
     private let workouts: any WorkoutRepository
     private let activitySources: [any ActivitySource]
     private let runSources: [any MetricsSource]
@@ -62,8 +63,10 @@ public final class HistoryCalendarModel {
         calendar: Calendar = .current,
         format: Format = Format(),
         runChoices: [RunMatchPair: RunMatchChoice] = [:],
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal(),
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
+        self.diagnostics = diagnostics
         self.workouts = workouts
         self.activitySources = activitySources
         self.runSources = runSources
@@ -290,6 +293,7 @@ public final class HistoryCalendarModel {
     // MARK: Loading
 
     private func load(month requested: CalendarDay) async {
+        let attempt = DiagnosticAttempt(.historyCalendarLoad, sink: diagnostics)
         let loadID = UUID()
         activeLoad = loadID
         month = requested
@@ -303,7 +307,10 @@ public final class HistoryCalendarModel {
 
         if let reporting = workouts as? any UnreadableRecordReporting {
             let count = try? await reporting.unreadableRecordCount()
-            guard activeLoad == loadID else { return }
+            guard activeLoad == loadID else {
+                await attempt.finish(.cancelled)
+                return
+            }
             storageWarning = StoredRecordWarning.message(count: count ?? 0)
         }
 
@@ -338,7 +345,10 @@ public final class HistoryCalendarModel {
             }
         }
         let (runResults, cardioReading) = await (loadedRuns, loadedCardio)
-        guard activeLoad == loadID else { return }
+        guard activeLoad == loadID else {
+            await attempt.finish(.cancelled)
+            return
+        }
         sessions = loadedSessions ?? []
         sessionsFailed = loadedSessions == nil
         steps = loadedSteps
@@ -351,6 +361,11 @@ public final class HistoryCalendarModel {
         didReadRuns = runResults.didRead
         runWarning = runResults.warning(excluding: [.appleHealth])
         activityFailed = failed || cardioReading.failed || runResults.failedSources.contains(.appleHealth)
+        let incomplete = activityFailed || sessionsFailed || !runResults.failedSources.isEmpty
+        let hasRecords = !sessions.isEmpty || !steps.isEmpty || !cardioByDay.isEmpty || !runOriginals.isEmpty
+        let didRead = !sessionsFailed || runResults.didRead || hasRecords
+        await attempt.finish(Task.isCancelled ? .cancelled : incomplete
+            ? (didRead ? .partial : .failed(reason: .unavailable)) : (hasRecords ? .succeeded : .empty))
     }
 
     // MARK: Helpers

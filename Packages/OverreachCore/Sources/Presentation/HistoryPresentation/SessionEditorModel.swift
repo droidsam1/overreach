@@ -14,6 +14,7 @@ public final class SessionEditorModel: Identifiable {
     public private(set) var isSaving = false
     public private(set) var errorMessage: String?
 
+    private let diagnostics: any DiagnosticSink
     private let original: StrengthSession
     private let exerciseNames: [UUID: String]
     private let workouts: any WorkoutRepository
@@ -31,10 +32,12 @@ public final class SessionEditorModel: Identifiable {
         workouts: any WorkoutRepository,
         backup: (any BackupService)? = nil,
         health: (any HealthWorkoutWriter)? = nil,
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal(),
         showsRepsInReserve: Bool = false,
         weightUnit: WeightUnit = .kilograms,
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
+        self.diagnostics = diagnostics
         self.showsRepsInReserve = showsRepsInReserve
         self.weightUnit = weightUnit
         self.draft = session
@@ -178,8 +181,10 @@ public final class SessionEditorModel: Identifiable {
         cleaned.recommendationLog?.removeRecords(
             entryIDs: Set(original.entries.map(\.id)).subtracting(cleaned.entries.map(\.id))
         )
+        let attempt = DiagnosticAttempt(.historyEdit, sink: diagnostics)
         do {
             try await workouts.save(cleaned)
+            await attempt.finish(.succeeded)
             errorMessage = nil
             await backup?.backUpIfConfigured(now: clock())
             // A workout in the health app holds only the session's times.
@@ -188,6 +193,7 @@ public final class SessionEditorModel: Identifiable {
             }
             return cleaned
         } catch {
+            await attempt.finish(.persistenceFailure(error))
             errorMessage = L10n.text("Could not save your changes.")
             return nil
         }

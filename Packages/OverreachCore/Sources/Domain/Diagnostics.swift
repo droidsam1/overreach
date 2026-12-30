@@ -13,6 +13,9 @@ public enum DiagnosticOperation: String, Codable, CaseIterable, Sendable {
     case planPreview, planImport
     case trainingMetrics, trainingRuns, trainingHistory, trainingCheckIn
     case planLoad, planSave, planSchedule, routineLoad, routineSave, routineDelete
+    case historyLoad, historyCalendarLoad, historyEdit, historyDelete, historyRoutineSave
+    case exercisesLoad, exerciseSave, exerciseMerge, exerciseSettingsLoad, exerciseSettingsSave
+    case trendsLoad
 }
 
 /// Why an operation failed. Callers map errors to a case; error text is never stored.
@@ -31,6 +34,12 @@ public enum DiagnosticOutcome: Codable, Hashable, Sendable {
     case usedFallback(reason: DiagnosticFailure)
     case failed(reason: DiagnosticFailure)
     case cancelled
+}
+
+public extension DiagnosticOutcome {
+    static func persistenceFailure(_ error: any Error) -> Self {
+        error is CancellationError || Task.isCancelled ? .cancelled : .failed(reason: .persistence)
+    }
 }
 
 /// Counts contain no source records or identifiers.

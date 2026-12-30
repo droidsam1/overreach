@@ -1,0 +1,53 @@
+import Analytics
+import Domain
+import Foundation
+
+extension RecoveryProgressModel {
+    nonisolated static func loadTracks(
+        _ runs: [RunActivity], from source: @Sendable (RunActivity) async -> RunningTrack?
+    ) async -> [String: RunningTrack] {
+        var tracks: [String: RunningTrack] = [:]
+        for run in runs {
+            guard !Task.isCancelled else { break }
+            if let track = await source(run) { tracks[run.id] = track }
+        }
+        return tracks
+    }
+
+    nonisolated static func assessmentKey(for run: RunActivity) -> String {
+        "\(run.source.rawValue):\(run.id)"
+    }
+
+    nonisolated static func loadRunningBlocks(
+        _ runs: [RunActivity], from source: @Sendable (RunActivity) async -> RunningTrack?, maxHeartRate: Double?
+    ) async -> [RunningBlockComparison.Result] {
+        var results: [RunningBlockComparison.Result] = []
+        for run in runs {
+            guard !Task.isCancelled else { break }
+            if let track = await source(run) {
+                results += RunningBlockComparison.observations(for: run, track: track, maxHeartRate: maxHeartRate)
+            }
+        }
+        return results
+    }
+
+    nonisolated static func addEnvironmentalAssessments(
+        _ blocks: [RunningBlockComparison.Result],
+        runWeather: @Sendable (RunActivity) async -> WeatherHour?,
+        read: @Sendable () -> [String: RunEnvironmentalAssessment],
+        save: @Sendable ([String: RunEnvironmentalAssessment]) -> Void
+    ) async -> [RunningBlockComparison.Result] {
+        var assessments = read().filter { $0.value.version == RunEnvironmentalAssessment.currentVersion }
+        let runs = Array(Set(blocks.map(\.run)).sorted { $0.startedAt > $1.startedAt }.prefix(40))
+        var didAssess = false
+        for run in runs where assessments[assessmentKey(for: run)] == nil {
+            guard !Task.isCancelled, let weather = await runWeather(run) else { continue }
+            assessments[assessmentKey(for: run)] = RunEnvironmentalAssessment(weather: weather)
+            didAssess = true
+        }
+        if didAssess { save(assessments) }
+        return blocks.map { result in
+            result.withEnvironmentalAssessment(assessments[assessmentKey(for: result.run)])
+        }
+    }
+}
