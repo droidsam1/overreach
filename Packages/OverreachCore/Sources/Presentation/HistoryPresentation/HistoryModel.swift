@@ -22,7 +22,9 @@ public final class HistoryModel {
     public var searchText = ""
     /// Result of saving a session as a routine, until the user dismisses it.
     public private(set) var routineNotice: String?
+    public func clearRoutineNotice() { routineNotice = nil }
 
+    private let diagnostics: any DiagnosticSink
     let workouts: any WorkoutRepository
     private let exercises: any ExerciseRepository
     private let routines: any RoutineRepository
@@ -61,7 +63,6 @@ public final class HistoryModel {
 
     /// How far back the list goes.
     static let window: TimeInterval = 365 * 86_400
-
     public init(
         workouts: any WorkoutRepository,
         exercises: any ExerciseRepository,
@@ -83,8 +84,10 @@ public final class HistoryModel {
         saveRunChoices: @escaping ([RunMatchPair: RunMatchChoice]) -> Void = { _ in },
         strengthChoices: [StrengthMatchPair: StrengthMatchChoice] = [:],
         saveStrengthChoices: @escaping ([StrengthMatchPair: StrengthMatchChoice]) -> Void = { _ in },
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal(),
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
+        self.diagnostics = diagnostics
         self.workouts = workouts
         self.exercises = exercises
         self.routines = routines
@@ -107,7 +110,7 @@ public final class HistoryModel {
         self.saveStrengthChoices = saveStrengthChoices
         self.calendar = HistoryCalendarModel(
             workouts: workouts, activitySources: activitySources, runSources: runSources,
-            calendar: calendar, format: format, runChoices: runChoices, clock: clock
+            calendar: calendar, format: format, runChoices: runChoices, diagnostics: diagnostics, clock: clock
         )
     }
 
@@ -132,6 +135,7 @@ public final class HistoryModel {
         guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
+        let attempt = DiagnosticAttempt(.historyLoad, sink: diagnostics)
         let now = clock()
         let start = now.addingTimeInterval(-Self.window)
         // Read on both sides of the boundary so shifted copies match before we filter by the preferred start.
@@ -141,7 +145,7 @@ public final class HistoryModel {
         async let loadedWalks = loadWalks(from: start, to: now)
         async let loadedCardio = SourceReader(sources: runSources).readCardioActivities(from: start, to: now)
         async let loadedRecordings = recordedStrength?.strengthActivities(from: .distantPast, to: now)
-        var failed = false
+        var failed = false, catalogRead = false
         if let reporting = workouts as? any UnreadableRecordReporting {
             do {
                 storageWarning = StoredRecordWarning.message(count: try await reporting.unreadableRecordCount())
@@ -151,6 +155,7 @@ public final class HistoryModel {
         }
         do {
             catalog = try await exercises.allExercises()
+            catalogRead = true
             exerciseNames = Exercise.displayNames(catalog)
             calendar.exerciseNames = exerciseNames
         } catch {
@@ -188,8 +193,13 @@ public final class HistoryModel {
         resolveRuns()
         errorMessage = failed ? L10n.text("Could not load your history.") : nil
         runWarning = runReadings.warning()
+        let incomplete = failed || !runReadings.failedSources.isEmpty
+        let hasRecords = !summaries.isEmpty || !walks.isEmpty || !cardioLines.isEmpty
+            || !runOriginals.isEmpty || !recordings.isEmpty
+        await attempt.finish(Task.isCancelled ? .cancelled : incomplete
+            ? (catalogRead || !failed || runReadings.didRead || hasRecords
+                ? .partial : .failed(reason: .unavailable)) : (hasRecords ? .succeeded : .empty))
     }
-
     private func loadWalks(from start: Date, to now: Date) async -> [WalkBout] {
         let calendar = calendar.calendar
         let range = CalendarDay(start, calendar: calendar)...CalendarDay(now, calendar: calendar)
@@ -268,6 +278,7 @@ public final class HistoryModel {
 
     @discardableResult
     public func delete(_ sessionID: UUID) async -> Bool {
+        let attempt = DiagnosticAttempt(.historyDelete, sink: diagnostics)
         do {
             try await workouts.deleteSession(id: sessionID)
             summaries.removeAll { $0.id == sessionID }
@@ -278,8 +289,10 @@ public final class HistoryModel {
             refreshStrength()
             await backup?.backUpIfConfigured(now: clock())
             await health?.removeWorkout(forSessionID: sessionID)
+            await attempt.finish(.succeeded)
             return true
         } catch {
+            await attempt.finish(.persistenceFailure(error))
             errorMessage = L10n.text("Could not delete the session.")
             return false
         }
@@ -289,21 +302,23 @@ public final class HistoryModel {
     public func saveAsRoutine(sessionID: UUID) async {
         guard let session = session(id: sessionID) else { return }
         let routine = Routine(from: session)
+        let attempt = DiagnosticAttempt(.historyRoutineSave, sink: diagnostics)
         do {
             let existing = try await routines.allRoutines()
             if existing.contains(where: { $0.name == routine.name && $0.exerciseIDs == routine.exerciseIDs }) {
+                await attempt.finish(.empty)
                 routineNotice = L10n.format("“{1}” is already in your routines.", routine.name)
                 return
             }
             try await routines.save(routine)
+            await attempt.finish(.succeeded)
             routineNotice = L10n.format("Saved “{1}” to your routines.", routine.name)
             await backup?.backUpIfConfigured(now: clock())
         } catch {
+            await attempt.finish(.persistenceFailure(error))
             routineNotice = L10n.text("Could not save the routine.")
         }
     }
-
-    public func clearRoutineNotice() { routineNotice = nil }
 
     /// Newest first, with filters and search applied after matching so a multi-source workout stays a single row.
     public var rows: [HistoryRow] {
@@ -409,22 +424,6 @@ public final class HistoryModel {
         )
     }
 
-    static func describe(_ set: WorkoutSet, format: Format) -> String {
-        var parts: [String] = []
-        if let weight = set.weightKg { parts.append(format.weight(weight)) }
-        if let reps = set.reps { parts.append("× \(reps)") }
-        if let seconds = set.durationSeconds { parts.append(L10n.format("{1} s", format.number(seconds))) }
-        if let meters = set.distanceMeters { parts.append(L10n.format("{1} m", format.number(meters))) }
-        if let rpe = set.rpe { parts.append("@ \(format.number(rpe))") }
-        if set.kind != .working { parts.append("(\(set.kind.displayName.lowercased()))") }
-        return parts.joined(separator: " ")
-    }
-
-    static func estimatedOneRepMax(of set: WorkoutSet) -> Double? {
-        guard set.isWorking, let weight = set.weightKg, let reps = set.reps else { return nil }
-        return LoadPrescription.estimatedOneRepMax(weightKg: weight, reps: reps, rpe: set.rpe)
-    }
-
     /// The current version of a listed session.
     /// The report of an open session ("View summary"); set it to `nil` to close it.
     public var report: SessionReport?
@@ -476,7 +475,8 @@ public final class HistoryModel {
     public func makeEditor(for session: StrengthSession) -> SessionEditorModel {
         SessionEditorModel(
             session: session, catalog: catalog, workouts: workouts, backup: backup, health: health,
-            showsRepsInReserve: effortScale == .repsInReserve, weightUnit: format.weightUnit, clock: clock
+            diagnostics: diagnostics, showsRepsInReserve: effortScale == .repsInReserve,
+            weightUnit: format.weightUnit, clock: clock
         )
     }
 

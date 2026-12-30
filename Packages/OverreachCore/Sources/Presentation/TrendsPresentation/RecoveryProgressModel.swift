@@ -24,6 +24,7 @@ public final class RecoveryProgressModel {
     public private(set) var personalRunHRV: PersonalRunHRVCard?
     /// The last 7 nights of sleep duration; `nil` without a valid night.
     public private(set) var weeklySleep: WeeklySleepCard?
+    private let diagnostics: any DiagnosticSink
     public let sleepOpportunity: SleepOpportunityModel
     public private(set) var loadRows: [RecentLoadRow] = []
     public private(set) var weeklyLoad: WeeklyLoadReading?
@@ -320,8 +321,10 @@ public final class RecoveryProgressModel {
         saveEnvironmentalAssessments: @escaping @Sendable ([String: RunEnvironmentalAssessment]) -> Void = { _ in },
         pulseSensors: [String: String] = [:],
         savePulseSensors: @escaping @MainActor ([String: String]) -> Void = { _ in },
-        balanceDismissals: MuscleBalanceDismissals = .init(), sleepOpportunity: SleepOpportunityModel = .init()
+        balanceDismissals: MuscleBalanceDismissals = .init(), sleepOpportunity: SleepOpportunityModel = .init(),
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()
     ) {
+        self.diagnostics = diagnostics
         recordLoader = TrainingRecordLoader(
             sources: sources, activity: activity, checkIns: checkIns, workouts: workouts, exercises: exercises,
             recordedStrength: recordedStrength, routines: routines, progression: progression, cycle: cycle
@@ -410,6 +413,7 @@ public final class RecoveryProgressModel {
     }
 
     public func load(now: Date = .now) async {
+        let trace = DiagnosticTrace(sink: diagnostics)
         clearPowerliftingMeetComparison()
         let loadID = UUID()
         activeLoad = loadID
@@ -427,10 +431,14 @@ public final class RecoveryProgressModel {
         // The longest chart reaches further back than the readiness history, so the metrics window is widened.
         let longest = today.adding(days: 1 - (TrendRange.allCases.map(\.days).max() ?? 90), calendar: calendar)
         let snapshot = await recordLoader.load(
-            now: now, profile: profile, exportFrom: longest, settings: readinessSettings, calendar: calendar
+            now: now, profile: profile, exportFrom: longest, settings: readinessSettings,
+            calendar: calendar, diagnostics: trace
         )
         let connected = await garminConnection != nil
-        guard activeLoad == loadID else { return }
+        guard activeLoad == loadID else {
+            await trace.record(.trendsLoad, .cancelled)
+            return
+        }
         let record = snapshot.record
         let runResolution = RunDeduplication.resolve(snapshot.runOriginals, choices: runChoices())
         let runs = runResolution.activities(for: .derivedContribution).filter { $0.startedAt <= now }
@@ -493,6 +501,11 @@ public final class RecoveryProgressModel {
         isGarminConnected = connected
         wearsGarmin = profile?.wearables.contains(.garmin) ?? false
         hasLoaded = true
+        let incomplete = snapshot.localReadFailed || record.runReadFailed || snapshot.metrics.failed
+        let hasData = !record.sessions.isEmpty || !record.runs.isEmpty || !record.metrics.isEmpty
+        let outcome: DiagnosticOutcome = Task.isCancelled ? .cancelled : incomplete
+            ? (hasData ? .partial : .failed(reason: .unavailable)) : (hasData ? .succeeded : .empty)
+        await trace.record(.trendsLoad, outcome)
     }
 
     private func makePerformanceInputs(
@@ -538,54 +551,6 @@ public final class RecoveryProgressModel {
             canOffer: !needsPrecaution && (week?.shortNights ?? 0) == 0,
             scheduledDays: trainingDays, now: now, display: (calendar, format.locale)
         )
-    }
-
-    private nonisolated static func loadTracks(
-        _ runs: [RunActivity], from source: @Sendable (RunActivity) async -> RunningTrack?
-    ) async -> [String: RunningTrack] {
-        var tracks: [String: RunningTrack] = [:]
-        for run in runs {
-            guard !Task.isCancelled else { break }
-            if let track = await source(run) { tracks[run.id] = track }
-        }
-        return tracks
-    }
-
-    private nonisolated static func assessmentKey(for run: RunActivity) -> String {
-        "\(run.source.rawValue):\(run.id)"
-    }
-
-    private nonisolated static func loadRunningBlocks(
-        _ runs: [RunActivity], from source: @Sendable (RunActivity) async -> RunningTrack?, maxHeartRate: Double?
-    ) async -> [RunningBlockComparison.Result] {
-        var results: [RunningBlockComparison.Result] = []
-        for run in runs {
-            guard !Task.isCancelled else { break }
-            if let track = await source(run) {
-                results += RunningBlockComparison.observations(for: run, track: track, maxHeartRate: maxHeartRate)
-            }
-        }
-        return results
-    }
-
-    private nonisolated static func addEnvironmentalAssessments(
-        _ blocks: [RunningBlockComparison.Result],
-        runWeather: @Sendable (RunActivity) async -> WeatherHour?,
-        read: @Sendable () -> [String: RunEnvironmentalAssessment],
-        save: @Sendable ([String: RunEnvironmentalAssessment]) -> Void
-    ) async -> [RunningBlockComparison.Result] {
-        var assessments = read().filter { $0.value.version == RunEnvironmentalAssessment.currentVersion }
-        let runs = Array(Set(blocks.map(\.run)).sorted { $0.startedAt > $1.startedAt }.prefix(40))
-        var didAssess = false
-        for run in runs where assessments[assessmentKey(for: run)] == nil {
-            guard !Task.isCancelled, let weather = await runWeather(run) else { continue }
-            assessments[assessmentKey(for: run)] = RunEnvironmentalAssessment(weather: weather)
-            didAssess = true
-        }
-        if didAssess { save(assessments) }
-        return blocks.map { result in
-            result.withEnvironmentalAssessment(assessments[assessmentKey(for: result.run)])
-        }
     }
 
     /// Shows the charts for another interval from the data already read.

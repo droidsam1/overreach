@@ -33,6 +33,7 @@ public final class ExercisesModel {
     /// Text typed in the search field. While searching, only the full list is shown, filtered.
     public var searchText = ""
 
+    private let diagnostics: any DiagnosticSink
     private let workouts: any WorkoutRepository
     private let exerciseRepository: any ExerciseRepository
     private let progression: any ProgressionSettingsRepository
@@ -49,8 +50,10 @@ public final class ExercisesModel {
         routines: any RoutineRepository,
         backup: (any BackupService)? = nil,
         profiles: (any ProfileRepository)? = nil,
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal(),
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
+        self.diagnostics = diagnostics
         self.workouts = workouts
         self.exerciseRepository = exercises
         self.progression = progression
@@ -98,7 +101,8 @@ public final class ExercisesModel {
         let format = format ?? Format(weightUnit: weightUnit)
         return exercise(id: exerciseID).map {
             ExerciseSettingsModel(
-                exercise: $0, repository: progression, backup: backup, clock: clock, format: format
+                exercise: $0, repository: progression, backup: backup, diagnostics: diagnostics,
+                clock: clock, format: format
             )
         }
     }
@@ -106,11 +110,14 @@ public final class ExercisesModel {
     // MARK: Intents
 
     public func load() async {
+        let attempt = DiagnosticAttempt(.exercisesLoad, sink: diagnostics)
         isLoading = true
         defer { isLoading = false }
         if let profile = try? await profiles?.profile() { weightUnit = profile.weightUnit }
+        var catalogRead = false
         do {
             exercises = try await exerciseRepository.allExercises()
+            catalogRead = true
             let sessions = try await workouts.completeSessions(from: .distantPast, to: .distantFuture)
             var counts: [UUID: Int] = [:]
             for session in sessions {
@@ -120,7 +127,11 @@ public final class ExercisesModel {
             }
             sessionCounts = counts
             errorMessage = nil
+            await attempt.finish(exercises.isEmpty ? .empty : .succeeded)
         } catch {
+            let outcome: DiagnosticOutcome = (error is CancellationError || Task.isCancelled) ? .cancelled
+                : catalogRead ? .partial : .failed(reason: .persistence)
+            await attempt.finish(outcome)
             errorMessage = L10n.text("Could not load your exercises.")
         }
     }
@@ -138,14 +149,17 @@ public final class ExercisesModel {
         exercise.primaryMuscles = primary
         exercise.secondaryMuscles = secondary.subtracting(primary)
         exercise.equipment = equipment
+        let attempt = DiagnosticAttempt(.exerciseSave, sink: diagnostics)
         do {
             try await exerciseRepository.save(exercise)
+            await attempt.finish(.succeeded)
             if let index = exercises.firstIndex(where: { $0.id == exercise.id }) {
                 exercises[index] = exercise
             }
             errorMessage = nil
             return true
         } catch {
+            await attempt.finish(.persistenceFailure(error))
             errorMessage = L10n.text("Could not save the muscles.")
             return false
         }
@@ -154,9 +168,12 @@ public final class ExercisesModel {
     /// Saves a new or edited exercise and refreshes the list. Returns false on failure.
     @discardableResult
     public func saveExercise(_ exercise: Exercise) async -> Bool {
+        let attempt = DiagnosticAttempt(.exerciseSave, sink: diagnostics)
         do {
             try await exerciseRepository.save(exercise)
+            await attempt.finish(.succeeded)
         } catch {
+            await attempt.finish(.persistenceFailure(error))
             errorMessage = L10n.text("Could not save the exercise.")
             return false
         }
@@ -173,6 +190,7 @@ public final class ExercisesModel {
         guard sourceID != targetID, let source = exercise(id: sourceID), let target = exercise(id: targetID) else {
             return false
         }
+        let attempt = DiagnosticAttempt(.exerciseMerge, sink: diagnostics)
         do {
             let sessions = try await workouts.completeSessions(from: .distantPast, to: .distantFuture)
             for repository in [exerciseRepository as? any UnreadableRecordReporting,
@@ -196,9 +214,11 @@ public final class ExercisesModel {
             }
 
             try await exerciseRepository.deleteExercise(id: sourceID)
+            await attempt.finish(.succeeded)
             await load()
             return true
         } catch {
+            await attempt.finish(.persistenceFailure(error))
             errorMessage = L10n.text("Could not merge the exercises. Nothing was lost; try again.")
             return false
         }

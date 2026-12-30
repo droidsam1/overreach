@@ -69,6 +69,7 @@ public final class ExerciseSettingsModel {
     /// Common jumps, including microplates.
     private static let incrementChoices = [0, 0.25, 0.5, 1, 1.25, 2, 2.5, 4, 5, 10]
 
+    private let diagnostics: any DiagnosticSink
     private let exercise: Exercise
     private let repository: any ProgressionSettingsRepository
     private let backup: (any BackupService)?
@@ -79,9 +80,11 @@ public final class ExerciseSettingsModel {
         exercise: Exercise,
         repository: any ProgressionSettingsRepository,
         backup: (any BackupService)?,
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal(),
         clock: @escaping @Sendable () -> Date,
         format: Format
     ) {
+        self.diagnostics = diagnostics
         self.exercise = exercise
         self.repository = repository
         self.backup = backup
@@ -143,11 +146,15 @@ public final class ExerciseSettingsModel {
 
     public func load() async {
         guard !isLoaded else { return }
+        let attempt = DiagnosticAttempt(.exerciseSettingsLoad, sink: diagnostics)
         do {
-            apply(try await repository.progressionSettings(for: exercise.id) ?? defaults)
+            let settings = try await repository.progressionSettings(for: exercise.id)
+            apply(settings ?? defaults)
+            await attempt.finish(settings == nil ? .empty : .succeeded)
             isLoaded = true
             errorMessage = nil
         } catch {
+            await attempt.finish(.persistenceFailure(error))
             errorMessage = L10n.text("Could not load the settings.")
         }
     }
@@ -158,6 +165,7 @@ public final class ExerciseSettingsModel {
     /// Saves the settings. Returns true when the screen can close.
     public func save() async -> Bool {
         guard canSave, let settings else { return false }
+        let attempt = DiagnosticAttempt(.exerciseSettingsSave, sink: diagnostics)
         do {
             if settings == defaults {
                 try await repository.deleteProgressionSettings(for: exercise.id)
@@ -165,9 +173,11 @@ public final class ExerciseSettingsModel {
                 try await repository.save(settings, for: exercise.id)
             }
         } catch {
+            await attempt.finish(.persistenceFailure(error))
             errorMessage = L10n.text("Could not save the settings.")
             return false
         }
+        await attempt.finish(.succeeded)
         errorMessage = nil
         await backup?.backUpIfConfigured(now: clock())
         return true
