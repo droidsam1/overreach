@@ -11,7 +11,7 @@ struct DeloadReturnSummaryTests {
 
     private func day(_ offset: Int) -> CalendarDay { start.adding(days: offset, calendar: calendar) }
 
-    private func session(_ offset: Int, reps: Int, reduced: Bool) -> StrengthSession {
+    private func session(_ offset: Int, reps: Int, reduced: Bool, sets: Int = 1) -> StrengthSession {
         let date = day(offset).startDate(in: calendar)
         var target = RecordedExerciseTarget(
             sets: [.init(weightKg: 60, reps: 8, targetRPE: 7)], unavailableSetIndices: []
@@ -19,7 +19,7 @@ struct DeloadReturnSummaryTests {
         target.isReducedDay = reduced
         return StrengthSession(
             name: "Legs", startedAt: date, endedAt: date.addingTimeInterval(3600),
-            entries: [.init(exerciseID: exercise.id, sets: [.init(weightKg: 60, reps: reps)],
+            entries: [.init(exerciseID: exercise.id, sets: (0..<sets).map { _ in WorkoutSet(weightKg: 60, reps: reps) },
                             recordedStrengthTarget: target)]
         )
     }
@@ -47,5 +47,26 @@ struct DeloadReturnSummaryTests {
         #expect(summary.weeks[1].record.followUp?.answer == nil)
         #expect(DeloadReturnSummary.assess(records: [records[0]], training: training, now: now,
                                            calendar: calendar).lifts.isEmpty)
+    }
+    @Test func loggedReductionDistinguishesLowerEqualHigherAndUnknown() throws {
+        let records = [15, 45].map {
+            DeloadRecord(start: day($0), days: 7, followUp: .init(acceptedOn: day($0)))
+        }
+        for (sets, expected) in [(2, 50.0), (4, 0.0), (6, -50.0)] {
+            let sessions = [
+                session(14, reps: 8, reduced: false, sets: 4), session(16, reps: 5, reduced: true, sets: sets),
+                session(23, reps: 9, reduced: false), session(44, reps: 8, reduced: false),
+                session(46, reps: 5, reduced: true), session(53, reps: 7, reduced: false)
+            ]
+            func summary(_ sessions: [StrengthSession]) -> DeloadReturnSummary {
+                DeloadReturnSummary.assess(
+                    records: records, training: .init(sessions: sessions, exercises: [exercise], settings: [:]),
+                    now: day(55).startDate(in: calendar), calendar: calendar
+                )
+            }
+            #expect(summary(sessions).weeks.first?.loggedReduction == expected)
+            let unmatched = sessions + [session(10, reps: 8, reduced: false)]
+            #expect(summary(unmatched).weeks.first?.loggedReduction == nil)
+        }
     }
 }

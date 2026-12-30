@@ -13,6 +13,12 @@ public struct DeloadReturnSummary: Hashable, Sendable {
         public let record: DeloadRecord
         public let logged: DeloadFollowThrough.Dose
         public let reference: DeloadFollowThrough.Dose?
+
+        /// Negative values indicate more logged sets than the comparable preceding period.
+        public var loggedReduction: Double? {
+            guard let reference, reference.workingSets > 0 else { return nil }
+            return 100 * (1 - Double(logged.workingSets) / Double(reference.workingSets))
+        }
     }
 
     public let lifts: [Lift]

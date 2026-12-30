@@ -72,6 +72,12 @@ public struct DeloadFollowUpCard: Hashable, Sendable {
             ))
             if let reference = week.reference {
                 rows.append(L10n.format("Comparable preceding period: {1} working sets.", reference.workingSets))
+                if let reduction = week.loggedReduction {
+                    rows.append(L10n.format(
+                        "Logged set reduction: {1}. Negative values mean an increase.",
+                        format.number(reduction, maxFractionDigits: 1) + " %"
+                    ))
+                }
             } else {
                 rows.append(L10n.text("Comparable preceding set count: unknown."))
             }

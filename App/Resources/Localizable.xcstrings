@@ -17570,6 +17570,23 @@
         }
       }
     },
+    "Logged set reduction: {1}. Negative values mean an increase.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reducción de series registradas: {1}. Los valores negativos indican un aumento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redución de series rexistradas: {1}. Os valores negativos indican un aumento."
+          }
+        }
+      }
+    },
     "Logged: {1} fractional sets/week for {2}. Consider reviewing the dose.": {
       "extractionState": "manual",
       "localizations": {
