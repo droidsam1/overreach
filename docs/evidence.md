@@ -2481,3 +2481,7 @@ about individual strength estimation. [Wearable review](https://doi.org/10.1016/
 describes measurement and context limitations. Neither validates the proposed gates.
 The [HRV-guided training review](https://doi.org/10.1111/sms.13802) does not establish
 that these retrospective associations improve prescriptions. Reviewed 2026-12-29.
+
+`RunningRecoveryComparison` contrasts one same-day recovery signal instead of the specification's prior-day
+training dose. Its 2% pause limit, two familiarisation runs, 15% duration, 5 °C, 0.5 effort and 5 bpm
+tolerances are also product heuristics without validated thresholds. It is descriptive and not displayed.
