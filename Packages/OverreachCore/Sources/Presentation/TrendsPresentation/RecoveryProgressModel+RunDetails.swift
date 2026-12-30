@@ -3,6 +3,11 @@ import Domain
 import Foundation
 
 extension RecoveryProgressModel {
+    /// The sections of the screen. Today opens `.recovery` directly and Plan opens `.progress`.
+    public enum Section: String, Hashable, Sendable, CaseIterable {
+        case recovery, recentLoad, progress
+    }
+
     nonisolated static func loadTracks(
         _ runs: [RunActivity], from source: @Sendable (RunActivity) async -> RunningTrack?
     ) async -> [String: RunningTrack] {

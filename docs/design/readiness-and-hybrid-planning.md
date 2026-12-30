@@ -171,7 +171,8 @@ additional outcomes require multiplicity control and a new held-out test. Do not
 lags until one appears favorable. Require consistent held-out direction and uncertainty
 that supports the prespecified comparison before considering future display. If uncertainty
 cannot be estimated reliably, abstain. These comparisons cannot establish causality or
-optimal training.
+optimal training. [ADR-0081](../adr/0081-show-retrospective-recovery-observations.md)
+allows a descriptive display without an uncertainty estimate, under its own limits.
 
 Keep derived pairs, summaries and evaluation state on device. Exclude them from backups,
 reports and AI context. Reset by discarding derived state and recomputing from current
@@ -197,7 +198,8 @@ counts, unmatched and other exclusions, and paired median and range for complete
 reps and separately for recorded RPE. Missing effort contributes no RPE difference.
 The 12 discovery and 6 held-out pair floors are heuristics. The result provides
 no uncertainty estimate or causal inference and does not change readiness or loads.
-It has no UI, storage, backup, report or AI export integration.
+It has no storage, backup, report or AI export integration. Its display follows
+[ADR-0081](../adr/0081-show-retrospective-recovery-observations.md).
 
 The local `RunningRecoveryComparison` describes speed at comparable reported effort or segment heart
 rate after two prespecified bands of one same-day recovery signal. It uses this recovery contrast
@@ -211,8 +213,8 @@ does not split this count. Matches need the same cycle phase, source, sensor and
 within 15%, temperature within 5 °C, and effort within 0.5 or heart rate within 5 bpm. These
 tolerances are heuristics. Paired median and range in m/s appear only with 12 discovery and 6
 held-out pairs. The result gives no uncertainty estimate and does not assess independent time
-blocks; both are required before any display. It gives no race prediction or pace advice, and has no
-UI, storage, backup, report or AI export.
+blocks; its display follows [ADR-0081](../adr/0081-show-retrospective-recovery-observations.md). It gives
+no race prediction or pace advice, and has no storage, backup, report or AI export.
 
 ### 3. Ask a question that changes the decision
 

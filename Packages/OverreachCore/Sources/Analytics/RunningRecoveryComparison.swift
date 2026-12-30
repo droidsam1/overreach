@@ -114,6 +114,8 @@ public enum RunningRecoveryComparison {
         public let eligibleExposed: Int
         public let eligibleReference: Int
         public let pairs: Int
+        /// First and last local day of the matched runs; nil without a pair.
+        public let dates: ClosedRange<CalendarDay>?
         /// Nil unless both periods reach their pair floor.
         public fileprivate(set) var speedDifferences: Spread?
         public let exclusions: [Exclusion: Int]
@@ -187,8 +189,10 @@ public enum RunningRecoveryComparison {
         }
         let unmatched = candidates.count - used.count
         if unmatched > 0 { excluded[.unmatched] = unmatched }
+        let dates = usedDays.min().flatMap { first in usedDays.max().map { first...$0 } }
         return Result(
             eligibleExposed: exposed.count, eligibleReference: reference.count, pairs: differences.count,
+            dates: dates,
             speedDifferences: spread(differences), exclusions: excluded
         )
     }

@@ -1,0 +1,126 @@
+import Analytics
+import Domain
+import Foundation
+import Testing
+import TrainingServices
+
+/// Lifting and recovery only compare when a caller supplies verified context.
+struct RetrospectiveObservationsTests {
+    private let now = Date(timeIntervalSince1970: 1_790_000_000)
+    private let calendar = Calendar(identifier: .gregorian)
+    private var today: CalendarDay { CalendarDay(now, calendar: calendar) }
+
+    private struct Nights: MetricsSource {
+        let kind = DataSourceKind.appleHealth
+        let metrics: [DailyMetrics]
+        let runList: [RunActivity]
+
+        func isAvailable() async -> Bool { true }
+        func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { metrics }
+        func runs(from start: Date, to end: Date) async throws -> [RunActivity] { runList }
+    }
+
+    private func observations(_ verified: VerifiedComparisonContext) async -> RetrospectiveObservations {
+        let morning = today.adding(days: -1, calendar: calendar).startDate(in: calendar)
+        var night = DailyMetrics(day: today.adding(days: -1, calendar: calendar), sources: [.appleHealth])
+        night.sleepSeconds = 8 * 3_600
+        night.sleepEnd = morning.addingTimeInterval(7 * 3_600)
+        let run = RunActivity(
+            id: "run", source: .appleHealth, startedAt: morning.addingTimeInterval(12 * 3_600),
+            durationSeconds: 1_800, distanceMeters: 5_000
+        )
+        let loader = TrainingRecordLoader(
+            sources: [Nights(metrics: [night], runList: [run])], activity: [], checkIns: nil,
+            workouts: Workouts(sessions: verified.lifting.map(\.session)), exercises: nil, recordedStrength: nil,
+            routines: nil, progression: nil, cycle: nil
+        )
+        let snapshot = await loader.load(now: now, profile: AthleteProfile(), calendar: calendar)
+        return await snapshot.retrospectiveObservations(
+            profile: AthleteProfile(), runResolution: RunDeduplication.resolve(snapshot.runOriginals, choices: [:]),
+            now: now, calendar: calendar, verified: verified
+        )
+    }
+
+    /// Short sleep on a day is followed by two reps fewer on the first set.
+    private func liftingPairs() -> [LiftingReadinessComparison.Observation] {
+        let lift = UUID()
+        let offsets = (0..<12).map { -80 + 4 * $0 } + (0..<6).map { -26 + 4 * $0 }
+        return offsets.flatMap { offset in
+            [(offset, 5.0, 6), (offset + 1, 8.0, 8)].map { day, sleep, reps in
+                let start = today.adding(days: day, calendar: calendar).startDate(in: calendar)
+                    .addingTimeInterval(12 * 3_600)
+                let target = RecordedExerciseTarget(
+                    sets: [.init(weightKg: 60, reps: 8, targetRPE: 7)], unavailableSetIndices: []
+                )
+                let entry = ExerciseEntry(
+                    exerciseID: lift, sets: [WorkoutSet(weightKg: 60, reps: reps, rpe: 7)],
+                    recordedStrengthTarget: target
+                )
+                let session = StrengthSession(
+                    name: "Lift", startedAt: start, endedAt: start.addingTimeInterval(3_600), entries: [entry]
+                )
+                return LiftingReadinessComparison.Observation(
+                    session: session, entryID: entry.id,
+                    context: .init(equipment: "rack", technique: "full", phase: "build"), contextEligible: true,
+                    readings: [.init(
+                        signal: .sleepHours, value: sleep, availableAt: start.addingTimeInterval(-3_600),
+                        source: DataSourceKind.appleHealth.rawValue
+                    )]
+                )
+            }
+        }
+    }
+
+    private func recoveryDays() -> [PersonalRecoveryResponse.Day] {
+        let key = PersonalRecoveryResponse.Key(
+            source: "garmin", protocolID: "overnight", trainingPhase: "build", cycleContext: "none",
+            fitnessBand: "usual", sleepOpportunity: "usual"
+        )
+        let events = Set((0..<12).map { -85 + 4 * $0 } + (0..<6).map { -24 + 4 * $0 })
+        return (-90 ..< 0).map { offset in
+            .init(
+                day: today.adding(days: offset, calendar: calendar), key: key,
+                exposure: events.contains(offset) ? .familiarRun : nil, confirmedRest: !events.contains(offset),
+                rmssd: events.contains(offset - 1) ? 45 : 50, pulse: 60
+            )
+        }
+    }
+
+    @Test func withoutVerifiedContextLiftingAndRecoveryStayAbsent() async {
+        let result = await observations(.init())
+        #expect(result.entries.map(\.series) == RetrospectiveObservations.Series.allCases)
+        #expect(result.entries[0].outcome == .absent(.noHistory))
+        #expect(result.entries[2].outcome == .absent(.contextNotRecorded))
+    }
+
+    @Test func verifiedContextGivesDatedPairsAndVariation() async throws {
+        let result = await observations(.init(lifting: liftingPairs(), recovery: recoveryDays()))
+        guard case let .observed(lifting) = result.entries[0].outcome,
+              case let .observed(recovery) = result.entries[2].outcome
+        else {
+            Issue.record("Expected lifting and recovery findings: \(result.entries)")
+            return
+        }
+        let reps = try #require(lifting.first)
+        #expect(reps.measure == .liftingReps)
+        #expect(reps.earlier.pairs == 12 && reps.recent.pairs == 6)
+        #expect(reps.earlier.median == -2 && reps.recent.spread == -2 ... -2)
+        #expect(reps.earlier.dates.upperBound < reps.recent.dates.lowerBound)
+        let hrv = try #require(recovery.first)
+        #expect(hrv.measure == .hrvAfterRuns)
+        #expect(hrv.earlier.median == -10 && hrv.recent.median == -10)
+        #expect(hrv.earlier.dates.upperBound < hrv.recent.dates.lowerBound)
+    }
+}
+
+private struct Workouts: WorkoutRepository {
+    let stored: [StrengthSession]
+
+    init(sessions: [StrengthSession]) { stored = sessions }
+    func sessions(from start: Date, to end: Date) async throws -> [StrengthSession] { stored }
+    func save(_ session: StrengthSession) async throws {}
+    func save(_ sessions: [StrengthSession]) async throws {}
+    func deleteSession(id: UUID) async throws {}
+    func containsSession(id: UUID) async throws -> Bool { false }
+    func readableSessions() async throws -> [StrengthSession] { stored }
+}

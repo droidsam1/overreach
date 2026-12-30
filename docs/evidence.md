@@ -2482,6 +2482,10 @@ describes measurement and context limitations. Neither validates the proposed ga
 The [HRV-guided training review](https://doi.org/10.1111/sms.13802) does not establish
 that these retrospective associations improve prescriptions. Reviewed 2026-12-29.
 
+The Recovery detail ([ADR-0081](adr/0081-show-retrospective-recovery-observations.md)) shows a difference
+only when its direction repeats in both periods. That gate is also a heuristic: it does not estimate
+uncertainty, and the detail states that the observations do not show cause.
+
 `RunningRecoveryComparison` contrasts one same-day recovery signal instead of the specification's prior-day
 training dose. Its 2% pause limit, two familiarisation runs, 15% duration, 5 °C, 0.5 effort and 5 bpm
-tolerances are also product heuristics without validated thresholds. It is descriptive and not displayed.
+tolerances are also product heuristics without validated thresholds. It is descriptive only.

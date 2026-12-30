@@ -86,6 +86,8 @@ public enum LiftingReadinessComparison {
         public let eligibleExposed: Int
         public let eligibleReference: Int
         public let pairs: Int
+        /// First and last start time of the matched sessions; nil without a pair.
+        public let dates: ClosedRange<Date>?
         /// Exposed minus reference, in completed reps and reported RPE respectively.
         public let repDifferences: Spread
         public let effortDifferences: Spread
@@ -175,6 +177,7 @@ public enum LiftingReadinessComparison {
         var usedReadings = Set<Date>()
         var reps: [Double] = []
         var effort: [Double] = []
+        var times: [Date] = []
         for pair in possible {
             guard !used.contains(pair.left.session.id), !used.contains(pair.right.session.id),
                   pair.left.readingTime != pair.right.readingTime,
@@ -184,14 +187,17 @@ public enum LiftingReadinessComparison {
             usedReadings.insert(pair.right.readingTime)
             used.insert(pair.left.session.id)
             used.insert(pair.right.session.id)
+            times += [pair.left.session.startedAt, pair.right.session.startedAt]
             reps.append(Double(pair.left.reps - pair.right.reps))
             if let leftEffort = pair.left.rpe, let rightEffort = pair.right.rpe {
                 effort.append(leftEffort - rightEffort)
             }
         }
         for candidate in candidates where !used.contains(candidate.session.id) { reject(.unmatched) }
+        let dates = times.min().flatMap { first in times.max().map { first...$0 } }
         return Result(eligibleExposed: exposed.count, eligibleReference: reference.count, pairs: reps.count,
-                      repDifferences: spread(reps), effortDifferences: spread(effort), exclusions: excluded)
+                      dates: dates, repDifferences: spread(reps), effortDifferences: spread(effort),
+                      exclusions: excluded)
     }
 
     private static func candidate(

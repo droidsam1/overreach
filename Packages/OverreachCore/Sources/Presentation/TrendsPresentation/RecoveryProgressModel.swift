@@ -13,15 +13,11 @@ public final class RecoveryProgressModel {
     public typealias RunningSegmentLoader =
         @Sendable ([RunActivity]) async -> [ComparableRunningHeartRate.Segment]
 
-    /// The sections of the screen. Today opens `.recovery` directly and Plan opens `.progress`.
-    public enum Section: String, Hashable, Sendable, CaseIterable {
-        case recovery, recentLoad, progress
-    }
-
     public private(set) var readings: [RecoveryReading] = []
     /// Usual sleep and training times with their observations; `nil` until there is enough data (ADR-0045).
     public private(set) var sleepTiming: SleepTimingCard?
     public private(set) var personalRunHRV: PersonalRunHRVCard?
+    public private(set) var observations: RecoveryObservationsCard?
     /// The last 7 nights of sleep duration; `nil` without a valid night.
     public private(set) var weeklySleep: WeeklySleepCard?
     private let diagnostics: any DiagnosticSink
@@ -453,10 +449,14 @@ public final class RecoveryProgressModel {
         performanceInputs = await makePerformanceInputs(
             runs: runs, now: now, profile: profile, snapshot: snapshot, record: record
         )
+        let retrospective = await snapshot.retrospectiveObservations(
+            profile: profile, runResolution: runResolution, now: now, calendar: calendar, runWeather: runWeather
+        )
         guard activeLoad == loadID else {
             await trace.record(.trendsLoad, .cancelled)
             return
         }
+        observations = RecoveryObservationsCard(retrospective, format: format, calendar: calendar)
         let readiness = ReadinessAssessment.assess(
             today: today, history: record.metrics, checkIn: snapshot.checkIn, profile: profile, cycle: record.cycle,
             settings: readinessSettings, calendar: calendar
