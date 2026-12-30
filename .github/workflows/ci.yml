@@ -10,6 +10,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scope:
+    name: Change scope
+    runs-on: ubuntu-latest
+    outputs:
+      apple: ${{ steps.scope.outputs.apple }}
+      ui: ${{ steps.scope.outputs.ui }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the diff is taken against the PR base
+      - name: Decide which macOS jobs this change needs
+        id: scope
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 scripts/ci_scope.py --event "$GITHUB_EVENT_NAME" --base "${BASE_REF:+origin/$BASE_REF}"
+
   repository:
     name: Repository rules and translations
     runs-on: ubuntu-latest
@@ -54,6 +70,9 @@ jobs:
 
   apple:
     name: Kit tests, lint and app build (macOS)
+    needs: scope
+    # Runs unless the scope job said no, so a failed scope job cannot skip it (a skipped required check passes).
+    if: ${{ !cancelled() && needs.scope.outputs.apple != 'false' }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -78,9 +97,9 @@ jobs:
         run: xcodegen generate
       - name: Check generated local network usage description
         run: /usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' App/Info.plist | grep -q .
-      - name: Build app (simulator, unsigned)
+      - name: Build app and UI tests (simulator, unsigned)
         run: |
-          xcodebuild build \
+          xcodebuild build-for-testing \
             -project App/Overreach.xcodeproj \
             -derivedDataPath build \
             -scheme Overreach \
@@ -90,13 +109,28 @@ jobs:
         id: ui-tests
         env:
           UI_SIMULATOR_NAME: iPhone 16
+          UI_TEST_WITHOUT_BUILDING: "1"  # the build step above already built the app and the tests
         run: bash scripts/test-ui.sh
-      - name: Upload UI test results
-        # Also on success: the accessibility findings are only attached to this bundle.
+      - name: Export capture attachments
+        if: always() && steps.ui-tests.outcome != 'skipped'
+        run: |
+          if [ -d build/UITests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/captures
+          fi
+      - name: Upload UI test captures
         if: always() && steps.ui-tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: ui-test-results
+          path: |
+            build/captures
+            build/ui-environment.txt
+          if-no-files-found: ignore
+      - name: Upload full result bundle
+        if: failure() && steps.ui-tests.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-xcresult
           # Two paths keep the .xcresult folder name inside the artifact.
           path: |
             build/UITests.xcresult
@@ -109,6 +143,8 @@ jobs:
 
   accessibility:
     name: Accessibility audit (iPhone 16)
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.ui != 'false' }}
     runs-on: macos-15
     timeout-minutes: 90
     steps:
@@ -124,12 +160,31 @@ jobs:
         id: audit
         env:
           UI_SIMULATOR_NAME: iPhone 16
-        run: bash scripts/test-ui.sh OverreachUITests/AccessibilityAuditUITests
-      - name: Upload accessibility results
+        # The two extreme configurations; accessibility-audit.yml runs all four every night.
+        run: >-
+          bash scripts/test-ui.sh
+          OverreachUITests/AccessibilityAuditUITests/testSeededScreensLightDefault
+          OverreachUITests/AccessibilityAuditUITests/testSeededScreensDarkAccessibilityText
+      - name: Export capture attachments
+        if: always() && steps.audit.outcome != 'skipped'
+        run: |
+          if [ -d build/UITests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/captures
+          fi
+      - name: Upload accessibility captures
         if: always() && steps.audit.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: accessibility-audit-iphone-16
+          path: |
+            build/captures
+            build/ui-environment.txt
+          if-no-files-found: ignore
+      - name: Upload full result bundle
+        if: failure() && steps.audit.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-audit-iphone-16-xcresult
           path: |
             build/UITests.xcresult
             build/ui-environment.txt

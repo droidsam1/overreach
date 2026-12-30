@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# Run the full iOS UI suite or a single XCTest class/method. Run from the repository root.
+# Run the full iOS UI suite or the given XCTest classes/methods. Run from the repository root.
+# With UI_TEST_WITHOUT_BUILDING=1 it runs the products of an earlier `xcodebuild build-for-testing` in build/.
 set -euo pipefail
 
 selection=()
 if (( $# > 0 )); then
-    if (( $# != 1 )) || [[ ! $1 =~ ^OverreachUITests/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)?$ ]]; then
-        echo 'Expected OverreachUITests/ClassName or OverreachUITests/ClassName/testMethod.' >&2
-        exit 2
-    fi
-    selection+=("-only-testing:$1")
+    for test in "$@"; do
+        if [[ ! $test =~ ^OverreachUITests/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)?$ ]]; then
+            echo 'Expected OverreachUITests/ClassName or OverreachUITests/ClassName/testMethod.' >&2
+            exit 2
+        fi
+        selection+=("-only-testing:$test")
+    done
 else
     # Visual review is an explicit workflow, not part of the behavioral regression suite on every PR.
     selection+=("-skip-testing:OverreachUITests/VisualBaselineUITests")
@@ -44,7 +47,11 @@ xcrun simctl status_bar "$simulator" override --time '9:41' --dataNetwork wifi -
     echo 'Locale: en_US; language: en; text size and appearance: per attachment metadata'
     date -u '+Capture run: %Y-%m-%dT%H:%M:%SZ'
 } > build/ui-environment.txt
-exec xcodebuild test \
+action=test
+if [[ ${UI_TEST_WITHOUT_BUILDING:-} == 1 ]]; then
+    action=test-without-building
+fi
+exec xcodebuild "$action" \
     -project App/Overreach.xcodeproj \
     -derivedDataPath build \
     -resultBundlePath "$result_bundle_path" \
