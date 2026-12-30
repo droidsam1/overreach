@@ -57,6 +57,12 @@ A new evidence review (`docs/evidence.md`: `cycle-phase-baselines`, `cycle-phase
   (`hrvMayReflectCycle`) and a widened luteal resting-HR threshold apply.
 - Hormonal contraception and menopause keep the overall baseline.
 
+## Update 2026-12-29 — extended
+
+[ADR-0078](0078-cycle-log-prediction-and-regularity.md) (cycle log, prediction, ovulation and fertile window) and
+[ADR-0079](0079-cycle-insights-and-advice.md) (insights and advice) replace the "we do not build a cycle tracker" part
+of §3, §5's personal-pattern rule (now 4 cycles, no target change) and the "never estimates ovulation or fertility" part of the 2026-11-20 update. §1 stands.
+
 ## References
 
 - Colenso-Semple LM et al. *Front Sports Act Living* 2023;5:1054542. doi:10.3389/fspor.2023.1054542

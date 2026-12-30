@@ -1,6 +1,8 @@
 # Cycle-aware training
 
-The app includes cycle tracking, phase estimation and phase-aware baselines. This design also records
+The app includes phase estimation from Apple Health flow and phase-aware baselines; manual period entry and
+symptom logging are not built (decided in [ADR-0078](../adr/0078-cycle-log-prediction-and-regularity.md) and
+[ADR-0079](../adr/0079-cycle-insights-and-advice.md)). This design also records
 proposals for later work. See ADR-0009 for the decision and evidence.
 
 ## Principle
@@ -71,6 +73,8 @@ public struct CyclePhaseEstimate: Hashable, Sendable {
   - **late luteal**: `N − 5 … N − 1`.
   No ovulatory window: a calendar cannot place ovulation (± several days), and the app never shows ovulation
   or fertility. `CyclePhase.ovulatory` stays in the enum for a future LH-test source and is not produced.
+  This is the current behaviour; [ADR-0078](../adr/0078-cycle-log-prediction-and-regularity.md) §5 adds an
+  LH-anchored estimate and fertile window.
 - Confidence is **high** only with ≥ 2 complete cycles, all of the last 6 within 21–35 days, a spread
   (max − min) ≤ 7 days and today ≤ `N + 3`. Otherwise **low**, and a low estimate is shown as context at most;
   no rule uses it.
@@ -83,7 +87,7 @@ public struct CyclePhaseEstimate: Hashable, Sendable {
 | 0 — Foundation | Domain types above and `CycleSource` protocol. ADR-0009. No behaviour. |
 | 1 — v0.1 | Progression engine takes an optional context parameter so phase 2 does not change signatures. |
 | 2 — v0.2 | `HealthKitSource` implements `CycleSource` (`menstrualFlow` + symptom types; Garmin's cycle endpoint later). Today asks the tracking mode in context (ADR-0041); Settings → Training profile edits sex and mode. Check-in: "period started today" + symptoms. `CyclePhaseEstimator`. **Phase-aware HRV / resting HR baselines** for the readiness light and deload signals. |
-| 3 — Intelligence | Report includes phase, cycle day and symptoms (opt-in). Symptom-driven autoregulation. Running: luteal phase raises HR at a given pace and heat strain, so HR-based run load is read with that context. Personal per-phase analysis after ≥ 3 cycles. |
+| 3 — Intelligence | Report includes phase, cycle day and symptoms (opt-in). Symptom-driven autoregulation. Running: luteal phase raises HR at a given pace and heat strain, so HR-based run load is read with that context. Personal per-phase analysis after ≥ 4 cycles (ADR-0079). |
 | Later — Nutrition | New `NutritionSource` + `FeatureNutrition` modules. Energy availability first; protein high end of 1.4–2.2 g/kg/day in luteal; carbohydrates matched to training load in every phase. |
 
 ## Phase-aware baselines (phase 2)
@@ -152,10 +156,9 @@ counted towards stall detection. The reason shown names the symptom, not the pha
 
 ## Personal pattern detection (phase 3)
 
-After ≥ 3 cycles with training in several phases, compare per-phase e1RM at matched loads, RPE at matched
-loads and run HR at matched pace. Only a consistent difference (e.g. > 3 % e1RM, same direction in ≥ 3
-cycles) produces an insight such as *"Your bench RPE is ~0.5 higher in the late luteal phase; targets on
-those days use RPE."* Otherwise nothing is shown.
+[ADR-0079](../adr/0079-cycle-insights-and-advice.md) sets the rule (`cycle-personal-patterns`): logged-event
+windows, at least 4 cycles, a minimum difference per outcome in all of 4 or all but one of 5–6, and a shuffled-label replay
+before shipping. A pattern is shown as an observation and changes no target.
 
 ## Privacy
 

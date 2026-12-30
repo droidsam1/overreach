@@ -228,6 +228,7 @@ public struct TodayView: View {
             }
             .onChange(of: model.sectionHintCandidates) { model.updateSectionHints() }
             .task(id: scenePhase) { if scenePhase == .active { await reload() } }
+            .task { await model.observeGarminUpdates() }
             .task { await forecastModel?.load() }
             .refreshable { await reload() }
         }

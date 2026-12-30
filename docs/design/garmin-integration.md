@@ -400,9 +400,9 @@ Steps 1–4 are the shippable unit for phase 2 (v0.2). `ReleaseNotes.all` gets a
 
 ### Known limitations and corner cases
 
-- **First sync during Today's load.** `GarminService` syncs when metrics are read and the last sync is older than
-  30 minutes, so a launch after a long time can wait for a few requests before Today shows data. Errors are
-  swallowed there and shown in Settings.
+- **Cached reads and sync.** Reads return saved data immediately while a due sync runs separately. Today reloads
+  when the sync completes. With no cache, reads wait for the first sync and report failures where the source
+  supports errors. Failed automatic syncs wait five minutes before retrying.
 - **"Range too long" is not split again.** Requests follow the documented limits; if Garmin lowers one, a 400 stops
   that sync (reported as "Garmin isn't answering") until the limit in `GarminEndpoint` is updated.
 - **Rate limits are unpublished.** The client spaces requests and retries at most twice, then stops the sync.

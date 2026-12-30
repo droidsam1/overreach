@@ -95,3 +95,8 @@ public protocol GarminAccount: Sendable {
     /// Forgets the key and the token. Data already imported stays.
     func disconnect() async
 }
+
+/// Signals that Garmin data has been refreshed on the device.
+public protocol GarminDataUpdates: Sendable {
+    func updates() async -> AsyncStream<Void>
+}
