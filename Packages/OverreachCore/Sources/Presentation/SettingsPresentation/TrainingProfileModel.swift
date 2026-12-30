@@ -14,7 +14,7 @@ public final class TrainingProfileModel {
     public var goalKind: TrainingGoal.Kind?
     public var sex: BiologicalSex? {
         didSet {
-            if sex != oldValue && (sex == .male || sex == .unspecified) { cycleTracking = .off }
+            if sex != oldValue && sex == .male { cycleTracking = .off }
         }
     }
     public var cycleTracking: CycleTrackingMode = .off
@@ -32,7 +32,7 @@ public final class TrainingProfileModel {
 
     public var isLoaded: Bool { original != nil }
     public var canSave: Bool { isLoaded && !isSaving }
-    public var showsCycleTracking: Bool { sex == .female || sex == nil }
+    public var showsCycleTracking: Bool { sex != .male }
     public var asksAboutLastPeriod: Bool { showsCycleTracking && cycleTracking == .menopause }
     public var showsWalkDetails: Bool { walkingRoutine.hasDog || (walkingRoutine.usualWalksPerDay ?? 0) > 0 }
 

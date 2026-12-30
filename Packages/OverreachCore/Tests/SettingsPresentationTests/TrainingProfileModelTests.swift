@@ -96,4 +96,19 @@ struct TrainingProfileModelTests {
         model.sex = .male
         #expect(!model.asksAboutLastPeriod)
     }
+
+    @Test func onlyMaleHidesAndTurnsOffCycleTracking() async throws {
+        let store = TestStore()
+        try await store.save(AthleteProfile(sex: .female, cycleTracking: .naturalCycle))
+        let model = TrainingProfileModel(profiles: store)
+        await model.load()
+
+        model.sex = .unspecified
+        #expect(model.showsCycleTracking && model.cycleTracking == .naturalCycle)
+        #expect(await model.save())
+        #expect(try await store.profile().cycleTracking == .naturalCycle)
+
+        model.sex = .male
+        #expect(!model.showsCycleTracking && model.cycleTracking == .off)
+    }
 }

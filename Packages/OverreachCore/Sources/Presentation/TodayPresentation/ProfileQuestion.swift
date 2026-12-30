@@ -39,7 +39,7 @@ public enum ProfileQuestion: String, Codable, CaseIterable, Sendable {
         switch self {
         case .cycleTracking:
             // Only people who never said anything about their sex: "female" was asked about the cycle in the
-            // setup, "male" and "prefer not to say" have nothing to answer.
+            // setup, "male" has nothing to answer, and "prefer not to say" can turn it on in the training profile.
             facts.profile.sex == nil && facts.profile.cycleTracking == .off && facts.hasRecoveryReadings
         case .lastPeriod:
             facts.profile.sex != .male && facts.profile.cycleTracking == .menopause
