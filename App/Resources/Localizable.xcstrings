@@ -5551,6 +5551,40 @@
         }
       }
     },
+    "Comparable preceding period: {1} working sets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodo anterior comparable: {1} series efectivas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Período anterior comparable: {1} series efectivas."
+          }
+        }
+      }
+    },
+    "Comparable preceding set count: unknown.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número anterior de series comparables: desconocido."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número anterior de series comparables: descoñecido."
+          }
+        }
+      }
+    },
     "Comparable race results are unavailable.": {
       "extractionState": "manual",
       "localizations": {
@@ -11803,6 +11837,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calibra a primeira serie: escolle unha carga ou dificultade conservadora e axusta as repeticións e o esforzo."
+          }
+        }
+      }
+    },
+    "First-set returns cannot show that a deload caused a change.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los retornos de la primera serie no demuestran que la descarga causara un cambio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os retornos da primeira serie non demostran que a descarga causase un cambio."
           }
         }
       }
@@ -22342,6 +22393,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saída suave opcional e coñecida: {1} min."
+          }
+        }
+      }
+    },
+    "Optional feedback: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valoración opcional: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valoración opcional: {1}."
           }
         }
       }
@@ -44344,6 +44412,23 @@
         }
       }
     },
+    "{1} returns: {2} matched, {3} more reps, {4} same, {5} fewer, {6} missing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, retornos: {2} comparables, {3} con más repeticiones, {4} iguales, {5} con menos, {6} sin datos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}, retornos: {2} comparables, {3} con máis repeticións, {4} iguais, {5} con menos, {6} sen datos."
+          }
+        }
+      }
+    },
     "{1} runs · {2} km": {
       "extractionState": "manual",
       "localizations": {
@@ -45377,6 +45462,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}: sen rexistros nos últimos {2} días."
+          }
+        }
+      }
+    },
+    "{1}: proposed {2} of usual sets, logged {3} working sets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}: se propuso el {2} de las series habituales, se registraron {3} series efectivas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}: propúxose o {2} das series habituais, rexistráronse {3} series efectivas."
           }
         }
       }

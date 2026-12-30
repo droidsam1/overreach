@@ -56,6 +56,32 @@ public struct DeloadFollowUpCard: Hashable, Sendable {
             rows.append(L10n.text("Running records could not be read."))
         }
         rows.append(L10n.text("Counts describe available logs, not all training or life stress."))
+        for lift in assessment.returns.lifts {
+            let result = lift.result
+            rows.append(L10n.format(
+                "{1} returns: {2} matched, {3} more reps, {4} same, {5} fewer, {6} missing.",
+                lift.name, result.matched, result.improved, result.unchanged, result.worse, result.missing
+            ))
+        }
+        for week in assessment.returns.weeks {
+            let plan = week.record.forLifeStress == true ? DeloadPlan.stressAware : .standard
+            let date = week.record.start.startDate(in: calendar).formatted(style)
+            rows.append(L10n.format(
+                "{1}: proposed {2} of usual sets, logged {3} working sets.",
+                date, format.number(plan.setMultiplier * 100) + " %", week.logged.workingSets
+            ))
+            if let reference = week.reference {
+                rows.append(L10n.format("Comparable preceding period: {1} working sets.", reference.workingSets))
+            } else {
+                rows.append(L10n.text("Comparable preceding set count: unknown."))
+            }
+            if let answer = week.record.followUp?.answer {
+                rows.append(L10n.format("Optional feedback: {1}.", Self.title(answer)))
+            }
+        }
+        if !assessment.returns.lifts.isEmpty {
+            rows.append(L10n.text("First-set returns cannot show that a deload caused a change."))
+        }
         details = rows
         rationale = L10n.text(
             "Your answer adds context. Logs and feelings cannot show that the easier week caused recovery."

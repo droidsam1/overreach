@@ -1,0 +1,151 @@
+import Domain
+import Foundation
+
+/// Descriptive returns after explicitly accepted weeks. No response changes a recommendation.
+public enum DeloadReturnComparison {
+    public struct Result: Hashable, Sendable {
+        public let exerciseID: UUID
+        public let matched: Int
+        public let improved: Int
+        public let unchanged: Int
+        public let worse: Int
+        public let missing: Int
+        public let matchedStarts: [CalendarDay]
+
+        /// One return cannot describe a typical response.
+        public var eligible: Bool { matched >= 2 }
+    }
+
+    private struct Counts {
+        var better = 0
+        var same = 0
+        var worse = 0
+        var missing = 0
+        var used: Set<UUID> = []
+        var starts: [CalendarDay] = []
+    }
+
+    private struct Context {
+        let records: [DeloadRecord]
+        let accepted: [DeloadRecord]
+        let sessions: [StrengthSession]
+        let checkIns: [CheckIn]
+        let today: CalendarDay
+        let calendar: Calendar
+    }
+
+    private struct Exposure {
+        let session: StrengthSession
+        let target: RecordedExerciseTarget.Set
+        let reps: Int
+    }
+
+    /// The 14-day search window and two-return floor are descriptive product heuristics.
+    public static func compare(
+        records: [DeloadRecord], sessions: [StrengthSession], checkIns: [CheckIn] = [],
+        through now: Date, calendar: Calendar
+    ) -> [Result] {
+        let today = CalendarDay(now, calendar: calendar)
+        let cutoff = today.adding(days: -90, calendar: calendar)
+        let accepted = records.filter {
+            $0.start >= cutoff && $0.days > 0 && $0.followUp?.acceptedOn == $0.start
+                && $0.start.adding(days: $0.days, calendar: calendar) <= today
+        }.sorted { $0.start < $1.start }
+        var seen = Set<UUID>()
+        let completed = sessions.filter {
+            $0.isCompleted(through: now) && seen.insert($0.id).inserted
+        }.sorted { $0.startedAt < $1.startedAt }
+        let context = Context(records: records, accepted: accepted, sessions: completed, checkIns: checkIns,
+                              today: today, calendar: calendar)
+        var counts: [UUID: Counts] = [:]
+        for index in accepted.indices {
+            accumulate(index, context: context, counts: &counts)
+        }
+        return counts.map { id, count in
+            Result(exerciseID: id, matched: count.better + count.same + count.worse,
+                   improved: count.better, unchanged: count.same, worse: count.worse, missing: count.missing,
+                   matchedStarts: count.starts)
+        }.sorted { $0.exerciseID.uuidString < $1.exerciseID.uuidString }
+    }
+
+    private static func accumulate(_ index: Int, context: Context, counts: inout [UUID: Counts]) {
+        let record = context.accepted[index]
+        let calendar = context.calendar
+        let end = record.start.adding(days: record.days, calendar: calendar)
+        let lower = record.start.adding(days: -14, calendar: calendar)
+        let tomorrow = context.today.adding(days: 1, calendar: calendar)
+        let nextStart = context.accepted.dropFirst(index + 1).first?.start ?? tomorrow
+        let upper = min(nextStart, min(tomorrow,
+                                       end.adding(days: 14, calendar: calendar)))
+        guard !overlaps(index, context: context), !context.checkIns.contains(where: {
+            $0.day >= lower && $0.day < upper && ($0.isSick || $0.exerciseWarningSigns == true
+                || $0.localizedPain != nil || $0.reportsLifeStress == true
+                || $0.deviationCause?.isExplanation == true)
+        }) else { return }
+        func day(_ session: StrengthSession) -> CalendarDay { CalendarDay(session.startedAt, calendar: calendar) }
+        let outside = context.sessions.filter { session in
+            !context.records.contains { $0.contains(day(session), calendar: calendar) }
+        }
+        let before = outside.filter { day($0) >= lower && day($0) < record.start }
+        let after = outside.filter { day($0) >= end && day($0) < upper }
+        let reduced = context.sessions.filter { day($0) >= record.start && day($0) < end }
+        for id in Set(before.flatMap(\.entries).map(\.exerciseID)) {
+            guard let prior = before.reversed().first(where: { fullCandidate(id, in: $0) }),
+                  let baseline = exposure(id, in: prior) else { continue }
+            let next = after.first { fullCandidate(id, in: $0) }.flatMap { exposure(id, in: $0) }
+            let loggedReduction = reduced.contains { session in
+                guard session.source == baseline.session.source, session.rotationCap == nil else { return false }
+                return session.entries.contains {
+                    $0.exerciseID == id && $0.targetForReview?.isReducedDay == true
+                        && $0.targetForReview?.differentEquipment == false && $0.sets.contains(where: \.isWorking)
+                }
+            }
+            var count = counts[id, default: Counts()]
+            if loggedReduction, let next, baseline.session.source == next.session.source,
+               baseline.target == next.target, !count.used.contains(baseline.session.id),
+               !count.used.contains(next.session.id) {
+                count.used.insert(baseline.session.id)
+                count.used.insert(next.session.id)
+                count.starts.append(record.start)
+                if next.reps > baseline.reps {
+                    count.better += 1
+                } else if next.reps == baseline.reps {
+                    count.same += 1
+                } else {
+                    count.worse += 1
+                }
+            } else {
+                count.missing += 1
+            }
+            counts[id] = count
+        }
+    }
+
+    private static func overlaps(_ index: Int, context: Context) -> Bool {
+        let record = context.accepted[index]
+        let end = record.start.adding(days: record.days, calendar: context.calendar)
+        return context.accepted.enumerated().contains { otherIndex, other in
+            otherIndex != index && other.start < end
+                && other.start.adding(days: other.days, calendar: context.calendar) > record.start
+        }
+    }
+
+    private static func fullCandidate(_ id: UUID, in session: StrengthSession) -> Bool {
+        session.entries.contains { $0.exerciseID == id && $0.targetForReview?.isReducedDay != true }
+    }
+
+    private static func exposure(_ id: UUID, in session: StrengthSession) -> Exposure? {
+        let entries = session.entries.filter { $0.exerciseID == id }
+        guard entries.count == 1, let entry = entries.first, entry.countsForProgression,
+              let target = entry.targetForReview, target.isReducedDay == false,
+              !target.differentEquipment, target.unavailableSetIndices.isEmpty, session.rotationCap == nil,
+              let planned = target.sets.first, target.startingSets.map({ $0.first == planned }) ?? true,
+              let load = planned.weightKg, load.isFinite, load > 0, planned.reps > 0,
+              (1...10).contains(planned.targetRPE),
+              let set = entry.sets.first(where: \.isWorking), set.kind == .working,
+              target.performedSetIDs.map({ $0[0] == set.id }) ?? true,
+              let actual = set.weightKg, StrengthPerformance.sameLoad(actual, load),
+              let reps = set.reps, reps > 0 else { return nil }
+        return Exposure(session: session, target: planned, reps: reps)
+    }
+}
