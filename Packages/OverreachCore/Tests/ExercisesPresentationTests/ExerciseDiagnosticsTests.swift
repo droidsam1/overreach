@@ -37,4 +37,15 @@ struct ExerciseDiagnosticsTests {
         await brokenSettings.load()
         #expect(await journal.outcomes(.exerciseSettingsLoad) == [.empty, .cancelled])
     }
+    @Test func failedExerciseSaveIsRecorded() async {
+        let store = TestStore()
+        let journal = ExerciseJournal()
+        let list = ExercisesModel(workouts: store, exercises: store, progression: store, routines: store,
+                                  diagnostics: journal)
+        await store.setFailing(true)
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell)
+        #expect(await list.saveExercise(exercise) == false)
+        #expect(await journal.outcomes(.exerciseSave) == [.failed(reason: .persistence)])
+    }
+
 }

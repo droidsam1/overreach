@@ -453,7 +453,10 @@ public final class RecoveryProgressModel {
         performanceInputs = await makePerformanceInputs(
             runs: runs, now: now, profile: profile, snapshot: snapshot, record: record
         )
-        guard activeLoad == loadID else { return }
+        guard activeLoad == loadID else {
+            await trace.record(.trendsLoad, .cancelled)
+            return
+        }
         let readiness = ReadinessAssessment.assess(
             today: today, history: record.metrics, checkIn: snapshot.checkIn, profile: profile, cycle: record.cycle,
             settings: readinessSettings, calendar: calendar

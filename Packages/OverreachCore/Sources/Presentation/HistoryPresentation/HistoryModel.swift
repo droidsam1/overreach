@@ -34,7 +34,7 @@ public final class HistoryModel {
     private var rotationAdjustments: [RotationAdjustment] = []
     private let progression: (any ProgressionSettingsRepository)?
     private let recordedStrength: (any RecordedStrengthSource)?
-    private let activitySources: [any ActivitySource]
+    let activitySources: [any ActivitySource]
     private let companionAnswers: DogWalkAnswers
     private let dogRunAnswers: DogRunAnswers
     private var walkingRoutine = WalkingRoutine()
@@ -176,7 +176,8 @@ public final class HistoryModel {
             walkingRoutine = profile.walkingRoutine
             calendar.restDays = Set(profile.restDays)
         }
-        walks = await loadedWalks
+        let walkReading = await loadedWalks
+        walks = walkReading.walks
         walkLines = EverydayMovement.removingDuplicateWalks(walks).map { walk in
             let sources = Set(CompanionWalkMatching.answerKeys(for: walk, among: walks).map(\.source))
             return HistoryWalk(walk, sources: sources.sorted { $0.rawValue < $1.rawValue },
@@ -193,25 +194,13 @@ public final class HistoryModel {
         resolveRuns()
         errorMessage = failed ? L10n.text("Could not load your history.") : nil
         runWarning = runReadings.warning()
-        let incomplete = failed || !runReadings.failedSources.isEmpty
+        let incomplete = failed || walkReading.failed || !runReadings.failedSources.isEmpty
         let hasRecords = !summaries.isEmpty || !walks.isEmpty || !cardioLines.isEmpty
             || !runOriginals.isEmpty || !recordings.isEmpty
-        await attempt.finish(Task.isCancelled ? .cancelled : incomplete
-            ? (catalogRead || !failed || runReadings.didRead || hasRecords
-                ? .partial : .failed(reason: .unavailable)) : (hasRecords ? .succeeded : .empty))
-    }
-    private func loadWalks(from start: Date, to now: Date) async -> [WalkBout] {
-        let calendar = calendar.calendar
-        let range = CalendarDay(start, calendar: calendar)...CalendarDay(now, calendar: calendar)
-        var walks: [WalkKey: WalkBout] = [:]
-        for source in activitySources {
-            let days = (try? await source.dailyActivity(in: range)) ?? []
-            for walk in days.flatMap(\.walks) where walk.start >= start && walk.start <= now {
-                guard walk.durationSeconds.isFinite, walk.durationSeconds > 0 else { continue }
-                walks[WalkKey(walk)] = walk
-            }
-        }
-        return walks.values.sorted { ($0.start, $0.source.rawValue) < ($1.start, $1.source.rawValue) }
+        await attempt.finish(Self.historyLoadOutcome(
+            incomplete: incomplete, didRead: catalogRead || !failed || runReadings.didRead || hasRecords,
+            hasRecords: hasRecords
+        ))
     }
 
     public var walkCompanionDetails: [WalkKey: HistoryWalkCompanion] {

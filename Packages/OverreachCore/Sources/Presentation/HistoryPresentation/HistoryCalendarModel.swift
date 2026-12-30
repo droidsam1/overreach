@@ -307,7 +307,10 @@ public final class HistoryCalendarModel {
 
         if let reporting = workouts as? any UnreadableRecordReporting {
             let count = try? await reporting.unreadableRecordCount()
-            guard activeLoad == loadID else { return }
+            guard activeLoad == loadID else {
+                await attempt.finish(.cancelled)
+                return
+            }
             storageWarning = StoredRecordWarning.message(count: count ?? 0)
         }
 
@@ -342,7 +345,10 @@ public final class HistoryCalendarModel {
             }
         }
         let (runResults, cardioReading) = await (loadedRuns, loadedCardio)
-        guard activeLoad == loadID else { return }
+        guard activeLoad == loadID else {
+            await attempt.finish(.cancelled)
+            return
+        }
         sessions = loadedSessions ?? []
         sessionsFailed = loadedSessions == nil
         steps = loadedSteps

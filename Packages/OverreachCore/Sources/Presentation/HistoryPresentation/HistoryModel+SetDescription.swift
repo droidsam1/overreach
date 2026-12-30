@@ -4,6 +4,12 @@ import Foundation
 import PresentationKit
 
 extension HistoryModel {
+    static func historyLoadOutcome(incomplete: Bool, didRead: Bool, hasRecords: Bool) -> DiagnosticOutcome {
+        if Task.isCancelled { return .cancelled }
+        if incomplete { return didRead ? .partial : .failed(reason: .unavailable) }
+        return hasRecords ? .succeeded : .empty
+    }
+
     static func describe(_ set: WorkoutSet, format: Format) -> String {
         var parts: [String] = []
         if let weight = set.weightKg { parts.append(format.weight(weight)) }
