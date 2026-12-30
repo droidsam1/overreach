@@ -26,7 +26,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 
 ## Ready to implement
 
-14. [#1010](https://github.com/droidsam1/overreach/issues/1010) — Recheck the 48 coaching decisions after the fixes.
 18. [#732](https://github.com/droidsam1/overreach/issues/732) — Trace plan and routine operations.
 19. [#733](https://github.com/droidsam1/overreach/issues/733) — Trace History, Exercises and Trends failures.
 20. [#734](https://github.com/droidsam1/overreach/issues/734) — Trace imports, backup and restore.

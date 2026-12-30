@@ -1,5 +1,7 @@
 # Which training recommendations should change?
 
+[Current recheck](coaching-recheck.md) preserves the baseline below.
+
 **Start with the workout target and the reason shown beside it.** Today advises light lifting after five hours of sleep. The first work set still opens at RPE 9. On the other hand, when this same athlete reports heavy legs, the RPE 8 limit reaches the logger and blocks an increase. That pair shows where to look before changing a threshold.
 
 [Review contract](coaching-evals.md#recommendation-quality-reviews) · [Strength](https://github.com/droidsam1/overreach/blob/6b0427086404fc49e4d0de3e1a04fdddc2dcf6df/docs/design/progression-engine.md#strength-and-hypertrophy-replay) · [Running](https://github.com/droidsam1/overreach/blob/6138612ec942cab44a3b8320c6208f2dd420f3ea/docs/running-replay.md) · [Recovery](recovery-replay.md) · [Evidence register](evidence.md)
