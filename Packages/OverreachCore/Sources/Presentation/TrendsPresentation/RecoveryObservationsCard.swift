@@ -23,8 +23,9 @@ public struct RecoveryObservationsCard: Hashable, Sendable {
             Entry(id: entry.series.rawValue, title: text.title(entry.series), lines: text.lines(entry))
         }
         limitation = L10n.text(
-            "These describe your own past records. They do not show cause, predict a session, "
-                + "diagnose anything or change your training advice."
+            "These describe your own past records. A difference shown here may still be chance, and its "
+                + "uncertainty was not formally estimated. They do not show cause, predict a session, diagnose "
+                + "anything or change your training advice."
         )
         evidence = L10n.format("Evidence: {1}", RetrospectiveObservations.evidence.level.displayName)
     }
@@ -45,7 +46,7 @@ private struct ObservationText {
     func lines(_ entry: RetrospectiveObservations.Entry) -> [String] {
         switch entry.outcome {
         case let .absent(absence):
-            [reason(absence, series: entry.series)]
+            [reason(absence, series: entry.series)] + skippedLines(absence)
         case let .observed(findings):
             findings.flatMap { finding in
                 [
@@ -131,8 +132,8 @@ private struct ObservationText {
             L10n.text("Not shown: cycle phase is not confirmed for each run, so runs cannot be matched.")
         case .noSleepTimes: L10n.text("Not shown: there are no recent nights with recorded sleep times.")
         case .inconsistent:
-            L10n.text("Not shown: the earlier and recent periods point in different directions.")
-        case let .tooFewPairs(earlier?, recent?):
+            L10n.text("Not shown: the differences vary too much to tell them from chance in both periods.")
+        case let .tooFewPairs(earlier?, recent?, _):
             L10n.format(
                 "Not shown: {1} earlier and {2} recent matched pairs. At least 12 and 6 are needed.",
                 String(earlier), String(recent)
@@ -141,6 +142,31 @@ private struct ObservationText {
             L10n.text("Not shown: not enough matched pairs. At least 12 earlier and 6 recent ones are needed.")
         case .contextNotRecorded: missingContext(series)
         }
+    }
+
+    private func skippedLines(_ absence: RetrospectiveObservations.Absence) -> [String] {
+        guard case let .tooFewPairs(_, _, skipped) = absence else { return [] }
+        var lines: [String] = []
+        if skipped.noTemperature > 0 {
+            lines.append(L10n.format(
+                "Runs without a stored temperature: {1}. Outdoor runs need one, "
+                    + "and outdoor Apple Health runs never get it.",
+                String(skipped.noTemperature)
+            ))
+        }
+        if skipped.noCheckIn > 0 {
+            lines.append(L10n.format("Runs on days without a check-in: {1}.", String(skipped.noCheckIn)))
+        }
+        if skipped.checkInRuledOut > 0 {
+            lines.append(L10n.format(
+                "Runs ruled out by that day's check-in (illness, pain, warning signs, stress or another cause): {1}.",
+                String(skipped.checkInRuledOut)
+            ))
+        }
+        if skipped.trainedEarlier > 0 {
+            lines.append(L10n.format("Runs after other training that day: {1}.", String(skipped.trainedEarlier)))
+        }
+        return lines
     }
 
     private func missingContext(_ series: RetrospectiveObservations.Series) -> String {

@@ -1,11 +1,21 @@
 import Analytics
 import Domain
 import Foundation
+import TrainingServices
 
 extension RecoveryProgressModel {
     /// The sections of the screen. Today opens `.recovery` directly and Plan opens `.progress`.
     public enum Section: String, Hashable, Sendable, CaseIterable {
         case recovery, recentLoad, progress
+    }
+
+    /// What the charts are drawn from, kept so changing the interval does not read the sources again.
+    struct TrendInputs {
+        let today: CalendarDay
+        let metrics: [DailyMetrics]
+        let rawMetrics: [DailyMetrics]
+        let hrvSeries: HRVSeriesID?
+        let record: TrainingRecord
     }
 
     nonisolated static func loadTracks(

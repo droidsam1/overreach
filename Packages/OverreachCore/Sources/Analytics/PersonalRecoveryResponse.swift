@@ -59,6 +59,7 @@ public enum PersonalRecoveryResponse {
         public let upperQuartile: Double
         /// First and last anchor day of the compared events and their rest controls.
         public let dates: ClosedRange<CalendarDay>
+        public let directions: PairDirections
     }
 
     public struct Comparison: Equatable, Sendable {
@@ -225,6 +226,7 @@ public enum PersonalRecoveryResponse {
             return sorted[low] + (sorted[high] - sorted[low]) * (index - Double(low))
         }
         return Summary(count: sorted.count, medianDifference: quantile(0.5),
-                       lowerQuartile: quantile(0.25), upperQuartile: quantile(0.75), dates: first...last)
+                       lowerQuartile: quantile(0.25), upperQuartile: quantile(0.75), dates: first...last,
+                       directions: PairDirections(values))
     }
 }

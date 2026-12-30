@@ -20,7 +20,9 @@ struct RetrospectiveObservationsTests {
         func runs(from start: Date, to end: Date) async throws -> [RunActivity] { runList }
     }
 
-    private func observations(_ verified: VerifiedComparisonContext) async -> RetrospectiveObservations {
+    private func observations(
+        _ verified: VerifiedComparisonContext, cancelled: Bool = false
+    ) async -> RetrospectiveObservations? {
         let morning = today.adding(days: -1, calendar: calendar).startDate(in: calendar)
         var night = DailyMetrics(day: today.adding(days: -1, calendar: calendar), sources: [.appleHealth])
         night.sleepSeconds = 8 * 3_600
@@ -35,10 +37,15 @@ struct RetrospectiveObservationsTests {
             routines: nil, progression: nil, cycle: nil
         )
         let snapshot = await loader.load(now: now, profile: AthleteProfile(), calendar: calendar)
-        return await snapshot.retrospectiveObservations(
-            profile: AthleteProfile(), runResolution: RunDeduplication.resolve(snapshot.runOriginals, choices: [:]),
-            now: now, calendar: calendar, verified: verified
-        )
+        let task = Task {
+            if cancelled { withUnsafeCurrentTask { $0?.cancel() } }
+            return await snapshot.retrospectiveObservations(
+                profile: AthleteProfile(),
+                runResolution: RunDeduplication.resolve(snapshot.runOriginals, choices: [:]),
+                now: now, calendar: calendar, verified: verified
+            )
+        }
+        return await task.value
     }
 
     /// Short sleep on a day is followed by two reps fewer on the first set.
@@ -87,14 +94,49 @@ struct RetrospectiveObservationsTests {
     }
 
     @Test func withoutVerifiedContextLiftingAndRecoveryStayAbsent() async {
-        let result = await observations(.init())
+        guard let result = await observations(.init()) else {
+            Issue.record("Expected a result")
+            return
+        }
         #expect(result.entries.map(\.series) == RetrospectiveObservations.Series.allCases)
         #expect(result.entries[0].outcome == .absent(.noHistory))
         #expect(result.entries[2].outcome == .absent(.contextNotRecorded))
     }
 
+    @Test func aCancelledReadGivesNoResult() async {
+        #expect(await observations(.init(), cancelled: true) == nil)
+    }
+
+    @Test func theSignGateNeedsMostPairsOnOneSide() {
+        #expect(RetrospectiveObservations.chance(atLeast: 5, of: 6) == 7.0 / 64)
+        #expect(RetrospectiveObservations.chance(atLeast: 9, of: 12) == 299.0 / 4_096)
+        #expect(RetrospectiveObservations.chance(atLeast: 0, of: 12) == 1)
+    }
+
+    /// Under no effect each untied pair falls either way. Enumerates every outcome of both periods exactly.
+    @Test func underNoEffectBothPeriodsRarelyAgree() {
+        func shown(_ successes: Int, _ pairs: Int) -> Bool {
+            RetrospectiveObservations.chance(atLeast: successes, of: pairs) <= 0.11
+        }
+        func rate(of pairs: Int) -> Double {
+            (0...pairs).filter { shown($0, pairs) }.min()
+                .map { RetrospectiveObservations.chance(atLeast: $0, of: pairs) } ?? 0
+        }
+        // Both directions, at the floors and above them.
+        #expect(2 * rate(of: 12) * rate(of: 6) < 0.017)
+        for earlier in 12...60 {
+            for recent in 6...30 {
+                let perFinding = 2 * rate(of: earlier) * rate(of: recent)
+                #expect(perFinding <= 0.0242)
+                // Lifting, running and the two recovery findings together.
+                #expect(4 * perFinding < 0.1)
+            }
+        }
+    }
+
     @Test func verifiedContextGivesDatedPairsAndVariation() async throws {
-        let result = await observations(.init(lifting: liftingPairs(), recovery: recoveryDays()))
+        let context = VerifiedComparisonContext(lifting: liftingPairs(), recovery: recoveryDays())
+        let result = try #require(await observations(context))
         guard case let .observed(lifting) = result.entries[0].outcome,
               case let .observed(recovery) = result.entries[2].outcome
         else {

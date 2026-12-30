@@ -101,6 +101,8 @@ public protocol WeatherSource: Sendable {
     /// The provider answering requests, for attribution and limitations.
     func provider() async -> WeatherProvider
     func historical(for area: WeatherArea, at date: Date) async -> WeatherHour?
+    /// The stored hour for `area` at `date`, without any request. Nil when none is stored.
+    func cachedHistorical(for area: WeatherArea, at date: Date) async -> WeatherHour?
     func forecast(for area: WeatherArea) async -> [WeatherHour]
     /// The stored forecast for `area` whatever its age, without any request. Nil when none is stored.
     func cachedForecast(for area: WeatherArea) async -> WeatherForecast?
@@ -118,6 +120,7 @@ public extension WeatherSource {
     func reportMissingArea() async -> UUID? { nil }
     func provider() async -> WeatherProvider { .openWeatherOneCall }
     func cachedForecast(for area: WeatherArea) async -> WeatherForecast? { nil }
+    func cachedHistorical(for area: WeatherArea, at date: Date) async -> WeatherHour? { nil }
     func forecast(for area: WeatherArea, forceRefresh: Bool) async -> WeatherForecast {
         WeatherForecast(hours: await forecast(for: area))
     }

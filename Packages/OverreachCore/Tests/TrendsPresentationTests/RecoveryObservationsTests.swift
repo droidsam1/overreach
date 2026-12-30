@@ -15,7 +15,8 @@ private struct History {
     /// Short nights are followed by a shorter distance in the same time. `recentShortDistance` reverses the recent
     /// period to make a noisy history.
     static func running(
-        now: Date, calendar: Calendar, clusters: Int = 6, recentShortDistance: Double = 4_800
+        now: Date, calendar: Calendar, clusters: Int = 6, recentShortDistance: Double = 4_800,
+        fasterRecentPairs: Int = 0, kind: RunActivity.Kind = .treadmill, source: DataSourceKind = .appleHealth
     ) -> History {
         var history = History()
         let today = CalendarDay(now, calendar: calendar)
@@ -23,8 +24,8 @@ private struct History {
             let day = today.adding(days: offset, calendar: calendar)
             let morning = day.startDate(in: calendar)
             let run = RunActivity(
-                id: "run\(offset)", source: .appleHealth, startedAt: morning.addingTimeInterval(12 * 3_600),
-                durationSeconds: 1_800, distanceMeters: distance, elapsedSeconds: 1_800, kind: .treadmill
+                id: "run\(offset)", source: source, startedAt: morning.addingTimeInterval(12 * 3_600),
+                durationSeconds: 1_800, distanceMeters: distance, elapsedSeconds: 1_800, kind: kind
             )
             var night = DailyMetrics(day: day, sources: [.appleHealth])
             night.sleepSeconds = (short ? 5 : 8) * 3_600
@@ -45,7 +46,7 @@ private struct History {
             add(-81 + 4 * index, short: false, distance: 5_000)
         }
         for index in 0..<clusters {
-            add(-26 + 4 * index, short: true, distance: recentShortDistance)
+            add(-26 + 4 * index, short: true, distance: index < fasterRecentPairs ? 5_200 : recentShortDistance)
             add(-25 + 4 * index, short: false, distance: 5_000)
         }
         return history
@@ -98,6 +99,15 @@ private actor Store: MetricsSource, CheckInRepository, ProfileRepository {
 
 private struct Offline: Error {}
 
+private actor Calls {
+    private(set) var total = 0
+
+    func record() -> WeatherHour? {
+        total += 1
+        return nil
+    }
+}
+
 @MainActor
 @Suite("Personal recovery observations")
 struct RecoveryObservationsTests {
@@ -108,10 +118,15 @@ struct RecoveryObservationsTests {
         return calendar
     }
 
-    private func model(_ store: Store, locale: String = "en_US") -> RecoveryProgressModel {
+    private func model(
+        _ store: Store, locale: String = "en_US",
+        runWeather: @escaping @Sendable (RunActivity) async -> WeatherHour? = { _ in nil },
+        cachedRunWeather: @escaping @Sendable (RunActivity) async -> WeatherHour? = { _ in nil }
+    ) -> RecoveryProgressModel {
         RecoveryProgressModel(
             sources: [store], checkIns: store, profiles: store, calendar: calendar,
-            format: Format(locale: Locale(identifier: locale))
+            format: Format(locale: Locale(identifier: locale)), runWeather: runWeather,
+            cachedRunWeather: cachedRunWeather
         )
     }
 
@@ -174,12 +189,49 @@ struct RecoveryObservationsTests {
         #expect(lines(model, "running").count == 3)
     }
 
-    @Test func aDifferenceThatDoesNotRepeatIsNotShown() async {
-        let model = model(Store(.running(now: now, calendar: calendar, recentShortDistance: 5_200)))
+    @Test(arguments: [
+        (5_200.0, 0),  // The recent period points the other way.
+        (4_800.0, 2),  // Same median sign, but 2 of 6 recent pairs disagree.
+        (5_000.0, 0)   // No recent difference: a zero median never counts.
+    ])
+    func aDifferenceThatCouldBeChanceIsNotShown(recentShortDistance: Double, fasterRecentPairs: Int) async {
+        let model = model(Store(.running(
+            now: now, calendar: calendar, recentShortDistance: recentShortDistance,
+            fasterRecentPairs: fasterRecentPairs
+        )))
         await model.load(now: now)
         #expect(lines(model, "running") == [
-            "Not shown: the earlier and recent periods point in different directions."
+            "Not shown: the differences vary too much to tell them from chance in both periods."
         ])
+    }
+
+    @Test func oneDisagreeingPairInSixStillShows() async {
+        let model = model(Store(.running(now: now, calendar: calendar, fasterRecentPairs: 1)))
+        await model.load(now: now)
+        #expect(lines(model, "running").count == 3)
+        #expect(model.observations?.limitation.contains("may still be chance") == true)
+    }
+
+    @Test func outdoorRunsUseOnlyStoredWeatherAndSayWhenItIsMissing() async {
+        let asked = Calls(), cached = Calls()
+        let history = History.running(now: now, calendar: calendar, kind: .training, source: .garmin)
+        let missing = model(
+            Store(history), runWeather: { _ in await asked.record() }, cachedRunWeather: { _ in await cached.record() }
+        )
+        await missing.load(now: now)
+        #expect(await asked.total == 0)
+        #expect(await cached.total == history.runs.count)
+        #expect(lines(missing, "running") == [
+            "Not shown: 0 earlier and 0 recent matched pairs. At least 12 and 6 are needed.",
+            "Runs without a stored temperature: 38. Outdoor runs need one, and outdoor Apple Health runs never get it."
+        ])
+
+        let start = now
+        let stored = model(Store(history), cachedRunWeather: { _ in
+            WeatherHour(date: start, temperatureCelsius: 12, humidityPercent: 60)
+        })
+        await stored.load(now: now)
+        #expect(lines(stored, "running").count == 3)
     }
 
     @Test func aCorrectedSessionIsRecomputedOnTheNextLoad() async {
@@ -224,7 +276,16 @@ struct RecoveryObservationsTests {
         let model = model(Store(history))
         await model.load(now: now)
         #expect(lines(model, "running") == [
-            "Not shown: 0 earlier and 0 recent matched pairs. At least 12 and 6 are needed."
+            "Not shown: 0 earlier and 0 recent matched pairs. At least 12 and 6 are needed.",
+            "Runs ruled out by that day's check-in (illness, pain, warning signs, stress or another cause): 38."
         ])
+    }
+
+    @Test func daysWithoutACheckInAreNamed() async {
+        var history = History.running(now: now, calendar: calendar)
+        history.checkIns = []
+        let model = model(Store(history))
+        await model.load(now: now)
+        #expect(lines(model, "running").last == "Runs on days without a check-in: 38.")
     }
 }

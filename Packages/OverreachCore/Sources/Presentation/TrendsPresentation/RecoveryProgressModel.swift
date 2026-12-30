@@ -75,6 +75,7 @@ public final class RecoveryProgressModel {
     private let runningSegments: RunningSegmentLoader
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
     private let runWeather: @Sendable (RunActivity) async -> WeatherHour?
+    private let cachedRunWeather: @Sendable (RunActivity) async -> WeatherHour?
     private let readEnvironmentalAssessments: @Sendable () -> [String: RunEnvironmentalAssessment]
     private let saveEnvironmentalAssessments: @Sendable ([String: RunEnvironmentalAssessment]) -> Void
     private let savePulseSensors: @MainActor ([String: String]) -> Void
@@ -292,15 +293,6 @@ public final class RecoveryProgressModel {
         )
     }
 
-    /// What the charts are drawn from, kept so changing the interval does not read the sources again.
-    private struct TrendInputs {
-        let today: CalendarDay
-        let metrics: [DailyMetrics]
-        let rawMetrics: [DailyMetrics]
-        let hrvSeries: HRVSeriesID?
-        let record: TrainingRecord
-    }
-
     public init(
         sources: [any MetricsSource], activity: [any ActivitySource] = [], checkIns: (any CheckInRepository)? = nil,
         garmin: (any GarminAccount)? = nil, profiles: (any ProfileRepository)? = nil,
@@ -313,6 +305,7 @@ public final class RecoveryProgressModel {
         runningSegments: @escaping RunningSegmentLoader = { _ in [] },
         runningTrack: @escaping @Sendable (RunActivity) async -> RunningTrack? = { _ in nil },
         runWeather: @escaping @Sendable (RunActivity) async -> WeatherHour? = { _ in nil },
+        cachedRunWeather: @escaping @Sendable (RunActivity) async -> WeatherHour? = { _ in nil },
         readEnvironmentalAssessments: @escaping @Sendable () -> [String: RunEnvironmentalAssessment] = { [:] },
         saveEnvironmentalAssessments: @escaping @Sendable ([String: RunEnvironmentalAssessment]) -> Void = { _ in },
         pulseSensors: [String: String] = [:],
@@ -335,6 +328,7 @@ public final class RecoveryProgressModel {
         self.runningSegments = runningSegments
         self.runningTrack = runningTrack
         self.runWeather = runWeather
+        self.cachedRunWeather = cachedRunWeather
         self.readEnvironmentalAssessments = readEnvironmentalAssessments
         self.saveEnvironmentalAssessments = saveEnvironmentalAssessments
         self.pulseSensors = pulseSensors
@@ -450,13 +444,14 @@ public final class RecoveryProgressModel {
             runs: runs, now: now, profile: profile, snapshot: snapshot, record: record
         )
         let retrospective = await snapshot.retrospectiveObservations(
-            profile: profile, runResolution: runResolution, now: now, calendar: calendar, runWeather: runWeather
+            profile: profile, runResolution: runResolution, now: now, calendar: calendar,
+            cachedRunWeather: cachedRunWeather
         )
         guard activeLoad == loadID else {
             await trace.record(.trendsLoad, .cancelled)
             return
         }
-        observations = RecoveryObservationsCard(retrospective, format: format, calendar: calendar)
+        if let retrospective { observations = .init(retrospective, format: format, calendar: calendar) }
         let readiness = ReadinessAssessment.assess(
             today: today, history: record.metrics, checkIn: snapshot.checkIn, profile: profile, cycle: record.cycle,
             settings: readinessSettings, calendar: calendar

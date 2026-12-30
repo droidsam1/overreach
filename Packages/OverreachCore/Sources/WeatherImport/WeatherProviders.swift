@@ -77,6 +77,10 @@ public actor WeatherProviders: WeatherSource, WeatherProviderSelection {
         await openWeather.historical(for: area, at: date)
     }
 
+    public func cachedHistorical(for area: WeatherArea, at date: Date) async -> WeatherHour? {
+        await openWeather.cachedHistorical(for: area, at: date)
+    }
+
     public func forecast(for area: WeatherArea) async -> [WeatherHour] {
         await openWeather.forecast(for: area)
     }

@@ -2483,8 +2483,15 @@ The [HRV-guided training review](https://doi.org/10.1111/sms.13802) does not est
 that these retrospective associations improve prescriptions. Reviewed 2026-12-29.
 
 The Recovery detail ([ADR-0081](adr/0081-show-retrospective-recovery-observations.md)) shows a difference
-only when its direction repeats in both periods. That gate is also a heuristic: it does not estimate
-uncertainty, and the detail states that the observations do not show cause.
+only when an exact sign test on the matched pairs passes at 0.11 in both periods. That gate, the "undeclared"
+training phase and the source standing in for the sensor are heuristics. Time of day is not matched. The gate
+does not estimate uncertainty, and the detail says a difference may be chance and does not show cause.
+
+Adversarial review 2026-12-31 ([ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md), PR #1190):
+[Craven et al. 2022](https://doi.org/10.1007/s40279-022-01706-y) support the 6 h short-sleep boundary at group
+level only (acute sleep loss, heterogeneous, mostly male samples); it does not validate an individual
+comparison. [CENT 2015](https://doi.org/10.1136/bmj.h1738), the reporting standard for single-person trials,
+was checked for precision: these observations are retrospective and unrandomised and give none.
 
 `RunningRecoveryComparison` contrasts one same-day recovery signal instead of the specification's prior-day
 training dose. Its 2% pause limit, two familiarisation runs, 15% duration, 5 °C, 0.5 effort and 5 bpm

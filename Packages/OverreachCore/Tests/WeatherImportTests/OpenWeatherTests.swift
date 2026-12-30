@@ -34,6 +34,21 @@ struct OpenWeatherTests {
         #expect(await fixture.calls == 2)
     }
 
+    @Test func cachedHistoryNeverAsksTheProvider() async throws {
+        let fixture = RequestFixture()
+        let area = try #require(WeatherArea(latitude: 42.6, longitude: -8.4))
+        let weather = service(cache: temporaryCache(), fixture: fixture)
+        let date = Date(timeIntervalSince1970: 1_700_003_020)
+
+        #expect(await weather.cachedHistorical(for: area, at: date) == nil)
+        #expect(await fixture.calls == 0)
+        let stored = await weather.historical(for: area, at: date)
+        let fetched = await fixture.calls
+        #expect(stored != nil)
+        #expect(await weather.cachedHistorical(for: area, at: date) == stored)
+        #expect(await fixture.calls == fetched)
+    }
+
     @Test func historicalRunWeatherIncludesAQIWhenTheProviderReturnsIt() async throws {
         let fixture = HistoricalAirFixture()
         let area = try #require(WeatherArea(latitude: 42.6, longitude: -8.4))

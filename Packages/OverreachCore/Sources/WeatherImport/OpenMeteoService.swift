@@ -82,6 +82,11 @@ public actor OpenMeteoService: WeatherSource {
         await forecast(for: area, forceRefresh: false).hours
     }
 
+    public func cachedHistorical(for area: WeatherArea, at date: Date) async -> WeatherHour? {
+        let hour = OpenWeatherTimeline.hour(date)
+        return cache.history.first { $0.area == area && $0.hour == hour }?.value
+    }
+
     public func cachedForecast(for area: WeatherArea) async -> WeatherForecast? {
         storedForecast(for: area).map { WeatherForecast(hours: $0.hours, fetchedAt: $0.fetchedAt) }
     }

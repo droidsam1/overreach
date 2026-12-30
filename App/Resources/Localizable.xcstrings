@@ -21462,19 +21462,19 @@
         }
       }
     },
-    "Not shown: the earlier and recent periods point in different directions.": {
+    "Not shown: the differences vary too much to tell them from chance in both periods.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se muestra: el periodo anterior y el reciente apuntan en direcciones distintas."
+            "value": "No se muestra: las diferencias varían demasiado para distinguirlas del azar en ambos periodos."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non se amosa: o período anterior e o recente apuntan en direccións distintas."
+            "value": "Non se amosa: as diferenzas varían demasiado para distinguilas do azar en ambos os períodos."
           }
         }
       }
@@ -29588,6 +29588,23 @@
         }
       }
     },
+    "Runs after other training that day: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras después de otro entrenamiento ese día: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras despois doutro adestramento ese día: {1}."
+          }
+        }
+      }
+    },
     "Runs and strength from the watch": {
       "extractionState": "manual",
       "localizations": {
@@ -29605,6 +29622,23 @@
         }
       }
     },
+    "Runs on days without a check-in: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras en días sin registro diario: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras en días sen rexistro diario: {1}."
+          }
+        }
+      }
+    },
     "Runs recorded: {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -29618,6 +29652,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreiras rexistradas: {1}."
+          }
+        }
+      }
+    },
+    "Runs ruled out by that day's check-in (illness, pain, warning signs, stress or another cause): {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras descartadas por el registro de ese día (enfermedad, dolor, señales de alarma, estrés u otra causa): {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras descartadas polo rexistro dese día (enfermidade, dor, sinais de alarma, estrés ou outra causa): {1}."
+          }
+        }
+      }
+    },
+    "Runs without a stored temperature: {1}. Outdoor runs need one, and outdoor Apple Health runs never get it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras sin temperatura guardada: {1}. Las carreras al aire libre la necesitan, y las de Apple Health al aire libre nunca la tienen."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras sen temperatura gardada: {1}. As carreiras ao aire libre necesítana, e as de Apple Health ao aire libre nunca a teñen."
           }
         }
       }
@@ -35572,19 +35640,19 @@
         }
       }
     },
-    "These describe your own past records. They do not show cause, predict a session, diagnose anything or change your training advice.": {
+    "These describe your own past records. A difference shown here may still be chance, and its uncertainty was not formally estimated. They do not show cause, predict a session, diagnose anything or change your training advice.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Describen tus propios registros pasados. No demuestran causas, no predicen un entreno, no diagnostican nada ni cambian los consejos de entrenamiento."
+            "value": "Describen tus propios registros pasados. Una diferencia mostrada aquí puede deberse al azar y su incertidumbre no se ha estimado formalmente. No demuestran causas, no predicen un entreno, no diagnostican nada ni cambian los consejos de entrenamiento."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Describen os teus propios rexistros pasados. Non demostran causas, non predín un adestramento, non diagnostican nada nin cambian os consellos de adestramento."
+            "value": "Describen os teus propios rexistros pasados. Unha diferenza amosada aquí pode deberse ao azar e a súa incerteza non se estimou formalmente. Non demostran causas, non predín un adestramento, non diagnostican nada nin cambian os consellos de adestramento."
           }
         }
       }
