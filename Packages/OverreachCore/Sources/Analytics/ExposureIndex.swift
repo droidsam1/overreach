@@ -4,7 +4,8 @@ import Foundation
 /// Training history indexed by exercise, built once in a single pass so analyses don't rescan every session
 /// for every exercise and every session (which made the Plan quadratic in the number of sessions).
 ///
-/// Exposures match `ExerciseExposure.history(of:in:)`: one per session per exercise, oldest first.
+/// Exposures match `ExerciseExposure.history(of:in:)`: one per session per exercise, oldest first. Only that
+/// history carries the reduced-day effort that can lower a next target.
 public struct ExposureIndex: Sendable {
     /// Sessions sorted by start date.
     public let sessions: [StrengthSession]

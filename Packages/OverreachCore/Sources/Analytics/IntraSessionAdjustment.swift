@@ -5,7 +5,7 @@ import Foundation
 public enum IntraSessionAdjustment {
     /// Bump the revision in any change that alters which suggestion an athlete gets, here or in the eligibility,
     /// inputs and triggers of `WorkoutPresentation` (ADR-0073, "Policy identity").
-    public static let policy = PolicyRevision(family: "strength.next-set-adjustment", revision: 1)
+    public static let policy = PolicyRevision(family: "strength.next-set-adjustment", revision: 2)
 
     public struct Observation: Hashable, Sendable {
         public var target: PlannedSet
@@ -44,13 +44,17 @@ public enum IntraSessionAdjustment {
 
     /// `recent` keeps chronological neighbors, including missing ratings; callers must not compact it.
     /// Callers establish explicit effort provenance, straight-set eligibility and completion order.
-    /// A positive increment describes a known regular equipment grid starting at zero kilograms.
+    /// A positive increment describes a known regular equipment grid starting at zero kilograms. With `repsOnly`
+    /// (no load, band or assistance) the weight may be missing, never changes, and nothing is increased.
     public static func suggest(
         next: PlannedSet, recent: [Observation], incrementKg: Double,
-        repRange: ClosedRange<Int>?, allowsIncrease: Bool
+        repRange: ClosedRange<Int>?, allowsIncrease: Bool, repsOnly: Bool = false
     ) -> Proposal? {
-        guard valid(next), let latest = recent.last,
-              matches(latest, next), let reps = latest.reps, (0...next.reps).contains(reps) else { return nil }
+        let incrementKg = repsOnly ? 0 : incrementKg
+        let allowsIncrease = allowsIncrease && !repsOnly
+        guard valid(next, repsOnly), let latest = recent.last,
+              matches(latest, next, repsOnly), let reps = latest.reps,
+              (0...next.reps).contains(reps) else { return nil }
         let effort = latest.rpe.flatMap { $0.isFinite && (0...10).contains($0) ? $0 : nil }
         let immediate = reps < latest.target.reps
             || effort.map { $0 == 10 || $0 >= next.targetRPE + 2 } == true
@@ -60,7 +64,7 @@ public enum IntraSessionAdjustment {
         guard let effort else { return nil }
         let previous = recent.dropLast().last
         let pairEffort: Double? = previous.flatMap { observation in
-            guard matches(observation, next), observation.reps == next.reps,
+            guard matches(observation, next, repsOnly), observation.reps == next.reps,
                   let rpe = observation.rpe, rpe.isFinite, (0...10).contains(rpe) else { return nil }
             return rpe
         }
@@ -77,14 +81,18 @@ public enum IntraSessionAdjustment {
         return nil
     }
 
-    private static func valid(_ target: PlannedSet) -> Bool {
-        guard let load = target.weightKg else { return false }
-        return load.isFinite && load > 0 && target.reps > 0 && (6...9).contains(target.targetRPE)
+    private static func valid(_ target: PlannedSet, _ repsOnly: Bool) -> Bool {
+        guard let load = target.weightKg ?? (repsOnly ? 0 : nil) else { return false }
+        return load.isFinite && (repsOnly ? load >= 0 : load > 0) && target.reps > 0
+            && (6...9).contains(target.targetRPE)
     }
 
-    private static func matches(_ observation: Observation, _ next: PlannedSet) -> Bool {
-        guard valid(observation.target), let actual = observation.weightKg, actual.isFinite, actual > 0,
-              let prescribed = observation.target.weightKg, let nextLoad = next.weightKg else { return false }
+    private static func matches(_ observation: Observation, _ next: PlannedSet, _ repsOnly: Bool) -> Bool {
+        guard valid(observation.target, repsOnly),
+              let actual = observation.weightKg ?? (repsOnly ? 0 : nil), actual.isFinite,
+              repsOnly ? actual >= 0 : actual > 0 else { return false }
+        let prescribed = observation.target.weightKg ?? 0
+        let nextLoad = next.weightKg ?? 0
         return StrengthPerformance.sameLoad(actual, prescribed)
             && StrengthPerformance.sameLoad(prescribed, nextLoad)
             && observation.target.reps == next.reps && observation.target.targetRPE == next.targetRPE

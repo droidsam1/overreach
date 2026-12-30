@@ -45,6 +45,23 @@ struct EffortAlignmentTests {
         )
     }
 
+    @Test func reducedDaysCanReportHarderButNeverEasier() {
+        func reducedDay(_ ratings: [Double?]) -> ExerciseEntry {
+            var value = entry(ratings)
+            value.countsForProgression = false
+            value.recordedStrengthTarget?.isReducedDay = true
+            return value
+        }
+        #expect(findings(reducedDay([10, 10, 10]), entry([10, 10, 10])).map(\.direction) == [.harder])
+        #expect(findings(entry([10, 10, 10]), reducedDay([10, 10])).map(\.direction) == [.harder])
+        #expect(findings(reducedDay([6, 6, 6]), entry([6, 6, 6])).isEmpty)
+    }
+
+    @Test func unloadedWorkIsComparedToo() {
+        let result = findings(entry([10, 10, 10], load: 0), entry([10, 10, 10], load: 0))
+        #expect(result.map(\.direction) == [.harder])
+    }
+
     @Test func repeatedEasyWorkReportsObservedPrescriptionAndPreviousExposure() throws {
         let previous = session([entry([7, 6.5, 8])], daysAgo: 7)
         let current = session([entry([7, 7, 8])])

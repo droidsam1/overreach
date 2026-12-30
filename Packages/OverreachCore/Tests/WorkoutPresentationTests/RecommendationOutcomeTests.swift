@@ -22,8 +22,8 @@ private typealias Outcome = RecommendationRecord.SetOutcome
 struct RecommendationOutcomeTests {
     private let now = Date(timeIntervalSince1970: 1_790_000_000)
     private let bench = Exercise(name: "Bench Press", primaryMuscles: [.chest], equipment: .barbell)
-    private let first = PolicyRevision(family: "strength.next-set-adjustment", revision: 1)
-    private let second = PolicyRevision(family: "strength.next-set-adjustment", revision: 2)
+    private let first = PolicyRevision(family: "strength.next-set-adjustment", revision: 2)
+    private let second = PolicyRevision(family: "strength.next-set-adjustment", revision: 3)
 
     private struct Session {
         let workout: WorkoutModel
@@ -45,7 +45,7 @@ struct RecommendationOutcomeTests {
         let previous = StrengthSession(
             name: "Push", startedAt: now.addingTimeInterval(-86_400),
             entries: [ExerciseEntry(exerciseID: bench.id, sets: (0..<4).map { _ in
-                WorkoutSet(weightKg: 100, reps: 8, rpe: 9)
+                WorkoutSet(weightKg: 100, reps: 8, rpe: 8)
             })]
         )
         let store = TestStore(exercises: [bench], sessions: [previous])

@@ -26,6 +26,34 @@ sets logged to failure or above the target effort tolerance. A jump that raises 
 5% even at the bottom of the range holds the current load. For unavailable loads, see
 [ADR-0050](../adr/0050-strength-targets-for-available-equipment.md).
 
+### Easier targets after high effort
+
+A set is clearly hard when it was logged as failed or rated at least 2 RPE above the target (the higher of the
+scheme's target and the recorded prescription's). The rule applies when at least half of the latest sets at the
+working load, and two of them unless there was only one, were clearly hard ([evidence](../evidence.md#high-effort-reduction--heuristic), #1187). It comes
+before the holds that repeat the last work, including those of a preset chosen from a logged baseline.
+
+| Scheme | Easier next target |
+| --- | --- |
+| Double progression | Same load, fewer reps: each rated set's reps less the RPE above target (failure = RPE 10), the median, not below the range. When the typical set was already at the bottom, one step less load at the bottom of the range. Example: 3×8 at RPE 7, range 5–8, 15 kg, logged 8/8/7 at 8.5/10/10, gives 3×5 at 15 kg. |
+| Linear load | One step less load. The 3-session reset still takes precedence. |
+| Rep cycle, RPE-based | Estimate from the median set, never above the last load, and at least one step less when the reps are not fewer. |
+
+On assisted work the logged weight is help. Easier means one step more help, in the reset, the below-range rule
+and a lighter first start too. Progress takes a configured step of help off, never below none; estimate-based
+schemes keep the help, since it cannot be turned into an estimate. Lowered loads stay on the step's grid and at
+least one step. A bodyweight exercise with added weight and no configured increment takes 2.5 kg (5 lb)
+off. Unloaded work never goes below the bottom of the range through this rule. A first session with default
+settings is repeated unless it was clearly hard.
+
+**Reduced days** never count for progression, stalls or deloads. One exception: clearly hard sets on a completed
+reduced day, more recent than the last counting session and at a load no easier than the target's, lower that
+target the same way. Days apply in order: after one lowers the load, only work at that lower load counts again.
+Easy or lighter reduced work changes nothing. Sessions under a recorded effort cap,
+changed equipment and unfinished exercises stay excluded.
+
+Time and distance targets (holds, conditioning, default power work) still only repeat or increase.
+
 ## Choosing a progression after the first session
 
 With no per-exercise settings and one usable exposure in the logger's history window, Train prefills the last
@@ -94,8 +122,12 @@ Check in this order.
 The table treats ±1 RPE as the usual tolerance and uses the lower edge after repeated easy work. Start a new
 pair after an accepted change. When the athlete stops because of pain or technique, keep manual editing and
 leaving the exercise unfinished accessible. Treat warm-ups, deliberately maximal sets, mixed-load
-prescriptions, drop sets, assisted or unloaded movements and timed or distance sets as manual in the first
-delivery. For intentionally different next sets, use their own prescription and skip the suggestion.
+prescriptions, drop sets and timed or distance sets as manual. For intentionally different next sets, use their
+own prescription and skip the suggestion.
+
+Unloaded bodyweight, band and assisted sets get reps-only reductions (#1187): the weight never changes and
+nothing is increased, because a band or assistance value is not the lifted load. Added weight on a bodyweight
+exercise follows the table like any external load.
 
 **Choose a feasible change.** Keep reps fixed when an available weight can achieve the intended direction.
 For an increase, offer the next selectable weight up to 5% above the current and starting load. For a reduction,
@@ -335,7 +367,7 @@ in every case. These checks cover healthy adults who can complete straight worki
 [#468](https://github.com/droidsam1/overreach/issues/468), implemented with the next-set work in
 [#471](https://github.com/droidsam1/overreach/pull/471), compares the exercise with its latest exposure in the
 same routine within 42 days. Compare different calendar days and identical recorded starting prescriptions:
-straight sets at a positive external load, fixed reps and target RPE 6–9. Preserve starting and effective
+straight sets with a fixed load (or none) and reps and target RPE 6–9. Preserve starting and effective
 targets separately so an accepted reduction cannot make unexpectedly hard work disappear.
 
 In each exposure require at least two off-target ratings in the same direction, ratings on more than half
@@ -343,7 +375,8 @@ the planned sets, and a majority of rated sets off target. Easier means RPE ≤ 
 RPE > target + 1. Opposite-direction ratings suppress the finding. A hard set at RPE 10 or at least two
 points over target followed by an accepted reduction is the exception to the usual coverage requirement.
 Compare only performed sets linked to their prescription. Legacy or missing links, changed equipment,
-unavailable loads, intentionally reduced days and recorded effort caps leave the comparison unknown.
+unavailable loads and recorded effort caps leave the comparison unknown. A completed reduced day can only count
+as harder, and is compared on load and reps, since it asks for fewer sets and less effort.
 The latest exposure blocks searching farther back when its prescription or effort cannot be compared.
 
 Show the actual and target effort, exercise and previous date as a review cue. When several exercises
