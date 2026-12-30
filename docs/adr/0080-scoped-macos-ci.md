@@ -21,7 +21,7 @@ it, ran the whole accessibility audit and uploaded the full result bundle every 
 - A PR audits light with default text and dark with accessibility text on iPhone 16. The nightly workflow runs all
   four configurations on iPhone 16 and iPhone 16 Plus.
 - The app and UI tests are built once (`build-for-testing`, then `test-without-building`).
-- Exported attachments are uploaded always; the full `.xcresult` only when the job fails or is cancelled.
+- Exported attachments are uploaded always; the full `.xcresult` only when the job fails.
 
 ## Consequences
 

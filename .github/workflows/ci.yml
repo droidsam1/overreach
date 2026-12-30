@@ -114,6 +114,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
       - name: UI tests (simulator)
         id: ui-tests
+        timeout-minutes: 60  # a hang fails the step, so the result bundle is still uploaded
         env:
           UI_SIMULATOR_NAME: iPhone 16
           UI_TEST_WITHOUT_BUILDING: "1"  # the build step above already built the app and the tests
@@ -134,7 +135,7 @@ jobs:
             build/ui-environment.txt
           if-no-files-found: ignore
       - name: Upload full result bundle
-        if: (failure() || cancelled()) && steps.ui-tests.outcome != 'skipped'
+        if: failure() && steps.ui-tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: ui-test-xcresult
@@ -165,6 +166,7 @@ jobs:
         run: xcodegen generate
       - name: Run accessibility audit
         id: audit
+        timeout-minutes: 60  # a hang fails the step, so the result bundle is still uploaded
         env:
           UI_SIMULATOR_NAME: iPhone 16
         # The two extreme configurations; accessibility-audit.yml runs all four every night.
@@ -188,7 +190,7 @@ jobs:
             build/ui-environment.txt
           if-no-files-found: ignore
       - name: Upload full result bundle
-        if: (failure() || cancelled()) && steps.audit.outcome != 'skipped'
+        if: failure() && steps.audit.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: accessibility-audit-iphone-16-xcresult
