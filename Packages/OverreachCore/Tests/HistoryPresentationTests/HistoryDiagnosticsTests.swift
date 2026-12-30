@@ -54,5 +54,4 @@ struct HistoryDiagnosticsTests {
         #expect(await journal.outcomes(.historyCalendarLoad) == [.partial])
         #expect(await journal.outcomes(.historyEdit) == [.failed(reason: .persistence)])
     }
-
 }

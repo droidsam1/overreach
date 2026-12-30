@@ -9,8 +9,9 @@ extension HistoryModel {
         var failed = false
         for source in activitySources {
             let days: [DailyActivity]
-            do { days = try await source.dailyActivity(in: range) }
-            catch {
+            do {
+                days = try await source.dailyActivity(in: range)
+            } catch {
                 failed = true
                 continue
             }

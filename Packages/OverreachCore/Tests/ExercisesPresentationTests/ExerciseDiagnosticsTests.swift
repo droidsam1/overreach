@@ -47,5 +47,4 @@ struct ExerciseDiagnosticsTests {
         #expect(await list.saveExercise(exercise) == false)
         #expect(await journal.outcomes(.exerciseSave) == [.failed(reason: .persistence)])
     }
-
 }
