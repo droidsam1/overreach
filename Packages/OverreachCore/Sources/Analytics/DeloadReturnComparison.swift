@@ -80,12 +80,8 @@ public enum DeloadReturnComparison {
         let nextStart = context.accepted.dropFirst(index + 1).first?.start ?? tomorrow
         let upper = min(nextStart, min(tomorrow,
                                        end.adding(days: 14, calendar: calendar)))
-        guard !overlaps(index, context: context), !hasConfounders(in: lower..<end, context: context),
-              !context.checkIns.contains(where: {
-            $0.day >= lower && $0.day < upper && ($0.isSick || $0.exerciseWarningSigns == true
-                || $0.localizedPain != nil || $0.reportsLifeStress == true
-                || $0.deviationCause?.isExplanation == true)
-        }) else { return }
+        guard !overlaps(index, context: context), !hasUnmatched(in: lower..<end, context: context),
+              !hasSymptoms(in: lower..<upper, context: context) else { return }
         func day(_ session: StrengthSession) -> CalendarDay { CalendarDay(session.startedAt, calendar: calendar) }
         let outside = context.sessions.filter { session in
             !context.records.contains { $0.contains(day(session), calendar: calendar) }
@@ -134,14 +130,18 @@ public enum DeloadReturnComparison {
         }
     }
 
-    private static func hasConfounders(in range: Range<CalendarDay>, context: Context) -> Bool {
+    private static func hasUnmatched(in range: Range<CalendarDay>, context: Context) -> Bool {
         context.unmatchedActivities.contains { range.contains(CalendarDay($0, calendar: context.calendar)) }
-            || context.checkIns.contains { checkIn in
-                range.contains(checkIn.day) && (checkIn.isSick || checkIn.exerciseWarningSigns == true
-                    || checkIn.localizedPain != nil || checkIn.reportsLifeStress == true
-                    || checkIn.deviationCause?.isExplanation == true)
-            }
     }
+
+    private static func hasSymptoms(in range: Range<CalendarDay>, context: Context) -> Bool {
+        context.checkIns.contains { checkIn in
+            range.contains(checkIn.day) && (checkIn.isSick || checkIn.exerciseWarningSigns == true
+                || checkIn.localizedPain != nil || checkIn.reportsLifeStress == true
+                || checkIn.deviationCause?.isExplanation == true)
+        }
+    }
+
     private static func loggedReducedExposure(_ entry: ExerciseEntry, baseline: Exposure) -> Bool {
         guard let target = entry.targetForReview, target.isReducedDay == true,
               !target.differentEquipment else { return false }
