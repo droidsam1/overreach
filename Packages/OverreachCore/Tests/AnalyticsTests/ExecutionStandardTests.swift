@@ -175,4 +175,17 @@ struct ExecutionStandardTests {
         let review = SessionReviewer.review(final, history: [], exercises: [lift], settings: [lift.id: settings])
         #expect(review.exercises.first?.outcome == .met)
     }
+    @Test func partialStandardFailuresCountTowardLinearReset() {
+        let settings = ProgressionSettings(scheme: .linearLoad(sets: 2, reps: 8, targetRPE: 8), incrementKg: 2.5)
+        let baseline = session([WorkoutSet(weightKg: 100, reps: 8, rpe: 8),
+                                WorkoutSet(weightKg: 100, reps: 8, rpe: 8)], day: 0)
+        let partial = (1...3).map { day in
+            session([WorkoutSet(weightKg: 102.5, reps: 6, rpe: 8),
+                     WorkoutSet(weightKg: 120, reps: 8, rpe: 8, differentExecutionStandard: true)], day: day)
+        }
+        let history = ExerciseExposure.history(of: lift.id, in: [baseline] + partial)
+        let next = ProgressionTargets.next(history: history, settings: settings)
+        #expect(next.reasons == [.resetAfterMisses(consecutiveMisses: 3)])
+        #expect((next.sets.first?.weightKg ?? 0) < 102.5)
+    }
 }

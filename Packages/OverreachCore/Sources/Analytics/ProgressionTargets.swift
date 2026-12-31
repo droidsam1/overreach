@@ -356,14 +356,20 @@ public enum ProgressionTargets {
         history: [ExerciseExposure], last: ExerciseExposure, sets: Int, reps: Int, rpe: Double,
         settings: ProgressionSettings
     ) -> ExerciseTarget {
-        // Changed execution leaves the standard prescription unobserved, not missed.
-        if last.hasExcludedExecution && last.setsAtWorkingWeight.count < sets {
-            let complete = history.filter {
-                !$0.hasExcludedExecution || $0.setsAtWorkingWeight.count >= sets
-            }
-            if let previous = complete.last {
+        // A partial exposure can establish a miss, but cannot establish full completion.
+        let unobserved = { (exposure: ExerciseExposure) -> Bool in
+            let standard = exposure.setsAtWorkingWeight
+            return exposure.hasExcludedExecution && standard.count < sets
+                && standard.allSatisfy {
+                    ($0.reps ?? 0) >= reps && rpeAllowsProgress($0.rpe, target: rpe)
+                }
+                && !isClearlyHard(standard, target: max(rpe, exposure.prescribedRPE ?? 0))
+        }
+        if unobserved(last) {
+            let observed = history.filter { !unobserved($0) }
+            if let previous = observed.last {
                 return linearLoad(
-                    history: complete, last: previous, sets: sets, reps: reps, rpe: rpe, settings: settings
+                    history: observed, last: previous, sets: sets, reps: reps, rpe: rpe, settings: settings
                 )
             }
             return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe, reasons: [.repeatBaseline])
@@ -392,7 +398,7 @@ public enum ProgressionTargets {
         var misses = 0
         var includesHighEffort = false
         for exposure in history.reversed() {
-            if exposure.hasExcludedExecution && exposure.setsAtWorkingWeight.count < sets { continue }
+            if unobserved(exposure) { continue }
             guard abs(exposure.workingWeightKg - weight) < 0.001, !succeeded(exposure) else { break }
             misses += 1
             includesHighEffort = includesHighEffort || completedReps(exposure)
