@@ -21394,6 +21394,23 @@
         }
       }
     },
+    "Not shown: comparing needs your sets with their equipment, technique and training phase, which are not recorded yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: para comparar se necesitan tus series con su equipamiento, técnica y fase de entrenamiento, que aún no se registran."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: para comparar cómpren as túas series co seu equipamento, técnica e fase de adestramento, que aínda non se rexistran."
+          }
+        }
+      }
+    },
     "Not shown: confirmed rest days and sleep opportunity are not recorded yet.": {
       "extractionState": "manual",
       "localizations": {
@@ -21424,23 +21441,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se amosa: a fase do ciclo non está confirmada en cada carreira, así que non se poden emparellar."
-          }
-        }
-      }
-    },
-    "Not shown: equipment, technique and training phase are not recorded for your sets yet.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se muestra: todavía no se registran el material, la técnica ni la fase de entrenamiento de tus series."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non se amosa: aínda non se rexistran o material, a técnica nin a fase de adestramento das túas series."
           }
         }
       }
@@ -35895,19 +35895,19 @@
         }
       }
     },
-    "These describe your own past records. A difference shown here may still be chance, and its uncertainty was not formally estimated. They do not show cause, predict a session, diagnose anything or change your training advice.": {
+    "These describe your own past records. A difference shown here may still be chance, and its uncertainty was not formally estimated. They do not show cause, predict a session, diagnose anything or change your training advice. Time of day is not matched.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Describen tus propios registros pasados. Una diferencia mostrada aquí puede deberse al azar y su incertidumbre no se ha estimado formalmente. No demuestran causas, no predicen un entreno, no diagnostican nada ni cambian los consejos de entrenamiento."
+            "value": "Describen tus propios registros pasados. Una diferencia mostrada aquí puede deberse al azar y su incertidumbre no se ha estimado formalmente. No demuestran causas, no predicen un entreno, no diagnostican nada ni cambian los consejos de entrenamiento. No se tiene en cuenta la hora del día."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Describen os teus propios rexistros pasados. Unha diferenza amosada aquí pode deberse ao azar e a súa incerteza non se estimou formalmente. Non demostran causas, non predín un adestramento, non diagnostican nada nin cambian os consellos de adestramento."
+            "value": "Describen os teus propios rexistros pasados. Unha diferenza amosada aquí pode deberse ao azar e a súa incerteza non se estimou formalmente. Non demostran causas, non predín un adestramento, non diagnostican nada nin cambian os consellos de adestramento. Non se ten en conta a hora do día."
           }
         }
       }

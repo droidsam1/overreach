@@ -45,6 +45,8 @@ records only.
   illness, pain, warning signs, high stress, a "yes" to the symptoms, fatigue or running-pain question and other
   named causes still do, as does pain reported for the run itself. A low sleep-quality rating does not, for the
   same reason as the poor night (ADR-0058 excludes both). The athlete's time-trial marks apply.
+- The athlete's comparability answers stand in for confirmed recent fitness. A natural cycle abstains, as in
+  ADR-0058.
 - A night longer than 18 h or of no duration is not used.
 - Limits of the stored data, none of which this changes:
   - Pain answers for runs without a planned entry are capped at the newest 60, pain-free ones included. Once
@@ -55,8 +57,10 @@ records only.
   - Stored weather is capped at 512 hours and cleared on a provider change; affected runs drop out as having no
     temperature. Check-ins, effort ratings and time-trial marks are not capped.
   - One failed source blocks every series: for example, Apple Health with authorization not yet determined,
-    for an athlete who only uses Garmin. The athlete's comparability
-  answers stand in for confirmed recent fitness. A natural cycle abstains, as in ADR-0058.
+    for an athlete who only uses Garmin.
+  - The sleep series is the source of the latest timed night in the window. If that changes late in the quarter
+    (a new watch, a single night from another source), nights from the other source are left out, even when
+    they are most of the quarter.
 - Heuristics: a declared running block identifies the phase, and runs outside any block share one
   "undeclared" phase. The recording source stands in for the sensor, because the app does not know the
   device: a changed watch or strap within one source is not detected. Time of day is not matched.
@@ -65,7 +69,8 @@ records only.
   says how many runs lack it, lack an eligible check-in or were left out for another reason.
 - A failed cardio or recorded-strength read counts as a failed read, never as no earlier training.
 - Lifting and recovery need equipment, technique, phase, confirmed rest and sleep opportunity, which the app
-  does not record. They abstain until a caller supplies verified context.
+  does not record. They abstain until a caller supplies verified context. Imported strength recordings, and
+  for recovery imported cardio, count as recorded training, so their absence is never reported in their place.
 - Derived on every read. No storage, export, AI context, prompt or change to Today or any prescription.
 
 ## Consequences

@@ -32,7 +32,7 @@ public struct RecoveryObservationsCard: Hashable, Sendable {
         limitation = L10n.text(
             "These describe your own past records. A difference shown here may still be chance, and its "
                 + "uncertainty was not formally estimated. They do not show cause, predict a session, diagnose "
-                + "anything or change your training advice."
+                + "anything or change your training advice. Time of day is not matched."
         )
         evidence = L10n.format("Evidence: {1}", RetrospectiveObservations.evidence.level.displayName)
     }
@@ -214,7 +214,10 @@ private struct ObservationText {
     private func missingContext(_ series: RetrospectiveObservations.Series) -> String {
         switch series {
         case .lifting:
-            L10n.text("Not shown: equipment, technique and training phase are not recorded for your sets yet.")
+            L10n.text(
+                "Not shown: comparing needs your sets with their equipment, technique and training phase, "
+                    + "which are not recorded yet."
+            )
         case .running:
             L10n.text(
                 "Not shown: no run in these dates has a route name, effort rating and both comparability answers."

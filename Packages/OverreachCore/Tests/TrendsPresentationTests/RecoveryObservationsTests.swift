@@ -9,7 +9,7 @@ private let quarterEnd = CalendarDay(year: 2_026, month: 6, day: 30)
 
 /// Boundary fixture for issue #1016: 12 earlier and 6 recent matched running pairs, with nothing recorded that
 /// would let lifting or recovery be compared.
-private struct History {
+struct ObservationHistory {
     var metrics: [DailyMetrics] = []
     var runs: [RunActivity] = []
     var checkIns: [CheckIn] = []
@@ -17,14 +17,15 @@ private struct History {
     var painReports: [RunPainReport] = []
     var completions: [RunPainReport] = []
     var timeTrials: [RunMark] = []
+    var cardio: [CardioActivity] = []
 
     /// Short nights are followed by a shorter distance in the same time. `recentShortDistance` reverses the recent
     /// period to make a noisy history.
     static func running(
         calendar: Calendar, end: CalendarDay = quarterEnd, clusters: Int = 6, recentShortDistance: Double = 4_800,
         fasterRecentPairs: Int = 0, kind: RunActivity.Kind = .treadmill, source: DataSourceKind = .appleHealth
-    ) -> History {
-        var history = History()
+    ) -> ObservationHistory {
+        var history = ObservationHistory()
         func add(_ offset: Int, short: Bool, distance: Double) {
             let day = end.adding(days: offset, calendar: calendar)
             let morning = day.startDate(in: calendar)
@@ -58,20 +59,20 @@ private struct History {
     }
 }
 
-private actor Store: MetricsSource, CheckInRepository, ProfileRepository {
+actor ObservationStore: MetricsSource, CheckInRepository, ProfileRepository {
     nonisolated let kind = DataSourceKind.appleHealth
-    var history: History
+    var history: ObservationHistory
     var metricsFail = false
     var checkInsFail = false
     var cardioFail = false
     let cycle: CycleTrackingMode?
 
-    init(_ history: History, cycle: CycleTrackingMode? = nil) {
+    init(_ history: ObservationHistory, cycle: CycleTrackingMode? = nil) {
         self.history = history
         self.cycle = cycle
     }
 
-    func replace(_ history: History) { self.history = history }
+    func replace(_ history: ObservationHistory) { self.history = history }
     func fail(metrics: Bool = false, checkIns: Bool = false, cardio: Bool = false) {
         cardioFail = cardio
         metricsFail = metrics
@@ -86,7 +87,7 @@ private actor Store: MetricsSource, CheckInRepository, ProfileRepository {
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] { history.runs }
     func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity] {
         if cardioFail { throw Offline() }
-        return []
+        return history.cardio
     }
 
     func checkIn(for day: CalendarDay) async throws -> CheckIn? {
@@ -122,7 +123,12 @@ private actor Store: MetricsSource, CheckInRepository, ProfileRepository {
 
 private struct Offline: Error {}
 
-private struct UnreadableRecordings: RecordedStrengthSource {
+struct ObservationRecordings: RecordedStrengthSource {
+    let stored: [RecordedStrengthActivity]
+    func strengthActivities(from start: Date, to end: Date) async -> [RecordedStrengthActivity] { stored }
+}
+
+struct UnreadableObservationRecordings: RecordedStrengthSource {
     func strengthActivities(from start: Date, to end: Date) async -> [RecordedStrengthActivity] { [] }
     func readStrengthActivities(from start: Date, to end: Date) async -> RecordedStrengthReading {
         RecordedStrengthReading([], failed: true)
@@ -141,15 +147,15 @@ private actor Calls {
 @MainActor
 @Suite("Personal recovery observations")
 struct RecoveryObservationsTests {
-    private let now = Date(timeIntervalSince1970: 1_790_000_000)
-    private var calendar: Calendar {
+    let now = Date(timeIntervalSince1970: 1_790_000_000)
+    var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
         return calendar
     }
 
-    private func model(
-        _ store: Store, locale: String = "en_US",
+    func model(
+        _ store: ObservationStore, locale: String = "en_US",
         runWeather: @escaping @Sendable (RunActivity) async -> WeatherHour? = { _ in nil },
         cachedRunWeather: @escaping @Sendable (RunActivity) async -> WeatherHour? = { _ in nil }
     ) -> RecoveryProgressModel {
@@ -160,16 +166,16 @@ struct RecoveryObservationsTests {
         )
     }
 
-    private func date(_ month: Int, _ day: Int) -> Date {
+    func date(_ month: Int, _ day: Int) -> Date {
         CalendarDay(year: 2_026, month: month, day: day).startDate(in: calendar).addingTimeInterval(12 * 3_600)
     }
 
-    private func lines(_ model: RecoveryProgressModel, _ series: String) -> [String] {
+    func lines(_ model: RecoveryProgressModel, _ series: String) -> [String] {
         model.observations?.entries.first { $0.id == series }?.lines ?? []
     }
 
     @Test func anEligibleSeriesAppearsBesideMissingOnesInReadingOrder() async throws {
-        let model = model(Store(.running(calendar: calendar)))
+        let model = model(ObservationStore(.running(calendar: calendar)))
         #expect(model.observations == nil)
         await model.load(now: now)
         let card = try #require(model.observations)
@@ -197,16 +203,16 @@ struct RecoveryObservationsTests {
     private static let heuristic = EvidenceLevel.heuristic.displayName
 
     @Test func everyLoadDateInAQuarterShowsTheSameComparison() async throws {
-        var history = History.running(calendar: calendar)
+        var history = ObservationHistory.running(calendar: calendar)
         // Records of the quarter still being collected point the other way and must not show yet.
-        let current = History.running(
+        let current = ObservationHistory.running(
             calendar: calendar, end: CalendarDay(year: 2_026, month: 9, day: 30), recentShortDistance: 5_200
         )
         history.metrics += current.metrics
         history.runs += current.runs
         history.checkIns += current.checkIns
         history.reports += current.reports
-        let store = Store(history)
+        let store = ObservationStore(history)
         var cards: [RecoveryObservationsCard] = []
         for now in [date(7, 1), date(8, 15), date(9, 30)] {
             let model = model(store)
@@ -225,125 +231,23 @@ struct RecoveryObservationsTests {
     }
 
     @Test func aNewHistoryIsStillBeingCollected() async {
-        var history = History.running(calendar: calendar, end: CalendarDay(year: 2_026, month: 9, day: 20))
+        var history = ObservationHistory.running(calendar: calendar, end: CalendarDay(year: 2_026, month: 9, day: 20))
         let quarterStart = date(7, 1)
         history.runs.removeAll { $0.startedAt < quarterStart }
-        let model = model(Store(history))
+        let model = model(ObservationStore(history))
         await model.load(now: now)
         #expect(lines(model, "running") == ["Not shown: there are no recorded runs in these dates."])
         #expect(model.observations?.period.contains("still being collected for Oct 1.") == true)
     }
 
-    @Test func aPoorNightIsNotAReasonToLeaveARunOut() async {
-        var history = History.running(calendar: calendar)
-        history.checkIns = history.checkIns.map { CheckIn(day: $0.day, deviationCause: .poorNight) }
-        let model = model(Store(history))
-        await model.load(now: now)
-        #expect(lines(model, "running").count == 3)
-    }
-
-    @Test(arguments: [CheckIn.Context.Question.symptoms, .runningPain, .fatigue])
-    func aYesToACheckInQuestionLeavesTheRunOut(question: CheckIn.Context.Question) async {
-        var history = History.running(calendar: calendar)
-        history.checkIns[4] = CheckIn(
-            day: history.checkIns[4].day, context: .init(question: question, answer: .yes)
-        )
-        let model = model(Store(history))
-        await model.load(now: now)
-        #expect(lines(model, "running").contains { $0.hasPrefix("Runs ruled out by that day's check-in") })
-    }
-
-    @Test(arguments: [true, false])
-    func aRunWithReportedPainIsLeftOut(planned: Bool) async {
-        var history = History.running(calendar: calendar, clusters: 5)
-        var report = RunPainReport(history.runs[4])
-        report.answer(during: 2, after: 0, settledByMorning: true)
-        history.painReports = planned ? [] : [report]
-        history.completions = planned ? [report] : []
-        let model = model(Store(history))
-        await model.load(now: now)
-        #expect(lines(model, "running").contains("Runs with reported pain: 1."))
-    }
-
-    /// The store keeps only the newest answers, so later ones can push a painful run's answer out.
-    @Test func runsOlderThanTheFullPainStoreAreNotCompared() async {
-        var history = History.running(calendar: calendar)
-        var painful = RunPainReport(history.runs[4])
-        painful.answer(during: 6, after: 6, settledByMorning: false)
-        let later = (0...RunPainReport.keptCount).map { index in
-            var report = RunPainReport(
-                activityID: "later\(index)", source: .appleHealth,
-                startedAt: date(7, 1).addingTimeInterval(Double(index) * 86_400), durationSeconds: 1_800
-            )
-            report.answer(during: 0, after: 0, settledByMorning: nil)
-            return report
-        }
-        history.painReports = [painful] + later
-        let model = model(Store(history))
-        await model.load(now: date(9, 30))
-        let shown = lines(model, "running")
-        #expect(shown.first == "Not shown: 0 earlier and 0 recent matched pairs. At least 12 and 6 are needed.")
-        #expect(shown.contains { $0.hasPrefix("Runs older than the oldest stored pain answer, so pain is unknown:") })
-    }
-
-    @Test func aMarkedTimeTrialIsLeftOut() async {
-        var history = History.running(calendar: calendar, clusters: 5)
-        history.timeTrials = [RunMark(history.runs[4])]
-        let model = model(Store(history))
-        await model.load(now: now)
-        #expect(lines(model, "running").contains("Races, time trials and other kinds of run: 1."))
-    }
-
-    @Test func nightsThatCannotBeUsedAreNamedForWhatTheyAre() async {
-        var history = History.running(calendar: calendar, clusters: 5)
-        history.metrics[4].sleepSeconds = 20 * 3_600
-        var other = DailyMetrics(day: history.metrics[6].day, sources: [.garmin])
-        other.sleepSeconds = history.metrics[6].sleepSeconds
-        other.sleepEnd = history.metrics[6].sleepEnd
-        history.metrics[6] = other
-        let model = model(Store(history))
-        await model.load(now: now)
-        let shown = lines(model, "running")
-        #expect(shown.contains("Runs after a night with an implausible sleep duration: 1."))
-        #expect(shown.contains("Runs after a night recorded by another source, which is not mixed in: 1."))
-        #expect(!shown.contains { $0.hasPrefix("Runs after 6 to 7 hours") })
-    }
-
-    @Test func otherExclusionsAreNamed() async {
-        var history = History.running(calendar: calendar, clusters: 5)
-        history.metrics[2].sleepSeconds = 6.5 * 3_600
-        history.runs[4].elapsedSeconds = 2_400
-        history.metrics[6].sleepEnd = nil
-        let model = model(Store(history))
-        await model.load(now: now)
-        let shown = lines(model, "running")
-        #expect(shown.contains("Runs after 6 to 7 hours of sleep, between the two groups: 1."))
-        #expect(shown.contains("Runs with pauses, walking or standing: 1."))
-        #expect(shown.contains("Runs without a recorded night before them: 1."))
-        #expect(shown.contains("First recordings of a route, used only to make it familiar: 2."))
-        #expect(shown.contains { $0.hasPrefix("Runs without a comparable partner within 14 days: ") })
-    }
-
-    @Test(arguments: [true, false])
-    func aFailedReadOfOtherTrainingIsNotTreatedAsNone(cardio: Bool) async {
-        let store = Store(.running(calendar: calendar))
-        if cardio { await store.fail(cardio: true) }
-        let model = RecoveryProgressModel(
-            sources: [store], checkIns: store, profiles: store,
-            recordedStrength: cardio ? nil : UnreadableRecordings(), calendar: calendar
-        )
-        await model.load(now: now)
-        #expect(lines(model, "running") == ["Not shown: some records could not be read, so nothing was compared."])
-    }
-
     @Test func numbersAndDatesFollowTheLocale() async {
-        let model = model(Store(.running(calendar: calendar)), locale: "es_ES")
+        let model = model(ObservationStore(.running(calendar: calendar)), locale: "es_ES")
         await model.load(now: now)
         #expect(lines(model, "running").last?.contains("median -0,4 km/h") == true)
     }
 
     @Test func aFailedReadHidesTheComparisonAndAReloadRestoresIt() async {
-        let store = Store(.running(calendar: calendar))
+        let store = ObservationStore(.running(calendar: calendar))
         let model = model(store)
         await model.load(now: now)
         #expect(lines(model, "running").count == 3)
@@ -369,7 +273,7 @@ struct RecoveryObservationsTests {
         (5_000.0, 0)   // No recent difference: a zero median never counts.
     ])
     func aDifferenceThatCouldBeChanceIsNotShown(recentShortDistance: Double, fasterRecentPairs: Int) async {
-        let model = model(Store(.running(
+        let model = model(ObservationStore(.running(
             calendar: calendar, recentShortDistance: recentShortDistance,
             fasterRecentPairs: fasterRecentPairs
         )))
@@ -380,7 +284,7 @@ struct RecoveryObservationsTests {
     }
 
     @Test func oneDisagreeingPairInSixStillShows() async {
-        let model = model(Store(.running(calendar: calendar, fasterRecentPairs: 1)))
+        let model = model(ObservationStore(.running(calendar: calendar, fasterRecentPairs: 1)))
         await model.load(now: now)
         #expect(lines(model, "running").count == 3)
         #expect(model.observations?.limitation.contains("may still be chance") == true)
@@ -388,9 +292,10 @@ struct RecoveryObservationsTests {
 
     @Test func outdoorRunsUseOnlyStoredWeatherAndSayWhenItIsMissing() async {
         let asked = Calls(), cached = Calls()
-        let history = History.running(calendar: calendar, kind: .training, source: .garmin)
+        let history = ObservationHistory.running(calendar: calendar, kind: .training, source: .garmin)
         let missing = model(
-            Store(history), runWeather: { _ in await asked.record() }, cachedRunWeather: { _ in await cached.record() }
+            ObservationStore(history), runWeather: { _ in await asked.record() },
+            cachedRunWeather: { _ in await cached.record() }
         )
         await missing.load(now: now)
         #expect(await asked.total == 0)
@@ -401,7 +306,7 @@ struct RecoveryObservationsTests {
         ])
 
         let start = now
-        let stored = model(Store(history), cachedRunWeather: { _ in
+        let stored = model(ObservationStore(history), cachedRunWeather: { _ in
             WeatherHour(date: start, temperatureCelsius: 12, humidityPercent: 60)
         })
         await stored.load(now: now)
@@ -409,7 +314,7 @@ struct RecoveryObservationsTests {
     }
 
     @Test func aCorrectedSessionIsRecomputedOnTheNextLoad() async {
-        let store = Store(.running(calendar: calendar))
+        let store = ObservationStore(.running(calendar: calendar))
         let model = model(store)
         await model.load(now: now)
         #expect(lines(model, "running").count == 3)
@@ -423,7 +328,7 @@ struct RecoveryObservationsTests {
     }
 
     @Test func anEmptyHistorySaysSoForEverySeries() async {
-        let model = model(Store(History()))
+        let model = model(ObservationStore(ObservationHistory()))
         await model.load(now: now)
         #expect(model.observations?.entries.map(\.lines) == [
             ["Not shown: there is no recorded lifting in these dates."],
@@ -433,15 +338,15 @@ struct RecoveryObservationsTests {
     }
 
     @Test func runsWithoutAConfirmedProtocolOrWithACycleStayUnmatched() async {
-        var unconfirmed = History.running(calendar: calendar)
+        var unconfirmed = ObservationHistory.running(calendar: calendar)
         unconfirmed.reports = []
-        let first = model(Store(unconfirmed))
+        let first = model(ObservationStore(unconfirmed))
         await first.load(now: now)
         #expect(lines(first, "running") == [
             "Not shown: no run in these dates has a route name, effort rating and both comparability answers."
         ])
 
-        let cycle = model(Store(.running(calendar: calendar), cycle: .naturalCycle))
+        let cycle = model(ObservationStore(.running(calendar: calendar), cycle: .naturalCycle))
         await cycle.load(now: now)
         #expect(lines(cycle, "running") == [
             "Not shown: cycle phase is not confirmed for each run, so runs cannot be matched."
@@ -449,9 +354,9 @@ struct RecoveryObservationsTests {
     }
 
     @Test func illnessOnTheRunDaysRemovesThosePairs() async {
-        var history = History.running(calendar: calendar)
+        var history = ObservationHistory.running(calendar: calendar)
         history.checkIns = history.checkIns.map { CheckIn(day: $0.day, isSick: true) }
-        let model = model(Store(history))
+        let model = model(ObservationStore(history))
         await model.load(now: now)
         #expect(lines(model, "running") == [
             "Not shown: 0 earlier and 0 recent matched pairs. At least 12 and 6 are needed.",
@@ -460,9 +365,9 @@ struct RecoveryObservationsTests {
     }
 
     @Test func daysWithoutACheckInAreNamed() async {
-        var history = History.running(calendar: calendar)
+        var history = ObservationHistory.running(calendar: calendar)
         history.checkIns = []
-        let model = model(Store(history))
+        let model = model(ObservationStore(history))
         await model.load(now: now)
         #expect(lines(model, "running").last == "Runs on days without a check-in: 38.")
     }

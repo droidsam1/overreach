@@ -67,7 +67,7 @@ extension TrainingRecordLoader.Snapshot {
         _ observations: [LiftingReadinessComparison.Observation], window: Span
     ) -> RetrospectiveObservations.Outcome {
         if comparisonReadFailed { return .absent(.readFailed) }
-        if !record.sessions.contains(where: { window.contains($0.startedAt) }) { return .absent(.noHistory) }
+        if !hasStrength(in: window) { return .absent(.noHistory) }
         if observations.isEmpty { return .absent(.contextNotRecorded) }
         guard let source = sleepSource(window) else { return .absent(.noSleepTimes) }
         let settings = WeeklySleep.Settings()
@@ -284,7 +284,7 @@ extension TrainingRecordLoader.Snapshot {
         _ days: [PersonalRecoveryResponse.Day], runs: [RunActivity], window: Span
     ) -> RetrospectiveObservations.Outcome {
         if comparisonReadFailed || record.runReadFailed { return .absent(.readFailed) }
-        if runs.isEmpty, !record.sessions.contains(where: { window.contains($0.startedAt) }) {
+        if runs.isEmpty, !hasStrength(in: window), !record.cardio.contains(where: { window.contains($0.startedAt) }) {
             return .absent(.noHistory)
         }
         if days.isEmpty { return .absent(.contextNotRecorded) }
@@ -312,6 +312,12 @@ extension TrainingRecordLoader.Snapshot {
     }
 
     // MARK: Shared
+
+    /// Sessions logged here, and strength workouts recorded elsewhere.
+    private func hasStrength(in window: Span) -> Bool {
+        record.sessions.contains { window.contains($0.startedAt) }
+            || record.recordings.contains { window.contains($0.startedAt) }
+    }
 
     /// A difference is shown only when it does not read as zero and most matched pairs fall on the same side of zero
     /// in both periods.
