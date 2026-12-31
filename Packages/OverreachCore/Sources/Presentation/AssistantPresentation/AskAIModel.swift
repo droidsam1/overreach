@@ -117,7 +117,7 @@ public final class AskAIModel {
         sources: [any MetricsSource] = [],
         recordedStrength: (any RecordedStrengthSource)? = nil,
         activity: [any ActivitySource] = [],
-        cycle: (any CycleSource)? = nil,
+        cycle: (any CycleSource)? = nil, cycleLogs: (any CycleLogRepository)? = nil,
         bodyMass: (any BodyMassSource)? = nil,
         activityMatchChoices: @escaping @MainActor () -> ActivityMatchChoices = { .init() },
         appVersion: String? = nil,
@@ -130,7 +130,8 @@ public final class AskAIModel {
         self.activityMatchChoices = activityMatchChoices
         recordLoader = TrainingRecordLoader(
             sources: sources, activity: activity, checkIns: checkIns, workouts: workouts, exercises: exercises,
-            recordedStrength: recordedStrength, routines: routines, progression: progression, cycle: cycle
+            recordedStrength: recordedStrength, routines: routines, progression: progression, cycle: cycle,
+            cycleLogs: cycleLogs
         )
         self.profiles = profiles
         self.appVersion = appVersion
@@ -212,7 +213,7 @@ public final class AskAIModel {
         let strength = StrengthActivityMatching.resolve(
             sessions: snapshot.allSessions, activities: snapshot.strengthOriginals, choices: choices.strength
         ).matches
-        let input = ContextInput(
+        var input = ContextInput(
             sessions: snapshot.allSessions.filter { $0.startedAt >= start },
             earlierSessions: snapshot.allSessions.filter { $0.startedAt < start },
             exercises: record.exercises,
@@ -228,6 +229,7 @@ public final class AskAIModel {
             ),
             appVersion: appVersion
         )
+        input.symptomDays = record.symptomDays
         context = ContextPackBuilder.build(
             input, period: first...today, now: now, calendar: calendar, matchedStrength: strength
         )

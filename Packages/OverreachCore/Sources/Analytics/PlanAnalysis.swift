@@ -30,7 +30,8 @@ public struct PlanAnalysis: Hashable, Sendable {
         routines: [Routine] = [],
         runReadFailed: Bool = false,
         recordings: [RecordedStrengthActivity] = [],
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        symptomDays: Set<CalendarDay> = []
     ) -> PlanAnalysis {
         let today = CalendarDay(now, calendar: calendar)
         let analysisStart = today.adding(days: -DeloadDetection.historyDays, calendar: calendar)
@@ -60,7 +61,7 @@ public struct PlanAnalysis: Hashable, Sendable {
         )
         let lifts = LiftStatus.assessAll(
             index: index, exercises: exercises, stored: settings, routines: routines, now: now,
-            weightUnit: profile.weightUnit, calendar: calendar, profile: profile
+            weightUnit: profile.weightUnit, calendar: calendar, profile: profile, symptomDays: symptomDays
         )
         let liftsToUnblock = LiftsToUnblock.find(
             in: lifts, index: index, stored: settings, routines: routines, currentExerciseIDs: currentIDs

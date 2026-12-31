@@ -197,7 +197,7 @@ final class AppContainer {
             workouts: workouts, exercises: exercises, progression: progression, profiles: profiles,
             routines: routines, checkIns: checkIns, sources: metricsSources,
             recordedStrength: historyRecordedStrength, activity: activitySources, cycle: cycleSource,
-            bodyMass: bodyMassSource,
+            cycleLogs: cycleLogs, bodyMass: bodyMassSource,
             activityMatchChoices: readActivityMatchChoices,
             appVersion: Self.appVersion, balanceDismissals: muscleBalanceDismissals
         )
@@ -208,7 +208,7 @@ final class AppContainer {
             sources: metricsSources, activity: activitySources,
             checkIns: checkIns, backup: backup, garmin: garmin, profiles: profiles, workouts: workouts,
             exercises: exercises, recordedStrength: historyRecordedStrength, routines: routines,
-            progression: progression, cycle: cycleSource, bodyMass: bodyMassSource,
+            progression: progression, cycle: cycleSource, cycleLogs: cycleLogs, bodyMass: bodyMassSource,
             activityMatchChoices: readActivityMatchChoices,
             companionAnswers: dogWalkAnswers, dogRunAnswers: dogRunAnswers,
             profileQuestions: profileQuestions, sectionHints: sectionHints,
@@ -323,8 +323,8 @@ final class AppContainer {
         return RecoveryProgressModel(
             sources: metricsSources, activity: activitySources, checkIns: checkIns, garmin: garmin,
             profiles: profiles, workouts: workouts, exercises: exercises, recordedStrength: recordedStrength,
-            routines: routines, progression: progression, cycle: cycleSource, sectionHints: sectionHints,
-            runChoices: { self.readActivityMatchChoices().runs },
+            routines: routines, progression: progression, cycle: cycleSource, cycleLogs: cycleLogs,
+            sectionHints: sectionHints, runChoices: { self.readActivityMatchChoices().runs },
             runningTrack: { await trackSource?.runningTrack(for: $0) },
             runWeather: { run in await runWeather?.weather(for: run) },
             cachedRunWeather: { run in await runWeather?.cachedWeather(for: run) },
@@ -352,8 +352,8 @@ final class AppContainer {
     func makeWorkoutModel() -> WorkoutModel {
         WorkoutModel(
             workouts: Self.equipmentUITestWorkouts() ?? workouts, exercises: exercises,
-            progression: progression, backup: backup, health: health, restAlerts: restAlerts,
-            profiles: profiles, draftStore: workoutDraftStore, routines: routines, diagnostics: diagnostics
+            progression: progression, backup: backup, health: health, restAlerts: restAlerts, profiles: profiles,
+            draftStore: workoutDraftStore, routines: routines, diagnostics: diagnostics, cycleLogs: cycleLogs
         )
     }
 
@@ -362,7 +362,7 @@ final class AppContainer {
         let training = TrainingRecordLoader(
             sources: metricsSources, activity: activitySources, checkIns: checkIns, workouts: workouts,
             exercises: exercises, recordedStrength: historyRecordedStrength, routines: routines,
-            progression: progression, cycle: cycleSource
+            progression: progression, cycle: cycleSource, cycleLogs: cycleLogs
         )
         return RoutinesModel(
             routines: routines, exercises: exercises, backup: backup, profiles: profiles, workouts: workouts,
@@ -391,7 +391,7 @@ final class AppContainer {
         let defaults = UserDefaults.standard
         return HistoryModel(
             workouts: workouts, exercises: exercises, routines: routines, backup: backup, health: health,
-            profiles: profiles, progression: progression, runSources: metricsSources,
+            profiles: profiles, progression: progression, cycleLogs: cycleLogs, runSources: metricsSources,
             runWeather: { run in await runWeather?.weather(for: run) },
             weatherProvider: { await weather?.provider() ?? .openWeatherOneCall },
             recordedStrength: historyRecordedStrength, activitySources: activitySources,
@@ -440,7 +440,7 @@ final class AppContainer {
             weekReplanLoader: TrainingRecordLoader(
                 sources: metricsSources, activity: [], checkIns: checkIns,
                 workouts: nil, exercises: nil, recordedStrength: nil, routines: nil,
-                progression: nil, cycle: cycleSource
+                progression: nil, cycle: cycleSource, cycleLogs: cycleLogs
             ),
             runTemperature: { run in await runWeather?.weather(for: run)?.temperatureCelsius },
             runEnvironmentalAssessment: { run in

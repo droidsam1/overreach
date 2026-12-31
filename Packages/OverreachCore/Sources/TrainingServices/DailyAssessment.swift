@@ -20,11 +20,13 @@ public enum ReadinessAssessment {
 
     public static func assess(
         today: CalendarDay, history: [DailyMetrics], checkIn: CheckIn?, profile: AthleteProfile?,
-        cycle: CycleContext?, settings: ReadinessRules.Settings = .init(), calendar: Calendar = .current
+        cycle: CycleContext?, settings: ReadinessRules.Settings = .init(), calendar: Calendar = .current,
+        cycleSymptoms: CycleSymptoms? = nil
     ) -> Readiness {
         ReadinessRules.readiness(
             today: today, history: history, checkIn: checkIn, settings: settings,
-            tracksNaturalCycle: profile?.tracksNaturalCycle ?? false, cycle: cycle, calendar: calendar
+            tracksNaturalCycle: profile?.tracksNaturalCycle ?? false, cycle: cycle, calendar: calendar,
+            cycleSymptoms: cycleSymptoms
         )
     }
 }
@@ -49,7 +51,7 @@ public struct DailyAssessment: Sendable {
         let today = CalendarDay(now, calendar: calendar)
         let measured = ReadinessAssessment.assess(
             today: today, history: record.metrics, checkIn: checkIn, profile: profile, cycle: record.cycle,
-            settings: settings, calendar: calendar
+            settings: settings, calendar: calendar, cycleSymptoms: record.cycleSymptoms
         )
         readiness = checkInAvailability == .unavailable
             ? Readiness(level: .unknown, reasons: [.missingData]) : measured
@@ -96,6 +98,10 @@ public struct TrainingRecord: Sendable {
     public var checkIns: [CheckIn]
     public var activity: [DailyActivity]
     public var cycle: CycleContext?
+    /// Today's logged symptoms, in every tracking mode but off (`cycle-symptoms`).
+    public var cycleSymptoms: CycleSymptoms?
+    /// Days whose missed targets do not count towards a stall.
+    public var symptomDays: Set<CalendarDay> = []
 
     /// Event-specific coaching context for the first week after a confirmed road marathon.
     public func postMarathonReturn(
@@ -266,7 +272,7 @@ public enum DeloadAssessment: Hashable, Sendable {
         let lifts = LiftStatus.assessAll(
             index: ExposureIndex(sessions: sessions), exercises: byID, stored: record.settings,
             routines: record.routines, now: now, lookbackDays: settings.lookbackDays,
-            calendar: calendar, profile: profile
+            calendar: calendar, profile: profile, symptomDays: record.symptomDays
         )
         let recovery = RecoveryTrend.assess(
             today: today, history: record.metrics, checkIns: record.checkIns, settings: readinessSettings,

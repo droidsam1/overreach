@@ -33,6 +33,10 @@ public final class WorkoutModel {
     /// remembers it so the plan knows which session comes next.
     public internal(set) var sessionRoutine: Routine?
     var rotationRPECap: Double?
+    let cycleLogs: (any CycleLogRepository)?
+    /// The option chosen on Today that shapes this session.
+    var cycleOption: CycleSessionOption?
+    var preparedCycleOption: CycleSessionOption?
     var usesLightLoad = false
     var rotationCap: RotationAdjustment.Outcome?
     var startsFromRotationHistory = false
@@ -181,6 +185,7 @@ public final class WorkoutModel {
         draftStore: (any WorkoutDraftStore)? = nil,
         routines: (any RoutineRepository)? = nil,
         diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal(),
+        cycleLogs: (any CycleLogRepository)? = nil,
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.workouts = workouts
@@ -191,6 +196,7 @@ public final class WorkoutModel {
         self.backup = backup
         self.health = health
         self.profiles = profiles
+        self.cycleLogs = cycleLogs
         self.clock = clock
         self.diagnostics = diagnostics
         rest = RestTimerModel(alerts: restAlerts, diagnostics: diagnostics, clock: clock)

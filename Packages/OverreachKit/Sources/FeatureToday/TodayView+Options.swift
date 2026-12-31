@@ -30,7 +30,9 @@ extension TodayView {
     var whyScreen: some View {
         TodayWhyView(model: model) {
             choiceNotice
-            if let option = model.runningOption, !option.isOptional { easyRun(option).whyExtraCard() }
+            if model.showsTrainingGuidance, let option = model.runningOption, !option.isOptional {
+                easyRun(option).whyExtraCard()
+            }
             if model.symptomAdvice == nil, primary != .deload,
                let advice = model.deloadAdvice, !advice.isBreakConfirmation {
                 deload(advice)
@@ -267,33 +269,38 @@ extension TodayView {
     var runDetails: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.medium) {
-                choiceNotice
-                ForEach(model.scheduledRunsToday) { run in
-                    SessionDetailHeader(activity: .run, title: run.title, subtitle: run.status ?? L10n.text("Today"))
-                }
-                TodayRunLinkSuggestions(model: model)
-                if let forecastModel, !forecastModel.hours.isEmpty {
-                    Card {
-                        VStack(alignment: .leading, spacing: Spacing.small) {
-                            if let note = forecastModel.currentRunHeatNote { Text(note).font(.subheadline) }
-                            NavigationLink {
-                                TodayForecastView(model: forecastModel, onDiagnostics: forecastDiagnostics) {
-                                    forecastSettings?()
+                // A referral can arrive while this screen is open.
+                if model.showsTrainingGuidance {
+                    choiceNotice
+                    ForEach(model.scheduledRunsToday) { run in
+                        SessionDetailHeader(activity: .run, title: run.title,
+                            subtitle: run.status ?? L10n.text("Today"))
+                    }
+                    if let note = model.cycleRunNote { Text(verbatim: note).font(.subheadline) }
+                    TodayRunLinkSuggestions(model: model)
+                    if let forecastModel, !forecastModel.hours.isEmpty {
+                        Card {
+                            VStack(alignment: .leading, spacing: Spacing.small) {
+                                if let note = forecastModel.currentRunHeatNote { Text(note).font(.subheadline) }
+                                NavigationLink {
+                                    TodayForecastView(model: forecastModel, onDiagnostics: forecastDiagnostics) {
+                                        forecastSettings?()
+                                    }
+                                } label: {
+                                    Label("Weather today", systemImage: "cloud.sun")
                                 }
-                            } label: {
-                                Label("Weather today", systemImage: "cloud.sun")
-                            }
-                            if let updated = forecastModel.updatedText {
-                                Text(updated).font(.footnote).foregroundStyle(.secondary)
+                                if let updated = forecastModel.updatedText {
+                                    Text(updated).font(.footnote).foregroundStyle(.secondary)
+                                }
                             }
                         }
                     }
-                }
-                if let option = model.runningOption {
-                    if model.scheduledRunsToday.isEmpty {
-                        SessionDetailHeader(activity: .run, title: option.goal, subtitle: L10n.text("Today"))
+                    if let option = model.runningOption {
+                        if model.scheduledRunsToday.isEmpty {
+                            SessionDetailHeader(activity: .run, title: option.goal, subtitle: L10n.text("Today"))
+                        }
+                        Card { easyRun(option, showsGoal: !model.scheduledRunsToday.isEmpty) }
                     }
-                    Card { easyRun(option, showsGoal: !model.scheduledRunsToday.isEmpty) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

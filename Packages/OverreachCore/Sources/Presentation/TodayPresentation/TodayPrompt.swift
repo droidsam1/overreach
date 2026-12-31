@@ -1,6 +1,7 @@
 /// The one secondary prompt Today shows under the hero (ADR-0041, rule 2).
 public enum TodayPrompt: Int, CaseIterable, Comparable, Sendable {
-    case rotationOffer, sourceFailure, confirmBreak, runPain, runEffort, dogRun, checkIn, deloadFollowUp,
+    case rotationOffer, sourceFailure, confirmBreak, runPain, runEffort, dogRun, periodFlow, checkIn,
+         deloadFollowUp,
          weekReplan, postMarathonReturn, runOffer, connectHealth,
          connectGarmin, dogWalk, profileQuestion
 
@@ -14,6 +15,7 @@ public enum TodayPrompt: Int, CaseIterable, Comparable, Sendable {
         var runPain = false
         var runEffort = false
         var dogRun = false
+        var periodFlow = false
         var checkIn = false
         var deloadFollowUp = false
         var weekReplan = false
@@ -38,7 +40,7 @@ public enum TodayPrompt: Int, CaseIterable, Comparable, Sendable {
         let applicable: [TodayPrompt: Bool] = [
             .rotationOffer: facts.rotationOffer, .sourceFailure: facts.sourceFailure && !failureWaits,
             .confirmBreak: facts.confirmBreak && !failureWaits, .runPain: facts.runPain, .runEffort: facts.runEffort,
-            .dogRun: facts.dogRun,
+            .dogRun: facts.dogRun, .periodFlow: facts.periodFlow,
             .checkIn: facts.checkIn, .weekReplan: facts.weekReplan,
             .postMarathonReturn: facts.postMarathonReturn, .runOffer: facts.runOffer,
             .deloadFollowUp: facts.deloadFollowUp,

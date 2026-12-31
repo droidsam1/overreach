@@ -12,6 +12,7 @@ extension WorkoutModel {
         let cap: Double?
         let primed: Bool
         var scaleLightLoad = false
+        var cycleOption: CycleSessionOption?
         var isReduced: Bool { dose.isReduced || cap != nil }
     }
 
@@ -20,8 +21,11 @@ extension WorkoutModel {
     ) async -> DraftExercise {
         let now = clock()
         let earlier = exercises.prefix { $0.id != id }
+        // `fewerSets` belongs to the exercises it trimmed at session start, not to ones added later.
+        let trimmed = exercises.first { $0.id == id }?.isReducedDay == true
         let context = Preparation(routine: sessionRoutine, focus: sessionFocus, dose: sessionDose, cap: rotationRPECap,
-                                  primed: Self.isPrimed(exercise, after: earlier), scaleLightLoad: usesLightLoad)
+                                  primed: Self.isPrimed(exercise, after: earlier), scaleLightLoad: usesLightLoad,
+                                  cycleOption: cycleOption == .byEffort || trimmed ? cycleOption : nil)
         let sessions = await recentSessions(now: now)
         return await prepare(exercise, id: id, context: context, sessions: sessions, now: now,
                              storedOverride: storedOverride)
@@ -46,8 +50,9 @@ extension WorkoutModel {
                            scaleLightLoad: context.scaleLightLoad)
         )
         if resolved.performanceSets != nil {
-            return performanceDraft(exercise, id: id, resolved: resolved, context: context, stored: stored,
-                                    maintenanceActive: maintenanceSets != nil)
+            let draft = performanceDraft(exercise, id: id, resolved: resolved, context: context, stored: stored,
+                                         maintenanceActive: maintenanceSets != nil)
+            return Self.applying(context.cycleOption, to: draft)
         }
         let prescription = context.routine?.prescriptionDetails(for: exercise.id)
         let prescribed = prescription?.scheme
@@ -64,10 +69,13 @@ extension WorkoutModel {
         let volume = MuscleBalance.WeeklyMuscleVolume.forLift(
             exercise.id, sessions: sessions, exercises: catalogByID, now: now
         )
+        let profile = try? await profiles?.profile()
+        let symptomDays = await cycleLogs?.symptomDays(for: profile, through: CalendarDay(now)) ?? []
         let lift = LiftStatus.assess(
             exerciseID: exercise.id, history: history, settings: settings, now: now, weeklyFractionalSets: volume?.sets,
             allowsSetIncrease: volume?.includesReducedWork != true && !context.isReduced && maintenanceSets == nil
-                && (strengthMaintenance?.contains(CalendarDay(now)) != true)
+                && (strengthMaintenance?.contains(CalendarDay(now)) != true),
+            symptomDays: symptomDays
         )
         let primed = context.primed
         let fallbackWeightKg = history.last?.workingWeightKg
@@ -77,7 +85,7 @@ extension WorkoutModel {
         let sets = Self.prefilledSets(
             for: target, warmUps: plan, settings: settings, primed: primed, fallbackWeightKg: fallbackWeightKg
         )
-        return DraftExercise(
+        let draft = DraftExercise(
             id: id, exercise: exercise, target: target, status: lift.status, sets: sets, focus: focus,
             isFocusInferred: declaredFocus == nil && focus != nil,
             restSeconds: FocusPrescription.for(focus ?? .hypertrophy).restSeconds,
@@ -91,6 +99,7 @@ extension WorkoutModel {
             lastTime: LastTimeSets.latest(of: exercise.id, in: sessions),
             isReducedDay: context.isReduced || maintenanceSets != nil
         )
+        return Self.applying(context.cycleOption, to: draft)
     }
 
     private func workoutSettings(

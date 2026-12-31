@@ -41,7 +41,8 @@ public struct LoggedCycleSource: CycleSource {
         return reading.events
     }
 
-    /// Without Health on this install the log is the whole picture; after a failed read it is incomplete.
+    /// Without Health on this install the log is the whole picture; after a failed read of either source it is
+    /// incomplete. A failed log read keeps the Health events, which can still call for care.
     public func cycleReading(in range: ClosedRange<CalendarDay>) async throws -> CycleReading {
         try await read(in: range).reading
     }
@@ -49,9 +50,17 @@ public struct LoggedCycleSource: CycleSource {
     private func read(
         in range: ClosedRange<CalendarDay>
     ) async throws -> (reading: CycleReading, failure: (any Error)?) {
-        let logged = try await logs.cycleLogs(in: range)
+        var logged: [CycleDayLog] = []
         var events: [MenstrualEvent] = []
         var failure: (any Error)?
+        var logFailure: (any Error)?
+        do {
+            logged = try await logs.cycleLogs(in: range)
+        } catch let error as CancellationError {
+            throw error
+        } catch {
+            logFailure = error
+        }
         do {
             events = try await health?.menstrualEvents(in: range) ?? []
         } catch is CycleSourceUnavailable {
@@ -60,6 +69,10 @@ public struct LoggedCycleSource: CycleSource {
             throw error
         } catch {
             failure = error
+        }
+        if let logFailure {
+            if events.isEmpty { throw logFailure }
+            failure = logFailure
         }
         let merged = CycleLogMerge.events(health: events, logs: logged)
         return (CycleReading(events: merged, isComplete: failure == nil), failure)

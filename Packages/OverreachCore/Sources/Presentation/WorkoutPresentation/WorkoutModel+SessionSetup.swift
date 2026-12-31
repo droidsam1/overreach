@@ -78,6 +78,7 @@ extension WorkoutModel {
         pairs = routine?.pairs ?? []
         rotationRPECap = nil
         rotationCap = nil
+        cycleOption = nil
         usesLightLoad = false
         startsFromRotationHistory = false
         workoutDose = nil
@@ -107,6 +108,7 @@ extension WorkoutModel {
         isPreparingSession = true
         await load()
         let now = clock()
+        preparedCycleOption = await chosenCycleOption(for: routine, now: now)
         let sessions = await recentSessions(now: now)
         let cap = rotationCap?.maximumRPE ?? rotationRPECap
         let dose = adaptedDose(for: routine, returnAfterBreakDays: returnAfterBreakDays)
@@ -213,6 +215,7 @@ extension WorkoutModel {
         self.usesLightLoad = rotation.usesLightLoad
         self.startsFromRotationHistory = rotation.fromHistory
         workoutDose = dose
+        cycleOption = preparedCycleOption
         exercises = drafts
         reconcilePairs()
         failure = preparationFailure
@@ -230,7 +233,8 @@ extension WorkoutModel {
                   let exercise = catalog.first(where: { $0.id == id })
             else { continue }
             let context = Preparation(routine: routine, focus: routine.focus, dose: dose, cap: cap,
-                                      primed: Self.isPrimed(exercise, after: drafts), scaleLightLoad: scaleLightLoad)
+                                      primed: Self.isPrimed(exercise, after: drafts), scaleLightLoad: scaleLightLoad,
+                                      cycleOption: preparedCycleOption)
             drafts.append(await prepare(exercise, id: UUID(), context: context, sessions: sessions, now: now))
         }
         return drafts

@@ -22,13 +22,15 @@ public struct TrainingRecordLoader: Sendable {
     private let recordedStrength: (any RecordedStrengthSource)?
     private let routines: (any RoutineRepository)?
     private let progression: (any ProgressionSettingsRepository)?
-    private let cycle: (any CycleSource)?
+    let cycle: (any CycleSource)?
+    public let cycleLogs: (any CycleLogRepository)?
 
     public init(
         sources: [any MetricsSource], activity: [any ActivitySource], checkIns: (any CheckInRepository)?,
         workouts: (any WorkoutRepository)?, exercises: (any ExerciseRepository)?,
         recordedStrength: (any RecordedStrengthSource)?, routines: (any RoutineRepository)?,
-        progression: (any ProgressionSettingsRepository)?, cycle: (any CycleSource)?
+        progression: (any ProgressionSettingsRepository)?, cycle: (any CycleSource)?,
+        cycleLogs: (any CycleLogRepository)? = nil
     ) {
         self.sources = SourceReader(sources: sources)
         self.activity = activity
@@ -39,6 +41,7 @@ public struct TrainingRecordLoader: Sendable {
         self.routines = routines
         self.progression = progression
         self.cycle = cycle
+        self.cycleLogs = cycleLogs
     }
 
     public struct Snapshot: Sendable {
@@ -63,6 +66,7 @@ public struct TrainingRecordLoader: Sendable {
         /// fields keep their own windows, so asking for them changes nothing else.
         public let comparisonMetrics: [DailyMetrics]
         public let comparisonCheckIns: [CheckIn]
+        public let cycleToday: CycleToday
 
         public func sleepTrainingTiming(
             resolvedRuns: [RunActivity], now: Date, calendar: Calendar = .current
@@ -154,6 +158,7 @@ public struct TrainingRecordLoader: Sendable {
         let checkInStart = min(stressStart, painStart, today.adding(days: -27, calendar: calendar), exportFrom ?? today)
         async let checkIns = readCheckIns(in: min(checkInStart, comparisonFrom ?? today)...today)
         async let cycleContext = readCycle(profile: profile, today: today, calendar: calendar)
+        async let cycleDay = readCycleToday(profile: profile, today: today, calendar: calendar)
         async let walks = readMovement(today: today, exportFrom: exportFrom, calendar: calendar)
 
         let wide = await allMetrics
@@ -184,7 +189,8 @@ public struct TrainingRecordLoader: Sendable {
         let wideCheckIns = checkInReading.history + (checkIn.map { [$0] } ?? [])
         let history = checkInReading.history.filter { $0.day >= checkInStart }
         let recent = history.filter { (stressStart...today).contains($0.day) } + (checkIn.map { [$0] } ?? [])
-        let record = TrainingRecord(
+        let cycleToday = await cycleDay
+        var record = TrainingRecord(
             sessions: (sessions ?? []).filter { $0.isCompleted(through: now) },
             exercises: exercises ?? [], settings: progression ?? [:], routines: routines ?? [],
             runs: RunDeduplication.resolve(runReading.value, choices: activityMatchChoices.runs)
@@ -196,6 +202,8 @@ public struct TrainingRecordLoader: Sendable {
             metrics: historyMetrics, checkIns: recent, activity: movement,
             cycle: await cycleContext, cardio: cardioReading.value
         )
+        record.cycleSymptoms = cycleToday.symptoms
+        record.symptomDays = cycleToday.symptomDays
         let unreadable = await damaged
         let reportingFailed = reporting != nil && unreadable == nil
         let sessionsFailed = (workouts != nil && sessions == nil) || reportingFailed || (unreadable?.sessions ?? 0) > 0
@@ -221,7 +229,7 @@ public struct TrainingRecordLoader: Sendable {
                 || (unreadable?.exercises ?? 0) > 0 || (unreadable?.routines ?? 0) > 0,
             otherTrainingReadFailed: cardioReading.failed || recorded?.failed == true,
             comparisonMetrics: SourceReader.mergedDailyMetrics(wide).value,
-            comparisonCheckIns: wideCheckIns
+            comparisonCheckIns: wideCheckIns, cycleToday: cycleToday
         )
     }
 
@@ -254,11 +262,12 @@ public struct TrainingRecordLoader: Sendable {
         guard checkInReading.currentAvailability != .unavailable else { return nil }
         let history = checkInReading.history
         let checkIn = checkInReading.current
-        let record = await TrainingRecord(
+        var record = await TrainingRecord(
             sessions: sessions, exercises: [], settings: [:], runs: runReading.value.map(\.activity),
             metrics: metrics.value, checkIns: history + (checkIn.map { [$0] } ?? []),
             cycle: cycleContext
         )
+        record.cycleSymptoms = await readCycleToday(profile: profile, today: today, calendar: calendar).symptoms
         return record.weekReplan(
             profile: profile, now: now, settings: .init(),
             unavailableDays: unavailableDays, calendar: calendar

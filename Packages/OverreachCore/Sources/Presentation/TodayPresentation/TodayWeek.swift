@@ -222,7 +222,7 @@ extension TodayModel {
         guard showsTrainingGuidance else { return [.hero, .linkRow] }
         var blocks: [Block] = [.hero]
         if yourWeek != nil || scheduledStrengthToday != nil || !scheduledRunsToday.isEmpty
-            || !optionalRoutineExtras.isEmpty || !recordedCardioThisWeek.isEmpty {
+            || !optionalRoutineExtras.isEmpty || !recordedCardioThisWeek.isEmpty || cycleWeekLine != nil {
             blocks.append(.scheduledPlan)
         }
         if pendingPrompt(continuing: workout) != nil { blocks.append(.pendingPrompt) }
