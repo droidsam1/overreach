@@ -16,10 +16,8 @@ extension WeekReplanPlan {
     /// Judged on the schedule after the changes. A race, pain or illness constraint takes the place of the
     /// long-term part; nothing here moves a session.
     func plannedPairings() -> [WeekReplanner.PlannedPairing] {
-        let runs = goal.scheduledRuns.filter {
-            $0.day >= today && !$0.isPostponed && $0.completion == nil && $0.purpose != .rest
-        }
-        return goal.scheduledStrength.filter { $0.day >= today }.flatMap { entry in
+        let runs = pendingRuns(goal.scheduledRuns)
+        return pendingStrength().flatMap { entry in
             let ids = inputs.routines.first { $0.id == entry.routineID }?.exerciseIDs ?? []
             let qualities = ConcurrentFatigue.lowerBodyQualities(of: ids, exercises: inputs.exercises, goal: goal)
             let legs = plannedLegDemand(entry.routineID)
@@ -39,13 +37,13 @@ extension WeekReplanPlan {
         }
     }
 
-    /// A race that day or the next, a recent illness, or a run in the last week whose pain was not tolerated.
+    /// A race that day or the next, or a day within a week after an illness or a run whose pain was not tolerated.
     func constraint(on day: CalendarDay) -> ConcurrentFatigue.Constraint? {
         if races.contains(day) || races.contains(self.day(1, from: day)) { return .race }
-        if lastSickDay != nil { return .illness }
+        if let lastSickDay, day <= self.day(7, from: lastSickDay) { return .illness }
         let reports = goal.scheduledRuns.compactMap { $0.completion?.painReport } + goal.runPainReports
         let recent = reports.contains { report in
-            CalendarDay(report.startedAt, calendar: calendar) >= self.day(-7)
+            day <= self.day(7, from: CalendarDay(report.startedAt, calendar: calendar))
                 && report.reportsPain && !report.isTolerated()
         }
         return recent ? .pain : nil

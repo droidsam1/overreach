@@ -2046,7 +2046,7 @@ schedule or target.
 
 | Quality | Known from | Same day, under 3 h apart | Limits |
 | --- | --- | --- | --- |
-| Power | exercise profile `power` | gains may be smaller | Schumann 2022 saw the loss mainly within one session, not with ≥ 3 h between. The profile cannot tell how fast or heavy the athlete moved (a kettlebell swing and a power clean count alike). |
+| Power | exercise profile `power` | gains may be smaller | Schumann 2022 saw the loss within one session, defined as about 20 min or less between the two, and not with ≥ 3 h between, so "under 3 h" extrapolates to untested gaps. By mode, running alone showed no significant explosive-strength loss (cycling did, until an outlier study was removed), and mode did not differ as a moderator. The profile cannot tell how fast or heavy the athlete moved (a kettlebell swing and a power clean count alike). |
 | Maximal strength | a confirmed priority lift on a heavy-capable profile | gains may be smaller | Schumann 2022 found no average loss. Petré 2021 found smaller lower-body 1RM gains only in trained people training both in one session, under about 20 min apart, and none over 2 h apart. The app does not know training status. |
 | Size | a hypertrophy goal | not shown to be lost | Whole-muscle growth is preserved on average (Schumann 2022). Lundberg 2022 found slightly smaller fibre growth, possibly more with running than cycling. |
 
@@ -2054,7 +2054,8 @@ The 3-hour cut is the existing `sameDayGapHours` heuristic and is wider than Pet
 power and maximal strength stay "timing unknown"; order is never guessed. Nothing is said across days, for
 upper-body work, or for exercises and goals that are unknown, because the trials do not cover them. The trials are
 mostly eight to twelve weeks in young adults, mostly men, and none studies one hard run beside one lift. A race that
-day or the next, a recent illness or untolerated running pain replaces this note.
+day or the next replaces this note, as does an illness or untolerated running pain on the days up to a week after it
+(a product heuristic).
 Refs: [Schumann et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34757594/) ·
 [Petré et al. 2021](https://doi.org/10.1007/s40279-021-01426-9) ·
 [Lundberg et al. 2022](https://doi.org/10.1007/s40279-022-01688-x)

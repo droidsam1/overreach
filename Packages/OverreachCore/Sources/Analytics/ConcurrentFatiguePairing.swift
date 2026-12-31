@@ -53,15 +53,22 @@ extension ConcurrentFatigue {
         calendar: Calendar = .current, settings: Settings = .init()
     ) -> Pairing {
         let acute = compatibility(of: run, with: [lift], calendar: calendar, settings: settings)
-        let longTerm = constraint == nil ? longTerm(acute, qualities: qualities, settings: settings) : []
+        // A first session without an end time would have its gap measured from its start: unknown instead.
+        let endUnknown = acute.reasons.contains { reason in
+            guard case let .sameDay(runFirst?, _) = reason else { return false }
+            return (runFirst ? run : lift).end == nil
+        }
+        let longTerm = constraint == nil
+            ? longTerm(acute, qualities: qualities, gapKnown: !endUnknown, settings: settings) : []
         return Pairing(acute: acute, longTerm: longTerm, constraint: constraint)
     }
 
     /// Only a same-day run and leg session carry a `sameDay` reason.
     private static func longTerm(
-        _ acute: Answer, qualities: Set<TrainingQuality>, settings: Settings
+        _ acute: Answer, qualities: Set<TrainingQuality>, gapKnown: Bool, settings: Settings
     ) -> [LongTerm] {
-        for case let .sameDay(_, gap) in acute.reasons {
+        for case let .sameDay(_, measured) in acute.reasons {
+            let gap = gapKnown ? measured : nil
             return TrainingQuality.allCases.filter(qualities.contains).map { quality in
                 // Whole-muscle size is not reduced on average, however close the sessions are.
                 let outlook: Outlook = if quality == .size {

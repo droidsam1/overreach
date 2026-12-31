@@ -91,6 +91,15 @@ struct ConcurrentFatiguePairingTests {
         #expect(answer.longTerm == [longTerm(.maximalStrength, .timingUnknown)])
     }
 
+    @Test func aFirstSessionWithoutAnEndTimeLeavesTheGapUnknown() {
+        let answer = ConcurrentFatigue.pairing(
+            run: .init(day: today, kind: .run(hard: true), start: at(12)),
+            lift: .init(day: today, kind: .strength(legs: .heavy), start: at(7)),
+            qualities: [.power], calendar: calendar
+        )
+        #expect(answer.longTerm == [longTerm(.power, .timingUnknown)])
+    }
+
     @Test func acrossDaysOnlyAcuteFatigueApplies() throws {
         let squat = try exercise("Squat (Barbell)")
         let answer = ConcurrentFatigue.pairing(
@@ -152,6 +161,36 @@ struct ConcurrentFatiguePairingTests {
         #expect(beforeRace.pairing.longTerm.isEmpty)
     }
 
+    @Test func restDaysAndSessionsAlreadyDoneTodayAreNotPairs() throws {
+        let jump = try exercise("Box Jump")
+        let routine = Routine(name: "Jumps", exerciseIDs: [jump.id])
+        let run = PlannedRun(day: today, purpose: .tempo, durationMinutes: 40)
+        var planned = goal(.hybrid)
+        planned.setRunningSchedule([run])
+
+        func found(
+            _ strength: PlannedStrength, sessions: [StrengthSession] = [], recorded: [RunActivity] = []
+        ) -> Int {
+            var goal = planned
+            goal.setStrengthSchedule([strength])
+            let inputs = WeekReplanner.Inputs(
+                goal: goal, sessions: sessions, recordedRuns: recorded, routines: [routine], exercises: [jump]
+            )
+            return WeekReplanPlan(goal: goal, inputs: inputs, today: today, calendar: calendar, settings: .init())
+                .plannedPairings().count
+        }
+
+        let lift = PlannedStrength(day: today, routineID: routine.id)
+        #expect(found(lift) == 1)
+        #expect(found(PlannedStrength(day: today, routineID: nil)) == 0)
+        let done = StrengthSession(name: "Jumps", startedAt: at(7), endedAt: at(8), routineID: routine.id)
+        #expect(found(lift, sessions: [done]) == 0)
+        let unlinked = RunActivity(
+            id: "r", source: .garmin, startedAt: at(7), durationSeconds: 1_800, distanceMeters: 5_000
+        )
+        #expect(found(lift, recorded: [unlinked]) == 0)
+    }
+
     @Test func recentPainAndIllnessWinInAProposedWeek() throws {
         var report = RunPainReport(
             activityID: "r", source: .garmin, startedAt: at(7, day: -2), durationSeconds: 1_800
@@ -168,5 +207,9 @@ struct ConcurrentFatiguePairingTests {
             settings: .init()
         )
         #expect(sick.constraint(on: today) == .illness)
+        // Sick and sore two days ago: covered up to a week after, not the weeks beyond.
+        #expect(sick.constraint(on: day(5)) == .illness)
+        #expect(sick.constraint(on: day(6)) == nil)
+        #expect(plan.constraint(on: day(6)) == nil)
     }
 }
