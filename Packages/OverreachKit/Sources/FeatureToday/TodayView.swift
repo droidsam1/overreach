@@ -285,8 +285,8 @@ public struct TodayView: View {
                     model.answerDogRun(question, withDog: $0)
                 }
             }
-        case .checkIn:
-            quickCheckInPrompt
+        case .periodFlow, .checkIn:
+            todayAnswerPrompt(prompt)
         case .deloadFollowUp:
             deloadFollowUpPrompt
         case .connectHealth:
@@ -361,6 +361,7 @@ public struct TodayView: View {
                 openWhy: { showsWhy = true },
                 action: {
                     primaryAction(title)
+                    cycleOptionsMenu
                     if case .continueWorkout = primary, case let .resume(name) = workoutContinuation {
                         Text(name).font(.subheadline)
                     }
@@ -380,6 +381,14 @@ public struct TodayView: View {
         case let .startStrength(routine):
             actionButton(Text(title), symbol: Symbols.strength, prominent: true) {
                 startRecommendedStrength(routine)
+            }
+        case let .byEffort(routine):
+            actionButton(Text(title), symbol: Symbols.strength, prominent: true) {
+                chooseCycleOption(.byEffort) { startRecommendedStrength(routine) }
+            }
+        case .symptomEasyRun:
+            actionButton(Text(title), symbol: Symbols.run, prominent: true) {
+                chooseCycleOption(.easyRun) { showsRun = true }
             }
         case .runEasy, .reviewRun:
             actionButton(Text(title), symbol: Symbols.run, prominent: true) { showsRun = true }

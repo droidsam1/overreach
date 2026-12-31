@@ -2738,6 +2738,23 @@
         }
       }
     },
+    "Any bleeding today?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Has sangrado hoy?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sangraches hoxe?"
+          }
+        }
+      }
+    },
     "Any of these?": {
       "extractionState": "manual",
       "localizations": {
@@ -4612,6 +4629,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Axenda axustada"
+          }
+        }
+      }
+    },
+    "By effort, at most RPE 7": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por esfuerzo, RPE 7 como máximo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por esforzo, RPE 7 como máximo"
           }
         }
       }
@@ -11195,6 +11229,23 @@
         }
       }
     },
+    "Easy, conversational pace, no longer than planned.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritmo suave, de conversación, sin alargar lo previsto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritmo suave, de conversa, sen alongar o previsto."
+          }
+        }
+      }
+    },
     "Easy-run heart rate and pace": {
       "extractionState": "manual",
       "localizations": {
@@ -16954,6 +17005,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mantén o último peso. Nos axustes do exercicio podes escoller un incremento máis pequeno para avanzar."
+          }
+        }
+      }
+    },
+    "Keep the plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener el plan"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter o plan"
           }
         }
       }
@@ -23910,6 +23978,23 @@
         }
       }
     },
+    "One set less per exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una serie menos por ejercicio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unha serie menos por exercicio"
+          }
+        }
+      }
+    },
     "One specific spot": {
       "extractionState": "manual",
       "localizations": {
@@ -24705,6 +24790,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreira opcional"
+          }
+        }
+      }
+    },
+    "Optional run or lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera o fuerza opcional"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira ou forza opcional"
           }
         }
       }
@@ -25844,6 +25946,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Período"
+          }
+        }
+      }
+    },
+    "Period day {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día {1} de la regla"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día {1} da regra"
           }
         }
       }
@@ -40213,6 +40332,23 @@
         }
       }
     },
+    "Train by effort": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenar por esfuerzo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adestrar por esforzo"
+          }
+        }
+      }
+    },
     "Train can suggest a different weight or reps from the effort you log.": {
       "extractionState": "manual",
       "localizations": {
@@ -44752,6 +44888,23 @@
         }
       }
     },
+    "You logged a moderate or severe headache today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy has registrado dolor de cabeza moderado o intenso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe rexistraches dor de cabeza moderada ou intensa."
+          }
+        }
+      }
+    },
     "You logged being ill. Rest until the symptoms ease, then come back gradually.": {
       "extractionState": "manual",
       "localizations": {
@@ -44816,6 +44969,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rexistraches desmaio, mareo ou dor forte coa opción de embarazo ou lactación activada."
+          }
+        }
+      }
+    },
+    "You logged moderate or severe cramps today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy has registrado cólicos moderados o intensos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe rexistraches cólicas moderadas ou intensas."
           }
         }
       }

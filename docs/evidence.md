@@ -140,9 +140,11 @@ Most athletes report cycle symptoms (~74 % negative symptoms, ~32 % dysmenorrhoe
 phase and how much varies widely between people and studies; few athletes plan training around the cycle.
 → Symptoms logged on the day offer autoregulation (RPE-based targets), for any phase; the reason names the symptom,
 never the phase. Cramps or headache at severity 2–3 of 3 in the cycle log also turns Today amber, never red on its
-own; the threshold is our heuristic. Refs: Taim et al. 2023, Sports Med 53:1963 (systematic review, 60 studies,
+own; the threshold is our heuristic. Fatigue at 2–3 counts as low energy does (ADR-0020). Heuristic too: a missed
+target on such a day does not count towards a stall, and the session options (by effort at RPE 7 or less, one set
+less per exercise, easy run, rest) are the athlete's to choose. Refs: Taim et al. 2023, Sports Med 53:1963 (systematic review, 60 studies,
 6,380 athletes); McNamara et al. 2022, Front Physiol 13:964238 (survey, 1,086 athletes); JSAMS 2024 scoping review.
-Reviewed 2026-11-20.
+Reviewed 2026-11-20; wording of the Today rules 2026-12-31.
 
 ### `cycle-hormonal-contraception` — limited
 Combined oral contraceptives suppress the natural hormone cycle; in the active-pill phase resting HR is higher and

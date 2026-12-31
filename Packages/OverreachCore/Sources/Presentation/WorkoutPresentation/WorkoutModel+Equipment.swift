@@ -17,7 +17,7 @@ extension WorkoutModel {
         let now = clock()
         let sessions = await recentSessions(now: now)
         let context = Preparation(routine: nil, focus: focus, dose: sessionDose, cap: rotationRPECap, primed: true,
-                                  scaleLightLoad: usesLightLoad)
+                                  scaleLightLoad: usesLightLoad, cycleOption: cycleOption)
         var replacement = await prepare(substitute, id: UUID(), context: context, sessions: sessions, now: now)
         let comparable = substitute.equipment != .bodyweight
             && ExerciseExposure.history(of: substitute.id, in: sessions).count >= 2

@@ -19,6 +19,10 @@ public enum ReadinessReason: Hashable, Codable, Sendable {
     case runningPainLimitsTraining
     case unusualFatigue
     case unusualStress
+    /// Cramps logged today at severity 2 or more (`cycle-symptoms`).
+    case cycleCramps
+    /// Headache logged today at severity 2 or more (`cycle-symptoms`).
+    case cycleHeadache
     /// The athlete named a cause that may explain the HRV or resting HR deviation. Context: it stays visible and
     /// does not change the level (ADR-0049).
     case deviationMayReflect(CheckIn.DeviationCause)
@@ -51,7 +55,7 @@ public enum ReadinessReason: Hashable, Codable, Sendable {
     public var isPrivateCheckInContext: Bool {
         switch self {
         case .symptomsLimitTraining, .exerciseWarningSigns, .runningPainLimitsTraining, .unusualFatigue, .unusualStress,
-             .deviationMayReflect:
+             .deviationMayReflect, .cycleCramps, .cycleHeadache:
             true
         default: false
         }

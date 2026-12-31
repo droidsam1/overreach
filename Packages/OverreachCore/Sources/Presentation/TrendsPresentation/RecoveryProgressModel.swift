@@ -95,6 +95,7 @@ public final class RecoveryProgressModel {
         let sessions: [StrengthSession]
         let settings: [UUID: ProgressionSettings]
         let routines: [Routine]
+        let symptomDays: Set<CalendarDay>
     }
     public var performanceRange = TrendRange.days90
     public var performanceDistance = PerformanceDistance.fiveKilometers
@@ -281,21 +282,13 @@ public final class RecoveryProgressModel {
         return Double(trimmed.replacingOccurrences(of: decimalSeparator, with: "."))
     }
 
-    private func performance(using inputs: PerformanceInputs) -> PerformanceProgress {
-        var displayFormat = format
-        if let profile = inputs.profile { displayFormat.weightUnit = profile.weightUnit }
-        return PerformanceProgress(
-            window: PerformanceComparison(through: inputs.today, days: performanceRange.days, calendar: calendar),
-            format: displayFormat
-        )
-    }
-
     public init(
         sources: [any MetricsSource], activity: [any ActivitySource] = [], checkIns: (any CheckInRepository)? = nil,
         garmin: (any GarminAccount)? = nil, profiles: (any ProfileRepository)? = nil,
         workouts: (any WorkoutRepository)? = nil, exercises: (any ExerciseRepository)? = nil,
         recordedStrength: (any RecordedStrengthSource)? = nil, routines: (any RoutineRepository)? = nil,
         progression: (any ProgressionSettingsRepository)? = nil, cycle: (any CycleSource)? = nil,
+        cycleLogs: (any CycleLogRepository)? = nil,
         readinessSettings: ReadinessRules.Settings = ReadinessRules.Settings(), calendar: Calendar = .current,
         format: Format = Format(), sectionHints: SectionHints = SectionHints(),
         runChoices: @escaping @MainActor () -> [RunMatchPair: RunMatchChoice] = { [:] },
@@ -313,7 +306,8 @@ public final class RecoveryProgressModel {
         self.diagnostics = diagnostics
         recordLoader = TrainingRecordLoader(
             sources: sources, activity: activity, checkIns: checkIns, workouts: workouts, exercises: exercises,
-            recordedStrength: recordedStrength, routines: routines, progression: progression, cycle: cycle
+            recordedStrength: recordedStrength, routines: routines, progression: progression, cycle: cycle,
+            cycleLogs: cycleLogs
         )
         self.garmin = garmin
         self.profiles = profiles
@@ -451,7 +445,7 @@ public final class RecoveryProgressModel {
         if let retrospective { observations = .init(retrospective, format: format, calendar: calendar) }
         let readiness = ReadinessAssessment.assess(
             today: today, history: record.metrics, checkIn: snapshot.checkIn, profile: profile, cycle: record.cycle,
-            settings: readinessSettings, calendar: calendar
+            settings: readinessSettings, calendar: calendar, cycleSymptoms: record.cycleSymptoms
         )
         hasGoal = profile?.goal != nil
         sessionsOfMostTrainedLift = Dictionary(
@@ -527,7 +521,8 @@ public final class RecoveryProgressModel {
             runs: record.runReadFailed ? [] : runs, sessionsAvailable: !snapshot.sessionsFailed,
             runningBlocks: blocks, metrics: snapshot.metrics.value,
             sets: StrengthPerformance.recordedSets(in: record.sessions, through: now), exercises: record.exercises,
-            sessions: snapshot.allSessions, settings: record.settings, routines: record.routines
+            sessions: snapshot.allSessions, settings: record.settings, routines: record.routines,
+            symptomDays: record.symptomDays
         )
     }
 

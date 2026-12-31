@@ -12,7 +12,7 @@ extension TodayView {
             openStrength: onOpenTrain, openRun: { showsRun = true },
             reviewPlanned: { onReviewPlannedOccurrence?($0) },
             reviewCompleted: { onReviewCompletedSession?($0) },
-            startExtra: startOptionalRoutine
+            startExtra: startOptionalRoutine, cycleLine: model.cycleWeekLine
         )
     }
 

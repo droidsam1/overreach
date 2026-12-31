@@ -13,6 +13,8 @@ public enum ReadinessEvidence {
     public static let sleep = EvidenceReference(key: "readiness-sleep", level: .moderate)
     /// Self-reported well-being tracks training load better than common objective markers (Saw et al. 2016).
     public static let subjective = EvidenceReference(key: "readiness-subjective", level: .moderate)
+    /// Symptoms logged in the cycle log; the severity threshold is heuristic.
+    public static let cycleSymptoms = EvidenceReference(key: "cycle-symptoms", level: .moderate)
     public static let reportedSymptoms = EvidenceReference(key: "readiness-reported-symptoms", level: .limited)
     public static let contextPrompt = EvidenceReference(key: "readiness-context-prompt", level: .heuristic)
     /// HRV and resting HR do not identify stress or one cause; a named cause explains, it does not score (ADR-0049).
@@ -108,7 +110,8 @@ public enum ReadinessRules {
     ///     resting HR are compared with the same window of previous cycles (`cycle-phase-baselines`).
     public static func readiness(
         today: CalendarDay, history: [DailyMetrics], checkIn: CheckIn?, settings: Settings = Settings(),
-        tracksNaturalCycle: Bool = false, cycle: CycleContext? = nil, calendar: Calendar = .current
+        tracksNaturalCycle: Bool = false, cycle: CycleContext? = nil, calendar: Calendar = .current,
+        cycleSymptoms: CycleSymptoms? = nil
     ) -> Readiness {
         let latestCheckIn = checkIn
         let checkIn = checkIn.flatMap { $0.day == today ? $0 : nil }
@@ -173,6 +176,7 @@ public enum ReadinessRules {
             if checkIn?.energy.map({ $0 <= settings.lowEnergy }) != true { reasons.append(.unusualFatigue) }
         }
         if confirmedContext == .stress { reasons.append(.unusualStress) }
+        evaluated = addCycleSymptoms(cycleSymptoms, settings: settings, checkIn: checkIn, to: &reasons) || evaluated
         // A named cause is shown beside the deviation it may explain, never instead of it (ADR-0049).
         if let cause = checkIn?.deviationCause, cause.isExplanation, reasons.contains(where: Self.isDeviation) {
             reasons.append(.deviationMayReflect(cause))
@@ -183,6 +187,7 @@ public enum ReadinessRules {
         let cycleContext = reasons.contains(.hrvMayReflectCycle)
         let signalCount = reasons.filter { reason in
             if reason.isContext { return false }
+            if reason == .cycleCramps || reason == .cycleHeadache { return false }
             if case .hrvBelowBaseline = reason { return !cycleContext }
             return true
         }.count
@@ -203,31 +208,9 @@ public enum ReadinessRules {
         case .restingHeartRateElevated: ReadinessEvidence.restingHeartRate
         case .shortSleep: ReadinessEvidence.sleep
         case .lowEnergy, .highSoreness, .unusualFatigue: ReadinessEvidence.subjective
+        case .cycleCramps, .cycleHeadache: ReadinessEvidence.cycleSymptoms
         case .missingData: ReadinessEvidence.combination
         }
-    }
-
-    /// A representative source from the evidence register for the reason, shared by Today and reports.
-    public static func evidenceURL(for reason: ReadinessReason) -> URL? {
-        let address: String
-        switch reason {
-        case .markedSick, .symptomsLimitTraining, .exerciseWarningSigns:
-            address = "https://doi.org/10.1136/bjsports-2022-105759"
-        case .runningPainLimitsTraining:
-            address = "https://www.brighamandwomens.org/assets/bwh/patients-and-families/rehabilitation-services/pdfs/"
-                + "le-running-injury-prevention-tips-and-return-to-running-program-bwh.pdf"
-        case .unusualStress: address = "https://pubmed.ncbi.nlm.nih.gov/39032150/"
-        case .deviationMayReflect: address = "https://pubmed.ncbi.nlm.nih.gov/40362779/"
-        case .hrvBelowBaseline: address = "https://doi.org/10.3390/ijerph181910299"
-        case .hrvMayReflectCycle: address = "https://doi.org/10.3390/jcm8111946"
-        case .phaseBaseline: address = "https://doi.org/10.1007/s40279-025-02388-y"
-        case .possibleLutealShift: address = "https://doi.org/10.2147/IJWH.S341917"
-        case .restingHeartRateElevated: address = "https://pubmed.ncbi.nlm.nih.gov/18308872/"
-        case .shortSleep: address = "https://doi.org/10.1007/s40279-022-01706-y"
-        case .lowEnergy, .highSoreness, .unusualFatigue: address = "https://pubmed.ncbi.nlm.nih.gov/26423706/"
-        case .missingData: return nil
-        }
-        return URL(string: address)
     }
 
     private static func isDeviation(_ reason: ReadinessReason) -> Bool {

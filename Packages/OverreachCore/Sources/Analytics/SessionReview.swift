@@ -93,7 +93,8 @@ public enum SessionReviewer {
         history: [StrengthSession],
         exercises: [Exercise],
         settings: [UUID: ProgressionSettings],
-        routine: Routine? = nil, weightUnit: WeightUnit = .kilograms, goal: TrainingGoal? = nil
+        routine: Routine? = nil, weightUnit: WeightUnit = .kilograms, goal: TrainingGoal? = nil,
+        symptomDays: Set<CalendarDay> = []
     ) -> SessionReview {
         let byID = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let earlier = history.filter { $0.id != session.id && $0.startedAt < session.startedAt }
@@ -118,7 +119,7 @@ public enum SessionReviewer {
                         entry, of: exercise, in: session, target: targets[exercise.id],
                         context: ReviewContext(
                             earlier: earlier, settings: config.settings, startFromBaseline: config.startFromBaseline,
-                            weightUnit: weightUnit, catalog: byID
+                            weightUnit: weightUnit, catalog: byID, symptomDays: symptomDays
                         )
                     )
                 }
@@ -137,7 +138,7 @@ public enum SessionReviewer {
     public static func review(
         _ session: StrengthSession, history: [StrengthSession], exercises: [Exercise],
         settings: [UUID: ProgressionSettings], routine: Routine? = nil, weightUnit: WeightUnit = .kilograms,
-        goal: TrainingGoal? = nil
+        goal: TrainingGoal? = nil, symptomDays: Set<CalendarDay> = []
     ) -> SessionReview {
         let earlier = history.filter { $0.id != session.id && $0.startedAt < session.startedAt }
         var targets: [UUID: ExerciseTarget] = [:]
@@ -154,7 +155,7 @@ public enum SessionReviewer {
         }
         return review(
             session, targets: targets, history: history, exercises: exercises, settings: settings, routine: routine,
-            weightUnit: weightUnit, goal: goal
+            weightUnit: weightUnit, goal: goal, symptomDays: symptomDays
         )
     }
 
@@ -216,6 +217,7 @@ public enum SessionReviewer {
         let startFromBaseline: Bool
         let weightUnit: WeightUnit
         let catalog: [UUID: Exercise]
+        let symptomDays: Set<CalendarDay>
     }
 
     private static func review(
@@ -261,8 +263,12 @@ public enum SessionReviewer {
             nextTarget: ProgressionTargets.next(
                 history: after, settings: settings, startFromBaseline: startFromBaseline, weightUnit: weightUnit
             ),
-            statusBefore: StallDetection.status(history: before, settings: settings, weeklyFractionalSets: volume),
-            statusAfter: StallDetection.status(history: after, settings: settings, weeklyFractionalSets: volume)
+            statusBefore: StallDetection.status(
+                history: before, settings: settings, weeklyFractionalSets: volume, symptomDays: context.symptomDays
+            ),
+            statusAfter: StallDetection.status(
+                history: after, settings: settings, weeklyFractionalSets: volume, symptomDays: context.symptomDays
+            )
         )
     }
 

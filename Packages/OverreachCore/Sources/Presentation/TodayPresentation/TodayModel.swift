@@ -128,7 +128,12 @@ public final class TodayModel {
     var loggedRunCount = 0
     /// The person said they use a Garmin (first-run setup).
     var wearsGarmin = false
-    public var showsTrainingGuidance: Bool { fuellingGuidance?.needsClinician != true }
+    public var showsTrainingGuidance: Bool {
+        fuellingGuidance?.needsClinician != true && cycleToday.facts.urgent.isEmpty
+    }
+    /// Today's cycle inputs (`TodayModel+Cycle`).
+    public internal(set) var cycleToday = CycleToday()
+    let cycleLogs: (any CycleLogRepository)?
 
     var movementAdvice: [MovementNote] = []
 
@@ -140,21 +145,6 @@ public final class TodayModel {
     let profileQuestions: ProfileQuestionLog
     var questionProfile: AthleteProfile?
 
-    public var maintenanceContext: String? {
-        guard let day = loadedDay, let intent = questionProfile?.strengthMaintenance,
-              intent.contains(day) else { return nil }
-        let priority: String = switch intent.priority {
-        case .running: L10n.text("Running priority")
-        case .busySchedule: L10n.text("Busy schedule")
-        case .strengthRetention: L10n.text("Strength retention")
-        }
-        let dates = L10n.format("Strength maintenance · {1} · {2}–{3}", priority,
-                                intent.start.startDate(in: calendar).formatted(date: .abbreviated, time: .omitted),
-                                intent.end.startDate(in: calendar).formatted(date: .abbreviated, time: .omitted))
-        let review = day >= intent.review ? L10n.text("Review your maintenance dose in Plan.") : ""
-        return [dates, L10n.text("The reduced set dose does not override today's readiness or symptom limits."), review]
-            .filter { !$0.isEmpty }.joined(separator: " ")
-    }
     let saveDismissedRunOfferDay: @MainActor (CalendarDay) -> Void
     var movementWalks: [WalkBout] = []
     var movementRoutine = WalkingRoutine()
@@ -220,6 +210,7 @@ public final class TodayModel {
         workouts: (any WorkoutRepository)? = nil, exercises: (any ExerciseRepository)? = nil,
         recordedStrength: (any RecordedStrengthSource)? = nil, routines: (any RoutineRepository)? = nil,
         progression: (any ProgressionSettingsRepository)? = nil, cycle: (any CycleSource)? = nil,
+        cycleLogs: (any CycleLogRepository)? = nil,
         bodyMass: (any BodyMassSource)? = nil,
         activityMatchChoices: @escaping @MainActor () -> ActivityMatchChoices = { .init() },
         dogWalkAnswers: [WalkCompanionAnswer] = [],
@@ -253,8 +244,10 @@ public final class TodayModel {
         self.saveDismissedSourceWarningSignature = saveDismissedSourceWarningSignature
         recordLoader = TrainingRecordLoader(
             sources: sources, activity: activity, checkIns: checkIns, workouts: workouts, exercises: exercises,
-            recordedStrength: recordedStrength, routines: routines, progression: progression, cycle: cycle
+            recordedStrength: recordedStrength, routines: routines, progression: progression, cycle: cycle,
+            cycleLogs: cycleLogs
         )
+        self.cycleLogs = cycleLogs
         self.sources = sources
         self.garmin = garmin
         self.profiles = profiles
@@ -309,7 +302,7 @@ public final class TodayModel {
             return
         }
         guard let assessment else {
-            await showCalculationFailure(trace, today: today)
+            await showCalculationFailure(trace, today: today, cycle: snapshot.cycleToday)
             return
         }
         await recordAssessment(assessment, trace: trace)
@@ -318,6 +311,7 @@ public final class TodayModel {
         assessmentFailed = false
         if optionalStrengthDay != today { optionalStrengthDay = nil }
         resetForLoad()
+        cycleToday = snapshot.cycleToday
         runLinkSuggestions = linkSuggestions
         if let profile { format.weightUnit = profile.weightUnit }
         fuellingGuidance = FuellingGuidance(

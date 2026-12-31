@@ -122,6 +122,7 @@ private struct RankedLift {
 struct PerformanceProgress {
     let window: PerformanceComparison
     let format: Format
+    var symptomDays: Set<CalendarDay> = []
 
     func running(_ results: [RunningPerformance.BestTime]) -> [PerformanceSeries] {
         RunActivity.Kind.allCases.flatMap { kind in
@@ -225,7 +226,8 @@ struct PerformanceProgress {
                 exercise: exercise, sets: exerciseSets,
                 target: resolved.target,
                 status: LiftStatus.assess(
-                    exerciseID: exercise.id, history: history, settings: resolved.settings, now: now
+                    exerciseID: exercise.id, history: history, settings: resolved.settings, now: now,
+                    symptomDays: symptomDays
                 ).status
             )
             return RankedLift(

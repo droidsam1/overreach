@@ -62,17 +62,23 @@ public enum StallDetection {
         settings: ProgressionSettings,
         weeklyFractionalSets: Double? = nil,
         allowsSetIncrease: Bool = true,
-        thresholds: Thresholds = Thresholds()
+        thresholds: Thresholds = Thresholds(),
+        symptomDays: Set<CalendarDay> = [], calendar: Calendar = .current
     ) -> ExerciseStatus {
         assessment(history: history, settings: settings, weeklyFractionalSets: weeklyFractionalSets,
-                   allowsSetIncrease: allowsSetIncrease, thresholds: thresholds).status
+                   allowsSetIncrease: allowsSetIncrease, thresholds: thresholds,
+                   symptomDays: symptomDays, calendar: calendar).status
     }
 
     static func assessment(
         history: [ExerciseExposure], settings: ProgressionSettings, weeklyFractionalSets: Double? = nil,
-        allowsSetIncrease: Bool = true, thresholds: Thresholds = Thresholds()
+        allowsSetIncrease: Bool = true, thresholds: Thresholds = Thresholds(),
+        symptomDays: Set<CalendarDay> = [], calendar: Calendar = .current
     ) -> (status: ExerciseStatus, facts: StallFacts?) {
-        guard let facts = facts(history: history, settings: settings, thresholds: thresholds) else {
+        guard let facts = facts(
+            history: history, settings: settings, thresholds: thresholds,
+            symptomDays: symptomDays, calendar: calendar
+        ) else {
             return (.notEnoughData, nil)
         }
         let canAskAboutIncrement = history.suffix(facts.recentSessions).allSatisfy { $0.adjustedTargets.isEmpty }
@@ -113,7 +119,8 @@ public enum StallDetection {
 
     /// The numbers behind the status, to explain it; `nil` without enough history.
     public static func facts(
-        history: [ExerciseExposure], settings: ProgressionSettings, thresholds: Thresholds = Thresholds()
+        history: [ExerciseExposure], settings: ProgressionSettings, thresholds: Thresholds = Thresholds(),
+        symptomDays: Set<CalendarDay> = [], calendar: Calendar = .current
     ) -> StallFacts? {
         let recentCount = max(1, thresholds.recentExposures)
         guard history.count > recentCount else { return nil }
@@ -130,6 +137,8 @@ public enum StallDetection {
         var lastShortfall: Int?
         for index in recentStart..<history.count {
             let exposure = history[index]
+            // A missed target on a day with symptoms says nothing about the lift (`cycle-symptoms`).
+            if symptomDays.contains(CalendarDay(exposure.date, calendar: calendar)) { continue }
             let target: ExerciseTarget
             let comparable: ExerciseExposure
             switch exposure.adjustedTargets.count {

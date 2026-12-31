@@ -30,7 +30,9 @@ extension TodayView {
     var whyScreen: some View {
         TodayWhyView(model: model) {
             choiceNotice
-            if let option = model.runningOption, !option.isOptional { easyRun(option).whyExtraCard() }
+            if model.showsTrainingGuidance, let option = model.runningOption, !option.isOptional {
+                easyRun(option).whyExtraCard()
+            }
             if model.symptomAdvice == nil, primary != .deload,
                let advice = model.deloadAdvice, !advice.isBreakConfirmation {
                 deload(advice)
@@ -271,6 +273,7 @@ extension TodayView {
                 ForEach(model.scheduledRunsToday) { run in
                     SessionDetailHeader(activity: .run, title: run.title, subtitle: run.status ?? L10n.text("Today"))
                 }
+                if let note = model.cycleRunNote { Text(verbatim: note).font(.subheadline) }
                 TodayRunLinkSuggestions(model: model)
                 if let forecastModel, !forecastModel.hours.isEmpty {
                     Card {

@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- With cycle tracking on, Today asks about today's bleeding with one tap, states your period day or next-period
+  range, and turns amber for cramps, headache or fatigue you logged, offering to train by effort, do a set less, run
+  easy or rest. Missed targets on those days do not count towards a stall. When what you logged calls for care now,
+  Today says so and suggests no training (#1143, #1144, #1145, #1146, #1161, #1165).
 - With cycle tracking on, Recovery & Progress has a Cycle screen with the cycle day, estimated phase and next-period
   range, a daily log and a short first set-up. It works without Apple Health (#1130, #1141, #1142).
 - Cycle tracking can be set to Pregnancy or to Postpartum or breastfeeding, which give no phase estimate, and

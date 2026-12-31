@@ -264,7 +264,7 @@ public struct EquipmentTargetPreview: Hashable, Sendable {
 
 public struct TargetSummary: Hashable, Sendable {
     /// "Target: 62.5 kg × 8/8/8 @ RPE 8"
-    public let targetLine: String
+    public var targetLine: String
     /// "Hypertrophy (detected) · rest 1:30–2:00"
     public let focusLine: String
     /// "Last time (12 Nov): 60 kg × 8/8/7 @ RPE 8", or a clear empty state without saved sets.
