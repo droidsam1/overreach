@@ -384,7 +384,8 @@ public final class PlanModel {
         profile = updated
         let profile = profile
         let review = await weekReplanLoader?.weekReplan(
-            profile: profile, now: now, sessions: sessions, runReading: runReading, routines: routines,
+            profile: profile, now: now, sessions: sessions, runReading: runReading, eligibleRuns: eligibleRuns,
+            routines: routines,
             exercises: catalog, calendar: calendar
         )
         var tracks: [String: RunningTrack] = [:]
