@@ -62,6 +62,7 @@ struct CycleSetupModelTests {
         await setup.load()
 
         #expect(setup.dateRange.lowerBound == cycleDay(3).startDate(in: cycleCalendar))
+        #expect(setup.dateNote != nil)
     }
 
     @Test func aStartDayKeepsItsAnswersAndCountsAsBleeding() async {

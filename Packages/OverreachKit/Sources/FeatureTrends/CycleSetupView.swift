@@ -55,6 +55,7 @@ struct CycleSetupView: View {
                 }
                 if model.asksLastPeriodStart {
                     Section {
+                        if let note = model.dateNote { Text(note).font(.footnote) }
                         Toggle("I know when my last period started", isOn: $model.knowsLastPeriod)
                         if model.knowsLastPeriod {
                             DatePicker(

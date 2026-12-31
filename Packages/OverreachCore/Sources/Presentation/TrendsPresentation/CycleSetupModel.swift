@@ -41,6 +41,11 @@ public final class CycleSetupModel: Identifiable {
     /// A start before a pause is not counted, so it is not offered.
     public var dateRange: ClosedRange<Date> { min(earliestDate, now())...now() }
     private var earliestDate = Date.distantPast
+    /// Says why earlier dates are not offered; `nil` without a pause.
+    public var dateNote: String? {
+        earliestDate == .distantPast
+            ? nil : L10n.text("Dates before the end of a pause are not counted, so they are not offered.")
+    }
     public var canSave: Bool { isLoaded && !isSaving }
 
     /// What more records add.
@@ -58,8 +63,8 @@ public final class CycleSetupModel: Identifiable {
             guard !Task.isCancelled, !isLoaded else { return }
             if profile.cycleTracking != .off { mode = profile.cycleTracking }
             noPeriodForAYear = profile.noPeriodForAYear
-            // A pause still pending ends with this save, today.
-            let pausedUntil = profile.cyclePausePending
+            // A pause still pending ends with this save, today, unless the toggle keeps it going.
+            let pausedUntil = profile.cyclePausePending && !profile.isPregnantOrBreastfeeding
                 ? CalendarDay(now(), calendar: calendar) : profile.cyclePausedUntil
             if let pausedUntil { earliestDate = pausedUntil.startDate(in: calendar) }
             isLoaded = true

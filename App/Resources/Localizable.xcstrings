@@ -9087,6 +9087,23 @@
         }
       }
     },
+    "Dates before the end of a pause are not counted, so they are not offered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fechas anteriores al fin de una pausa no se cuentan, así que no se ofrecen."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As datas anteriores ao fin dunha pausa non se contan, así que non se ofrecen."
+          }
+        }
+      }
+    },
     "Day": {
       "extractionState": "manual",
       "localizations": {
