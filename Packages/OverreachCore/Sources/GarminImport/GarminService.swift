@@ -198,6 +198,16 @@ public actor GarminService: GarminAccount, GarminDataUpdates, MetricsSource, Act
         return await loadCache().strength.filter { $0.startedAt >= start && $0.startedAt <= end }
     }
 
+    /// Fails like `cardioActivities`: only when the sync failed and nothing was ever cached.
+    public func readStrengthActivities(from start: Date, to end: Date) async -> RecordedStrengthReading {
+        let failure = await syncIfDue()
+        let cache = await loadCache()
+        return RecordedStrengthReading(
+            cache.strength.filter { $0.startedAt >= start && $0.startedAt <= end },
+            failed: cache.cardio == nil && cache.strength.isEmpty && failure != nil
+        )
+    }
+
     // MARK: ActivitySource
 
     /// Daily step totals from the cached summaries, alongside walking and hiking activities.

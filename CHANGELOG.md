@@ -27,6 +27,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Compatible MCP clients can query a selected Assistant export and preview plans through the offline CLI (#479).
 - Plan offers an editable, dated strength-maintenance dose for running priorities or busy periods, with a before/after
   preview and review context. It preserves recovery and symptom limits and leaves the base routine unchanged (#581).
+- Recovery has an optional "Personal observations" detail: what your own past records show after short sleep or
+  training, with dates, matched pairs and variation, or why nothing can be compared. It changes no advice (#1016).
 - Recovery's weekly sleep explanation compares a shorter week with the preceding four weeks of comparable Garmin
   nights. An optional schedule review previews an editable sleep opportunity before a fixed wake-up, with undo (#585).
 - Plan offers continuing the current focus alongside optional calendar variation, respects declared block timing,

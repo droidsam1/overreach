@@ -26,6 +26,19 @@ struct WeatherProvidersTests {
         #expect(setup.requests.hosts == ["api.openweathermap.org"])
     }
 
+    @Test func storedHistoryIsReadThroughWithoutARequest() async throws {
+        let date = WeatherProvidersTests.nowValue
+        let setup = Setup(key: "stored", now: date.addingTimeInterval(86_400))
+        let area = try #require(Self.area)
+        #expect(await setup.providers.cachedHistorical(for: area, at: date) == nil)
+        #expect(setup.requests.paths.isEmpty)
+        let fetched = await setup.providers.historical(for: area, at: date)
+        let requests = setup.requests.paths.count
+        #expect(fetched != nil)
+        #expect(await setup.providers.cachedHistorical(for: area, at: date) == fetched)
+        #expect(setup.requests.paths.count == requests)
+    }
+
     @Test func switchingOpenWeatherModeClearsForecastAndKeepsKey() async throws {
         let setup = Setup(key: "stored")
         let area = try #require(Self.area)
@@ -91,7 +104,10 @@ private struct Setup {
     let keys: LockedKey
     let folder: URL
 
-    init(key: String?, store: ChoiceStore = ChoiceStore(), folder: URL? = nil) {
+    init(
+        key: String?, store: ChoiceStore = ChoiceStore(), folder: URL? = nil,
+        now: Date = WeatherProvidersTests.nowValue
+    ) {
         let folder = folder ?? FileManager.default.temporaryDirectory
             .appending(path: "overreach-providers-" + UUID().uuidString)
         self.folder = folder
@@ -104,7 +120,7 @@ private struct Setup {
                 log.record(url)
                 return .data(Data(#"{"data":[{"dt":1710000000,"temp":8}]}"#.utf8))
             },
-            now: { WeatherProvidersTests.nowValue }
+            now: { now }
         )
         let openMeteo = OpenMeteoService(
             cacheFile: folder.appending(path: "om.json"),
@@ -112,7 +128,7 @@ private struct Setup {
                 log.record(url)
                 return .data(Data(#"{"hourly":{"time":[1710000000],"temperature_2m":[9]}}"#.utf8))
             },
-            now: { WeatherProvidersTests.nowValue }
+            now: { now }
         )
         providers = WeatherProviders(
             openMeteo: openMeteo, openWeather: openWeather, read: { store.value }, write: { store.set($0) }

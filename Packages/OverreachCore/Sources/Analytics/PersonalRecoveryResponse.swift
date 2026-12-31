@@ -57,6 +57,9 @@ public enum PersonalRecoveryResponse {
         public let medianDifference: Double
         public let lowerQuartile: Double
         public let upperQuartile: Double
+        /// First and last anchor day of the compared events and their rest controls.
+        public let dates: ClosedRange<CalendarDay>
+        public let directions: PairDirections
     }
 
     public struct Comparison: Equatable, Sendable {
@@ -116,6 +119,8 @@ public enum PersonalRecoveryResponse {
         var used: Set<CalendarDay> = []
         var runs: [Double] = []
         var legs: [Double] = []
+        var runDays: [CalendarDay] = []
+        var legDays: [CalendarDay] = []
 
         func reserve(_ anchor: Day) {
             for offset in 0...lag { used.insert(anchor.day.adding(days: offset, calendar: calendar)) }
@@ -143,12 +148,16 @@ public enum PersonalRecoveryResponse {
             }
             reserve(control)
             switch anchor.exposure {
-            case .familiarRun: runs.append(effect - controlChange)
-            case .heavyLegs: legs.append(effect - controlChange)
+            case .familiarRun:
+                runs.append(effect - controlChange)
+                runDays += [anchor.day, control.day]
+            case .heavyLegs:
+                legs.append(effect - controlChange)
+                legDays += [anchor.day, control.day]
             case nil: break
             }
         }
-        return Comparison(runs: summarize(runs), heavyLegs: summarize(legs))
+        return Comparison(runs: summarize(runs, days: runDays), heavyLegs: summarize(legs, days: legDays))
     }
 
     private struct Context {
@@ -207,8 +216,8 @@ public enum PersonalRecoveryResponse {
         return true
     }
 
-    private static func summarize(_ values: [Double]) -> Summary? {
-        guard !values.isEmpty else { return nil }
+    private static func summarize(_ values: [Double], days: [CalendarDay]) -> Summary? {
+        guard !values.isEmpty, let first = days.min(), let last = days.max() else { return nil }
         let sorted = values.sorted()
         func quantile(_ probability: Double) -> Double {
             let index = Double(sorted.count - 1) * probability
@@ -217,6 +226,7 @@ public enum PersonalRecoveryResponse {
             return sorted[low] + (sorted[high] - sorted[low]) * (index - Double(low))
         }
         return Summary(count: sorted.count, medianDifference: quantile(0.5),
-                       lowerQuartile: quantile(0.25), upperQuartile: quantile(0.75))
+                       lowerQuartile: quantile(0.25), upperQuartile: quantile(0.75), dates: first...last,
+                       directions: PairDirections(values))
     }
 }

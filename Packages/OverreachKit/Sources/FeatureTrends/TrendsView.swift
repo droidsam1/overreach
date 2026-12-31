@@ -178,6 +178,7 @@ private struct RecoveryDetail: View {
                 }
                 if let timing = model.sleepTiming { SleepTimingCardView(card: timing) }
                 if let response = model.personalRunHRV { PersonalRunHRVCardView(card: response) }
+                if let observations = model.observations { RecoveryObservationsView(card: observations) }
                 if model.showsRecoveryTrends { TrendSection(model: model, charts: model.recoveryCharts) }
             }
             .padding(Spacing.medium)

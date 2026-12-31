@@ -67,6 +67,20 @@ public struct CombinedRecordedStrengthSource: RecordedStrengthSource {
         }
         return preserveOriginals ? all : StrengthActivityMatching.removingDuplicates(all)
     }
+
+    /// One failing source does not discard what the others returned.
+    public func readStrengthActivities(from start: Date, to end: Date) async -> RecordedStrengthReading {
+        var all: [RecordedStrengthActivity] = []
+        var failed = false
+        for source in sources {
+            let reading = await source.readStrengthActivities(from: start, to: end)
+            all += reading.activities
+            failed = failed || reading.failed
+        }
+        return RecordedStrengthReading(
+            preserveOriginals ? all : StrengthActivityMatching.removingDuplicates(all), failed: failed
+        )
+    }
 }
 
 /// Which recorded activity belongs to which logged session.

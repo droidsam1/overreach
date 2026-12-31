@@ -390,3 +390,10 @@ public actor OpenWeatherService: WeatherSource, WeatherCredentials {
         nextRequestDate = nil
     }
 }
+
+extension OpenWeatherService {
+    public func cachedHistorical(for area: WeatherArea, at date: Date) async -> WeatherHour? {
+        let query = Query(area: area, hour: OpenWeatherTimeline.hour(date))
+        return cache.history.first { $0.query == query }?.hour
+    }
+}

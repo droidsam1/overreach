@@ -13,15 +13,11 @@ public final class RecoveryProgressModel {
     public typealias RunningSegmentLoader =
         @Sendable ([RunActivity]) async -> [ComparableRunningHeartRate.Segment]
 
-    /// The sections of the screen. Today opens `.recovery` directly and Plan opens `.progress`.
-    public enum Section: String, Hashable, Sendable, CaseIterable {
-        case recovery, recentLoad, progress
-    }
-
     public private(set) var readings: [RecoveryReading] = []
     /// Usual sleep and training times with their observations; `nil` until there is enough data (ADR-0045).
     public private(set) var sleepTiming: SleepTimingCard?
     public private(set) var personalRunHRV: PersonalRunHRVCard?
+    public private(set) var observations: RecoveryObservationsCard?
     /// The last 7 nights of sleep duration; `nil` without a valid night.
     public private(set) var weeklySleep: WeeklySleepCard?
     private let diagnostics: any DiagnosticSink
@@ -79,6 +75,7 @@ public final class RecoveryProgressModel {
     private let runningSegments: RunningSegmentLoader
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
     private let runWeather: @Sendable (RunActivity) async -> WeatherHour?
+    private let cachedRunWeather: @Sendable (RunActivity) async -> WeatherHour?
     private let readEnvironmentalAssessments: @Sendable () -> [String: RunEnvironmentalAssessment]
     private let saveEnvironmentalAssessments: @Sendable ([String: RunEnvironmentalAssessment]) -> Void
     private let savePulseSensors: @MainActor ([String: String]) -> Void
@@ -293,15 +290,6 @@ public final class RecoveryProgressModel {
         )
     }
 
-    /// What the charts are drawn from, kept so changing the interval does not read the sources again.
-    private struct TrendInputs {
-        let today: CalendarDay
-        let metrics: [DailyMetrics]
-        let rawMetrics: [DailyMetrics]
-        let hrvSeries: HRVSeriesID?
-        let record: TrainingRecord
-    }
-
     public init(
         sources: [any MetricsSource], activity: [any ActivitySource] = [], checkIns: (any CheckInRepository)? = nil,
         garmin: (any GarminAccount)? = nil, profiles: (any ProfileRepository)? = nil,
@@ -314,6 +302,7 @@ public final class RecoveryProgressModel {
         runningSegments: @escaping RunningSegmentLoader = { _ in [] },
         runningTrack: @escaping @Sendable (RunActivity) async -> RunningTrack? = { _ in nil },
         runWeather: @escaping @Sendable (RunActivity) async -> WeatherHour? = { _ in nil },
+        cachedRunWeather: @escaping @Sendable (RunActivity) async -> WeatherHour? = { _ in nil },
         readEnvironmentalAssessments: @escaping @Sendable () -> [String: RunEnvironmentalAssessment] = { [:] },
         saveEnvironmentalAssessments: @escaping @Sendable ([String: RunEnvironmentalAssessment]) -> Void = { _ in },
         pulseSensors: [String: String] = [:],
@@ -336,6 +325,7 @@ public final class RecoveryProgressModel {
         self.runningSegments = runningSegments
         self.runningTrack = runningTrack
         self.runWeather = runWeather
+        self.cachedRunWeather = cachedRunWeather
         self.readEnvironmentalAssessments = readEnvironmentalAssessments
         self.saveEnvironmentalAssessments = saveEnvironmentalAssessments
         self.pulseSensors = pulseSensors
@@ -429,7 +419,7 @@ public final class RecoveryProgressModel {
         let longest = today.adding(days: 1 - (TrendRange.allCases.map(\.days).max() ?? 90), calendar: calendar)
         let snapshot = await recordLoader.load(
             now: now, profile: profile, exportFrom: longest, settings: readinessSettings,
-            calendar: calendar, diagnostics: trace
+            calendar: calendar, diagnostics: trace, comparisonFrom: .firstCompared(now: now, calendar: calendar)
         )
         let connected = await garminConnection != nil
         guard activeLoad == loadID else {
@@ -450,10 +440,15 @@ public final class RecoveryProgressModel {
         performanceInputs = await makePerformanceInputs(
             runs: runs, now: now, profile: profile, snapshot: snapshot, record: record
         )
+        let retrospective = await snapshot.retrospectiveObservations(
+            profile: profile, runResolution: runResolution, now: now, calendar: calendar,
+            cachedRunWeather: cachedRunWeather
+        )
         guard activeLoad == loadID else {
             await trace.record(.trendsLoad, .cancelled)
             return
         }
+        if let retrospective { observations = .init(retrospective, format: format, calendar: calendar) }
         let readiness = ReadinessAssessment.assess(
             today: today, history: record.metrics, checkIn: snapshot.checkIn, profile: profile, cycle: record.cycle,
             settings: readinessSettings, calendar: calendar

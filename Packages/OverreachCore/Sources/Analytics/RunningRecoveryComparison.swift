@@ -114,9 +114,14 @@ public enum RunningRecoveryComparison {
         public let eligibleExposed: Int
         public let eligibleReference: Int
         public let pairs: Int
+        /// First and last local day of the matched runs; nil without a pair.
+        public let dates: ClosedRange<CalendarDay>?
+        public let directions: PairDirections
         /// Nil unless both periods reach their pair floor.
         public fileprivate(set) var speedDifferences: Spread?
         public let exclusions: [Exclusion: Int]
+        /// The reason each run was rejected before matching, keyed by "source:id".
+        public let excludedRuns: [String: Exclusion]
     }
 
     public struct Evaluation: Sendable {
@@ -157,11 +162,14 @@ public enum RunningRecoveryComparison {
     /// Nearest date first, without replacement, never ranking on the outcome.
     private static func compare(_ screened: [Screened], contract: Contract) -> Result {
         var excluded: [Exclusion: Int] = [:]
+        var rejected: [String: Exclusion] = [:]
         var candidates: [Candidate] = []
         for item in screened {
             switch item.outcome.flatMap({ contrast($0, contract: contract) }) {
             case let .success(value): candidates.append(value)
-            case let .failure(reason): excluded[reason, default: 0] += 1
+            case let .failure(reason):
+                excluded[reason, default: 0] += 1
+                if reason != .duplicate { rejected[item.id] = reason }
             }
         }
         let exposed = candidates.filter(\.exposed)
@@ -187,9 +195,11 @@ public enum RunningRecoveryComparison {
         }
         let unmatched = candidates.count - used.count
         if unmatched > 0 { excluded[.unmatched] = unmatched }
+        let dates = usedDays.min().flatMap { first in usedDays.max().map { first...$0 } }
         return Result(
             eligibleExposed: exposed.count, eligibleReference: reference.count, pairs: differences.count,
-            speedDifferences: spread(differences), exclusions: excluded
+            dates: dates, directions: PairDirections(differences),
+            speedDifferences: spread(differences), exclusions: excluded, excludedRuns: rejected
         )
     }
 

@@ -6078,6 +6078,23 @@
         }
       }
     },
+    "Compares {1} to {2}, from the last full quarter. Newer records are still being collected for {3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara del {1} al {2}, del último trimestre completo. Los registros más recientes se siguen recogiendo para el {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara do {1} ao {2}, do último trimestre completo. Os rexistros máis recentes séguense recollendo para o {3}."
+          }
+        }
+      }
+    },
     "Comparison is off because you skipped the source category.": {
       "extractionState": "manual",
       "localizations": {
@@ -10617,6 +10634,40 @@
         }
       }
     },
+    "Earlier, {1} to {2}: {3} matched pairs, median {4}, middle half {5} to {6}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes, del {1} al {2}: {3} parejas, mediana {4}, mitad central de {5} a {6}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes, do {1} ao {2}: {3} parellas, mediana {4}, metade central de {5} a {6}."
+          }
+        }
+      }
+    },
+    "Earlier, {1} to {2}: {3} matched pairs, median {4}, range {5} to {6}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes, del {1} al {2}: {3} parejas, mediana {4}, rango de {5} a {6}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes, do {1} ao {2}: {3} parellas, mediana {4}, rango de {5} a {6}."
+          }
+        }
+      }
+    },
     "Early luteal": {
       "extractionState": "manual",
       "localizations": {
@@ -12419,6 +12470,23 @@
         }
       }
     },
+    "First recordings of a route, used only to make it familiar: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeras grabaciones de una ruta, usadas solo para conocerla: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiras gravacións dunha ruta, usadas só para coñecela: {1}."
+          }
+        }
+      }
+    },
     "First request": {
       "extractionState": "manual",
       "localizations": {
@@ -12466,6 +12534,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Primeira vez: escolle un peso para {1} repeticións que che deixe unhas {2} máis en reserva ({3})."
+          }
+        }
+      }
+    },
+    "First working set reps after nights under 6 hours, minus after 7 hours or more.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeticiones de la primera serie efectiva tras noches de menos de 6 horas, menos las obtenidas tras 7 horas o más."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeticións da primeira serie efectiva tras noites de menos de 6 horas, menos as obtidas tras 7 horas ou máis."
           }
         }
       }
@@ -17740,6 +17825,23 @@
         }
       }
     },
+    "Lifting after short sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza tras dormir poco"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza tras durmir pouco"
+          }
+        }
+      }
+    },
     "Lifting: none in your usual weeks": {
       "extractionState": "manual",
       "localizations": {
@@ -20562,6 +20664,40 @@
         }
       }
     },
+    "Next-night HRV change after familiar runs, minus the change after rest.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio de la VFC la noche siguiente a carreras habituales, menos el cambio tras descansar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio da VFC a noite seguinte a carreiras habituais, menos o cambio tras descansar."
+          }
+        }
+      }
+    },
+    "Next-night HRV change after heavy leg training, minus the change after rest.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio de la VFC la noche siguiente a un entreno pesado de piernas, menos el cambio tras descansar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio da VFC a noite seguinte a un adestramento pesado de pernas, menos o cambio tras descansar."
+          }
+        }
+      }
+    },
     "Next-set suggestions": {
       "extractionState": "manual",
       "localizations": {
@@ -22346,6 +22482,210 @@
         }
       }
     },
+    "Not shown: comparing needs your sets with their equipment, technique and training phase, which are not recorded yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: para comparar se necesitan tus series con su equipamiento, técnica y fase de entrenamiento, que aún no se registran."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: para comparar cómpren as túas series co seu equipamento, técnica e fase de adestramento, que aínda non se rexistran."
+          }
+        }
+      }
+    },
+    "Not shown: confirmed rest days and sleep opportunity are not recorded yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: todavía no se registran los días de descanso confirmados ni la oportunidad de sueño."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: aínda non se rexistran os días de descanso confirmados nin a oportunidade de sono."
+          }
+        }
+      }
+    },
+    "Not shown: cycle phase is not confirmed for each run, so runs cannot be matched.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: la fase del ciclo no está confirmada en cada carrera, así que no se pueden emparejar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: a fase do ciclo non está confirmada en cada carreira, así que non se poden emparellar."
+          }
+        }
+      }
+    },
+    "Not shown: no difference was large and consistent enough in both periods to show.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: ninguna diferencia fue lo bastante grande y constante en ambos periodos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: ningunha diferenza foi o bastante grande e constante en ambos os períodos."
+          }
+        }
+      }
+    },
+    "Not shown: no nights in these dates have recorded sleep times.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: ninguna noche de estas fechas tiene horarios de sueño registrados."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: ningunha noite destas datas ten horarios de sono rexistrados."
+          }
+        }
+      }
+    },
+    "Not shown: no run in these dates has a route name, effort rating and both comparability answers.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: ninguna carrera de estas fechas tiene nombre de ruta, valoración del esfuerzo y las dos respuestas de comparabilidad."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: ningunha carreira destas datas ten nome de ruta, valoración do esforzo e as dúas respostas de comparabilidade."
+          }
+        }
+      }
+    },
+    "Not shown: not enough matched pairs. At least 12 earlier and 6 recent ones are needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: no hay suficientes parejas comparables. Hacen falta al menos 12 anteriores y 6 recientes."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: non hai parellas comparables abondas. Fan falta polo menos 12 anteriores e 6 recentes."
+          }
+        }
+      }
+    },
+    "Not shown: some records could not be read, so nothing was compared.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: algunos registros no se pudieron leer, así que no se comparó nada."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: algúns rexistros non se puideron ler, así que non se comparou nada."
+          }
+        }
+      }
+    },
+    "Not shown: there are no recorded runs in these dates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: no hay carreras registradas en estas fechas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: non hai carreiras rexistradas nestas datas."
+          }
+        }
+      }
+    },
+    "Not shown: there is no recorded lifting in these dates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: no hay entrenamientos de fuerza registrados en estas fechas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: non hai adestramentos de forza rexistrados nestas datas."
+          }
+        }
+      }
+    },
+    "Not shown: there is no recorded training in these dates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: no hay entrenamientos registrados en estas fechas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: non hai adestramentos rexistrados nestas datas."
+          }
+        }
+      }
+    },
+    "Not shown: {1} earlier and {2} recent matched pairs. At least 12 and 6 are needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: {1} parejas comparables anteriores y {2} recientes. Hacen falta al menos 12 y 6."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: {1} parellas comparables anteriores e {2} recentes. Fan falta polo menos 12 e 6."
+          }
+        }
+      }
+    },
     "Not sore": {
       "extractionState": "manual",
       "localizations": {
@@ -23978,6 +24318,23 @@
         }
       }
     },
+    "Overnight HRV after training": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VFC nocturna tras entrenar"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VFC nocturna tras adestrar"
+          }
+        }
+      }
+    },
     "Overreach": {
       "extractionState": "manual",
       "localizations": {
@@ -24739,6 +25096,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Permiso denegado"
+          }
+        }
+      }
+    },
+    "Personal observations": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observaciones personales"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observacións persoais"
           }
         }
       }
@@ -26664,6 +27038,23 @@
         }
       }
     },
+    "Races, time trials and other kinds of run: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Competiciones, contrarrelojes y otros tipos de carrera: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Competicións, contrarreloxos e outros tipos de carreira: {1}."
+          }
+        }
+      }
+    },
     "Rain": {
       "extractionState": "manual",
       "localizations": {
@@ -27068,6 +27459,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "O historial recente de carreira non está dispoñible."
+          }
+        }
+      }
+    },
+    "Recent, {1} to {2}: {3} matched pairs, median {4}, middle half {5} to {6}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reciente, del {1} al {2}: {3} parejas, mediana {4}, mitad central de {5} a {6}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recente, do {1} ao {2}: {3} parellas, mediana {4}, metade central de {5} a {6}."
+          }
+        }
+      }
+    },
+    "Recent, {1} to {2}: {3} matched pairs, median {4}, range {5} to {6}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reciente, del {1} al {2}: {3} parejas, mediana {4}, rango de {5} a {6}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recente, do {1} ao {2}: {3} parellas, mediana {4}, rango de {5} a {6}."
           }
         }
       }
@@ -30149,6 +30574,23 @@
         }
       }
     },
+    "Running after short sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera tras dormir poco"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreira tras durmir pouco"
+          }
+        }
+      }
+    },
     "Running and walking": {
       "extractionState": "manual",
       "localizations": {
@@ -30540,6 +30982,74 @@
         }
       }
     },
+    "Runs after 6 to 7 hours of sleep, between the two groups: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras tras dormir entre 6 y 7 horas, entre los dos grupos: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras tras durmir entre 6 e 7 horas, entre os dous grupos: {1}."
+          }
+        }
+      }
+    },
+    "Runs after a night recorded by another source, which is not mixed in: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras tras una noche registrada por otra fuente, que no se mezcla: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras tras unha noite rexistrada por outra fonte, que non se mestura: {1}."
+          }
+        }
+      }
+    },
+    "Runs after a night with an implausible sleep duration: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras tras una noche con una duración de sueño inverosímil: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras tras unha noite cunha duración de sono inverosímil: {1}."
+          }
+        }
+      }
+    },
+    "Runs after other training that day: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras después de otro entrenamiento ese día: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras despois doutro adestramento ese día: {1}."
+          }
+        }
+      }
+    },
     "Runs and strength from the watch": {
       "extractionState": "manual",
       "localizations": {
@@ -30557,6 +31067,57 @@
         }
       }
     },
+    "Runs in heat: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras con calor: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras con calor: {1}."
+          }
+        }
+      }
+    },
+    "Runs older than the oldest stored pain answer, so pain is unknown: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras anteriores a la respuesta sobre dolor más antigua que se conserva, así que no se sabe si hubo dolor: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras anteriores á resposta sobre dor máis antiga que se conserva, así que non se sabe se houbo dor: {1}."
+          }
+        }
+      }
+    },
+    "Runs on days without a check-in: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras en días sin registro diario: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras en días sen rexistro diario: {1}."
+          }
+        }
+      }
+    },
     "Runs recorded: {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -30570,6 +31131,125 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreiras rexistradas: {1}."
+          }
+        }
+      }
+    },
+    "Runs ruled out by that day's check-in (illness, pain, warning signs, stress or another cause): {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras descartadas por el registro de ese día (enfermedad, dolor, señales de alarma, estrés u otra causa): {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras descartadas polo rexistro dese día (enfermidade, dor, sinais de alarma, estrés ou outra causa): {1}."
+          }
+        }
+      }
+    },
+    "Runs under 10 minutes or 1 km, or without a full duration: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras de menos de 10 minutos o 1 km, o sin duración completa: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras de menos de 10 minutos ou 1 km, ou sen duración completa: {1}."
+          }
+        }
+      }
+    },
+    "Runs with pauses, walking or standing: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras con pausas, tramos caminando o parado: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras con pausas, tramos camiñando ou parado: {1}."
+          }
+        }
+      }
+    },
+    "Runs with reported pain: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras con dolor anotado: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras con dor anotada: {1}."
+          }
+        }
+      }
+    },
+    "Runs without a comparable partner within 14 days: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras sin una pareja comparable en 14 días: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras sen unha parella comparable en 14 días: {1}."
+          }
+        }
+      }
+    },
+    "Runs without a recorded night before them: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras sin una noche registrada antes: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras sen unha noite rexistrada antes: {1}."
+          }
+        }
+      }
+    },
+    "Runs without a stored temperature: {1}. Outdoor runs need one, and outdoor Apple Health runs never get it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras sin temperatura guardada: {1}. Las carreras al aire libre la necesitan, y las de Apple Health al aire libre nunca la tienen."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras sen temperatura gardada: {1}. As carreiras ao aire libre necesítana, e as de Apple Health ao aire libre nunca a teñen."
           }
         }
       }
@@ -33443,6 +34123,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fontes e cobertura"
+          }
+        }
+      }
+    },
+    "Speed at a similar effort rating after nights under 6 hours, minus after 7 hours or more.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad con una valoración de esfuerzo similar tras noches de menos de 6 horas, menos la de después de 7 horas o más."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidade cunha valoración de esforzo similar tras noites de menos de 6 horas, menos a de despois de 7 horas ou máis."
           }
         }
       }
@@ -36707,6 +37404,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estas medias usan a frecuencia obxectivo. As rutinas opcionais e os límites de sesións non cambian."
+          }
+        }
+      }
+    },
+    "These describe your own past records. A difference shown here may still be chance, and its uncertainty was not formally estimated. They do not show cause, predict a session, diagnose anything or change your training advice. Time of day is not matched.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describen tus propios registros pasados. Una diferencia mostrada aquí puede deberse al azar y su incertidumbre no se ha estimado formalmente. No demuestran causas, no predicen un entreno, no diagnostican nada ni cambian los consejos de entrenamiento. No se tiene en cuenta la hora del día."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describen os teus propios rexistros pasados. Unha diferenza amosada aquí pode deberse ao azar e a súa incerteza non se estimou formalmente. Non demostran causas, non predín un adestramento, non diagnostican nada nin cambian os consellos de adestramento. Non se ten en conta a hora do día."
           }
         }
       }
@@ -45823,6 +46537,23 @@
         }
       }
     },
+    "{1} km/h": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} km/h"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} km/h"
+          }
+        }
+      }
+    },
     "{1} lifts to unblock": {
       "extractionState": "manual",
       "localizations": {
@@ -46227,6 +46958,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} do {2}: {3} km · {4}"
+          }
+        }
+      }
+    },
+    "{1} percentage points": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} puntos porcentuales"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} puntos porcentuais"
           }
         }
       }

@@ -2522,9 +2522,26 @@ describes measurement and context limitations. Neither validates the proposed ga
 The [HRV-guided training review](https://doi.org/10.1111/sms.13802) does not establish
 that these retrospective associations improve prescriptions. Reviewed 2026-12-29.
 
+The Recovery detail ([ADR-0082](adr/0082-show-retrospective-recovery-observations.md)) shows a difference
+only when an exact sign test on the matched pairs passes at 0.11 in both periods. That gate, the "undeclared"
+training phase and the source standing in for the sensor are heuristics. Time of day is not matched. The gate
+does not estimate uncertainty, and the detail says a difference may be chance and does not show cause.
+It reads the last completed calendar quarter, about four looks a year. Under no effect with independent
+pairs: per look at most 2.4% per finding (1.6% at the floors); per year at most 9.3% (6.2% at the floors).
+Late-synced or edited records can change a closed quarter, and so can Garmin's 180-day track retention, one day
+short of the oldest window read. A check-in naming a poor night does not exclude a run, so the short-sleep group
+is not filtered by the athlete's report of it; other named causes, illness, pain and high stress do.
+
+Adversarial review 2026-12-31 ([ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md), PR #1190):
+[Craven et al. 2022](https://doi.org/10.1007/s40279-022-01706-y) support the 6 h short-sleep boundary at group
+level only (acute sleep loss, heterogeneous, mostly male samples); it does not validate an individual
+comparison. [CENT 2015](https://doi.org/10.1136/bmj.h1738), the reporting standard for single-person trials,
+was checked for precision: these observations are retrospective and unrandomised and give none.
+
 `RunningRecoveryComparison` contrasts one same-day recovery signal instead of the specification's prior-day
 training dose. Its 2% pause limit, two familiarisation runs, 15% duration, 5 °C, 0.5 effort and 5 bpm
-tolerances are also product heuristics without validated thresholds. It is descriptive and not displayed.
+tolerances are also product heuristics without validated thresholds. It is descriptive only and is displayed
+under ADR-0082.
 
 `RunLiftPairingComparison` groups matched observations by order and interval. Its 3, 24 and 48 hour bins,
 3-pair minimum, one-rep, 2% speed and 1 RPE margins are product heuristics. The order and timing findings
