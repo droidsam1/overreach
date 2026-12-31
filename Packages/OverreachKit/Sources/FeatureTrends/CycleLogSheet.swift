@@ -7,6 +7,7 @@ import TrendsPresentation
 struct CycleLogSheet: View {
     @State private var model: CycleLogModel
     @State private var confirmsDelete = false
+    @State private var confirmsDeleteAll = false
     @Environment(\.dismiss) private var dismiss
     private let onSaved: () -> Void
 
@@ -32,6 +33,7 @@ struct CycleLogSheet: View {
                     symptomSection
                     moreSection
                     if model.canDelete { deleteSection }
+                    deleteAllSection
                 }
             }
             .navigationTitle("Cycle log")
@@ -124,6 +126,25 @@ struct CycleLogSheet: View {
                     "Delete this day's log?", isPresented: $confirmsDelete, titleVisibility: .visible
                 ) {
                     Button("Delete", role: .destructive) { finish { await model.delete() } }
+                }
+        }
+    }
+
+    private var deleteAllSection: some View {
+        Section {
+            Button("Delete all cycle data", role: .destructive) { confirmsDeleteAll = true }
+                .disabled(!model.canDeleteAll)
+                .confirmationDialog(
+                    "Delete all cycle data?", isPresented: $confirmsDeleteAll, titleVisibility: .visible
+                ) {
+                    Button("Delete all", role: .destructive) { finish { await model.deleteAll() } }
+                } message: {
+                    Text(
+                        """
+                        Every day of your cycle log in Overreach is deleted. Apple Health, your settings and existing \
+                        backups are not changed.
+                        """
+                    )
                 }
         }
     }
