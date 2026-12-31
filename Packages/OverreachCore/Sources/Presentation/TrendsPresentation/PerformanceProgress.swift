@@ -104,6 +104,9 @@ public struct StrengthPerformanceOption: Identifiable, Sendable {
     public let id: String
     public let title: String
     public var exerciseID: UUID { exercise.id }
+    public var muscleBlockMuscles: [MuscleGroup] {
+        MuscleGroup.allCases.filter { exercise.primaryMuscles.contains($0) && !$0.isLegacyAggregate }
+    }
     let exercise: Exercise
     let sets: [StrengthPerformance.RecordedSet]
     let target: ExerciseTarget
