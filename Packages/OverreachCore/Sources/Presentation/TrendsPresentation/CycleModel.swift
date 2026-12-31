@@ -111,7 +111,7 @@ public final class CycleModel {
             ) : nil
         let todayLog = history.logs.last { $0.day == record.today }
         var urgent = referral.urgent.flatMap { urgentNotes($0) }
-        if referral.urgent.contains(where: isFromToggle) { urgent.append(breastfeedingNote) }
+        if referral.urgent.contains(where: { isFromToggle($0) }) { urgent.append(breastfeedingNote) }
         // The estimator counts every length: with one the range leaves out, only an observed period is shown.
         let agrees = history.recent.allSatisfy(\.isUsable)
         let shown = estimate.flatMap { agrees || $0.phase == .menstrual ? $0 : nil }
