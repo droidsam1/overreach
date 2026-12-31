@@ -1,8 +1,8 @@
 import XCTest
 
-/// The cycle calendar and history (#1121, #1158) at the default and the largest text size: what VoiceOver reads is
-/// asserted, and each screen is captured. Audit findings are attached for review and do not fail the test
-/// (ADR-0080); on-device VoiceOver order and gestures are out of reach here.
+/// The cycle calendar, history and phase texts (#1121, #1158, #1108) at the default and the largest text size:
+/// what VoiceOver reads is asserted, and each screen is captured. Audit findings are attached for review and do not
+/// fail the test (ADR-0080); on-device VoiceOver order and gestures are out of reach here.
 @MainActor
 final class CycleAccessibilityUITests: XCTestCase {
     func testCycleScreensAtDefaultTextSize() {
@@ -28,6 +28,8 @@ final class CycleAccessibilityUITests: XCTestCase {
         open("recovery.cycle", in: app)
         capture(app, "cycle-\(name)")
         walkLogSheet(app, name)
+
+        walkThisPhase(app, name)
 
         open("cycle.calendar", in: app)
         XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 10), app.debugDescription)
@@ -65,6 +67,24 @@ final class CycleAccessibilityUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10), "A cycle row reads as one button\n\(app.debugDescription)")
         audit(app, "previous-cycles-\(name)")
         scroll(app, capturing: "previous-cycles-\(name)")
+    }
+
+    /// The fixture's left-out cycle hides the estimate, so no phase is selected until one is picked.
+    private func walkThisPhase(_ app: XCUIApplication, _ name: String) {
+        open("cycle.phase", in: app)
+        XCTAssertTrue(app.navigationBars["This phase"].waitForExistence(timeout: 10), app.debugDescription)
+        let elements = app.descendants(matching: .any)
+        let outcome = elements.matching(NSPredicate(format: "label CONTAINS %@", "Average differences between phases"))
+        XCTAssertTrue(outcome.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        let picker = app.buttons["cycle.phase.picker"]
+        reveal(picker, in: app)
+        picker.tap()
+        app.buttons["Before ovulation"].tap()
+        let description = elements.matching(NSPredicate(format: "label CONTAINS %@", "On average, strength"))
+        XCTAssertTrue(description.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        audit(app, "phase-\(name)")
+        scroll(app, capturing: "phase-\(name)")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
     }
 
     /// Today's log with every group open.
