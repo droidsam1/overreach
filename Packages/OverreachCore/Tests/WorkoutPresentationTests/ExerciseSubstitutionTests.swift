@@ -290,6 +290,8 @@ struct ExerciseSubstitutionTests {
         for assisted in [false, true] {
             let preview = bounded(assisted)
             let locale = Locale(identifier: "es_ES")
+            let arabic = preview.startingLoad(unit: .pounds, locale: Locale(identifier: "ar_EG"))
+            #expect(preview.canApply(load: arabic, difficulty: "", unit: .pounds))
             let load = preview.startingLoad(unit: .pounds, locale: locale)
             #expect(load == (assisted ? "44,0925" : "44,0924"))
             #expect(preview.startingLoad(unit: .kilograms, locale: locale) == "20,0000")
@@ -304,5 +306,12 @@ struct ExerciseSubstitutionTests {
         let load = preview.startingLoad(unit: .pounds, locale: Locale(identifier: "es_ES"))
         #expect(model.applySubstitution(preview, load: load, difficulty: ""))
         #expect(abs((model.exercises[0].workingSets[0].weightKg ?? 0) - 20) < 0.0001)
+    }
+
+    @Test func systemDecimalSeparatorsRoundTrip() {
+        for separator in [",", "٫"] {
+            let text = "44" + separator + "0925"
+            #expect(abs((SubstitutionPreview.parsedLoad(text, unit: .pounds) ?? 0) - 20) < 0.0001)
+        }
     }
 }

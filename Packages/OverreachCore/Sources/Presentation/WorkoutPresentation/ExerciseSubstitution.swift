@@ -116,7 +116,10 @@ extension Array where Element == SubstitutionChoice {
 
 extension SubstitutionPreview {
     public static func parsedLoad(_ text: String, unit: WeightUnit) -> Double? {
+        let separator = Locale.current.decimalSeparator ?? "."
         let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: separator, with: ".")
+            .replacingOccurrences(of: "٫", with: ".")
         guard input.range(of: #"^[0-9]+([.,][0-9]+)?$"#, options: .regularExpression) != nil,
               let value = Double(input.replacingOccurrences(of: ",", with: ".")),
               let kg = unit.kilograms(from: value), kg.isFinite, kg >= 0 else { return nil }
