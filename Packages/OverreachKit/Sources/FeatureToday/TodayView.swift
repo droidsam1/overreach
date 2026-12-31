@@ -158,7 +158,8 @@ public struct TodayView: View {
             #endif
             .haptic(.completed, trigger: savedCheckInCount)
             .toolbar {
-                if let forecastModel {
+                // The forecast offers run windows, which a referral hides.
+                if let forecastModel, model.showsTrainingGuidance {
                     ToolbarItem(placement: .primaryAction) {
                         Button {
                             showsForecast = true
@@ -366,6 +367,12 @@ public struct TodayView: View {
                         Text(name).font(.subheadline)
                     }
                 }
+            )
+        } else if model.cycleReferralReason != nil {
+            // A clinician referral leaves no action; the urgent one must still be read.
+            TodayHero(
+                model: model, done: nil, continuing: workoutContinuation,
+                openWhy: { showsWhy = true }, action: { EmptyView() }
             )
         } else {
             TodayHeroPlaceholder(completed: model.completedTrainingToday)

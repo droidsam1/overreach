@@ -10,15 +10,18 @@ private struct CycleTestFailure: Error {}
 private actor LogStore: CycleLogRepository {
     private(set) var stored: [CalendarDay: CycleDayLog]
     private var failsWrites = false
+    private var failsReads = false
 
     init(_ logs: [CycleDayLog]) {
         stored = Dictionary(logs.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
     }
 
     func failWrites() { failsWrites = true }
+    func failReads() { failsReads = true }
 
     func cycleLogs(in range: ClosedRange<CalendarDay>) async throws -> [CycleDayLog] {
-        stored.values.filter { range.contains($0.day) }.sorted { $0.day < $1.day }
+        if failsReads { throw CycleTestFailure() }
+        return stored.values.filter { range.contains($0.day) }.sorted { $0.day < $1.day }
     }
 
     func save(_ log: CycleDayLog) async throws {
@@ -111,6 +114,13 @@ struct TodayCycleSymptomTests {
         #expect(model.nextAction == .restLogged)
         #expect(model.doneToday?.tomorrow.isEmpty == true)
         #expect(model.heroReason.contains("soaking"))
+    }
+
+    @Test func aFailedLogReadIsSaid() async throws {
+        let (model, logs) = try await load([])
+        await logs.failReads()
+        await model.load(now: now)
+        #expect(model.trainingReadNote == "Could not load your cycle log.")
     }
 
     @Test func trackingOffReadsNothing() async throws {

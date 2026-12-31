@@ -67,7 +67,8 @@ extension TodayModel {
     }
 
     private var racesToday: Bool {
-        questionProfile?.goal?.scheduledRuns.contains { $0.day == loadedDay && $0.purpose == .race } == true
+        let runs = questionProfile?.goal?.scheduledRuns ?? []
+        return runs.contains { $0.day == loadedDay && $0.purpose == .race && !$0.isPostponed }
     }
 
     public func cycleOptionTitle(_ option: CycleSessionOption) -> String {
