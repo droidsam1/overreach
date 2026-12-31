@@ -311,7 +311,9 @@ Race-week moves also compare recorded session effort and duration with the propo
 The optional Today follow-up detail can show repeated returns for a lift within the last 90 days.
 Only explicitly accepted weeks with a logged reduced exposure for that lift qualify. A linked set must
 show lower load, fewer reps or fewer working sets than the preceding full session, with no increase
-in that set load or reps. An absence,
+in that set load or reps. Total logged load times reps must also be lower for the session, with all
+working sets known. Assisted exercises are excluded because assistance is not external load.
+An absence,
 an unconfirmed break, or an illness, pain, warning-sign or reported stress window cannot supply
 a return. No answer is inferred from silence. The first full exposure within 14 days after
 the week is compared with the last full exposure within 14 days before it. The same exercise,

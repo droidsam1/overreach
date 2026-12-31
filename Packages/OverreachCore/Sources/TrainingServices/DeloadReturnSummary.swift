@@ -28,7 +28,11 @@ public struct DeloadReturnSummary: Hashable, Sendable {
         records: [DeloadRecord], training: TrainingRecord, now: Date, calendar: Calendar
     ) -> Self {
         let results = DeloadReturnComparison.compare(
-            records: records, sessions: training.sessions, checkIns: training.checkIns, through: now, calendar: calendar
+            records: records, sessions: training.sessions, checkIns: training.checkIns,
+            assistedExerciseIDs: Set(training.exercises.filter {
+                $0.effectiveProgressionProfile == .assistedBodyweight
+                    || training.settings[$0.id]?.assistanceStepKg != nil
+            }.map(\.id)), through: now, calendar: calendar
         ).filter(\.eligible)
         let lifts = results.compactMap { result -> Lift? in
             guard let exercise = training.exercises.first(where: { $0.id == result.exerciseID }) else { return nil }

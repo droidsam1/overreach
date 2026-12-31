@@ -43,6 +43,7 @@ public enum DeloadReturnComparison {
     /// The 14-day search window and two-return floor are descriptive product heuristics.
     public static func compare(
         records: [DeloadRecord], sessions: [StrengthSession], checkIns: [CheckIn] = [],
+        assistedExerciseIDs: Set<UUID>,
         through now: Date, calendar: Calendar
     ) -> [Result] {
         let today = CalendarDay(now, calendar: calendar)
@@ -61,7 +62,7 @@ public enum DeloadReturnComparison {
         for index in accepted.indices {
             accumulate(index, context: context, counts: &counts)
         }
-        return counts.map { id, count in
+        return counts.filter { !assistedExerciseIDs.contains($0.key) }.map { id, count in
             Result(exerciseID: id, matched: count.better + count.same + count.worse,
                    improved: count.better, unchanged: count.same, worse: count.worse, missing: count.missing,
                    matchedStarts: count.starts)
@@ -121,6 +122,9 @@ public enum DeloadReturnComparison {
     private static func loggedReducedExposure(_ entry: ExerciseEntry, baseline: Exposure) -> Bool {
         guard let target = entry.targetForReview, target.isReducedDay == true,
               !target.differentEquipment else { return false }
+        guard let prior = baseline.session.entries.first(where: { $0.exerciseID == entry.exerciseID }),
+              let priorVolume = loggedVolume(prior), let volume = loggedVolume(entry), volume < priorVolume
+        else { return false }
         let working = entry.sets.filter(\.isWorking)
         return target.sets.indices.contains { index in
             guard !target.unavailableSetIndices.contains(index) else { return false }
@@ -137,6 +141,17 @@ public enum DeloadReturnComparison {
                 .flatMap(\.sets).filter(\.isWorking).count
             return weight < priorWeight || reps < baseline.reps || working.count < priorCount
         }
+    }
+    private static func loggedVolume(_ entry: ExerciseEntry) -> Double? {
+        let working = entry.sets.filter(\.isWorking)
+        guard !working.isEmpty else { return nil }
+        var volume = 0.0
+        for set in working {
+            guard let weight = set.weightKg, weight.isFinite, weight > 0,
+                  let reps = set.reps, reps > 0 else { return nil }
+            volume += weight * Double(reps)
+        }
+        return volume.isFinite ? volume : nil
     }
     private static func overlaps(_ index: Int, context: Context) -> Bool {
         let record = context.accepted[index]

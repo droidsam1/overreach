@@ -31,6 +31,7 @@ struct DeloadReturnComparisonTests {
     private func compare(_ records: [DeloadRecord], _ sessions: [StrengthSession],
                          checkIns: [CheckIn] = []) -> [DeloadReturnComparison.Result] {
         DeloadReturnComparison.compare(records: records, sessions: sessions, checkIns: checkIns,
+                                       assistedExerciseIDs: [],
                                        through: day(120).startDate(in: calendar), calendar: calendar)
     }
 
@@ -75,6 +76,13 @@ struct DeloadReturnComparisonTests {
         reduced.entries[0].sets[0].reps = 8
         #expect(compare([record(35)], [baseline, reduced, full]).isEmpty)
         reduced.entries[0].sets[0].reps = 5
+        reduced.entries[0].sets.append(.init(weightKg: 100, reps: 20))
+        #expect(compare([record(35)], [baseline, reduced, full]).isEmpty)
+        reduced.entries[0].sets.removeLast()
+        #expect(DeloadReturnComparison.compare(
+            records: [record(35)], sessions: [baseline, reduced, full], assistedExerciseIDs: [lift],
+            through: day(120).startDate(in: calendar), calendar: calendar
+        ).isEmpty)
         #expect(compare([record(35)], [baseline, reduced, full]).first?.matched == 1)
     }
 }
