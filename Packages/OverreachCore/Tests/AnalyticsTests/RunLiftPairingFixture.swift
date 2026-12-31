@@ -91,7 +91,8 @@ struct PairingFixture {
     }
 
     mutating func addRun(
-        _ id: String, day: Int, hour: Double, meters: Double = 6_000, goal: String? = "base", measured: Bool = true, aerobicEffect: Double? = nil
+        _ id: String, day: Int, hour: Double, meters: Double = 6_000, goal: String? = "base", measured: Bool = true,
+        aerobicEffect: Double? = nil
     ) {
         var run = activity(id, day: day, hour: hour, meters: meters)
         run.aerobicTrainingEffect = aerobicEffect

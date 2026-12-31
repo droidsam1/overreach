@@ -334,6 +334,9 @@ struct RunLiftPairingComparisonTests {
         let result = PairingFixture.standard().evaluate(throughDay: 2 * 18 - 1)
         #expect(try group(result, .runThenLift, .hard).pairs == 2)
     }
+}
+
+extension RunLiftPairingComparisonTests {
     @Test func measuredHardRunsHaveTheSameTypeInBothOrders() throws {
         var fixture = PairingFixture()
         for cycle in 0..<4 {
