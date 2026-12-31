@@ -37,6 +37,11 @@ struct CycleCalendarModelTests {
         #expect(screen.days.count == 30)
     }
 
+    @Test func answersGivenElsewhereLeaveNoMark() async throws {
+        let option = CycleDayLog(day: cycleDay(2), sessionOption: .rest)
+        #expect(try screen(await model([option])).days.allSatisfy { !$0.hasEntry })
+    }
+
     @Test func thePredictedRangeIsShownAheadAndBoundsTheMonths() async throws {
         let model = await model(threeCycles)
         #expect(try screen(model).canShowNextMonth)

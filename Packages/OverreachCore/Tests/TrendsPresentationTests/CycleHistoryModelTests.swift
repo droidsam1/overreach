@@ -95,6 +95,7 @@ struct CycleHistoryModelTests {
         )
         #expect(statistics.cycles.isEmpty && statistics.regularity == nil && statistics.rangeHits == nil)
         #expect(statistics.symptoms == [.init(name: "Fatigue", days: 1)])
+        #expect(statistics.emptyText.hasPrefix("Cycle lengths are shown only for a natural cycle."))
     }
 
     @Test func aFailedHealthReadShowsNoLengths() async throws {

@@ -9206,6 +9206,23 @@
         }
       }
     },
+    "Cycle lengths are shown only for a natural cycle. Logged symptoms appear here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La duración de los ciclos solo se muestra en un ciclo natural. Los síntomas registrados aparecen aquí."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A duración dos ciclos só se mostra nun ciclo natural. Os síntomas rexistrados aparecen aquí."
+          }
+        }
+      }
+    },
     "Cycle lengths varied a lot.": {
       "extractionState": "manual",
       "localizations": {

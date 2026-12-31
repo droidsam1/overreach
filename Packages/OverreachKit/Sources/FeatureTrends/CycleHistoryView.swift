@@ -7,6 +7,7 @@ import TrendsPresentation
 /// Cycle history. Previous cycles open in the calendar, where a day can be corrected.
 struct CycleHistoryView: View {
     @State private var model: CycleHistoryModel
+    @Environment(\.dynamicTypeSize) private var typeSize
     private let calendarModel: @MainActor (CalendarDay?) -> CycleCalendarModel
 
     init(model: CycleHistoryModel, calendarModel: @escaping @MainActor (CalendarDay?) -> CycleCalendarModel) {
@@ -55,7 +56,7 @@ struct CycleHistoryView: View {
             }
         }
         if statistics.isEmpty {
-            Text("History appears after one complete cycle or a logged symptom.").font(.subheadline)
+            Text(statistics.emptyText).font(.subheadline)
         }
         if !statistics.cycles.isEmpty {
             lengths(statistics)
@@ -95,7 +96,10 @@ struct CycleHistoryView: View {
                     BarMark(x: .value("Start", cycle.id.description), y: .value("Days", cycle.days))
                         .foregroundStyle(cycle.exclusion == nil ? Color.accentColor : Color.secondary.opacity(0.4))
                         .annotation(position: .top) {
-                            Text(cycle.exclusion == nil ? "\(cycle.days)" : "\(cycle.days)*").font(.caption2)
+                            // Twelve numbers collide at large text; the previous cycles list them.
+                            if !typeSize.isAccessibilitySize {
+                                Text(cycle.exclusion == nil ? "\(cycle.days)" : "\(cycle.days)*").font(.caption2)
+                            }
                         }
                 }
                 .chartXAxis(.hidden)
@@ -119,15 +123,19 @@ struct CycleHistoryView: View {
                     NavigationLink {
                         CycleCalendarView(model: calendarModel(cycle.id))
                     } label: {
-                        VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                            Text(cycle.start).font(.subheadline.weight(.semibold))
-                            Text(cycle.detail).font(.subheadline)
-                            if let exclusion = cycle.exclusion {
-                                Text(exclusion).font(.footnote).foregroundStyle(.secondary)
+                        HStack(spacing: Spacing.small) {
+                            VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                                Text(cycle.start).font(.subheadline.weight(.semibold))
+                                Text(cycle.detail).font(.subheadline)
+                                if let exclusion = cycle.exclusion {
+                                    Text(exclusion).font(.footnote).foregroundStyle(.secondary)
+                                }
                             }
+                            .foregroundStyle(.primary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
                         }
-                        .foregroundStyle(.primary)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
                     .accessibilityElement(children: .combine)

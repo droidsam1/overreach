@@ -42,6 +42,8 @@ public final class CycleHistoryModel {
         /// Logged days with each symptom.
         public let symptoms: [SymptomCount]
         public let notice: String?
+        /// Why there is nothing to show yet.
+        public let emptyText: String
 
         /// The latest cycles, as many as the bars fit.
         public var bars: [Cycle] { Array(cycles.suffix(CycleHistoryModel.maximumBars)) }
@@ -127,7 +129,10 @@ public final class CycleHistoryModel {
             rangeHits: natural ? rangeHits(score) : nil,
             symptoms: symptomCounts(history.logs),
             notice: record.reading.isComplete
-                ? nil : L10n.text("Apple Health could not be read, so nothing is estimated from your periods.")
+                ? nil : L10n.text("Apple Health could not be read, so nothing is estimated from your periods."),
+            emptyText: natural
+                ? L10n.text("History appears after one complete cycle or a logged symptom.")
+                : L10n.text("Cycle lengths are shown only for a natural cycle. Logged symptoms appear here.")
         )
     }
 

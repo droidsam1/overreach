@@ -99,7 +99,8 @@ struct CycleCalendarView: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel(weekday.name)
             }
-            ForEach(0..<screen.leadingBlanks, id: \.self) { _ in
+            // Negative ids: the weekday headers of this grid already use 0...6.
+            ForEach((0..<screen.leadingBlanks).map { -1 - $0 }, id: \.self) { _ in
                 Color.clear.frame(height: 1).accessibilityHidden(true)
             }
             ForEach(screen.days) { day in

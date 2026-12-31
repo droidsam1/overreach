@@ -130,7 +130,7 @@ public final class CycleCalendarModel {
         let range: ClosedRange<CalendarDay>? =
             if record.isNaturalCycle, case .range(let value) = forecast.result { value.dates } else { nil }
         let periods = Set(record.reading.events.map(\.day))
-        let entries = Set(record.logs.map(\.day))
+        let entries = Set(record.logs.filter(Self.hasSheetAnswer).map(\.day))
         let spotting = Set(record.logs.filter { $0.flow == .spotting }.map(\.day))
         let days = MonthGrid.days(of: month, calendar: calendar).map { day in
             let isPeriod = periods.contains(day)
@@ -168,6 +168,14 @@ public final class CycleCalendarModel {
                     ? nil : L10n.text("Apple Health could not be read, so nothing is estimated from your periods.")
             )
         )
+    }
+
+    /// Answers given elsewhere show nothing in the log sheet, so they leave no mark.
+    private nonisolated static func hasSheetAnswer(_ log: CycleDayLog) -> Bool {
+        var shown = log
+        shown.longCycle = nil
+        shown.sessionOption = nil
+        return shown != CycleDayLog(day: log.day)
     }
 
     private func fullDate(_ day: CalendarDay) -> String {
