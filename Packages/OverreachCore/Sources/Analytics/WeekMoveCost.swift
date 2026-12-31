@@ -10,6 +10,7 @@ extension WeekReplanner {
         public let displaced: [DisplacedWork]
         public let nextKeyDay: CalendarDay?
         public let nextKeyImpact: ConcurrentFatigue.Verdict
+        public let nextKeyAdjacent: Bool
     }
 
     /// Historical observations of a possible pairing. Planned order and interval remain unknown.
@@ -34,15 +35,17 @@ extension WeekReplanPlan {
     /// No history can make an unsafe slot feasible.
     private func rank(_ cost: WeekReplanner.MoveCost) -> [Int] {
         let required = cost.displaced.filter { $0.priority != .optional }
-        return [required.count, required.compactMap(\.minutes).reduce(0, +),
-                required.filter { $0.minutes == nil }.count, cost.displaced.count, cost.nextKeyImpact.rawValue]
+        return [required.count, required.filter { $0.minutes == nil }.count,
+                required.compactMap(\.minutes).reduce(0, +), cost.nextKeyImpact.rawValue,
+                cost.nextKeyAdjacent ? 1 : 0, cost.displaced.count]
     }
 
     func moveCost(
         id: UUID, target: CalendarDay, priority: WeekReplanner.Priority, kind: ConcurrentFatigue.SessionKind
     ) -> WeekReplanner.MoveCost {
-        let displaced = pendingRuns(goal.scheduledRuns).filter {
-            $0.id != id && $0.day == target && WeekReplanner.priority(of: $0, goal: goal) < .key
+        let displaced = goal.scheduledRuns.filter {
+            $0.id != id && $0.day == target && !$0.isPostponed && $0.completion == nil
+                && WeekReplanner.priority(of: $0, goal: goal) < .key
         }.sorted { $0.id.uuidString < $1.id.uuidString }.map {
             WeekReplanner.DisplacedWork(id: $0.id, minutes: $0.durationMinutes,
                                       priority: WeekReplanner.priority(of: $0, goal: goal))
@@ -58,8 +61,17 @@ extension WeekReplanPlan {
         let impact = next.map {
             ConcurrentFatigue.compatibility(of: $0, with: [.init(day: target, kind: kind)], calendar: calendar).verdict
         }.max() ?? .compatible
+        let adjacent = nextDay == day(1, from: target) && demanding(kind) && next.contains { demanding($0.kind) }
         return .init(id: id, target: target, priority: priority, displaced: displaced,
-                     nextKeyDay: nextDay, nextKeyImpact: impact)
+                     nextKeyDay: nextDay, nextKeyImpact: impact, nextKeyAdjacent: adjacent)
+    }
+
+    /// Avoid placing two demanding sessions on consecutive days when another feasible slot costs the same.
+    private func demanding(_ kind: ConcurrentFatigue.SessionKind) -> Bool {
+        switch kind {
+        case let .run(hard): hard
+        case let .strength(legs): legs != .none
+        }
     }
 
     private mutating func best(_ costs: [WeekReplanner.MoveCost]) -> CalendarDay? {
@@ -89,7 +101,7 @@ extension WeekReplanPlan {
         let type: RunLiftPairingComparison.RunType = ConcurrentFatigue.isHard(run.purpose) ? .hard : .easy
         return inputs.pairingHistory.compactMap { result in
             let kind = result.group.kind
-            guard result.group.sameDay, kind.runType == type, kind.legDemand == demand,
+            guard result.pairs > 0, result.group.sameDay, kind.runType == type, kind.legDemand == demand,
                   case let .lift(exercise) = kind.outcome, routine.exerciseIDs.contains(exercise) else { return nil }
             return .init(id: cost.id, target: cost.target, group: result.group, pairs: result.pairs,
                          pattern: result.pattern, repeatedlyTolerated: result.isRepeatedlyTolerated)
@@ -104,7 +116,10 @@ extension WeekReplanPlan {
         var current = first
         while current <= last {
             defer { current = day(1, from: current) }
-            guard !inputs.unavailableDays.contains(current), clearOfRaces(current, run: run) else { continue }
+            guard !inputs.unavailableDays.contains(current), clearOfRaces(current, run: run),
+                  !inputs.recordedRuns.contains(where: {
+                      CalendarDay($0.startedAt, calendar: calendar) == current
+                  }) else { continue }
             var candidate = goal
             candidate.setRunningSchedule(goal.scheduledRuns.filter {
                 !($0.day == current && WeekReplanner.priority(of: $0, goal: goal) < .key && $0.completion == nil)
@@ -144,7 +159,8 @@ extension WeekReplanPlan {
             var cost = moveCost(id: entry.id, target: current,
                                 priority: WeekReplanner.priority(of: entry, goal: goal), kind: kind)
             cost = .init(id: cost.id, target: cost.target, priority: cost.priority, displaced: [],
-                         nextKeyDay: cost.nextKeyDay, nextKeyImpact: cost.nextKeyImpact)
+                         nextKeyDay: cost.nextKeyDay, nextKeyImpact: cost.nextKeyImpact,
+                         nextKeyAdjacent: cost.nextKeyAdjacent)
             costs.append(cost)
         }
         return best(costs)

@@ -202,7 +202,8 @@ struct WeekReplanTests {
         let upperDay = PlannedStrength(day: day(1), routineID: upper)
         let tempo = run(3, .tempo)
         let proposal = try #require(propose(.init(
-            goal: goal(runs: [tempo], strength: [missedLegs, upperDay], priority: .strength)
+            goal: goal(runs: [tempo], strength: [missedLegs, upperDay], priority: .strength),
+            unavailableDays: [day(2), day(3), day(4)]
         )))
         #expect(proposal.changes == [
             .moveStrength(id: missedLegs.id, routineID: legs, from: day(-2), target: day(0)),
