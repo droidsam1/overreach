@@ -90,4 +90,27 @@ struct ExecutionStandardTests {
         #expect(review.exercises.first?.outcome == .below(repsShort: 2))
         #expect(review.exercises.first?.done.sets == [changed, missed, extra])
     }
+    @Test func adjustedTargetsDoNotCountChangedExecutionOrShiftUnavailablePositions() {
+        let settings = ProgressionSettings(scheme: .linearLoad(sets: 2, reps: 8, targetRPE: 8), incrementKg: 2.5)
+        let baseline = (0..<5).map { day in
+            session([WorkoutSet(weightKg: 100, reps: 8, rpe: 8),
+                     WorkoutSet(weightKg: 100, reps: 8, rpe: 8)], day: day)
+        }
+        let standard = WorkoutSet(weightKg: 100, reps: 8, rpe: 8)
+        let changed = WorkoutSet(weightKg: 120, reps: 8, rpe: 8, differentExecutionStandard: true)
+        var final = session([changed, standard], day: 5)
+        final.entries[0].equipmentAdjustedTarget = RecordedExerciseTarget(
+            sets: Array(repeating: .init(weightKg: 100, reps: 8, targetRPE: 8), count: 3),
+            unavailableSetIndices: [0]
+        )
+        var control = session([standard], day: 5)
+        control.entries[0].equipmentAdjustedTarget = RecordedExerciseTarget(
+            sets: Array(repeating: .init(weightKg: 100, reps: 8, targetRPE: 8), count: 3),
+            unavailableSetIndices: [0, 1]
+        )
+        let history = ExerciseExposure.history(of: lift.id, in: baseline + [final])
+        let reference = ExerciseExposure.history(of: lift.id, in: baseline + [control])
+        #expect(StallDetection.facts(history: history, settings: settings)?.misses
+            == StallDetection.facts(history: reference, settings: settings)?.misses)
+    }
 }

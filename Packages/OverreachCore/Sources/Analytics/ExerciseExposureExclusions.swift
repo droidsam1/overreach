@@ -33,5 +33,5 @@ extension ExerciseExposure {
 
 extension WorkoutSet {
     /// Explicit changes of execution cannot be compared to the standard lift.
-    var hasComparableExecution: Bool { differentExecutionStandard != true }
+    public var hasComparableExecution: Bool { differentExecutionStandard != true }
 }

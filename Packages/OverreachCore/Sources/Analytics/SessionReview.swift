@@ -19,7 +19,7 @@ public enum TargetOutcome: Hashable, Sendable {
 public enum SessionRecord: Hashable, Sendable {
     case estimatedOneRepMax(kg: Double, previousKg: Double)
     case repsAtWeight(weightKg: Double, reps: Int, previousReps: Int)
-    /// Most load Ã— reps of working sets for this lift in one session.
+    /// Most load × reps of working sets for this lift in one session.
     case volume(kg: Double, previousKg: Double)
 }
 
@@ -349,7 +349,7 @@ public enum SessionReviewer {
         [bestSet(in: done, before: before), volume(in: done, before: before)].compactMap { $0 }
     }
 
-    /// More working load Ã— reps than any earlier session of the lift. Lifts without load have no volume record.
+    /// More working load × reps than any earlier session of the lift. Lifts without load have no volume record.
     static func volume(in done: ExerciseExposure, before: [ExerciseExposure]) -> SessionRecord? {
         let today = StrengthMetrics.tonnage(of: done.sets)
         guard today > 0, let previous = before.map({ StrengthMetrics.tonnage(of: $0.sets) }).max(), previous > 0,

@@ -139,15 +139,26 @@ public enum StallDetection {
             case 1:
                 let recorded = exposure.adjustedTargets[0]
                 let unavailable = Set(recorded.unavailableSetIndices)
+                let available = recorded.sets.indices.filter { !unavailable.contains($0) }
+                let matches = available.compactMap { index -> (RecordedExerciseTarget.Set, WorkoutSet?)? in
+                    let actual: WorkoutSet?
+                    if let links = recorded.performedSetIDs {
+                        actual = exposure.originalRepSets.first { $0.id == links[index] }
+                    } else if exposure.originalRepSets.indices.contains(index) {
+                        actual = exposure.originalRepSets[index]
+                    } else {
+                        actual = nil
+                    }
+                    guard actual?.hasComparableExecution != false else { return nil }
+                    return (recorded.sets[index], actual)
+                }
                 target = ExerciseTarget(
-                    sets: ExerciseTarget(recorded: recorded).sets.enumerated()
-                        .filter { !unavailable.contains($0.offset) }.map(\.element),
+                    sets: matches.map {
+                        PlannedSet(weightKg: $0.0.weightKg, reps: $0.0.reps, targetRPE: $0.0.targetRPE)
+                    },
                     reasons: [.equipmentAdjusted]
                 )
-                comparable = ExerciseExposure(
-                    date: exposure.date,
-                    sets: exposure.sets.enumerated().filter { !unavailable.contains($0.offset) }.map(\.element)
-                )
+                comparable = ExerciseExposure(date: exposure.date, sets: matches.compactMap { $0.1 })
             default:
                 continue
             }

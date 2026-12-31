@@ -22,7 +22,8 @@ extension HistoryModel {
     }
 
     static func estimatedOneRepMax(of set: WorkoutSet) -> Double? {
-        guard set.isWorking, let weight = set.weightKg, let reps = set.reps else { return nil }
+        guard set.isWorking, set.hasComparableExecution, let weight = set.weightKg, let reps = set.reps
+        else { return nil }
         return LoadPrescription.estimatedOneRepMax(weightKg: weight, reps: reps, rpe: set.rpe)
     }
 }

@@ -6,6 +6,8 @@ public struct ExerciseExposure: Hashable, Sendable {
     public let date: Date
     public let sets: [WorkoutSet]
     let hasExcludedExecution: Bool
+    /// Rep sets before execution filtering, preserving prescription positions.
+    let originalRepSets: [WorkoutSet]
     let adjustedTargets: [RecordedExerciseTarget]
     /// The highest effort the recorded prescriptions asked for, when the session kept them.
     private(set) var prescribedRPE: Double?
@@ -20,6 +22,7 @@ public struct ExerciseExposure: Hashable, Sendable {
     ) {
         self.date = date
         self.adjustedTargets = adjustedTargets
+        self.originalRepSets = sets.filter { ($0.kind == .working || $0.kind == .failure) && ($0.reps ?? 0) > 0 }
         self.hasExcludedExecution = sets.contains { !$0.hasComparableExecution
             && ($0.kind == .working || $0.kind == .failure) && ($0.reps ?? 0) > 0 }
         self.sets = sets.filter { set in
