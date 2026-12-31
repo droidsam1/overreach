@@ -280,14 +280,20 @@ public enum SessionReviewer {
         guard !done.sets.isEmpty, let target else { return .noTarget }
         let performed = entry.sets.filter { $0.kind == .working || $0.kind == .failure }
         let links = entry.recordedStrengthTarget?.performedSetIDs
-        let matches = target.sets.enumerated().compactMap { index, planned -> (PlannedSet, WorkoutSet?)? in
+        let unavailable = Set(entry.targetForReview?.unavailableSetIndices ?? [])
+        let available = target.sets.indices.filter { !unavailable.contains($0) }
+        let matches = available.compactMap { index -> (PlannedSet, WorkoutSet?)? in
             let actual: WorkoutSet?
             if let links {
                 actual = performed.first { $0.id == links[index] }
+            } else if performed.count >= target.sets.count, performed.indices.contains(index) {
+                actual = performed[index]
+            } else if let position = available.firstIndex(of: index), performed.indices.contains(position) {
+                actual = performed[position]
             } else {
-                actual = performed.indices.contains(index) ? performed[index] : nil
+                actual = nil
             }
-            return actual?.hasComparableExecution == false ? nil : (planned, actual)
+            return actual?.hasComparableExecution == false ? nil : (target.sets[index], actual)
         }
         guard !matches.isEmpty, matches.allSatisfy({ $0.0.weightKg != nil }) else { return .noTarget }
         let shortfall = matches.map { max(0, $0.0.reps - ($0.1?.reps ?? 0)) }.max() ?? 0

@@ -160,10 +160,14 @@ public enum StallDetection {
                 let available = recorded.sets.indices.filter { !unavailable.contains($0) }
                 let matches = available.compactMap { index -> (RecordedExerciseTarget.Set, WorkoutSet?)? in
                     let actual: WorkoutSet?
-                    if let links = recorded.performedSetIDs {
+                    if let links = recorded.performedSetIDs ?? exposure.performedSetIDs {
                         actual = exposure.originalRepSets.first { $0.id == links[index] }
-                    } else if exposure.originalRepSets.indices.contains(index) {
+                    } else if exposure.originalRepSets.count >= recorded.sets.count,
+                              exposure.originalRepSets.indices.contains(index) {
                         actual = exposure.originalRepSets[index]
+                    } else if let position = available.firstIndex(of: index),
+                              exposure.originalRepSets.indices.contains(position) {
+                        actual = exposure.originalRepSets[position]
                     } else {
                         actual = nil
                     }

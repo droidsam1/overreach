@@ -140,4 +140,39 @@ struct ExecutionStandardTests {
         #expect(ExposureIndex(sessions: baseline + [final]).progressionExposures(of: lift.id) == history)
         #expect(StallDetection.facts(history: history, settings: settings)?.lastShortfall == 2)
     }
+    @Test func adjustedStallUsesStrengthLinksWhenEquipmentTargetHasNone() {
+        let settings = ProgressionSettings(scheme: .linearLoad(sets: 2, reps: 8, targetRPE: 8), incrementKg: 2.5)
+        let baseline = (0..<5).map { day in
+            session([WorkoutSet(weightKg: 100, reps: 8, rpe: 8),
+                     WorkoutSet(weightKg: 100, reps: 8, rpe: 8)], day: day)
+        }
+        let changed = WorkoutSet(weightKg: 120, reps: 8, rpe: 8, differentExecutionStandard: true)
+        let missed = WorkoutSet(weightKg: 100, reps: 6, rpe: 8)
+        var final = session([missed, changed], day: 5)
+        let target = RecordedExerciseTarget(
+            sets: Array(repeating: .init(weightKg: 100, reps: 8, targetRPE: 8), count: 2),
+            unavailableSetIndices: []
+        )
+        var linked = target
+        linked.performedSetIDs = [0: changed.id, 1: missed.id]
+        final.entries[0].recordedStrengthTarget = linked
+        final.entries[0].equipmentAdjustedTarget = target
+        let history = ExerciseExposure.history(of: lift.id, in: baseline + [final])
+        #expect(StallDetection.facts(history: history, settings: settings)?.lastShortfall == 2)
+    }
+
+    @Test func reviewIgnoresUnavailablePrescriptionPositions() {
+        let settings = ProgressionSettings(scheme: .linearLoad(sets: 2, reps: 8, targetRPE: 8), incrementKg: 2.5)
+        let changed = WorkoutSet(weightKg: 120, reps: 8, rpe: 8, differentExecutionStandard: true)
+        let standard = WorkoutSet(weightKg: 100, reps: 8, rpe: 8)
+        var final = session([changed, standard], day: 0)
+        var target = RecordedExerciseTarget(
+            sets: Array(repeating: .init(weightKg: 100, reps: 8, targetRPE: 8), count: 3),
+            unavailableSetIndices: [0]
+        )
+        target.performedSetIDs = [1: changed.id, 2: standard.id]
+        final.entries[0].recordedStrengthTarget = target
+        let review = SessionReviewer.review(final, history: [], exercises: [lift], settings: [lift.id: settings])
+        #expect(review.exercises.first?.outcome == .met)
+    }
 }
