@@ -86,10 +86,10 @@ struct BackupScreenStateTests {
         #expect(offer.contains("Garmin activities: 0. Days with metrics: 1."))
     }
 
-    @Test func pendingRestoreExplainsTheMerge() throws {
+    @Test func pendingRestoreExplainsTheMerge() async throws {
         let model = BackupModel(service: StubBackupService(latest: nil))
         #expect(model.pendingRestoreMessage == nil)
-        model.prepareRestore(fileData: try BackupCodec.encode(document()))
+        await model.prepareRestore(fileData: try BackupCodec.encode(document()))
         let message = try #require(model.pendingRestoreMessage)
         #expect(message.hasPrefix("1 sessions from "))
         #expect(message.hasSuffix("Items are merged by id: nothing is duplicated."))
@@ -97,9 +97,9 @@ struct BackupScreenStateTests {
         #expect(model.pendingRestoreMessage == nil)
     }
 
-    @Test func invalidFileShowsAMessage() {
+    @Test func invalidFileShowsAMessage() async {
         let model = BackupModel(service: StubBackupService(latest: nil))
-        model.prepareRestore(fileData: Data("not json".utf8))
+        await model.prepareRestore(fileData: Data("not json".utf8))
         #expect(model.message == "That file is not an Overreach backup.")
     }
 }

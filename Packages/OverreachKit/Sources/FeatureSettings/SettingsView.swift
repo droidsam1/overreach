@@ -193,6 +193,7 @@ public struct SettingsView<Library: View>: View {
                 Button("Choose Strong CSV…", systemImage: "square.and.arrow.down") { pick(.strongCSV) }
                     .disabled(importModel.state == .importing)
                 importStatus
+                if let id = importModel.diagnosticAttemptID { diagnosticLink(id) }
             } footer: {
                 Text("In Strong: Settings → Export data. Re-importing the same file does not create duplicates.")
             }
@@ -211,7 +212,15 @@ public struct SettingsView<Library: View>: View {
 
     private func handlePicked(_ result: Result<URL, any Error>) {
         guard case let .success(url) = result else {
-            reportPickFailure()
+            if case let .failure(error) = result, (error as? CocoaError)?.code == .userCancelled {
+                Task {
+                    if filePick == .strongCSV {
+                        await importModel.pickerCancelled()
+                    } else {
+                        await backupModel.pickerCancelled(filePick == .backupFolder)
+                    }
+                }
+            } else { reportPickFailure() }
             return
         }
         switch filePick {
@@ -227,16 +236,16 @@ public struct SettingsView<Library: View>: View {
             if filePick == .strongCSV {
                 Task { await importModel.load(fileData: data) }
             } else {
-                backupModel.prepareRestore(fileData: data)
+                Task { await backupModel.prepareRestore(fileData: data) }
             }
         }
     }
 
     private func reportPickFailure() {
         switch filePick {
-        case .strongCSV: importModel.fileCouldNotBeOpened()
-        case .backupFile: backupModel.fileCouldNotBeOpened()
-        case .backupFolder: backupModel.folderCouldNotBeOpened()
+        case .strongCSV: Task { await importModel.fileCouldNotBeOpened() }
+        case .backupFile: Task { await backupModel.fileCouldNotBeOpened() }
+        case .backupFolder: Task { await backupModel.folderCouldNotBeOpened() }
         }
     }
 
@@ -332,6 +341,7 @@ public struct SettingsView<Library: View>: View {
             }
             if let message = backupModel.message {
                 Text(message).font(.footnote).foregroundStyle(.secondary)
+                if let id = backupModel.diagnosticAttemptID { diagnosticLink(id) }
             }
             if let warning = backupModel.backupWarning {
                 StatusLabel(title: warning, tone: .caution)
@@ -344,6 +354,13 @@ public struct SettingsView<Library: View>: View {
                 .font(.body).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
             Text("Backups include imported Garmin activities and daily health metrics when available.")
                 .font(.body).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func diagnosticLink(_ id: UUID) -> some View {
+        Button("View diagnostic details") {
+            diagnosticsModel.select(.attempt(id))
+            Task { await diagnosticsModel.load() }
         }
     }
 

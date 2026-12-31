@@ -134,6 +134,11 @@ public enum BackupError: Error, Equatable, Sendable {
     case wouldOverwriteWithEmpty
 }
 
+/// A restore failed after at least one confirmed write. Earlier writes remain on the device.
+public enum BackupRestoreFailure: Error, Sendable {
+    case partial
+}
+
 /// Encoding, decoding and selection rules for backups. Pure, so it is tested on Linux.
 public enum BackupCodec {
     public static let fileName = "Overreach-backup.json"
@@ -223,6 +228,7 @@ public protocol BackupService: Sendable {
     func configure(folder: URL) async throws
     /// Writes a backup to the destination and returns what it contains.
     func backUp(now: Date) async throws -> BackupSummary
+    func backUp(now: Date, attemptID: UUID) async throws -> BackupSummary
     /// Same as `backUp`, but silently does nothing when no folder is configured. Returns `true` on success.
     @discardableResult
     func backUpIfConfigured(now: Date) async -> Bool
@@ -234,10 +240,21 @@ public protocol BackupService: Sendable {
     func latestBackup() async throws -> BackupDocument?
     /// Merges a backup into the store by id: nothing is duplicated, existing items are replaced by the backup's.
     func restore(from data: Data) async throws -> BackupSummary
+    func restore(from data: Data, attemptID: UUID) async throws -> BackupSummary
     /// Whether the store has any user data (used to offer a restore on a fresh install).
     func hasUserData() async throws -> Bool
 }
 
 extension BackupService {
     public func unreadableRecordCount() async throws -> Int { 0 }
+}
+
+public extension BackupService {
+    func backUp(now: Date, attemptID: UUID) async throws -> BackupSummary {
+        try await backUp(now: now)
+    }
+
+    func restore(from data: Data, attemptID: UUID) async throws -> BackupSummary {
+        try await restore(from: data)
+    }
 }

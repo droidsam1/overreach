@@ -84,6 +84,22 @@ public final class DiagnosticsModel {
 
     public static func title(_ operation: DiagnosticOperation) -> String {
         switch operation {
+        case .historyImportFile, .historyImportPreview, .historyImportCommit: importTitle(operation)
+        case .backupFile, .backupPreview, .backupRestore, .backupRestoreWrite,
+             .backupExport, .backupWrite, .backupFolder:
+            backupTitle(operation)
+        case .weatherForecast, .weatherSetup, .garminSync, .garminCredentials, .garminRequest,
+             .garminParsing, .garminPersistence: sourceTitle(operation)
+        case .healthRead, .healthWrite, .healthAuthorization, .healthDelete, .trainingAssessment,
+             .restAlert, .planPreview, .planImport: healthTitle(operation)
+        case .planLoad, .planSave, .planSchedule, .routineLoad, .routineSave, .routineDelete:
+            planTitle(operation)
+        default: workoutTitle(operation)
+        }
+    }
+
+    private static func sourceTitle(_ operation: DiagnosticOperation) -> String {
+        switch operation {
         case .weatherForecast: L10n.text("Weather forecast")
         case .weatherSetup: L10n.text("Weather setup")
         case .garminSync: L10n.text("Garmin sync")
@@ -91,6 +107,12 @@ public final class DiagnosticsModel {
         case .garminRequest: L10n.text("Garmin request")
         case .garminParsing: L10n.text("Garmin parsing")
         case .garminPersistence: L10n.text("Garmin storage")
+        default: L10n.text("Weather forecast")
+        }
+    }
+
+    private static func healthTitle(_ operation: DiagnosticOperation) -> String {
+        switch operation {
         case .healthRead: L10n.text("Health read")
         case .healthWrite: L10n.text("Health write")
         case .healthAuthorization: L10n.text("Health authorization")
@@ -99,9 +121,29 @@ public final class DiagnosticsModel {
         case .restAlert: L10n.text("Rest alert")
         case .planPreview: L10n.text("Plan preview")
         case .planImport: L10n.text("Plan import")
-        case .planLoad, .planSave, .planSchedule, .routineLoad, .routineSave, .routineDelete:
-            planTitle(operation)
-        default: workoutTitle(operation)
+        default: L10n.text("Training assessment")
+        }
+    }
+
+    private static func importTitle(_ operation: DiagnosticOperation) -> String {
+        switch operation {
+        case .historyImportFile: L10n.text("History import file")
+        case .historyImportPreview: L10n.text("History import preview")
+        case .historyImportCommit: L10n.text("History import")
+        default: L10n.text("History import")
+        }
+    }
+
+    private static func backupTitle(_ operation: DiagnosticOperation) -> String {
+        switch operation {
+        case .backupFile: L10n.text("Backup file")
+        case .backupPreview: L10n.text("Backup preview")
+        case .backupRestore: L10n.text("Backup restore")
+        case .backupRestoreWrite: L10n.text("Backup restore writes")
+        case .backupExport: L10n.text("Backup export")
+        case .backupWrite: L10n.text("Backup save")
+        case .backupFolder: L10n.text("Backup folder")
+        default: L10n.text("Backup")
         }
     }
 

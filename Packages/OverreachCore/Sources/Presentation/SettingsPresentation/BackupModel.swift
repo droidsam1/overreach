@@ -10,6 +10,7 @@ public final class BackupModel {
     public private(set) var isConfigured = false
     public private(set) var folderName: String?
     public private(set) var lastBackup: BackupSummary?
+    public private(set) var diagnosticAttemptID: UUID?
     public private(set) var message: String?
     public private(set) var isWorking = false
     public private(set) var storageWarning: String?
@@ -23,13 +24,19 @@ public final class BackupModel {
     public var isRequestingFolderChoice = false
 
     private var pendingData: Data?
+    private let diagnostics: any DiagnosticSink
+    private var restoreAttemptID = UUID()
     private let service: any BackupService
     private let clock: @Sendable () -> Date
 
     /// Age at which the latest backup counts as missing.
     static let staleAfter: TimeInterval = 7 * 86_400
 
-    public init(service: any BackupService, clock: @escaping @Sendable () -> Date = { Date() }) {
+    public init(
+        service: any BackupService, diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal(),
+        clock: @escaping @Sendable () -> Date = { Date() }
+    ) {
+        self.diagnostics = diagnostics
         self.service = service
         self.clock = clock
     }
@@ -113,23 +120,31 @@ public final class BackupModel {
     }
 
     public func chooseFolder(_ url: URL) async {
+        diagnosticAttemptID = nil
+        let attempt = DiagnosticAttempt(.backupFolder, sink: diagnostics)
         do {
             try await service.configure(folder: url)
+            await attempt.finish(.succeeded)
             await load()
             // A folder with an existing backup on a device without data (e.g. after a reinstall): offer to restore
             // instead of backing up an empty store over it.
             await checkRestoreOffer()
             if restoreOffer == nil { await backUpNow() }
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .unavailable))
+            diagnosticAttemptID = attempt.id
             message = L10n.text("Could not use that folder.")
         }
     }
 
     public func backUpNow() async {
+        let id = UUID()
+        diagnosticAttemptID = id
         isWorking = true
         defer { isWorking = false }
         do {
-            lastBackup = try await service.backUp(now: clock())
+            lastBackup = try await service.backUp(now: clock(), attemptID: id)
+            diagnosticAttemptID = nil
             message = nil
         } catch let BackupError.unreadableRecords(count) {
             storageWarning = StoredRecordWarning.message(count: count)
@@ -145,48 +160,77 @@ public final class BackupModel {
 
     /// Writes the export to a temporary file for the share sheet.
     public func exportFile() async -> URL? {
+        diagnosticAttemptID = nil
+        let attempt = DiagnosticAttempt(.backupExport, sink: diagnostics)
         do {
             let skipped = try await service.unreadableRecordCount()
             let data = try await service.exportData(now: clock())
+            if skipped > 0 { diagnosticAttemptID = attempt.id }
             storageWarning = StoredRecordWarning.message(count: skipped)
             message = skipped > 0
                 ? L10n.text("This export is partial. Unreadable records are still on this device.") : nil
             let name = skipped > 0 ? "Overreach-partial-export.json" : BackupCodec.fileName
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
             try data.write(to: url, options: .atomic)
+            await attempt.finish(
+                skipped > 0 ? .partial : .succeeded, counts: DiagnosticCounts(decoded: 0, skipped: skipped)
+            )
             return url
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
+            diagnosticAttemptID = attempt.id
             message = L10n.text("Could not export your data.")
             return nil
         }
     }
 
-    public func fileCouldNotBeOpened() {
+    public func fileCouldNotBeOpened() async {
+        let attempt = DiagnosticAttempt(.backupFile, sink: diagnostics)
+        await attempt.finish(.failed(reason: .unavailable))
+        diagnosticAttemptID = attempt.id
         message = L10n.text("Could not open that file. Try choosing it again.")
     }
 
-    public func folderCouldNotBeOpened() {
+    public func folderCouldNotBeOpened() async {
+        let attempt = DiagnosticAttempt(.backupFolder, sink: diagnostics)
+        await attempt.finish(.failed(reason: .unavailable))
+        diagnosticAttemptID = attempt.id
         message = L10n.text("Could not open that folder. Try choosing it again.")
     }
 
     /// Reads a backup file and asks for confirmation before restoring.
-    public func prepareRestore(fileData: Data) {
+    public func prepareRestore(fileData: Data) async {
+        diagnosticAttemptID = nil
+        restoreAttemptID = UUID()
+        let attempt = DiagnosticAttempt(.backupPreview, sink: diagnostics, id: restoreAttemptID)
+        pendingRestore = nil
+        pendingData = nil
+        await DiagnosticAttempt(.backupFile, sink: diagnostics, id: restoreAttemptID).finish(.succeeded)
         do {
             pendingRestore = try BackupCodec.decode(fileData).summary
             pendingData = fileData
             message = nil
+            await attempt.finish(.succeeded)
         } catch BackupError.newerFormat {
+            await attempt.finish(.failed(reason: .decoding))
+            diagnosticAttemptID = attempt.id
             message = L10n.text("This backup was made by a newer version of Overreach. Update the app first.")
         } catch {
+            await attempt.finish(.failed(reason: .decoding))
+            diagnosticAttemptID = attempt.id
             message = L10n.text("That file is not an Overreach backup.")
         }
     }
 
     public func confirmRestore() async {
         guard let data = pendingData else { return }
-        await restore(data)
+        await restore(data, id: restoreAttemptID)
         pendingData = nil
         pendingRestore = nil
+    }
+
+    public func pickerCancelled(_ folder: Bool) async {
+        await DiagnosticAttempt(folder ? .backupFolder : .backupFile, sink: diagnostics).finish(.cancelled)
     }
 
     public func cancelRestore() {
@@ -226,13 +270,22 @@ public final class BackupModel {
         hasUserData = (try? await service.hasUserData()) ?? hasUserData
     }
 
-    private func restore(_ data: Data) async {
+    private func restore(_ data: Data, id: UUID = UUID()) async {
+        diagnosticAttemptID = nil
+        let attempt = DiagnosticAttempt(.backupRestore, sink: diagnostics, id: id)
         isWorking = true
         defer { isWorking = false }
         do {
-            let summary = try await service.restore(from: data)
+            let summary = try await service.restore(from: data, attemptID: id)
+            await attempt.finish(.succeeded)
             message = L10n.format("Restored {1} sessions.", summary.sessions) + Self.garminDetails(summary)
+        } catch BackupRestoreFailure.partial {
+            await attempt.finish(.partial)
+            diagnosticAttemptID = id
+            message = L10n.text("Restore stopped. Some data was already restored. You can safely restore again.")
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
+            diagnosticAttemptID = id
             message = L10n.text("Restore failed. Nothing already on this device was removed.")
         }
     }

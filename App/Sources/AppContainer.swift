@@ -107,7 +107,7 @@ final class AppContainer {
         self.backup = RepositoryBackupService(
             workouts: workouts, exercises: exercises, checkIns: checkIns, profiles: profiles, progression: progression,
             routines: routines, cycleLogs: cycleLogs, destination: backupDestination, appVersion: Self.appVersion,
-            garmin: garmin as? any GarminBackupStore
+            garmin: garmin as? any GarminBackupStore, diagnostics: diagnostics
         )
         self.metricsSources = metricsSources
         self.activitySources = activitySources
@@ -492,10 +492,10 @@ final class AppContainer {
     }
 
     func makeBackupModel() -> BackupModel {
-        BackupModel(service: backup)
+        BackupModel(service: backup, diagnostics: diagnostics)
     }
-
     func makeImportModel() -> ImportModel {
-        ImportModel(importer: importer, workouts: workouts, exercises: exercises, profiles: profiles)
+        ImportModel(importer: importer, workouts: workouts, exercises: exercises, profiles: profiles,
+                    diagnostics: diagnostics)
     }
 }

@@ -34,11 +34,11 @@ struct ImportErrorTests {
         #expect(state == .failed("Could not read this file. Check that it is a CSV exported from Strong."))
     }
 
-    @Test func reportsAFileThatCouldNotBeOpened() {
+    @Test func reportsAFileThatCouldNotBeOpened() async {
         let store = TestStore()
         let model = ImportModel(importer: FailingImporter(error: CancellationError()), workouts: store, exercises: store)
 
-        model.fileCouldNotBeOpened()
+        await model.fileCouldNotBeOpened()
 
         #expect(model.state == .failed("Could not open that file. Try choosing it again."))
     }

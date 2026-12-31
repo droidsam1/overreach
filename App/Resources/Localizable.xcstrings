@@ -3851,6 +3851,23 @@
         }
       }
     },
+    "Backup export": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportación de copia de seguridad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportación de copia de seguranza"
+          }
+        }
+      }
+    },
     "Backup failed. Check that the folder is still available.": {
       "extractionState": "manual",
       "localizations": {
@@ -3868,6 +3885,57 @@
         }
       }
     },
+    "Backup file": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo de copia de seguridad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficheiro de copia de seguranza"
+          }
+        }
+      }
+    },
+    "Backup folder": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpeta de copia de seguridad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartafol de copia de seguranza"
+          }
+        }
+      }
+    },
+    "Backup preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa de copia de seguridad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa da copia de seguranza"
+          }
+        }
+      }
+    },
     "Backup reminders, restore during setup, and data that stays readable in future versions.": {
       "extractionState": "manual",
       "localizations": {
@@ -3881,6 +3949,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avisos de copia, restaurar ao configurar e datos que seguirán léndose en futuras versións."
+          }
+        }
+      }
+    },
+    "Backup restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauración de copia de seguridad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauración da copia de seguranza"
+          }
+        }
+      }
+    },
+    "Backup restore writes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrituras de restauración"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrituras de restauración"
+          }
+        }
+      }
+    },
+    "Backup save": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado de copia de seguridad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garda da copia de seguranza"
           }
         }
       }
@@ -15594,6 +15713,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "O historial aparece tras un ciclo completo ou un síntoma rexistrado."
+          }
+        }
+      }
+    },
+    "History import": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importación de historial"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importación do historial"
+          }
+        }
+      }
+    },
+    "History import file": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo de importación de historial"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficheiro de importación do historial"
+          }
+        }
+      }
+    },
+    "History import preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa de importación de historial"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa da importación do historial"
           }
         }
       }
@@ -31284,6 +31454,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaurar desde unha copia"
+          }
+        }
+      }
+    },
+    "Restore stopped. Some data was already restored. You can safely restore again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La restauración se detuvo. Ya se restauraron algunos datos. Puedes volver a restaurar de forma segura."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A restauración detívose. Xa se restauraron algúns datos. Podes volver restaurar de forma segura."
           }
         }
       }
