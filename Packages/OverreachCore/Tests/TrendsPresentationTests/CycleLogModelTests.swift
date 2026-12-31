@@ -1,0 +1,84 @@
+import Domain
+import Testing
+@testable import TrendsPresentation
+
+@Suite("Cycle log sheet")
+@MainActor
+struct CycleLogModelTests {
+    @Test func oneAnswerIsEnoughToSave() async {
+        let store = CycleLogStore()
+        let model = CycleLogModel(day: cycleToday, logs: store)
+        await model.load()
+        #expect(!model.canSave)
+
+        model.setSeverity(2, of: .cramps)
+
+        #expect(await model.save())
+        #expect(await store.stored[cycleToday] == CycleDayLog(day: cycleToday, symptoms: CycleSymptoms(cramps: 2)))
+        #expect(model.canDelete)
+    }
+
+    @Test func editingKeepsWhatOtherScreensWrote() async {
+        var log = periodStart(0)
+        log.longCycle = .realCycle
+        log.sessionOption = .byEffort
+        log.note = "first"
+        let store = CycleLogStore([log])
+        let model = CycleLogModel(day: cycleToday, logs: store)
+        await model.load()
+        #expect(model.isPeriodStart && model.flow == .medium && model.note == "first")
+
+        model.flow = .spotting
+        model.note = "  "
+        model.setSign(.largeClots, isSelected: true)
+
+        #expect(await model.save())
+        let saved = await store.stored[cycleToday]
+        #expect(saved?.flow == .spotting)
+        #expect(saved?.isPeriodStart == false)
+        #expect(saved?.note == nil)
+        #expect(saved?.bleedingSigns == [.largeClots])
+        #expect(saved?.longCycle == .realCycle)
+        #expect(saved?.sessionOption == .byEffort)
+    }
+
+    @Test func deleteRemovesTheDayAndClearsTheDraft() async {
+        let store = CycleLogStore([periodStart(0), periodStart(28)])
+        let model = CycleLogModel(day: cycleToday, logs: store)
+        await model.load()
+
+        #expect(await model.delete())
+
+        #expect(await store.stored.keys.sorted() == [cycleDay(28)])
+        #expect(model.flow == nil && !model.isPeriodStart && !model.canDelete && !model.canSave)
+    }
+
+    @Test func errorsKeepTheDraft() async {
+        let store = CycleLogStore([periodStart(0)])
+        let model = CycleLogModel(day: cycleToday, logs: store)
+        await model.load()
+        await store.fail(writes: true)
+        model.flow = .heavy
+        model.note = "kept"
+
+        #expect(await model.save() == false)
+        #expect(model.errorMessage != nil)
+        #expect(await model.delete() == false)
+        #expect(model.flow == .heavy && model.note == "kept" && model.isPeriodStart)
+    }
+
+    @Test func nothingIsSavedOverAnUnreadDay() async {
+        let store = CycleLogStore([periodStart(0)])
+        await store.fail(reads: true)
+        let model = CycleLogModel(day: cycleToday, logs: store)
+        await model.load()
+        model.flow = .light
+
+        #expect(model.errorMessage != nil)
+        #expect(await model.save() == false)
+
+        await store.fail()
+        await model.load()
+        #expect(model.flow == .medium && model.errorMessage == nil)
+    }
+}

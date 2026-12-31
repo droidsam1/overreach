@@ -1,0 +1,122 @@
+import Domain
+import Foundation
+import Testing
+@testable import TrendsPresentation
+
+@Suite("Cycle screen")
+@MainActor
+struct CycleModelTests {
+    private func screen(
+        _ logs: [CycleDayLog] = [], profile: AthleteProfile = cycleProfile(), health: (any CycleSource)? = nil
+    ) async throws -> CycleModel.Screen {
+        let model = model(logs, profile: profile, health: health)
+        await model.load()
+        guard case .ready(let screen) = model.state else {
+            throw CycleTestFailure()
+        }
+        return screen
+    }
+
+    private func model(_ logs: [CycleDayLog], profile: AthleteProfile, health: (any CycleSource)?) -> CycleModel {
+        let store = CycleLogStore(logs)
+        return CycleModel(
+            cycle: LoggedCycleSource(health: health, logs: store), logs: store,
+            profiles: CycleProfileStore(stored: profile), calendar: cycleCalendar,
+            locale: Locale(identifier: "en_US"), now: { cycleToday.startDate(in: cycleCalendar) }
+        )
+    }
+
+    @Test func noDataShowsNoEstimate() async throws {
+        let screen = try await screen()
+        #expect(screen.cycleDay == nil && screen.phase == nil && screen.lastBleeding == nil)
+        #expect(screen.nextPeriod == .unavailable("A date range appears after one complete cycle."))
+        #expect(screen.urgent.isEmpty && screen.discussion.isEmpty)
+    }
+
+    @Test func oneStartGivesACycleDayButNoRange() async throws {
+        let screen = try await screen([periodStart(4)])
+        #expect(screen.cycleDay == 5)
+        #expect(screen.phase?.phase == .follicular)
+        #expect(screen.phase?.caveats.count == 1)
+        #expect(screen.nextPeriod == .unavailable("A date range appears after one complete cycle."))
+    }
+
+    @Test func oneCompleteCycleGivesARange() async throws {
+        let screen = try await screen([periodStart(32), periodStart(4)])
+        guard case .range(let dates, _, let evidence) = screen.nextPeriod else {
+            Issue.record("No range: \(String(describing: screen.nextPeriod))")
+            return
+        }
+        // S5: one 28-day length at age 29 is 18–38 days after the last start.
+        #expect(dates == cycleDay(4 - 18)...cycleDay(4 - 38))
+        #expect(evidence.hasPrefix("Evidence: "))
+    }
+
+    @Test func threeCyclesGiveTheSpecRange() async throws {
+        let logs = [periodStart(91), periodStart(63), periodStart(33), periodStart(4)]
+        let screen = try await screen(logs)
+        guard case .range(let dates, _, _) = screen.nextPeriod else {
+            Issue.record("No range")
+            return
+        }
+        #expect(dates == cycleDay(4 - 23)...cycleDay(4 - 35))
+        #expect(screen.phase?.caveats.isEmpty == true)
+    }
+
+    @Test func aPassedRangeIsLateWithoutANewDate() async throws {
+        let screen = try await screen([periodStart(68), periodStart(40)])
+        #expect(
+            screen.nextPeriod == .late(
+                title: "Your period is later than the estimate", advice: "If you could be pregnant, consider a test"
+            )
+        )
+        #expect(screen.phase == nil)
+        #expect(screen.cycleDay == 41)
+    }
+
+    @Test func hormonalContraceptionShowsOnlyBleedingAndSymptoms() async throws {
+        let today = CycleDayLog(day: cycleToday, symptoms: CycleSymptoms(cramps: 2, bloating: 0))
+        let screen = try await screen(
+            [periodStart(32), periodStart(4), today], profile: cycleProfile(.hormonalContraception)
+        )
+        #expect(screen.cycleDay == nil && screen.phase == nil && screen.nextPeriod == nil)
+        #expect(screen.lastBleeding != nil)
+        #expect(screen.todaySymptoms == ["Cramps: Moderate"])
+        #expect(screen.notice == "On hormonal contraception only bleeding and symptoms are shown.")
+    }
+
+    @Test func urgentAndDiscussionNotesComeWithTheirEvidence() async throws {
+        let today = CycleDayLog(day: cycleToday, bleedingSigns: [.soakingHourly, .largeClots, .flooding])
+        let screen = try await screen([today])
+        #expect(screen.urgent.map(\.text) == ["You logged soaking a pad or tampon every hour."])
+        #expect(screen.discussion.map(\.text) == ["You logged more than one sign of heavy bleeding."])
+        #expect((screen.urgent + screen.discussion).allSatisfy { $0.evidence.hasPrefix("Evidence: ") })
+    }
+
+    @Test func theToggleNoteTellsHowToSayBreastfeeding() async throws {
+        var profile = cycleProfile()
+        profile.fuellingContext = FuellingContextSettings()
+        profile.fuellingContext?.pregnancyOrBreastfeeding = true
+        let screen = try await screen([periodStart(0)], profile: profile)
+        #expect(screen.urgent.count == 2)
+        #expect(screen.urgent.last?.text.hasPrefix("If you are breastfeeding") == true)
+        #expect(screen.nextPeriod == nil)
+    }
+
+    @Test func manualLoggingWorksWithoutAppleHealth() async throws {
+        let screen = try await screen([periodStart(32), periodStart(4)], health: MissingHealth())
+        #expect(screen.cycleDay == 5 && screen.notice == nil)
+    }
+
+    @Test func aFailedHealthReadConcludesNothing() async throws {
+        let screen = try await screen([periodStart(68), periodStart(40)], health: BrokenHealth())
+        #expect(screen.cycleDay == nil && screen.phase == nil && screen.nextPeriod == nil)
+        #expect(screen.notice == "Apple Health could not be read, so nothing is estimated from your periods.")
+    }
+
+    @Test func trackingOffReadsNothing() async {
+        let model = model([periodStart(4)], profile: cycleProfile(.off), health: nil)
+        await model.load()
+        #expect(model.state == .trackingOff)
+    }
+}
