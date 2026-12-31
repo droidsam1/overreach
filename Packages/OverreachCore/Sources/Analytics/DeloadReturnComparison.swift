@@ -10,7 +10,7 @@ public enum DeloadReturnComparison {
         public let unchanged: Int
         public let worse: Int
         public let missing: Int
-        public let matchedStarts: [CalendarDay]
+        public let qualifyingStarts: [CalendarDay]
 
         /// One return cannot describe a typical response.
         public var eligible: Bool { matched >= 2 }
@@ -30,6 +30,7 @@ public enum DeloadReturnComparison {
         let accepted: [DeloadRecord]
         let sessions: [StrengthSession]
         let checkIns: [CheckIn]
+        let unmatchedActivities: [Date]
         let today: CalendarDay
         let calendar: Calendar
     }
@@ -43,6 +44,7 @@ public enum DeloadReturnComparison {
     /// The 14-day search window and two-return floor are descriptive product heuristics.
     public static func compare(
         records: [DeloadRecord], sessions: [StrengthSession], checkIns: [CheckIn] = [],
+        unmatchedActivities: [Date] = [],
         assistedExerciseIDs: Set<UUID>,
         through now: Date, calendar: Calendar
     ) -> [Result] {
@@ -57,7 +59,7 @@ public enum DeloadReturnComparison {
             $0.isCompleted(through: now) && seen.insert($0.id).inserted
         }.sorted { $0.startedAt < $1.startedAt }
         let context = Context(records: records, accepted: accepted, sessions: completed, checkIns: checkIns,
-                              today: today, calendar: calendar)
+                              unmatchedActivities: unmatchedActivities, today: today, calendar: calendar)
         var counts: [UUID: Counts] = [:]
         for index in accepted.indices {
             accumulate(index, context: context, counts: &counts)
@@ -65,7 +67,7 @@ public enum DeloadReturnComparison {
         return counts.filter { !assistedExerciseIDs.contains($0.key) }.map { id, count in
             Result(exerciseID: id, matched: count.better + count.same + count.worse,
                    improved: count.better, unchanged: count.same, worse: count.worse, missing: count.missing,
-                   matchedStarts: count.starts)
+                   qualifyingStarts: count.starts)
         }.sorted { $0.exerciseID.uuidString < $1.exerciseID.uuidString }
     }
 
@@ -78,7 +80,10 @@ public enum DeloadReturnComparison {
         let nextStart = context.accepted.dropFirst(index + 1).first?.start ?? tomorrow
         let upper = min(nextStart, min(tomorrow,
                                        end.adding(days: 14, calendar: calendar)))
-        guard !overlaps(index, context: context), !context.checkIns.contains(where: {
+        guard !overlaps(index, context: context), !context.unmatchedActivities.contains(where: {
+            let day = CalendarDay($0, calendar: calendar)
+            return day >= lower && day < upper
+        }), !context.checkIns.contains(where: {
             $0.day >= lower && $0.day < upper && ($0.isSick || $0.exerciseWarningSigns == true
                 || $0.localizedPain != nil || $0.reportsLifeStress == true
                 || $0.deviationCause?.isExplanation == true)
@@ -99,6 +104,7 @@ public enum DeloadReturnComparison {
                 return session.entries.contains { $0.exerciseID == id && loggedReducedExposure($0, baseline: baseline) }
             }) else { continue }
             var count = counts[id, default: Counts()]
+            count.starts.append(record.start)
             if let next, baseline.session.source == next.session.source,
                baseline.target == next.target, !count.used.contains(baseline.session.id),
                !count.used.contains(next.session.id) {

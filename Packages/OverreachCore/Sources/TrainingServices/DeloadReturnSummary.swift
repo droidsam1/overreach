@@ -27,8 +27,17 @@ public struct DeloadReturnSummary: Hashable, Sendable {
     public static func assess(
         records: [DeloadRecord], training: TrainingRecord, now: Date, calendar: Calendar
     ) -> Self {
+        var seen = Set<UUID>()
+        let sessions = training.sessions.filter {
+            $0.isCompleted(through: now) && seen.insert($0.id).inserted
+        }
+        let known = Set(training.exercises.map(\.id))
+        let unmatched = StrengthActivityMatching.match(
+            sessions: sessions, activities: StrengthActivityMatching.removingDuplicates(training.recordings)
+        ).unmatched
         let results = DeloadReturnComparison.compare(
             records: records, sessions: training.sessions, checkIns: training.checkIns,
+            unmatchedActivities: unmatched.map(\.startedAt),
             assistedExerciseIDs: Set(training.exercises.filter {
                 $0.effectiveProgressionProfile == .assistedBodyweight
                     || training.settings[$0.id]?.assistanceStepKg != nil
@@ -38,15 +47,7 @@ public struct DeloadReturnSummary: Hashable, Sendable {
             guard let exercise = training.exercises.first(where: { $0.id == result.exerciseID }) else { return nil }
             return Lift(name: exercise.name, result: result)
         }
-        let starts = Set(lifts.flatMap { $0.result.matchedStarts })
-        var seen = Set<UUID>()
-        let sessions = training.sessions.filter {
-            $0.isCompleted(through: now) && seen.insert($0.id).inserted
-        }
-        let known = Set(training.exercises.map(\.id))
-        let unmatched = StrengthActivityMatching.match(
-            sessions: sessions, activities: StrengthActivityMatching.removingDuplicates(training.recordings)
-        ).unmatched
+        let starts = Set(lifts.flatMap { $0.result.qualifyingStarts })
         func signature(_ sessions: [StrengthSession]) -> [String]? {
             guard !sessions.isEmpty else { return nil }
             var result: [String] = []

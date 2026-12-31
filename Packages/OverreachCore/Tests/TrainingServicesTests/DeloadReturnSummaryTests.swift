@@ -48,6 +48,25 @@ struct DeloadReturnSummaryTests {
         #expect(DeloadReturnSummary.assess(records: [records[0]], training: training, now: now,
                                            calendar: calendar).lifts.isEmpty)
     }
+    @Test func unmatchedStrengthRecordingPreventsFirstReturnComparison() {
+        let records = [15, 45].map {
+            DeloadRecord(start: day($0), days: 7, followUp: .init(acceptedOn: day($0)))
+        }
+        let sessions = [
+            session(14, reps: 8, reduced: false), session(16, reps: 5, reduced: true),
+            session(23, reps: 9, reduced: false), session(44, reps: 8, reduced: false),
+            session(46, reps: 5, reduced: true), session(53, reps: 7, reduced: false)
+        ]
+        let recording = RecordedStrengthActivity(
+            id: "unlogged", source: .garmin, startedAt: day(22).startDate(in: calendar), durationSeconds: 1800
+        )
+        let training = TrainingRecord(sessions: sessions, exercises: [exercise], settings: [:], recordings: [recording])
+        let summary = DeloadReturnSummary.assess(
+            records: records, training: training, now: day(55).startDate(in: calendar), calendar: calendar
+        )
+        #expect(summary.lifts.isEmpty)
+    }
+
     @Test func loggedReductionDistinguishesLowerEqualHigherAndUnknown() throws {
         let records = [15, 45].map {
             DeloadRecord(start: day($0), days: 7, followUp: .init(acceptedOn: day($0)))
@@ -68,5 +87,28 @@ struct DeloadReturnSummaryTests {
             let unmatched = sessions + [session(10, reps: 8, reduced: false)]
             #expect(summary(unmatched).weeks.first?.loggedReduction == nil)
         }
+    }
+
+    @Test func missingReturnStillShowsLoggedWeekAndFeedback() {
+        var feedback = DeloadFollowUp(acceptedOn: day(75))
+        feedback.record(.fresher, on: day(83))
+        let records = [
+            DeloadRecord(start: day(15), days: 7, followUp: .init(acceptedOn: day(15))),
+            DeloadRecord(start: day(45), days: 7, followUp: .init(acceptedOn: day(45))),
+            DeloadRecord(start: day(75), days: 7, followUp: feedback)
+        ]
+        let training = TrainingRecord(
+            sessions: [session(14, reps: 8, reduced: false), session(16, reps: 5, reduced: true),
+                       session(23, reps: 9, reduced: false), session(44, reps: 8, reduced: false),
+                       session(46, reps: 5, reduced: true), session(53, reps: 7, reduced: false),
+                       session(74, reps: 8, reduced: false), session(76, reps: 5, reduced: true)],
+            exercises: [exercise], settings: [:]
+        )
+        let summary = DeloadReturnSummary.assess(
+            records: records, training: training, now: day(90).startDate(in: calendar), calendar: calendar
+        )
+        #expect(summary.lifts.first?.result.missing == 1)
+        #expect(summary.weeks.count == 3)
+        #expect(summary.weeks.last?.record.followUp?.answer == .fresher)
     }
 }
