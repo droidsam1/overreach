@@ -37,7 +37,9 @@ struct DeloadReturnCardTests {
             profile: AthleteProfile(deloads: records), training: training, familiarStrengthDue: true,
             now: day(55).startDate(in: calendar), calendar: calendar
         ))
-        let card = DeloadFollowUpCard(assessment, format: Format(locale: Locale(identifier: "en_US")), calendar: calendar)
+        let card = DeloadFollowUpCard(
+            assessment, format: Format(locale: Locale(identifier: "en_US")), calendar: calendar
+        )
         #expect(card.details.contains { $0.contains("Squat returns") && $0.contains("2 matched") })
         #expect(card.details.contains { $0.contains("cannot show that a deload caused") })
     }
