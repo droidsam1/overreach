@@ -101,8 +101,11 @@ struct DeloadReturnSummaryTests {
             sessions: [session(14, reps: 8, reduced: false), session(16, reps: 5, reduced: true),
                        session(23, reps: 9, reduced: false), session(44, reps: 8, reduced: false),
                        session(46, reps: 5, reduced: true), session(53, reps: 7, reduced: false),
-                       session(74, reps: 8, reduced: false), session(76, reps: 5, reduced: true)],
-            exercises: [exercise], settings: [:]
+                       session(74, reps: 8, reduced: false), session(76, reps: 5, reduced: true),
+                       session(86, reps: 9, reduced: false)],
+            exercises: [exercise], settings: [:], recordings: [
+                .init(id: "unknown", source: .garmin, startedAt: day(84).startDate(in: calendar), durationSeconds: 1800)
+            ]
         )
         let summary = DeloadReturnSummary.assess(
             records: records, training: training, now: day(90).startDate(in: calendar), calendar: calendar

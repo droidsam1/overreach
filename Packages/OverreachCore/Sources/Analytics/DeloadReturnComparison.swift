@@ -80,10 +80,8 @@ public enum DeloadReturnComparison {
         let nextStart = context.accepted.dropFirst(index + 1).first?.start ?? tomorrow
         let upper = min(nextStart, min(tomorrow,
                                        end.adding(days: 14, calendar: calendar)))
-        guard !overlaps(index, context: context), !context.unmatchedActivities.contains(where: {
-            let day = CalendarDay($0, calendar: calendar)
-            return day >= lower && day < upper
-        }), !context.checkIns.contains(where: {
+        guard !overlaps(index, context: context), !hasConfounders(in: lower..<end, context: context),
+              !context.checkIns.contains(where: {
             $0.day >= lower && $0.day < upper && ($0.isSick || $0.exerciseWarningSigns == true
                 || $0.localizedPain != nil || $0.reportsLifeStress == true
                 || $0.deviationCause?.isExplanation == true)
@@ -98,7 +96,9 @@ public enum DeloadReturnComparison {
         for id in Set(before.flatMap(\.entries).map(\.exerciseID)) {
             guard let prior = before.reversed().first(where: { fullCandidate(id, in: $0) }),
                   let baseline = exposure(id, in: prior) else { continue }
-            let next = after.first { fullCandidate(id, in: $0) }.flatMap { exposure(id, in: $0) }
+            let candidate = after.first { fullCandidate(id, in: $0) }
+            let next = hasUnknownReturn(candidate, end: end, upper: upper, context: context)
+                ? nil : candidate.flatMap { exposure(id, in: $0) }
             guard reduced.contains(where: { session in
                 guard session.source == baseline.session.source, session.rotationCap == nil else { return false }
                 return session.entries.contains { $0.exerciseID == id && loggedReducedExposure($0, baseline: baseline) }
@@ -110,7 +110,6 @@ public enum DeloadReturnComparison {
                !count.used.contains(next.session.id) {
                 count.used.insert(baseline.session.id)
                 count.used.insert(next.session.id)
-                count.starts.append(record.start)
                 if next.reps > baseline.reps {
                     count.better += 1
                 } else if next.reps == baseline.reps {
@@ -125,6 +124,24 @@ public enum DeloadReturnComparison {
         }
     }
 
+    private static func hasUnknownReturn(
+        _ candidate: StrengthSession?, end: CalendarDay, upper: CalendarDay, context: Context
+    ) -> Bool {
+        context.unmatchedActivities.contains {
+            let day = CalendarDay($0, calendar: context.calendar)
+            let candidateDay = candidate.map { CalendarDay($0.startedAt, calendar: context.calendar) }
+            return day >= end && day < upper && (candidateDay.map { day <= $0 } ?? true)
+        }
+    }
+
+    private static func hasConfounders(in range: Range<CalendarDay>, context: Context) -> Bool {
+        context.unmatchedActivities.contains { range.contains(CalendarDay($0, calendar: context.calendar)) }
+            || context.checkIns.contains { checkIn in
+                range.contains(checkIn.day) && (checkIn.isSick || checkIn.exerciseWarningSigns == true
+                    || checkIn.localizedPain != nil || checkIn.reportsLifeStress == true
+                    || checkIn.deviationCause?.isExplanation == true)
+            }
+    }
     private static func loggedReducedExposure(_ entry: ExerciseEntry, baseline: Exposure) -> Bool {
         guard let target = entry.targetForReview, target.isReducedDay == true,
               !target.differentEquipment else { return false }
