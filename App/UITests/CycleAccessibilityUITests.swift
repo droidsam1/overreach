@@ -39,6 +39,7 @@ final class CycleAccessibilityUITests: XCTestCase {
         audit(app, "calendar-\(name)")
         scroll(app, capturing: "calendar-\(name)")
         previousMonth.tapAfterScrollingUp(in: app)
+        XCTAssertTrue(today.waitForNonExistence(timeout: 10), "Previous month must replace the current one")
         let period = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Logged period")).firstMatch
         XCTAssertTrue(period.waitForExistence(timeout: 10), "Period days must be spoken\n\(app.debugDescription)")
         capture(app, "calendar-\(name)-previous")

@@ -34,6 +34,8 @@ struct CycleHistoryView: View {
                 }
             }
             .padding(Spacing.medium)
+            // Wrapped lines of disclosure labels and rows are centred without this.
+            .multilineTextAlignment(.leading)
         }
         .navigationTitle("Cycle history")
         #if os(iOS)
