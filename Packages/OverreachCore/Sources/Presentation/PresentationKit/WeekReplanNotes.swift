@@ -18,10 +18,13 @@ enum WeekReplanNotes {
                     ))
                 }
             }
-            if let difference = item.minuteDifference, let replaced = item.replacedMinutes,
-               let proposed = item.proposedMinutes {
-                notes.append(L10n.format("Replacing {1} min with {2} min ({3} min difference).",
-                                         replaced, proposed, difference))
+            if let replaced = item.replacedMinutes {
+                let proposed = item.needsEasierReview ? min(30, item.proposedMinutes ?? 30) : item.proposedMinutes
+                if let proposed {
+                    notes.append(L10n.format(
+                        "Replacing {1} min with {2} min ({3} min difference).", replaced, proposed, proposed - replaced
+                    ))
+                }
             }
             return notes
         }

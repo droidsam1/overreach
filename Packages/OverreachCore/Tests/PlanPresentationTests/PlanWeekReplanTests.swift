@@ -86,6 +86,21 @@ struct PlanWeekReplanTests {
         #expect(model.profile.goal?.scheduledRuns.first { $0.id == race.id } == race)
     }
 
+    @Test func easierRaceMoveDescribesTheDurationThatWillBeSaved() async throws {
+        let today = CalendarDay(now, calendar: calendar)
+        func day(_ offset: Int) -> CalendarDay { today.adding(days: offset, calendar: calendar) }
+        let intervals = PlannedRun(day: day(-5), purpose: .intervals, durationMinutes: 45)
+        let easy = PlannedRun(day: today, purpose: .easy, durationMinutes: 20)
+        let race = PlannedRun(day: day(4), purpose: .race, distanceMeters: 10_000, racePriority: .primary)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 10_000))
+        goal.setRunningSchedule([intervals, easy, race])
+        let model = try await loadedModel(goal: goal, restDays: [day(1), day(2), day(3)])
+        let details = try #require(model.weekReplanDetails)
+        #expect(details.effortNotes.contains("Replacing 20 min with 30 min (10 min difference)."))
+        await model.applyEasierWeekReplan(details)
+        #expect(model.profile.goal?.scheduledRuns.first { $0.id == intervals.id }?.durationMinutes == 30)
+    }
+
     @Test func strengthFirstPreviewKeepsTheKeyLiftAndMatchesTheSavedMove() async throws {
         let today = CalendarDay(now, calendar: calendar)
         func day(_ offset: Int) -> CalendarDay { today.adding(days: offset, calendar: calendar) }
