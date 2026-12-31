@@ -13,7 +13,8 @@ public enum StrengthPerformance {
         public let weightKg: Double
         public let reps: Int
         public let rpe: Double?
-        let isComparableForProgression: Bool
+        public let isComparableForProgression: Bool
+        let hasComparableExecution: Bool
     }
 
     public enum Record: Hashable, Sendable {
@@ -60,7 +61,8 @@ public enum StrengthPerformance {
                         sessionID: session.id, exerciseID: entry.exerciseID, setID: set.id, date: session.startedAt,
                         source: session.source, kind: set.kind, weightKg: weight, reps: reps, rpe: set.rpe,
                         isComparableForProgression: entry.countsForProgression
-                            && entry.targetForReview?.differentEquipment != true
+                            && entry.targetForReview?.differentEquipment != true && set.hasComparableExecution,
+                        hasComparableExecution: set.hasComparableExecution
                     )
                 }
             }
@@ -74,7 +76,7 @@ public enum StrengthPerformance {
             $0.exerciseID == first.exerciseID && $0.source == first.source
         }) else { return [] }
         let tolerance: Double = if case .repsAtLoad = record { 0 } else { loadToleranceKg }
-        return bestInEachSession(sets, tolerance: tolerance, value: record.value)
+        return bestInEachSession(sets.filter(\.hasComparableExecution), tolerance: tolerance, value: record.value)
     }
 
     /// Returns the best set in the period. For equal values prefer the earliest observation.

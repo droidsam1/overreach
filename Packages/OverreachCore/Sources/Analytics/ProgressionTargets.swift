@@ -258,6 +258,8 @@ public enum ProgressionTargets {
     /// `nil` when the target had no loads (no history yet).
     public static func didMeet(_ target: ExerciseTarget, in exposure: ExerciseExposure) -> Bool? {
         guard target.sets.allSatisfy({ $0.weightKg != nil }) else { return nil }
+        // An explicitly changed set is not a missed standard set.
+        if exposure.hasExcludedExecution && exposure.sets.count < target.sets.count { return nil }
         for (index, planned) in target.sets.enumerated() {
             guard index < exposure.sets.count else { return false }
             let done = exposure.sets[index]
@@ -354,6 +356,24 @@ public enum ProgressionTargets {
         history: [ExerciseExposure], last: ExerciseExposure, sets: Int, reps: Int, rpe: Double,
         settings: ProgressionSettings
     ) -> ExerciseTarget {
+        // A partial exposure can establish a miss, but cannot establish full completion.
+        let unobserved = { (exposure: ExerciseExposure) -> Bool in
+            let standard = exposure.setsAtWorkingWeight
+            return exposure.hasExcludedExecution && standard.count < sets
+                && standard.allSatisfy {
+                    ($0.reps ?? 0) >= reps && rpeAllowsProgress($0.rpe, target: rpe)
+                }
+                && !isClearlyHard(standard, target: max(rpe, exposure.prescribedRPE ?? 0))
+        }
+        if unobserved(last) {
+            let observed = history.filter { !unobserved($0) }
+            if let previous = observed.last {
+                return linearLoad(
+                    history: observed, last: previous, sets: sets, reps: reps, rpe: rpe, settings: settings
+                )
+            }
+            return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe, reasons: [.repeatBaseline])
+        }
         let increment = settings.incrementKg
         let weight = last.workingWeightKg
         let completedReps = { (exposure: ExerciseExposure) -> Bool in
@@ -378,6 +398,7 @@ public enum ProgressionTargets {
         var misses = 0
         var includesHighEffort = false
         for exposure in history.reversed() {
+            if unobserved(exposure) { continue }
             guard abs(exposure.workingWeightKg - weight) < 0.001, !succeeded(exposure) else { break }
             misses += 1
             includesHighEffort = includesHighEffort || completedReps(exposure)

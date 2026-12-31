@@ -143,20 +143,53 @@ public enum StallDetection {
             let comparable: ExerciseExposure
             switch exposure.adjustedTargets.count {
             case 0:
-                target = ProgressionTargets.next(history: Array(history[..<index]), settings: settings)
-                comparable = exposure
+                let prescribed = ProgressionTargets.next(history: Array(history[..<index]), settings: settings)
+                guard exposure.hasExcludedExecution else {
+                    target = prescribed
+                    comparable = exposure
+                    break
+                }
+                let matches = prescribed.sets.enumerated().compactMap { position, planned
+                    -> (PlannedSet, WorkoutSet?)? in
+                    let actual: WorkoutSet?
+                    if let links = exposure.performedSetIDs {
+                        actual = exposure.originalRepSets.first { $0.id == links[position] }
+                    } else {
+                        actual = exposure.originalRepSets.indices.contains(position)
+                            ? exposure.originalRepSets[position] : nil
+                    }
+                    guard actual?.hasComparableExecution != false else { return nil }
+                    return (planned, actual)
+                }
+                target = ExerciseTarget(sets: matches.map { $0.0 }, reasons: prescribed.reasons)
+                comparable = ExerciseExposure(date: exposure.date, sets: matches.compactMap { $0.1 })
             case 1:
                 let recorded = exposure.adjustedTargets[0]
                 let unavailable = Set(recorded.unavailableSetIndices)
+                let available = recorded.sets.indices.filter { !unavailable.contains($0) }
+                let matches = available.compactMap { index -> (RecordedExerciseTarget.Set, WorkoutSet?)? in
+                    let actual: WorkoutSet?
+                    if let links = recorded.performedSetIDs ?? exposure.performedSetIDs {
+                        actual = exposure.originalRepSets.first { $0.id == links[index] }
+                    } else if exposure.originalRepSets.count >= recorded.sets.count,
+                              exposure.originalRepSets.indices.contains(index) {
+                        actual = exposure.originalRepSets[index]
+                    } else if let position = available.firstIndex(of: index),
+                              exposure.originalRepSets.indices.contains(position) {
+                        actual = exposure.originalRepSets[position]
+                    } else {
+                        actual = nil
+                    }
+                    guard actual?.hasComparableExecution != false else { return nil }
+                    return (recorded.sets[index], actual)
+                }
                 target = ExerciseTarget(
-                    sets: ExerciseTarget(recorded: recorded).sets.enumerated()
-                        .filter { !unavailable.contains($0.offset) }.map(\.element),
+                    sets: matches.map {
+                        PlannedSet(weightKg: $0.0.weightKg, reps: $0.0.reps, targetRPE: $0.0.targetRPE)
+                    },
                     reasons: [.equipmentAdjusted]
                 )
-                comparable = ExerciseExposure(
-                    date: exposure.date,
-                    sets: exposure.sets.enumerated().filter { !unavailable.contains($0.offset) }.map(\.element)
-                )
+                comparable = ExerciseExposure(date: exposure.date, sets: matches.compactMap { $0.1 })
             default:
                 continue
             }

@@ -62,7 +62,7 @@ public enum FocusClassifier {
     static func setFoci(of session: StrengthSession, index: ExposureIndex) -> [(exerciseID: UUID, focus: TrainingFocus)] {
         var result: [(exerciseID: UUID, focus: TrainingFocus)] = []
         for entry in session.entries {
-            let current = ExerciseExposure(date: session.startedAt, sets: entry.sets)
+            let current = ExerciseExposure(date: session.startedAt, sets: entry.sets, comparableOnly: false)
             let reference = index.referenceOneRepMax(for: entry.exerciseID, at: session.startedAt, current: current)
             for set in current.sets {
                 if let focus = focus(of: set, oneRepMaxKg: reference) { result.append((entry.exerciseID, focus)) }

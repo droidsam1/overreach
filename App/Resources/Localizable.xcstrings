@@ -10277,6 +10277,23 @@
         }
       }
     },
+    "Different execution: not used for regular progression.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecución diferente: no se usa para la progresión habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Execución diferente: non se usa para a progresión habitual."
+          }
+        }
+      }
+    },
     "Difficulty or assistance": {
       "extractionState": "manual",
       "localizations": {

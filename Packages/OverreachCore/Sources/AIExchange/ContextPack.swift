@@ -304,6 +304,7 @@ public struct ContextPack: Codable, Hashable, Sendable {
         public var rpe: Double?
         public var durationSeconds: Double?
         public var distanceMeters: Double?
+        public var differentExecutionStandard: Bool?
     }
 
     public struct ExerciseTrend: Codable, Hashable, Sendable {
