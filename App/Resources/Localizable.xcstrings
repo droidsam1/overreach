@@ -21530,6 +21530,40 @@
         }
       }
     },
+    "Not shown: there are no recorded runs in these dates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: no hay carreras registradas en estas fechas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: non hai carreiras rexistradas nestas datas."
+          }
+        }
+      }
+    },
+    "Not shown: there is no recorded lifting in these dates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: no hay entrenamientos de fuerza registrados en estas fechas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: non hai adestramentos de forza rexistrados nestas datas."
+          }
+        }
+      }
+    },
     "Not shown: there is no recorded training in these dates.": {
       "extractionState": "manual",
       "localizations": {
@@ -29656,6 +29690,40 @@
         }
       }
     },
+    "Runs after a night recorded by another source, which is not mixed in: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras tras una noche registrada por otra fuente, que no se mezcla: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras tras unha noite rexistrada por outra fonte, que non se mestura: {1}."
+          }
+        }
+      }
+    },
+    "Runs after a night with an implausible sleep duration: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras tras una noche con una duración de sueño inverosímil: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras tras unha noite cunha duración de sono inverosímil: {1}."
+          }
+        }
+      }
+    },
     "Runs after other training that day: {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -29788,6 +29856,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreiras con pausas, tramos camiñando ou parado: {1}."
+          }
+        }
+      }
+    },
+    "Runs with reported pain: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras con dolor anotado: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras con dor anotada: {1}."
           }
         }
       }

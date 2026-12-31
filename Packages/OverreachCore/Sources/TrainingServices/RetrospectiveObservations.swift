@@ -35,8 +35,9 @@ public struct RetrospectiveObservations: Equatable, Sendable {
 
     /// Why confirmed runs could not take part or be paired, in the order the card lists them.
     public enum SkipReason: CaseIterable, Sendable {
-        case noTemperature, noCheckIn, checkInRuledOut, trainedEarlier
-        case noSleepReading, sleepBetween, paused, hot, tooShort, otherRunType, unfamiliar, unmatched
+        case noTemperature, noCheckIn, checkInRuledOut, painReported, trainedEarlier
+        case noSleepReading, otherSleepSource, implausibleNight, sleepBetween
+        case paused, hot, tooShort, otherRunType, unfamiliar, unmatched
     }
 
     /// The last completed calendar quarter, so there are about four looks a year and every load date in a

@@ -42,7 +42,10 @@ records only.
 - Running uses the athlete's confirmed comparable runs (route name, effort rating, both comparability
   answers), a check-in on the run day, and sleep under 6 h against 7 h or more. A check-in that names a poor
   night as the cause does not rule the run out, because that would remove the short-sleep runs being studied;
-  illness, pain, warning signs, high stress and other named causes still do. The athlete's comparability
+  illness, pain, warning signs, high stress, a "yes" to the symptoms, fatigue or running-pain question and other
+  named causes still do, as does pain reported for the run itself. A low sleep-quality rating does not, for the
+  same reason as the poor night (ADR-0058 excludes both). The athlete's time-trial marks apply.
+- A night longer than 18 h or of no duration is not used. The athlete's comparability
   answers stand in for confirmed recent fitness. A natural cycle abstains, as in ADR-0058.
 - Heuristics: a declared running block identifies the phase, and runs outside any block share one
   "undeclared" phase. The recording source stands in for the sensor, because the app does not know the

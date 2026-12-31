@@ -14,6 +14,9 @@ private struct History {
     var runs: [RunActivity] = []
     var checkIns: [CheckIn] = []
     var reports: [RunEffortReport] = []
+    var painReports: [RunPainReport] = []
+    var completions: [RunPainReport] = []
+    var timeTrials: [RunMark] = []
 
     /// Short nights are followed by a shorter distance in the same time. `recentShortDistance` reverses the recent
     /// period to make a noisy history.
@@ -100,6 +103,18 @@ private actor Store: MetricsSource, CheckInRepository, ProfileRepository {
         var profile = AthleteProfile()
         if let cycle { profile.cycleTracking = cycle }
         for report in history.reports { profile.record(report) }
+        profile.timeTrialRuns = history.timeTrials
+        var goal = TrainingGoal(kind: .hybrid)
+        for report in history.painReports { goal.record(report) }
+        goal.setRunningSchedule(history.completions.map { answered in
+            var completion = PlannedRunCompletion(answered.asActivity)
+            completion.severityDuring = answered.severityDuring
+            completion.painDuring = answered.painDuring
+            return PlannedRun(
+                day: CalendarDay(answered.startedAt), purpose: .easy, completion: completion
+            )
+        })
+        profile.goal = goal
         return profile
     }
     func save(_ profile: AthleteProfile) async throws {}
@@ -161,7 +176,7 @@ struct RecoveryObservationsTests {
 
         #expect(card.title == "Personal observations")
         #expect(card.entries.map(\.id) == ["lifting", "running", "recovery"])
-        #expect(lines(model, "lifting") == ["Not shown: there is no recorded training in these dates."])
+        #expect(lines(model, "lifting") == ["Not shown: there is no recorded lifting in these dates."])
         #expect(lines(model, "recovery") == [
             "Not shown: confirmed rest days and sleep opportunity are not recorded yet."
         ])
@@ -215,7 +230,7 @@ struct RecoveryObservationsTests {
         history.runs.removeAll { $0.startedAt < quarterStart }
         let model = model(Store(history))
         await model.load(now: now)
-        #expect(lines(model, "running") == ["Not shown: there is no recorded training in these dates."])
+        #expect(lines(model, "running") == ["Not shown: there are no recorded runs in these dates."])
         #expect(model.observations?.period.contains("still being collected for Oct 1.") == true)
     }
 
@@ -225,6 +240,52 @@ struct RecoveryObservationsTests {
         let model = model(Store(history))
         await model.load(now: now)
         #expect(lines(model, "running").count == 3)
+    }
+
+    @Test(arguments: [CheckIn.Context.Question.symptoms, .runningPain, .fatigue])
+    func aYesToACheckInQuestionLeavesTheRunOut(question: CheckIn.Context.Question) async {
+        var history = History.running(calendar: calendar)
+        history.checkIns[4] = CheckIn(
+            day: history.checkIns[4].day, context: .init(question: question, answer: .yes)
+        )
+        let model = model(Store(history))
+        await model.load(now: now)
+        #expect(lines(model, "running").contains { $0.hasPrefix("Runs ruled out by that day's check-in") })
+    }
+
+    @Test(arguments: [true, false])
+    func aRunWithReportedPainIsLeftOut(planned: Bool) async {
+        var history = History.running(calendar: calendar, clusters: 5)
+        var report = RunPainReport(history.runs[4])
+        report.answer(during: 2, after: 0, settledByMorning: true)
+        history.painReports = planned ? [] : [report]
+        history.completions = planned ? [report] : []
+        let model = model(Store(history))
+        await model.load(now: now)
+        #expect(lines(model, "running").contains("Runs with reported pain: 1."))
+    }
+
+    @Test func aMarkedTimeTrialIsLeftOut() async {
+        var history = History.running(calendar: calendar, clusters: 5)
+        history.timeTrials = [RunMark(history.runs[4])]
+        let model = model(Store(history))
+        await model.load(now: now)
+        #expect(lines(model, "running").contains("Races, time trials and other kinds of run: 1."))
+    }
+
+    @Test func nightsThatCannotBeUsedAreNamedForWhatTheyAre() async {
+        var history = History.running(calendar: calendar, clusters: 5)
+        history.metrics[4].sleepSeconds = 20 * 3_600
+        var other = DailyMetrics(day: history.metrics[6].day, sources: [.garmin])
+        other.sleepSeconds = history.metrics[6].sleepSeconds
+        other.sleepEnd = history.metrics[6].sleepEnd
+        history.metrics[6] = other
+        let model = model(Store(history))
+        await model.load(now: now)
+        let shown = lines(model, "running")
+        #expect(shown.contains("Runs after a night with an implausible sleep duration: 1."))
+        #expect(shown.contains("Runs after a night recorded by another source, which is not mixed in: 1."))
+        #expect(!shown.contains { $0.hasPrefix("Runs after 6 to 7 hours") })
     }
 
     @Test func otherExclusionsAreNamed() async {
@@ -343,8 +404,11 @@ struct RecoveryObservationsTests {
     @Test func anEmptyHistorySaysSoForEverySeries() async {
         let model = model(Store(History()))
         await model.load(now: now)
-        let none = ["Not shown: there is no recorded training in these dates."]
-        #expect(model.observations?.entries.map(\.lines) == [none, none, none])
+        #expect(model.observations?.entries.map(\.lines) == [
+            ["Not shown: there is no recorded lifting in these dates."],
+            ["Not shown: there are no recorded runs in these dates."],
+            ["Not shown: there is no recorded training in these dates."]
+        ])
     }
 
     @Test func runsWithoutAConfirmedProtocolOrWithACycleStayUnmatched() async {

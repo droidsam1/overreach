@@ -134,7 +134,7 @@ private struct ObservationText {
     ) -> String {
         switch absence {
         case .readFailed: L10n.text("Not shown: some records could not be read, so nothing was compared.")
-        case .noHistory: L10n.text("Not shown: there is no recorded training in these dates.")
+        case .noHistory: noHistory(series)
         case .cyclePhase:
             L10n.text("Not shown: cycle phase is not confirmed for each run, so runs cannot be matched.")
         case .noSleepTimes: L10n.text("Not shown: no nights in these dates have recorded sleep times.")
@@ -160,16 +160,25 @@ private struct ObservationText {
 
     private func line(_ reason: RetrospectiveObservations.SkipReason, count: String) -> String {
         switch reason {
-        case .noTemperature, .noCheckIn, .checkInRuledOut: missingInput(reason, count: count)
-        case .trainedEarlier: L10n.format("Runs after other training that day: {1}.", count)
-        case .noSleepReading: L10n.format("Runs without a recorded night before them: {1}.", count)
-        case .sleepBetween: L10n.format("Runs after 6 to 7 hours of sleep, between the two groups: {1}.", count)
+        case .noTemperature, .noCheckIn, .checkInRuledOut, .painReported, .trainedEarlier:
+            missingInput(reason, count: count)
+        case .noSleepReading, .otherSleepSource, .implausibleNight, .sleepBetween: night(reason, count: count)
         case .paused: L10n.format("Runs with pauses, walking or standing: {1}.", count)
         case .hot: L10n.format("Runs in heat: {1}.", count)
         case .tooShort: L10n.format("Runs under 10 minutes or 1 km, or without a full duration: {1}.", count)
         case .otherRunType: L10n.format("Races, time trials and other kinds of run: {1}.", count)
         case .unfamiliar: L10n.format("First recordings of a route, used only to make it familiar: {1}.", count)
         case .unmatched: L10n.format("Runs without a comparable partner within 14 days: {1}.", count)
+        }
+    }
+
+    private func night(_ reason: RetrospectiveObservations.SkipReason, count: String) -> String {
+        switch reason {
+        case .noSleepReading: L10n.format("Runs without a recorded night before them: {1}.", count)
+        case .otherSleepSource:
+            L10n.format("Runs after a night recorded by another source, which is not mixed in: {1}.", count)
+        case .implausibleNight: L10n.format("Runs after a night with an implausible sleep duration: {1}.", count)
+        default: L10n.format("Runs after 6 to 7 hours of sleep, between the two groups: {1}.", count)
         }
     }
 
@@ -182,11 +191,21 @@ private struct ObservationText {
                 count
             )
         case .noCheckIn: L10n.format("Runs on days without a check-in: {1}.", count)
+        case .painReported: L10n.format("Runs with reported pain: {1}.", count)
+        case .trainedEarlier: L10n.format("Runs after other training that day: {1}.", count)
         default:
             L10n.format(
                 "Runs ruled out by that day's check-in (illness, pain, warning signs, stress or another cause): {1}.",
                 count
             )
+        }
+    }
+
+    private func noHistory(_ series: RetrospectiveObservations.Series) -> String {
+        switch series {
+        case .lifting: L10n.text("Not shown: there is no recorded lifting in these dates.")
+        case .running: L10n.text("Not shown: there are no recorded runs in these dates.")
+        case .recovery: L10n.text("Not shown: there is no recorded training in these dates.")
         }
     }
 
