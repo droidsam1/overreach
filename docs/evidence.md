@@ -2524,3 +2524,10 @@ that these retrospective associations improve prescriptions. Reviewed 2026-12-29
 `RunningRecoveryComparison` contrasts one same-day recovery signal instead of the specification's prior-day
 training dose. Its 2% pause limit, two familiarisation runs, 15% duration, 5 °C, 0.5 effort and 5 bpm
 tolerances are also product heuristics without validated thresholds. It is descriptive and not displayed.
+
+`RunLiftPairingComparison` groups matched observations by order and interval. Its 3, 24 and 48 hour bins,
+3-pair minimum, one-rep, 2% speed and 1 RPE margins are product heuristics. The order and timing findings
+under `concurrent-residual-fatigue` are group results and set no personal wait time. It is not displayed.
+[Sangan et al. 2021](https://doi.org/10.1123/ijspp.2020-0904) report coefficients of variation of 2.5 to 5.6%
+on retest (11 runners, abstract only read) in a submaximal run test at prescribed effort, across speed, heart
+rate and lactate, so the 2% speed margin may be within normal variation.

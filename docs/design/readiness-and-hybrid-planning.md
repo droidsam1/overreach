@@ -214,6 +214,30 @@ held-out pairs. The result gives no uncertainty estimate and does not assess ind
 blocks; both are required before any display. It gives no race prediction or pace advice, and has no
 UI, storage, backup, report or AI export.
 
+The local `RunLiftPairingComparison` compares the second session of a run and lift pairing with matched sessions
+done alone. Groups are kept by order, hours between the sessions (under 3, 3 to under 24, 24 to 48), same local
+day, leg demand, run type and the measured exercise or run protocol. The dose contrast in the table above does
+not apply. A lift is measured by completed reps of its first working set at the same goal, context and
+prescription, a run by speed at comparable reported effort under the running checks above. Its leg demand comes
+from every set prescribed before the workout, ignoring changes made for effort during it, and an unknown run
+type stays unknown. A session done alone has no session of the other discipline in the previous 48 hours. Every
+session needs history covering those hours. Two or more earlier sessions are ambiguous and excluded. The caller
+marks other confounders as ineligible; cross-training is one of them.
+
+A first session without an end time (for a run, without its elapsed time) is listed apart from the hour groups.
+Pain reports count from any source's copy of either run, and from any run in the days below. Reported pain, very
+sore legs, heavy or limited legs, more fatigue than usual, illness and warning signs are read from the first
+session's day to the day after the second, up to the cutoff. They are listed with their group and kept out of
+its differences, even when the session fails another check. A group needs 3 matched pairs and reads as lower
+output from a median of one rep or 2% of speed. A lift reads as tolerated only with 3 pairs that record RPE and
+a median rise below 1. These are heuristics, far below the display floors above. Runs match on effort, so a run
+that needed more effort for the same speed is unmatched. A group never reads as tolerated when a session of the
+same pairing had symptoms, was excluded or unmatched, lacked an interval, or skipped or cut a later set. After a
+run this includes other leg demand groups, since a lowered prescription moves a lift between them. Symptoms on a
+session with ambiguous or uncovered history count against its exercise or protocol. Any unmatched session blocks
+it, also one left over because no session done alone was still free; a future consumer must separate the two.
+The result sets no wait time, changes no schedule or advice and has no UI, storage, backup, report or AI export.
+
 ### 3. Ask a question that changes the decision
 
 The first delivery ([#76](https://github.com/droidsam1/overreach/pull/76)) asked about unusual stress or new
