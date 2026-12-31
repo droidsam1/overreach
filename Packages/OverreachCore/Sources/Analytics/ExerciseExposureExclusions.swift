@@ -7,6 +7,8 @@ public enum ExposureExclusion: String, CaseIterable, Sendable {
     case markedNotCounting
     /// No working or failure set with reps, such as timed, distance or drop sets; wins over the flag.
     case noRepSets
+    /// Working sets were explicitly marked as using a different execution standard.
+    case differentExecutionStandard
 }
 
 extension ExerciseExposure {
@@ -20,7 +22,16 @@ extension ExerciseExposure {
             guard sets.contains(where: \.isWorking), history(of: exerciseID, in: [session]).isEmpty else { return }
             // Sets that would give an exposure if they counted were left out by the flag alone.
             let usable = !ExerciseExposure(date: session.startedAt, sets: sets).sets.isEmpty
-            result[usable ? .markedNotCounting : .noRepSets, default: 0] += 1
+            let changed = sets.contains { !$0.hasComparableExecution
+                && ($0.kind == .working || $0.kind == .failure) && ($0.reps ?? 0) > 0 }
+            let fallback: ExposureExclusion = changed ? .differentExecutionStandard : .noRepSets
+            let reason: ExposureExclusion = usable ? .markedNotCounting : fallback
+            result[reason, default: 0] += 1
         }
     }
+}
+
+extension WorkoutSet {
+    /// Explicit changes of execution cannot be compared to the standard lift.
+    var hasComparableExecution: Bool { differentExecutionStandard != true }
 }

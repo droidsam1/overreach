@@ -24,7 +24,9 @@ public enum SkillProgression {
         let exposures: [(Date, Double)] = sessions.compactMap { session in
             let entries = session.entries.filter { index[$0.exerciseID] != nil && $0.countsForProgression }
             let values = entries.flatMap { entry in
-                entry.sets.filter { $0.kind == .working || $0.kind == .failure }.compactMap { set -> Double? in
+                entry.sets.filter {
+                    $0.hasComparableExecution && ($0.kind == .working || $0.kind == .failure)
+                }.compactMap { set -> Double? in
                     switch goal.measure {
                     case .holdSeconds: return set.durationSeconds
                     case .reps: return set.reps.map(Double.init)

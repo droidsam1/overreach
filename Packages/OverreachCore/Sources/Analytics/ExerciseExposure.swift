@@ -5,6 +5,7 @@ import Foundation
 public struct ExerciseExposure: Hashable, Sendable {
     public let date: Date
     public let sets: [WorkoutSet]
+    let hasExcludedExecution: Bool
     let adjustedTargets: [RecordedExerciseTarget]
     /// The highest effort the recorded prescriptions asked for, when the session kept them.
     private(set) var prescribedRPE: Double?
@@ -14,11 +15,16 @@ public struct ExerciseExposure: Hashable, Sendable {
 
     var usesDifferentEquipment: Bool { adjustedTargets.contains(where: \.differentEquipment) }
 
-    public init(date: Date, sets: [WorkoutSet], adjustedTargets: [RecordedExerciseTarget] = []) {
+    public init(
+        date: Date, sets: [WorkoutSet], adjustedTargets: [RecordedExerciseTarget] = [], comparableOnly: Bool = true
+    ) {
         self.date = date
         self.adjustedTargets = adjustedTargets
+        self.hasExcludedExecution = sets.contains { !$0.hasComparableExecution
+            && ($0.kind == .working || $0.kind == .failure) && ($0.reps ?? 0) > 0 }
         self.sets = sets.filter { set in
-            (set.kind == .working || set.kind == .failure) && (set.reps ?? 0) > 0
+            (!comparableOnly || set.hasComparableExecution)
+                && (set.kind == .working || set.kind == .failure) && (set.reps ?? 0) > 0
         }
     }
 
@@ -76,7 +82,7 @@ public struct ExerciseExposure: Hashable, Sendable {
 
     var bestEstimatedSet: (kg: Double, set: WorkoutSet)? {
         sets.compactMap { set -> (kg: Double, set: WorkoutSet)? in
-            guard let weight = set.weightKg, let reps = set.reps,
+            guard set.hasComparableExecution, let weight = set.weightKg, let reps = set.reps,
                   let estimate = LoadPrescription.estimatedOneRepMax(weightKg: weight, reps: reps, rpe: set.rpe)
             else { return nil }
             return (estimate, set)

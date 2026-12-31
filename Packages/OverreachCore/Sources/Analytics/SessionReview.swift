@@ -19,7 +19,7 @@ public enum TargetOutcome: Hashable, Sendable {
 public enum SessionRecord: Hashable, Sendable {
     case estimatedOneRepMax(kg: Double, previousKg: Double)
     case repsAtWeight(weightKg: Double, reps: Int, previousReps: Int)
-    /// Most load × reps of working sets for this lift in one session.
+    /// Most load Ã— reps of working sets for this lift in one session.
     case volume(kg: Double, previousKg: Double)
 }
 
@@ -28,7 +28,7 @@ public struct ExerciseReview: Hashable, Sendable {
     public let exercise: Exercise
     public let outcome: TargetOutcome
     public enum ProgressionExclusion: Hashable, Sendable {
-        case reducedDay, effortCap
+        case reducedDay, effortCap, differentExecutionStandard
     }
     /// Planned lighter work can meet its session target without advancing regular progression.
     public let progressionExclusion: ProgressionExclusion?
@@ -228,7 +228,11 @@ public enum SessionReviewer {
         let weightUnit = context.weightUnit
         let catalog = context.catalog
         let exclusion: ExerciseReview.ProgressionExclusion?
-        if entry.countsForProgression {
+        if entry.countsForProgression && entry.sets.contains(where: {
+            !$0.hasComparableExecution && ($0.kind == .working || $0.kind == .failure) && ($0.reps ?? 0) > 0
+        }) {
+            exclusion = .differentExecutionStandard
+        } else if entry.countsForProgression {
             exclusion = nil
         } else if entry.recordedStrengthTarget?.isReducedDay == true {
             exclusion = .reducedDay
@@ -239,9 +243,10 @@ public enum SessionReviewer {
         }
         // Never reconstruct a lighter session's target from the regular progression prescription.
         let recorded = entry.targetForReview.map(ExerciseTarget.init(recorded:))
-        let target = exclusion == nil ? recorded ?? target : recorded
+        let target = exclusion == nil || exclusion == .differentExecutionStandard ? recorded ?? target : recorded
         let working = entry.sets.filter(\.isWorking)
-        let done = ExerciseExposure(date: session.startedAt, sets: working)
+        let done = ExerciseExposure(date: session.startedAt, sets: working, comparableOnly: false)
+        let comparableDone = ExerciseExposure(date: session.startedAt, sets: working)
         let before = ExerciseExposure.history(of: exercise.id, in: earlier)
         let comparable = before.filter { !$0.usesDifferentEquipment }
         let after = ExerciseExposure.history(of: exercise.id, in: earlier + [session])
@@ -251,13 +256,15 @@ public enum SessionReviewer {
         )?.sets
         return ExerciseReview(
             exercise: exercise,
-            outcome: outcome(of: entry, done: done, target: target, plannedExclusion: exclusion != nil),
+            outcome: exclusion == .differentExecutionStandard
+                ? changedExecutionOutcome(entry: entry, done: comparableDone, target: target)
+                : outcome(of: entry, done: done, target: target, plannedExclusion: exclusion != nil),
             progressionExclusion: exclusion,
             done: done,
             target: target,
             averageRPE: rpes.isEmpty ? nil : rpes.reduce(0, +) / Double(rpes.count),
             records: entry.targetForReview?.differentEquipment == true
-                ? [] : records(in: done, before: comparable),
+                ? [] : records(in: comparableDone, before: comparable),
             nextTarget: ProgressionTargets.next(
                 history: after, settings: settings, startFromBaseline: startFromBaseline, weightUnit: weightUnit
             ),
@@ -266,6 +273,31 @@ public enum SessionReviewer {
         )
     }
 
+    /// Compare only prescribed sets whose execution remained standard. Keep the original sets in the report.
+    private static func changedExecutionOutcome(
+        entry: ExerciseEntry, done: ExerciseExposure, target: ExerciseTarget?
+    ) -> TargetOutcome {
+        guard !done.sets.isEmpty, let target else { return .noTarget }
+        let performed = entry.sets.filter { $0.kind == .working || $0.kind == .failure }
+        let links = entry.recordedStrengthTarget?.performedSetIDs
+        let planned = target.sets.enumerated().compactMap { index, set -> PlannedSet? in
+            let actual: WorkoutSet?
+            if let links {
+                actual = performed.first { $0.id == links[index] }
+            } else {
+                let standard = performed.filter(\.hasComparableExecution)
+                actual = standard.indices.contains(index) ? standard[index] : nil
+            }
+            return actual?.hasComparableExecution == false ? nil : set
+        }
+        guard !planned.isEmpty else { return .noTarget }
+        let projected = ExerciseTarget(sets: planned, reasons: target.reasons)
+        guard let met = ProgressionTargets.didMeet(projected, in: done) else { return .noTarget }
+        guard met else { return .below(repsShort: StallDetection.shortfall(of: projected, in: done)) }
+        return zip(planned, done.sets).contains { planned, actual in
+            (actual.reps ?? 0) > planned.reps || (actual.weightKg ?? 0) > (planned.weightKg ?? 0) + 0.001
+        } ? .exceeded : .met
+    }
     static func outcome(
         of entry: ExerciseEntry, done: ExerciseExposure, target: ExerciseTarget?, plannedExclusion: Bool
     ) -> TargetOutcome {
@@ -315,7 +347,7 @@ public enum SessionReviewer {
         [bestSet(in: done, before: before), volume(in: done, before: before)].compactMap { $0 }
     }
 
-    /// More working load × reps than any earlier session of the lift. Lifts without load have no volume record.
+    /// More working load Ã— reps than any earlier session of the lift. Lifts without load have no volume record.
     static func volume(in done: ExerciseExposure, before: [ExerciseExposure]) -> SessionRecord? {
         let today = StrengthMetrics.tonnage(of: done.sets)
         guard today > 0, let previous = before.map({ StrengthMetrics.tonnage(of: $0.sets) }).max(), previous > 0,

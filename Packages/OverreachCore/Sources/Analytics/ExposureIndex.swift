@@ -40,7 +40,9 @@ public struct ExposureIndex: Sendable {
                 }
             }
             for exerciseID in order {
-                let exposure = ExerciseExposure(date: session.startedAt, sets: setsByExercise[exerciseID] ?? [])
+                let exposure = ExerciseExposure(
+                    date: session.startedAt, sets: setsByExercise[exerciseID] ?? [], comparableOnly: false
+                )
                 if !exposure.sets.isEmpty { byExercise[exerciseID, default: []].append(exposure) }
                 let progression = ExerciseExposure(
                     date: session.startedAt, sets: progressionSets[exerciseID] ?? [],

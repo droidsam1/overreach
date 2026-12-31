@@ -258,6 +258,8 @@ public enum ProgressionTargets {
     /// `nil` when the target had no loads (no history yet).
     public static func didMeet(_ target: ExerciseTarget, in exposure: ExerciseExposure) -> Bool? {
         guard target.sets.allSatisfy({ $0.weightKg != nil }) else { return nil }
+        // An explicitly changed set is not a missed standard set.
+        if exposure.hasExcludedExecution && exposure.sets.count < target.sets.count { return nil }
         for (index, planned) in target.sets.enumerated() {
             guard index < exposure.sets.count else { return false }
             let done = exposure.sets[index]
