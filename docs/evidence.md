@@ -2535,6 +2535,8 @@ rate and lactate, so the 2% speed margin may be within normal variation.
 
 ### `muscle-set-preview` — heuristic
 
+Reviewed 2026-12-31 for [#1020](https://github.com/droidsam1/overreach/issues/1020).
+
 A bounded preview can keep progressing work, consider one extra weekly set for a prioritized stall,
 or consider one fewer after two comparable reports of poor tolerance. Missing or conflicting
 coverage and ceilings suppress the preview. The two-report threshold and one-set step are coaching

@@ -6,13 +6,15 @@ import Testing
 struct MuscleSetPreviewTests {
     private let squat = Exercise(name: "Split squat", primaryMuscles: [.quadriceps],
                                  secondaryMuscles: [.glutes], movementPattern: .squat, progressionProfile: .unilateral)
-    private let hinge = Exercise(name: "Hinge", primaryMuscles: [.hamstrings], movementPattern: .hinge)
+    private let hinge = Exercise(name: "Hinge", primaryMuscles: [.hamstrings],
+                                 movementPattern: .hinge, progressionProfile: .deadlift)
 
     private struct Options {
         var sets = 3
         var profile = ExerciseProgressionProfile.unilateral
         var future = false
         var emptyAdjacent = false
+        var adjacentSets = 2
         var maintenance = false
     }
 
@@ -27,7 +29,7 @@ struct MuscleSetPreviewTests {
         ])
         let adjacentIDs = options.emptyAdjacent ? [] : [hinge.id]
         let second = Routine(name: "Hinge", exerciseIDs: adjacentIDs, prescriptions: [
-            .init(exerciseID: hinge.id, scheme: .linearLoad(sets: 2, reps: 8, targetRPE: 8)),
+            .init(exerciseID: hinge.id, scheme: .linearLoad(sets: options.adjacentSets, reps: 8, targetRPE: 8)),
         ])
         let block = TrainingBlock(focus: .hypertrophy, start: CalendarDay(year: 2026, month: 12, day: 1),
                                   plannedWeeks: 4, isDeclared: true, routineIDs: [first.id, second.id],
@@ -55,6 +57,7 @@ struct MuscleSetPreviewTests {
             return
         }
         #expect(choice == .increase)
+        #expect(choice.reason == .prioritizedStall)
         #expect(choice.evidence.level == .heuristic)
         #expect(choice.evidence.key == "muscle-set-preview")
         #expect(weeks.count == 4)
@@ -73,6 +76,8 @@ struct MuscleSetPreviewTests {
             return
         }
         #expect(decrease == .decrease)
+        #expect(decrease.reason == .repeatedPoorTolerance)
+        #expect(keep.reason == .ongoingProgress)
         #expect(weeks.first?.after.directSets[.quadriceps] == 2)
         #expect(keep == .keep)
         #expect(unchanged.first?.before == unchanged.first?.after)
@@ -82,6 +87,7 @@ struct MuscleSetPreviewTests {
         let cases: [Options] = [
             .init(sets: 20), .init(sets: Int.max), .init(profile: .conditioning),
             .init(future: true), .init(emptyAdjacent: true), .init(maintenance: true),
+            .init(adjacentSets: Int.max),
         ]
         for options in cases {
             guard case .unavailable = evaluate([.stalled, .stalled], options: options) else {
@@ -98,6 +104,8 @@ struct MuscleSetPreviewTests {
     @Test func abstainsForConfoundsMissingCoverageAndCaps() {
         for result in [
             evaluate([.stalled]), evaluate([.stalled, .stalled], cap: 3),
+            evaluate([.progressing, .progressing], cap: 1),
+            evaluate([.poorTolerance, .poorTolerance], cap: 1),
             evaluate([.stalled, .stalled], comparable: false),
             evaluate([.stalled, .stalled], legConflict: nil),
             evaluate([.stalled, .stalled], legConflict: true),

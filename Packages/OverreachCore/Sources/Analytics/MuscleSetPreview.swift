@@ -3,9 +3,17 @@ import Foundation
 
 /// Read-only, bounded weekly experiment. Thresholds are coaching heuristics.
 public enum MuscleSetPreview {
+    public enum Reason: Sendable { case prioritizedStall, ongoingProgress, repeatedPoorTolerance }
     public enum Choice: Int, Sendable {
         case decrease = -1, keep = 0, increase = 1
-        /// Each choice names its reason through the case and carries the rule's evidence.
+        public var reason: Reason {
+            switch self {
+            case .increase: .prioritizedStall
+            case .keep: .ongoingProgress
+            case .decrease: .repeatedPoorTolerance
+            }
+        }
+        /// Evidence for the reason behind this choice.
         public var evidence: EvidenceReference {
             EvidenceReference(key: "muscle-set-preview", level: .heuristic)
         }
@@ -115,8 +123,15 @@ public enum MuscleSetPreview {
         func validRoutine(_ id: UUID) -> Bool {
             guard let item = plan.routines.first(where: { $0.id == id }), item.effectiveKind == .strength
             else { return false }
-            return !item.exerciseIDs.isEmpty && item.holds.isEmpty
-                && item.exerciseIDs.allSatisfy { plan.exercises[$0] != nil }
+            guard let settings = plan.settings, !item.exerciseIDs.isEmpty, item.holds.isEmpty else { return false }
+            return item.exerciseIDs.allSatisfy { id in
+                guard let exercise = plan.exercises[id], Self.supports(exercise) else { return false }
+                let config = ProgressionTargets.settings(
+                    for: exercise, stored: settings[id], focus: settings[id]?.focus ?? item.focus,
+                    prescription: item.prescription(for: id)
+                )
+                return (1...20).contains(config.scheme.sets)
+            }
         }
 
         static func supports(_ exercise: Exercise) -> Bool {
@@ -173,7 +188,7 @@ public enum MuscleSetPreview {
             let before = projection.weekly
             guard !before.hasUnmappedSets, before.ambiguousMuscles.isDisjoint(with: affected) else { return nil }
             let after = adjusted(before, exercise: exercise, choice: choice)
-            if choice == .increase && affected.contains(where: {
+            if affected.contains(where: {
                 guard let cap = evidence.ceilings[$0], cap.isFinite else { return true }
                 return (after.fractionalSets[$0] ?? 0) > cap
             }) { return nil }
