@@ -127,7 +127,9 @@ public actor RepositoryBackupService: BackupService {
                 written += 1
             }
             let onDevice = try await workouts.readableSessions()
-            try await restoreSessions(document.sessions.keepingRecommendationLogs(from: onDevice), written: &written)
+            try await restoreSessions(
+                document.sessions.keepingRecommendationLogs(from: onDevice), previous: onDevice, written: &written
+            )
             for checkIn in document.checkIns {
                 try await checkIns.save(checkIn)
                 written += 1
@@ -162,7 +164,9 @@ public actor RepositoryBackupService: BackupService {
         }
     }
 
-    private func restoreSessions(_ sessions: [StrengthSession], written: inout Int) async throws {
+    private func restoreSessions(
+        _ sessions: [StrengthSession], previous: [StrengthSession], written: inout Int
+    ) async throws {
         do {
             try await workouts.save(sessions)
             written += sessions.count
@@ -170,7 +174,8 @@ public actor RepositoryBackupService: BackupService {
             // A repository may implement the batch as individual saves. Check for confirmed changes.
             if let current = try? await workouts.readableSessions() {
                 let saved = Set(current)
-                if sessions.contains(where: { saved.contains($0) }) { written += 1 }
+                let before = Set(previous)
+                if sessions.contains(where: { saved.contains($0) && !before.contains($0) }) { written += 1 }
             } else {
                 // The store cannot establish whether the failed batch wrote anything.
                 written += 1
