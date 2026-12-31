@@ -16,13 +16,14 @@ public actor InMemoryStore: WorkoutRepository, ExerciseRepository, CheckInReposi
 
     public init(
         exercises: [Exercise] = [], sessions: [StrengthSession] = [], checkIns: [CheckIn] = [],
-        profile: AthleteProfile = .init(), routines: [Routine] = []
+        profile: AthleteProfile = .init(), routines: [Routine] = [], cycleLogs: [CycleDayLog] = []
     ) {
         exercisesByID = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
         sessionsByID = Dictionary(sessions.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
         checkInsByDay = Dictionary(checkIns.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
         storedProfile = profile
         routinesByID = Dictionary(routines.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
+        cycleLogsByDay = Dictionary(cycleLogs.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
     }
 
     // MARK: WorkoutRepository

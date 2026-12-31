@@ -86,6 +86,10 @@ struct CycleHistoryModelTests {
         let statistics = try await statistics(threeCycles)
         #expect(statistics.chartSummary == "Lengths of 3 cycles, from 28 to 30 days. Latest: 29 days.")
         #expect(statistics.cycles.first?.detail == "28 days, period of 1 day")
+        // The bar label is the start date without its year.
+        let first = try #require(statistics.cycles.first)
+        #expect(first.start.hasPrefix(first.axisLabel) && first.start != first.axisLabel)
+        #expect(statistics.longestBar == 30)
     }
 
     @Test func otherModesShowOnlySymptoms() async throws {
