@@ -72,7 +72,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 84. [#1105](https://github.com/droidsam1/overreach/issues/1105) — Predict the next period as a date range and score it.
 85. [#1106](https://github.com/droidsam1/overreach/issues/1106) — Summarise cycle regularity and add referral notes.
 86. [#1107](https://github.com/droidsam1/overreach/issues/1107) — Show a cycle screen with history, estimate and next-period range.
-87. [#1108](https://github.com/droidsam1/overreach/issues/1108) — Describe each cycle phase with its evidence level.
 88. [#1109](https://github.com/droidsam1/overreach/issues/1109) — Offer session options from today's symptoms.
 89. [#1110](https://github.com/droidsam1/overreach/issues/1110) — Place the luteal boundary from logged LH tests.
 90. [#1111](https://github.com/droidsam1/overreach/issues/1111) — Detect the luteal temperature rise after the fact.

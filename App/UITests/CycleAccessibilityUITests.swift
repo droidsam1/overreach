@@ -1,6 +1,6 @@
 import XCTest
 
-/// The cycle calendar and history (#1121, #1158) at the default and the largest text size: what VoiceOver reads is
+/// The cycle calendar, history and phase texts (#1121, #1158, #1108) at the default and the largest text size: what VoiceOver reads is
 /// asserted, and each screen is captured. Audit findings are attached for review and do not fail the test
 /// (ADR-0080); on-device VoiceOver order and gestures are out of reach here.
 @MainActor
@@ -28,6 +28,14 @@ final class CycleAccessibilityUITests: XCTestCase {
         open("recovery.cycle", in: app)
         capture(app, "cycle-\(name)")
         walkLogSheet(app, name)
+
+        open("cycle.phase", in: app)
+        XCTAssertTrue(app.navigationBars["This phase"].waitForExistence(timeout: 10), app.debugDescription)
+        let phaseText = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "On average, strength"))
+        XCTAssertTrue(phaseText.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        audit(app, "phase-\(name)")
+        scroll(app, capturing: "phase-\(name)")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
 
         open("cycle.calendar", in: app)
         XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 10), app.debugDescription)
