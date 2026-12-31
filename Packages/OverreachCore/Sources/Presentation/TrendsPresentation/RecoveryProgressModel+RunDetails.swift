@@ -18,6 +18,13 @@ extension RecoveryProgressModel {
         let record: TrainingRecord
     }
 
+    /// The first day to read: the longest chart, or the quarter the personal observations compare if earlier.
+    nonisolated static func earliestDay(now: Date, calendar: Calendar) -> CalendarDay {
+        let today = CalendarDay(now, calendar: calendar)
+        let charts = today.adding(days: 1 - (TrendRange.allCases.map(\.days).max() ?? 90), calendar: calendar)
+        return min(charts, RetrospectiveObservations.Window(now: now, calendar: calendar).first)
+    }
+
     nonisolated static func loadTracks(
         _ runs: [RunActivity], from source: @Sendable (RunActivity) async -> RunningTrack?
     ) async -> [String: RunningTrack] {

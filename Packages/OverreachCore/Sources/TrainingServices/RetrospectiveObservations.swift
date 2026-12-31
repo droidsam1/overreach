@@ -27,18 +27,34 @@ public struct RetrospectiveObservations: Equatable, Sendable {
         public let directions: PairDirections
     }
 
-    /// Confirmed runs that could not take part, by the first thing missing or ruling them out.
-    public struct SkippedRuns: Equatable, Sendable {
-        public var noTemperature = 0
-        public var noCheckIn = 0
-        public var checkInRuledOut = 0
-        public var trainedEarlier = 0
+    /// Why confirmed runs could not take part or be paired, in the order the card lists them.
+    public enum SkipReason: CaseIterable, Sendable {
+        case noTemperature, noCheckIn, checkInRuledOut, trainedEarlier
+        case noSleepReading, sleepBetween, paused, hot, tooShort, otherRunType, unfamiliar, unmatched
+    }
 
-        public init(noTemperature: Int = 0, noCheckIn: Int = 0, checkInRuledOut: Int = 0, trainedEarlier: Int = 0) {
-            self.noTemperature = noTemperature
-            self.noCheckIn = noCheckIn
-            self.checkInRuledOut = checkInRuledOut
-            self.trainedEarlier = trainedEarlier
+    /// The last completed calendar quarter, so there are about four looks a year and every load date in a
+    /// quarter reads the same records (ADR-0081).
+    public struct Window: Equatable, Sendable {
+        /// The last 90 days of that quarter, the lookback the comparisons use.
+        public let first: CalendarDay
+        public let last: CalendarDay
+        /// The first day the following quarter's comparison is shown.
+        public let nextUpdate: CalendarDay
+
+        public init(now: Date, calendar: Calendar = .current) {
+            // Quarters are Gregorian months whatever calendar the athlete uses.
+            var gregorian = Calendar(identifier: .gregorian)
+            gregorian.timeZone = calendar.timeZone
+            var parts = gregorian.dateComponents([.year, .month], from: now)
+            parts.month = ((parts.month ?? 1) - 1) / 3 * 3 + 1
+            parts.day = 1
+            parts.hour = 12
+            let current = gregorian.date(from: parts) ?? now
+            let following = gregorian.date(byAdding: .month, value: 3, to: current) ?? now
+            nextUpdate = CalendarDay(following, calendar: calendar)
+            last = CalendarDay(current, calendar: calendar).adding(days: -1, calendar: calendar)
+            first = last.adding(days: -89, calendar: calendar)
         }
     }
 
@@ -51,7 +67,7 @@ public struct RetrospectiveObservations: Equatable, Sendable {
     public enum Absence: Equatable, Sendable {
         case readFailed, noHistory, cyclePhase, contextNotRecorded, noSleepTimes, inconsistent
         /// The matched pairs found in each period; nil when the comparison does not report them.
-        case tooFewPairs(earlier: Int?, recent: Int?, skipped: SkippedRuns = .init())
+        case tooFewPairs(earlier: Int?, recent: Int?, skipped: [SkipReason: Int] = [:])
     }
 
     public enum Outcome: Equatable, Sendable {
@@ -64,11 +80,12 @@ public struct RetrospectiveObservations: Equatable, Sendable {
         public let outcome: Outcome
     }
 
+    public let window: Window
     /// Always one entry per series, in `Series.allCases` order.
     public let entries: [Entry]
 
     public static let evidence = RunningRecoveryComparison.evidence
-    /// The held-out period is this many most recent days (heuristic, fixed before looking at outcomes).
+    /// The held-out period is this many last days of the window (heuristic, fixed before looking at outcomes).
     static let recentDays = 30
 
     /// Largest one-sided chance, under no effect, of this many pairs falling on one side (heuristic).
@@ -76,7 +93,9 @@ public struct RetrospectiveObservations: Equatable, Sendable {
 
     /// The side of zero a period's pairs support: 1 above, -1 below, 0 neither. An exact one-sided sign test
     /// over all pairs, so ties count against both sides. Under no effect, with independent pairs, both periods
-    /// agree by chance at most 2 x 0.11 x 0.11 = 2.4% of the time per finding (ADR-0081).
+    /// agree by chance at most 2 x 0.11 x 0.11 = 2.4% of the time per finding and look (1.6% at the floors).
+    /// Four quarterly looks a year give at most 9.3% per finding and year (6.2% at the floors). Late-synced or
+    /// edited records can still change a closed quarter (ADR-0081).
     public static func direction(of directions: PairDirections, pairs: Int) -> Int {
         if chance(atLeast: directions.higher, of: pairs) <= maximumChance { return 1 }
         return chance(atLeast: directions.lower, of: pairs) <= maximumChance ? -1 : 0

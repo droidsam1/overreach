@@ -12,6 +12,8 @@ public struct RecoveryObservationsCard: Hashable, Sendable {
     }
 
     public let title: String
+    /// The dates compared and when the next ones are.
+    public let period: String
     public let entries: [Entry]
     public let limitation: String
     public let evidence: String
@@ -19,6 +21,11 @@ public struct RecoveryObservationsCard: Hashable, Sendable {
     public init(_ observations: RetrospectiveObservations, format: Format, calendar: Calendar) {
         let text = ObservationText(format: format, calendar: calendar)
         title = L10n.text("Personal observations")
+        period = L10n.format(
+            "Compares {1} to {2}, from the last full quarter. Newer records are still being collected for {3}.",
+            text.date(observations.window.first), text.date(observations.window.last),
+            text.date(observations.window.nextUpdate)
+        )
         entries = observations.entries.map { entry in
             Entry(id: entry.series.rawValue, title: text.title(entry.series), lines: text.lines(entry))
         }
@@ -115,7 +122,7 @@ private struct ObservationText {
         }
     }
 
-    private func date(_ day: CalendarDay) -> String {
+    func date(_ day: CalendarDay) -> String {
         var style = Date.FormatStyle.dateTime.day().month(.abbreviated).locale(format.locale)
         style.calendar = calendar
         style.timeZone = calendar.timeZone
@@ -127,12 +134,12 @@ private struct ObservationText {
     ) -> String {
         switch absence {
         case .readFailed: L10n.text("Not shown: some records could not be read, so nothing was compared.")
-        case .noHistory: L10n.text("Not shown: there is no recorded training to compare yet.")
+        case .noHistory: L10n.text("Not shown: there is no recorded training in these dates.")
         case .cyclePhase:
             L10n.text("Not shown: cycle phase is not confirmed for each run, so runs cannot be matched.")
-        case .noSleepTimes: L10n.text("Not shown: there are no recent nights with recorded sleep times.")
+        case .noSleepTimes: L10n.text("Not shown: no nights in these dates have recorded sleep times.")
         case .inconsistent:
-            L10n.text("Not shown: the differences vary too much to tell them from chance in both periods.")
+            L10n.text("Not shown: no difference was consistent enough in both periods to tell it from chance.")
         case let .tooFewPairs(earlier?, recent?, _):
             L10n.format(
                 "Not shown: {1} earlier and {2} recent matched pairs. At least 12 and 6 are needed.",
@@ -146,27 +153,41 @@ private struct ObservationText {
 
     private func skippedLines(_ absence: RetrospectiveObservations.Absence) -> [String] {
         guard case let .tooFewPairs(_, _, skipped) = absence else { return [] }
-        var lines: [String] = []
-        if skipped.noTemperature > 0 {
-            lines.append(L10n.format(
+        return RetrospectiveObservations.SkipReason.allCases.compactMap { reason in
+            skipped[reason].map { line(reason, count: String($0)) }
+        }
+    }
+
+    private func line(_ reason: RetrospectiveObservations.SkipReason, count: String) -> String {
+        switch reason {
+        case .noTemperature, .noCheckIn, .checkInRuledOut: missingInput(reason, count: count)
+        case .trainedEarlier: L10n.format("Runs after other training that day: {1}.", count)
+        case .noSleepReading: L10n.format("Runs without a recorded night before them: {1}.", count)
+        case .sleepBetween: L10n.format("Runs after 6 to 7 hours of sleep, between the two groups: {1}.", count)
+        case .paused: L10n.format("Runs with pauses, walking or standing: {1}.", count)
+        case .hot: L10n.format("Runs in heat: {1}.", count)
+        case .tooShort: L10n.format("Runs under 10 minutes or 1 km, or without a full duration: {1}.", count)
+        case .otherRunType: L10n.format("Races, time trials and other kinds of run: {1}.", count)
+        case .unfamiliar: L10n.format("First recordings of a route, used only to make it familiar: {1}.", count)
+        case .unmatched: L10n.format("Runs without a comparable partner within 14 days: {1}.", count)
+        }
+    }
+
+    private func missingInput(_ reason: RetrospectiveObservations.SkipReason, count: String) -> String {
+        switch reason {
+        case .noTemperature:
+            L10n.format(
                 "Runs without a stored temperature: {1}. Outdoor runs need one, "
                     + "and outdoor Apple Health runs never get it.",
-                String(skipped.noTemperature)
-            ))
-        }
-        if skipped.noCheckIn > 0 {
-            lines.append(L10n.format("Runs on days without a check-in: {1}.", String(skipped.noCheckIn)))
-        }
-        if skipped.checkInRuledOut > 0 {
-            lines.append(L10n.format(
+                count
+            )
+        case .noCheckIn: L10n.format("Runs on days without a check-in: {1}.", count)
+        default:
+            L10n.format(
                 "Runs ruled out by that day's check-in (illness, pain, warning signs, stress or another cause): {1}.",
-                String(skipped.checkInRuledOut)
-            ))
+                count
+            )
         }
-        if skipped.trainedEarlier > 0 {
-            lines.append(L10n.format("Runs after other training that day: {1}.", String(skipped.trainedEarlier)))
-        }
-        return lines
     }
 
     private func missingContext(_ series: RetrospectiveObservations.Series) -> String {
@@ -174,7 +195,9 @@ private struct ObservationText {
         case .lifting:
             L10n.text("Not shown: equipment, technique and training phase are not recorded for your sets yet.")
         case .running:
-            L10n.text("Not shown: no recent run has a route name, effort rating and both comparability answers.")
+            L10n.text(
+                "Not shown: no run in these dates has a route name, effort rating and both comparability answers."
+            )
         case .recovery:
             L10n.text("Not shown: confirmed rest days and sleep opportunity are not recorded yet.")
         }

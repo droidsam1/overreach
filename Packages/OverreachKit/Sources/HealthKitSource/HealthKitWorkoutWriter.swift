@@ -104,6 +104,10 @@ public struct HealthKitWorkoutWriter: HealthWorkoutWriter, RecordedStrengthSourc
         (try? await strengthWorkoutsFromOtherSources(from: start, to: end)) ?? []
     }
 
+    public func readStrengthActivities(from start: Date, to end: Date) async throws -> [RecordedStrengthActivity] {
+        try await strengthWorkoutsFromOtherSources(from: start, to: end)
+    }
+
     private var canWrite: Bool {
         store.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
     }

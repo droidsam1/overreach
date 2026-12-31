@@ -10,6 +10,7 @@ struct RecoveryObservationsView: View {
         Card {
             DisclosureGroup {
                 VStack(alignment: .leading, spacing: Spacing.medium) {
+                    Text(card.period).font(.footnote)
                     ForEach(card.entries) { entry in
                         VStack(alignment: .leading, spacing: Spacing.xSmall) {
                             Text(entry.title).font(.subheadline.weight(.semibold))

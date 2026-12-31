@@ -5,13 +5,18 @@ import Foundation
 extension TrainingRecordLoader.Snapshot {
     public typealias RunWeather = @Sendable (RunActivity) async -> WeatherHour?
 
-    private struct Window {
-        let now: Date
-        let today: CalendarDay
+    private struct Span {
+        /// The end of the window's last day.
+        let cutoff: Date
         let start: CalendarDay
+        let end: CalendarDay
         let split: CalendarDay
         let calendar: Calendar
         let blocks: [TrainingBlock]
+
+        func contains(_ date: Date) -> Bool {
+            (start...end).contains(CalendarDay(date, calendar: calendar))
+        }
     }
 
     /// `cachedRunWeather` must answer from stored weather only: these comparisons make no request (ADR-0058).
@@ -20,35 +25,34 @@ extension TrainingRecordLoader.Snapshot {
         profile: AthleteProfile?, runResolution: RunMatchResolution, now: Date, calendar: Calendar = .current,
         verified: VerifiedComparisonContext = .init(), cachedRunWeather: RunWeather = { _ in nil }
     ) async -> RetrospectiveObservations? {
-        let today = CalendarDay(now, calendar: calendar)
-        let window = Window(
-            now: now, today: today, start: today.adding(days: -89, calendar: calendar),
-            split: today.adding(days: -RetrospectiveObservations.recentDays, calendar: calendar), calendar: calendar,
-            blocks: profile?.declaredBlocks ?? []
+        let quarter = RetrospectiveObservations.Window(now: now, calendar: calendar)
+        let dayAfter = quarter.last.adding(days: 1, calendar: calendar).startDate(in: calendar)
+        let span = Span(
+            cutoff: dayAfter.addingTimeInterval(-1), start: quarter.first, end: quarter.last,
+            split: quarter.last.adding(days: -RetrospectiveObservations.recentDays, calendar: calendar),
+            calendar: calendar, blocks: profile?.declaredBlocks ?? []
         )
-        let runs = runResolution.activities(for: .derivedContribution).filter { $0.startedAt <= now }
-        let running = await runningOutcome(
-            profile: profile, runs: runs, window: window, weather: cachedRunWeather
-        )
+        let runs = runResolution.activities(for: .derivedContribution).filter { span.contains($0.startedAt) }
+        let running = await runningOutcome(profile: profile, runs: runs, window: span, weather: cachedRunWeather)
         guard !Task.isCancelled else { return nil }
-        return RetrospectiveObservations(entries: [
-            .init(series: .lifting, outcome: liftingOutcome(verified.lifting, window: window)),
+        return RetrospectiveObservations(window: quarter, entries: [
+            .init(series: .lifting, outcome: liftingOutcome(verified.lifting, window: span)),
             .init(series: .running, outcome: running),
-            .init(series: .recovery, outcome: recoveryOutcome(verified.recovery, runs: runs, window: window))
+            .init(series: .recovery, outcome: recoveryOutcome(verified.recovery, runs: runs, window: span))
         ])
     }
 
     private var comparisonReadFailed: Bool {
-        sessionsFailed || checkInHistoryFailed || metrics.failed
+        sessionsFailed || checkInHistoryFailed || metrics.failed || otherTrainingReadFailed
     }
 
     // MARK: Lifting
 
     private func liftingOutcome(
-        _ observations: [LiftingReadinessComparison.Observation], window: Window
+        _ observations: [LiftingReadinessComparison.Observation], window: Span
     ) -> RetrospectiveObservations.Outcome {
         if comparisonReadFailed { return .absent(.readFailed) }
-        if record.sessions.isEmpty { return .absent(.noHistory) }
+        if !record.sessions.contains(where: { window.contains($0.startedAt) }) { return .absent(.noHistory) }
         if observations.isEmpty { return .absent(.contextNotRecorded) }
         guard let source = sleepSource(window) else { return .absent(.noSleepTimes) }
         let settings = WeeklySleep.Settings()
@@ -58,7 +62,7 @@ extension TrainingRecordLoader.Snapshot {
                 signal: .sleepHours, source: source.rawValue, exposed: 0...settings.shortHours.nextDown,
                 reference: settings.guidanceHours...settings.maximumHours
             ),
-            through: window.now, split: window.split.startDate(in: window.calendar), calendar: window.calendar
+            through: window.cutoff, split: window.split.startDate(in: window.calendar), calendar: window.calendar
         )
         func period(_ part: LiftingReadinessComparison.Result) -> RetrospectiveObservations.Period? {
             guard let dates = part.dates, let median = part.repDifferences.median,
@@ -83,18 +87,17 @@ extension TrainingRecordLoader.Snapshot {
     // MARK: Running
 
     private func runningOutcome(
-        profile: AthleteProfile?, runs: [RunActivity], window: Window, weather: RunWeather
+        profile: AthleteProfile?, runs: [RunActivity], window: Span, weather: RunWeather
     ) async -> RetrospectiveObservations.Outcome {
         guard let profile, !comparisonReadFailed, !record.runReadFailed,
               currentCheckInAvailability != .unavailable else { return .absent(.readFailed) }
-        let recent = runs.filter { CalendarDay($0.startedAt, calendar: window.calendar) >= window.start }
-        if recent.isEmpty { return .absent(.noHistory) }
+        if runs.isEmpty { return .absent(.noHistory) }
         if profile.usesCyclePhase { return .absent(.cyclePhase) }
-        let confirmed = confirmedRuns(recent, reports: profile.runEffortReports)
+        let confirmed = confirmedRuns(runs, reports: profile.runEffortReports)
         if confirmed.isEmpty { return .absent(.contextNotRecorded) }
         guard let source = sleepSource(window) else { return .absent(.noSleepTimes) }
 
-        let (observations, skipped) = await runningObservations(
+        let (observations, ruledOut) = await runningObservations(
             confirmed, runs: runs, source: source, window: window, weather: weather
         )
         let settings = WeeklySleep.Settings()
@@ -105,7 +108,7 @@ extension TrainingRecordLoader.Snapshot {
                 exposed: 0...settings.shortHours.nextDown,
                 reference: settings.guidanceHours...settings.maximumHours
             ),
-            through: window.now, split: window.split, calendar: window.calendar
+            through: window.cutoff, split: window.split, calendar: window.calendar
         )
         func period(_ part: RunningRecoveryComparison.Result) -> RetrospectiveObservations.Period? {
             guard let dates = part.dates, let spread = part.speedDifferences else { return nil }
@@ -116,7 +119,8 @@ extension TrainingRecordLoader.Snapshot {
         }
         guard let earlier = period(result.discovery), let latest = period(result.heldOut) else {
             return .absent(.tooFewPairs(
-                earlier: result.discovery.pairs, recent: result.heldOut.pairs, skipped: skipped
+                earlier: result.discovery.pairs, recent: result.heldOut.pairs,
+                skipped: skipped(result, ruledOut: ruledOut)
             ))
         }
         return consistent([.init(measure: .runningSpeed, earlier: earlier, recent: latest)])
@@ -124,22 +128,18 @@ extension TrainingRecordLoader.Snapshot {
 
     private func runningObservations(
         _ confirmed: [(RunActivity, RunEffortReport)], runs: [RunActivity], source: DataSourceKind,
-        window: Window, weather: RunWeather
-    ) async -> ([RunningRecoveryComparison.Observation], RetrospectiveObservations.SkippedRuns) {
+        window: Span, weather: RunWeather
+    ) async -> ([RunningRecoveryComparison.Observation], [String: RetrospectiveObservations.SkipReason]) {
         let readings = sleepReadings(from: source)
         var observations: [RunningRecoveryComparison.Observation] = []
-        var skipped = RetrospectiveObservations.SkippedRuns()
+        var reasons: [String: RetrospectiveObservations.SkipReason] = [:]
         for (run, report) in confirmed {
             guard !Task.isCancelled else { break }
             let hour = run.kind == .treadmill ? nil : await weather(run)
             let day = CalendarDay(run.startedAt, calendar: window.calendar)
             let block = PlanSchedule.runningBlock(window.blocks, today: day, calendar: window.calendar)
             let ruledOut = exclusion(run, on: day, among: runs, calendar: window.calendar)
-            if let ruledOut {
-                skipped[keyPath: ruledOut] += 1
-            } else if run.kind != .treadmill, hour?.temperatureCelsius == nil {
-                skipped.noTemperature += 1
-            }
+            reasons[identity(run)] = ruledOut
             observations.append(.init(
                 run: run, report: report,
                 context: .init(
@@ -153,7 +153,40 @@ extension TrainingRecordLoader.Snapshot {
                 readings: readings.filter { $0.day == day }
             ))
         }
-        return (observations, skipped)
+        return (observations, reasons)
+    }
+
+    private func identity(_ run: RunActivity) -> String { "\(run.source.rawValue):\(run.id)" }
+
+    private func skipped(
+        _ result: RunningRecoveryComparison.Evaluation, ruledOut: [String: RetrospectiveObservations.SkipReason]
+    ) -> [RetrospectiveObservations.SkipReason: Int] {
+        var counts: [RetrospectiveObservations.SkipReason: Int] = [:]
+        for part in [result.discovery, result.heldOut] {
+            for (id, exclusion) in part.excludedRuns {
+                if let reason = skipReason(exclusion, ruledOut: ruledOut[id]) { counts[reason, default: 0] += 1 }
+            }
+            if let unmatched = part.exclusions[.unmatched] { counts[.unmatched, default: 0] += unmatched }
+        }
+        return counts
+    }
+
+    private func skipReason(
+        _ exclusion: RunningRecoveryComparison.Exclusion, ruledOut: RetrospectiveObservations.SkipReason?
+    ) -> RetrospectiveObservations.SkipReason? {
+        switch exclusion {
+        case .context: ruledOut
+        case .weather: .noTemperature
+        case .reading: .noSleepReading
+        case .outsideContrast: .sleepBetween
+        case .interrupted: .paused
+        case .hot: .hot
+        case .incomplete: .tooShort
+        case .unconfirmed: .otherRunType
+        case .unfamiliar: .unfamiliar
+        // Unrated runs are filtered earlier; duplicates and unmatched runs are not rejections of a run.
+        case .duplicate, .effort, .heartRate, .unmatched: nil
+        }
     }
 
     private func sleepReadings(from source: DataSourceKind) -> [RunningRecoveryComparison.Reading] {
@@ -185,11 +218,11 @@ extension TrainingRecordLoader.Snapshot {
     /// deviation cause or high stress, and no earlier training that day. Nil when it can.
     private func exclusion(
         _ run: RunActivity, on day: CalendarDay, among runs: [RunActivity], calendar: Calendar
-    ) -> WritableKeyPath<RetrospectiveObservations.SkippedRuns, Int>? {
-        guard let checkIn = allCheckIns.last(where: { $0.day == day }) else { return \.noCheckIn }
+    ) -> RetrospectiveObservations.SkipReason? {
+        guard let checkIn = allCheckIns.last(where: { $0.day == day }) else { return .noCheckIn }
         guard !checkIn.isSick, checkIn.exerciseWarningSigns != true, checkIn.localizedPain == nil,
               checkIn.legResponse != .limited, checkIn.deviationCause?.isExplanation != true,
-              checkIn.reportsLifeStress != true else { return \.checkInRuledOut }
+              checkIn.reportsLifeStress != true else { return .checkInRuledOut }
         func earlierToday(_ start: Date) -> Bool {
             start < run.startedAt && CalendarDay(start, calendar: calendar) == day
         }
@@ -198,20 +231,23 @@ extension TrainingRecordLoader.Snapshot {
             || record.recordings.contains { earlierToday($0.startedAt) }
             || runs.contains { earlierToday($0.startedAt) && run.startedAt.timeIntervalSince($0.startedAt) > 600 }
             || record.cardio.contains { earlierToday($0.startedAt) }
-        return trained ? \.trainedEarlier : nil
+        return trained ? .trainedEarlier : nil
     }
 
     // MARK: Recovery
 
     private func recoveryOutcome(
-        _ days: [PersonalRecoveryResponse.Day], runs: [RunActivity], window: Window
+        _ days: [PersonalRecoveryResponse.Day], runs: [RunActivity], window: Span
     ) -> RetrospectiveObservations.Outcome {
         if comparisonReadFailed || record.runReadFailed { return .absent(.readFailed) }
-        if record.sessions.isEmpty && runs.isEmpty { return .absent(.noHistory) }
+        if runs.isEmpty, !record.sessions.contains(where: { window.contains($0.startedAt) }) {
+            return .absent(.noHistory)
+        }
         if days.isEmpty { return .absent(.contextNotRecorded) }
         // Prespecified: overnight RMSSD, first night after training.
         let result = PersonalRecoveryResponse.compare(
-            days: days, before: window.today, split: window.split, lag: 1, metric: .overnightRMSSD,
+            days: days, before: window.end.adding(days: 1, calendar: window.calendar), split: window.split, lag: 1,
+            metric: .overnightRMSSD,
             calendar: window.calendar
         )
         func finding(
@@ -249,8 +285,8 @@ extension TrainingRecordLoader.Snapshot {
     }
 
     /// The source of the latest timed night. Another source is a separate series and is not pooled.
-    private func sleepSource(_ window: Window) -> DataSourceKind? {
-        metrics.value.filter { $0.day >= window.start && $0.day <= window.today && $0.sleepEnd != nil }
+    private func sleepSource(_ window: Span) -> DataSourceKind? {
+        metrics.value.filter { $0.day >= window.start && $0.day <= window.end && $0.sleepEnd != nil }
             .max { $0.day < $1.day }?.sleepOrigin
     }
 }

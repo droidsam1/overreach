@@ -118,6 +118,14 @@ extension MetricsSource {
 /// Strength workouts recorded outside the app, available to match with logged sessions.
 public protocol RecordedStrengthSource: Sendable {
     func strengthActivities(from start: Date, to end: Date) async -> [RecordedStrengthActivity]
+    /// The same recordings, throwing when they could not be read, so that absence can be told from failure.
+    func readStrengthActivities(from start: Date, to end: Date) async throws -> [RecordedStrengthActivity]
+}
+
+extension RecordedStrengthSource {
+    public func readStrengthActivities(from start: Date, to end: Date) async throws -> [RecordedStrengthActivity] {
+        await strengthActivities(from: start, to: end)
+    }
 }
 
 public protocol ProfileRepository: Sendable {

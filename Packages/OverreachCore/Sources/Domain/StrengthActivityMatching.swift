@@ -67,6 +67,14 @@ public struct CombinedRecordedStrengthSource: RecordedStrengthSource {
         }
         return preserveOriginals ? all : StrengthActivityMatching.removingDuplicates(all)
     }
+
+    public func readStrengthActivities(from start: Date, to end: Date) async throws -> [RecordedStrengthActivity] {
+        var all: [RecordedStrengthActivity] = []
+        for source in sources {
+            all += try await source.readStrengthActivities(from: start, to: end)
+        }
+        return preserveOriginals ? all : StrengthActivityMatching.removingDuplicates(all)
+    }
 }
 
 /// Which recorded activity belongs to which logged session.

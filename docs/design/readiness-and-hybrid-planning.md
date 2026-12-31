@@ -172,7 +172,8 @@ lags until one appears favorable. Require consistent held-out direction and unce
 that supports the prespecified comparison before considering future display. If uncertainty
 cannot be estimated reliably, abstain. These comparisons cannot establish causality or
 optimal training. [ADR-0081](../adr/0081-show-retrospective-recovery-observations.md)
-allows a descriptive display without an uncertainty estimate, under its own limits.
+allows a descriptive display without an uncertainty estimate, under its own limits. That display looks at
+the last completed calendar quarter, not a window ending at the current date.
 
 Keep derived pairs, summaries and evaluation state on device. Exclude them from backups,
 reports and AI context. Reset by discarding derived state and recomputing from current

@@ -2486,6 +2486,9 @@ The Recovery detail ([ADR-0081](adr/0081-show-retrospective-recovery-observation
 only when an exact sign test on the matched pairs passes at 0.11 in both periods. That gate, the "undeclared"
 training phase and the source standing in for the sensor are heuristics. Time of day is not matched. The gate
 does not estimate uncertainty, and the detail says a difference may be chance and does not show cause.
+It reads the last completed calendar quarter, about four looks a year. Under no effect with independent
+pairs: per look at most 2.4% per finding (1.6% at the floors); per year at most 9.3% (6.2% at the floors).
+Late-synced or edited records can change a closed quarter.
 
 Adversarial review 2026-12-31 ([ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md), PR #1190):
 [Craven et al. 2022](https://doi.org/10.1007/s40279-022-01706-y) support the 6 h short-sleep boundary at group

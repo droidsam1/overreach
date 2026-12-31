@@ -57,6 +57,8 @@ public struct TrainingRecordLoader: Sendable {
         public let sessionsFailed: Bool
         public let settingsFailed: Bool
         public let localReadFailed: Bool
+        /// A cardio or recorded-strength read failed, so an empty list does not mean no other training.
+        public let otherTrainingReadFailed: Bool
 
         public func sleepTrainingTiming(
             resolvedRuns: [RunActivity], now: Date, calendar: Calendar = .current
@@ -140,7 +142,7 @@ public struct TrainingRecordLoader: Sendable {
         let activityStart = calendar.date(byAdding: .day, value: -1, to: recoveryStart) ?? recoveryStart
         async let runs = sources.runOriginals(from: activityStart, to: now)
         async let cardio = sources.readCardioActivities(from: historyStart, to: now)
-        async let recordings = recordedStrength?.strengthActivities(from: activityStart, to: now)
+        async let recordings = readRecordings(from: activityStart, to: now)
         let metricsStart = min(metricsRange.lowerBound, exportFrom ?? today)
         async let allMetrics = sources.dailyMetricsBySource(in: metricsStart...today)
         let painStart = today.adding(days: 1 - LocalizedPainGuidance.Settings().windowDays, calendar: calendar)
@@ -164,7 +166,9 @@ public struct TrainingRecordLoader: Sendable {
             calendar: calendar
         )
         let (sessions, exercises, progression, routines) = await (logged, catalog, stored, templates)
-        let (runReading, strength) = await (runs, recordings)
+        let (runReading, recorded) = await (runs, recordings)
+        let strength = recorded.value
+        let cardioReading = await cardio
         await diagnostics?.record(.trainingRuns, runReading.diagnosticOutcome(isEmpty: runReading.value.isEmpty))
 
         let checkInReading = await checkIns
@@ -179,10 +183,10 @@ public struct TrainingRecordLoader: Sendable {
                 .activities(for: .derivedContribution).filter { $0.startedAt >= recoveryStart },
             runReadFailed: runReading.failed,
             recordings: StrengthActivityMatching.removingDuplicates(
-                (strength ?? []).filter { $0.startedAt >= recoveryStart }
+                strength.filter { $0.startedAt >= recoveryStart }
             ),
             metrics: historyMetrics, checkIns: recent, activity: movement,
-            cycle: await cycleContext, cardio: await cardio.value
+            cycle: await cycleContext, cardio: cardioReading.value
         )
         let unreadable = await damaged
         let reportingFailed = reporting != nil && unreadable == nil
@@ -196,7 +200,7 @@ public struct TrainingRecordLoader: Sendable {
 
         return Snapshot(
             record: record, walkOriginals: walkOriginals,
-            runOriginals: runReading.value, strengthOriginals: strength ?? [],
+            runOriginals: runReading.value, strengthOriginals: strength,
             metrics: metrics, metricsBySource: reading.value,
             allSessions: (sessions ?? []).filter { $0.startedAt >= sessionStart },
             allCheckIns: history + (checkIn.map { [$0] } ?? []), checkIn: checkIn,
@@ -206,8 +210,19 @@ public struct TrainingRecordLoader: Sendable {
             sessionsFailed: sessionsFailed, settingsFailed: settingsFailed,
             localReadFailed: sessionsFailed || settingsFailed || (self.exercises != nil && exercises == nil)
                 || (self.routines != nil && routines == nil)
-                || (unreadable?.exercises ?? 0) > 0 || (unreadable?.routines ?? 0) > 0
+                || (unreadable?.exercises ?? 0) > 0 || (unreadable?.routines ?? 0) > 0,
+            otherTrainingReadFailed: cardioReading.failed || recorded.failed
         )
+    }
+
+    private func readRecordings(
+        from start: Date, to end: Date
+    ) async -> (value: [RecordedStrengthActivity], failed: Bool) {
+        do {
+            return (try await recordedStrength?.readStrengthActivities(from: start, to: end) ?? [], false)
+        } catch {
+            return ([], true)
+        }
     }
 
     /// The readiness Today shows for `now`, from the same reads and rule (ADR-0035). For screens that only need the

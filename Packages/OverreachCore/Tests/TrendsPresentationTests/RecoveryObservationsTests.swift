@@ -4,6 +4,9 @@ import PresentationKit
 import Testing
 import TrendsPresentation
 
+/// The last day of the quarter compared by a read on 2026-09-21.
+private let quarterEnd = CalendarDay(year: 2_026, month: 6, day: 30)
+
 /// Boundary fixture for issue #1016: 12 earlier and 6 recent matched running pairs, with nothing recorded that
 /// would let lifting or recovery be compared.
 private struct History {
@@ -15,16 +18,15 @@ private struct History {
     /// Short nights are followed by a shorter distance in the same time. `recentShortDistance` reverses the recent
     /// period to make a noisy history.
     static func running(
-        now: Date, calendar: Calendar, clusters: Int = 6, recentShortDistance: Double = 4_800,
+        calendar: Calendar, end: CalendarDay = quarterEnd, clusters: Int = 6, recentShortDistance: Double = 4_800,
         fasterRecentPairs: Int = 0, kind: RunActivity.Kind = .treadmill, source: DataSourceKind = .appleHealth
     ) -> History {
         var history = History()
-        let today = CalendarDay(now, calendar: calendar)
         func add(_ offset: Int, short: Bool, distance: Double) {
-            let day = today.adding(days: offset, calendar: calendar)
+            let day = end.adding(days: offset, calendar: calendar)
             let morning = day.startDate(in: calendar)
             let run = RunActivity(
-                id: "run\(offset)", source: source, startedAt: morning.addingTimeInterval(12 * 3_600),
+                id: "run\(day.month)-\(day.day)", source: source, startedAt: morning.addingTimeInterval(12 * 3_600),
                 durationSeconds: 1_800, distanceMeters: distance, elapsedSeconds: 1_800, kind: kind
             )
             var night = DailyMetrics(day: day, sources: [.appleHealth])
@@ -58,6 +60,7 @@ private actor Store: MetricsSource, CheckInRepository, ProfileRepository {
     var history: History
     var metricsFail = false
     var checkInsFail = false
+    var cardioFail = false
     let cycle: CycleTrackingMode?
 
     init(_ history: History, cycle: CycleTrackingMode? = nil) {
@@ -66,7 +69,8 @@ private actor Store: MetricsSource, CheckInRepository, ProfileRepository {
     }
 
     func replace(_ history: History) { self.history = history }
-    func fail(metrics: Bool = false, checkIns: Bool = false) {
+    func fail(metrics: Bool = false, checkIns: Bool = false, cardio: Bool = false) {
+        cardioFail = cardio
         metricsFail = metrics
         checkInsFail = checkIns
     }
@@ -77,6 +81,10 @@ private actor Store: MetricsSource, CheckInRepository, ProfileRepository {
         return history.metrics.filter { range.contains($0.day) }
     }
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] { history.runs }
+    func cardioActivities(from start: Date, to end: Date) async throws -> [CardioActivity] {
+        if cardioFail { throw Offline() }
+        return []
+    }
 
     func checkIn(for day: CalendarDay) async throws -> CheckIn? {
         if checkInsFail { throw Offline() }
@@ -98,6 +106,13 @@ private actor Store: MetricsSource, CheckInRepository, ProfileRepository {
 }
 
 private struct Offline: Error {}
+
+private struct UnreadableRecordings: RecordedStrengthSource {
+    func strengthActivities(from start: Date, to end: Date) async -> [RecordedStrengthActivity] { [] }
+    func readStrengthActivities(from start: Date, to end: Date) async throws -> [RecordedStrengthActivity] {
+        throw Offline()
+    }
+}
 
 private actor Calls {
     private(set) var total = 0
@@ -130,19 +145,23 @@ struct RecoveryObservationsTests {
         )
     }
 
+    private func date(_ month: Int, _ day: Int) -> Date {
+        CalendarDay(year: 2_026, month: month, day: day).startDate(in: calendar).addingTimeInterval(12 * 3_600)
+    }
+
     private func lines(_ model: RecoveryProgressModel, _ series: String) -> [String] {
         model.observations?.entries.first { $0.id == series }?.lines ?? []
     }
 
     @Test func anEligibleSeriesAppearsBesideMissingOnesInReadingOrder() async throws {
-        let model = model(Store(.running(now: now, calendar: calendar)))
+        let model = model(Store(.running(calendar: calendar)))
         #expect(model.observations == nil)
         await model.load(now: now)
         let card = try #require(model.observations)
 
         #expect(card.title == "Personal observations")
         #expect(card.entries.map(\.id) == ["lifting", "running", "recovery"])
-        #expect(lines(model, "lifting") == ["Not shown: there is no recorded training to compare yet."])
+        #expect(lines(model, "lifting") == ["Not shown: there is no recorded training in these dates."])
         #expect(lines(model, "recovery") == [
             "Not shown: confirmed rest days and sleep opportunity are not recorded yet."
         ])
@@ -162,14 +181,79 @@ struct RecoveryObservationsTests {
 
     private static let heuristic = EvidenceLevel.heuristic.displayName
 
+    @Test func everyLoadDateInAQuarterShowsTheSameComparison() async throws {
+        var history = History.running(calendar: calendar)
+        // Records of the quarter still being collected point the other way and must not show yet.
+        let current = History.running(
+            calendar: calendar, end: CalendarDay(year: 2_026, month: 9, day: 30), recentShortDistance: 5_200
+        )
+        history.metrics += current.metrics
+        history.runs += current.runs
+        history.checkIns += current.checkIns
+        history.reports += current.reports
+        let store = Store(history)
+        var cards: [RecoveryObservationsCard] = []
+        for now in [date(7, 1), date(8, 15), date(9, 30)] {
+            let model = model(store)
+            await model.load(now: now)
+            cards.append(try #require(model.observations))
+        }
+        #expect(Set(cards).count == 1)
+        #expect(cards.first?.period.hasPrefix("Compares Apr 2 to Jun 30, from the last full quarter.") == true)
+        #expect(cards.first?.entries[1].lines.count == 3)
+
+        let next = model(store)
+        await next.load(now: date(10, 1))
+        #expect(lines(next, "running") == [
+            "Not shown: no difference was consistent enough in both periods to tell it from chance."
+        ])
+    }
+
+    @Test func aNewHistoryIsStillBeingCollected() async {
+        var history = History.running(calendar: calendar, end: CalendarDay(year: 2_026, month: 9, day: 20))
+        let quarterStart = date(7, 1)
+        history.runs.removeAll { $0.startedAt < quarterStart }
+        let model = model(Store(history))
+        await model.load(now: now)
+        #expect(lines(model, "running") == ["Not shown: there is no recorded training in these dates."])
+        #expect(model.observations?.period.contains("still being collected for Oct 1.") == true)
+    }
+
+    @Test func otherExclusionsAreNamed() async {
+        var history = History.running(calendar: calendar, clusters: 5)
+        history.metrics[2].sleepSeconds = 6.5 * 3_600
+        history.runs[4].elapsedSeconds = 2_400
+        history.metrics[6].sleepEnd = nil
+        let model = model(Store(history))
+        await model.load(now: now)
+        let shown = lines(model, "running")
+        #expect(shown.contains("Runs after 6 to 7 hours of sleep, between the two groups: 1."))
+        #expect(shown.contains("Runs with pauses, walking or standing: 1."))
+        #expect(shown.contains("Runs without a recorded night before them: 1."))
+        #expect(shown.contains("First recordings of a route, used only to make it familiar: 2."))
+        #expect(shown.contains { $0.hasPrefix("Runs without a comparable partner within 14 days: ") })
+    }
+
+    @Test(arguments: [true, false])
+    func aFailedReadOfOtherTrainingIsNotTreatedAsNone(cardio: Bool) async {
+        let store = Store(.running(calendar: calendar))
+        if cardio { await store.fail(cardio: true) }
+        let model = RecoveryProgressModel(
+            sources: [store], checkIns: store, profiles: store,
+            recordedStrength: cardio ? nil : UnreadableRecordings(), calendar: calendar
+        )
+        await model.load(now: now)
+        #expect(lines(model, "running") == ["Not shown: some records could not be read, so nothing was compared."])
+    }
+
     @Test func numbersAndDatesFollowTheLocale() async {
-        let model = model(Store(.running(now: now, calendar: calendar)), locale: "es_ES")
+        let model = model(Store(.running(calendar: calendar)), locale: "es_ES")
         await model.load(now: now)
         #expect(lines(model, "running").last?.contains("median -0,4 km/h") == true)
     }
 
     @Test func aFailedReadHidesTheComparisonAndAReloadRestoresIt() async {
-        let store = Store(.running(now: now, calendar: calendar))
+        let store = Store(.running(calendar: calendar))
         let model = model(store)
         await model.load(now: now)
         #expect(lines(model, "running").count == 3)
@@ -196,17 +280,17 @@ struct RecoveryObservationsTests {
     ])
     func aDifferenceThatCouldBeChanceIsNotShown(recentShortDistance: Double, fasterRecentPairs: Int) async {
         let model = model(Store(.running(
-            now: now, calendar: calendar, recentShortDistance: recentShortDistance,
+            calendar: calendar, recentShortDistance: recentShortDistance,
             fasterRecentPairs: fasterRecentPairs
         )))
         await model.load(now: now)
         #expect(lines(model, "running") == [
-            "Not shown: the differences vary too much to tell them from chance in both periods."
+            "Not shown: no difference was consistent enough in both periods to tell it from chance."
         ])
     }
 
     @Test func oneDisagreeingPairInSixStillShows() async {
-        let model = model(Store(.running(now: now, calendar: calendar, fasterRecentPairs: 1)))
+        let model = model(Store(.running(calendar: calendar, fasterRecentPairs: 1)))
         await model.load(now: now)
         #expect(lines(model, "running").count == 3)
         #expect(model.observations?.limitation.contains("may still be chance") == true)
@@ -214,7 +298,7 @@ struct RecoveryObservationsTests {
 
     @Test func outdoorRunsUseOnlyStoredWeatherAndSayWhenItIsMissing() async {
         let asked = Calls(), cached = Calls()
-        let history = History.running(now: now, calendar: calendar, kind: .training, source: .garmin)
+        let history = History.running(calendar: calendar, kind: .training, source: .garmin)
         let missing = model(
             Store(history), runWeather: { _ in await asked.record() }, cachedRunWeather: { _ in await cached.record() }
         )
@@ -235,35 +319,36 @@ struct RecoveryObservationsTests {
     }
 
     @Test func aCorrectedSessionIsRecomputedOnTheNextLoad() async {
-        let store = Store(.running(now: now, calendar: calendar))
+        let store = Store(.running(calendar: calendar))
         let model = model(store)
         await model.load(now: now)
         #expect(lines(model, "running").count == 3)
 
-        await store.replace(.running(now: now, calendar: calendar, clusters: 5))
+        await store.replace(.running(calendar: calendar, clusters: 5))
         await model.load(now: now)
         #expect(lines(model, "running") == [
-            "Not shown: 12 earlier and 5 recent matched pairs. At least 12 and 6 are needed."
+            "Not shown: 12 earlier and 5 recent matched pairs. At least 12 and 6 are needed.",
+            "First recordings of a route, used only to make it familiar: 2."
         ])
     }
 
     @Test func anEmptyHistorySaysSoForEverySeries() async {
         let model = model(Store(History()))
         await model.load(now: now)
-        let none = ["Not shown: there is no recorded training to compare yet."]
+        let none = ["Not shown: there is no recorded training in these dates."]
         #expect(model.observations?.entries.map(\.lines) == [none, none, none])
     }
 
     @Test func runsWithoutAConfirmedProtocolOrWithACycleStayUnmatched() async {
-        var unconfirmed = History.running(now: now, calendar: calendar)
+        var unconfirmed = History.running(calendar: calendar)
         unconfirmed.reports = []
         let first = model(Store(unconfirmed))
         await first.load(now: now)
         #expect(lines(first, "running") == [
-            "Not shown: no recent run has a route name, effort rating and both comparability answers."
+            "Not shown: no run in these dates has a route name, effort rating and both comparability answers."
         ])
 
-        let cycle = model(Store(.running(now: now, calendar: calendar), cycle: .naturalCycle))
+        let cycle = model(Store(.running(calendar: calendar), cycle: .naturalCycle))
         await cycle.load(now: now)
         #expect(lines(cycle, "running") == [
             "Not shown: cycle phase is not confirmed for each run, so runs cannot be matched."
@@ -271,7 +356,7 @@ struct RecoveryObservationsTests {
     }
 
     @Test func illnessOnTheRunDaysRemovesThosePairs() async {
-        var history = History.running(now: now, calendar: calendar)
+        var history = History.running(calendar: calendar)
         history.checkIns = history.checkIns.map { CheckIn(day: $0.day, isSick: true) }
         let model = model(Store(history))
         await model.load(now: now)
@@ -282,7 +367,7 @@ struct RecoveryObservationsTests {
     }
 
     @Test func daysWithoutACheckInAreNamed() async {
-        var history = History.running(now: now, calendar: calendar)
+        var history = History.running(calendar: calendar)
         history.checkIns = []
         let model = model(Store(history))
         await model.load(now: now)

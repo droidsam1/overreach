@@ -5755,6 +5755,23 @@
         }
       }
     },
+    "Compares {1} to {2}, from the last full quarter. Newer records are still being collected for {3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara del {1} al {2}, del último trimestre completo. Los registros más recientes se siguen recogiendo para el {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara do {1} ao {2}, do último trimestre completo. Os rexistros máis recentes séguense recollendo para o {3}."
+          }
+        }
+      }
+    },
     "Comparison is off because you skipped the source category.": {
       "extractionState": "manual",
       "localizations": {
@@ -11803,6 +11820,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recuperación do primeiro exercicio (segundos)"
+          }
+        }
+      }
+    },
+    "First recordings of a route, used only to make it familiar: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeras grabaciones de una ruta, usadas solo para conocerla: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiras gravacións dunha ruta, usadas só para coñecela: {1}."
           }
         }
       }
@@ -21411,19 +21445,53 @@
         }
       }
     },
-    "Not shown: no recent run has a route name, effort rating and both comparability answers.": {
+    "Not shown: no difference was consistent enough in both periods to tell it from chance.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se muestra: ninguna carrera reciente tiene nombre de ruta, valoración del esfuerzo y las dos respuestas de comparabilidad."
+            "value": "No se muestra: ninguna diferencia fue lo bastante constante en ambos periodos para distinguirla del azar."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non se amosa: ningunha carreira recente ten nome de ruta, valoración do esforzo e as dúas respostas de comparabilidade."
+            "value": "Non se amosa: ningunha diferenza foi o bastante constante en ambos os períodos para distinguila do azar."
+          }
+        }
+      }
+    },
+    "Not shown: no nights in these dates have recorded sleep times.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: ninguna noche de estas fechas tiene horarios de sueño registrados."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: ningunha noite destas datas ten horarios de sono rexistrados."
+          }
+        }
+      }
+    },
+    "Not shown: no run in these dates has a route name, effort rating and both comparability answers.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra: ninguna carrera de estas fechas tiene nombre de ruta, valoración del esfuerzo y las dos respuestas de comparabilidad."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa: ningunha carreira destas datas ten nome de ruta, valoración do esforzo e as dúas respostas de comparabilidade."
           }
         }
       }
@@ -21462,53 +21530,19 @@
         }
       }
     },
-    "Not shown: the differences vary too much to tell them from chance in both periods.": {
+    "Not shown: there is no recorded training in these dates.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se muestra: las diferencias varían demasiado para distinguirlas del azar en ambos periodos."
+            "value": "No se muestra: no hay entrenamientos registrados en estas fechas."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non se amosa: as diferenzas varían demasiado para distinguilas do azar en ambos os períodos."
-          }
-        }
-      }
-    },
-    "Not shown: there are no recent nights with recorded sleep times.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se muestra: no hay noches recientes con horarios de sueño registrados."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non se amosa: non hai noites recentes con horarios de sono rexistrados."
-          }
-        }
-      }
-    },
-    "Not shown: there is no recorded training to compare yet.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se muestra: todavía no hay entrenamientos registrados para comparar."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non se amosa: aínda non hai adestramentos rexistrados para comparar."
+            "value": "Non se amosa: non hai adestramentos rexistrados nestas datas."
           }
         }
       }
@@ -25780,6 +25814,23 @@
         }
       }
     },
+    "Races, time trials and other kinds of run: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Competiciones, contrarrelojes y otros tipos de carrera: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Competicións, contrarreloxos e outros tipos de carreira: {1}."
+          }
+        }
+      }
+    },
     "Rain": {
       "extractionState": "manual",
       "localizations": {
@@ -29588,6 +29639,23 @@
         }
       }
     },
+    "Runs after 6 to 7 hours of sleep, between the two groups: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras tras dormir entre 6 y 7 horas, entre los dos grupos: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras tras durmir entre 6 e 7 horas, entre os dous grupos: {1}."
+          }
+        }
+      }
+    },
     "Runs after other training that day: {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -29618,6 +29686,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreiras e forza do reloxo"
+          }
+        }
+      }
+    },
+    "Runs in heat: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras con calor: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras con calor: {1}."
           }
         }
       }
@@ -29669,6 +29754,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carreiras descartadas polo rexistro dese día (enfermidade, dor, sinais de alarma, estrés ou outra causa): {1}."
+          }
+        }
+      }
+    },
+    "Runs under 10 minutes or 1 km, or without a full duration: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras de menos de 10 minutos o 1 km, o sin duración completa: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras de menos de 10 minutos ou 1 km, ou sen duración completa: {1}."
+          }
+        }
+      }
+    },
+    "Runs with pauses, walking or standing: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras con pausas, tramos caminando o parado: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras con pausas, tramos camiñando ou parado: {1}."
+          }
+        }
+      }
+    },
+    "Runs without a comparable partner within 14 days: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras sin una pareja comparable en 14 días: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras sen unha parella comparable en 14 días: {1}."
+          }
+        }
+      }
+    },
+    "Runs without a recorded night before them: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras sin una noche registrada antes: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras sen unha noite rexistrada antes: {1}."
           }
         }
       }

@@ -8,7 +8,8 @@ import TrainingServices
 struct RetrospectiveObservationsTests {
     private let now = Date(timeIntervalSince1970: 1_790_000_000)
     private let calendar = Calendar(identifier: .gregorian)
-    private var today: CalendarDay { CalendarDay(now, calendar: calendar) }
+    /// The last day of the compared quarter.
+    private var end: CalendarDay { RetrospectiveObservations.Window(now: now, calendar: calendar).last }
 
     private struct Nights: MetricsSource {
         let kind = DataSourceKind.appleHealth
@@ -23,8 +24,8 @@ struct RetrospectiveObservationsTests {
     private func observations(
         _ verified: VerifiedComparisonContext, cancelled: Bool = false
     ) async -> RetrospectiveObservations? {
-        let morning = today.adding(days: -1, calendar: calendar).startDate(in: calendar)
-        var night = DailyMetrics(day: today.adding(days: -1, calendar: calendar), sources: [.appleHealth])
+        let morning = end.adding(days: -1, calendar: calendar).startDate(in: calendar)
+        var night = DailyMetrics(day: end.adding(days: -1, calendar: calendar), sources: [.appleHealth])
         night.sleepSeconds = 8 * 3_600
         night.sleepEnd = morning.addingTimeInterval(7 * 3_600)
         let run = RunActivity(
@@ -54,7 +55,7 @@ struct RetrospectiveObservationsTests {
         let offsets = (0..<12).map { -80 + 4 * $0 } + (0..<6).map { -26 + 4 * $0 }
         return offsets.flatMap { offset in
             [(offset, 5.0, 6), (offset + 1, 8.0, 8)].map { day, sleep, reps in
-                let start = today.adding(days: day, calendar: calendar).startDate(in: calendar)
+                let start = end.adding(days: day, calendar: calendar).startDate(in: calendar)
                     .addingTimeInterval(12 * 3_600)
                 let target = RecordedExerciseTarget(
                     sets: [.init(weightKg: 60, reps: 8, targetRPE: 7)], unavailableSetIndices: []
@@ -86,7 +87,7 @@ struct RetrospectiveObservationsTests {
         let events = Set((0..<12).map { -85 + 4 * $0 } + (0..<6).map { -24 + 4 * $0 })
         return (-90 ..< 0).map { offset in
             .init(
-                day: today.adding(days: offset, calendar: calendar), key: key,
+                day: end.adding(days: offset, calendar: calendar), key: key,
                 exposure: events.contains(offset) ? .familiarRun : nil, confirmedRest: !events.contains(offset),
                 rmssd: events.contains(offset - 1) ? 45 : 50, pulse: 60
             )
@@ -101,6 +102,32 @@ struct RetrospectiveObservationsTests {
         #expect(result.entries.map(\.series) == RetrospectiveObservations.Series.allCases)
         #expect(result.entries[0].outcome == .absent(.noHistory))
         #expect(result.entries[2].outcome == .absent(.contextNotRecorded))
+    }
+
+    @Test(arguments: [
+        ("2026-01-01T00:00:00Z", "2025-12-31", "2025-10-03", "2026-04-01"),
+        ("2026-03-31T23:59:59Z", "2025-12-31", "2025-10-03", "2026-04-01"),
+        ("2026-04-01T00:00:00Z", "2026-03-31", "2026-01-01", "2026-07-01"),
+        ("2026-12-31T12:00:00Z", "2026-09-30", "2026-07-03", "2027-01-01")
+    ])
+    func theWindowIsTheLastCompletedQuarter(read: String, last: String, first: String, next: String) throws {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let date = try #require(ISO8601DateFormatter().date(from: read))
+        let window = RetrospectiveObservations.Window(now: date, calendar: utc)
+        func text(_ day: CalendarDay) -> String {
+            String(format: "%04d-%02d-%02d", day.year, day.month, day.day)
+        }
+        #expect([text(window.last), text(window.first), text(window.nextUpdate)] == [last, first, next])
+    }
+
+    /// Four looks a year, each on its own quarter.
+    @Test func underNoEffectAYearRarelyShowsAFinding() {
+        func perYear(_ perLook: Double) -> Double { 1 - (1 - perLook) * (1 - perLook) * (1 - perLook) * (1 - perLook) }
+        let atFloors = 2 * RetrospectiveObservations.chance(atLeast: 9, of: 12)
+            * RetrospectiveObservations.chance(atLeast: 5, of: 6)
+        #expect(perYear(atFloors) < 0.063)
+        #expect(perYear(2 * 0.11 * 0.11) < 0.094)
     }
 
     @Test func aCancelledReadGivesNoResult() async {

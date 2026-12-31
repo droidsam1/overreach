@@ -36,6 +36,7 @@ extension RunningRecoveryComparison {
 
     struct Screened {
         let day: CalendarDay
+        let id: String
         let outcome: Swift.Result<Candidate, Exclusion>
     }
 
@@ -60,7 +61,7 @@ extension RunningRecoveryComparison {
             let id = identity(run)
             let day = CalendarDay(run.startedAt, calendar: calendar)
             guard let merged = canonical[id], seen.insert(id).inserted else {
-                return Screened(day: day, outcome: .failure(.duplicate))
+                return Screened(day: day, id: id, outcome: .failure(.duplicate))
             }
             var outcome = candidate(observation, run: merged, anchor: contract.anchor, through: cutoff, day: day)
             if case let .success(value) = outcome {
@@ -70,7 +71,7 @@ extension RunningRecoveryComparison {
                 if earlier[familiarity, default: 0] < familiarityFloor { outcome = .failure(.unfamiliar) }
                 earlier[familiarity, default: 0] += 1
             }
-            return Screened(day: day, outcome: outcome)
+            return Screened(day: day, id: id, outcome: outcome)
         }
     }
 

@@ -20,9 +20,19 @@ records only.
   the same side of zero often enough that an exact one-sided sign test gives at most 0.11 (at the floors of 12
   and 6 pairs: at least 9 and 5). Ties count against both sides, so two zero medians never show. Dates, pair
   counts, median and observed spread appear with it.
-- False display under no effect, for independent pair differences equally likely either way: 1.6% per finding
-  at the floors, at most 2.4% at any pair count, and under 10% that any of the four possible findings appears.
-  A test enumerates it. Adjacent days are correlated, so real rates can be higher.
+- The window is fixed in advance: the last 90 days of the last completed calendar quarter (Gregorian months,
+  the athlete's time zone), the earlier period first and the last 30 days held out. Every load date in a
+  quarter reads the same window, so there are about four looks a year, not one a day. The detail shows the
+  dates and says newer records are still being collected. Late-synced or edited records, answers, settings or
+  stored weather can still change a closed quarter. A rolling window was rejected: rereading it daily would
+  multiply the chance of a false finding.
+- False display under no effect, for independent pair differences equally likely either way:
+  - Per look: 1.6% per finding at the floors, at most 2.4% at any pair count, under 10% for any of the four
+    possible findings.
+  - Per year (four looks): 6.2% per finding at the floors, at most 9.3%. Only running can produce a finding
+    today, so that is the app's rate. If lifting and the two recovery findings get recorded context, any of
+    four could appear in up to about a third of years; that needs a new decision first.
+  Tests enumerate these. Adjacent days are correlated, so real rates can be higher.
 - No uncertainty interval or effect claim is given. The detail says the difference may be chance, that
   uncertainty was not formally estimated and that it does not show cause. This replaces the specification's
   uncertainty condition for descriptive display only; it still applies to any advice.
@@ -34,7 +44,8 @@ records only.
   device: a changed watch or strap within one source is not detected. Time of day is not matched.
 - Outdoor temperature comes only from weather already stored on the device; these comparisons send no
   request (ADR-0058). Only Garmin runs can have it, so outdoor Apple Health runs never take part. The detail
-  says how many runs lack it, or lack an eligible check-in.
+  says how many runs lack it, lack an eligible check-in or were left out for another reason.
+- A failed cardio or recorded-strength read counts as a failed read, never as no earlier training.
 - Lifting and recovery need equipment, technique, phase, confirmed rest and sleep opportunity, which the app
   does not record. They abstain until a caller supplies verified context.
 - Derived on every read. No storage, export, AI context, prompt or change to Today or any prescription.
