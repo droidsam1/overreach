@@ -15,6 +15,8 @@ extension TrainingRecordLoader.Snapshot {
         let blocks: [TrainingBlock]
         /// Pain answers about single runs, with or without a planned entry.
         let painReports: [RunPainReport]
+        /// Older runs may have lost their pain answer from the capped store; nil while it has lost none.
+        let painKnownFrom: Date?
 
         func contains(_ date: Date) -> Bool {
             (start...end).contains(CalendarDay(date, calendar: calendar))
@@ -35,12 +37,13 @@ extension TrainingRecordLoader.Snapshot {
     ) async -> RetrospectiveObservations? {
         let quarter = RetrospectiveObservations.Window(now: now, calendar: calendar)
         let dayAfter = quarter.last.adding(days: 1, calendar: calendar).startDate(in: calendar)
+        let stored = profile?.goal?.runPainReports ?? []
         let span = Span(
             cutoff: dayAfter.addingTimeInterval(-1), start: quarter.first, end: quarter.last,
             split: quarter.last.adding(days: -RetrospectiveObservations.recentDays, calendar: calendar),
             calendar: calendar, blocks: profile?.declaredBlocks ?? [],
-            painReports: (profile?.goal?.scheduledRuns.compactMap { $0.completion?.painReport } ?? [])
-                + (profile?.goal?.runPainReports ?? [])
+            painReports: (profile?.goal?.scheduledRuns.compactMap { $0.completion?.painReport } ?? []) + stored,
+            painKnownFrom: stored.count >= RunPainReport.keptCount ? stored.map(\.startedAt).min() : nil
         )
         let marks = profile?.timeTrialRuns ?? []
         let runs = runResolution.activities(for: .derivedContribution).filter { span.contains($0.startedAt) }
@@ -150,8 +153,8 @@ extension TrainingRecordLoader.Snapshot {
             let hour = run.kind == .treadmill ? nil : await weather(run)
             let day = CalendarDay(run.startedAt, calendar: window.calendar)
             let block = PlanSchedule.runningBlock(window.blocks, today: day, calendar: window.calendar)
-            let pain = window.painReports.contains { $0.reportsPain && $0.matches(run) }
-            let ruledOut = pain ? .painReported : exclusion(run, on: day, among: runs, calendar: window.calendar)
+            let ruledOut = painExclusion(run, window: window)
+                ?? exclusion(run, on: day, among: runs, calendar: window.calendar)
             reasons.ruledOut[identity(run)] = ruledOut
             reasons.night[identity(run)] = nightReason(on: day, source: source)
             observations.append(.init(
@@ -168,6 +171,12 @@ extension TrainingRecordLoader.Snapshot {
             ))
         }
         return (observations, reasons)
+    }
+
+    private func painExclusion(_ run: RunActivity, window: Span) -> RetrospectiveObservations.SkipReason? {
+        if window.painReports.contains(where: { $0.reportsPain && $0.matches(run) }) { return .painReported }
+        if let knownFrom = window.painKnownFrom, run.startedAt < knownFrom { return .painUnknown }
+        return nil
     }
 
     private func identity(_ run: RunActivity) -> String { "\(run.source.rawValue):\(run.id)" }

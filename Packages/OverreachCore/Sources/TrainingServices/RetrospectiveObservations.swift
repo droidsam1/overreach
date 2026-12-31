@@ -35,7 +35,7 @@ public struct RetrospectiveObservations: Equatable, Sendable {
 
     /// Why confirmed runs could not take part or be paired, in the order the card lists them.
     public enum SkipReason: CaseIterable, Sendable {
-        case noTemperature, noCheckIn, checkInRuledOut, painReported, trainedEarlier
+        case noTemperature, noCheckIn, checkInRuledOut, painReported, painUnknown, trainedEarlier
         case noSleepReading, otherSleepSource, implausibleNight, sleepBetween
         case paused, hot, tooShort, otherRunType, unfamiliar, unmatched
     }

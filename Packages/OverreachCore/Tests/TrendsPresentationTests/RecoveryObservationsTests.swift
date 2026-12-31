@@ -265,6 +265,27 @@ struct RecoveryObservationsTests {
         #expect(lines(model, "running").contains("Runs with reported pain: 1."))
     }
 
+    /// The store keeps only the newest answers, so later ones can push a painful run's answer out.
+    @Test func runsOlderThanTheFullPainStoreAreNotCompared() async {
+        var history = History.running(calendar: calendar)
+        var painful = RunPainReport(history.runs[4])
+        painful.answer(during: 6, after: 6, settledByMorning: false)
+        let later = (0...RunPainReport.keptCount).map { index in
+            var report = RunPainReport(
+                activityID: "later\(index)", source: .appleHealth,
+                startedAt: date(7, 1).addingTimeInterval(Double(index) * 86_400), durationSeconds: 1_800
+            )
+            report.answer(during: 0, after: 0, settledByMorning: nil)
+            return report
+        }
+        history.painReports = [painful] + later
+        let model = model(Store(history))
+        await model.load(now: date(9, 30))
+        let shown = lines(model, "running")
+        #expect(shown.first == "Not shown: 0 earlier and 0 recent matched pairs. At least 12 and 6 are needed.")
+        #expect(shown.contains { $0.hasPrefix("Runs older than the oldest stored pain answer, so pain is unknown:") })
+    }
+
     @Test func aMarkedTimeTrialIsLeftOut() async {
         var history = History.running(calendar: calendar, clusters: 5)
         history.timeTrials = [RunMark(history.runs[4])]

@@ -160,7 +160,7 @@ private struct ObservationText {
 
     private func line(_ reason: RetrospectiveObservations.SkipReason, count: String) -> String {
         switch reason {
-        case .noTemperature, .noCheckIn, .checkInRuledOut, .painReported, .trainedEarlier:
+        case .noTemperature, .noCheckIn, .checkInRuledOut, .painReported, .painUnknown, .trainedEarlier:
             missingInput(reason, count: count)
         case .noSleepReading, .otherSleepSource, .implausibleNight, .sleepBetween: night(reason, count: count)
         case .paused: L10n.format("Runs with pauses, walking or standing: {1}.", count)
@@ -192,6 +192,8 @@ private struct ObservationText {
             )
         case .noCheckIn: L10n.format("Runs on days without a check-in: {1}.", count)
         case .painReported: L10n.format("Runs with reported pain: {1}.", count)
+        case .painUnknown:
+            L10n.format("Runs older than the oldest stored pain answer, so pain is unknown: {1}.", count)
         case .trainedEarlier: L10n.format("Runs after other training that day: {1}.", count)
         default:
             L10n.format(

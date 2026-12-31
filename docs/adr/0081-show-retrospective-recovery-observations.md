@@ -45,7 +45,17 @@ records only.
   illness, pain, warning signs, high stress, a "yes" to the symptoms, fatigue or running-pain question and other
   named causes still do, as does pain reported for the run itself. A low sleep-quality rating does not, for the
   same reason as the poor night (ADR-0058 excludes both). The athlete's time-trial marks apply.
-- A night longer than 18 h or of no duration is not used. The athlete's comparability
+- A night longer than 18 h or of no duration is not used.
+- Limits of the stored data, none of which this changes:
+  - Pain answers for runs without a planned entry are capped at the newest 60, pain-free ones included. Once
+    the store is full, runs older than the oldest kept answer have unknown pain status and are left out.
+    Athletes who answer after most runs can therefore lose a whole quarter and see no finding.
+  - Pain answers on a planned run go when the athlete removes or unlinks that entry. Such a run can re-enter
+    the comparison.
+  - Stored weather is capped at 512 hours and cleared on a provider change; affected runs drop out as having no
+    temperature. Check-ins, effort ratings and time-trial marks are not capped.
+  - One failed source blocks every series: for example, Apple Health with authorization not yet determined,
+    for an athlete who only uses Garmin. The athlete's comparability
   answers stand in for confirmed recent fitness. A natural cycle abstains, as in ADR-0058.
 - Heuristics: a declared running block identifies the phase, and runs outside any block share one
   "undeclared" phase. The recording source stands in for the sensor, because the app does not know the

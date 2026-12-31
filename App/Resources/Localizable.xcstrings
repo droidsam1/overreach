@@ -29775,6 +29775,23 @@
         }
       }
     },
+    "Runs older than the oldest stored pain answer, so pain is unknown: {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreras anteriores a la respuesta sobre dolor más antigua que se conserva, así que no se sabe si hubo dolor: {1}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carreiras anteriores á resposta sobre dor máis antiga que se conserva, así que non se sabe se houbo dor: {1}."
+          }
+        }
+      }
+    },
     "Runs on days without a check-in: {1}.": {
       "extractionState": "manual",
       "localizations": {
