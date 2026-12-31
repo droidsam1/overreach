@@ -2532,3 +2532,13 @@ under `concurrent-residual-fatigue` are group results and set no personal wait t
 [Sangan et al. 2021](https://doi.org/10.1123/ijspp.2020-0904) report coefficients of variation of 2.5 to 5.6%
 on retest (11 runners, abstract only read) in a submaximal run test at prescribed effort, across speed, heart
 rate and lactate, so the 2% speed margin may be within normal variation.
+
+### `muscle-set-preview` — heuristic
+
+A bounded preview can keep progressing work, consider one extra weekly set for a prioritized stall,
+or consider one fewer after two comparable reports of poor tolerance. Missing or conflicting
+coverage and ceilings suppress the preview. The two-report threshold and one-set step are coaching
+choices. [Pelland et al.](https://pubmed.ncbi.nlm.nih.gov/41343037/) support fractional volume
+accounting and diminishing returns at population level. The [ACSM overview](https://pubmed.ncbi.nlm.nih.gov/41843416/)
+supports individualization. Neither establishes that this intervention resolves a stall. Maintenance
+windows and other conflicting plan adjustments are excluded until their doses can be reconciled.

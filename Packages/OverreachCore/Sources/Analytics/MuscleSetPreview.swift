@@ -3,7 +3,13 @@ import Foundation
 
 /// Read-only, bounded weekly experiment. Thresholds are coaching heuristics.
 public enum MuscleSetPreview {
-    public enum Choice: Int, Sendable { case decrease = -1, keep = 0, increase = 1 }
+    public enum Choice: Int, Sendable {
+        case decrease = -1, keep = 0, increase = 1
+        /// Each choice names its reason through the case and carries the rule's evidence.
+        public var evidence: EvidenceReference {
+            EvidenceReference(key: "muscle-set-preview", level: .heuristic)
+        }
+    }
     public enum Signal: Sendable { case progressing, stalled, poorTolerance }
     public struct Observation: Sendable {
         public let exerciseID: UUID
@@ -37,12 +43,14 @@ public enum MuscleSetPreview {
         public let routines: [Routine]
         public let exercises: [UUID: Exercise]
         public let settings: [UUID: ProgressionSettings]?
+        public let maintenance: StrengthMaintenanceIntent?
         public init(block: TrainingBlock, routines: [Routine], exercises: [UUID: Exercise],
-                    settings: [UUID: ProgressionSettings]?) {
+                    settings: [UUID: ProgressionSettings]?, maintenance: StrengthMaintenanceIntent? = nil) {
             self.block = block
             self.routines = routines
             self.exercises = exercises
             self.settings = settings
+            self.maintenance = maintenance
         }
     }
 
@@ -68,7 +76,8 @@ public enum MuscleSetPreview {
         let experiment = Experiment(plan: plan, nomination: nomination, evidence: evidence, calendar: calendar)
         guard weeks.lowerBound >= 1, weeks.upperBound <= 52, weeks.count <= 4,
               plan.block.plannedWeeks.map({ weeks.upperBound <= $0 }) == true,
-              experiment.valid, let choice = experiment.choice else { return .unavailable }
+              experiment.valid, experiment.permitsWindow(weeks), let choice = experiment.choice
+        else { return .unavailable }
         var result: [Week] = []
         for number in weeks {
             guard let week = experiment.project(number, choice: choice) else { return .unavailable }
@@ -89,7 +98,7 @@ public enum MuscleSetPreview {
         var valid: Bool {
             guard plan.settings != nil, plan.block.weekAdjustments.isEmpty,
                   let exercise, !exercise.needsMuscleMapping, !exercise.primaryMuscles.isEmpty,
-                  exercise.effectiveProgressionProfile != .isometric,
+                  Self.supports(exercise),
                   exercise.primaryMuscles.union(exercise.secondaryMuscles).allSatisfy({ !$0.isLegacyAggregate }),
                   let routine, routine.holds.isEmpty,
                   routine.exerciseIDs.filter({ $0 == nomination.exercise }).count == 1,
@@ -106,7 +115,27 @@ public enum MuscleSetPreview {
         func validRoutine(_ id: UUID) -> Bool {
             guard let item = plan.routines.first(where: { $0.id == id }), item.effectiveKind == .strength
             else { return false }
-            return item.holds.isEmpty && item.exerciseIDs.allSatisfy { plan.exercises[$0] != nil }
+            return !item.exerciseIDs.isEmpty && item.holds.isEmpty
+                && item.exerciseIDs.allSatisfy { plan.exercises[$0] != nil }
+        }
+
+        static func supports(_ exercise: Exercise) -> Bool {
+            guard let profile = exercise.effectiveProgressionProfile else { return false }
+            switch profile {
+            case .primary, .deadlift, .compound, .unilateral, .bodyweightStrength, .bodyweightAccessory,
+                 .assistedBodyweight, .isolation, .highRepAccessory, .dynamicCore: return true
+            case .isometric, .power, .conditioning: return false
+            }
+        }
+
+        func permitsWindow(_ weeks: ClosedRange<Int>) -> Bool {
+            let start = plan.block.start.adding(days: (weeks.lowerBound - 1) * 7, calendar: calendar)
+            let end = plan.block.start.adding(days: (weeks.upperBound - 1) * 7 + 6, calendar: calendar)
+            guard let latest = evidence.observations.last, latest.date < start else { return false }
+            if let maintenance = plan.maintenance {
+                guard maintenance.isValid, maintenance.end < start || maintenance.start > end else { return false }
+            }
+            return true
         }
 
         var choice: Choice? {
@@ -133,7 +162,8 @@ public enum MuscleSetPreview {
                 for: exercise, stored: settings[exercise.id], focus: settings[exercise.id]?.focus ?? routine.focus,
                 prescription: routine.prescription(for: exercise.id)
             )
-            guard config.scheme.sets + choice.rawValue >= 1 else { return nil }
+            guard (1...20).contains(config.scheme.sets),
+                  (1...20).contains(config.scheme.sets + choice.rawValue) else { return nil }
             let day = plan.block.start.adding(days: (number - 1) * 7, calendar: calendar)
             guard let projection = MuscleBalance.weekProjection(
                 block: plan.block, context: .init(week: number, day: day), routines: plan.routines,
