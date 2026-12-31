@@ -109,6 +109,20 @@ struct TrainingProfileModelTests {
         #expect(saved.cyclePausedUntil == day && !saved.cyclePausePending)
     }
 
+    @Test func aYesAboutTheLastPeriodCanBeChangedInANaturalCycle() async throws {
+        let store = TestStore()
+        var profile = AthleteProfile(cycleTracking: .naturalCycle)
+        profile.noPeriodForAYear = true
+        try await store.save(profile)
+        let model = TrainingProfileModel(profiles: store)
+        await model.load()
+        #expect(model.asksAboutLastPeriod)
+        model.noPeriodForAYear = false
+        #expect(model.asksAboutLastPeriod)
+        #expect(await model.save())
+        #expect(try await store.profile().noPeriodForAYear == false)
+    }
+
     @Test func onlyMaleHidesAndTurnsOffCycleTracking() async throws {
         let store = TestStore()
         try await store.save(AthleteProfile(sex: .female, cycleTracking: .naturalCycle))

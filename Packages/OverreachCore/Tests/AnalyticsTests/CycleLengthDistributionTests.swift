@@ -67,5 +67,17 @@ struct CycleLengthDistributionTests {
 
     @Test func itSharesTheExclusionsOfTheRange() {
         #expect(predict(daysSinceStart: 0, lengths: []) == .unavailable(.noCompleteCycle))
+        let history = Fixture.history([28])
+        let result = { (birthYear: Int, mode: CycleTrackingMode, paused: Bool, history: CycleHistory) in
+            CycleLengthDistribution.predict(
+                history: history, birthYear: birthYear, mode: mode, pregnancyOrBreastfeeding: paused,
+                calendar: Fixture.calendar
+            )
+        }
+        #expect(result(1976, .naturalCycle, false, history) == .unavailable(.fromAge50))
+        #expect(result(1996, .menopause, false, history) == .unavailable(.notNaturalCycle))
+        #expect(result(1996, .naturalCycle, true, history) == .unavailable(.notNaturalCycle))
+        let incomplete = Fixture.history([28], isComplete: false)
+        #expect(result(1996, .naturalCycle, false, incomplete) == .unavailable(.incompleteData))
     }
 }

@@ -5,6 +5,7 @@ import Foundation
 /// `docs/design/cycle-implementation.md` S8). Not a diagnosis. Pure function.
 public enum CycleRegularity {
     public static let evidence = EvidenceReference(key: "cycle-regularity", level: .limited)
+    /// Heuristic: complete cycles needed before any label.
     public static let minimumLengths = 3
     public static let regularLengths = 24...38
     public static let maximumBleedingDays = 8

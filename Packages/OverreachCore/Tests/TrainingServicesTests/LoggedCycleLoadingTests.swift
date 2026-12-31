@@ -57,6 +57,27 @@ struct LoggedCycleLoadingTests {
         #expect(await load(health: nil, profile: profile)?.events == [])
     }
 
+    @Test func theToggleKeepsTheCycleOutOfTheReadiness() {
+        var profile = AthleteProfile(cycleTracking: .naturalCycle)
+        profile.fuellingContext = .init()
+        profile.fuellingContext?.pregnancyOrBreastfeeding = true
+        let metrics = (0..<60).map { offset in
+            var day = DailyMetrics(day: today.adding(days: -offset, calendar: calendar), sources: [.appleHealth])
+            day.hrvSDNNMs = offset < 7 ? 44 : Double(55 + offset % 5)
+            day.restingHeartRate = 50
+            return day
+        }
+        let readiness = ReadinessAssessment.assess(
+            today: today, history: metrics, checkIn: nil, profile: profile, cycle: nil, calendar: calendar
+        )
+        #expect(!readiness.reasons.contains(.hrvMayReflectCycle))
+        profile.fuellingContext = nil
+        let untoggled = ReadinessAssessment.assess(
+            today: today, history: metrics, checkIn: nil, profile: profile, cycle: nil, calendar: calendar
+        )
+        #expect(untoggled.reasons.contains(.hrvMayReflectCycle))
+    }
+
     @Test func theToggleGivesNoCycleContext() async {
         var profile = AthleteProfile(cycleTracking: .naturalCycle)
         profile.fuellingContext = .init()

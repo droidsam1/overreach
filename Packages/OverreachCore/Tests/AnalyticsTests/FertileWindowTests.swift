@@ -60,6 +60,15 @@ struct FertileWindowTests {
         #expect(evaluate([test(0)], lengths: []) == .unavailable(.noCompleteCycle))
     }
 
+    @Test func withoutAnyStartThereIsNoCycleToCallMisleading() {
+        let history = CycleHistory(
+            events: [], logs: [test(-3), test(-2), test(-1), test(0)], on: Fixture.today, calendar: Fixture.calendar
+        )
+        #expect(FertileWindow.evaluate(
+            history: history, birthYear: Fixture.birthYear(age: 30), mode: .naturalCycle, calendar: Fixture.calendar
+        ) == .unavailable(.noCompleteCycle))
+    }
+
     @Test(arguments: [(20, false), (21, true), (42, true), (43, false)])
     func noneWhenARecentCycleIsOutside21To42(length: Int, allowed: Bool) {
         #expect((evaluate([test(0)], lengths: [28, length, 28]) != .unavailable(.cycleLengthOutOfRange)) == allowed)

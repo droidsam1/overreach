@@ -49,6 +49,38 @@ struct CycleReferralTests {
         #expect(result(mode: .pregnancy, events: Fixture.bleeding([-2])).urgent.isEmpty)
     }
 
+    @Test(arguments: [
+        BleedingSign.soakingHourly, .largeClots, .doubleProtection, .changingEvery2h, .flooding
+    ])
+    func aHeavySignWithoutAFlowAnswerIsBleedingInPregnancy(sign: BleedingSign) {
+        let logs = [log(-1, signs: [sign])]
+        #expect(result(mode: .pregnancy, logs: logs).urgent.contains(.bleedingInPregnancy(fromToggle: false)))
+        let toggled = result(logs: logs) { $0.pregnancyOrBreastfeeding = true }
+        #expect(toggled.urgent.contains(.bleedingInPregnancy(fromToggle: true)))
+        #expect(!result(logs: logs).urgent.contains(.bleedingInPregnancy(fromToggle: false)))
+    }
+
+    @Test(arguments: [BleedingSign.faintOrDizzy, .stopsActivities])
+    func faintOrPainIsUrgentInPregnancy(sign: BleedingSign) {
+        let logs = [log(0, signs: [sign])]
+        #expect(result(mode: .pregnancy, logs: logs).urgent == [.faintOrPainInPregnancy(fromToggle: false)])
+        let toggled = result(logs: logs) { $0.pregnancyOrBreastfeeding = true }
+        #expect(toggled.urgent == [.faintOrPainInPregnancy(fromToggle: true)])
+        #expect(result(mode: .postpartum, logs: logs) { $0.pregnancyOrBreastfeeding = true }.urgent.isEmpty)
+        #expect(result(logs: logs).urgent.isEmpty)
+        #expect(result(mode: .pregnancy, logs: [log(-2, signs: [sign])]).urgent.isEmpty)
+    }
+
+    @Test func faintCountsWithHeavyBleedingFromHealthOrTheOtherRecentDay() {
+        let faint = [log(0, signs: [.faintOrDizzy])]
+        let health = [MenstrualEvent(day: Fixture.day(-1), flow: .heavy, source: .appleHealth)]
+        #expect(result(events: health, logs: faint).urgent == [.faintWithHeavyBleeding])
+        #expect(result(logs: faint + [log(-1, flow: .heavy)]).urgent == [.faintWithHeavyBleeding])
+        #expect(result(logs: faint + [log(-1, signs: [.soakingHourly])]).urgent
+            == [.soakingHourly, .faintWithHeavyBleeding])
+        #expect(result(logs: faint + [log(-2, flow: .heavy)]).urgent.isEmpty)
+    }
+
     @Test func aPauseDoesNotHideAnUrgentSign() {
         let outcome = result(logs: [log(-1, signs: [.soakingHourly])]) { $0.pausedUntil = Fixture.today }
         #expect(outcome.urgent == [.soakingHourly])
@@ -114,7 +146,28 @@ struct CycleReferralTests {
         let confirmed = result(mode: .menopause, logs: logs) { $0.noPeriodForAYear = true }
         #expect(confirmed.discussion == [.bleedingAfterAYear])
         #expect(result(mode: .menopause, logs: logs) { $0.noPeriodForAYear = false }.discussion.isEmpty)
-        #expect(result(logs: logs) { $0.noPeriodForAYear = true }.discussion.isEmpty)
+        #expect(result(logs: logs) { $0.noPeriodForAYear = true }.discussion == [.bleedingAfterAYear])
+    }
+
+    @Test func theConfirmedYearSurvivesTheSwitchToANaturalCycle() {
+        // Logged while in menopause mode, before the switch today ended the pause.
+        let outcome = result(events: Fixture.bleeding([-3])) {
+            $0.noPeriodForAYear = true
+            $0.pausedUntil = Fixture.today
+        }
+        #expect(outcome.discussion == [.bleedingAfterAYear])
+        // Without the answer, bleeding from before the pause makes no gap.
+        let unconfirmed = result(events: Fixture.bleeding([-500, -3])) { $0.pausedUntil = Fixture.day(-100) }
+        #expect(unconfirmed.discussion.isEmpty)
+        let toggled = result(events: Fixture.bleeding([-3])) {
+            $0.noPeriodForAYear = true
+            $0.pregnancyOrBreastfeeding = true
+        }
+        #expect(!toggled.discussion.contains(.bleedingAfterAYear))
+    }
+
+    @Test func theRequiredHistoryHoldsAYearBeforeTheWindow() {
+        #expect(CycleReferral.requiredHistoryDays == 455)
     }
 
     @Test(arguments: [

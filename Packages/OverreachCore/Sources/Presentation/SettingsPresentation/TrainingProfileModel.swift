@@ -49,7 +49,12 @@ public final class TrainingProfileModel {
     public var isLoaded: Bool { original != nil }
     public var canSave: Bool { isLoaded && !isSaving }
     public var showsCycleTracking: Bool { sex != .male }
-    public var asksAboutLastPeriod: Bool { showsCycleTracking && cycleTracking == .menopause }
+    /// Asked with menopause, and in a natural cycle while the stored answer is yes, so it can be changed.
+    public var asksAboutLastPeriod: Bool {
+        showsCycleTracking
+            && (cycleTracking == .menopause
+                || (cycleTracking == .naturalCycle && original?.noPeriodForAYear == true))
+    }
     public var showsWalkDetails: Bool { walkingRoutine.hasDog || (walkingRoutine.usualWalksPerDay ?? 0) > 0 }
 
     public var walkOptions: [Int] {

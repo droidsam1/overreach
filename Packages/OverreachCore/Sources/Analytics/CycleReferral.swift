@@ -20,11 +20,17 @@ public enum CycleReferral {
     /// Heuristic: spotting-free days before new spotting on hormonal contraception.
     public static let hormonalQuietDays = 180
     public static let yearWithoutBleedingDays = 365
+    /// Days of bleeding and logs a caller passes, at least: the discussion window plus a year before it. A longer
+    /// gap without bleeding is seen only if the older records are passed too.
+    public static let requiredHistoryDays = discussionDays + yearWithoutBleedingDays
     /// Heuristic: different heavy-bleeding signs needed.
     public static let heavySignsNeeded = 2
     public static let heavySigns: Set<BleedingSign> = [.largeClots, .doubleProtection, .changingEvery2h, .flooding]
     /// Usable lengths under this many days are short.
     public static let shortCycleDays = 24
+    /// Heuristic: this many latest usable lengths must all be short.
+    public static let shortCycleRepetitions = 2
+    /// Heuristic: no short-cycle note under this age.
     public static let minimumShortCycleAge = 18
 
     /// While one of these is true, Today shows no training suggestion.
@@ -33,6 +39,8 @@ public enum CycleReferral {
         case faintWithHeavyBleeding
         /// `fromToggle`: it comes from the pregnancy-or-breastfeeding toggle, which cannot tell the two apart.
         case bleedingInPregnancy(fromToggle: Bool)
+        /// Fainting, dizziness or pain that stops daily activities, in pregnancy.
+        case faintOrPainInPregnancy(fromToggle: Bool)
     }
 
     /// Worth discussing with a doctor; hides nothing.
@@ -55,7 +63,7 @@ public enum CycleReferral {
     public struct Input: Sendable {
         public var today: CalendarDay
         public var mode: CycleTrackingMode
-        /// Merged bleeding days (`CycleLogMerge`).
+        /// Merged bleeding days (`CycleLogMerge`), not filtered by the pause: it is applied here, rule by rule.
         public var events: [MenstrualEvent]
         public var logs: [CycleDayLog]
         /// `false` after a failed read: nothing is concluded from missing bleeding (`CycleReading`).
@@ -100,24 +108,28 @@ public enum CycleReferral {
         )
     }
 
-    /// A pause never hides something that needs care now, so today's and yesterday's entries are all read.
+    /// A pause never hides something that needs care now, so today's and yesterday's entries are all read, and
+    /// signs and flow from either day count together.
     private static func urgent(_ input: Input, calendar: Calendar) -> [Urgent] {
         let recent = input.today.adding(days: -recentDays, calendar: calendar)...input.today
         let logs = input.logs.filter { recent.contains($0.day) }
+        let events = input.events.filter { recent.contains($0.day) }
+        let signs = logs.reduce(into: Set<BleedingSign>()) { $0.formUnion($1.bleedingSigns ?? []) }
+        let soaking = signs.contains(.soakingHourly)
+        let faint = signs.contains(.faintOrDizzy)
+        let heavy = soaking || events.contains { $0.flow == .heavy } || logs.contains { $0.flow == .heavy }
         var result: [Urgent] = []
-        if logs.contains(where: { $0.bleedingSigns?.contains(.soakingHourly) == true }) {
-            result.append(.soakingHourly)
-        }
-        if logs.contains(where: { log in
-            let signs = log.bleedingSigns ?? []
-            return signs.contains(.faintOrDizzy) && (log.flow == .heavy || signs.contains(.soakingHourly))
-        }) {
-            result.append(.faintWithHeavyBleeding)
-        }
-        let bleeding = input.events.contains { recent.contains($0.day) } || logs.contains { $0.flow == .spotting }
+        if soaking { result.append(.soakingHourly) }
+        if faint && heavy { result.append(.faintWithHeavyBleeding) }
         let pregnant = input.mode == .pregnancy
-        if bleeding, pregnant || (input.pregnancyOrBreastfeeding && input.mode != .postpartum) {
+        guard pregnant || (input.pregnancyOrBreastfeeding && input.mode != .postpartum) else { return result }
+        // A heavy-bleeding sign is bleeding even when the flow question was left unanswered.
+        if !events.isEmpty || soaking || !signs.isDisjoint(with: heavySigns)
+            || logs.contains(where: { $0.flow == .spotting }) {
             result.append(.bleedingInPregnancy(fromToggle: !pregnant))
+        }
+        if faint || signs.contains(.stopsActivities) {
+            result.append(.faintOrPainInPregnancy(fromToggle: !pregnant))
         }
         return result
     }
@@ -184,25 +196,32 @@ public enum CycleReferral {
     private static func isBleedingAfterAYear(
         _ input: Input, _ history: CycleHistory, window: ClosedRange<CalendarDay>, calendar: Calendar
     ) -> Bool {
-        guard input.mode == .menopause || (input.mode == .naturalCycle && !input.pregnancyOrBreastfeeding) else {
+        guard input.mode == .menopause || input.mode == .naturalCycle, !input.pregnancyOrBreastfeeding else {
             return false
         }
-        let days = Set(history.events.map(\.day) + history.logs.filter { $0.flow == .spotting }.map(\.day)).sorted()
-        if input.mode == .menopause, input.noPeriodForAYear == true, days.contains(where: window.contains) {
+        // She said the last period was over a year ago: any bleeding counts, also from before a pause ended.
+        if input.noPeriodForAYear == true,
+           bleedingDays(input.events, input.logs).contains(where: window.contains) {
             return true
         }
         guard history.isComplete else { return false }
+        let days = bleedingDays(history.events, history.logs).sorted()
         return zip(days, days.dropFirst()).contains { previous, day in
             window.contains(day)
                 && CyclePhaseEstimator.days(from: previous, to: day, calendar: calendar) >= yearWithoutBleedingDays
         }
     }
 
+    /// Days with a period or spotting.
+    private static func bleedingDays(_ events: [MenstrualEvent], _ logs: [CycleDayLog]) -> Set<CalendarDay> {
+        Set(events.map(\.day) + logs.filter { $0.flow == .spotting }.map(\.day))
+    }
+
     private static func hasShortCycles(_ history: CycleHistory, birthYear: Int?) -> Bool {
         guard let age = CycleAge(birthYear: birthYear, year: history.today.year),
               age.years >= minimumShortCycleAge else { return false }
-        let latest = history.usableRecentDays.suffix(2)
-        return latest.count == 2 && latest.allSatisfy { $0 < shortCycleDays }
+        let latest = history.usableRecentDays.suffix(shortCycleRepetitions)
+        return latest.count == shortCycleRepetitions && latest.allSatisfy { $0 < shortCycleDays }
     }
 
     private static func redFlags(

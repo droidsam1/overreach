@@ -36,7 +36,9 @@ public enum FertileWindow {
     ) -> Result {
         guard mode == .naturalCycle, !pregnancyOrBreastfeeding else { return .unavailable(.notNaturalCycle) }
         guard history.isComplete else { return .unavailable(.incompleteData) }
-        let tests = history.logs.filter { log in history.lastStart.map { log.day >= $0 } ?? true }
+        // Without a start there is no cycle to assign tests to.
+        guard let lastStart = history.lastStart else { return .unavailable(.noCompleteCycle) }
+        let tests = history.logs.filter { $0.day >= lastStart }
             .compactMap { log in log.lhTest.map { (day: log.day, result: $0) } }
         let positives = tests.filter { $0.result == .positive }.map(\.day)
         if positives.count > maximumPositiveDays || isPositiveAgain(tests.map(\.result)) { return .misleadingTests }

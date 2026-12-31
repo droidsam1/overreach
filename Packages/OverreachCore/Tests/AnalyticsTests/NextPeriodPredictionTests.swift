@@ -124,6 +124,29 @@ struct NextPeriodPredictionTests {
         #expect(!settled.isWidened)
     }
 
+    private func days(_ runs: [(length: Int, times: Int)]) -> [Int] {
+        runs.flatMap { Array(repeating: $0.length, count: $0.times) }
+    }
+
+    @Test func sixHitsWiden() {
+        let score = scored(days([(24, 1), (37, 3), (24, 5), (37, 4)]))
+        #expect(score.scored == 12 && score.recentHits == 6 && score.isWidened)
+    }
+
+    @Test func sevenHitsKeepTheState() {
+        let narrow = scored(days([(24, 6), (37, 5), (24, 2)]))
+        #expect(narrow.scored == 12 && narrow.recentHits == 7 && !narrow.isWidened)
+        let wide = scored(days([(24, 1), (37, 3), (24, 5), (37, 5)]))
+        #expect(wide.scored == 12 && wide.recentHits == 7 && wide.isWidened)
+    }
+
+    @Test func eightHitsStopTheWidening() {
+        let before = days([(24, 2), (37, 6), (24, 5), (37, 1), (24, 1)])
+        #expect(scored(before).isWidened)
+        let score = scored(before + [24])
+        #expect(score.scored == 12 && score.recentHits == 8 && !score.isWidened)
+    }
+
     @Test func aWidenedRangeIsShown() {
         let history = Fixture.history(swinging, lastStart: 0)
         let forecast = forecast(history)
