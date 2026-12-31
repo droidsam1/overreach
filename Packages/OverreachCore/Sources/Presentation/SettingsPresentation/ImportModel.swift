@@ -132,7 +132,7 @@ public final class ImportModel {
             var start = 0
             while start < preview.sessions.count {
                 let batch = Array(preview.sessions[start..<min(start + Self.batchSize, preview.sessions.count)])
-                try await workouts.save(batch)
+                try await saveBatch(batch)
                 start += batch.count
                 importedSessions = start
             }
@@ -147,6 +147,18 @@ public final class ImportModel {
             await attempt.finish(outcome, counts: DiagnosticCounts(decoded: importedSessions, skipped: 0))
             diagnosticAttemptID = attempt.id
             state = .failed(L10n.text("Import stopped. Already imported sessions are kept; importing again is safe."))
+        }
+    }
+
+    private func saveBatch(_ batch: [StrengthSession]) async throws {
+        do {
+            try await workouts.save(batch)
+        } catch {
+            if let current = try? await workouts.readableSessions() {
+                let saved = Set(current)
+                importedSessions += batch.count(where: { saved.contains($0) })
+            }
+            throw error
         }
     }
 

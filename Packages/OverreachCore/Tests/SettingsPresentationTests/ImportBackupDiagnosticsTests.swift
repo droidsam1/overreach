@@ -33,6 +33,16 @@ private actor FailingBatchStore: WorkoutRepository {
     func deleteSession(id: UUID) throws {}
 }
 
+private actor PartiallyFailingStore: WorkoutRepository {
+    private var saved: [StrengthSession] = []
+    func sessions(from start: Date, to end: Date) -> [StrengthSession] { saved }
+    func save(_ session: StrengthSession) throws {
+        guard saved.isEmpty else { throw CocoaError(.fileWriteUnknown) }
+        saved.append(session)
+    }
+    func deleteSession(id: UUID) throws {}
+}
+
 private struct UnusedBackupService: BackupService {
     var partialRestore = false
     func isConfigured() async -> Bool { false }
@@ -78,6 +88,21 @@ struct ImportBackupDiagnosticsTests {
         #expect(events.map(\.outcome) == [.succeeded, .partial, .partial])
         #expect(Set(events.map(\.attemptID)).count == 1)
         #expect(events.last?.counts?.decoded == 100)
+    }
+
+    @Test func failureWithinFirstBatchReportsSavedSessions() async {
+        let journal = ImportJournal()
+        let sessions = [
+            StrengthSession(name: "First", startedAt: .now),
+            StrengthSession(name: "Second", startedAt: .now)
+        ]
+        let model = ImportModel(importer: PartialCSV(sessions: sessions), workouts: PartiallyFailingStore(),
+                                exercises: TestStore(), diagnostics: journal)
+        await model.load(fileData: Data("csv".utf8))
+        await model.confirm()
+        let event = await journal.events.last
+        #expect(event?.outcome == .partial)
+        #expect(event?.counts?.decoded == 1)
     }
 
     @Test func partialRestoreNoticeLinksToTheAttempt() async throws {
