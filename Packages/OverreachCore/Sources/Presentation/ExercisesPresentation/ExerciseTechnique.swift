@@ -6,6 +6,9 @@ public struct ExerciseTechnique: Equatable, Sendable {
         public let title: String
         public let text: String
     }
+    public static func catalogAccessibilityID(_ name: String) -> String { "exercise.catalog." + name }
+    public static func cueAccessibilityID(_ index: Int) -> String { "exercise.technique.cue." + String(index) }
+
     public static let evidence = EvidenceReference(key: "exercise-technique-cues", level: .heuristic)
     public let cues: [Cue]
     public var title: String { L10n.text("Technique cues") }
