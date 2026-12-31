@@ -53,7 +53,8 @@ struct CycleCalendarView: View {
         } else {
             grid(screen)
         }
-        legend
+        legend(showsFertile: screen.fertile?.days != nil)
+        if let fertile = screen.fertile { CycleFertilityNote(fertile: fertile) }
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
             if let prediction = screen.prediction { Text(prediction).font(.subheadline) }
             if let evidence = screen.predictionEvidence {
@@ -122,7 +123,8 @@ struct CycleCalendarView: View {
         CalendarDayView(
             number: day.number, ringFraction: nil, showsStrength: false, showsRun: false,
             isToday: day.isToday, isFuture: day.isFuture, isSelected: false,
-            outline: day.isPeriod ? .filled : day.isPredicted ? .dashed : nil, showsDash: day.hasEntry
+            outline: day.isPeriod ? .filled : day.isPredicted ? .dashed : day.isFertile ? .dotted : nil,
+            showsDash: day.hasEntry, mark: day.isFertile ? "F" : nil
         )
     }
 
@@ -148,17 +150,20 @@ struct CycleCalendarView: View {
         }
     }
 
-    private var legend: some View {
+    private func legend(showsFertile: Bool) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: Spacing.medium) { legendItems }
-            VStack(alignment: .leading, spacing: Spacing.xSmall) { legendItems }
+            HStack(spacing: Spacing.medium) { legendItems(showsFertile: showsFertile) }
+            VStack(alignment: .leading, spacing: Spacing.xSmall) { legendItems(showsFertile: showsFertile) }
         }
     }
 
-    @ViewBuilder private var legendItems: some View {
+    @ViewBuilder private func legendItems(showsFertile: Bool) -> some View {
         CalendarLegendItem("Logged period", marker: .dot(.primary))
         CalendarLegendItem("Predicted period range", marker: .dashedCircle(.primary))
         CalendarLegendItem("Other entry logged", marker: .symbol(Symbols.otherEntry))
+        if showsFertile {
+            CalendarLegendItem("Fertile days (F), from your LH test", marker: .dottedCircle(.primary))
+        }
     }
 
     private func open(_ day: CycleCalendarModel.Day) {

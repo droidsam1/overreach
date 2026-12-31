@@ -2500,6 +2500,23 @@
         }
       }
     },
+    "An estimate from your LH test, not medical advice and not contraception.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es una estimación a partir de tu test de LH, no un consejo médico ni un método anticonceptivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É unha estimación a partir do teu test de LH, non un consello médico nin un método anticonceptivo."
+          }
+        }
+      }
+    },
     "An exercise": {
       "extractionState": "manual",
       "localizations": {
@@ -9580,6 +9597,23 @@
         }
       }
     },
+    "Days outside this window are not safe.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los días fuera de este intervalo no son seguros."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os días fóra deste intervalo non son seguros."
+          }
+        }
+      }
+    },
     "Days trained this week: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -11089,6 +11123,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloques anteriores e rutinas fóra do teu plan"
+          }
+        }
+      }
+    },
+    "Earlier days may also have been fertile.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días anteriores también pueden haber sido fértiles."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días anteriores tamén poden ter sido fértiles."
           }
         }
       }
@@ -12738,6 +12789,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Categoría feminina de competición"
+          }
+        }
+      }
+    },
+    "Fertile days (F), from your LH test": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días fértiles (F), según tu test de LH"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días fértiles (F), segundo o teu test de LH"
           }
         }
       }
@@ -18777,6 +18845,40 @@
         }
       }
     },
+    "Likely fertile": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probablemente fértil"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probablemente fértil"
+          }
+        }
+      }
+    },
+    "Likely fertile: {1} to {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días probablemente fértiles: del {1} al {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días probablemente fértiles: do {1} ao {2}"
+          }
+        }
+      }
+    },
     "Linear load": {
       "extractionState": "manual",
       "localizations": {
@@ -19980,6 +20082,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repeticións máximas: %lld"
+          }
+        }
+      }
+    },
+    "May have been fertile": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pudo ser fértil"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puido ser fértil"
+          }
+        }
+      }
+    },
+    "May have been fertile: {1} to {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pudieron ser fértiles: del {1} al {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puideron ser fértiles: do {1} ao {2}"
           }
         }
       }
@@ -22109,6 +22245,23 @@
         }
       }
     },
+    "No day is safe: this is not contraception.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún día es seguro: esto no es un método anticonceptivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún día é seguro: isto non é un método anticonceptivo."
+          }
+        }
+      }
+    },
     "No deload or break in the {1} weeks of training logged.": {
       "extractionState": "manual",
       "localizations": {
@@ -22207,6 +22360,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoxe non hai exemplo de carreira extra."
+          }
+        }
+      }
+    },
+    "No fertile window is shown": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra ventana fértil"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se amosa xanela fértil"
           }
         }
       }
@@ -45666,6 +45836,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A tendencia da túa VFC está no teu rango habitual."
+          }
+        }
+      }
+    },
+    "Your LH tests were positive on many days, or positive again after a negative one. PCOS and perimenopause can make these tests misleading.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus tests de LH han dado positivo muchos días, o de nuevo positivo después de un negativo. El síndrome de ovario poliquístico y la perimenopausia pueden hacer que estos tests engañen."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os teus tests de LH deron positivo moitos días, ou de novo positivo despois dun negativo. A síndrome de ovario poliquístico e a perimenopausa poden facer que estes tests enganen."
           }
         }
       }

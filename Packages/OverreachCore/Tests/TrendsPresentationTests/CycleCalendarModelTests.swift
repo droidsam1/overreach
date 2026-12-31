@@ -76,6 +76,44 @@ struct CycleCalendarModelTests {
         #expect(try screen(model).days.filter(\.isPeriod).map(\.id) == [cycleDay(33)])
     }
 
+    private func positiveTest(_ daysAgo: Int) -> CycleDayLog {
+        CycleDayLog(day: cycleDay(daysAgo), lhTest: .positive)
+    }
+
+    @Test func aPositiveTestMarksFertileDaysWithEveryWarning() async throws {
+        let screen = try screen(await model(threeCycles + [positiveTest(0)]))
+        let fertile = screen.days.filter(\.isFertile)
+        #expect(fertile.map(\.id) == [cycleDay(0), cycleDay(-1), cycleDay(-2)])
+        #expect(fertile.allSatisfy { $0.accessibilityLabel.contains("Likely fertile") })
+        #expect(screen.agendaDays.contains { $0.id == cycleDay(-2) })
+        #expect(screen.fertile?.warnings.count == 3)
+        #expect(screen.fertile?.evidence == "Evidence: limited evidence")
+    }
+
+    @Test func laterTheWindowReadsAsMayHaveBeenFertile() async throws {
+        let screen = try screen(await model(threeCycles + [positiveTest(3)]))
+        #expect(screen.days.filter(\.isFertile).map(\.id) == (1...8).reversed().map { cycleDay($0) })
+        #expect(screen.fertile?.title.hasPrefix("May have been fertile") == true)
+    }
+
+    @Test func datesAloneMarkNoFertileDay() async throws {
+        let screen = try screen(await model(threeCycles))
+        #expect(screen.fertile == nil && screen.days.allSatisfy { !$0.isFertile })
+    }
+
+    @Test func misleadingTestsShowTheNoteAndNoDay() async throws {
+        let logs = [positiveTest(3), CycleDayLog(day: cycleDay(2), lhTest: .negative), positiveTest(1)]
+        let screen = try screen(await model(threeCycles + logs))
+        #expect(screen.fertile != nil && screen.fertile?.days == nil)
+        #expect(screen.days.allSatisfy { !$0.isFertile })
+    }
+
+    @Test func noWindowOnHormonalContraception() async throws {
+        let profile = cycleProfile(.hormonalContraception)
+        let screen = try screen(await model(threeCycles + [positiveTest(0)], profile: profile))
+        #expect(screen.fertile == nil)
+    }
+
     @Test func trackingOffShowsNothing() async {
         #expect(await model(threeCycles, profile: cycleProfile(.off)).state == .trackingOff)
     }

@@ -36,6 +36,8 @@ public final class CycleModel {
         /// 1 = first day of the latest period. Natural cycle only.
         public let cycleDay: Int?
         public let phase: Phase?
+        /// Only with a positive LH test logged in the current cycle.
+        public let fertile: CycleFertility?
         /// Natural cycle only.
         public let nextPeriod: NextPeriod?
         /// The only summary on hormonal contraception, with today's symptoms.
@@ -155,6 +157,7 @@ public final class CycleModel {
             showsFirstUse: natural && record.reading.isComplete && history.events.isEmpty,
             cycleDay: estimate?.cycleDay,
             phase: shown.flatMap { phase($0) },
+            fertile: CycleFertility(record, history: history, dates: dates, calendar: calendar),
             nextPeriod: natural ? nextPeriod(record, history: history, dates: dates) : nil,
             lastBleeding: record.reading.isComplete
                 ? lastBleeding.map { L10n.format("Last bleeding: {1}", dates($0)) } : nil,
