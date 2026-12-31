@@ -363,3 +363,13 @@ They do not change DeloadAdvisor, infer recovery or establish a typical physiolo
 The existing [deload evidence](../evidence.md#deload-follow-through--heuristic) includes
 the survey and cessation trial limitations. Derived summaries remain local and are recomputed
 from current records.
+
+
+### Weekly cost of a proposed move
+
+The replanner compares feasible slots using the declared session priority, required work displaced,
+and compatibility with the next key session. It reports displaced run minutes when known and retains
+unknown durations as unknown. Equal costs use the earliest date. Races and existing spacing rules
+remain constraints, and no move is accepted automatically. These are scheduling heuristics.
+For equally ranked slots, matching historical groups can be included as context. Planned sessions have no
+confirmed order or interval, so observations cannot establish a personal timing rule for a proposed slot. See [ADR-0058](../adr/0058-personal-run-hrv-patterns.md).

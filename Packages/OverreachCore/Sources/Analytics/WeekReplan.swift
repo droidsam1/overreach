@@ -55,6 +55,8 @@ public enum WeekReplanner {
         public var effortReports: [RunEffortReport]
         public var routines: [Routine]
         public var exercises: [Exercise]
+        /// Optional local matched observations, used only to describe otherwise tied feasible slots.
+        public var pairingHistory: [RunLiftPairingComparison.GroupResult]
         /// The readiness light of recent days, today included when known.
         public var readiness: [CalendarDay: ReadinessLevel]
         /// Days the athlete checked in as sick.
@@ -68,8 +70,9 @@ public enum WeekReplanner {
             goal: TrainingGoal, sessions: [StrengthSession] = [], recordedRuns: [RunActivity] = [],
             readiness: [CalendarDay: ReadinessLevel] = [:], sickDays: Set<CalendarDay> = [], lifeStress: Bool = false,
             unavailableDays: Set<CalendarDay> = [], routines: [Routine] = [], exercises: [Exercise] = [],
-            effortReports: [RunEffortReport] = []
+            effortReports: [RunEffortReport] = [], pairingHistory: [RunLiftPairingComparison.GroupResult] = []
         ) {
+            self.pairingHistory = pairingHistory
             self.routines = routines
             self.exercises = exercises
             self.goal = goal
@@ -140,6 +143,8 @@ public enum WeekReplanner {
     }
 
     public struct Proposal: Hashable, Sendable {
+        public let pairingContexts: [PairingContext]
+        public let moveCosts: [MoveCost]
         public let effortReviews: [EffortReview]
         public var requiresEasierChoice: Bool { effortReviews.contains { $0.needsEasierReview } }
 
@@ -240,7 +245,9 @@ public enum WeekReplanner {
         }
         guard !plan.changes.isEmpty || constrained else { return nil }
         return Proposal(
-            effortReviews: plan.effortReviews, triggers: plan.triggers, changes: plan.changes,
+            pairingContexts: plan.pairingContexts, moveCosts: plan.finalizedMoveCosts(),
+            effortReviews: plan.effortReviews,
+            triggers: plan.triggers, changes: plan.changes,
             reasons: plan.reasons, notMadeUp: plan.notMadeUp,
             runs: plan.goal.scheduledRuns, strength: plan.goal.scheduledStrength, pairings: plan.plannedPairings()
         )

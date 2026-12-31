@@ -1347,6 +1347,15 @@ re-plans a whole hybrid week, and none uses a traffic-light streak, so the strea
 30-minute cap are product defaults (`WeekReplanner.Settings`).
 Refs: [Düking et al. 2021](https://doi.org/10.1016/j.jsams.2021.04.012) ·
 [Manresa-Rocamora et al. 2021](https://doi.org/10.3390/ijerph181910299). Reviewed 2026-12-08.
+**Weekly move costs (#1025).** Among feasible slots, prefer less displaced required work, treating unknown
+duration conservatively. Then compare next-key compatibility and demanding sessions on consecutive days.
+Equal costs use the earliest date. This ordering is a product heuristic. Concurrent-training research does
+not validate these tie-breakers or establish a personal wait time. The systematic review by Schumann et al.
+found greater attenuation of explosive strength in same-session training, with uncertainty across
+other outcomes. The 2026 umbrella review reports no significant sequence effect overall.
+[Schumann et al.](https://pubmed.ncbi.nlm.nih.gov/34757594/) ·
+[Umbrella review](https://pubmed.ncbi.nlm.nih.gov/41762427/). Matched historical pairings provide
+context only when feasible slots tie. Planned order and interval remain unknown. Reviewed 2026-12-31.
 **Race-week effort review (#961).** Compare proposed quality sessions with recorded runs in the last
 28 days with athlete-reported RPE of at least 7 and at least the proposed duration. Comparable effort
 must be within the last 7 days to support an unchanged race-week move. Whole-session
