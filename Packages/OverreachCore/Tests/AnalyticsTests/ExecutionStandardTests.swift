@@ -113,4 +113,31 @@ struct ExecutionStandardTests {
         #expect(StallDetection.facts(history: history, settings: settings)?.misses
             == StallDetection.facts(history: reference, settings: settings)?.misses)
     }
+    @Test func legacyRecordsKeepTheirPreviousEligibility() {
+        let set = WorkoutSet(weightKg: 100, reps: 8)
+        var final = session([set], day: 0)
+        final.entries[0].countsForProgression = false
+        final.entries[0].equipmentAdjustedTarget = RecordedExerciseTarget(
+            sets: [], unavailableSetIndices: [], differentEquipment: true
+        )
+        let raw = StrengthPerformance.recordedSets(in: [final], through: final.startedAt.addingTimeInterval(60))
+        #expect(StrengthPerformance.record(in: raw, matching: .heaviestLoad)?.setID == set.id)
+    }
+
+    @Test func unadjustedStallStillCountsMissedComparableSibling() {
+        let settings = ProgressionSettings(scheme: .linearLoad(sets: 2, reps: 8, targetRPE: 8), incrementKg: 2.5)
+        let baseline = (0..<5).map { day in
+            session([WorkoutSet(weightKg: 100, reps: 8, rpe: 8),
+                     WorkoutSet(weightKg: 100, reps: 8, rpe: 8)], day: day)
+        }
+        let changed = WorkoutSet(weightKg: 120, reps: 8, rpe: 8, differentExecutionStandard: true)
+        let missed = WorkoutSet(weightKg: 102.5, reps: 6, rpe: 8)
+        var final = session([missed, changed], day: 5)
+        var recorded = RecordedExerciseTarget(sets: [], unavailableSetIndices: [])
+        recorded.performedSetIDs = [0: changed.id, 1: missed.id]
+        final.entries[0].recordedStrengthTarget = recorded
+        let history = ExerciseExposure.history(of: lift.id, in: baseline + [final])
+        #expect(ExposureIndex(sessions: baseline + [final]).progressionExposures(of: lift.id) == history)
+        #expect(StallDetection.facts(history: history, settings: settings)?.lastShortfall == 2)
+    }
 }

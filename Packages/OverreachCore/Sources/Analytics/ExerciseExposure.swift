@@ -8,6 +8,7 @@ public struct ExerciseExposure: Hashable, Sendable {
     let hasExcludedExecution: Bool
     /// Rep sets before execution filtering, preserving prescription positions.
     let originalRepSets: [WorkoutSet]
+    let performedSetIDs: [Int: UUID]?
     let adjustedTargets: [RecordedExerciseTarget]
     /// The highest effort the recorded prescriptions asked for, when the session kept them.
     private(set) var prescribedRPE: Double?
@@ -18,10 +19,12 @@ public struct ExerciseExposure: Hashable, Sendable {
     var usesDifferentEquipment: Bool { adjustedTargets.contains(where: \.differentEquipment) }
 
     public init(
-        date: Date, sets: [WorkoutSet], adjustedTargets: [RecordedExerciseTarget] = [], comparableOnly: Bool = true
+        date: Date, sets: [WorkoutSet], adjustedTargets: [RecordedExerciseTarget] = [], comparableOnly: Bool = true,
+        performedSetIDs: [Int: UUID]? = nil
     ) {
         self.date = date
         self.adjustedTargets = adjustedTargets
+        self.performedSetIDs = performedSetIDs
         self.originalRepSets = sets.filter { ($0.kind == .working || $0.kind == .failure) && ($0.reps ?? 0) > 0 }
         self.hasExcludedExecution = sets.contains { !$0.hasComparableExecution
             && ($0.kind == .working || $0.kind == .failure) && ($0.reps ?? 0) > 0 }
@@ -40,7 +43,8 @@ public struct ExerciseExposure: Hashable, Sendable {
             let entries = session.entries.filter { $0.exerciseID == exerciseID && $0.countsForProgression }
             var exposure = ExerciseExposure(
                 date: session.startedAt, sets: entries.flatMap(\.sets),
-                adjustedTargets: entries.compactMap(\.targetForStallReview)
+                adjustedTargets: entries.compactMap(\.targetForStallReview),
+                performedSetIDs: entries.count == 1 ? entries.first?.recordedStrengthTarget?.performedSetIDs : nil
             )
             if !exposure.sets.isEmpty {
                 exposure.prescribedRPE = entries.compactMap(\.recordedStrengthTarget)

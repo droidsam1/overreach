@@ -134,8 +134,26 @@ public enum StallDetection {
             let comparable: ExerciseExposure
             switch exposure.adjustedTargets.count {
             case 0:
-                target = ProgressionTargets.next(history: Array(history[..<index]), settings: settings)
-                comparable = exposure
+                let prescribed = ProgressionTargets.next(history: Array(history[..<index]), settings: settings)
+                guard exposure.hasExcludedExecution else {
+                    target = prescribed
+                    comparable = exposure
+                    break
+                }
+                let matches = prescribed.sets.enumerated().compactMap { position, planned
+                    -> (PlannedSet, WorkoutSet?)? in
+                    let actual: WorkoutSet?
+                    if let links = exposure.performedSetIDs {
+                        actual = exposure.originalRepSets.first { $0.id == links[position] }
+                    } else {
+                        actual = exposure.originalRepSets.indices.contains(position)
+                            ? exposure.originalRepSets[position] : nil
+                    }
+                    guard actual?.hasComparableExecution != false else { return nil }
+                    return (planned, actual)
+                }
+                target = ExerciseTarget(sets: matches.map { $0.0 }, reasons: prescribed.reasons)
+                comparable = ExerciseExposure(date: exposure.date, sets: matches.compactMap { $0.1 })
             case 1:
                 let recorded = exposure.adjustedTargets[0]
                 let unavailable = Set(recorded.unavailableSetIndices)
