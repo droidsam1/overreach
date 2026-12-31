@@ -57,4 +57,21 @@ struct DeloadReturnComparisonTests {
         #expect(compare([record(35)], []).isEmpty)
         #expect(compare([record(35)], [session(34, reps: 8), session(43, reps: 9)]).isEmpty)
     }
+
+    @Test func reducedTargetsRequireAValidLinkedLoggedSet() {
+        let baseline = session(34, reps: 8)
+        let full = session(43, reps: 9)
+        var reduced = session(36, reps: 5, reduced: true)
+        reduced.entries[0].recordedStrengthTarget?.performedSetIDs = [0: UUID()]
+        #expect(compare([record(35)], [baseline, reduced, full]).isEmpty)
+        let setID = reduced.entries[0].sets[0].id
+        reduced.entries[0].recordedStrengthTarget?.performedSetIDs = [0: setID]
+        reduced.entries[0].sets[0].reps = nil
+        #expect(compare([record(35)], [baseline, reduced, full]).isEmpty)
+        reduced.entries[0].sets[0].reps = 5
+        reduced.entries[0].sets[0].weightKg = nil
+        #expect(compare([record(35)], [baseline, reduced, full]).isEmpty)
+        reduced.entries[0].sets[0].weightKg = 60
+        #expect(compare([record(35)], [baseline, reduced, full]).first?.matched == 1)
+    }
 }

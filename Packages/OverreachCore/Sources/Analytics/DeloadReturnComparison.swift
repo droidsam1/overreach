@@ -95,10 +95,7 @@ public enum DeloadReturnComparison {
             let next = after.first { fullCandidate(id, in: $0) }.flatMap { exposure(id, in: $0) }
             guard reduced.contains(where: { session in
                 guard session.source == baseline.session.source, session.rotationCap == nil else { return false }
-                return session.entries.contains {
-                    $0.exerciseID == id && $0.targetForReview?.isReducedDay == true
-                        && $0.targetForReview?.differentEquipment == false && $0.sets.contains(where: \.isWorking)
-                }
+                return session.entries.contains { $0.exerciseID == id && loggedReducedExposure($0) }
             }) else { continue }
             var count = counts[id, default: Counts()]
             if let next, baseline.session.source == next.session.source,
@@ -121,6 +118,23 @@ public enum DeloadReturnComparison {
         }
     }
 
+    private static func loggedReducedExposure(_ entry: ExerciseEntry) -> Bool {
+        guard let target = entry.targetForReview, target.isReducedDay == true,
+              !target.differentEquipment else { return false }
+        let working = entry.sets.filter(\.isWorking)
+        return target.sets.enumerated().contains { index, prescription in
+            guard !target.unavailableSetIndices.contains(index) else { return false }
+            let set: WorkoutSet?
+            if let links = target.performedSetIDs {
+                set = working.first { $0.id == links[index] }
+            } else {
+                set = working.indices.contains(index) ? working[index] : nil
+            }
+            guard let set, let reps = set.reps, reps > 0 else { return false }
+            if let weight = set.weightKg { return weight.isFinite && weight >= 0 }
+            return prescription.weightKg == nil
+        }
+    }
     private static func overlaps(_ index: Int, context: Context) -> Bool {
         let record = context.accepted[index]
         let end = record.start.adding(days: record.days, calendar: context.calendar)
