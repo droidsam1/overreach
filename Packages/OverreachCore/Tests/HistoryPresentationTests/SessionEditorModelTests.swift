@@ -74,6 +74,19 @@ struct SessionEditorModelTests {
         try await store.sessions(from: .distantPast, to: .distantFuture)
     }
 
+    @Test func historyEditPreservesAndEditsExecutionStandard() async throws {
+        var session = lowerA()
+        session.entries[0].sets[1].differentExecutionStandard = true
+        let (editor, store) = makeEditor(session)
+        editor.draft.entries[0].sets[2].differentExecutionStandard = false
+        editor.draft.entries[0].sets[1].reps = 6
+        _ = try #require(await editor.save())
+        let saved = try #require(await stored(store).first)
+        #expect(saved.entries[0].sets[1].differentExecutionStandard == true)
+        #expect(saved.entries[0].sets[1].reps == 6)
+        #expect(saved.entries[0].sets[2].differentExecutionStandard == false)
+    }
+
     @Test func removingAnExerciseRemovesItsSuggestionRecords() async throws {
         var session = lowerA()
         let entries = session.entries.map(\.id)
