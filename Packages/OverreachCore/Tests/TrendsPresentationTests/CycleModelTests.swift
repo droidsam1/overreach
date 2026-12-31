@@ -85,6 +85,12 @@ struct CycleModelTests {
         #expect(screen.notice == "On hormonal contraception only bleeding and symptoms are shown.")
     }
 
+    @Test func spottingCountsAsTheLastBleeding() async throws {
+        let spotting = CycleDayLog(day: cycleToday, flow: .spotting)
+        let screen = try await screen([periodStart(40), spotting], profile: cycleProfile(.hormonalContraception))
+        #expect(screen.lastBleeding == "Last bleeding: Nov 21, 2026")
+    }
+
     @Test func urgentAndDiscussionNotesComeWithTheirEvidence() async throws {
         let today = CycleDayLog(day: cycleToday, bleedingSigns: [.soakingHourly, .largeClots, .flooding])
         let screen = try await screen([today])

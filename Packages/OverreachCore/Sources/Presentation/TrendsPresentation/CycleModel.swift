@@ -115,13 +115,16 @@ public final class CycleModel {
         // The estimator counts every length: with one the range leaves out, only an observed period is shown.
         let agrees = history.recent.allSatisfy(\.isUsable)
         let shown = estimate.flatMap { agrees || $0.phase == .menstrual ? $0 : nil }
+        // Spotting is bleeding too, though it is not a period day.
+        let spotting = history.logs.filter { $0.flow == .spotting }.map(\.day)
+        let lastBleeding = (history.events.map(\.day) + spotting).max()
         return Screen(
             mode: record.profile.cycleTracking,
             cycleDay: estimate?.cycleDay,
             phase: shown.flatMap { phase($0) },
             nextPeriod: natural ? nextPeriod(record, history: history, dates: dates) : nil,
             lastBleeding: record.reading.isComplete
-                ? history.events.last.map { L10n.format("Last bleeding: {1}", dates($0.day)) } : nil,
+                ? lastBleeding.map { L10n.format("Last bleeding: {1}", dates($0)) } : nil,
             todaySymptoms: symptoms(todayLog?.symptoms),
             notice: notice(record),
             urgentTitle: urgent.isEmpty ? nil : L10n.text("Seek care now"),
