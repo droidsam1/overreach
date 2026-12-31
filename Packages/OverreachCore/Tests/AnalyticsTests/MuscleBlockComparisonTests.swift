@@ -96,4 +96,16 @@ struct MuscleBlockComparisonTests {
         if case .unavailable(.invalidPeriod) = evaluate(sessions, second: block(1)) {
         } else { Issue.record("Expected overlapping blocks rejected") }
     }
+    @Test func rejectsDuplicateSessionIDsAcrossBlocks() {
+        let first = session(0, reps: 8)
+        let later = session(2, reps: 10)
+        let duplicate = StrengthSession(
+            id: first.id, name: later.name, startedAt: later.startedAt,
+            endedAt: later.endedAt, entries: later.entries
+        )
+        let result = evaluate([first, session(1, reps: 8), duplicate, session(3, reps: 10)])
+        if case .unavailable(.ambiguousMapping) = result {} else {
+            Issue.record("Expected duplicate IDs to make the comparison ambiguous")
+        }
+    }
 }

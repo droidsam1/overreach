@@ -138,6 +138,7 @@ public enum MuscleBlockComparison {
             session.isCompleted(through: now) && (session.endedAt.map { $0 >= session.startedAt } ?? true)
         })
         else { return .unavailable(.incompleteCoverage) }
+        guard Set(inPeriods.map(\.id)).count == inPeriods.count else { return .unavailable(.ambiguousMapping) }
         let completed = ExposureIndex(sessions: inPeriods).sessions
         let sets = StrengthPerformance.recordedSets(in: completed, through: now)
         let left = summarize(first, end: firstEnd, query: query, sessions: completed, sets: sets)
