@@ -23,20 +23,18 @@ enum CyclePhaseGuide {
         let text: String
         switch phase {
         case .menstrual:
-            // Moderate for the symptoms only (S10).
-            return CyclePhaseGuideModel.Entry(
-                text: L10n.text(
-                    "Some people have cramps, tiredness or heavy legs; others notice nothing. Train by how you feel."
-                ),
-                evidence: L10n.format("{1} (symptoms)", guidance(.moderate).level.displayName)
+            // "Train by how you feel" is a coaching heuristic, not a tested rule.
+            text = L10n.text(
+                "Some people have cramps, tiredness or heavy legs; others notice nothing. Train by how you feel."
             )
         case .follicular:
             text = L10n.text("On average, strength and endurance differ little or not at all from other phases.")
         case .ovulatory:
             text = L10n.text("A date estimate cannot tell when ovulation happens. No training change is supported.")
         case .luteal:
+            // "May feel warmer" is inferred from core temperature; no study here measured the sensation.
             text = L10n.text(
-                "Temperature and breathing rate can be a bit higher. The same effort may feel warmer in the heat."
+                "Temperature and breathing can be a bit higher. The same effort may feel warmer in the heat."
             )
         case .lateLuteal:
             text = L10n.text(

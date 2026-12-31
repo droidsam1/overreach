@@ -260,10 +260,10 @@ estimated `CyclePhase` selects: `menstrual` Period, `follicular` Before ovulatio
 
 | Phase | Text | Level |
 | --- | --- | --- |
-| Period | Some people have cramps, tiredness or heavy legs; others notice nothing. Train by how you feel. | moderate (symptoms) |
+| Period | Some people have cramps, tiredness or heavy legs; others notice nothing. Train by how you feel. | limited |
 | Before ovulation | On average, strength and endurance differ little or not at all from other phases. | limited |
 | Around ovulation | A date estimate cannot tell when ovulation happens. No training change is supported. | limited |
-| Early luteal | Temperature and breathing rate can be a bit higher. The same effort may feel warmer in the heat. | limited |
+| Early luteal | Temperature and breathing can be a bit higher. The same effort may feel warmer in the heat. | limited |
 | Days before the period | Some people notice bloating, mood changes or tiredness. Nothing says you will have a bad day. | limited |
 
 | Outcome row | Text | Level |

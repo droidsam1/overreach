@@ -38360,19 +38360,19 @@
         }
       }
     },
-    "Temperature and breathing rate can be a bit higher. The same effort may feel warmer in the heat.": {
+    "Temperature and breathing can be a bit higher. The same effort may feel warmer in the heat.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La temperatura y la frecuencia respiratoria pueden ser algo más altas. Con calor, el mismo esfuerzo puede dar más sensación de calor."
+            "value": "La temperatura y la ventilación pueden ser algo más altas. Con calor, el mismo esfuerzo puede dar más sensación de calor."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "A temperatura e a frecuencia respiratoria poden ser algo máis altas. Con calor, o mesmo esforzo pode dar máis sensación de calor."
+            "value": "A temperatura e a ventilación poden ser algo máis altas. Con calor, o mesmo esforzo pode dar máis sensación de calor."
           }
         }
       }
@@ -48369,23 +48369,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "camiña {1} km"
-          }
-        }
-      }
-    },
-    "{1} (symptoms)": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{1} (síntomas)"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{1} (síntomas)"
           }
         }
       }

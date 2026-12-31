@@ -40,7 +40,11 @@ public final class CyclePhaseGuideModel {
     /// Today's estimate. Never around ovulation: a date estimate cannot place it.
     private let estimated: CyclePhase?
 
-    init(estimated: CyclePhase?) {
+    /// Why today's estimate is only a rough one.
+    private let caveats: [String]
+
+    init(estimated: CyclePhase?, caveats: [String] = []) {
+        self.caveats = caveats
         let estimate = estimated == .ovulatory || estimated == .unknown ? nil : estimated
         self.estimated = estimate
         selection = estimate
@@ -60,6 +64,9 @@ public final class CyclePhaseGuideModel {
             ? L10n.text("Today's estimated phase, counted from your period dates.") : nil
     }
 
+    /// Shown with the note, as on the Cycle card.
+    public var estimateCaveats: [String] { estimateNote == nil ? [] : caveats }
+
     public var outcomes: [Outcome] { CyclePhaseGuide.outcomes }
     public var sources: [Source] { CyclePhaseGuide.sources }
     public var disclaimer: String { HealthAdviceText.disclaimer }
@@ -69,6 +76,6 @@ extension CycleModel {
     /// `nil` outside a natural cycle and while care is needed now: the texts speak of ovulation and of training.
     public func phaseGuideModel() -> CyclePhaseGuideModel? {
         guard case .ready(let screen) = state, screen.showsPhaseGuide else { return nil }
-        return CyclePhaseGuideModel(estimated: screen.phase?.phase)
+        return CyclePhaseGuideModel(estimated: screen.phase?.phase, caveats: screen.phase?.caveats ?? [])
     }
 }

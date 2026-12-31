@@ -53,9 +53,11 @@ struct CyclePhaseGuideView: View {
                     }
                 }
                 .pickerStyle(.menu)
+                .accessibilityIdentifier("cycle.phase.picker")
                 if let note = model.estimateNote {
                     Text(note).font(.footnote).foregroundStyle(.secondary)
                 }
+                ForEach(model.estimateCaveats, id: \.self) { Text($0).font(.footnote).foregroundStyle(.secondary) }
                 if let description = model.description {
                     VStack(alignment: .leading, spacing: Spacing.xSmall) {
                         Text(description.text)

@@ -30,6 +30,20 @@ struct CyclePhaseGuideTests {
         #expect(model.estimateNote == nil)
     }
 
+    @Test func theLutealTextSpeaksOfBreathingNotItsRate() {
+        #expect(
+            CyclePhaseGuideModel(estimated: .luteal).description?.text
+                == "Temperature and breathing can be a bit higher. The same effort may feel warmer in the heat."
+        )
+    }
+
+    @Test func theEstimateCarriesItsCaveatsOnlyWhileItIsRead() async {
+        let model = await guide([periodStart(10)])
+        #expect(model?.estimateCaveats == ["Based on a 28-day cycle until two complete cycles are logged."])
+        model?.selection = .ovulatory
+        #expect(model?.estimateCaveats == [])
+    }
+
     @Test func everyTextStatesItsEvidenceLevel() {
         let model = CyclePhaseGuideModel(estimated: nil)
         let descriptions = model.options.map { option -> String? in
@@ -38,7 +52,7 @@ struct CyclePhaseGuideTests {
         }
         let limited = EvidenceLevel.limited.displayName
         let moderate = EvidenceLevel.moderate.displayName
-        #expect(descriptions == ["\(moderate) (symptoms)", limited, limited, limited, limited])
+        #expect(descriptions == Array(repeating: limited, count: 5))
         #expect(model.outcomes.map(\.id) == [.strength, .effort, .running, .recovery])
         #expect(model.outcomes.map(\.entry.evidence) == [limited, limited, limited, moderate])
         #expect(model.sources.count == 10)
@@ -69,9 +83,23 @@ struct CyclePhaseGuideTests {
         #expect(model?.selection == nil)
     }
 
-    @Test(arguments: [CycleTrackingMode.hormonalContraception, .pregnancy, .postpartum, .off])
+    @Test(arguments: [CycleTrackingMode.hormonalContraception, .menopause, .pregnancy, .postpartum, .off])
     func thereAreNoPhaseTextsOutsideANaturalCycle(mode: CycleTrackingMode) async {
         #expect(await guide(profile: cycleProfile(mode)) == nil)
+    }
+
+    @Test func thereAreNoPhaseTextsWithThePregnancyOrBreastfeedingToggle() async {
+        var profile = cycleProfile()
+        profile.fuellingContext = FuellingContextSettings()
+        profile.fuellingContext?.pregnancyOrBreastfeeding = true
+        #expect(await guide(profile: profile) == nil)
+    }
+
+    /// A probably missed log hides the estimate on the Cycle card, so nothing is selected here either.
+    @Test func aLeftOutCycleLeavesNothingSelected() async {
+        let model = await guide([periodStart(114), periodStart(86), periodStart(38), periodStart(10)])
+        #expect(model != nil)
+        #expect(model?.selection == nil)
     }
 
     @Test func thereAreNoPhaseTextsWhileCareIsNeededNow() async {
