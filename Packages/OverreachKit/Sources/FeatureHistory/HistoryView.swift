@@ -370,7 +370,7 @@ public struct SessionDetailView: View {
                         Text(notes).font(.subheadline).foregroundStyle(.primary)
                     }
                     if !entry.countsForProgression {
-                        InlineNotice(Text("Unfinished: not counted for progression"), tone: .caution)
+                        InlineNotice(Text("Not counted for progression"), tone: .caution)
                     }
                 }
             }

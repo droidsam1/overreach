@@ -94,6 +94,31 @@ public enum MuscleSetPreview {
         return .preview(choice, weeks: result)
     }
 
+    /// Validate every required routine before projecting any weekly volume.
+    public static func supportsRoutine(
+        _ routine: Routine, exercises: [UUID: Exercise], settings: [UUID: ProgressionSettings]
+    ) -> Bool {
+        guard routine.effectiveKind == .strength, !routine.exerciseIDs.isEmpty, routine.holds.isEmpty
+        else { return false }
+        return routine.exerciseIDs.allSatisfy { id in
+            guard let exercise = exercises[id], supports(exercise) else { return false }
+            let config = ProgressionTargets.settings(
+                for: exercise, stored: settings[id], focus: settings[id]?.focus ?? routine.focus,
+                prescription: routine.prescription(for: id)
+            )
+            return (1...20).contains(config.scheme.sets)
+        }
+    }
+
+static func supports(_ exercise: Exercise) -> Bool {
+        guard let profile = exercise.effectiveProgressionProfile else { return false }
+        switch profile {
+        case .primary, .deadlift, .compound, .unilateral, .bodyweightStrength, .bodyweightAccessory,
+             .assistedBodyweight, .isolation, .highRepAccessory, .dynamicCore: return true
+        case .isometric, .power, .conditioning: return false
+        }
+    }
+
     private struct Experiment {
         let plan: Plan
         let nomination: (routine: UUID, exercise: UUID)
@@ -106,7 +131,7 @@ public enum MuscleSetPreview {
         var valid: Bool {
             guard plan.settings != nil, plan.block.weekAdjustments.isEmpty,
                   let exercise, !exercise.needsMuscleMapping, !exercise.primaryMuscles.isEmpty,
-                  Self.supports(exercise),
+                  MuscleSetPreview.supports(exercise),
                   exercise.primaryMuscles.union(exercise.secondaryMuscles).allSatisfy({ !$0.isLegacyAggregate }),
                   let routine, routine.holds.isEmpty,
                   routine.exerciseIDs.filter({ $0 == nomination.exercise }).count == 1,
@@ -121,26 +146,10 @@ public enum MuscleSetPreview {
         }
 
         func validRoutine(_ id: UUID) -> Bool {
-            guard let item = plan.routines.first(where: { $0.id == id }), item.effectiveKind == .strength
-            else { return false }
-            guard let settings = plan.settings, !item.exerciseIDs.isEmpty, item.holds.isEmpty else { return false }
-            return item.exerciseIDs.allSatisfy { id in
-                guard let exercise = plan.exercises[id], Self.supports(exercise) else { return false }
-                let config = ProgressionTargets.settings(
-                    for: exercise, stored: settings[id], focus: settings[id]?.focus ?? item.focus,
-                    prescription: item.prescription(for: id)
-                )
-                return (1...20).contains(config.scheme.sets)
+            guard let routine = plan.routines.first(where: { $0.id == id }), let settings = plan.settings else {
+                return false
             }
-        }
-
-        static func supports(_ exercise: Exercise) -> Bool {
-            guard let profile = exercise.effectiveProgressionProfile else { return false }
-            switch profile {
-            case .primary, .deadlift, .compound, .unilateral, .bodyweightStrength, .bodyweightAccessory,
-                 .assistedBodyweight, .isolation, .highRepAccessory, .dynamicCore: return true
-            case .isometric, .power, .conditioning: return false
-            }
+            return MuscleSetPreview.supportsRoutine(routine, exercises: plan.exercises, settings: settings)
         }
 
         func permitsWindow(_ weeks: ClosedRange<Int>) -> Bool {

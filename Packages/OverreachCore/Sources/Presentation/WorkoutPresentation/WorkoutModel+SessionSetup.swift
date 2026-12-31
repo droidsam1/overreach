@@ -111,11 +111,12 @@ extension WorkoutModel {
         preparedCycleOption = await chosenCycleOption(for: routine, now: now)
         let sessions = await recentSessions(now: now)
         let cap = rotationCap?.maximumRPE ?? rotationRPECap
-        let dose = adaptedDose(for: routine, returnAfterBreakDays: returnAfterBreakDays)
+        let dose = adaptedDose(for: routine, returnAfterBreakDays: returnAfterBreakDays,
+                               offerLightChoice: offerLightChoice)
         // A planned variant is offered against the base routine (ADR-0064); everything else keeps the week's dose.
         let originalDose: WorkoutDose = if case .variant = dose { .original } else { currentDose }
         let original = await prepareRoutine(routine, dose: originalDose, cap: cap, sessions: sessions, now: now)
-        if offerLightChoice, dose == nil {
+        if offerLightChoice, dose == nil, !currentDose.isReduced {
             let lightCap = min(cap ?? 6, 6)
             let light = await prepareRoutine(routine, dose: originalDose,
                                              cap: lightCap, sessions: sessions, now: now, scaleLightLoad: true)
@@ -171,9 +172,13 @@ extension WorkoutModel {
         )
     }
 
-    private func adaptedDose(for routine: Routine, returnAfterBreakDays: Int?) -> WorkoutDose? {
+    private func adaptedDose(
+        for routine: Routine, returnAfterBreakDays: Int?, offerLightChoice: Bool
+    ) -> WorkoutDose? {
         guard routine.effectiveKind == .strength else { return nil }
-        if let variant = AdaptedRoutineTargets.variant(in: plannedWeek?.adjustment, routineID: routine.id) {
+        let allowTrial = deloadPlan == nil && returnAfterBreakDays == nil && !offerLightChoice
+        if let variant = AdaptedRoutineTargets.variant(in: plannedWeek?.adjustment, routineID: routine.id,
+                                                       allowVolumeTrial: allowTrial) {
             return .variant(variant)
         }
         // The caller's days can be stale: never offer the return session over a week that already reduces.

@@ -269,6 +269,8 @@ extension SessionReport {
             lines.append(L10n.text("Effort-capped session: not used for regular progression."))
         case .differentExecutionStandard:
             lines.append(L10n.text("Different execution: not used for regular progression."))
+        case .volumeTrial:
+            lines.append(L10n.text("Volume trial: not used for regular progression."))
         case nil:
             break
         }

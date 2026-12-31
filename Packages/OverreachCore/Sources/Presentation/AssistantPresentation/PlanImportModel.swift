@@ -444,11 +444,7 @@ public final class PlanImportModel {
     }
 
     private func variantPreview(_ variant: TrainingBlock.RoutineVariant, week: Int) -> String {
-        let reason: String = switch variant.reason {
-        case .deload: L10n.text("Deload")
-        case .returnAfterDeload: L10n.text("Return after deload")
-        case .returnAfterBreak: L10n.text("Return after break")
-        }
+        let reason = variant.reason.displayName
         let changes = variant.exercises.map { row in
             var targets: [String] = []
             if row.omitted == true { targets.append(L10n.text("Omitted")) }

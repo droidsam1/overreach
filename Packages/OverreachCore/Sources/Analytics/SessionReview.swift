@@ -28,7 +28,7 @@ public struct ExerciseReview: Hashable, Sendable {
     public let exercise: Exercise
     public let outcome: TargetOutcome
     public enum ProgressionExclusion: Hashable, Sendable {
-        case reducedDay, effortCap, differentExecutionStandard
+        case reducedDay, effortCap, differentExecutionStandard, volumeTrial
     }
     /// Planned lighter work can meet its session target without advancing regular progression.
     public let progressionExclusion: ProgressionExclusion?
@@ -238,6 +238,8 @@ public enum SessionReviewer {
             exclusion = nil
         } else if entry.recordedStrengthTarget?.isReducedDay == true {
             exclusion = .reducedDay
+        } else if entry.recordedStrengthTarget?.isVolumeTrialIncrease == true {
+            exclusion = .volumeTrial
         } else if session.rotationCap?.action == .capped {
             exclusion = .effortCap
         } else {
