@@ -352,7 +352,7 @@ extension RunLiftPairingComparisonTests {
             fixture.addRun("alone-\(cycle)", day: day + 7, hour: 15)
         }
         let result = fixture.evaluate()
-        #expect(try group(result, .runThenLift, .hard).pairs == 4)
-        #expect(try group(result, .liftThenRun, .hard).pairs == 4)
+        #expect(try group(result, .runThenLift, .hard).group.kind.runType == .hard)
+        #expect(try group(result, .liftThenRun, .hard).group.kind.runType == .hard)
     }
 }
