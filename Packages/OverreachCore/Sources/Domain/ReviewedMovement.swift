@@ -4,7 +4,7 @@ import Foundation
 public struct ReviewedMovement: Equatable, Sendable {
     public enum Action: Sendable { case hipExtension, kneeExtension, shoulderHorizontalAdduction, elbowExtension
         case shoulderExtension, scapularRetraction, elbowFlexion }
-    public enum Stability: Sendable { case standingFreeLoad, benchSupported, seatedSupported }
+    public enum Stability: Sendable { case standingFreeLoad, benchSupported, seatedFeetBraced }
     public enum Range: Sendable { case depthDependent, hipHinge, chestToArmExtension, reachToTorso, elbowArc }
     /// Qualitative changes in external joint demand during a conventional repetition.
     public enum Loading: Sendable {
@@ -54,7 +54,7 @@ extension ExerciseCatalog {
             )),
             ("Seated Row (Cable)", ReviewedMovement(
                 actions: [.shoulderExtension, .scapularRetraction, .elbowFlexion], region: nil,
-                stability: .seatedSupported, range: .reachToTorso,
+                stability: .seatedFeetBraced, range: .reachToTorso,
                 loading: .cableDirectionDependent,
                 basis: "joint-actions"
             )),

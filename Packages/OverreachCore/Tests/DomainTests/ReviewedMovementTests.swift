@@ -17,6 +17,13 @@ struct ReviewedMovementTests {
         }
     }
 
+    @Test func rowHasNoAssumedTorsoSupport() throws {
+        let row = try #require(ExerciseCatalog.builtIn.first { $0.name == "Seated Row (Cable)" })
+        let detail = try #require(ExerciseCatalog.reviewedMovement(for: row))
+        #expect(detail.stability == .seatedFeetBraced)
+        #expect(detail.loading == .cableDirectionDependent)
+    }
+
     @Test func unsupportedAndEditedDefinitionsDoNotInheritDetails() throws {
         let bench = try #require(ExerciseCatalog.builtIn.first { $0.name == "Bench Press (Barbell)" })
         var edited = bench
