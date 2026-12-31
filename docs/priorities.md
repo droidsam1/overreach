@@ -34,7 +34,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 38. [#1021](https://github.com/droidsam1/overreach/issues/1021) — Let an athlete try and undo one volume change.
 39. [#1022](https://github.com/droidsam1/overreach/issues/1022) — Review a volume experiment against its original aim.
 43. [#1026](https://github.com/droidsam1/overreach/issues/1026) — Explain hybrid trade-offs before confirming a revised week.
-45. [#1029](https://github.com/droidsam1/overreach/issues/1029) — Give lifters practical technique cues for reviewed exercises.
 46. [#1030](https://github.com/droidsam1/overreach/issues/1030) — Expose the same technique guidance during a set.
 48. [#1032](https://github.com/droidsam1/overreach/issues/1032) — Keep changed technique from driving progression.
 49. [#1033](https://github.com/droidsam1/overreach/issues/1033) — Let athletes mark a changed range of motion in the log.

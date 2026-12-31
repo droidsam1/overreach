@@ -27,6 +27,21 @@ missed optional session is treated as a failed exposure.
 3. **Rule limit.** No direct evidence found for using a fixed percentage drop or exposure count to infer skill regression.
    Missing data remains unknown; optional sessions do not affect adherence or the progression state.
 
+## Exercise technique cues
+
+### `exercise-technique-cues` - heuristic
+
+Reviewed 2026-12-31 for #1029. The six cue sequences describe conventional setups and optional,
+comfortable ranges. They cannot certify form, determine safe loads or prescribe a universal depth.
+Stop with pain and seek qualified advice for persistent symptoms.
+
+The [ROM synthesis](https://pubmed.ncbi.nlm.nih.gov/34170576/) supports considering range in training
+but does not establish a safe range for an individual. The [muscle-length synthesis](https://pubmed.ncbi.nlm.nih.gov/40570881/)
+finds small regional differences and does not justify a universal growth claim. The
+[technique review](https://pmc.ncbi.nlm.nih.gov/articles/PMC10801605/) describes limited direct
+research on specific positioning cues. Exercise-specific wording remains a coaching heuristic.
+No cue predicts hypertrophy or injury prevention.
+
 ## Where to look
 
 Before a rule, search in this order (ADR-0012, ADR-0052) and write down what each step found, including nothing:

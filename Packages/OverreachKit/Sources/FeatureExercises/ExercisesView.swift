@@ -104,6 +104,7 @@ private struct ExerciseRowLink: View {
             }
         }
         .badge(row.sessionCount)
+        .accessibilityIdentifier(ExerciseTechnique.catalogAccessibilityID(model.exercise(id: row.id)?.name ?? row.name))
         .accessibilityValue(row.sessionCountAccessibilityText)
     }
 }
@@ -166,6 +167,26 @@ struct ExerciseEditorView: View {
                 namesSection
             }
             ExerciseArtworkSection(model: model)
+            if let technique = model.technique {
+                Section {
+                    ForEach(Array(technique.cues.enumerated()), id: \.offset) { index, cue in
+                        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                            Text(cue.title).font(.headline)
+                            Text(cue.text).font(.body)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier(ExerciseTechnique.cueAccessibilityID(index))
+                    }
+                    Text(technique.safety)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Text(HealthAdviceText.disclaimer)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } header: {
+                    Text(technique.title)
+                }
+            }
             if !model.suggestions.isEmpty {
                 Section {
                     ForEach(model.suggestions) { suggestion in

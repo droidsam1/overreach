@@ -32,7 +32,11 @@ extension AppContainer {
         if !CommandLine.arguments.contains("-ui-testing-whats-new") {
             status.markReleaseNotesSeen(version: appVersion ?? "")
         }
-        let exercises = ExerciseCatalog.builtIn
+        let exercises = if CommandLine.arguments.contains("-ui-testing-technique") {
+            ExerciseCatalog.builtIn.filter { ["Bench Press (Barbell)", "Bicep Curl (Dumbbell)"].contains($0.name) }
+        } else {
+            ExerciseCatalog.builtIn
+        }
         var profile = AthleteProfile()
         var routines: [Routine] = []
         if CommandLine.arguments.contains("-ui-testing-plan"),
