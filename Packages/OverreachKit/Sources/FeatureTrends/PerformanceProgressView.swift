@@ -188,6 +188,7 @@ public struct PerformanceProgressView<Plan: View>: View {
                         PerformanceSeriesContent(
                             series: result, showsTitle: false, onOpenStrengthSession: onOpenStrengthSession
                         )
+                        MuscleBlockDetail(model: model, lift: lift).id(lift.id)
                     } else {
                         Text("No results in this period").foregroundStyle(.secondary)
                     }
@@ -346,7 +347,7 @@ public struct PerformanceProgressView<Plan: View>: View {
     }
 }
 
-private extension View {
+extension View {
     @ViewBuilder
     func overreachNumberPad() -> some View {
         #if canImport(UIKit)
@@ -459,7 +460,6 @@ private struct PerformanceSeriesContent: View {
         case .upperBound: .triangle
         }
     }
-
     private var chart: some View {
         Chart(series.points) { point in
             let mark = PointMark(
