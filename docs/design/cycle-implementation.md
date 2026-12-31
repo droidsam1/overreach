@@ -298,6 +298,8 @@ its pair matching, 90-day window or same-phase rule.
 
 1. One contrast per complete cycle: mean in window − mean outside, of adjusted values. A cycle without both sides
    is skipped.
+   For patterns, an older cycle length is compared with its neighbours in a 6-length window, up to 3 before it and
+   the rest after (the missed-log rule of S5).
 2. Adjustment before contrasting: least squares of the value, without the window label, on training-block week (or
    whole weeks since the last detected deload, capped at 8), summed session-RPE load of the previous 7 days
    (`Workload`), previous night's sleep (not for sleep), linear day index and, for runs, temperature. Use the residuals. No result if the window label's variance inflation factor on those terms is > 5.

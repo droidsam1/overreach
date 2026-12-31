@@ -5,7 +5,7 @@ import Foundation
 /// other non-bleeding days (`cycle-personal-patterns`, `docs/design/cycle-implementation.md` S11 step 1). It states
 /// no effect and changes no target. Pure functions.
 ///
-/// `observations` gives the session values; the training adjustment (S11 step 2) goes between it and `contrasts`.
+/// `observations` gives the session values; `CycleAdjustment` (S11 step 2) goes between it and `contrasts`.
 public enum CycleContrasts {
     public static let evidence = EvidenceReference(key: "cycle-personal-patterns", level: .heuristic)
     /// Heuristic: the primary window is this many days before the next period.
@@ -107,25 +107,47 @@ public enum CycleContrasts {
         of observations: [Observation], history: CycleHistory, mode: CycleTrackingMode,
         pregnancyOrBreastfeeding: Bool = false, calendar: Calendar = .current
     ) -> [Contrast] {
+        sides(
+            of: observations, history: history, mode: mode,
+            pregnancyOrBreastfeeding: pregnancyOrBreastfeeding, calendar: calendar
+        ).compactMap { sides in
+            guard sides.hasBoth else { return nil }
+            return Contrast(
+                cycleStart: sides.cycle.start, nextStart: sides.cycle.end,
+                value: mean(sides.inside.map(\.value)) - mean(sides.outside.map(\.value)),
+                insideCount: sides.inside.count, outsideCount: sides.outside.count
+            )
+        }
+    }
+
+    /// The observations of one usable complete cycle, split by the window. Bleeding days are on neither side.
+    struct Sides {
+        let cycle: CycleHistory.Length
+        var inside: [Observation] = []
+        var outside: [Observation] = []
+
+        var hasBoth: Bool { !inside.isEmpty && !outside.isEmpty }
+    }
+
+    /// Every usable complete cycle, oldest first; none outside a natural cycle or when paused.
+    static func sides(
+        of observations: [Observation], history: CycleHistory, mode: CycleTrackingMode,
+        pregnancyOrBreastfeeding: Bool, calendar: Calendar
+    ) -> [Sides] {
         guard mode == .naturalCycle, !pregnancyOrBreastfeeding else { return [] }
         let bleeding = Set(history.events.map(\.day))
         let counted = observations.filter { !bleeding.contains($0.day) }
-        return history.patternLengths.filter(\.isUsable).compactMap { cycle in
+        return history.patternLengths.filter(\.isUsable).map { cycle in
             let windowStart = cycle.end.adding(days: -windowDays, calendar: calendar)
-            var inside: [Double] = []
-            var outside: [Double] = []
+            var sides = Sides(cycle: cycle)
             for observation in counted where observation.day >= cycle.start && observation.day < cycle.end {
                 if observation.day >= windowStart {
-                    inside.append(observation.value)
+                    sides.inside.append(observation)
                 } else {
-                    outside.append(observation.value)
+                    sides.outside.append(observation)
                 }
             }
-            guard !inside.isEmpty, !outside.isEmpty else { return nil }
-            return Contrast(
-                cycleStart: cycle.start, nextStart: cycle.end, value: mean(inside) - mean(outside),
-                insideCount: inside.count, outsideCount: outside.count
-            )
+            return sides
         }
     }
 
