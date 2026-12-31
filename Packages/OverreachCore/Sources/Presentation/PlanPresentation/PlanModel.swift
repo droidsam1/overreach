@@ -384,7 +384,8 @@ public final class PlanModel {
         profile = updated
         let profile = profile
         let review = await weekReplanLoader?.weekReplan(
-            profile: profile, now: now, sessions: sessions, runReading: runReading, calendar: calendar
+            profile: profile, now: now, sessions: sessions, runReading: runReading, routines: routines,
+            exercises: catalog, calendar: calendar
         )
         var tracks: [String: RunningTrack] = [:]
         let oldestEffort = CalendarDay(now, calendar: calendar).adding(days: -42, calendar: calendar)

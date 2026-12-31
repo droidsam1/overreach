@@ -165,7 +165,7 @@ public final class TodayModel {
 
     // MARK: Screen state
 
-    public private(set) var weekReplanReason: String?
+    public private(set) var weekReplanPreview: WeekReplanPreview?
     public private(set) var postMarathonReturnAssessment: PostMarathonReturn.Assessment?
 
     public internal(set) var newSectionHints: [String] = []
@@ -336,7 +336,7 @@ public final class TodayModel {
         wearsGarmin = profile?.wearables.contains(.garmin) ?? false
         questionProfile = profile
         readiness = assessment.availableReadiness
-        weekReplanReason = weekReplan.map { WeekReplanText.leadingReason($0.proposal) }
+        weekReplanPreview = makeWeekPreview(weekReplan, routines: snapshot.record.routines)
         postMarathonReturnAssessment = snapshot.postMarathonReturn(profile: profile, now: now, calendar: calendar)
         deloadAdvice = workouts == nil ? nil : assessment.deload.map {
             DeloadAdvice.make(
@@ -378,7 +378,7 @@ public final class TodayModel {
         rotationSummary = nil
         scheduledRunsToday = []
         weekProgress = nil
-        weekReplanReason = nil
+        weekReplanPreview = nil
         strengthTargetMet = false
         calendarWeekStrengthTargetMet = nil
         usualStrengthMinutes = nil

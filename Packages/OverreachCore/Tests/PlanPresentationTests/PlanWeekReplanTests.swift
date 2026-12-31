@@ -76,10 +76,38 @@ struct PlanWeekReplanTests {
         #expect(details.disclaimer == HealthAdviceText.disclaimer)
         #expect(details.effortNotes.contains { $0.contains("unknown") })
         #expect(!details.effortNotes.contains { $0.contains("15 min") })
+        #expect(details.preview.schedule.contains { $0.contains("Easy run") })
+        #expect(details.preview.protectedSessions.contains { $0.contains("Race") })
+        #expect(details.preview.history.isEmpty)
         await model.applyEasierWeekReplan(details)
         #expect(model.profile.goal?.scheduledRuns.first { $0.id == intervals.id }?.purpose == .easy)
         #expect(model.profile.goal?.scheduledRuns.first { $0.id == intervals.id }?.day == day(1))
         #expect(model.profile.goal?.scheduledRuns.first { $0.id == race.id } == race)
+    }
+
+    @Test func strengthFirstPreviewKeepsTheKeyLiftAndMatchesTheSavedMove() async throws {
+        let today = CalendarDay(now, calendar: calendar)
+        func day(_ offset: Int) -> CalendarDay { today.adding(days: offset, calendar: calendar) }
+        let routineID = UUID()
+        let missed = PlannedStrength(day: day(-1), routineID: routineID)
+        let key = PlannedStrength(day: day(2), routineID: UUID())
+        var goal = TrainingGoal(kind: .hybrid, priority: .strength)
+        goal.setStrengthSchedule([missed, key])
+        goal.setRunningSchedule([PlannedRun(day: day(1), purpose: .tempo)])
+        let model = try await loadedModel(goal: goal)
+        let details = try #require(model.weekReplanDetails)
+        let row = try #require(details.changes.first { $0.id == .strength(missed.id) })
+        #expect(details.preview.schedule.count == details.changes.count)
+        #expect(!row.before.isEmpty)
+        await model.applyWeekReplan(details)
+        let saved = try #require(model.profile.goal?.scheduledStrength.first { $0.id == missed.id })
+        #expect(saved.day >= today)
+        #expect(model.profile.goal?.scheduledStrength.first { $0.id == key.id } == key)
+        #expect(details.preview.schedule.contains {
+            $0.contains(saved.day.startDate(in: calendar).formatted(
+                Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).weekday().month().day()
+            ))
+        })
     }
 
     @Test func ordinaryWeekAndOptionalMissHaveNoReview() async throws {

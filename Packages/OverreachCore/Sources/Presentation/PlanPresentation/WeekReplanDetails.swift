@@ -26,8 +26,11 @@ public struct WeekReplanDetails: Sendable {
     public let disclaimer: String?
     public let requiresEasierChoice: Bool
     public let effortNotes: [String]
+    public let preview: WeekReplanPreview
 
     init(review: WeekReplanReview, routines: [Routine], calendar: Calendar) {
+        preview = WeekReplanPreview(proposal: review.proposal, original: review.originalGoal,
+                                    routines: routines, calendar: calendar)
         self.review = review
         let proposal = review.proposal
         requiresEasierChoice = proposal.requiresEasierChoice

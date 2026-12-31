@@ -40,6 +40,9 @@ struct WeekReplanView: View {
             if details.isReadOnly {
                 Text(verbatim: details.leadingReason).foregroundStyle(.secondary)
             }
+            ForEach(Array(details.preview.explanations.enumerated()), id: \.offset) { _, line in
+                Text(verbatim: line).foregroundStyle(.secondary)
+            }
             ForEach(details.changes) { row in
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.small) {
