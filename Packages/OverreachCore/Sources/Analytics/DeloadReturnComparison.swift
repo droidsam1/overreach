@@ -91,9 +91,13 @@ public enum DeloadReturnComparison {
         let reduced = context.sessions.filter { day($0) >= record.start && day($0) < end }
         for id in Set(before.flatMap(\.entries).map(\.exerciseID)) {
             guard let prior = before.reversed().first(where: { fullCandidate(id, in: $0) }),
-                  let baseline = exposure(id, in: prior) else { continue }
+                  let baseline = exposure(id, in: prior),
+                  !crossesRecord(from: day(prior), to: record.start, context: context) else { continue }
             let candidate = after.first { fullCandidate(id, in: $0) }
-            let next = hasUnknownReturn(candidate, end: end, upper: upper, context: context)
+            let crosses = candidate.map {
+                crossesRecord(from: end, to: day($0).adding(days: 1, calendar: calendar), context: context)
+            } ?? false
+            let next = crosses || hasUnknownReturn(candidate, end: end, upper: upper, context: context)
                 ? nil : candidate.flatMap { exposure(id, in: $0) }
             guard reduced.contains(where: { session in
                 guard session.source == baseline.session.source, session.rotationCap == nil else { return false }
@@ -117,6 +121,12 @@ public enum DeloadReturnComparison {
                 count.missing += 1
             }
             counts[id] = count
+        }
+    }
+
+    private static func crossesRecord(from lower: CalendarDay, to upper: CalendarDay, context: Context) -> Bool {
+        context.records.contains {
+            $0.start < upper && $0.start.adding(days: $0.days, calendar: context.calendar) > lower
         }
     }
 

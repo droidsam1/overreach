@@ -85,4 +85,15 @@ struct DeloadReturnComparisonTests {
         ).isEmpty)
         #expect(compare([record(35)], [baseline, reduced, full]).first?.matched == 1)
     }
+
+    @Test func unconfirmedBreakCannotBridgeAComparison() {
+        let baseline = session(34, reps: 8)
+        let reduced = session(36, reps: 5, reduced: true)
+        let full = session(50, reps: 9)
+        let unconfirmed = DeloadRecord(start: day(43), days: 7)
+        let result = compare([record(35), unconfirmed], [baseline, reduced, full]).first
+        #expect(result?.matched == 0 && result?.missing == 1)
+        let earlier = DeloadRecord(start: day(25), days: 7)
+        #expect(compare([earlier, record(35)], [session(24, reps: 8), reduced, full]).isEmpty)
+    }
 }
