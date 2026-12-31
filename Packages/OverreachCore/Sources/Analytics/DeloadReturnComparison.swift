@@ -93,15 +93,15 @@ public enum DeloadReturnComparison {
             guard let prior = before.reversed().first(where: { fullCandidate(id, in: $0) }),
                   let baseline = exposure(id, in: prior) else { continue }
             let next = after.first { fullCandidate(id, in: $0) }.flatMap { exposure(id, in: $0) }
-            let loggedReduction = reduced.contains { session in
+            guard reduced.contains(where: { session in
                 guard session.source == baseline.session.source, session.rotationCap == nil else { return false }
                 return session.entries.contains {
                     $0.exerciseID == id && $0.targetForReview?.isReducedDay == true
                         && $0.targetForReview?.differentEquipment == false && $0.sets.contains(where: \.isWorking)
                 }
-            }
+            }) else { continue }
             var count = counts[id, default: Counts()]
-            if loggedReduction, let next, baseline.session.source == next.session.source,
+            if let next, baseline.session.source == next.session.source,
                baseline.target == next.target, !count.used.contains(baseline.session.id),
                !count.used.contains(next.session.id) {
                 count.used.insert(baseline.session.id)

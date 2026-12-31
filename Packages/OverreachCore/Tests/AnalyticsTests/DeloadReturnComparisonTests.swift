@@ -39,7 +39,7 @@ struct DeloadReturnComparisonTests {
         let sessions = [session(34, reps: 8), session(36, reps: 5, reduced: true), session(43, reps: 9),
                         session(59, reps: 8), session(61, reps: 5, reduced: true), session(68, reps: 8),
                         session(84, reps: 8), session(86, reps: 5, reduced: true), session(93, reps: 6),
-                        session(109, reps: 8)]
+                        session(109, reps: 8), session(111, reps: 5, reduced: true)]
         let result = try #require(compare(records, sessions).first)
         #expect(result.eligible && result.matched == 3)
         #expect(result.improved == 1 && result.unchanged == 1 && result.worse == 1 && result.missing == 1)
@@ -55,6 +55,6 @@ struct DeloadReturnComparisonTests {
         #expect(result.matched == 0 && result.missing == 1)
         #expect(compare([record(35)], sessions, checkIns: [.init(day: day(37), isSick: true)]).isEmpty)
         #expect(compare([record(35)], []).isEmpty)
-        #expect(compare([record(35)], [session(34, reps: 8), session(43, reps: 9)]).first?.missing == 1)
+        #expect(compare([record(35)], [session(34, reps: 8), session(43, reps: 9)]).isEmpty)
     }
 }
