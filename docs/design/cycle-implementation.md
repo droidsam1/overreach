@@ -90,7 +90,7 @@ The log screen offers "delete all cycle data" with a confirmation (`deleteAllCyc
 
 `CycleTrackingMode` adds `pregnancy` and `postpartum` (postpartum covers breastfeeding). Predictions, phases, fertile window and regularity
 and patterns exist only in `naturalCycle`. `fuellingContext.pregnancyOrBreastfeeding == true` counts as paused,
-whatever the mode. The profile gets `cyclePausePending: Bool` and `cyclePausedUntil: CalendarDay?`. The flag is set
+whatever the mode (the S8 notes read it only in `naturalCycle`). The profile gets `cyclePausePending: Bool` and `cyclePausedUntil: CalendarDay?`. The flag is set
 when that toggle is on, or when the stored mode is (or becomes) pregnancy, postpartum, hormonal contraception or
 menopause. When the athlete next has natural cycle with the toggle off (even after passing through `off`), store
 today in `cyclePausedUntil` and clear the flag. Choosing pregnancy or postpartum, or turning the toggle on, also

@@ -1,5 +1,6 @@
 extension AthleteProfile {
-    /// The pregnancy-or-breastfeeding toggle pauses the cycle rules whatever the tracking mode (S4).
+    /// The pregnancy-or-breastfeeding toggle pauses the cycle rules whatever the tracking mode (S4);
+    /// `CycleReferral` reads it only in a natural cycle, where it is shown (S8).
     public var isPregnantOrBreastfeeding: Bool { fuellingContext?.pregnancyOrBreastfeeding == true }
 
     /// A natural cycle that is not paused: the only case where the cycle is read as context for recovery.
