@@ -68,3 +68,27 @@ unless the reviewed match preserves the relevant constraint.
 
 Verify both bench goals, a row that changes emphasis, an unmapped custom exercise, substitutions with and
 without history, and partially logged work. Check all three app languages, large text and VoiceOver.
+
+## Reviewed movement descriptors
+
+`ExerciseCatalog.reviewedMovement(for:)` supplies qualitative descriptions for six standard
+executions. They are catalog metadata, never stored with a user's exercises. Changed names,
+muscle mappings, equipment or patterns and custom records receive no descriptor. An absent
+region means regional emphasis is unknown. Actual range, technique and resistance depend on
+the athlete and setup; the range and loading categories describe the usual setup only.
+
+| Basis key | Basis and limits |
+| --- | --- |
+| squat-biomechanics | [Squat biomechanics review](https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/) describes hip and knee demands and the effect of depth and trunk position. |
+| lifting-biomechanics | [Sticking point review](https://doi.org/10.1007/s40279-016-0615-9) discusses joint leverage in bench press and deadlift. The Romanian deadlift entry describes the hip-hinge variant qualitatively; its phase-specific loading is not measured here. |
+| joint-actions | [Biomechanical principles](https://clinicalgate.com/2015/03/18/biomechanical-principles/) explains joint torque and the changing moment arm in a curl. Row and pushdown actions describe conventional cable execution; cable direction and support vary with setup. |
+
+These descriptions cannot establish regional hypertrophy, equivalence between exercises or a
+fatigue ranking. Substitution decisions and user-facing explanations remain separate work.
+
+Loading categories describe how external moments change across a repetition. Squat demand
+varies with depth and trunk angle. Hinge and press demands vary with the load's moment arm
+relative to the joints. In a standing dumbbell curl the external elbow moment is largest
+near a horizontal forearm under gravity. Cable row and pushdown demand varies with the
+cable line relative to the joint across the arc; the setup is needed to locate a peak.
+These descriptions do not quantify muscle force or establish a fatigue ranking.
