@@ -221,6 +221,11 @@ doi 10.1136/bmj.321.7271.1259; Johnson et al. 2018, doi 10.1080/03007995.2018.14
 2018, Obstet Gynecol, doi 10.1097/AOG.0000000000002784; Behre et al. 2000; Gibbons et al. 2023, Cochrane,
 doi 10.1002/14651858.CD011345.pub3; one 107-woman cohort: doi 10.3389/fpubh.2017.00320 and
 doi 10.3389/fendo.2026.1992715; strips: doi 10.1016/j.fertnstert.2024.09.031; reading: doi 10.1517/17530059.2011.617737. Reviewed 2026-12-29 (abstracts).
+Wording reviewed 2026-12-31 (issue #1148): the FDA advises against using urine ovulation tests to help prevent
+pregnancy (https://www.fda.gov/medical-devices/home-use-tests/ovulation-urine-test). The warning names days before
+and after the window, and the calendar legend says "possibly fertile". Residual uncertainty: no study validates the
+retrospective days with generic strips; strip accuracy in PCOS or perimenopause is unknown; early pregnancy might
+turn a test positive (unverified), so a late period with a positive test can still read "likely fertile".
 
 ### `cycle-regularity` — limited (FIGO consensus ranges), heuristic (repetition, urgency and wording)
 FIGO normal bleeding: 24–38 days between periods, up to 8 days, shortest-to-longest variation up to 7–9 days by

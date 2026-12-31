@@ -26,6 +26,15 @@ struct CycleModelTests {
         )
     }
 
+    @Test func theMainCardChangesOnlyForALoggedPositiveTest() async throws {
+        let cycles = [periodStart(91), periodStart(63), periodStart(33), periodStart(4)]
+        #expect(try await screen(cycles).fertile == nil)
+        let fertile = try await screen(cycles + [CycleDayLog(day: cycleDay(0), lhTest: .positive)]).fertile
+        #expect(fertile?.days == cycleDay(0)...cycleDay(-2))
+        #expect(fertile?.title.hasPrefix("Likely fertile: ") == true)
+        #expect(fertile?.warnings.contains("Days outside this window are not safe.") == true)
+    }
+
     @Test func noDataShowsNoEstimate() async throws {
         let screen = try await screen()
         #expect(screen.cycleDay == nil && screen.phase == nil && screen.lastBleeding == nil)

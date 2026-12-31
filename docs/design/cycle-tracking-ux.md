@@ -45,7 +45,7 @@ The symptoms come from today's cycle log. Exact rules: [implementation](cycle-im
 | --- | --- | --- |
 | Cycle | Cycle day and estimated phase with its method, next-period range, timeline, **Log today** | The four rows below it |
 | Log (sheet) | Flow (with spotting) and symptoms on a four-step scale; all optional | LH test; bleeding signs, notes; delete all cycle data |
-| Calendar | Month with logged period (filled) and predicted range (dashed) | Tap a day to log or correct |
+| Calendar | Month with logged period (filled), predicted range (dashed) and, after a positive LH test, fertile days (dotted, F) | Tap a day to log or correct |
 | This phase | Estimated phase, plain description, one row per outcome with its evidence level | Your data, sources |
 | Your patterns | Difference, probably no meaningful difference, cannot tell yet | The compared sessions |
 | History | Regularity, cycle length bars, medians, range hits, symptom counts | Previous cycles, method |

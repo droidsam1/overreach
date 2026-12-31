@@ -159,7 +159,7 @@ Fertile window (`cycle-fertile-window`), only from a positive LH test (P = first
   length except those answered `missedLog`; positives on more than 3 days of the cycle, or a positive after a
   negative that followed a positive; mode not `naturalCycle` or paused.
   In the last two LH cases (more than 3 days, positive after negative) move no boundary and show the PCOS and perimenopause note.
-- Always with: estimate, not medical advice, not contraception; earlier days may also have been fertile; days
+- Always with: estimate, not medical advice, not contraception; other days, before or after, may also be fertile; days
   outside are not safe. Never "safe days", never from dates or temperature.
 
 Temperature (`cycle-retrospective-ovulation`, heuristic): rise on the first of 3 consecutive nights each above the

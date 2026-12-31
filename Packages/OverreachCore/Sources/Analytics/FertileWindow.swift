@@ -5,9 +5,9 @@ import Foundation
 /// `docs/design/cycle-implementation.md` S7). Never "safe days", never from dates or temperature. Pure function.
 public enum FertileWindow {
     public static let evidence = EvidenceReference(key: "cycle-fertile-window", level: .limited)
-    /// "Likely fertile" from the first positive test to this many days after it.
+    /// Heuristic: "likely fertile" from the first positive test to this many days after it.
     public static let daysAfterPositive = 2
-    /// Once that has passed, "may have been fertile" starts this many days before the test.
+    /// Heuristic: once that has passed, "may have been fertile" starts this many days before the test.
     public static let daysBeforePositive = 5
     /// Heuristic: no window under this age (nor from `CycleAge.upperLimit`).
     public static let minimumAge = 18

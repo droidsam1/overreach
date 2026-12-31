@@ -95,6 +95,7 @@ private struct CycleMainCard: View {
                 if let dayText {
                     Text(dayText).font(.title2.weight(.heavy)).accessibilityAddTraits(.isHeader)
                 }
+                if let fertile = screen.fertile { CycleFertilityNote(fertile: fertile) }
                 if let phase = screen.phase {
                     Text(phase.name).font(.headline)
                     Text(phase.method).font(.footnote).foregroundStyle(.secondary)

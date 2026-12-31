@@ -3,14 +3,17 @@ import SwiftUI
 /// One day of a month grid: the day number inside a progress ring, with a strength and a run marker below.
 /// Takes display values only; what they mean is decided by the caller's model.
 public struct CalendarDayView: View {
-    /// A day marked by shape, never by a status colour: solid for recorded, dashed for estimated.
+    /// A day marked by shape, never by a status colour: solid for recorded, dashed for estimated, dotted
+    /// for a second kind of estimate.
     public enum Outline: Sendable {
         case filled
         case dashed
+        case dotted
     }
 
     private let outline: Outline?
     private let showsDash: Bool
+    private let mark: String?
     private let number: String
     private let ringFraction: Double?
     private let showsStrength: Bool
@@ -26,11 +29,14 @@ public struct CalendarDayView: View {
 
     /// - Parameter ringFraction: 0…1, or `nil` for no ring.
     /// - Parameter showsDash: a small dash under the number, for any other entry of the day.
+    /// - Parameter mark: a letter under the number, so a marked day does not rest on its outline alone.
     public init(
         number: String, ringFraction: Double?, showsStrength: Bool, showsRun: Bool,
         isToday: Bool, isFuture: Bool, isSelected: Bool, isRest: Bool = false, cardioSymbols: [String] = [],
-        outline: Outline? = nil, showsDash: Bool = false
+        outline: Outline? = nil, showsDash: Bool = false,
+        mark: String? = nil
     ) {
+        self.mark = mark
         self.outline = outline
         self.showsDash = showsDash
         self.number = number
@@ -62,6 +68,10 @@ public struct CalendarDayView: View {
                     Circle().fill(Color.primary)
                 } else if outline == .dashed {
                     Circle().strokeBorder(Color.primary, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                } else if outline == .dotted {
+                    Circle().strokeBorder(
+                        Color.primary, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.1, 4])
+                    )
                 }
                 Text(number)
                     .font(.callout.weight(isToday ? .bold : .regular))
@@ -84,7 +94,12 @@ public struct CalendarDayView: View {
                 activityMarkers(size: 6)
             }
             .overlay {
-                if showsDash { Capsule().fill(Color.primary).frame(width: 10, height: 2) }
+                HStack(spacing: 2) {
+                    if let mark {
+                        Text(verbatim: mark).font(.system(size: 10, weight: .bold)).fixedSize()
+                    }
+                    if showsDash { Capsule().fill(Color.primary).frame(width: 10, height: 2) }
+                }
             }
             .accessibilityHidden(true)
         }
@@ -127,6 +142,7 @@ public struct CalendarLegendItem: View {
         case symbol(String)
         case ring(Color)
         case dashedCircle(Color)
+        case dottedCircle(Color)
     }
 
     private let marker: Marker
@@ -155,6 +171,9 @@ public struct CalendarLegendItem: View {
                     .frame(width: 11, height: 11)
             case .dashedCircle(let color):
                 Circle().strokeBorder(color, style: StrokeStyle(lineWidth: 1.5, dash: [2, 2]))
+                    .frame(width: 11, height: 11)
+            case .dottedCircle(let color):
+                Circle().strokeBorder(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.1, 3]))
                     .frame(width: 11, height: 11)
             }
         }

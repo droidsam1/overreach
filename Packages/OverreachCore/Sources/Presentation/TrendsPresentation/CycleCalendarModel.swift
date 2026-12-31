@@ -4,7 +4,8 @@ import Foundation
 import Observation
 import PresentationKit
 
-/// The cycle month calendar: logged periods and the predicted range. No day is derived to be fertile.
+/// The cycle month calendar: logged periods and the predicted range. Fertile days come only from an LH
+/// test.
 @MainActor
 @Observable
 public final class CycleCalendarModel {
@@ -14,6 +15,8 @@ public final class CycleCalendarModel {
         public let isPeriod: Bool
         /// In the estimated range of the next period, without a logged period.
         public let isPredicted: Bool
+        /// In the fertile window a logged LH test gives.
+        public let isFertile: Bool
         /// Something else is logged: spotting, no bleeding, symptoms or a note.
         public let hasEntry: Bool
         public let isToday: Bool
@@ -36,10 +39,13 @@ public final class CycleCalendarModel {
         /// The predicted range in words, with its evidence level; `nil` without one.
         public let prediction: String?
         public let predictionEvidence: String?
+        public let fertile: CycleFertility?
         public let notice: String?
 
         /// The list shown instead of the grid: latest first, without future days that say nothing.
-        public var agendaDays: [Day] { days.filter { !$0.isFuture || $0.isPredicted }.reversed() }
+        public var agendaDays: [Day] {
+            days.filter { !$0.isFuture || $0.isPredicted || $0.isFertile }.reversed()
+        }
     }
 
     public enum State: Equatable, Sendable {
@@ -129,6 +135,8 @@ public final class CycleCalendarModel {
         )
         let range: ClosedRange<CalendarDay>? =
             if record.isNaturalCycle, case .range(let value) = forecast.result { value.dates } else { nil }
+        let dates = CycleDateText(calendar: calendar, locale: locale)
+        let fertile = CycleFertility(record, history: history, dates: dates, calendar: calendar)
         let periods = Set(record.reading.events.map(\.day))
         let entries = Set(record.logs.filter(Self.hasSheetAnswer).map(\.day))
         let spotting = Set(record.logs.filter { $0.flow == .spotting }.map(\.day))
@@ -136,23 +144,26 @@ public final class CycleCalendarModel {
             let isPeriod = periods.contains(day)
             let isPredicted = !isPeriod && range?.contains(day) == true
             let hasEntry = !isPeriod && entries.contains(day)
+            let isFertile = fertile?.days?.contains(day) == true
             var parts = [fullDate(day)]
             if day == record.today { parts.append(L10n.text("Today")) }
             if isPeriod { parts.append(L10n.text("Logged period")) }
             if isPredicted { parts.append(L10n.text("Predicted period range")) }
+            if isFertile, let label = fertile?.dayLabel { parts.append(label) }
             if spotting.contains(day) {
                 parts.append(LoggedFlow.spotting.displayName)
             } else if hasEntry {
                 parts.append(L10n.text("Other entry logged"))
             }
             return Day(
-                id: day, number: String(day.day), isPeriod: isPeriod, isPredicted: isPredicted, hasEntry: hasEntry,
+                id: day, number: String(day.day), isPeriod: isPeriod, isPredicted: isPredicted, isFertile: isFertile,
+                hasEntry: hasEntry,
                 isToday: day == record.today, isFuture: day > record.today,
                 accessibilityLabel: parts.joined(separator: ", ")
             )
         }
-        let last = MonthGrid.firstDay(of: max(record.today, range?.upperBound ?? record.today))
-        let dates = CycleDateText(calendar: calendar, locale: locale)
+        let ahead = [range?.upperBound, fertile?.days?.upperBound].compactMap { $0 }
+        let last = MonthGrid.firstDay(of: ahead.reduce(record.today, max))
         state = .ready(
             Screen(
                 title: MonthGrid.title(of: month, calendar: calendar, locale: locale),
@@ -164,6 +175,7 @@ public final class CycleCalendarModel {
                 },
                 predictionEvidence: range == nil
                     ? nil : L10n.format("Evidence: {1}", NextPeriodPrediction.evidence.level.displayName),
+                fertile: fertile,
                 notice: record.reading.isComplete
                     ? nil : L10n.text("Apple Health could not be read, so nothing is estimated from your periods.")
             )
