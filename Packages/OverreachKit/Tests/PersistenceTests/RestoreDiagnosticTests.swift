@@ -29,7 +29,8 @@ struct RestoreDiagnosticTests {
         let journal = RestoreJournal()
         let service = RepositoryBackupService(
             workouts: store, exercises: store, checkIns: FailingCheckIns(), profiles: store,
-            progression: store, routines: store, cycleLogs: store, destination: UnconfiguredDestination(), diagnostics: journal
+            progression: store, routines: store, cycleLogs: store, destination: UnconfiguredDestination(),
+            diagnostics: journal
         )
         let exercise = Exercise(name: "Private exercise", primaryMuscles: [.quadriceps], isCustom: true)
         let day = CalendarDay(year: 2026, month: 12, day: 30)
@@ -56,7 +57,8 @@ struct RestoreDiagnosticTests {
         let journal = RestoreJournal()
         let service = RepositoryBackupService(
             workouts: store, exercises: store, checkIns: store, profiles: store,
-            progression: store, routines: store, cycleLogs: store, destination: UnconfiguredDestination(), diagnostics: journal
+            progression: store, routines: store, cycleLogs: store, destination: UnconfiguredDestination(),
+            diagnostics: journal
         )
         do {
             _ = try await service.restore(from: Data("private input".utf8))
