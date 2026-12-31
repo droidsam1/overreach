@@ -131,4 +131,18 @@ struct WeekMoveCostTests {
         let single = WeekReplanner.assessment(constrained, today: today, calendar: calendar)
         #expect(single?.pairingContexts.isEmpty == true)
     }
+
+    @Test func twoAdjacentKeyDaysCostMoreThanOne() throws {
+        let legs = Exercise(name: "Squat", primaryMuscles: [.quadriceps])
+        let routine = Routine(name: "Legs", exerciseIDs: [legs.id])
+        let missed = PlannedStrength(day: day(-2), routineID: routine.id)
+        var goal = TrainingGoal(kind: .hybrid, priority: .balanced)
+        goal.setStrengthSchedule([missed, PlannedStrength(day: day(1), routineID: routine.id),
+                                  PlannedStrength(day: day(3), routineID: routine.id)])
+        let inputs = WeekReplanner.Inputs(goal: goal, unavailableDays: [today], routines: [routine], exercises: [legs])
+        let result = try #require(WeekReplanner.assessment(inputs, today: today, calendar: calendar))
+        #expect(result.moveCosts.first?.target == day(4))
+        #expect(result.moveCosts.first?.previousKeyAdjacent == true)
+        #expect(result.moveCosts.first?.nextKeyAdjacent == false)
+    }
 }

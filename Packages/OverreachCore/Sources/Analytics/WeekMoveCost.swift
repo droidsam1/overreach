@@ -38,7 +38,7 @@ extension WeekReplanPlan {
         let required = cost.displaced.filter { $0.priority != .optional }
         return [required.count, required.filter { $0.minutes == nil }.count,
                 required.compactMap(\.minutes).reduce(0, +), cost.nextKeyImpact.rawValue,
-                cost.nextKeyAdjacent || cost.previousKeyAdjacent ? 1 : 0, cost.displaced.count]
+                (cost.nextKeyAdjacent ? 1 : 0) + (cost.previousKeyAdjacent ? 1 : 0), cost.displaced.count]
     }
 
     func moveCost(
