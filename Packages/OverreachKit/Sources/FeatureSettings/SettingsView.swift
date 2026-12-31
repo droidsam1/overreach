@@ -137,8 +137,7 @@ public struct SettingsView<Library: View>: View {
             onCompletion: { result in
                 switch result {
                 case let .success(urls):
-                    if let url = urls.first { handlePicked(.success(url)) }
-                    else { reportPickFailure() }
+                    if let url = urls.first { handlePicked(.success(url)) } else { reportPickFailure() }
                 case let .failure(error):
                     handlePicked(.failure(error))
                 }
