@@ -31,6 +31,8 @@ struct ReasonContext {
         return min(minReps, maxReps)...max(minReps, maxReps)
     }
 
+    var isAssisted: Bool { exercise.effectiveProgressionProfile == .assistedBodyweight }
+
     /// `false` when the exercise has no load increment, so the target cannot add weight.
     var canAddLoad: Bool { !target.reasons.contains(.noLoadIncrementAvailable) }
 }
@@ -38,6 +40,12 @@ struct ReasonContext {
 extension ReasonContext {
     func topOfRangeReached(_ reps: Int) -> String {
         guard canAddLoad else { return L10n.format("Last time every set reached {1} reps.", reps) }
+        if isAssisted {
+            return L10n.format(
+                "Today: lower the help to {1} and start again at {2} reps. Last time every set reached {3}.",
+                weight, self.reps, reps
+            )
+        }
         return L10n.format(
             "Today: go up to {1} and start again at {2} reps. Last time every set reached {3}.", weight, self.reps, reps
         )
@@ -54,6 +62,12 @@ extension ReasonContext {
 
     func belowRangeTwice() -> String {
         let minimum = range?.lowerBound ?? target.sets.first?.reps ?? 0
+        if isAssisted {
+            return L10n.format(
+                "Today: raise the help to {1} and aim for {2} reps. The last two times, some sets fell short of {3}.",
+                weight, reps, minimum
+            )
+        }
         return L10n.format(
             "Today: drop to {1} and aim for {2} reps. The last two times, some sets fell short of {3} with the "
                 + "previous weight.",
@@ -83,8 +97,36 @@ extension ReasonContext {
         )
     }
 
+    func reset(sessions: Int, highEffort: Bool) -> String {
+        if isAssisted {
+            return highEffort
+                ? L10n.format(
+                    "Today: raise the help to {1} after {2} sessions in a row with high effort or missing reps.",
+                    weight, sessions
+                )
+                : L10n.format(
+                    "Today: raise the help to {1} after {2} sessions in a row with missing reps.", weight, sessions
+                )
+        }
+        if highEffort {
+            return L10n.format(
+                "Today: drop to {1}, about {2} less, after {3} sessions in a row with high effort or missing reps. "
+                    + "Build back up from there.",
+                weight, "10 %", sessions
+            )
+        }
+        return L10n.format(
+            "Today: drop to {1}, about {2} less, after {3} sessions in a row with missing reps. Build back up "
+                + "from there.",
+            weight, "10 %", sessions
+        )
+    }
+
     func allRepsCompleted() -> String {
         guard canAddLoad else { return L10n.text("Last time you completed every rep.") }
+        if isAssisted {
+            return L10n.format("Today: lower the help to {1}. Last time you completed every rep.", weight)
+        }
         return L10n.format("Today: go up to {1}. Last time you completed every rep.", weight)
     }
 }
@@ -100,7 +142,8 @@ extension ProgressionReason {
     func instruction(_ context: ReasonContext) -> String {
         switch self {
         case .noHistory, .lighterStartForProfile, .repeatBaseline, .repeatWithoutEffort, .repeatAfterHighEffort,
-             .holdLoadAfterHighEffort, .repeatBeforeLoadJump, .repeatBeforeLargeRepRangeJump:
+             .holdLoadAfterHighEffort, .repeatBeforeLoadJump, .repeatBeforeLargeRepRangeJump,
+             .reducedAfterHighEffort, .holdAssistance:
             return baselineInstruction(context)
         case .topOfRangeReached, .addRepsBeforeLoad, .belowRangeTwice, .allRepsCompleted, .repeatAfterMiss,
              .resetAfterMisses, .resetAfterHighEffortOrMisses, .nextRepBlock, .loadFromEstimatedOneRepMax:
@@ -121,7 +164,11 @@ extension ProgressionReason {
                 context.effortScale.text(rpe: context.rpe, format: format)
             )
         case .lighterStartForProfile:
-            return L10n.text("Start with a lighter load to work in this exercise's suggested rep range.")
+            return context.isAssisted
+                ? L10n.text("Start with more help to work in this exercise's suggested rep range.")
+                : L10n.text("Start with a lighter load to work in this exercise's suggested rep range.")
+        case .holdAssistance:
+            return L10n.text("Keep the same help today.")
         case .repeatBaseline:
             return L10n.text("Use your last session's working sets as today's starting point.")
         case .repeatWithoutEffort:
@@ -132,7 +179,7 @@ extension ProgressionReason {
             return L10n.text(
                 "Keep the last load. A smaller weight increment in exercise settings can help you progress."
             )
-        case .repeatBeforeLargeRepRangeJump:
+        case .repeatBeforeLargeRepRangeJump, .reducedAfterHighEffort:
             return holdExplanation(for: context.exercise, target: context.target) ?? ""
         default: preconditionFailure("Expected a baseline reason")
         }
@@ -154,17 +201,9 @@ extension ProgressionReason {
                 "Today: repeat {1} and try to complete every rep. Last time some were missing.", context.weight
             )
         case let .resetAfterMisses(misses):
-            return L10n.format(
-                "Today: drop to {1}, about {2} less, after {3} sessions in a row with missing reps. Build back up "
-                    + "from there.",
-                context.weight, "10 %", misses
-            )
+            return context.reset(sessions: misses, highEffort: false)
         case let .resetAfterHighEffortOrMisses(sessions):
-            return L10n.format(
-                "Today: drop to {1}, about {2} less, after {3} sessions in a row with high effort or missing reps. "
-                    + "Build back up from there.",
-                context.weight, "10 %", sessions
-            )
+            return context.reset(sessions: sessions, highEffort: true)
         case let .nextRepBlock(reps):
             return L10n.format("Today is the {1}-rep block of your cycle.", reps)
         case let .loadFromEstimatedOneRepMax(estimate, percent):

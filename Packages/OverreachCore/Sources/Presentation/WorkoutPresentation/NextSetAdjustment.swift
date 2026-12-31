@@ -22,8 +22,6 @@ public struct NextSetAdjustment: Hashable, Sendable {
 
 extension DraftExercise {
     func nextSetAdjustment(incrementKg: Double, allowsIncrease: Bool, format: Format) -> NextSetAdjustment? {
-        guard exercise.equipment != .bodyweight, exercise.equipment != .band,
-              exercise.effectiveProgressionProfile != .assistedBodyweight else { return nil }
         let working = workingSets
         guard let nextIndex = working.firstIndex(where: { !$0.isDone }), nextIndex > 0 else { return nil }
         let next = working[nextIndex]
@@ -44,10 +42,13 @@ extension DraftExercise {
         }
         guard let proposal = IntraSessionAdjustment.suggest(
             next: base, recent: observations, incrementKg: incrementKg,
-            repRange: adjustableRepRange, allowsIncrease: allowsIncrease && isReducedDay != true
+            repRange: adjustableRepRange, allowsIncrease: allowsIncrease && isReducedDay != true,
+            repsOnly: adjustsRepsOnly(base)
         ) else { return nil }
         let changesTarget = proposal.target != base
-        let detail = detail(for: proposal.reason, source: source, target: base, format: format)
+        let detail = proposal.reason == .editNextSet && adjustsRepsOnly(base)
+            ? L10n.text("Review the reps for the next set.")
+            : detail(for: proposal.reason, source: source, target: base, format: format)
         let isDifferentLoad = proposal.target.weightKg != base.weightKg
         return NextSetAdjustment(
             setID: next.id, title: changesTarget ? targetLine(proposal.target, format: format) : detail,
@@ -102,14 +103,25 @@ extension DraftExercise {
         )
     }
 
+    /// Band and assisted loads are not the athlete's lifted weight, and unloaded work has none to change.
+    private func adjustsRepsOnly(_ target: PlannedSet) -> Bool {
+        exercise.equipment == .band || exercise.effectiveProgressionProfile == .assistedBodyweight
+            || exercise.equipment == .bodyweight && (target.weightKg ?? 0) <= 0
+    }
+
     private var adjustableRepRange: ClosedRange<Int>? {
         guard case let .doubleProgression(_, minimum, maximum, _) = scheme else { return nil }
         return max(1, min(minimum, maximum))...max(1, max(minimum, maximum))
     }
 
     private func targetLine(_ set: PlannedSet, format: Format) -> String {
+        guard let weight = set.weightKg, weight > 0 else {
+            return L10n.format(
+                "Next set: {1} reps at {2}", String(set.reps), effortScale.text(rpe: set.targetRPE, format: format)
+            )
+        }
         let values = L10n.format(
-            "{1} × {2} at {3}", set.weightKg.map { format.weight($0) } ?? "–", String(set.reps),
+            "{1} × {2} at {3}", format.weight(weight), String(set.reps),
             effortScale.text(rpe: set.targetRPE, format: format)
         )
         return L10n.format("Next set: {1}", values)

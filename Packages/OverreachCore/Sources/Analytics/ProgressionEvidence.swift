@@ -28,6 +28,8 @@ public enum ProgressionEvidence {
     /// Stall window, miss counts, resets, increment checks, variation swaps: coaching defaults.
     public static let equipmentAdjustedTarget = EvidenceReference(key: "equipment-adjusted-target", level: .heuristic)
 
+    /// An easier next target after half or more of the sets were far above the target effort.
+    public static let highEffortReduction = EvidenceReference(key: "high-effort-reduction", level: .heuristic)
     public static let linearEffortHold = EvidenceReference(key: "linear-effort-hold", level: .heuristic)
     public static let stallHeuristics = EvidenceReference(key: "stall-heuristics", level: .heuristic)
     /// Sustained recovery signals only reinforce a deload that training suggests (Meeusen 2013, Bellenger 2016).

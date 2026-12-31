@@ -75,8 +75,11 @@ public enum FirstProgression {
 
     /// The last load was used for fewer reps than the suggested range. Move down by selectable steps.
     static func lighterStart(from last: ExerciseExposure, settings: ProgressionSettings) -> ExerciseTarget? {
-        guard case let .doubleProgression(sets, minimum, _, rpe) = settings.scheme,
-              settings.incrementKg.isFinite, settings.incrementKg > 0 else { return nil }
+        guard case let .doubleProgression(sets, minimum, _, rpe) = settings.scheme else { return nil }
+        if settings.assistanceStepKg != nil {
+            return moreHelpStart(from: last, settings: settings)
+        }
+        guard settings.incrementKg.isFinite, settings.incrementKg > 0 else { return nil }
         let weight = last.workingWeightKg
         let working = last.setsAtWorkingWeight
         guard weight.isFinite, weight > settings.incrementKg,
@@ -93,6 +96,22 @@ public enum FirstProgression {
         guard lighter > 0 else { return nil }
         return ExerciseTarget(
             sets: Array(repeating: PlannedSet(weightKg: lighter, reps: minimum, targetRPE: rpe), count: max(1, sets)),
+            reasons: [.lighterStartForProfile]
+        )
+    }
+
+    /// Assisted work that missed the range gets one step more help: help cannot be turned into an estimate.
+    private static func moreHelpStart(from last: ExerciseExposure, settings: ProgressionSettings) -> ExerciseTarget? {
+        guard case let .doubleProgression(sets, minimum, _, rpe) = settings.scheme else { return nil }
+        let working = last.setsAtWorkingWeight
+        let missed = !working.isEmpty && working.count == last.sets.count && working.allSatisfy { set in
+            guard let reps = set.reps, reps < minimum, let effort = set.rpe else { return false }
+            return (LoadPrescription.minimumReliableRPE...10).contains(effort)
+        }
+        guard missed, let help = ProgressionTargets.easierLoad(than: last.workingWeightKg, settings: settings)
+        else { return nil }
+        return ExerciseTarget(
+            sets: Array(repeating: PlannedSet(weightKg: help, reps: minimum, targetRPE: rpe), count: max(1, sets)),
             reasons: [.lighterStartForProfile]
         )
     }

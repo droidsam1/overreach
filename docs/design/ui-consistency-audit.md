@@ -121,3 +121,30 @@ medical device: no diagnosis wording was found). 61 strings were fixed; the main
 
 Open questions: "Updates" = Actualiza (verb as heading), "Readiness" = Preparación vs semáforo, and es "entreno(s)"
 next to "entrenamiento(s)".
+
+## Simulator capture review — 2026-12-30
+
+Reviewed synthetic captures from [visual baseline run 52707653531](https://github.com/droidsam1/overreach/actions/runs/52707653531)
+at `503e04403aab712bc1a4a4694c3d6b4204b09543`. The artifacts `visual-baseline-standard`
+and `visual-baseline-compact-accessibility` contain the labeled screenshots and environment records.
+Both use Xcode 16.4 / iOS 18.5, English (en_US). The standard pass uses iPhone 16 at Large
+text, and the compact pass uses iPhone SE (3rd generation) at Accessibility XXXL.
+
+Both tests failed in the recovery-loading capture on an ambiguous accessibility query after exporting
+light screenshots. The dark passes remain unreviewed. These are viewport captures using synthetic
+fixtures. Artifact availability is subject to GitHub retention.
+
+| Screen | Capture and observation | Follow-up |
+| --- | --- | --- |
+| History | `history-list`: the single working set reads “1 sets · 400 kg” in the standard pass. | [#1180](https://github.com/droidsam1/overreach/issues/1180) |
+| Recovery | `recovery-root`: “Strength: 1 sessions” appears in the standard pass. At XXXL the root title truncates to “Recovery…” and two New subtitles precede the sections. | [#1181](https://github.com/droidsam1/overreach/issues/1181), [#1183](https://github.com/droidsam1/overreach/issues/1183) |
+| Garmin | `garmin-key-instructions`: both fixed footer action labels truncate at XXXL. | [#1184](https://github.com/droidsam1/overreach/issues/1184), related [#672](https://github.com/droidsam1/overreach/issues/672) |
+| Today | `today-recommendation`: at XXXL the verdict and action require scrolling beyond the initial viewport. | Observe action discovery on device in [#21](https://github.com/droidsam1/overreach/issues/21). |
+| Plan | `plan-root`: the edit action begins below the fold at XXXL. | Check reachability in [#384](https://github.com/droidsam1/overreach/issues/384). |
+
+The screenshots show the sampled layout and semantic colors. They cannot establish contrast ratios,
+VoiceOver traversal, touch targets, task timing, wrong turns or one-handed use. Repeat the affected
+paths on device with large text, dark appearance and VoiceOver; record observations in
+[#21](https://github.com/droidsam1/overreach/issues/21). The chart and source captures also support
+the remaining checks in [#537](https://github.com/droidsam1/overreach/issues/537).
+Results were posted to #21, #247, #384, #537 and #672. Those original issues remain open.

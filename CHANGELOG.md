@@ -80,6 +80,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   caveat about heat, hills and fatigue and the shared evidence disclaimer.
 
 ### Fixed
+- Assisted exercises now progress by taking help away, and get easier by adding it (#1187).
+- Repeated high effort now lowers strength targets (#1187). When half or more of the sets (two at least) are failed or at least 2 RPE
+  above the target, the next session asks for fewer reps or less load (more help on assisted work), also after a
+  completed reduced day at the same or a heavier load. Bodyweight, band and assisted exercises get next-set
+  suggestions; without added load only the reps go down.
 - Today's check-in card leaves once answered, so the other questions below it can show. A button at the top of
   Today edits the check-in.
 - Today still asks about the effort and pain of a run when another activity source cannot be read.

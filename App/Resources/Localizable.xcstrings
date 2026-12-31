@@ -10447,6 +10447,23 @@
         }
       }
     },
+    "Effort on a lighter day was well above your usual target, so this target is easier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En un día suave el esfuerzo quedó muy por encima de tu objetivo habitual, así que este objetivo es más fácil."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nun día suave o esforzo quedou moi por riba do teu obxectivo habitual, así que este obxectivo é máis doado."
+          }
+        }
+      }
+    },
     "Effort was high. Do fewer reps if you need more reps in reserve.": {
       "extractionState": "manual",
       "localizations": {
@@ -10477,6 +10494,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O esforzo foi alto. Fai menos repeticións ou usa menos peso se precisas máis repeticións en reserva."
+          }
+        }
+      }
+    },
+    "Effort was well above the target, so this target is easier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El esfuerzo quedó muy por encima del objetivo, así que este objetivo es más fácil."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esforzo quedou moi por riba do obxectivo, así que este obxectivo é máis doado."
           }
         }
       }
@@ -15632,6 +15666,23 @@
         }
       }
     },
+    "Keep the same help today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén hoy la misma ayuda."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén hoxe a mesma axuda."
+          }
+        }
+      }
+    },
     "Keep these lifts as planned: {1}.": {
       "extractionState": "manual",
       "localizations": {
@@ -19419,6 +19470,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seguinte serie: {1}"
+          }
+        }
+      }
+    },
+    "Next set: {1} reps at {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente serie: {1} repeticiones a {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguinte serie: {1} repeticións a {2}"
           }
         }
       }
@@ -28092,6 +28160,23 @@
         }
       }
     },
+    "Review the reps for the next set.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa las repeticiones de la siguiente serie."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa as repeticións da seguinte serie."
+          }
+        }
+      }
+    },
     "Review the run before updating your plan.": {
       "extractionState": "manual",
       "localizations": {
@@ -32291,6 +32376,23 @@
         }
       }
     },
+    "Start with more help to work in this exercise's suggested rep range.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza con más ayuda para trabajar en el rango de repeticiones sugerido para este ejercicio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empeza con máis axuda para traballar no rango de repeticións suxerido para este exercicio."
+          }
+        }
+      }
+    },
     "Start with the exercise catalog": {
       "extractionState": "manual",
       "localizations": {
@@ -36367,6 +36469,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoxe: sube a {1}. A última vez completaches todas as repeticións."
+          }
+        }
+      }
+    },
+    "Today: lower the help to {1} and start again at {2} reps. Last time every set reached {3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy: baja la ayuda a {1} y vuelve a empezar con {2} repeticiones. La última vez todas las series llegaron a {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe: baixa a axuda a {1} e volve empezar con {2} repeticións. A última vez todas as series chegaron a {3}."
+          }
+        }
+      }
+    },
+    "Today: lower the help to {1}. Last time you completed every rep.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy: baja la ayuda a {1}. La última vez completaste todas las repeticiones."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe: baixa a axuda a {1}. A última vez completaches todas as repeticións."
+          }
+        }
+      }
+    },
+    "Today: raise the help to {1} after {2} sessions in a row with high effort or missing reps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy: sube la ayuda a {1} tras {2} sesiones seguidas con esfuerzo alto o repeticiones sin completar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe: sobe a axuda a {1} tras {2} sesións seguidas con esforzo alto ou repeticións sen completar."
+          }
+        }
+      }
+    },
+    "Today: raise the help to {1} after {2} sessions in a row with missing reps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy: sube la ayuda a {1} tras {2} sesiones seguidas con repeticiones sin completar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe: sobe a axuda a {1} tras {2} sesións seguidas con repeticións sen completar."
+          }
+        }
+      }
+    },
+    "Today: raise the help to {1} and aim for {2} reps. The last two times, some sets fell short of {3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy: sube la ayuda a {1} y busca {2} repeticiones. Las dos últimas veces algunas series no llegaron a {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe: sobe a axuda a {1} e busca {2} repeticións. As dúas últimas veces algunhas series non chegaron a {3}."
           }
         }
       }

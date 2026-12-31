@@ -63,7 +63,7 @@ struct WorkoutDraftTests {
         let previous = StrengthSession(
             name: "Push", startedAt: now.addingTimeInterval(-86_400),
             entries: [ExerciseEntry(exerciseID: bench.id, sets: (0..<3).map { _ in
-                WorkoutSet(weightKg: 25, reps: 8, rpe: 9)
+                WorkoutSet(weightKg: 25, reps: 8, rpe: 8)
             })]
         )
         let store = TestStore(exercises: [bench], sessions: [previous])
@@ -194,7 +194,7 @@ struct WorkoutDraftTests {
     }
 
     private var firstRevision: PolicyRevision {
-        PolicyRevision(family: "strength.next-set-adjustment", revision: 1)
+        PolicyRevision(family: "strength.next-set-adjustment", revision: 2)
     }
 
     @Test func newSuggestionsCarryTheirRuleRevisionButRebuiltRowsDoNot() async throws {
@@ -274,7 +274,7 @@ struct WorkoutDraftTests {
         let previous = StrengthSession(
             name: "Push", startedAt: now.addingTimeInterval(-86_400),
             entries: [ExerciseEntry(exerciseID: bench.id, sets: (0..<4).map { _ in
-                WorkoutSet(weightKg: 100, reps: 8, rpe: 9)
+                WorkoutSet(weightKg: 100, reps: 8, rpe: 8)
             })]
         )
         let store = TestStore(exercises: [bench], sessions: [previous])

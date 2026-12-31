@@ -42,6 +42,15 @@ public struct ProgressionSettings: Hashable, Codable, Sendable {
     public var focus: TrainingFocus?
     /// Choices made from a logged baseline ask for effort before advancing.
     public var requiresLoggedEffort: Bool?
+    /// Set when the settings are resolved for an exercise whose logged weight is help: the step that adds help.
+    /// Never stored.
+    public var assistanceStepKg: Double?
+    /// A step that only ever takes added load off a bodyweight exercise whose increment is 0. Never stored.
+    public var reductionStepKg: Double?
+
+    private enum CodingKeys: String, CodingKey {
+        case scheme, incrementKg, isMainLift, focus, requiresLoggedEffort
+    }
 
     public init(
         scheme: ProgressionScheme = .default, incrementKg: Double, isMainLift: Bool = false, focus: TrainingFocus? = nil

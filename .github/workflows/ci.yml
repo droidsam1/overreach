@@ -10,6 +10,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scope:
+    name: Change scope
+    runs-on: ubuntu-latest
+    outputs:
+      apple: ${{ steps.scope.outputs.apple }}
+      ui: ${{ steps.scope.outputs.ui }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the diff is taken against the PR base
+      - name: Decide which macOS jobs this change needs
+        id: scope
+        # Always against main, also for a stacked PR: retargeting it does not re-run CI. A change to the scope rules
+        # runs every job, so a PR cannot use its own rules to skip them.
+        run: |
+          if [[ $GITHUB_EVENT_NAME == pull_request ]] &&
+              ! git diff --quiet origin/main...HEAD -- .github/workflows/ci.yml scripts/ci_scope.py; then
+            printf 'apple=true\nui=true\n' | tee -a "$GITHUB_OUTPUT"
+          else
+            python3 scripts/ci_scope.py --event "$GITHUB_EVENT_NAME" --base origin/main
+          fi
+
   repository:
     name: Repository rules and translations
     runs-on: ubuntu-latest
@@ -54,6 +76,9 @@ jobs:
 
   apple:
     name: Kit tests, lint and app build (macOS)
+    needs: scope
+    # Runs unless the scope job said no, so a failed scope job cannot skip it (a skipped required check passes).
+    if: ${{ !cancelled() && needs.scope.outputs.apple != 'false' }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -78,25 +103,42 @@ jobs:
         run: xcodegen generate
       - name: Check generated local network usage description
         run: /usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' App/Info.plist | grep -q .
-      - name: Build app (simulator, unsigned)
+      - name: Build app and UI tests (simulator, unsigned)
         run: |
-          xcodebuild build \
+          xcodebuild build-for-testing \
             -project App/Overreach.xcodeproj \
             -derivedDataPath build \
             -scheme Overreach \
             -destination 'generic/platform=iOS Simulator' \
+            ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO
       - name: UI tests (simulator)
         id: ui-tests
+        timeout-minutes: 60  # a hang fails the step, so the result bundle is still uploaded
         env:
           UI_SIMULATOR_NAME: iPhone 16
+          UI_TEST_WITHOUT_BUILDING: "1"  # the build step above already built the app and the tests
         run: bash scripts/test-ui.sh
-      - name: Upload UI test results
-        # Also on success: the accessibility findings are only attached to this bundle.
-        if: always() && steps.ui-tests.outcome != 'skipped'
+      - name: Export capture attachments
+        if: success() && steps.ui-tests.outcome != 'skipped'
+        run: |
+          if [ -d build/UITests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/captures
+          fi
+      - name: Upload UI test captures
+        if: success() && steps.ui-tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: ui-test-results
+          path: |
+            build/captures
+            build/ui-environment.txt
+          if-no-files-found: ignore
+      - name: Upload full result bundle
+        if: failure() && steps.ui-tests.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-xcresult
           # Two paths keep the .xcresult folder name inside the artifact.
           path: |
             build/UITests.xcresult
@@ -109,6 +151,8 @@ jobs:
 
   accessibility:
     name: Accessibility audit (iPhone 16)
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.ui != 'false' }}
     runs-on: macos-15
     timeout-minutes: 90
     steps:
@@ -122,14 +166,34 @@ jobs:
         run: xcodegen generate
       - name: Run accessibility audit
         id: audit
+        timeout-minutes: 60  # a hang fails the step, so the result bundle is still uploaded
         env:
           UI_SIMULATOR_NAME: iPhone 16
-        run: bash scripts/test-ui.sh OverreachUITests/AccessibilityAuditUITests
-      - name: Upload accessibility results
-        if: always() && steps.audit.outcome != 'skipped'
+        # The two extreme configurations; accessibility-audit.yml runs all four every night.
+        run: >-
+          bash scripts/test-ui.sh
+          OverreachUITests/AccessibilityAuditUITests/testSeededScreensLightDefault
+          OverreachUITests/AccessibilityAuditUITests/testSeededScreensDarkAccessibilityText
+      - name: Export capture attachments
+        if: success() && steps.audit.outcome != 'skipped'
+        run: |
+          if [ -d build/UITests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/captures
+          fi
+      - name: Upload accessibility captures
+        if: success() && steps.audit.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: accessibility-audit-iphone-16
+          path: |
+            build/captures
+            build/ui-environment.txt
+          if-no-files-found: ignore
+      - name: Upload full result bundle
+        if: failure() && steps.audit.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-audit-iphone-16-xcresult
           path: |
             build/UITests.xcresult
             build/ui-environment.txt

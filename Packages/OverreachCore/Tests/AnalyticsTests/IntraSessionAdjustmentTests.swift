@@ -22,7 +22,7 @@ struct IntraSessionAdjustmentTests {
     }
 
     @Test func everyProposalNamesTheRuleRevisionThatMadeIt() {
-        let expected = PolicyRevision(family: "strength.next-set-adjustment", revision: 1)
+        let expected = PolicyRevision(family: "strength.next-set-adjustment", revision: 2)
         let reduction = suggest([observation(10)])
         let increase = suggest([observation(7), observation(6.5)])
         let rest = suggest([observation(9.5)])
@@ -144,5 +144,22 @@ struct IntraSessionAdjustmentTests {
         #expect(proposal(5) == nil)
         #expect(proposal(9)?.target.weightKg == 90)
         #expect(proposal(10)?.target.weightKg == 90)
+    }
+
+    @Test func repsOnlyNeverChangesTheWeightOrIncreases() {
+        for weight: Double? in [nil, 0, 20] {
+            let next = PlannedSet(weightKg: weight, reps: 8, targetRPE: 7)
+            func suggest(_ efforts: [Double], range: ClosedRange<Int>?) -> IntraSessionAdjustment.Proposal? {
+                IntraSessionAdjustment.suggest(
+                    next: next, recent: efforts.map { .init(target: next, weightKg: weight, reps: 8, rpe: $0) },
+                    incrementKg: 2.5, repRange: range, allowsIncrease: true, repsOnly: true
+                )
+            }
+            #expect(suggest([10], range: 5...8)?.target == PlannedSet(weightKg: weight, reps: 6, targetRPE: 7))
+            #expect(suggest([8.5, 8.5], range: 5...8)?.target.reps == 7)
+            #expect(suggest([10], range: 7...8)?.target.reps == 7)
+            #expect(suggest([10], range: nil)?.reason == .editNextSet)
+            #expect(suggest([5, 5], range: 5...10) == nil)
+        }
     }
 }

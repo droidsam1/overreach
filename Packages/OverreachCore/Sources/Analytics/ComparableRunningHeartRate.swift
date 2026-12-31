@@ -85,6 +85,9 @@ public enum ComparableRunningHeartRate {
             .max(by: weaker)
     }
 
+    /// Whether a segment is steady, submaximal, well covered and fully identified.
+    static func qualifies(_ segment: Segment) -> Bool { observation(segment) != nil }
+
     private static func observation(_ segment: Segment) -> Observation? {
         guard let elapsed = segment.run.elapsedSeconds,
             elapsed.isFinite, segment.offsetSeconds.isFinite, segment.offsetSeconds >= 600,
