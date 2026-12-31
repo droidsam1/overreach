@@ -54,7 +54,7 @@ extension RunLiftPairingComparison {
                     legDemand: ConcurrentFatigue.legDemand(of: lift, lowerBody: history.lowerBody),
                     runType: .unknown)
         }
-        let type = purposeType(history.purposes[run.id])
+        let type = firstRunType(run, history: history)
         let placement = place(target, partners: partners, history: history, calendar: calendar) { partner in
             Kind(order: .liftThenRun, legDemand: partner.legDemand, runType: type, outcome: target.outcome)
         }

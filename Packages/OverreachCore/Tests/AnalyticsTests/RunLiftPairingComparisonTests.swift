@@ -334,4 +334,21 @@ struct RunLiftPairingComparisonTests {
         let result = PairingFixture.standard().evaluate(throughDay: 2 * 18 - 1)
         #expect(try group(result, .runThenLift, .hard).pairs == 2)
     }
+    @Test func measuredHardRunsHaveTheSameTypeInBothOrders() throws {
+        var fixture = PairingFixture()
+        for cycle in 0..<4 {
+            let day = cycle * 9 + 2
+            let before = "before-hard-\(cycle)"
+            let after = "after-hard-\(cycle)"
+            fixture.addRun(before, day: day, hour: 8, aerobicEffect: 4.5)
+            fixture.purposes.removeValue(forKey: before)
+            fixture.addLift(day: day, hour: 15)
+            fixture.addLift(day: day + 4, hour: 8)
+            fixture.addRun(after, day: day + 4, hour: 15, aerobicEffect: 4.5)
+            fixture.purposes.removeValue(forKey: after)
+        }
+        let result = fixture.evaluate()
+        #expect(try group(result, .runThenLift, .hard).pairs == 4)
+        #expect(try group(result, .liftThenRun, .hard).pairs == 4)
+    }
 }
