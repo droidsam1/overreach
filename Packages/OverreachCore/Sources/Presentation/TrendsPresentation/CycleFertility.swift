@@ -49,7 +49,7 @@ public struct CycleFertility: Equatable, Sendable {
             ]
             : [
                 L10n.text("An estimate from your LH test, not medical advice and not contraception."),
-                L10n.text("Earlier days may also have been fertile."),
+                L10n.text("Other days, before or after these, may also be fertile."),
                 L10n.text("Days outside this window are not safe."),
             ]
         evidence = L10n.format("Evidence: {1}", FertileWindow.evidence.level.displayName)

@@ -8,7 +8,7 @@ struct CycleFertilityNote: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
-            Text(fertile.title).font(.headline)
+            Text(fertile.title).font(.headline).accessibilityAddTraits(.isHeader)
             ForEach(fertile.warnings, id: \.self) { Text($0).font(.subheadline) }
             Text(fertile.evidence).font(.footnote).foregroundStyle(.secondary)
         }

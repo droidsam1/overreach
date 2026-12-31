@@ -11127,23 +11127,6 @@
         }
       }
     },
-    "Earlier days may also have been fertile.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días anteriores también pueden haber sido fértiles."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días anteriores tamén poden ter sido fértiles."
-          }
-        }
-      }
-    },
     "Earlier work can move": {
       "extractionState": "manual",
       "localizations": {
@@ -12789,23 +12772,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Categoría feminina de competición"
-          }
-        }
-      }
-    },
-    "Fertile days (F), from your LH test": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días fértiles (F), según tu test de LH"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días fértiles (F), segundo o teu test de LH"
           }
         }
       }
@@ -25321,6 +25287,23 @@
         }
       }
     },
+    "Other days, before or after these, may also be fertile.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros días, antes o después de estos, también pueden ser fértiles."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros días, antes ou despois destes, tamén poden ser fértiles."
+          }
+        }
+      }
+    },
     "Other entry logged": {
       "extractionState": "manual",
       "localizations": {
@@ -26915,6 +26898,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Posible oco para correr"
+          }
+        }
+      }
+    },
+    "Possibly fertile days (F), from your LH test": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días posiblemente fértiles (F), según tu test de LH"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días posiblemente fértiles (F), segundo o teu test de LH"
           }
         }
       }

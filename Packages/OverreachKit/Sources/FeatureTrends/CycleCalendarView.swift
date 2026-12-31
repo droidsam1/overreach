@@ -48,13 +48,16 @@ struct CycleCalendarView: View {
     @ViewBuilder private func content(_ screen: CycleCalendarModel.Screen) -> some View {
         if let notice = screen.notice { Text(notice).font(.subheadline) }
         header(screen)
-        if typeSize.isAccessibilitySize || !fitsGrid {
+        let showsAgenda = typeSize.isAccessibilitySize || !fitsGrid
+        if showsAgenda {
+            // The warnings come before the list of fertile days, not after a month of rows.
+            if let fertile = screen.fertile { CycleFertilityNote(fertile: fertile) }
             agenda(screen)
         } else {
             grid(screen)
         }
         legend(showsFertile: screen.fertile?.days != nil)
-        if let fertile = screen.fertile { CycleFertilityNote(fertile: fertile) }
+        if !showsAgenda, let fertile = screen.fertile { CycleFertilityNote(fertile: fertile) }
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
             if let prediction = screen.prediction { Text(prediction).font(.subheadline) }
             if let evidence = screen.predictionEvidence {
@@ -119,6 +122,7 @@ struct CycleCalendarView: View {
         .id(screen.title)
     }
 
+    /// A period or predicted outline wins over the dotted one; the F still marks the day as fertile.
     private func dayView(_ day: CycleCalendarModel.Day) -> some View {
         CalendarDayView(
             number: day.number, ringFraction: nil, showsStrength: false, showsRun: false,
@@ -162,7 +166,7 @@ struct CycleCalendarView: View {
         CalendarLegendItem("Predicted period range", marker: .dashedCircle(.primary))
         CalendarLegendItem("Other entry logged", marker: .symbol(Symbols.otherEntry))
         if showsFertile {
-            CalendarLegendItem("Fertile days (F), from your LH test", marker: .dottedCircle(.primary))
+            CalendarLegendItem("Possibly fertile days (F), from your LH test", marker: .dottedCircle(.primary))
         }
     }
 

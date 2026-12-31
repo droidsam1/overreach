@@ -114,6 +114,13 @@ struct CycleCalendarModelTests {
         #expect(screen.fertile == nil)
     }
 
+    @Test func aLoggedPeriodDayCanAlsoBeInTheWindow() async throws {
+        let screen = try screen(await model(threeCycles + [positiveTest(3)]))
+        let day = try #require(screen.days.first { $0.id == cycleDay(4) })
+        #expect(day.isPeriod && day.isFertile)
+        #expect(day.accessibilityLabel.contains("Logged period, May have been fertile"))
+    }
+
     @Test func trackingOffShowsNothing() async {
         #expect(await model(threeCycles, profile: cycleProfile(.off)).state == .trackingOff)
     }
