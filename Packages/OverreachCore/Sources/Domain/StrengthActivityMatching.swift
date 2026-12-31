@@ -68,12 +68,18 @@ public struct CombinedRecordedStrengthSource: RecordedStrengthSource {
         return preserveOriginals ? all : StrengthActivityMatching.removingDuplicates(all)
     }
 
-    public func readStrengthActivities(from start: Date, to end: Date) async throws -> [RecordedStrengthActivity] {
+    /// One failing source does not discard what the others returned.
+    public func readStrengthActivities(from start: Date, to end: Date) async -> RecordedStrengthReading {
         var all: [RecordedStrengthActivity] = []
+        var failed = false
         for source in sources {
-            all += try await source.readStrengthActivities(from: start, to: end)
+            let reading = await source.readStrengthActivities(from: start, to: end)
+            all += reading.activities
+            failed = failed || reading.failed
         }
-        return preserveOriginals ? all : StrengthActivityMatching.removingDuplicates(all)
+        return RecordedStrengthReading(
+            preserveOriginals ? all : StrengthActivityMatching.removingDuplicates(all), failed: failed
+        )
     }
 }
 

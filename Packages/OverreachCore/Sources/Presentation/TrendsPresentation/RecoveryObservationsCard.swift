@@ -139,7 +139,7 @@ private struct ObservationText {
             L10n.text("Not shown: cycle phase is not confirmed for each run, so runs cannot be matched.")
         case .noSleepTimes: L10n.text("Not shown: no nights in these dates have recorded sleep times.")
         case .inconsistent:
-            L10n.text("Not shown: no difference was consistent enough in both periods to tell it from chance.")
+            L10n.text("Not shown: no difference was large and consistent enough in both periods to show.")
         case let .tooFewPairs(earlier?, recent?, _):
             L10n.format(
                 "Not shown: {1} earlier and {2} recent matched pairs. At least 12 and 6 are needed.",

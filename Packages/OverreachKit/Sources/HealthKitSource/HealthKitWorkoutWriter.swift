@@ -104,8 +104,12 @@ public struct HealthKitWorkoutWriter: HealthWorkoutWriter, RecordedStrengthSourc
         (try? await strengthWorkoutsFromOtherSources(from: start, to: end)) ?? []
     }
 
-    public func readStrengthActivities(from start: Date, to end: Date) async throws -> [RecordedStrengthActivity] {
-        try await strengthWorkoutsFromOtherSources(from: start, to: end)
+    public func readStrengthActivities(from start: Date, to end: Date) async -> RecordedStrengthReading {
+        do {
+            return RecordedStrengthReading(try await strengthWorkoutsFromOtherSources(from: start, to: end))
+        } catch {
+            return RecordedStrengthReading([], failed: true)
+        }
     }
 
     private var canWrite: Bool {

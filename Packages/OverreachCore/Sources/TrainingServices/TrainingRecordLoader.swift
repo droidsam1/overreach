@@ -59,6 +59,10 @@ public struct TrainingRecordLoader: Sendable {
         public let localReadFailed: Bool
         /// A cardio or recorded-strength read failed, so an empty list does not mean no other training.
         public let otherTrainingReadFailed: Bool
+        /// Nights and check-ins reaching back to `comparisonFrom`, for the personal observations only. The other
+        /// fields keep their own windows, so asking for them changes nothing else.
+        public let comparisonMetrics: [DailyMetrics]
+        public let comparisonCheckIns: [CheckIn]
 
         public func sleepTrainingTiming(
             resolvedRuns: [RunActivity], now: Date, calendar: Calendar = .current
@@ -116,7 +120,7 @@ public struct TrainingRecordLoader: Sendable {
     public func load(
         now: Date, profile: AthleteProfile?, exportFrom: CalendarDay? = nil,
         settings: ReadinessRules.Settings = .init(), activityMatchChoices: ActivityMatchChoices = .init(),
-        calendar: Calendar = .current, diagnostics: DiagnosticTrace? = nil
+        calendar: Calendar = .current, diagnostics: DiagnosticTrace? = nil, comparisonFrom: CalendarDay? = nil
     ) async -> Snapshot {
         let today = CalendarDay(now, calendar: calendar)
         let stressStart = today.adding(days: -(RecoveryTrend.stressWindowDays - 1), calendar: calendar)
@@ -142,16 +146,19 @@ public struct TrainingRecordLoader: Sendable {
         let activityStart = calendar.date(byAdding: .day, value: -1, to: recoveryStart) ?? recoveryStart
         async let runs = sources.runOriginals(from: activityStart, to: now)
         async let cardio = sources.readCardioActivities(from: historyStart, to: now)
-        async let recordings = readRecordings(from: activityStart, to: now)
+        async let recordings = recordedStrength?.readStrengthActivities(from: activityStart, to: now)
         let metricsStart = min(metricsRange.lowerBound, exportFrom ?? today)
-        async let allMetrics = sources.dailyMetricsBySource(in: metricsStart...today)
+        let wideStart = min(metricsStart, comparisonFrom ?? today)
+        async let allMetrics = sources.dailyMetricsBySource(in: wideStart...today)
         let painStart = today.adding(days: 1 - LocalizedPainGuidance.Settings().windowDays, calendar: calendar)
         let checkInStart = min(stressStart, painStart, today.adding(days: -27, calendar: calendar), exportFrom ?? today)
-        async let checkIns = readCheckIns(in: checkInStart...today)
+        async let checkIns = readCheckIns(in: min(checkInStart, comparisonFrom ?? today)...today)
         async let cycleContext = readCycle(profile: profile, today: today, calendar: calendar)
         async let walks = readMovement(today: today, exportFrom: exportFrom, calendar: calendar)
 
-        let reading = await allMetrics
+        let wide = await allMetrics
+        // A source read only further back for the comparisons; everything else keeps its own window.
+        let reading = wideStart < metricsStart ? wide.filtered { $0.day >= metricsStart } : wide
         await diagnostics?.record(.trainingMetrics, reading.diagnosticOutcome(isEmpty: reading.value.isEmpty))
         let metrics = SourceReader.mergedDailyMetrics(reading)
         let historyMetrics = metrics.value.filter { metricsRange.contains($0.day) }
@@ -167,14 +174,15 @@ public struct TrainingRecordLoader: Sendable {
         )
         let (sessions, exercises, progression, routines) = await (logged, catalog, stored, templates)
         let (runReading, recorded) = await (runs, recordings)
-        let strength = recorded.value
+        let strength = recorded?.activities ?? []
         let cardioReading = await cardio
         await diagnostics?.record(.trainingRuns, runReading.diagnosticOutcome(isEmpty: runReading.value.isEmpty))
 
         let checkInReading = await checkIns
         await diagnostics?.record(.trainingCheckIn, checkInReading.outcome)
-        let history = checkInReading.history
         let checkIn = checkInReading.current
+        let wideCheckIns = checkInReading.history + (checkIn.map { [$0] } ?? [])
+        let history = checkInReading.history.filter { $0.day >= checkInStart }
         let recent = history.filter { (stressStart...today).contains($0.day) } + (checkIn.map { [$0] } ?? [])
         let record = TrainingRecord(
             sessions: (sessions ?? []).filter { $0.isCompleted(through: now) },
@@ -211,18 +219,10 @@ public struct TrainingRecordLoader: Sendable {
             localReadFailed: sessionsFailed || settingsFailed || (self.exercises != nil && exercises == nil)
                 || (self.routines != nil && routines == nil)
                 || (unreadable?.exercises ?? 0) > 0 || (unreadable?.routines ?? 0) > 0,
-            otherTrainingReadFailed: cardioReading.failed || recorded.failed
+            otherTrainingReadFailed: cardioReading.failed || recorded?.failed == true,
+            comparisonMetrics: SourceReader.mergedDailyMetrics(wide).value,
+            comparisonCheckIns: wideCheckIns
         )
-    }
-
-    private func readRecordings(
-        from start: Date, to end: Date
-    ) async -> (value: [RecordedStrengthActivity], failed: Bool) {
-        do {
-            return (try await recordedStrength?.readStrengthActivities(from: start, to: end) ?? [], false)
-        } catch {
-            return ([], true)
-        }
     }
 
     /// The readiness Today shows for `now`, from the same reads and rule (ADR-0035). For screens that only need the
@@ -356,6 +356,12 @@ public struct TrainingRecordLoader: Sendable {
         for entry in history { steps[entry.day] = entry.steps ?? steps[entry.day] }
         let days = Set(steps.keys).union(walksByDay.keys)
         return days.sorted().map { DailyActivity(day: $0, steps: steps[$0], walks: walksByDay[$0] ?? []) }
+    }
+}
+
+private extension SourceReading where Value == [DailyMetrics] {
+    func filtered(_ included: (DailyMetrics) -> Bool) -> Self {
+        SourceReading(value: value.filter(included), readSources: readSources, failures: failures)
     }
 }
 

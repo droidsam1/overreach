@@ -19,12 +19,15 @@ records only.
 - A difference is shown only when the matched pairs, in both the earlier period and the last 30 days, fall on
   the same side of zero often enough that an exact one-sided sign test gives at most 0.11 (at the floors of 12
   and 6 pairs: at least 9 and 5). Ties count against both sides, so two zero medians never show. Dates, pair
-  counts, median and observed spread appear with it.
+  counts, median and observed spread appear with it. A median that would be written as 0 (under 0.05 of the
+  shown unit) in either period is not a finding.
 - The window is fixed in advance: the last 90 days of the last completed calendar quarter (Gregorian months,
   the athlete's time zone), the earlier period first and the last 30 days held out. Every load date in a
   quarter reads the same window, so there are about four looks a year, not one a day. The detail shows the
   dates and says newer records are still being collected. Late-synced or edited records, answers, settings or
-  stored weather can still change a closed quarter. A rolling window was rejected: rereading it daily would
+  stored weather can still change a closed quarter. So can track retention: Garmin tracks, which locate the
+  stored temperature, are kept 180 days, and late in the following quarter the window starts 181 days back, so
+  its oldest runs can drop out as having no temperature. A rolling window was rejected: rereading it daily would
   multiply the chance of a false finding.
 - False display under no effect, for independent pair differences equally likely either way:
   - Per look: 1.6% per finding at the floors, at most 2.4% at any pair count, under 10% for any of the four
@@ -37,7 +40,9 @@ records only.
   uncertainty was not formally estimated and that it does not show cause. This replaces the specification's
   uncertainty condition for descriptive display only; it still applies to any advice.
 - Running uses the athlete's confirmed comparable runs (route name, effort rating, both comparability
-  answers), a check-in on the run day, and sleep under 6 h against 7 h or more. The athlete's comparability
+  answers), a check-in on the run day, and sleep under 6 h against 7 h or more. A check-in that names a poor
+  night as the cause does not rule the run out, because that would remove the short-sleep runs being studied;
+  illness, pain, warning signs, high stress and other named causes still do. The athlete's comparability
   answers stand in for confirmed recent fitness. A natural cycle abstains, as in ADR-0058.
 - Heuristics: a declared running block identifies the phase, and runs outside any block share one
   "undeclared" phase. The recording source stands in for the sensor, because the app does not know the

@@ -2488,7 +2488,9 @@ training phase and the source standing in for the sensor are heuristics. Time of
 does not estimate uncertainty, and the detail says a difference may be chance and does not show cause.
 It reads the last completed calendar quarter, about four looks a year. Under no effect with independent
 pairs: per look at most 2.4% per finding (1.6% at the floors); per year at most 9.3% (6.2% at the floors).
-Late-synced or edited records can change a closed quarter.
+Late-synced or edited records can change a closed quarter, and so can Garmin's 180-day track retention, one day
+short of the oldest window read. A check-in naming a poor night does not exclude a run, so the short-sleep group
+is not filtered by the athlete's report of it; other named causes, illness, pain and high stress do.
 
 Adversarial review 2026-12-31 ([ADR-0052](adr/0052-evidence-review-instead-of-clinical-sign-off.md), PR #1190):
 [Craven et al. 2022](https://doi.org/10.1007/s40279-022-01706-y) support the 6 h short-sleep boundary at group

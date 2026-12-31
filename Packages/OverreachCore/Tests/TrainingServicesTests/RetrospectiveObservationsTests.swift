@@ -79,7 +79,7 @@ struct RetrospectiveObservationsTests {
         }
     }
 
-    private func recoveryDays() -> [PersonalRecoveryResponse.Day] {
+    private func recoveryDays(afterTraining: Double = 45) -> [PersonalRecoveryResponse.Day] {
         let key = PersonalRecoveryResponse.Key(
             source: "garmin", protocolID: "overnight", trainingPhase: "build", cycleContext: "none",
             fitnessBand: "usual", sleepOpportunity: "usual"
@@ -89,7 +89,7 @@ struct RetrospectiveObservationsTests {
             .init(
                 day: end.adding(days: offset, calendar: calendar), key: key,
                 exposure: events.contains(offset) ? .familiarRun : nil, confirmedRest: !events.contains(offset),
-                rmssd: events.contains(offset - 1) ? 45 : 50, pulse: 60
+                rmssd: events.contains(offset - 1) ? afterTraining : 50, pulse: 60
             )
         }
     }
@@ -128,6 +128,51 @@ struct RetrospectiveObservationsTests {
             * RetrospectiveObservations.chance(atLeast: 5, of: 6)
         #expect(perYear(atFloors) < 0.063)
         #expect(perYear(2 * 0.11 * 0.11) < 0.094)
+    }
+
+    /// Reading further back for the comparisons must not change what Today, the export or the charts read.
+    @Test func comparisonReadsLeaveTheOtherWindowsAlone() async {
+        let recent = end.adding(days: 80, calendar: calendar)
+        let old = end.adding(days: -80, calendar: calendar)
+        let history = History(days: [old, recent])
+        let loader = TrainingRecordLoader(
+            sources: [history], activity: [], checkIns: history, workouts: nil, exercises: nil,
+            recordedStrength: nil, routines: nil, progression: nil, cycle: nil
+        )
+        let plain = await loader.load(now: now, profile: nil, calendar: calendar)
+        let wide = await loader.load(now: now, profile: nil, calendar: calendar, comparisonFrom: old)
+        #expect(wide.metrics.value == plain.metrics.value)
+        #expect(wide.metricsBySource == plain.metricsBySource)
+        #expect(wide.allCheckIns == plain.allCheckIns)
+        #expect(wide.record.metrics == plain.record.metrics)
+        #expect(plain.comparisonMetrics.map(\.day) == [recent])
+        #expect(wide.comparisonMetrics.map(\.day) == [old, recent])
+        #expect(wide.comparisonCheckIns.map(\.day) == [old, recent])
+    }
+
+    @Test(arguments: [false, true])
+    func oneFailingRecordingSourceKeepsTheOthers(preserveOriginals: Bool) async {
+        let recording = RecordedStrengthActivity(
+            id: "kept", source: .garmin, startedAt: now.addingTimeInterval(-86_400), durationSeconds: 3_600
+        )
+        let loader = TrainingRecordLoader(
+            sources: [], activity: [], checkIns: nil, workouts: nil, exercises: nil,
+            recordedStrength: CombinedRecordedStrengthSource(
+                [Recordings(stored: [], failed: true), Recordings(stored: [recording], failed: false)],
+                preserveOriginals: preserveOriginals
+            ),
+            routines: nil, progression: nil, cycle: nil
+        )
+        let snapshot = await loader.load(now: now, profile: nil, calendar: calendar)
+        #expect(snapshot.record.recordings == [recording])
+        #expect(snapshot.strengthOriginals == [recording])
+        #expect(snapshot.otherTrainingReadFailed)
+    }
+
+    @Test func aDifferenceThatReadsAsZeroIsNotAFinding() async throws {
+        let context = VerifiedComparisonContext(recovery: recoveryDays(afterTraining: 49.99))
+        let result = try #require(await observations(context))
+        #expect(result.entries[2].outcome == .absent(.inconsistent))
     }
 
     @Test func aCancelledReadGivesNoResult() async {
@@ -180,6 +225,33 @@ struct RetrospectiveObservationsTests {
         #expect(hrv.earlier.median == -10 && hrv.recent.median == -10)
         #expect(hrv.earlier.dates.upperBound < hrv.recent.dates.lowerBound)
     }
+}
+
+private struct Recordings: RecordedStrengthSource {
+    let stored: [RecordedStrengthActivity]
+    let failed: Bool
+
+    func strengthActivities(from start: Date, to end: Date) async -> [RecordedStrengthActivity] { stored }
+    func readStrengthActivities(from start: Date, to end: Date) async -> RecordedStrengthReading {
+        RecordedStrengthReading(stored, failed: failed)
+    }
+}
+
+/// Honors the requested ranges, so a wider read is visible.
+private struct History: MetricsSource, CheckInRepository {
+    let kind = DataSourceKind.appleHealth
+    let days: [CalendarDay]
+
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] {
+        days.filter { range.contains($0) }.map { DailyMetrics(day: $0, sources: [.appleHealth]) }
+    }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { [] }
+    func checkIn(for day: CalendarDay) async throws -> CheckIn? { nil }
+    func checkIns(in range: ClosedRange<CalendarDay>) async throws -> [CheckIn] {
+        days.filter { range.contains($0) }.map { CheckIn(day: $0) }
+    }
+    func save(_ checkIn: CheckIn) async throws {}
 }
 
 private struct Workouts: WorkoutRepository {

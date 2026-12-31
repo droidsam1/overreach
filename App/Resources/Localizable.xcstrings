@@ -21445,19 +21445,19 @@
         }
       }
     },
-    "Not shown: no difference was consistent enough in both periods to tell it from chance.": {
+    "Not shown: no difference was large and consistent enough in both periods to show.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se muestra: ninguna diferencia fue lo bastante constante en ambos periodos para distinguirla del azar."
+            "value": "No se muestra: ninguna diferencia fue lo bastante grande y constante en ambos periodos."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non se amosa: ningunha diferenza foi o bastante constante en ambos os períodos para distinguila do azar."
+            "value": "Non se amosa: ningunha diferenza foi o bastante grande e constante en ambos os períodos."
           }
         }
       }

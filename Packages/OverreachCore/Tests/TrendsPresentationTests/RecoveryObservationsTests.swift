@@ -109,8 +109,8 @@ private struct Offline: Error {}
 
 private struct UnreadableRecordings: RecordedStrengthSource {
     func strengthActivities(from start: Date, to end: Date) async -> [RecordedStrengthActivity] { [] }
-    func readStrengthActivities(from start: Date, to end: Date) async throws -> [RecordedStrengthActivity] {
-        throw Offline()
+    func readStrengthActivities(from start: Date, to end: Date) async -> RecordedStrengthReading {
+        RecordedStrengthReading([], failed: true)
     }
 }
 
@@ -205,7 +205,7 @@ struct RecoveryObservationsTests {
         let next = model(store)
         await next.load(now: date(10, 1))
         #expect(lines(next, "running") == [
-            "Not shown: no difference was consistent enough in both periods to tell it from chance."
+            "Not shown: no difference was large and consistent enough in both periods to show."
         ])
     }
 
@@ -217,6 +217,14 @@ struct RecoveryObservationsTests {
         await model.load(now: now)
         #expect(lines(model, "running") == ["Not shown: there is no recorded training in these dates."])
         #expect(model.observations?.period.contains("still being collected for Oct 1.") == true)
+    }
+
+    @Test func aPoorNightIsNotAReasonToLeaveARunOut() async {
+        var history = History.running(calendar: calendar)
+        history.checkIns = history.checkIns.map { CheckIn(day: $0.day, deviationCause: .poorNight) }
+        let model = model(Store(history))
+        await model.load(now: now)
+        #expect(lines(model, "running").count == 3)
     }
 
     @Test func otherExclusionsAreNamed() async {
@@ -285,7 +293,7 @@ struct RecoveryObservationsTests {
         )))
         await model.load(now: now)
         #expect(lines(model, "running") == [
-            "Not shown: no difference was consistent enough in both periods to tell it from chance."
+            "Not shown: no difference was large and consistent enough in both periods to show."
         ])
     }
 

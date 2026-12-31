@@ -190,7 +190,7 @@ extension TrainingRecordLoader.Snapshot {
     }
 
     private func sleepReadings(from source: DataSourceKind) -> [RunningRecoveryComparison.Reading] {
-        metrics.value.compactMap { day in
+        comparisonMetrics.compactMap { day in
             guard day.sleepOrigin == source, let seconds = day.sleepSeconds, let end = day.sleepEnd else {
                 return nil
             }
@@ -215,13 +215,15 @@ extension TrainingRecordLoader.Snapshot {
     }
 
     /// Why a run cannot take part: it needs a check-in that day without illness, pain, warning signs, a named
-    /// deviation cause or high stress, and no earlier training that day. Nil when it can.
+    /// deviation cause or high stress, and no earlier training that day. Nil when it can. A poor night as the cause
+    /// does not rule a run out: short sleep is what is being compared.
     private func exclusion(
         _ run: RunActivity, on day: CalendarDay, among runs: [RunActivity], calendar: Calendar
     ) -> RetrospectiveObservations.SkipReason? {
-        guard let checkIn = allCheckIns.last(where: { $0.day == day }) else { return .noCheckIn }
+        guard let checkIn = comparisonCheckIns.last(where: { $0.day == day }) else { return .noCheckIn }
         guard !checkIn.isSick, checkIn.exerciseWarningSigns != true, checkIn.localizedPain == nil,
-              checkIn.legResponse != .limited, checkIn.deviationCause?.isExplanation != true,
+              checkIn.legResponse != .limited,
+              checkIn.deviationCause == .poorNight || checkIn.deviationCause?.isExplanation != true,
               checkIn.reportsLifeStress != true else { return .checkInRuledOut }
         func earlierToday(_ start: Date) -> Bool {
             start < run.startedAt && CalendarDay(start, calendar: calendar) == day
@@ -269,11 +271,14 @@ extension TrainingRecordLoader.Snapshot {
 
     // MARK: Shared
 
-    /// A difference is shown only when most matched pairs fall on the same side of zero in both periods.
+    /// A difference is shown only when it does not read as zero and most matched pairs fall on the same side of zero
+    /// in both periods.
     private func consistent(
         _ findings: [RetrospectiveObservations.Finding]
     ) -> RetrospectiveObservations.Outcome {
         let clear = findings.filter { finding in
+            let smallest = finding.measure.smallestShownMedian
+            guard abs(finding.earlier.median) > smallest, abs(finding.recent.median) > smallest else { return false }
             let earlier = direction(finding.earlier)
             return earlier != 0 && earlier == direction(finding.recent)
         }
@@ -286,7 +291,7 @@ extension TrainingRecordLoader.Snapshot {
 
     /// The source of the latest timed night. Another source is a separate series and is not pooled.
     private func sleepSource(_ window: Span) -> DataSourceKind? {
-        metrics.value.filter { $0.day >= window.start && $0.day <= window.end && $0.sleepEnd != nil }
+        comparisonMetrics.filter { $0.day >= window.start && $0.day <= window.end && $0.sleepEnd != nil }
             .max { $0.day < $1.day }?.sleepOrigin
     }
 }

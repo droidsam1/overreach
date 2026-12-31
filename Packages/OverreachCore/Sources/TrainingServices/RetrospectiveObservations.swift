@@ -15,6 +15,12 @@ public struct RetrospectiveObservations: Equatable, Sendable {
         case runningSpeed
         /// Percentage points of overnight RMSSD change, compared with matched rest.
         case hrvAfterRuns, hrvAfterHeavyLegs
+
+        /// A median this close to zero would be written as "0" with one decimal, so it is not a finding.
+        public var smallestShownMedian: Double {
+            // 0.05 in the shown unit; speed is shown in km/h.
+            self == .runningSpeed ? 0.05 / 3.6 : 0.05
+        }
     }
 
     /// One chronological period: exposed minus reference.
@@ -123,5 +129,12 @@ public struct VerifiedComparisonContext: Sendable {
     ) {
         self.lifting = lifting
         self.recovery = recovery
+    }
+}
+
+extension CalendarDay {
+    /// The first day the personal observations compare on a load at `now`.
+    public static func firstCompared(now: Date, calendar: Calendar) -> CalendarDay {
+        RetrospectiveObservations.Window(now: now, calendar: calendar).first
     }
 }

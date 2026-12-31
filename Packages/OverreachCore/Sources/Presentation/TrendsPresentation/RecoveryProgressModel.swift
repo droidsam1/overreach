@@ -419,10 +419,10 @@ public final class RecoveryProgressModel {
         let profile = try? await profiles?.profile()
         async let garminConnection = garmin?.connection()
         // The longest chart reaches further back than the readiness history, so the metrics window is widened.
-        let longest = Self.earliestDay(now: now, calendar: calendar)
+        let longest = today.adding(days: 1 - (TrendRange.allCases.map(\.days).max() ?? 90), calendar: calendar)
         let snapshot = await recordLoader.load(
             now: now, profile: profile, exportFrom: longest, settings: readinessSettings,
-            calendar: calendar, diagnostics: trace
+            calendar: calendar, diagnostics: trace, comparisonFrom: .firstCompared(now: now, calendar: calendar)
         )
         let connected = await garminConnection != nil
         guard activeLoad == loadID else {
