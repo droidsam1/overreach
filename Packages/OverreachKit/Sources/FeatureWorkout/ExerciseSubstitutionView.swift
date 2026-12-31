@@ -107,7 +107,7 @@ struct ExerciseSubstitutionView: View {
                 Stepper(value: $reps, in: 1...30) {
                     Text(verbatim: L10n.format("Reps: {1}", reps))
                 }
-                Stepper(value: $rpe, in: 5...9, step: 0.5) {
+                Stepper(value: $rpe, in: 5...max(5, preview.maximumRPE ?? 9), step: 0.5) {
                     Text(verbatim: L10n.format("Target RPE: {1}", rpe))
                 }
             }
@@ -138,7 +138,7 @@ struct ExerciseSubstitutionView: View {
                 }
             }
             .buttonStyle(.borderedProminent)
-            .disabled(causesPain || !preview.canApply(load: load, difficulty: difficulty))
+            .disabled(causesPain || !preview.canApply(load: load, difficulty: difficulty, unit: model.weightUnit))
             Button("Choose another exercise") { self.preview = nil }
         }
     }

@@ -21,6 +21,8 @@ struct ReviewedSubstitutionTests {
                                             feasibleDose: feasible, painRestricted: pain)
             }
             #expect(assess(original, substitute).tier == .keepsGoal)
+            let expectedLevel: EvidenceLevel = first == "Bench Press (Barbell)" ? .moderate : .heuristic
+            #expect(assess(original, substitute).evidence.level == expectedLevel)
             #expect(!assess(substitute, original).isReviewedPair)
             #expect(assess(substitute, original).tier == .variation)
             #expect(assess(original, substitute, focus: .strength).tier == .variation)

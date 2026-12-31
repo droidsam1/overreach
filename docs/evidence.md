@@ -2598,3 +2598,8 @@ choices. [Pelland et al.](https://pubmed.ncbi.nlm.nih.gov/41343037/) support fra
 accounting and diminishing returns at population level. The [ACSM overview](https://pubmed.ncbi.nlm.nih.gov/41843416/)
 supports individualization. Neither establishes that this intervention resolves a stall. Maintenance
 windows and other conflicting plan adjustments are excluded until their doses can be reconciled.
+
+Directional extensions for #1035 use the [design review](design/exercise-substitution.md).
+Squat to leg press, barbell to dumbbell RDL and standing to incline curl use heuristic
+pair-level judgments. Cable to incline row is heuristic because direct regional evidence
+is unavailable. None establishes regional equivalence or exercise-specific strength.

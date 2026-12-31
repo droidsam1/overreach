@@ -28,6 +28,7 @@ public struct SubstitutionPreview {
     public let basis: String
     public let explanation: String
     public var maximumRPE: Double?
+    public var maximumLoadKg: Double?
 }
 
 extension WorkoutModel {
@@ -42,6 +43,7 @@ extension WorkoutModel {
                     original: original.exercise, substitute: candidate,
                     confirmedFocus: priorityStrengthLifts.contains(original.exercise.id) ? .strength : focus,
                     feasibleDose: feasible && permitsSubstitutionDose(original)
+                        && (rotationRPECap ?? 9) >= 7 && (sessionDose.deload?.maximumRPE ?? 9) >= 7
                 )
                 let explanation: String
                 if let review = result.review {
@@ -106,12 +108,12 @@ extension SubstitutionPreview {
         return String(format: "%g", weight)
     }
 
-    public func canApply(load: String, difficulty: String) -> Bool {
+    public func canApply(load: String, difficulty: String, unit: WeightUnit = .kilograms) -> Bool {
         if replacement.exercise.equipment == .bodyweight {
             return !difficulty.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
         guard let value = Double(load.replacingOccurrences(of: ",", with: ".")) else { return false }
-        return value.isFinite && value >= 0
+        return value.isFinite && value >= 0 && (maximumLoadKg.map { value * unit.kilogramsPerUnit <= $0 } ?? true)
     }
 }
 
@@ -130,10 +132,10 @@ extension SubstitutionPreview {
             edited.sets[index].weightKg = weight
             if !timed { edited.sets[index].reps = max(1, min(30, reps)) }
         }
-        let explanation = reps < 5 || rpe < 7
+        let explanation = reps < 5 || min(rpe, maximumRPE ?? 9) < 7
             ? L10n.text("Goal preservation is unconfirmed.") : explanation
         return SubstitutionPreview(original: original, replacement: edited, basis: basis,
-                                   explanation: explanation, maximumRPE: maximumRPE)
+                                   explanation: explanation, maximumRPE: maximumRPE, maximumLoadKg: maximumLoadKg)
     }
 
     public var startingReps: Int { replacement.workingSets.first?.reps ?? 8 }

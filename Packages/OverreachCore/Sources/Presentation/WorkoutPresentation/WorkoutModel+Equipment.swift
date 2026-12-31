@@ -39,7 +39,9 @@ extension WorkoutModel {
                 ),
             explanation: choice?.explanation ?? L10n.text("Goal preservation is unconfirmed."),
             maximumRPE: [rotationRPECap, sessionDose.deload?.maximumRPE]
-                .compactMap { $0 }.min()
+                .compactMap { $0 }.min(),
+            maximumLoadKg: (rotationRPECap != nil || sessionDose.deload != nil)
+                ? replacement.target.sets.compactMap(\.weightKg).min() : nil
         )
     }
 
@@ -50,11 +52,10 @@ extension WorkoutModel {
         var replacement = preview.replacement
         let bodyweight = replacement.exercise.equipment == .bodyweight
         let weight = bodyweight ? nil : parsedLoad(load)
-        guard preview.canApply(load: load, difficulty: difficulty), bodyweight || weight != nil else {
+        guard preview.canApply(load: load, difficulty: difficulty, unit: weightUnit), bodyweight || weight != nil else {
             return false
         }
-        if preview.maximumRPE != nil, let weight,
-           let maximum = preview.replacement.target.sets.compactMap(\.weightKg).min(),
+        if let weight, let maximum = preview.maximumLoadKg,
            weight > maximum { return false }
         pairs.removeAll { $0.contains(preview.original.exercise.id) }
         rest.stop()

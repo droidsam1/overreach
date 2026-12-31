@@ -56,7 +56,9 @@ public enum ExerciseSubstitution {
             tier: painRestricted ? .other : (preserves ? .keepsGoal : (review != nil || related ? .variation : .other)),
             changesEmphasis: original.primaryMuscles != substitute.primaryMuscles || review == .curlIncline,
             isReviewedPair: review != nil, review: review,
-            evidence: EvidenceReference(key: "exercise-substitution", level: review != nil ? .moderate : .heuristic)
+            evidence: EvidenceReference(
+                key: "exercise-substitution", level: review == .benchPushUp ? .moderate : .heuristic
+            )
         )
     }
 

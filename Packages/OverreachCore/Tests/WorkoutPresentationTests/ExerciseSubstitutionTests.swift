@@ -181,4 +181,29 @@ struct ExerciseSubstitutionTests {
         let edited = preview.edited(load: "10", unit: .kilograms, reps: 10, rpe: 9)
         #expect(edited.replacement.target.sets.allSatisfy { $0.targetRPE <= 6 })
     }
+
+    @Test func cappedPreviewRejectsHigherEditedLoadAndGoalClaim() async throws {
+        let squat = try #require(ExerciseCatalog.builtIn.first { $0.name == "Squat (Barbell)" })
+        let legPress = try #require(ExerciseCatalog.builtIn.first { $0.name == "Leg Press" })
+        let now = now
+        let history = (1...2).map { day in
+            StrengthSession(name: "Legs", startedAt: now.addingTimeInterval(-Double(day) * 86_400), entries: [
+                ExerciseEntry(exerciseID: legPress.id, sets: [WorkoutSet(weightKg: 20, reps: 10, rpe: 6)])
+            ])
+        }
+        let model = model(TestStore(exercises: [squat, legPress], sessions: history))
+        await model.start(Routine(name: "Legs", exerciseIDs: [squat.id]), rotationRPECap: 6)
+        let original = try #require(model.exercises.first)
+        let choice = try #require(model.substitutionChoices(
+            for: original, query: "", focus: .hypertrophy, feasible: true
+        ).first)
+        #expect(choice.tier == .variation)
+        let preview = try #require(await model.substitutionPreview(
+            for: original.id, substitute: legPress, focus: .hypertrophy, feasible: true
+        ))
+        let edited = preview.edited(load: "40", unit: .kilograms, reps: 10, rpe: 9)
+        #expect(edited.explanation == "Goal preservation is unconfirmed.")
+        #expect(!edited.canApply(load: "40", difficulty: ""))
+        #expect(!model.applySubstitution(edited, load: "40", difficulty: ""))
+    }
 }
