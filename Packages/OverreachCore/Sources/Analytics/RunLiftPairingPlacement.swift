@@ -112,13 +112,13 @@ extension RunLiftPairingComparison {
     /// Symptoms stay out of the run type: the check-in and pain report are deliberately not passed on.
     private static func firstRunType(_ run: RunActivity, history: History) -> RunType {
         let purpose = history.purposes[run.id]
-        let level = RunCarryover.assess(
+        let assessment = RunCarryover.assessment(
             run: run, recentRuns: history.runs, checkIn: nil, nextSessionStart: nil, tag: purpose,
             historyCoveredSince: history.coveredSince
         )
-        if level == .notable || purposeType(purpose) == .hard { return .hard }
+        if assessment.reasons.contains(.hard) || purposeType(purpose) == .hard { return .hard }
         let measured = run.aerobicTrainingEffect != nil || run.anaerobicTrainingEffect != nil
-        return purposeType(purpose) == .easy || (level == .light && measured) ? .easy : .unknown
+        return purposeType(purpose) == .easy || (assessment.level == .light && measured) ? .easy : .unknown
     }
 
     /// Leg demand of the lift being measured, from its prescription, so that falling short or finding it harder

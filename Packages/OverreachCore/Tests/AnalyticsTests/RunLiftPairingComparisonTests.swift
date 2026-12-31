@@ -355,4 +355,18 @@ extension RunLiftPairingComparisonTests {
         #expect(try group(result, .runThenLift, .hard).group.kind.runType == .hard)
         #expect(try group(result, .liftThenRun, .hard).group.kind.runType == .hard)
     }
+    @Test func longEasyRunsRemainEasyInBothOrders() throws {
+        var fixture = PairingFixture()
+        for cycle in 0..<4 {
+            let day = cycle * 9 + 2
+            fixture.addRun("before-\(cycle)", day: day, hour: 8, duration: 4_000)
+            fixture.addLift(day: day, hour: 15)
+            fixture.addLift(day: day + 4, hour: 8)
+            fixture.addRun("after-\(cycle)", day: day + 4, hour: 15, duration: 4_000)
+            fixture.addRun("alone-\(cycle)", day: day + 7, hour: 15)
+        }
+        let result = fixture.evaluate()
+        #expect(try group(result, .runThenLift, .easy).group.kind.runType == .easy)
+        #expect(try group(result, .liftThenRun, .easy).group.kind.runType == .easy)
+    }
 }
