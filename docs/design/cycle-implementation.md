@@ -179,8 +179,8 @@ Referral wording names no condition. "Recent" is today or yesterday. Windows are
 - a recent log with `soakingHourly`;
 - a recent `faintOrDizzy` with recent heavy bleeding: a `heavy` merged event (Health included), a `heavy` log or
   `soakingHourly`, on either recent day;
-- in pregnancy (mode `pregnancy`, or the pregnancy-or-breastfeeding toggle on and mode not `postpartum` or
-  `menopause`): recent
+- in pregnancy (mode `pregnancy`, or `naturalCycle` with the pregnancy-or-breastfeeding toggle on; elsewhere the
+  toggle is not shown, so one left on is ignored): recent
   bleeding (a merged event, Health included, a `spotting` log, or a log with `soakingHourly` or a heavy sign even
   with no flow answer), or a recent `faintOrDizzy` or `stopsActivities`. The toggle cannot tell pregnancy from
   breastfeeding, so it is treated as pregnancy (**heuristic**), and its note adds: "If you are breastfeeding and not

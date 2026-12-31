@@ -179,6 +179,13 @@ struct CycleReferralTests {
         #expect(gap.urgent.isEmpty)
     }
 
+    @Test func aToggleLeftOnIsIgnoredOnHormonalContraception() {
+        let logs = [-70, -40, -1].map { log($0, flow: .spotting, signs: [.faintOrDizzy]) }
+        let outcome = result(mode: .hormonalContraception, logs: logs) { $0.pregnancyOrBreastfeeding = true }
+        #expect(outcome.urgent.isEmpty)
+        #expect(outcome.discussion == [.bleedingBetweenPeriodsOnContraception])
+    }
+
     @Test func theRequiredHistoryHoldsAYearBeforeTheWindow() {
         #expect(CycleReferral.requiredHistoryDays == 455)
     }
