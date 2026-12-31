@@ -34,11 +34,3 @@ enum HistoryCalendarRecordedDays {
         return Dictionary(uniqueKeysWithValues: grouped.map { ($0.key, RecordedDay(day: $0.key, sessions: $0.value)) })
     }
 }
-
-extension CalendarDay {
-    /// The same day `months` months later (or earlier), for first days of a month.
-    func adding(months: Int, calendar: Calendar) -> CalendarDay {
-        let start = startDate(in: calendar)
-        return CalendarDay(calendar.date(byAdding: .month, value: months, to: start) ?? start, calendar: calendar)
-    }
-}

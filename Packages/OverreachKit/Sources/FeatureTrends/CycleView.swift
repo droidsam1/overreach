@@ -46,6 +46,20 @@ struct CycleView: View {
         CycleMainCard(screen: screen, dayText: model.summary)
         logButton(screen)
         CycleNotes(title: screen.discussionTitle, notes: screen.discussion, tone: .caution)
+        NavigationLink {
+            CycleCalendarView(model: model.calendarModel())
+        } label: {
+            NavigationCardRow(title: "Calendar", symbolName: Symbols.history)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("cycle.calendar")
+        NavigationLink {
+            CycleHistoryView(model: model.historyModel(), calendarModel: model.calendarModel(month:))
+        } label: {
+            NavigationCardRow(title: "Cycle history", symbolName: "chart.bar")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("cycle.history")
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
             Text(model.contraceptionWarning)
             Text(model.disclaimer)

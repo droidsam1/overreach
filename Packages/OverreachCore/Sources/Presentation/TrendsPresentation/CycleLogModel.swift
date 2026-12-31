@@ -30,6 +30,8 @@ public final class CycleLogModel: Identifiable {
     }
 
     public let day: CalendarDay
+    /// The date, when the sheet is not necessarily about today.
+    public let dayText: String?
     public var flow: LoggedFlow? {
         didSet {
             if !offersPeriodStart { isPeriodStart = false }
@@ -54,8 +56,9 @@ public final class CycleLogModel: Identifiable {
 
     private let logs: any CycleLogRepository
 
-    public init(day: CalendarDay, logs: any CycleLogRepository) {
+    public init(day: CalendarDay, logs: any CycleLogRepository, dayText: String? = nil) {
         self.day = day
+        self.dayText = dayText
         self.logs = logs
     }
 

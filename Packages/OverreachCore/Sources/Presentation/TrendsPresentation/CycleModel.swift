@@ -77,6 +77,20 @@ public final class CycleModel {
         CycleSetupModel(logs: logs, profiles: profiles, calendar: calendar, now: now)
     }
 
+    /// - Parameter month: any day of the month to open; today's by default.
+    public func calendarModel(month: CalendarDay? = nil) -> CycleCalendarModel {
+        CycleCalendarModel(
+            cycle: cycle, logs: logs, profiles: profiles, calendar: calendar, locale: locale, now: now,
+            month: month
+        )
+    }
+
+    public func historyModel() -> CycleHistoryModel {
+        CycleHistoryModel(
+            cycle: cycle, logs: logs, profiles: profiles, calendar: calendar, locale: locale, now: now
+        )
+    }
+
     private let cycle: any CycleSource
     private let logs: any CycleLogRepository
     private let profiles: any ProfileRepository
