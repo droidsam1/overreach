@@ -9,6 +9,16 @@ private actor RestoreJournal: DiagnosticSink {
     func record(_ event: DiagnosticEvent) { events.append(event) }
 }
 
+private actor FailingWorkouts: WorkoutRepository {
+    private var saved: [StrengthSession] = []
+    func sessions(from start: Date, to end: Date) -> [StrengthSession] { saved }
+    func save(_ session: StrengthSession) throws {
+        guard saved.isEmpty else { throw CocoaError(.fileWriteUnknown) }
+        saved.append(session)
+    }
+    func deleteSession(id: UUID) throws {}
+}
+
 private struct FailingCheckIns: CheckInRepository {
     func checkIn(for day: CalendarDay) -> CheckIn? { nil }
     func checkIns(in range: ClosedRange<CalendarDay>) -> [CheckIn] { [] }
@@ -50,6 +60,31 @@ struct RestoreDiagnosticTests {
         #expect(events.first?.attemptID == id)
         #expect(events.first?.outcome == .partial)
         #expect(try await store.allExercises().contains(exercise))
+    }
+
+    @Test func failedSessionSaveReportsPartialRestore() async throws {
+        let store = InMemoryStore(exercises: [])
+        let workouts = FailingWorkouts()
+        let journal = RestoreJournal()
+        let service = RepositoryBackupService(
+            workouts: workouts, exercises: store, checkIns: store, profiles: store,
+            progression: store, routines: store, cycleLogs: store, destination: UnconfiguredDestination(),
+            diagnostics: journal
+        )
+        let sessions = [
+            StrengthSession(name: "First", startedAt: .now),
+            StrengthSession(name: "Second", startedAt: .now)
+        ]
+        let data = try BackupCodec.encode(BackupDocument(createdAt: .now, sessions: sessions))
+        do {
+            _ = try await service.restore(from: data)
+            Issue.record("Expected a partial restore failure")
+        } catch BackupRestoreFailure.partial {
+        } catch {
+            Issue.record("Expected a partial restore failure")
+        }
+        #expect(await journal.events.first?.outcome == .partial)
+        #expect(await workouts.sessions(from: .distantPast, to: .distantFuture).count == 1)
     }
 
     @Test func malformedBackupFailsBeforeWriting() async throws {

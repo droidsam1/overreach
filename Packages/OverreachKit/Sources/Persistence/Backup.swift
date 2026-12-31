@@ -127,8 +127,10 @@ public actor RepositoryBackupService: BackupService {
                 written += 1
             }
             let onDevice = try await workouts.readableSessions()
-            try await workouts.save(document.sessions.keepingRecommendationLogs(from: onDevice))
-            written += document.sessions.count
+            for session in document.sessions.keepingRecommendationLogs(from: onDevice) {
+                try await workouts.save(session)
+                written += 1
+            }
             for checkIn in document.checkIns {
                 try await checkIns.save(checkIn)
                 written += 1
