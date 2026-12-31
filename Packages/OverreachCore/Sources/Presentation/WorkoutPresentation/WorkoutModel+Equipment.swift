@@ -53,7 +53,7 @@ extension WorkoutModel {
               exercises[index] == preview.original else { return false }
         var replacement = preview.replacement
         let bodyweight = replacement.exercise.equipment == .bodyweight
-        let weight = bodyweight ? nil : parsedLoad(load)
+        let weight = bodyweight ? nil : SubstitutionPreview.parsedLoad(load, unit: weightUnit)
         guard preview.canApply(load: load, difficulty: difficulty, unit: weightUnit), bodyweight || weight != nil else {
             return false
         }

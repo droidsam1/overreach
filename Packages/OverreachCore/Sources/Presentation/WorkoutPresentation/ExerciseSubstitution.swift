@@ -115,21 +115,30 @@ extension Array where Element == SubstitutionChoice {
 }
 
 extension SubstitutionPreview {
-    public func startingLoad(unit: WeightUnit) -> String {
+    public static func parsedLoad(_ text: String, unit: WeightUnit) -> Double? {
+        let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard input.range(of: #"^[0-9]+([.,][0-9]+)?$"#, options: .regularExpression) != nil,
+              let value = Double(input.replacingOccurrences(of: ",", with: ".")),
+              let kg = unit.kilograms(from: value), kg.isFinite, kg >= 0 else { return nil }
+        return kg
+    }
+
+    public func startingLoad(unit: WeightUnit, locale: Locale = .current) -> String {
         guard let weight = unit.value(fromKilograms: replacement.workingSets.first?.weightKg) else { return "" }
-        guard let limit = unit.value(fromKilograms: loadLimitKg) else { return String(format: "%g", weight) }
-        let bounded = isAssisted ? max(weight, limit) : min(weight, limit)
+        let limit = unit.value(fromKilograms: loadLimitKg)
+        let bounded = limit.map { isAssisted ? max(weight, $0) : min(weight, $0) } ?? weight
         let scaled = bounded * 10_000
-        let rounded = (isAssisted ? ceil(scaled) : floor(scaled)) / 10_000
-        return String(format: "%.4f", rounded)
+        let rounded = (limit == nil ? scaled.rounded() : (isAssisted ? ceil(scaled) : floor(scaled))) / 10_000
+        let text = String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), rounded)
+        return text.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
     }
 
     public func canApply(load: String, difficulty: String, unit: WeightUnit = .kilograms) -> Bool {
         if replacement.exercise.equipment == .bodyweight {
             return !difficulty.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
-        guard let value = Double(load.replacingOccurrences(of: ",", with: ".")) else { return false }
-        return permitsLoad(kg: value * unit.kilogramsPerUnit)
+        guard let kg = Self.parsedLoad(load, unit: unit) else { return false }
+        return permitsLoad(kg: kg)
     }
 }
 
@@ -138,7 +147,7 @@ extension SubstitutionPreview {
         var edited = replacement
         let timed = replacement.usesDuration
         let weight = edited.exercise.equipment == .bodyweight ? nil
-            : unit.kilograms(from: Double(load.replacingOccurrences(of: ",", with: ".")))
+            : Self.parsedLoad(load, unit: unit)
         for index in edited.target.sets.indices {
             edited.target.sets[index].weightKg = weight
             edited.target.sets[index].reps = max(1, min(30, reps))

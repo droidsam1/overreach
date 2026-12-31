@@ -289,11 +289,20 @@ struct ExerciseSubstitutionTests {
         }
         for assisted in [false, true] {
             let preview = bounded(assisted)
-            let load = preview.startingLoad(unit: .pounds)
+            let locale = Locale(identifier: "es_ES")
+            let load = preview.startingLoad(unit: .pounds, locale: locale)
+            #expect(load == (assisted ? "44,0925" : "44,0924"))
+            #expect(preview.startingLoad(unit: .kilograms, locale: locale) == "20,0000")
             #expect(preview.canApply(load: load, difficulty: "", unit: .pounds))
+            #expect(preview.canApply(load: load.replacingOccurrences(of: ",", with: "."),
+                                     difficulty: "", unit: .pounds))
+            #expect(!preview.canApply(load: assisted ? "44.0926,1" : "44,0924.1", difficulty: "", unit: .pounds))
+            #expect(!preview.canApply(load: assisted ? "44,0924" : "44,0925", difficulty: "", unit: .pounds))
         }
         model.weightUnit = .pounds
         let preview = bounded(false)
-        #expect(model.applySubstitution(preview, load: preview.startingLoad(unit: .pounds), difficulty: ""))
+        let load = preview.startingLoad(unit: .pounds, locale: Locale(identifier: "es_ES"))
+        #expect(model.applySubstitution(preview, load: load, difficulty: ""))
+        #expect(abs((model.exercises[0].workingSets[0].weightKg ?? 0) - 20) < 0.0001)
     }
 }
