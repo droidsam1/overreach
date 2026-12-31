@@ -2055,6 +2055,28 @@ Refs: [Schumann et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34757594/) ·
 [Post-marathon recovery review](https://doi.org/10.3389/fphys.2023.1117687) ·
 [Sex and training-status analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC10933151/). Reviewed 2026-12-09.
 
+### `concurrent-training-quality` — limited
+
+What a run paired with leg work may cost each quality over weeks of training, kept apart from the acute fatigue of
+`concurrent-residual-fatigue` (`ConcurrentFatigue.pairing`). Searched 2026-12-31. It informs; it changes no verdict,
+schedule or target.
+
+| Quality | Known from | Same day, under 3 h apart | Limits |
+| --- | --- | --- | --- |
+| Power | exercise profile `power` | gains may be smaller | Schumann 2022 saw the loss within one session, defined as about 20 min or less between the two, and not with ≥ 3 h between, so "under 3 h" extrapolates to untested gaps. By mode, running alone showed no significant explosive-strength loss (cycling did, until an outlier study was removed), and mode did not differ as a moderator. The profile cannot tell how fast or heavy the athlete moved (a kettlebell swing and a power clean count alike). |
+| Maximal strength | a confirmed priority lift on a heavy-capable profile | gains may be smaller | Schumann 2022 found no average loss. Petré 2021 found smaller lower-body 1RM gains only in trained people training both in one session, under about 20 min apart, and none over 2 h apart. The app does not know training status. |
+| Size | a hypertrophy goal | not shown to be lost | Whole-muscle growth is preserved on average (Schumann 2022). Lundberg 2022 found slightly smaller fibre growth, possibly more with running than cycling. |
+
+The 3-hour cut is the existing `sameDayGapHours` heuristic and is wider than Petré's finding. With unknown times,
+power and maximal strength stay "timing unknown"; order is never guessed. Nothing is said across days, for
+upper-body work, or for exercises and goals that are unknown, because the trials do not cover them. The trials are
+mostly eight to twelve weeks in young adults, mostly men, and none studies one hard run beside one lift. A race that
+day or the next replaces this note, as does an illness or untolerated running pain on the days up to a week after it
+(a product heuristic).
+Refs: [Schumann et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34757594/) ·
+[Petré et al. 2021](https://doi.org/10.1007/s40279-021-01426-9) ·
+[Lundberg et al. 2022](https://doi.org/10.1007/s40279-022-01688-x)
+
 ### `concurrent-lower-body-run` — heuristic
 
 Leg strength work today, or a heavy leg session yesterday, holds back an *unplanned* easy run in Today; a run

@@ -292,6 +292,11 @@ Re-planning the rest of the week after missed sessions, a low-readiness streak o
 spacing rules ([ADR-0057](../adr/0057-adaptive-week-replanning.md)). Today's prompt, Plan's diff and apply/undo are
 [#517](https://github.com/droidsam1/overreach/issues/517).
 
+`WeekReplanner` proposals also carry each same-day run and strength pair, with its acute fatigue apart from what the
+pairing may cost power, maximal strength or size over time
+([`concurrent-training-quality`](../evidence.md#concurrent-training-quality--limited)). No screen shows it yet
+([#1026](https://github.com/droidsam1/overreach/issues/1026)).
+
 ### 9. Research and validate hybrid planning rules before automating plans
 
 - [x] Extend the evidence review with [candidate hybrid planning rules and replay cases](../evidence-readiness-and-hybrid.md#candidate-hybrid-planning-rules)
@@ -305,3 +310,29 @@ spacing rules ([ADR-0057](../adr/0057-adaptive-week-replanning.md)). Today's pro
   skips and adverse recommendations. Use opt-in feedback for ongoing calibration when available.
 
 Race-week moves also compare recorded session effort and duration with the proposed quality run. When comparable effort is unknown, the review offers an easy option or leaving the current plan intact. The athlete confirms any change. Race spacing remains protected. See [week-replan](../evidence.md#week-replan--heuristic) for the heuristic and limitations.
+
+#### Descriptive returns after accepted deloads
+
+The optional Today follow-up detail can show repeated returns for a lift within the last 90 days.
+Only explicitly accepted weeks with a logged reduced exposure for that lift qualify. A linked set must
+show lower load, fewer reps or fewer working sets than the preceding full session, with no increase
+in that set load or reps. Total logged load times reps must also be lower for the session, with all
+working sets known. Assisted exercises are excluded because assistance is not external load.
+An absence,
+an unconfirmed break, or an illness, pain, warning-sign or reported stress window cannot supply
+a return. No answer is inferred from silence. The first full exposure within 14 days after
+the week is compared with the last full exposure within 14 days before it. The same exercise,
+source, first-set prescription and load are required. Changed equipment, skipped targets,
+reduced days and incomplete logs cannot supply a match. A changed first prescription
+leaves the follow-up missing even if a later session matches.
+
+Count more, equal and fewer completed first-set reps at the matched target. Require two
+matched returns per lift before showing the counts and missing follow-ups. Show proposed
+set fractions, logged sets, comparable preceding counts when available, and optional feedback
+separately. The proposal fraction uses the current standard or stress-aware plan; it is not
+a fixed historical weekly target. Equipment and technique changes that were never recorded
+can still confound the comparison. These product heuristics describe observations only.
+They do not change DeloadAdvisor, infer recovery or establish a typical physiological effect.
+The existing [deload evidence](../evidence.md#deload-follow-through--heuristic) includes
+the survey and cessation trial limitations. Derived summaries remain local and are recomputed
+from current records.
