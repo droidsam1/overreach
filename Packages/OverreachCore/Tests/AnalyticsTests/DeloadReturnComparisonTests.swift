@@ -72,6 +72,9 @@ struct DeloadReturnComparisonTests {
         reduced.entries[0].sets[0].weightKg = nil
         #expect(compare([record(35)], [baseline, reduced, full]).isEmpty)
         reduced.entries[0].sets[0].weightKg = 60
+        reduced.entries[0].sets[0].reps = 8
+        #expect(compare([record(35)], [baseline, reduced, full]).isEmpty)
+        reduced.entries[0].sets[0].reps = 5
         #expect(compare([record(35)], [baseline, reduced, full]).first?.matched == 1)
     }
 }

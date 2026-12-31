@@ -95,7 +95,7 @@ public enum DeloadReturnComparison {
             let next = after.first { fullCandidate(id, in: $0) }.flatMap { exposure(id, in: $0) }
             guard reduced.contains(where: { session in
                 guard session.source == baseline.session.source, session.rotationCap == nil else { return false }
-                return session.entries.contains { $0.exerciseID == id && loggedReducedExposure($0) }
+                return session.entries.contains { $0.exerciseID == id && loggedReducedExposure($0, baseline: baseline) }
             }) else { continue }
             var count = counts[id, default: Counts()]
             if let next, baseline.session.source == next.session.source,
@@ -118,11 +118,11 @@ public enum DeloadReturnComparison {
         }
     }
 
-    private static func loggedReducedExposure(_ entry: ExerciseEntry) -> Bool {
+    private static func loggedReducedExposure(_ entry: ExerciseEntry, baseline: Exposure) -> Bool {
         guard let target = entry.targetForReview, target.isReducedDay == true,
               !target.differentEquipment else { return false }
         let working = entry.sets.filter(\.isWorking)
-        return target.sets.enumerated().contains { index, prescription in
+        return target.sets.indices.contains { index in
             guard !target.unavailableSetIndices.contains(index) else { return false }
             let set: WorkoutSet?
             if let links = target.performedSetIDs {
@@ -131,8 +131,11 @@ public enum DeloadReturnComparison {
                 set = working.indices.contains(index) ? working[index] : nil
             }
             guard let set, let reps = set.reps, reps > 0 else { return false }
-            if let weight = set.weightKg { return weight.isFinite && weight >= 0 }
-            return prescription.weightKg == nil
+            guard let weight = set.weightKg, let priorWeight = baseline.target.weightKg,
+                  weight.isFinite, weight >= 0, weight <= priorWeight, reps <= baseline.reps else { return false }
+            let priorCount = baseline.session.entries.filter { $0.exerciseID == entry.exerciseID }
+                .flatMap(\.sets).filter(\.isWorking).count
+            return weight < priorWeight || reps < baseline.reps || working.count < priorCount
         }
     }
     private static func overlaps(_ index: Int, context: Context) -> Bool {
