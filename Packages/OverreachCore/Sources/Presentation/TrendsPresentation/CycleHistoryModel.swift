@@ -12,6 +12,8 @@ public final class CycleHistoryModel {
         /// The first day of its period.
         public let id: CalendarDay
         public let start: String
+        /// The same day without the year, short enough to label its bar.
+        public let axisLabel: String
         public let days: Int
         /// Days of its period.
         public let bleedingDays: Int
@@ -47,6 +49,7 @@ public final class CycleHistoryModel {
 
         /// The latest cycles, as many as the bars fit.
         public var bars: [Cycle] { Array(cycles.suffix(CycleHistoryModel.maximumBars)) }
+        public var longestBar: Int { bars.map(\.days).max() ?? 0 }
         public var isEmpty: Bool { cycles.isEmpty && symptoms.isEmpty }
     }
 
@@ -185,7 +188,8 @@ public final class CycleHistoryModel {
                     L10n.text("Left out: a period may not have been logged")
                 }
             return Cycle(
-                id: length.start, start: dates(length.start), days: length.days, bleedingDays: count,
+                id: length.start, start: dates(length.start), axisLabel: dates.dayAndMonth(length.start),
+                days: length.days, bleedingDays: count,
                 detail: detail(days: length.days, bleedingDays: count), exclusion: exclusion
             )
         }

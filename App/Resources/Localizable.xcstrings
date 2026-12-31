@@ -23995,19 +23995,19 @@
         }
       }
     },
-    "Oldest to newest. * Left out.": {
+    "Oldest at the top. * Left out.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Del más antiguo al más reciente. * Excluido."
+            "value": "Los más antiguos arriba. * Excluido."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do máis antigo ao máis recente. * Excluído."
+            "value": "Os máis antigos arriba. * Excluído."
           }
         }
       }
