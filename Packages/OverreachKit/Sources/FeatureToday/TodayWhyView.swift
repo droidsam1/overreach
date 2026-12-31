@@ -24,6 +24,9 @@ struct TodayWhyView<Extra: View>: View {
                         if let detail = model.symptomUrgencyDetail {
                             Text(verbatim: detail).font(.subheadline)
                         }
+                        if let referral = model.cycleReferralReason {
+                            Text(verbatim: referral).font(.subheadline)
+                        }
                         if let notice = model.symptomAdviceNotice {
                             Text(verbatim: notice).font(.caption).foregroundStyle(.secondary)
                         }

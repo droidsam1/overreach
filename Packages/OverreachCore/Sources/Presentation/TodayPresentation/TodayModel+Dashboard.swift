@@ -91,8 +91,8 @@ extension TodayModel {
         if let guidance = fuellingGuidance, !guidance.needsClinician, symptomAdvice == nil {
             return guidance.message + "\n" + guidance.disclaimer
         }
-        if let pain = painGuidance, pain.needsEmergencyCare { return pain.body }
-        if let warning = symptomUrgencyDetail { return warning }
+        if let pain = painGuidance, pain.needsEmergencyCare { return withCycleReferral(pain.body) }
+        if let warning = symptomUrgencyDetail { return withCycleReferral(warning) }
         if let referral = cycleReferralReason { return referral }
         if fuellingGuidance?.needsClinician == true { return HealthAdviceText.disclaimer }
         if let pain = painGuidance, symptomAdvice == pain.title { return pain.body }
@@ -226,7 +226,7 @@ extension TodayModel {
         guard showsRecovery || showsHistory else { return [] }
         var links: [Link] = [.why]
         // With symptom options the hero's own "Other options" also leads to these.
-        if showsOtherOptions, cycleOptions.isEmpty { links.append(.otherOptions) }
+        if showsOtherOptions, !showsCycleOptions(continuing: nil) { links.append(.otherOptions) }
         if showsRecovery { links.append(.recovery) }
         if showsHistory { links.append(.history) }
         return links

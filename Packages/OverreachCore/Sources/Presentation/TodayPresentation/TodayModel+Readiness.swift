@@ -148,6 +148,7 @@ extension TodayModel {
     /// Recent workouts feed the readiness explanation, the deload and the strength option; History lists them.
     public var trainingReadNote: String? {
         if assessmentFailed { return L10n.text("Calculation error") }
+        if cycleToday.logReadFailed { return L10n.text("Could not load your cycle log.") }
         return trainingReadFailed ? L10n.text("Some recent workouts could not be loaded.") : nil
     }
 

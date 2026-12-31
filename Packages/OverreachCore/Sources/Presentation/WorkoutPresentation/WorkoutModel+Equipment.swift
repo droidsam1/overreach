@@ -55,6 +55,12 @@ extension WorkoutModel {
         rest.stop()
         for position in replacement.sets.indices { replacement.sets[position].weightKg = weight }
         for position in replacement.target.sets.indices { replacement.target.sets[position].weightKg = weight }
+        if cycleOption == .byEffort {
+            let entered = replacement.sets
+            replacement = Self.applying(.byEffort, to: replacement)
+            // The load the athlete typed stays in their sets; only the target goes without one.
+            replacement.sets = entered.filter { !$0.isWarmUp }
+        }
         if bodyweight { replacement.notes = difficulty }
         var original = exercises[index]
         if original.sets.contains(where: \.isDone) {

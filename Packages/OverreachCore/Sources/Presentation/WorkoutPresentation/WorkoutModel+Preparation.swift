@@ -21,9 +21,11 @@ extension WorkoutModel {
     ) async -> DraftExercise {
         let now = clock()
         let earlier = exercises.prefix { $0.id != id }
+        // `fewerSets` belongs to the exercises it trimmed at session start, not to ones added later.
+        let trimmed = exercises.first { $0.id == id }?.isReducedDay == true
         let context = Preparation(routine: sessionRoutine, focus: sessionFocus, dose: sessionDose, cap: rotationRPECap,
                                   primed: Self.isPrimed(exercise, after: earlier), scaleLightLoad: usesLightLoad,
-                                  cycleOption: cycleOption == .byEffort ? .byEffort : nil)
+                                  cycleOption: cycleOption == .byEffort || trimmed ? cycleOption : nil)
         let sessions = await recentSessions(now: now)
         return await prepare(exercise, id: id, context: context, sessions: sessions, now: now,
                              storedOverride: storedOverride)

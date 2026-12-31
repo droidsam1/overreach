@@ -413,7 +413,7 @@ public final class TodayModel {
     ) {
         sleepDurationChange = snapshot.sleepDurationChange(now: now, calendar: calendar)
         let record = snapshot.record
-        trainingReadFailed = record.runReadFailed || snapshot.sessionsFailed
+        trainingReadFailed = record.runReadFailed || snapshot.sessionsFailed || cycleToday.logReadFailed
         let choices = activityMatchChoices()
         let since = range.upperBound.adding(days: 1 - RunCompanionSlots.lookbackDays, calendar: calendar)
             .startDate(in: calendar)
@@ -466,9 +466,9 @@ public final class TodayModel {
                 .max { $0.startedAt < $1.startedAt }?.durationSeconds
         }.map { max(5, Int((($0 / 60) / 5).rounded()) * 5) }
         let activeRuns = goal?.scheduledRuns.filter { $0.day == today && !$0.isPostponed } ?? []
-        tomorrowSessions = TodayDone.outlook(
+        tomorrowSessions = cycleToday.facts.urgent.isEmpty ? TodayDone.outlook(
             goal: goal, today: today, routines: record.routines, format: format, calendar: calendar
-        )
+        ) : []
         let strengthDone = training.hasStrength
         let (resolved, usesRotation) = currentRotationStrength(.init(
             rotation: rotation, today: today, record: record, adjustments: adjustments,

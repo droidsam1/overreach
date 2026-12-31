@@ -91,6 +91,28 @@ struct TodayCycleSymptomTests {
         #expect(!model.visibleBlocks.contains(.scheduledPlan))
     }
 
+    @Test func loggingRestUnderAReferralShowsNoPlanForTomorrow() async throws {
+        let log = CycleDayLog(day: today, bleedingSigns: [.soakingHourly])
+        let routine = Routine(name: "Lower", exerciseIDs: [squat.id])
+        let store = TestStore(exercises: [squat], routines: [routine])
+        var goal = TrainingGoal(kind: .hybrid)
+        goal.setStrengthSchedule([
+            PlannedStrength(day: today.adding(days: 1, calendar: calendar), routineID: routine.id)
+        ])
+        var profile = AthleteProfile(sex: .female, cycleTracking: .naturalCycle, goal: goal)
+        profile.restDays = [today]
+        try await store.save(profile)
+        let logs = LogStore([log])
+        let model = TodayModel(
+            sources: [], profiles: store, workouts: store, exercises: store, routines: store,
+            cycle: LoggedCycleSource(health: nil, logs: logs), cycleLogs: logs, calendar: calendar
+        )
+        await model.load(now: now)
+        #expect(model.nextAction == .restLogged)
+        #expect(model.doneToday?.tomorrow.isEmpty == true)
+        #expect(model.heroReason.contains("soaking"))
+    }
+
     @Test func trackingOffReadsNothing() async throws {
         let log = CycleDayLog(day: today, symptoms: CycleSymptoms(cramps: 3), bleedingSigns: [.soakingHourly])
         let (model, _) = try await load([log], mode: .off, planned: true)

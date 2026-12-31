@@ -8,6 +8,8 @@ public struct CycleToday: Hashable, Sendable {
     /// Today's log, if any.
     public var log: CycleDayLog?
     public var symptomDays: Set<CalendarDay> = []
+    /// The log could not be read, so symptoms and referrals may be missing.
+    public var logReadFailed = false
 
     public init() {}
 
@@ -30,6 +32,7 @@ extension TrainingRecordLoader {
         } else {
             reading = CycleReading(events: CycleLogMerge.events(health: [], logs: logs ?? []))
         }
+        result.logReadFailed = logs == nil
         result.log = logs?.last { $0.day == today }
         result.symptomDays = CycleSymptomDays.days(in: logs ?? [])
         result.facts = CycleDayFacts.evaluate(

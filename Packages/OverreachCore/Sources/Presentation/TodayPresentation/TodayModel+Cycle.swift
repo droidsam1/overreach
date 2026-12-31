@@ -11,7 +11,11 @@ extension TodayModel {
         cycleToday.facts.urgent.isEmpty ? nil : CycleReferralText.title
     }
 
-    var cycleReferralReason: String? {
+    func withCycleReferral(_ text: String) -> String {
+        [text, cycleReferralReason].compactMap { $0 }.joined(separator: " ")
+    }
+
+    public var cycleReferralReason: String? {
         cycleToday.facts.urgent.isEmpty
             ? nil : CycleReferralText.notes(cycleToday.facts.urgent).joined(separator: " ")
     }
@@ -53,11 +57,17 @@ extension TodayModel {
         switch cycleOption {
         case nil:
             if case let .startStrength(routine) = heroTrainingAction { return .byEffort(routine) }
+            // A race stays the hero; the menu still offers the easy run.
+            if racesToday { return nil }
             return .symptomEasyRun(minutes: minutes)
         case .rest: return .rest
         case .easyRun: return .runEasy(minutes: minutes)
         case .keep, .byEffort, .fewerSets: return nil
         }
+    }
+
+    private var racesToday: Bool {
+        questionProfile?.goal?.scheduledRuns.contains { $0.day == loadedDay && $0.purpose == .race } == true
     }
 
     public func cycleOptionTitle(_ option: CycleSessionOption) -> String {
