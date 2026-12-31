@@ -164,6 +164,17 @@ struct BackupCodecTests {
         #expect(migrated.formatVersion == BackupDocument.currentFormatVersion)
     }
 
+    @Test func aVersion13BackupHasNoCyclePauseAndTheCurrentOneKeepsIt() throws {
+        let old = Data(#"{"formatVersion": 13, "createdAt": 0, "profile": {"cycleTracking": "pregnancy"}}"#.utf8)
+        let migrated = try BackupCodec.decode(old)
+        #expect(migrated.formatVersion == BackupDocument.currentFormatVersion)
+        #expect(!migrated.profile.cyclePausePending && migrated.profile.cyclePausedUntil == nil)
+        var document = migrated
+        document.profile.cyclePausePending = true
+        document.profile.cyclePausedUntil = CalendarDay(year: 2026, month: 12, day: 1)
+        #expect(try BackupCodec.decode(BackupCodec.encode(document)).profile == document.profile)
+    }
+
     @Test func rejectsNewerFormatsAndOtherFiles() {
         #expect(throws: BackupError.newerFormat(99)) {
             try BackupCodec.decode(Data(#"{"formatVersion": 99, "createdAt": 0}"#.utf8))

@@ -39,9 +39,13 @@ extension TrainingRecordLoader.Snapshot {
             enabled
             ? (try? await source?.bodyMassReadings(in: day.adding(days: -27, calendar: calendar)...day)) ?? [] : []
         let cycle: MenstrualRedFlags.History? = preferences.cycleRecordsCompleteFrom.flatMap { first in
-            guard let context = record.cycle, !preferences.pregnancyOrBreastfeeding else { return nil }
+            // An incomplete history would read missing bleeding as absent periods.
+            guard let context = record.cycle, context.isComplete, !preferences.pregnancyOrBreastfeeding else {
+                return nil
+            }
             return .init(
-                mode: context.mode, events: context.events, coveredFrom: first,
+                mode: context.mode, events: context.events,
+                coveredFrom: max(first, profile?.cyclePausedUntil ?? first),
                 previouslyIrregular: preferences.previouslyIrregular
             )
         }

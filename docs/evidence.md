@@ -212,6 +212,23 @@ sign; treating it as urgent is our heuristic), heavy bleeding with fainting or d
 pregnancy. Refs: Munro et al. 2018, doi 10.1002/ijgo.12666; Jain et al. 2023, doi 10.1002/ijgo.14946;
 [CDC](https://www.cdc.gov/female-blood-disorders/about/heavy-menstrual-bleeding.html); Bruinvels et al. 2016, PLoS One,
 doi 10.1371/journal.pone.0149881. Reviewed 2026-12-29 (abstracts).
+Reviewed 2026-12-31 (independent review of the referral rules). Changes: a heavy-bleeding sign counts as bleeding
+without a flow answer; in pregnancy, fainting, dizziness or pain that stops daily activities is also "seek care
+now"; fainting with heavy bleeding reads Apple Health and both recent days; after a confirmed year without a
+period, any bleeding is raised also once natural-cycle tracking is chosen.
+[CDC warning signs](https://www.cdc.gov/hearher/maternal-warning-signs/index.html) (bleeding, dizziness or fainting
+and severe belly pain in pregnancy: care at once),
+[NHS ectopic pregnancy](https://www.nhs.uk/conditions/ectopic-pregnancy/),
+[NHS bleeding after menopause](https://www.nhs.uk/conditions/post-menopausal-bleeding/) (any amount: see a doctor).
+NICE NG12, MSD and StatPearls were seen only as summaries. Heuristics: the 90-day window; "recent" as today or
+yesterday; spotting more than 8 days after a start and not in the 3 days before the next; the 30-day blocks and 180
+quiet days on hormonal contraception; treating the pregnancy-or-breastfeeding toggle as pregnancy; reading pain that
+stops daily activities as the pregnancy warning sign. Residual uncertainty: the same signs after birth are not raised
+in postpartum mode; long bleeding is not flagged in menopause mode; between-periods notes count spotting only; with the answer about a year without a period "No" or missing,
+switching from menopause to natural cycle drops a recorded gap of 365 days or more.
+That iOS reports a missing HealthKit entitlement as
+[errorAuthorizationDenied](https://developer.apple.com/documentation/healthkit/hkerror/code) is observed, not
+documented (Apple documents it for saving without permission) and unverified on a device.
 
 ### `cycle-personal-patterns` — heuristic
 Effects differ between people and may not repeat: in 21 hormone-verified endurance athletes, individual patterns in

@@ -97,6 +97,50 @@ struct TrainingProfileModelTests {
         #expect(!model.asksAboutLastPeriod)
     }
 
+    @Test func choosingNaturalCycleAfterAPauseRemembersTheDay() async throws {
+        let store = TestStore()
+        try await store.save(AthleteProfile(cycleTracking: .pregnancy))
+        let day = CalendarDay(year: 2026, month: 12, day: 31)
+        let model = TrainingProfileModel(profiles: store, today: { day })
+        await model.load()
+        model.cycleTracking = .naturalCycle
+        #expect(await model.save())
+        let saved = try await store.profile()
+        #expect(saved.cyclePausedUntil == day && !saved.cyclePausePending)
+    }
+
+    @Test func aYesAboutTheLastPeriodCanBeChangedInANaturalCycle() async throws {
+        let store = TestStore()
+        var profile = AthleteProfile(cycleTracking: .naturalCycle)
+        profile.noPeriodForAYear = true
+        try await store.save(profile)
+        let model = TrainingProfileModel(profiles: store)
+        await model.load()
+        #expect(model.asksAboutLastPeriod)
+        model.noPeriodForAYear = false
+        #expect(model.asksAboutLastPeriod)
+        #expect(await model.save())
+        #expect(try await store.profile().noPeriodForAYear == false)
+    }
+
+    @Test func aToggleLeftOnKeepsTheMenopauseAnswer() async throws {
+        let store = TestStore()
+        var profile = AthleteProfile(cycleTracking: .naturalCycle)
+        profile.fuellingContext = .init()
+        profile.fuellingContext?.pregnancyOrBreastfeeding = true
+        try await store.save(profile)
+        let model = TrainingProfileModel(profiles: store)
+        await model.load()
+        model.cycleTracking = .menopause
+        model.noPeriodForAYear = true
+        #expect(await model.save())
+        #expect(try await store.profile().noPeriodForAYear == true)
+        // A later unrelated save keeps it too.
+        model.goalKind = .hybrid
+        #expect(await model.save())
+        #expect(try await store.profile().noPeriodForAYear == true)
+    }
+
     @Test func onlyMaleHidesAndTurnsOffCycleTracking() async throws {
         let store = TestStore()
         try await store.save(AthleteProfile(sex: .female, cycleTracking: .naturalCycle))

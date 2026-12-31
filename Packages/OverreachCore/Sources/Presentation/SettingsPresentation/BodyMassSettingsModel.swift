@@ -108,10 +108,17 @@ public final class BodyMassSettingsModel {
         defer { isWorking = false }
         errorMessage = nil
         do {
+            let day = today()
             try await profiles.updateProfile { profile in
+                profile.applyCyclePause(today: day)
                 var context = profile.fuellingContext ?? .init()
                 update(&context)
+                // Saying she is pregnant or breastfeeding makes an earlier "no period for a year" obsolete.
+                if context.pregnancyOrBreastfeeding && !profile.isPregnantOrBreastfeeding {
+                    profile.noPeriodForAYear = nil
+                }
                 profile.fuellingContext = context
+                profile.applyCyclePause(today: day)
             }
             try await refresh()
         } catch {
