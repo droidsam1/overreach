@@ -1,0 +1,165 @@
+import Domain
+import Foundation
+import Observation
+import PresentationKit
+
+/// The log sheet of one day: every answer is optional and one is enough to save.
+@MainActor
+@Observable
+public final class CycleLogModel {
+    public enum Symptom: CaseIterable, Sendable {
+        case cramps, fatigue, headache, bloating
+
+        public var name: String {
+            switch self {
+            case .cramps: CycleSymptomText.cramps
+            case .fatigue: CycleSymptomText.fatigue
+            case .headache: CycleSymptomText.headache
+            case .bloating: CycleSymptomText.bloating
+            }
+        }
+
+        var keyPath: WritableKeyPath<CycleSymptoms, Int?> {
+            switch self {
+            case .cramps: \.cramps
+            case .fatigue: \.fatigue
+            case .headache: \.headache
+            case .bloating: \.bloating
+            }
+        }
+    }
+
+    public let day: CalendarDay
+    public var flow: LoggedFlow? {
+        didSet {
+            if !offersPeriodStart { isPeriodStart = false }
+        }
+    }
+    public var isPeriodStart = false
+    public private(set) var symptoms = CycleSymptoms()
+    public var lhTest: LHTestResult?
+    public private(set) var bleedingSigns: Set<BleedingSign> = []
+    public var note = ""
+
+    public private(set) var isLoaded = false
+    public private(set) var isSaving = false
+    /// The day already has a stored log, so it can be deleted.
+    public private(set) var hasStoredLog = false
+    public private(set) var errorMessage: String?
+
+    public let flowOptions = LoggedFlow.allCases.map { Option(value: $0, name: $0.displayName) }
+    public let lhTestOptions = [LHTestResult.positive, .negative].map { Option(value: $0, name: $0.displayName) }
+    public let signOptions = BleedingSign.allCases.map { Option(value: $0, name: $0.displayName) }
+    public let severityOptions = CycleSymptomText.severities.enumerated().map { Option(value: $0, name: $1) }
+
+    private let logs: any CycleLogRepository
+
+    public init(day: CalendarDay, logs: any CycleLogRepository) {
+        self.day = day
+        self.logs = logs
+    }
+
+    /// A day with no bleeding or only spotting never starts a cycle.
+    public var offersPeriodStart: Bool { flow != .noFlow && flow != .spotting }
+    public var canSave: Bool { isLoaded && !isSaving && hasAnswer }
+    public var canDelete: Bool { isLoaded && !isSaving && hasStoredLog }
+
+    private var hasAnswer: Bool {
+        flow != nil || isPeriodStart || symptoms != CycleSymptoms() || lhTest != nil || !bleedingSigns.isEmpty
+            || !trimmedNote.isEmpty
+    }
+
+    private var trimmedNote: String { note.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    public func severity(of symptom: Symptom) -> Int? { symptoms[keyPath: symptom.keyPath] }
+
+    /// `nil` takes the answer back.
+    public func setSeverity(_ severity: Int?, of symptom: Symptom) {
+        guard severity.map({ CycleSymptomText.severities.indices.contains($0) }) ?? true else { return }
+        symptoms[keyPath: symptom.keyPath] = severity
+    }
+
+    public func isSelected(_ sign: BleedingSign) -> Bool { bleedingSigns.contains(sign) }
+
+    public func setSign(_ sign: BleedingSign, isSelected: Bool) {
+        if isSelected {
+            bleedingSigns.insert(sign)
+        } else {
+            bleedingSigns.remove(sign)
+        }
+    }
+
+    /// Loads once, so a second call never overwrites the draft. Nothing can be saved over an unread day.
+    public func load() async {
+        guard !isLoaded else { return }
+        do {
+            let stored = try await storedLog()
+            guard !Task.isCancelled, !isLoaded else { return }
+            if let stored {
+                flow = stored.flow
+                isPeriodStart = stored.isPeriodStart
+                symptoms = stored.symptoms ?? CycleSymptoms()
+                lhTest = stored.lhTest
+                bleedingSigns = stored.bleedingSigns ?? []
+                note = stored.note ?? ""
+                hasStoredLog = true
+            }
+            isLoaded = true
+            errorMessage = nil
+        } catch is CancellationError {
+            return
+        } catch {
+            errorMessage = L10n.text("Could not load this day's cycle log.")
+        }
+    }
+
+    /// Returns whether it was saved. A failure keeps the draft.
+    public func save() async -> Bool {
+        guard canSave else { return false }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            // Read again: other screens write their own fields of the same day.
+            var log = try await storedLog() ?? CycleDayLog(day: day)
+            log.flow = flow
+            log.isPeriodStart = isPeriodStart
+            log.symptoms = symptoms == CycleSymptoms() ? nil : symptoms
+            log.lhTest = lhTest
+            log.bleedingSigns = bleedingSigns.isEmpty ? nil : bleedingSigns
+            log.note = trimmedNote.isEmpty ? nil : trimmedNote
+            try await logs.save(log)
+            hasStoredLog = true
+            errorMessage = nil
+            return true
+        } catch {
+            errorMessage = L10n.text("Could not save this day's cycle log. Try again.")
+            return false
+        }
+    }
+
+    /// Deletes this day's log and clears the draft.
+    public func delete() async -> Bool {
+        guard canDelete else { return false }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            try await logs.deleteCycleLog(on: day)
+            flow = nil
+            isPeriodStart = false
+            symptoms = CycleSymptoms()
+            lhTest = nil
+            bleedingSigns = []
+            note = ""
+            hasStoredLog = false
+            errorMessage = nil
+            return true
+        } catch {
+            errorMessage = L10n.text("Could not delete this day's cycle log. Try again.")
+            return false
+        }
+    }
+
+    private func storedLog() async throws -> CycleDayLog? {
+        try await logs.cycleLogs(in: day...day).first
+    }
+}

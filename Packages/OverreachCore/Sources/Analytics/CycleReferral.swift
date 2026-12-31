@@ -122,8 +122,8 @@ public enum CycleReferral {
         if soaking { result.append(.soakingHourly) }
         if faint && heavy { result.append(.faintWithHeavyBleeding) }
         let pregnant = input.mode == .pregnancy
-        // The toggle is only shown in a natural cycle, so one left on does not make menopause a pregnancy.
-        let toggleCounts = input.pregnancyOrBreastfeeding && input.mode != .postpartum && input.mode != .menopause
+        // The toggle is only shown in a natural cycle: one left on in another mode cannot be turned off there.
+        let toggleCounts = input.pregnancyOrBreastfeeding && input.mode == .naturalCycle
         guard pregnant || toggleCounts else { return result }
         // A heavy-bleeding sign is bleeding even when the flow question was left unanswered.
         if !events.isEmpty || soaking || !signs.isDisjoint(with: heavySigns)
@@ -156,8 +156,7 @@ public enum CycleReferral {
         if natural, spotting.contains(where: { window.contains($0) && isBetweenPeriods($0, history, calendar) }) {
             result.append(.bleedingBetweenPeriods)
         }
-        if input.mode == .hormonalContraception, !input.pregnancyOrBreastfeeding,
-           isHormonalSpotting(spotting, history, calendar) {
+        if input.mode == .hormonalContraception, isHormonalSpotting(spotting, history, calendar) {
             result.append(.bleedingBetweenPeriodsOnContraception)
         }
         if isBleedingAfterAYear(input, history, window: window, calendar: calendar) {
@@ -198,7 +197,7 @@ public enum CycleReferral {
     private static func isBleedingAfterAYear(
         _ input: Input, _ history: CycleHistory, window: ClosedRange<CalendarDay>, calendar: Calendar
     ) -> Bool {
-        // The toggle blocks this only in a natural cycle, where it is shown and can be turned off.
+        // The toggle blocks this only in a natural cycle.
         guard input.mode == .menopause || (input.mode == .naturalCycle && !input.pregnancyOrBreastfeeding) else {
             return false
         }

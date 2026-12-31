@@ -44,6 +44,8 @@ struct CycleReferralTests {
         #expect(result(mode: .pregnancy, logs: [log(0)]).urgent.isEmpty)
         let toggled = result(events: events) { $0.pregnancyOrBreastfeeding = true }
         #expect(toggled.urgent == [.bleedingInPregnancy(fromToggle: true)])
+        let both = result(mode: .pregnancy, events: events) { $0.pregnancyOrBreastfeeding = true }
+        #expect(both.urgent == [.bleedingInPregnancy(fromToggle: false)])
         #expect(result(mode: .postpartum, events: events) { $0.pregnancyOrBreastfeeding = true }.urgent.isEmpty)
         #expect(result(events: events).urgent.isEmpty)
         #expect(result(mode: .pregnancy, events: Fixture.bleeding([-2])).urgent.isEmpty)
@@ -177,6 +179,13 @@ struct CycleReferralTests {
         let gap = result(mode: .menopause, events: Fixture.bleeding([-400, -3])) { $0.pregnancyOrBreastfeeding = true }
         #expect(gap.discussion == [.bleedingAfterAYear])
         #expect(gap.urgent.isEmpty)
+    }
+
+    @Test func aToggleLeftOnIsIgnoredOnHormonalContraception() {
+        let logs = [-70, -40, -1].map { log($0, flow: .spotting, signs: [.faintOrDizzy]) }
+        let outcome = result(mode: .hormonalContraception, logs: logs) { $0.pregnancyOrBreastfeeding = true }
+        #expect(outcome.urgent.isEmpty)
+        #expect(outcome.discussion == [.bleedingBetweenPeriodsOnContraception])
     }
 
     @Test func theRequiredHistoryHoldsAYearBeforeTheWindow() {

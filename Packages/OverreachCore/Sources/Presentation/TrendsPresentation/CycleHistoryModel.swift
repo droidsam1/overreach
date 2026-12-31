@@ -1,0 +1,201 @@
+import Analytics
+import Domain
+import Foundation
+import Observation
+import PresentationKit
+
+/// Cycle history: each section appears only with enough data.
+@MainActor
+@Observable
+public final class CycleHistoryModel {
+    public struct Cycle: Equatable, Sendable, Identifiable {
+        /// The first day of its period.
+        public let id: CalendarDay
+        public let start: String
+        public let days: Int
+        /// Days of its period.
+        public let bleedingDays: Int
+        /// Why its length is left out of the estimate and regularity.
+        public let exclusion: String?
+    }
+
+    public struct SymptomCount: Equatable, Sendable {
+        public let name: String
+        public let days: Int
+    }
+
+    public struct Statistics: Equatable, Sendable {
+        public let regularity: String?
+        public let regularityReasons: [String]
+        /// Complete cycles, oldest first: the bars.
+        public let cycles: [Cycle]
+        public let medianCycleLength: String?
+        public let medianBleedingLength: String?
+        /// How often the real length fell inside the estimated range.
+        public let rangeHits: String?
+        /// Logged days with each symptom.
+        public let symptoms: [SymptomCount]
+        public let notice: String?
+
+        public var isEmpty: Bool { cycles.isEmpty && symptoms.isEmpty }
+    }
+
+    public enum State: Equatable, Sendable {
+        case loading
+        case trackingOff
+        case ready(Statistics)
+        case failed(String)
+    }
+
+    public private(set) var state: State = .loading
+
+    private let cycle: any CycleSource
+    private let logs: any CycleLogRepository
+    private let profiles: any ProfileRepository
+    private let calendar: Calendar
+    private let locale: Locale
+    private let now: @Sendable () -> Date
+    private var loads = 0
+
+    public init(
+        cycle: any CycleSource, logs: any CycleLogRepository, profiles: any ProfileRepository,
+        calendar: Calendar = .current, locale: Locale = .current, now: @escaping @Sendable () -> Date = { Date() }
+    ) {
+        self.cycle = cycle
+        self.logs = logs
+        self.profiles = profiles
+        self.calendar = calendar
+        self.locale = locale
+        self.now = now
+    }
+
+    public func load() async {
+        loads += 1
+        let load = loads
+        let result: State
+        do {
+            let record = try await CycleRecord.load(
+                cycle: cycle, logs: logs, profiles: profiles,
+                today: CalendarDay(now(), calendar: calendar), calendar: calendar
+            )
+            result = record.map { .ready(statistics($0)) } ?? .trackingOff
+        } catch is CancellationError {
+            return
+        } catch {
+            result = .failed(L10n.text("Could not load your cycle log."))
+        }
+        guard load == loads, !Task.isCancelled else { return }
+        state = result
+    }
+
+    private func statistics(_ record: CycleRecord) -> Statistics {
+        let history = record.history(calendar: calendar)
+        // Lengths, hits and regularity describe a natural cycle only.
+        let natural = record.isNaturalCycle
+        let cycles = natural ? cycles(history) : []
+        let usable = natural ? history.recent.filter(\.isUsable) : []
+        let usableStarts = Set(usable.map(\.start))
+        let score = NextPeriodPrediction.score(history: history, birthYear: record.profile.birthYear)
+        let (regularity, reasons) = regularity(record, history: history)
+        return Statistics(
+            regularity: regularity, regularityReasons: reasons, cycles: cycles,
+            medianCycleLength: median(usable.map(\.days)).map {
+                usable.count == 1
+                    ? L10n.format("Median cycle: {1} days, from 1 cycle", $0)
+                    : L10n.format("Median cycle: {1} days, from {2} cycles", $0, usable.count)
+            },
+            medianBleedingLength: median(cycles.filter { usableStarts.contains($0.id) }.map(\.bleedingDays)).map {
+                $0 == "1" ? L10n.text("Median period: 1 day") : L10n.format("Median period: {1} days", $0)
+            },
+            rangeHits: natural ? rangeHits(score) : nil,
+            symptoms: symptomCounts(history.logs),
+            notice: record.reading.isComplete
+                ? nil : L10n.text("Apple Health could not be read, so nothing is estimated from your periods.")
+        )
+    }
+
+    private func rangeHits(_ score: NextPeriodPrediction.Score) -> String? {
+        switch score.scored {
+        case 0: nil
+        case 1: L10n.format("Within the estimated range: {1} of 1 cycle", score.recentHits)
+        default: L10n.format("Within the estimated range: {1} of {2} cycles", score.recentHits, score.scored)
+        }
+    }
+
+    private func cycles(_ history: CycleHistory) -> [Cycle] {
+        let dates = CycleDateText(calendar: calendar, locale: locale)
+        let bleeding = Set(history.events.map(\.day))
+        return history.lengths.map { length in
+            var day = length.start
+            var count = 0
+            while bleeding.contains(day) && day < length.end {
+                count += 1
+                day = day.adding(days: 1, calendar: calendar)
+            }
+            let exclusion: String? =
+                if length.isUsable {
+                    nil
+                } else if length.answer == .missedLog {
+                    L10n.text("Left out: a period was not logged")
+                } else {
+                    L10n.text("Left out: a period may not have been logged")
+                }
+            return Cycle(
+                id: length.start, start: dates(length.start), days: length.days, bleedingDays: count,
+                exclusion: exclusion
+            )
+        }
+    }
+
+    /// May end in .5; `nil` without a value.
+    private func median(_ values: [Int]) -> String? {
+        guard !values.isEmpty else { return nil }
+        let sorted = values.sorted()
+        let middle = sorted.count / 2
+        let median = sorted.count.isMultiple(of: 2)
+            ? Double(sorted[middle - 1] + sorted[middle]) / 2 : Double(sorted[middle])
+        return median.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
+    }
+
+    private func regularity(_ record: CycleRecord, history: CycleHistory) -> (String?, [String]) {
+        let summary = CycleRegularity.assess(
+            history: history, birthYear: record.profile.birthYear, mode: record.profile.cycleTracking,
+            pregnancyOrBreastfeeding: record.profile.isPregnantOrBreastfeeding, calendar: calendar
+        )
+        let referral = record.referral(calendar: calendar)
+        switch summary {
+        case .regular:
+            // Never "regular" beside a referral.
+            let referred = !referral.urgent.isEmpty || !referral.discussion.isEmpty
+            return (referred ? nil : L10n.text("Regular cycles"), [])
+        case .irregular(let reasons):
+            return (L10n.text("Irregular cycles"), reasons.map(text))
+        case .notEnoughData:
+            let text = record.reading.isComplete
+                ? L10n.format("Regularity appears after {1} complete cycles.", CycleRegularity.minimumLengths) : nil
+            return (text, [])
+        case .notApplicable:
+            return (nil, [])
+        }
+    }
+
+    private func text(_ reason: CycleRegularity.Reason) -> String {
+        switch reason {
+        case .lengthOutOfRange:
+            L10n.format(
+                "Some cycles were outside {1} to {2} days.",
+                CycleRegularity.regularLengths.lowerBound, CycleRegularity.regularLengths.upperBound
+            )
+        case .variableLength: L10n.text("Cycle lengths varied a lot.")
+        case .longBleeding:
+            L10n.format("Some bleeding lasted more than {1} days.", CycleRegularity.maximumBleedingDays)
+        }
+    }
+
+    private func symptomCounts(_ logs: [CycleDayLog]) -> [SymptomCount] {
+        CycleLogModel.Symptom.allCases.compactMap { symptom in
+            let days = logs.filter { ($0.symptoms?[keyPath: symptom.keyPath] ?? 0) > 0 }.count
+            return days > 0 ? SymptomCount(name: symptom.name, days: days) : nil
+        }
+    }
+}
