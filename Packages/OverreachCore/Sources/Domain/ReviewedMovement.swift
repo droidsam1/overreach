@@ -4,7 +4,7 @@ import Foundation
 public struct ReviewedMovement: Equatable, Sendable {
     public enum Action: Sendable { case hipExtension, kneeExtension, shoulderHorizontalAdduction, elbowExtension
         case shoulderExtension, scapularRetraction, elbowFlexion }
-    public enum Stability: Sendable { case standingFreeLoad, benchSupported, seatedFeetBraced }
+    public enum Stability: Sendable { case standingUnsupported, benchSupported, seatedFeetBraced }
     public enum Range: Sendable { case depthDependent, hipHinge, chestToArmExtension, reachToTorso, elbowArc }
     /// Qualitative changes in external joint demand during a conventional repetition.
     public enum Loading: Sendable {
@@ -36,13 +36,13 @@ extension ExerciseCatalog {
         let entries: [(String, ReviewedMovement)] = [
             ("Squat (Barbell)", ReviewedMovement(
                 actions: [.kneeExtension, .hipExtension], region: nil,
-                stability: .standingFreeLoad, range: .depthDependent,
+                stability: .standingUnsupported, range: .depthDependent,
                 loading: .depthAndTrunkDependent,
                 basis: "squat-biomechanics"
             )),
             ("Romanian Deadlift (Barbell)", ReviewedMovement(
                 actions: [.hipExtension], region: nil,
-                stability: .standingFreeLoad, range: .hipHinge,
+                stability: .standingUnsupported, range: .hipHinge,
                 loading: .hipLeverageDependent,
                 basis: "lifting-biomechanics"
             )),
@@ -60,13 +60,13 @@ extension ExerciseCatalog {
             )),
             ("Bicep Curl (Dumbbell)", ReviewedMovement(
                 actions: [.elbowFlexion], region: nil,
-                stability: .standingFreeLoad, range: .elbowArc,
+                stability: .standingUnsupported, range: .elbowArc,
                 loading: .forearmHorizontalPeak,
                 basis: "joint-actions"
             )),
             ("Triceps Pushdown (Cable - Straight Bar)", ReviewedMovement(
                 actions: [.elbowExtension], region: nil,
-                stability: .standingFreeLoad, range: .elbowArc,
+                stability: .standingUnsupported, range: .elbowArc,
                 loading: .cableDirectionDependent,
                 basis: "joint-actions"
             )),
