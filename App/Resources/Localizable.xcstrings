@@ -31220,19 +31220,19 @@
         }
       }
     },
-    "Seek care now for severe abdominal pain, fainting or pain at the tip of the shoulder.": {
+    "Seek care now for severe abdominal pain, fainting or severe dizziness, or pain at the tip of the shoulder.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Busca atención médica inmediata si tienes dolor abdominal intenso, desmayo o dolor en la punta del hombro."
+            "value": "Busca atención médica inmediata si tienes dolor abdominal intenso, desmayo o mareo intenso, o dolor en la punta del hombro."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Busca atención médica inmediata se tes dor abdominal intensa, desmaio ou dor na punta do ombreiro."
+            "value": "Busca atención médica inmediata se tes dor abdominal intensa, desmaio ou mareo intenso, ou dor na punta do ombreiro."
           }
         }
       }

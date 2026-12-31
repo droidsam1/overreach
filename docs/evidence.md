@@ -216,7 +216,8 @@ Reviewed 2026-12-31 (independent review of the referral rules). Changes: a heavy
 without a flow answer; in pregnancy, fainting, dizziness or pain that stops daily activities is also "seek care
 now"; fainting with heavy bleeding reads Apple Health and both recent days; after a confirmed year without a
 period, any bleeding is raised also once natural-cycle tracking is chosen. A late period also says to seek care now
-for severe abdominal pain, fainting or shoulder-tip pain (NHS ectopic pregnancy symptoms, below).
+for severe abdominal pain, fainting, severe dizziness or shoulder-tip pain (NHS ectopic pregnancy symptoms, below;
+saying "now" for shoulder-tip pain on its own is stricter than the NHS).
 [CDC warning signs](https://www.cdc.gov/hearher/maternal-warning-signs/index.html) (bleeding, dizziness or fainting
 and severe belly pain in pregnancy: care at once),
 [NHS ectopic pregnancy](https://www.nhs.uk/conditions/ectopic-pregnancy/),

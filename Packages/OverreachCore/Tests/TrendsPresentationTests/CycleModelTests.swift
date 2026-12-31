@@ -66,7 +66,8 @@ struct CycleModelTests {
     @Test func aPassedRangeIsLateWithoutANewDate() async throws {
         let screen = try await screen([periodStart(68), periodStart(40)])
         let advice = "If you could be pregnant, consider a test. "
-            + "Seek care now for severe abdominal pain, fainting or pain at the tip of the shoulder."
+            + "Seek care now for severe abdominal pain, fainting or severe dizziness, "
+            + "or pain at the tip of the shoulder."
         #expect(screen.nextPeriod == .late(title: "Your period is later than the estimate", advice: advice))
         #expect(screen.phase == nil)
         #expect(screen.cycleDay == 41)

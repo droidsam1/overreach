@@ -38,7 +38,9 @@ public final class CycleSetupModel: Identifiable {
 
     public var asksLastPeriodStart: Bool { mode == .naturalCycle }
     public var asksAboutLastPeriod: Bool { mode == .menopause }
-    public var latestDate: Date { now() }
+    /// A start before a pause is not counted, so it is not offered.
+    public var dateRange: ClosedRange<Date> { min(earliestDate, now())...now() }
+    private var earliestDate = Date.distantPast
     public var canSave: Bool { isLoaded && !isSaving }
 
     /// What more records add.
@@ -56,6 +58,10 @@ public final class CycleSetupModel: Identifiable {
             guard !Task.isCancelled, !isLoaded else { return }
             if profile.cycleTracking != .off { mode = profile.cycleTracking }
             noPeriodForAYear = profile.noPeriodForAYear
+            // A pause still pending ends with this save, today.
+            let pausedUntil = profile.cyclePausePending
+                ? CalendarDay(now(), calendar: calendar) : profile.cyclePausedUntil
+            if let pausedUntil { earliestDate = pausedUntil.startDate(in: calendar) }
             isLoaded = true
             errorMessage = nil
         } catch is CancellationError {

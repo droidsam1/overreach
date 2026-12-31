@@ -48,6 +48,22 @@ struct CycleSetupModelTests {
         #expect(await store.stored.isEmpty)
     }
 
+    @Test func symptomsAloneKeepFirstUse() async throws {
+        let store = CycleLogStore([CycleDayLog(day: cycleToday, symptoms: CycleSymptoms(cramps: 1))])
+        #expect(try await showsFirstUse(screenModel(store)))
+    }
+
+    @Test func noDateBeforeAPauseIsOffered() async throws {
+        var paused = cycleProfile()
+        paused.cyclePausedUntil = cycleDay(3)
+        try await profiles.save(paused)
+        let setup = screenModel(CycleLogStore()).setupModel()
+
+        await setup.load()
+
+        #expect(setup.dateRange.lowerBound == cycleDay(3).startDate(in: cycleCalendar))
+    }
+
     @Test func aStartDayKeepsItsAnswersAndCountsAsBleeding() async {
         let store = CycleLogStore([CycleDayLog(day: cycleToday, flow: .noFlow, note: "kept")])
         let setup = screenModel(store).setupModel()

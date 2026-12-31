@@ -132,7 +132,7 @@ private struct CycleChips<Value: Hashable>: View {
     let isSelected: (Value) -> Bool
     let select: (Value) -> Void
 
-    @ScaledMetric(relativeTo: .subheadline) private var minimumWidth: CGFloat = 72
+    @ScaledMetric(relativeTo: .subheadline) private var minimumWidth: CGFloat = 96
 
     var body: some View {
         LazyVGrid(

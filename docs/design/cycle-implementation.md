@@ -117,8 +117,8 @@ Cycle starts: `CyclePhaseEstimator.cycleStarts`. A complete length is the days b
   Priors and width are heuristic.
 - **No range:** no complete length, age ≥ 50, or mode not `naturalCycle`.
 - **Late:** today is after the upper day. Show "Your period is later than the estimate", a button "Log period" and
-  "If you could be pregnant, consider a test. Seek care now for severe abdominal pain, fainting or pain at the tip
-  of the shoulder.", with no new date.
+  "If you could be pregnant, consider a test. Seek care now for severe abdominal pain, fainting or severe dizziness,
+  or pain at the tip of the shoulder.", with no new date.
 
 | Lengths (oldest first) | Age | Range (days) | Widened |
 | --- | --- | --- | --- |

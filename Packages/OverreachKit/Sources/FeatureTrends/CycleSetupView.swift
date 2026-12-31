@@ -34,7 +34,10 @@ struct CycleSetupView: View {
         NavigationStack {
             Form {
                 if let message = model.errorMessage {
-                    Section { Text(message).foregroundStyle(.primary) }
+                    Section {
+                        Text(message).foregroundStyle(.primary)
+                        if !model.isLoaded { Button("Try again") { Task { await model.load() } } }
+                    }
                 }
                 Section {
                     Picker("Your situation", selection: $model.mode) {
@@ -55,7 +58,7 @@ struct CycleSetupView: View {
                         Toggle("I know when my last period started", isOn: $model.knowsLastPeriod)
                         if model.knowsLastPeriod {
                             DatePicker(
-                                "First day", selection: $model.lastPeriodStart, in: ...model.latestDate,
+                                "First day", selection: $model.lastPeriodStart, in: model.dateRange,
                                 displayedComponents: .date
                             )
                         }

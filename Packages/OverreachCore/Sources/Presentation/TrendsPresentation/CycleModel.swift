@@ -31,7 +31,7 @@ public final class CycleModel {
 
     public struct Screen: Equatable, Sendable {
         public let mode: CycleTrackingMode
-        /// Nothing is recorded yet in a natural cycle: ask for the last period and the situation.
+        /// No period is known yet in a natural cycle: ask for the last one and the situation.
         public let showsFirstUse: Bool
         /// 1 = first day of the latest period. Natural cycle only.
         public let cycleDay: Int?
@@ -138,8 +138,7 @@ public final class CycleModel {
         let lastBleeding = (history.events.map(\.day) + spotting).max()
         return Screen(
             mode: record.profile.cycleTracking,
-            showsFirstUse: natural && record.reading.isComplete && record.reading.events.isEmpty
-                && record.logs.isEmpty,
+            showsFirstUse: natural && record.reading.isComplete && history.events.isEmpty,
             cycleDay: estimate?.cycleDay,
             phase: shown.flatMap { phase($0) },
             nextPeriod: natural ? nextPeriod(record, history: history, dates: dates) : nil,
@@ -207,10 +206,10 @@ public final class CycleModel {
 
     /// The urgent symptoms are said whether or not a test is taken.
     private var lateAdvice: String {
-        [
-            L10n.text("If you could be pregnant, consider a test."),
-            L10n.text("Seek care now for severe abdominal pain, fainting or pain at the tip of the shoulder."),
-        ].joined(separator: " ")
+        let urgent = L10n.text(
+            "Seek care now for severe abdominal pain, fainting or severe dizziness, or pain at the tip of the shoulder."
+        )
+        return [L10n.text("If you could be pregnant, consider a test."), urgent].joined(separator: " ")
     }
 
     private func notice(_ record: CycleRecord) -> String? {
