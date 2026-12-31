@@ -224,7 +224,8 @@ NICE NG12, MSD and StatPearls were seen only as summaries. Heuristics: the 90-da
 yesterday; spotting more than 8 days after a start and not in the 3 days before the next; the 30-day blocks and 180
 quiet days on hormonal contraception; treating the pregnancy-or-breastfeeding toggle as pregnancy; reading pain that
 stops daily activities as the pregnancy warning sign. Residual uncertainty: the same signs after birth are not raised
-in postpartum mode; long bleeding is not flagged in menopause mode; between-periods notes count spotting only.
+in postpartum mode; long bleeding is not flagged in menopause mode; between-periods notes count spotting only; with the answer about a year without a period "No" or missing,
+switching from menopause to natural cycle drops a recorded gap of 365 days or more.
 That iOS reports a missing HealthKit entitlement as
 [errorAuthorizationDenied](https://developer.apple.com/documentation/healthkit/hkerror/code) is observed, not
 documented (Apple documents it for saving without permission) and unverified on a device.

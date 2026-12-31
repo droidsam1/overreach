@@ -51,8 +51,16 @@ struct CyclePauseTests {
         profile.fuellingContext = .init()
         profile.fuellingContext?.pregnancyOrBreastfeeding = true
         #expect(!profile.tracksNaturalCycle)
+    }
+
+    @Test(arguments: [CycleTrackingMode.menopause, .naturalCycle])
+    func aToggleLeftOnDoesNotClearTheAnswer(mode: CycleTrackingMode) {
+        var profile = AthleteProfile(cycleTracking: mode)
+        profile.fuellingContext = .init()
+        profile.fuellingContext?.pregnancyOrBreastfeeding = true
+        profile.noPeriodForAYear = true
         profile.applyCyclePause(today: today)
-        #expect(profile.noPeriodForAYear == nil)
+        #expect(profile.noPeriodForAYear == true && profile.cyclePausePending)
     }
 
     @Test func naturalCycleWithoutAPauseChangesNothing() {

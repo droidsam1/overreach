@@ -93,8 +93,8 @@ and patterns exist only in `naturalCycle`. `fuellingContext.pregnancyOrBreastfee
 whatever the mode. The profile gets `cyclePausePending: Bool` and `cyclePausedUntil: CalendarDay?`. The flag is set
 when that toggle is on, or when the stored mode is (or becomes) pregnancy, postpartum, hormonal contraception or
 menopause. When the athlete next has natural cycle with the toggle off (even after passing through `off`), store
-today in `cyclePausedUntil` and clear the flag. Pregnancy or breastfeeding (either mode, or the toggle) also clears
-`noPeriodForAYear`. Every consumer of cycle events (estimator, phase baselines,
+today in `cyclePausedUntil` and clear the flag. Choosing pregnancy or postpartum, or turning the toggle on, also
+clears `noPeriodForAYear`. A toggle left on (it is only shown in natural cycle) does not clear an answer given later. Every consumer of cycle events (estimator, phase baselines,
 prediction, regularity, LH and fertile window, referrals, patterns) first drops events before that day; the gap is
 not a cycle.
 
@@ -179,7 +179,8 @@ Referral wording names no condition. "Recent" is today or yesterday. Windows are
 - a recent log with `soakingHourly`;
 - a recent `faintOrDizzy` with recent heavy bleeding: a `heavy` merged event (Health included), a `heavy` log or
   `soakingHourly`, on either recent day;
-- in pregnancy (mode `pregnancy`, or the pregnancy-or-breastfeeding toggle on and mode not `postpartum`): recent
+- in pregnancy (mode `pregnancy`, or the pregnancy-or-breastfeeding toggle on and mode not `postpartum` or
+  `menopause`): recent
   bleeding (a merged event, Health included, a `spotting` log, or a log with `soakingHourly` or a heavy sign even
   with no flow answer), or a recent `faintOrDizzy` or `stopsActivities`. The toggle cannot tell pregnancy from
   breastfeeding, so it is treated as pregnancy (**heuristic**), and its note adds: "If you are breastfeeding and not
@@ -194,7 +195,7 @@ With tracking off the app reads no cycle data, so none of these notes apply.
 | Long bleeding | more than 8 consecutive days with a merged event (spotting excluded) | natural |
 | Between periods | `spotting` more than 8 days after a start; once the next start is known, not in the 3 days before it (**heuristic**) | natural |
 | Between periods, hormonal | spotting in each of the last three 30-day blocks; or in the last 30 days and none in the 180 before, with logs older than 210 days | hormonal |
-| After a year without a period | any flow or spotting at least 365 days after the previous recorded bleeding; also any flow or spotting when `noPeriodForAYear` is true, including what was recorded before `cyclePausedUntil` (only for this answer, never for the 365-day gap). Not with the toggle on | natural, menopause |
+| After a year without a period | any flow or spotting at least 365 days after the previous recorded bleeding; also any flow or spotting when `noPeriodForAYear` is true, including what was recorded before `cyclePausedUntil` (only for this answer, never for the 365-day gap). In natural cycle not with the toggle on; in menopause the toggle does not block it | natural, menopause |
 | Heavy signs | two different of `largeClots`, `doubleProtection`, `changingEvery2h`, `flooding` | every mode but off |
 | Pain | `stopsActivities` | every mode but off |
 | Short cycles | the two latest usable lengths under 24, age known and ≥ 18 | natural |
@@ -202,7 +203,8 @@ With tracking off the app reads no cycle data, so none of these notes apply.
 
 Callers pass at least `CycleReferral.requiredHistoryDays` (455) days of bleeding and logs.
 
-`noPeriodForAYear` changes only when the athlete answers again, or is cleared by pregnancy or breastfeeding (S4).
+`noPeriodForAYear` changes only when the athlete answers again, or is cleared by choosing pregnancy or postpartum
+or turning the toggle on (S4).
 The training profile keeps asking in a natural cycle while the answer is yes, so she can answer no.
 
 `menopause` also covers perimenopause, so choosing it asks "Was your last period more than 12 months ago?" and

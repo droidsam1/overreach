@@ -122,7 +122,9 @@ public enum CycleReferral {
         if soaking { result.append(.soakingHourly) }
         if faint && heavy { result.append(.faintWithHeavyBleeding) }
         let pregnant = input.mode == .pregnancy
-        guard pregnant || (input.pregnancyOrBreastfeeding && input.mode != .postpartum) else { return result }
+        // The toggle is only shown in a natural cycle, so one left on does not make menopause a pregnancy.
+        let toggleCounts = input.pregnancyOrBreastfeeding && input.mode != .postpartum && input.mode != .menopause
+        guard pregnant || toggleCounts else { return result }
         // A heavy-bleeding sign is bleeding even when the flow question was left unanswered.
         if !events.isEmpty || soaking || !signs.isDisjoint(with: heavySigns)
             || logs.contains(where: { $0.flow == .spotting }) {
@@ -196,7 +198,8 @@ public enum CycleReferral {
     private static func isBleedingAfterAYear(
         _ input: Input, _ history: CycleHistory, window: ClosedRange<CalendarDay>, calendar: Calendar
     ) -> Bool {
-        guard input.mode == .menopause || input.mode == .naturalCycle, !input.pregnancyOrBreastfeeding else {
+        // The toggle blocks this only in a natural cycle, where it is shown and can be turned off.
+        guard input.mode == .menopause || (input.mode == .naturalCycle && !input.pregnancyOrBreastfeeding) else {
             return false
         }
         // She said the last period was over a year ago: any bleeding counts, also from before a pause ended.

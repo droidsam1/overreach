@@ -166,6 +166,19 @@ struct CycleReferralTests {
         #expect(!toggled.discussion.contains(.bleedingAfterAYear))
     }
 
+    @Test func aToggleLeftOnDoesNotHideBleedingAfterMenopauseOrCallItPregnancy() {
+        let logs = [log(0, flow: .spotting, signs: [.faintOrDizzy])]
+        let outcome = result(mode: .menopause, logs: logs) {
+            $0.noPeriodForAYear = true
+            $0.pregnancyOrBreastfeeding = true
+        }
+        #expect(outcome.urgent.isEmpty)
+        #expect(outcome.discussion == [.bleedingAfterAYear])
+        let gap = result(mode: .menopause, events: Fixture.bleeding([-400, -3])) { $0.pregnancyOrBreastfeeding = true }
+        #expect(gap.discussion == [.bleedingAfterAYear])
+        #expect(gap.urgent.isEmpty)
+    }
+
     @Test func theRequiredHistoryHoldsAYearBeforeTheWindow() {
         #expect(CycleReferral.requiredHistoryDays == 455)
     }

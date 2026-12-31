@@ -123,6 +123,24 @@ struct TrainingProfileModelTests {
         #expect(try await store.profile().noPeriodForAYear == false)
     }
 
+    @Test func aToggleLeftOnKeepsTheMenopauseAnswer() async throws {
+        let store = TestStore()
+        var profile = AthleteProfile(cycleTracking: .naturalCycle)
+        profile.fuellingContext = .init()
+        profile.fuellingContext?.pregnancyOrBreastfeeding = true
+        try await store.save(profile)
+        let model = TrainingProfileModel(profiles: store)
+        await model.load()
+        model.cycleTracking = .menopause
+        model.noPeriodForAYear = true
+        #expect(await model.save())
+        #expect(try await store.profile().noPeriodForAYear == true)
+        // A later unrelated save keeps it too.
+        model.goalKind = .hybrid
+        #expect(await model.save())
+        #expect(try await store.profile().noPeriodForAYear == true)
+    }
+
     @Test func onlyMaleHidesAndTurnsOffCycleTracking() async throws {
         let store = TestStore()
         try await store.save(AthleteProfile(sex: .female, cycleTracking: .naturalCycle))
