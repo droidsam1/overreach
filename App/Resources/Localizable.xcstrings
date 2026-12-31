@@ -37391,6 +37391,23 @@
         }
       }
     },
+    "Technical failure means form or control breaks down. Repetition failure means you cannot complete another rep. Stop when technique breaks down.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El fallo técnico ocurre cuando se pierde la forma o el control. El fallo en las repeticiones ocurre cuando no puedes completar otra repetición. Para cuando se deteriore la técnica."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O fallo técnico ocorre cando se perde a forma ou o control. O fallo nas repeticións ocorre cando non podes completar outra repetición. Para cando se deteriore a técnica."
+          }
+        }
+      }
+    },
     "Technical stop": {
       "extractionState": "manual",
       "localizations": {

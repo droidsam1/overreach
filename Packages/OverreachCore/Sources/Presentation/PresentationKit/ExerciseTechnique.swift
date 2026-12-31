@@ -1,5 +1,4 @@
 import Domain
-import PresentationKit
 
 public struct ExerciseTechnique: Equatable, Sendable {
     public struct Cue: Equatable, Sendable {
@@ -7,11 +6,18 @@ public struct ExerciseTechnique: Equatable, Sendable {
         public let text: String
     }
     public static func catalogAccessibilityID(_ name: String) -> String { "exercise.catalog." + name }
+    public static func workoutAccessibilityID(_ name: String) -> String { "workout.technique.open." + name }
     public static func cueAccessibilityID(_ index: Int) -> String { "exercise.technique.cue." + String(index) }
 
     public static let evidence = EvidenceReference(key: "exercise-technique-cues", level: .heuristic)
     public let cues: [Cue]
     public var title: String { L10n.text("Technique cues") }
+    public var stoppingExplanation: String {
+        L10n.text(
+            "Technical failure means form or control breaks down. Repetition failure means "
+                + "you cannot complete another rep. Stop when technique breaks down."
+        )
+    }
     public var safety: String { L10n.text("Cues are general guidance. Stop if you feel pain.") }
 
     public static func forExercise(_ exercise: Exercise) -> Self? {

@@ -97,6 +97,8 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
     var differentEquipment: Bool?
     var isReducedDay: Bool?
 
+    public var technique: ExerciseTechnique? { ExerciseTechnique.forExercise(exercise) }
+
     public var usesNonComparableWeight: Bool { differentEquipment == true }
 
     public var canUseNonComparableWeight: Bool {
