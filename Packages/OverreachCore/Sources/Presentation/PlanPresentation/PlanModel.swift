@@ -396,11 +396,14 @@ public final class PlanModel {
         recentRunHistoryComplete = runReading.didRead && !runReading.failed
         let runReadFailed = runReading.failed
         let recordings = await recordedStrength?.strengthActivities(from: start, to: now) ?? []
+        let symptomDays = await weekReplanLoader?.cycleLogs?
+            .symptomDays(for: profile, through: CalendarDay(now, calendar: calendar)) ?? []
         let (analysis, blockProgress) = await Task.detached(priority: .userInitiated) {
             let analysis = PlanAnalysis.run(
                 profile: profile, sessions: sessions.filter { $0.startedAt >= start },
                 exercises: exercises, settings: settings, now: now,
-                runs: runs, routines: routines, runReadFailed: runReadFailed, recordings: recordings, calendar: calendar
+                runs: runs, routines: routines, runReadFailed: runReadFailed, recordings: recordings,
+                calendar: calendar, symptomDays: symptomDays
             )
             let progress = PlanReviewer.blockProgress(
                 blocks: profile.declaredBlocks, sessions: sessions, now: now, calendar: calendar

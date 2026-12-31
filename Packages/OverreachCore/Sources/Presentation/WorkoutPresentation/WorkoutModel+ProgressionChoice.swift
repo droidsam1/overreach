@@ -59,7 +59,8 @@ extension WorkoutModel {
     }
 
     public func targetSummary(for exercise: DraftExercise) -> TargetSummary {
-        exercise.summary(format: format)
+        let summary = exercise.summary(format: format)
+        return cycleOption == .byEffort ? summary.byEffort() : summary
     }
 
     public func progressionOffer(for id: DraftExercise.ID) -> ProgressionOffer? {

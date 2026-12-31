@@ -25,7 +25,8 @@ public struct LiftStatus: Hashable, Sendable {
     /// The status of `history` judged with `settings` (the logger passes the settings of the session in progress).
     public static func assess(
         exerciseID: UUID, history: [ExerciseExposure], settings: ProgressionSettings, now: Date,
-        lookbackDays: Int = recentDays, weeklyFractionalSets: Double? = nil, allowsSetIncrease: Bool = true
+        lookbackDays: Int = recentDays, weeklyFractionalSets: Double? = nil, allowsSetIncrease: Bool = true,
+        symptomDays: Set<CalendarDay> = [], calendar: Calendar = .current
     ) -> Self {
         let earliest = now.addingTimeInterval(-ProgressionTargets.historyWindow)
         let recentHistory = history.filter { (earliest...now).contains($0.date) }
@@ -34,7 +35,7 @@ public struct LiftStatus: Hashable, Sendable {
         } ?? false
         let assessment = trainedRecently ? StallDetection.assessment(
             history: recentHistory, settings: settings, weeklyFractionalSets: weeklyFractionalSets,
-            allowsSetIncrease: allowsSetIncrease
+            allowsSetIncrease: allowsSetIncrease, symptomDays: symptomDays, calendar: calendar
         )
             : (.notEnoughData, nil)
         return Self(
@@ -48,7 +49,7 @@ public struct LiftStatus: Hashable, Sendable {
     public static func assessAll(
         index: ExposureIndex, exercises: [UUID: Exercise], stored: [UUID: ProgressionSettings], routines: [Routine],
         now: Date, lookbackDays: Int = recentDays, weightUnit: WeightUnit = .kilograms,
-        calendar: Calendar = .current, profile: AthleteProfile? = nil
+        calendar: Calendar = .current, profile: AthleteProfile? = nil, symptomDays: Set<CalendarDay> = []
     ) -> [Self] {
         let routineByID = Dictionary(routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return index.progressionExerciseIDs.map { id in
@@ -65,7 +66,8 @@ public struct LiftStatus: Hashable, Sendable {
                 exerciseID: id, history: index.progressionExposures(of: id), settings: settings, now: now,
                 lookbackDays: lookbackDays, weeklyFractionalSets: volume?.sets,
                 allowsSetIncrease: volume?.includesReducedWork != true
-                    && allowsSetIncrease(profile: profile, now: now, calendar: calendar)
+                    && allowsSetIncrease(profile: profile, now: now, calendar: calendar),
+                symptomDays: symptomDays, calendar: calendar
             )
         }
         .sorted { $0.exerciseID.uuidString < $1.exerciseID.uuidString }

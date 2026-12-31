@@ -16,7 +16,8 @@ public struct ReadinessLine: Hashable, Sendable {
 extension TodayModel {
     public var readinessLevel: ReadinessLevel { showsTrainingGuidance ? readiness.level : .red }
     public var readinessTitle: String {
-        showsTrainingGuidance ? readiness.level.displayName : FuellingGuidance.clinicianMessage
+        if let cycleReferralTitle { return cycleReferralTitle }
+        return showsTrainingGuidance ? readiness.level.displayName : FuellingGuidance.clinicianMessage
     }
 
     /// Reported symptoms govern training suggestions independently of the readiness colour.
@@ -25,6 +26,7 @@ extension TodayModel {
         if readiness.reasons.contains(.exerciseWarningSigns) {
             return L10n.text("Skip training and seek medical advice before returning to exercise.")
         }
+        if let cycleReferralTitle { return cycleReferralTitle }
         if fuellingGuidance?.needsClinician == true { return FuellingGuidance.clinicianMessage }
         if let painGuidance, painGuidance.needsCareToday { return painGuidance.title }
         if readiness.reasons.contains(.runningPainLimitsTraining) {
@@ -146,6 +148,7 @@ extension TodayModel {
     /// Recent workouts feed the readiness explanation, the deload and the strength option; History lists them.
     public var trainingReadNote: String? {
         if assessmentFailed { return L10n.text("Calculation error") }
+        if cycleToday.logReadFailed { return L10n.text("Could not load your cycle log.") }
         return trainingReadFailed ? L10n.text("Some recent workouts could not be loaded.") : nil
     }
 

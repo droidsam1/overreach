@@ -11,6 +11,9 @@ extension TodayModel {
     public enum NextAction: Equatable {
         case continueWorkout(WorkoutContinuation)
         case startStrength(Routine)
+        /// Cramps, headache or fatigue today: the same session by effort (`cycle-symptoms`).
+        case byEffort(Routine)
+        case symptomEasyRun(minutes: Int?)
         case runEasy(minutes: Int?)
         case reviewRun
         case loading, rest, restLogged, trainedToday, checkIn, deload, retry, connectHealth, connectGarmin, train
@@ -25,6 +28,9 @@ extension TodayModel {
                 L10n.format("Run {1} min easy", String(minutes))
             case .runEasy(nil): L10n.text("Run easy")
             case .reviewRun: L10n.text("Review today's run")
+            case .byEffort: L10n.text("Train by effort")
+            case let .symptomEasyRun(minutes?): L10n.format("Run {1} min easy", String(minutes))
+            case .symptomEasyRun(nil): L10n.text("Run easy")
             case .rest: L10n.text("Rest today")
             case .restLogged: L10n.text("Undo rest")
             case .trainedToday: L10n.text("Log another workout")
@@ -53,12 +59,17 @@ extension TodayModel {
             L10n.text("Weekly strength goal complete.")
         case .trainedToday: L10n.text("You've trained today. Recovery is part of the plan.")
         case .checkIn where shouldAskLegResponse: CheckInModel.warmupQuestion
-        case let .startStrength(routine) where checkIn?.legResponse == .heavy && rotationRPECap(for: routine) != nil:
+        case let .startStrength(routine) where isHeavyLegCapped(routine),
+             let .byEffort(routine) where isHeavyLegCapped(routine):
             L10n.text("Keep today's lift lighter.")
         case .startStrength where readinessLevel == .green && offeredBlockStrength != nil:
             L10n.text("Strength pending this week")
         default: runReviewTitle ?? readinessAdvice
         }
+    }
+
+    private func isHeavyLegCapped(_ routine: Routine) -> Bool {
+        checkIn?.legResponse == .heavy && rotationRPECap(for: routine) != nil
     }
 
     /// Clinical and pain guidance have their own cards and always take precedence.
@@ -85,8 +96,9 @@ extension TodayModel {
         if let guidance = fuellingGuidance, !guidance.needsClinician, symptomAdvice == nil {
             return guidance.message + "\n" + guidance.disclaimer
         }
-        if let pain = painGuidance, pain.needsEmergencyCare { return pain.body }
-        if let warning = symptomUrgencyDetail { return warning }
+        if let pain = painGuidance, pain.needsEmergencyCare { return withCycleReferral(pain.body) }
+        if let warning = symptomUrgencyDetail { return withCycleReferral(warning) }
+        if let referral = cycleReferralReason { return referral }
         if fuellingGuidance?.needsClinician == true { return HealthAdviceText.disclaimer }
         if let pain = painGuidance, symptomAdvice == pain.title { return pain.body }
         if readiness.reasons.contains(where: \.advisesSkippingTraining) {
@@ -108,6 +120,7 @@ extension TodayModel {
             let row = PendingBlockStrengthRow(pending, calendar: calendar, locale: format.locale)
             return L10n.format("{1} can be done {2}.", row.title, row.dateRange)
         }
+        if let symptoms = cycleSymptomReason { return symptoms }
         if let pending = offeredBlockStrength {
             let row = PendingBlockStrengthRow(pending, calendar: calendar, locale: format.locale)
             return row.hasWindow
@@ -134,7 +147,7 @@ extension TodayModel {
         if case .proposed = deloadAdvice?.state { return .deload }
         if shouldAskLegResponse { return .checkIn }
         if isLoading, case .startStrength = heroTrainingAction { return .loading }
-        if readinessLevel == .amber { return heroTrainingAction }
+        if readinessLevel == .amber { return cycleAction ?? heroTrainingAction }
         if !completedSessions.isEmpty, heroTrainingAction == .reviewRun || heroTrainingAction == .trainedToday {
             return heroTrainingAction
         }
@@ -171,6 +184,7 @@ extension TodayModel {
             && !restLoggedToday && deloadFollowUp != nil
         facts.connectHealth = showsConnectHealth
         facts.connectGarmin = showsConnectGarmin
+        facts.periodFlow = showsTrainingGuidance && cycleToday.facts.asksFlow
         facts.dogRun = dogRunQuestion != nil
         facts.dogWalk = dogWalkQuestion != nil
         facts.profileQuestion = profileQuestion != nil
@@ -216,7 +230,8 @@ extension TodayModel {
         // With no data at all Today is the hero and the way to connect a source, nothing else.
         guard showsRecovery || showsHistory else { return [] }
         var links: [Link] = [.why]
-        if showsOtherOptions { links.append(.otherOptions) }
+        // With symptom options the hero's own "Other options" also leads to these.
+        if showsOtherOptions, !showsCycleOptions(continuing: nil) { links.append(.otherOptions) }
         if showsRecovery { links.append(.recovery) }
         if showsHistory { links.append(.history) }
         return links

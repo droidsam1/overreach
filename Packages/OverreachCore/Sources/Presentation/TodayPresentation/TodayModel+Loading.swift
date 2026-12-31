@@ -22,11 +22,13 @@ extension TodayModel {
         }.value
     }
 
-    func showCalculationFailure(_ trace: DiagnosticTrace, today: CalendarDay) async {
+    func showCalculationFailure(_ trace: DiagnosticTrace, today: CalendarDay, cycle: CycleToday) async {
         await trace.record(.trainingAssessment, .failed(reason: .calculation))
         guard activeLoad == trace.id, !Task.isCancelled else { return }
         diagnosticAttemptID = trace.id
         resetForLoad()
+        // A referral does not depend on the calculation that failed.
+        cycleToday = cycle
         readiness = Readiness(level: .unknown, reasons: [.missingData])
         metrics = nil
         week = []
