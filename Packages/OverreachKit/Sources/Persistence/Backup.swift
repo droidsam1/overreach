@@ -127,10 +127,7 @@ public actor RepositoryBackupService: BackupService {
                 written += 1
             }
             let onDevice = try await workouts.readableSessions()
-            for session in document.sessions.keepingRecommendationLogs(from: onDevice) {
-                try await workouts.save(session)
-                written += 1
-            }
+            try await restoreSessions(document.sessions.keepingRecommendationLogs(from: onDevice), written: &written)
             for checkIn in document.checkIns {
                 try await checkIns.save(checkIn)
                 written += 1
@@ -162,6 +159,13 @@ public actor RepositoryBackupService: BackupService {
             await attempt.finish(outcome)
             if written > 0 { throw BackupRestoreFailure.partial }
             throw error
+        }
+    }
+
+    private func restoreSessions(_ sessions: [StrengthSession], written: inout Int) async throws {
+        for session in sessions {
+            try await workouts.save(session)
+            written += 1
         }
     }
 
