@@ -349,6 +349,7 @@ extension RunLiftPairingComparisonTests {
             fixture.addLift(day: day + 4, hour: 8)
             fixture.addRun(after, day: day + 4, hour: 15, aerobicEffect: 4.5)
             fixture.purposes.removeValue(forKey: after)
+            fixture.addRun("alone-\(cycle)", day: day + 7, hour: 15)
         }
         let result = fixture.evaluate()
         #expect(try group(result, .runThenLift, .hard).pairs == 4)
