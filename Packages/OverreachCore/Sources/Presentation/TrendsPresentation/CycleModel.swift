@@ -31,6 +31,8 @@ public final class CycleModel {
 
     public struct Screen: Equatable, Sendable {
         public let mode: CycleTrackingMode
+        /// No period is known yet in a natural cycle: ask for the last one and the situation.
+        public let showsFirstUse: Bool
         /// 1 = first day of the latest period. Natural cycle only.
         public let cycleDay: Int?
         public let phase: Phase?
@@ -58,6 +60,22 @@ public final class CycleModel {
 
     public private(set) var state: State = .loading
     public var disclaimer: String { HealthAdviceText.disclaimer }
+    public var contraceptionWarning: String { L10n.text("Not contraception: no day is shown as safe.") }
+
+    /// The one line under the row that opens the screen.
+    public var summary: String? {
+        guard case .ready(let screen) = state, let day = screen.cycleDay else { return nil }
+        return L10n.format("Cycle day {1}", day)
+    }
+
+    /// The log sheet of today.
+    public func todayLogModel() -> CycleLogModel {
+        CycleLogModel(day: CalendarDay(now(), calendar: calendar), logs: logs)
+    }
+
+    public func setupModel() -> CycleSetupModel {
+        CycleSetupModel(logs: logs, profiles: profiles, calendar: calendar, now: now)
+    }
 
     private let cycle: any CycleSource
     private let logs: any CycleLogRepository
@@ -120,6 +138,7 @@ public final class CycleModel {
         let lastBleeding = (history.events.map(\.day) + spotting).max()
         return Screen(
             mode: record.profile.cycleTracking,
+            showsFirstUse: natural && record.reading.isComplete && history.events.isEmpty,
             cycleDay: estimate?.cycleDay,
             phase: shown.flatMap { phase($0) },
             nextPeriod: natural ? nextPeriod(record, history: history, dates: dates) : nil,
@@ -173,7 +192,7 @@ public final class CycleModel {
         case .late:
             return .late(
                 title: L10n.text("Your period is later than the estimate"),
-                advice: L10n.text("If you could be pregnant, consider a test")
+                advice: lateAdvice
             )
         case .unavailable(.noCompleteCycle):
             return .unavailable(L10n.text("A date range appears after one complete cycle."))
@@ -183,6 +202,14 @@ public final class CycleModel {
             // The notice says why.
             return nil
         }
+    }
+
+    /// The urgent symptoms are said whether or not a test is taken.
+    private var lateAdvice: String {
+        let urgent = L10n.text(
+            "Seek care now for severe abdominal pain, fainting or severe dizziness, or pain at the tip of the shoulder."
+        )
+        return [L10n.text("If you could be pregnant, consider a test."), urgent].joined(separator: " ")
     }
 
     private func notice(_ record: CycleRecord) -> String? {
@@ -228,7 +255,7 @@ public final class CycleModel {
 
     private func urgentNotes(_ urgent: CycleReferral.Urgent) -> [Note] {
         let text = switch urgent {
-        case .soakingHourly: L10n.text("You logged soaking a pad or tampon every hour.")
+        case .soakingHourly: L10n.text("You logged soaking a pad or tampon every hour for several hours.")
         case .faintWithHeavyBleeding: L10n.text("You logged fainting or dizziness with heavy bleeding.")
         case .bleedingInPregnancy(false): L10n.text("Bleeding was recorded during pregnancy.")
         case .bleedingInPregnancy(true):

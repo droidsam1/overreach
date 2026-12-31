@@ -117,7 +117,8 @@ Cycle starts: `CyclePhaseEstimator.cycleStarts`. A complete length is the days b
   Priors and width are heuristic.
 - **No range:** no complete length, age ≥ 50, or mode not `naturalCycle`.
 - **Late:** today is after the upper day. Show "Your period is later than the estimate", a button "Log period" and
-  "If you could be pregnant, consider a test", with no new date.
+  "If you could be pregnant, consider a test. Seek care now for severe abdominal pain, fainting or severe dizziness,
+  or pain at the tip of the shoulder.", with no new date.
 
 | Lengths (oldest first) | Age | Range (days) | Widened |
 | --- | --- | --- | --- |
@@ -170,7 +171,8 @@ into a next-period date, so the replay task is blocked until one is chosen with 
 
 Needs 3 usable lengths (latest 6). Regular when every length is 24–38, max−min ≤ 9 (ages 18–25, 42–45, unknown)
 or ≤ 7 (26–41), and no bleeding lasted over 8 days. No label under 18, over 45, or outside `naturalCycle`.
-Result: `regular`, `irregular(reasons)`, `notEnoughData`, `notApplicable`.
+Result: `regular`, `irregular(reasons)`, `notEnoughData`, `notApplicable`. History says "Irregular cycles" only for
+variable lengths; other reasons read "Outside the usual range".
 
 Referral wording names no condition. "Recent" is today or yesterday. Windows are **heuristic**.
 

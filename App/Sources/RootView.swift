@@ -36,6 +36,7 @@ struct RootView: View {
     @State var todayModel: TodayModel
     @State private var forecastModel: TodayForecastModel?
     @State private var recoveryModel: RecoveryProgressModel
+    @State private var cycleModel: CycleModel?
     @State private var workoutModel: WorkoutModel
     @State private var routinesModel: RoutinesModel
     @State private var historyModel: HistoryModel
@@ -80,6 +81,7 @@ struct RootView: View {
         _todayModel = State(initialValue: container.makeTodayModel())
         _forecastModel = State(initialValue: container.makeTodayForecastModel())
         _recoveryModel = State(initialValue: container.makeRecoveryProgressModel())
+        _cycleModel = State(initialValue: container.makeCycleModel())
         _workoutModel = State(initialValue: container.makeWorkoutModel())
         _selectedTab = State(initialValue: .today)
         _showsSettings = State(initialValue: AppContainer.testsPlanFiles)
@@ -114,7 +116,7 @@ struct RootView: View {
     private func recoveryProgress(section: RecoveryProgressModel.Section?) -> some View {
         TrendsView(
             model: recoveryModel, section: section, onOpenStrengthSession: openProgressSessionReport,
-            progressSummary: planModel.progressSummary, onConnectGarmin: garminModel.start
+            progressSummary: planModel.progressSummary, cycle: cycleModel, onConnectGarmin: garminModel.start
         ) {
             PlanProgressView(model: planModel, performanceSummary: recoveryModel.progressSummary,
                              onOpenToday: todayModel.hasRunWalkGuidance ? { selectedTab = .today } : nil) {

@@ -6,7 +6,7 @@ import PresentationKit
 /// The log sheet of one day: every answer is optional and one is enough to save.
 @MainActor
 @Observable
-public final class CycleLogModel {
+public final class CycleLogModel: Identifiable {
     public enum Symptom: CaseIterable, Sendable {
         case cramps, fatigue, headache, bloating
 
@@ -43,7 +43,7 @@ public final class CycleLogModel {
 
     public private(set) var isLoaded = false
     public private(set) var isSaving = false
-    /// The day already has a stored log, so it can be deleted.
+    /// The day already has stored answers from this sheet, so they can be deleted.
     public private(set) var hasStoredLog = false
     public private(set) var errorMessage: String?
 
@@ -61,7 +61,8 @@ public final class CycleLogModel {
 
     /// A day with no bleeding or only spotting never starts a cycle.
     public var offersPeriodStart: Bool { flow != .noFlow && flow != .spotting }
-    public var canSave: Bool { isLoaded && !isSaving && hasAnswer }
+    /// Taking back every stored answer is a change too.
+    public var canSave: Bool { isLoaded && !isSaving && (hasAnswer || hasStoredLog) }
     public var canDelete: Bool { isLoaded && !isSaving && hasStoredLog }
 
     private var hasAnswer: Bool {
@@ -102,7 +103,7 @@ public final class CycleLogModel {
                 lhTest = stored.lhTest
                 bleedingSigns = stored.bleedingSigns ?? []
                 note = stored.note ?? ""
-                hasStoredLog = true
+                hasStoredLog = hasAnswer
             }
             isLoaded = true
             errorMessage = nil
@@ -119,16 +120,8 @@ public final class CycleLogModel {
         isSaving = true
         defer { isSaving = false }
         do {
-            // Read again: other screens write their own fields of the same day.
-            var log = try await storedLog() ?? CycleDayLog(day: day)
-            log.flow = flow
-            log.isPeriodStart = isPeriodStart
-            log.symptoms = symptoms == CycleSymptoms() ? nil : symptoms
-            log.lhTest = lhTest
-            log.bleedingSigns = bleedingSigns.isEmpty ? nil : bleedingSigns
-            log.note = trimmedNote.isEmpty ? nil : trimmedNote
-            try await logs.save(log)
-            hasStoredLog = true
+            try await writeDraft()
+            hasStoredLog = hasAnswer
             errorMessage = nil
             return true
         } catch {
@@ -137,25 +130,47 @@ public final class CycleLogModel {
         }
     }
 
-    /// Deletes this day's log and clears the draft.
+    /// Deletes what this sheet shows and clears the draft. Answers given on other screens stay.
     public func delete() async -> Bool {
         guard canDelete else { return false }
         isSaving = true
         defer { isSaving = false }
+        let draft = (flow, isPeriodStart, symptoms, lhTest, bleedingSigns, note)
+        clear()
         do {
-            try await logs.deleteCycleLog(on: day)
-            flow = nil
-            isPeriodStart = false
-            symptoms = CycleSymptoms()
-            lhTest = nil
-            bleedingSigns = []
-            note = ""
+            try await writeDraft()
             hasStoredLog = false
             errorMessage = nil
             return true
         } catch {
+            (flow, isPeriodStart, symptoms, lhTest, bleedingSigns, note) = draft
             errorMessage = L10n.text("Could not delete this day's cycle log. Try again.")
             return false
+        }
+    }
+
+    private func clear() {
+        flow = nil
+        isPeriodStart = false
+        symptoms = CycleSymptoms()
+        lhTest = nil
+        bleedingSigns = []
+        note = ""
+    }
+
+    private func writeDraft() async throws {
+        // Read again: other screens write their own fields of the same day.
+        var log = try await storedLog() ?? CycleDayLog(day: day)
+        log.flow = flow
+        log.isPeriodStart = isPeriodStart
+        log.symptoms = symptoms == CycleSymptoms() ? nil : symptoms
+        log.lhTest = lhTest
+        log.bleedingSigns = bleedingSigns.isEmpty ? nil : bleedingSigns
+        log.note = trimmedNote.isEmpty ? nil : trimmedNote
+        if log == CycleDayLog(day: day) {
+            try await logs.deleteCycleLog(on: day)
+        } else {
+            try await logs.save(log)
         }
     }
 

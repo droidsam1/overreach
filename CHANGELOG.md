@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- With cycle tracking on, Recovery & Progress has a Cycle screen with the cycle day, estimated phase and next-period
+  range, a daily log and a short first set-up. It works without Apple Health (#1130, #1141, #1142).
 - Cycle tracking can be set to Pregnancy or to Postpartum or breastfeeding, which give no phase estimate, and
   choosing peri- or post-menopause asks whether your last period was more than 12 months ago. Backups made now need
   this version or later (#1131).

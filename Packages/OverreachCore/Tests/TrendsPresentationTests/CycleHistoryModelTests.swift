@@ -28,7 +28,7 @@ struct CycleHistoryModelTests {
         #expect(statistics.isEmpty)
         #expect(statistics.medianCycleLength == nil && statistics.medianBleedingLength == nil)
         #expect(statistics.rangeHits == nil)
-        #expect(statistics.regularity == "Regularity appears after 3 complete cycles.")
+        #expect(statistics.regularity == "Regularity appears after 3 complete cycles that are not left out.")
     }
 
     @Test func oneCycleShowsItsLengthButNoHits() async throws {
@@ -49,10 +49,30 @@ struct CycleHistoryModelTests {
         #expect(statistics.symptoms == [.init(name: "Cramps", days: 1)])
     }
 
+    @Test func lengthsOutOfRangeAloneAreNotCalledIrregular() async throws {
+        // Three lengths of 40 days: out of range but steady.
+        let statistics = try await statistics(
+            [periodStart(124), periodStart(84), periodStart(44), periodStart(4)]
+        )
+        #expect(statistics.regularity == "Outside the usual range")
+        #expect(statistics.regularityEvidence?.hasPrefix("Evidence: ") == true)
+    }
+
+    @Test func variableLengthsAreCalledIrregular() async throws {
+        let statistics = try await statistics(
+            [periodStart(98), periodStart(73), periodStart(38), periodStart(4)]
+        )
+        #expect(statistics.regularity == "Irregular cycles")
+    }
+
+    @Test func noLabelMeansNoEvidenceLevel() async throws {
+        #expect(try await statistics().regularityEvidence == nil)
+    }
+
     @Test func neverRegularBesideAReferral() async throws {
         let signs = CycleDayLog(day: cycleDay(2), bleedingSigns: [.stopsActivities])
         let statistics = try await statistics(threeCycles + [signs])
-        #expect(statistics.regularity == nil)
+        #expect(statistics.regularity == nil && statistics.regularityEvidence == nil)
     }
 
     @Test func aProbablyMissedLogIsMarkedAndLeftOut() async throws {

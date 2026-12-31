@@ -13,6 +13,7 @@ public struct TrendsView<Progress: View>: View {
     private let onOpenStrengthSession: (UUID) -> Void
     private let progress: Progress
     private let onConnectGarmin: () -> Void
+    private let cycle: CycleModel?
 
     /// - Parameters:
     ///   - section: open this section's detail instead of the list of sections.
@@ -21,7 +22,7 @@ public struct TrendsView<Progress: View>: View {
     public init(
         model: RecoveryProgressModel, section: RecoveryProgressModel.Section? = nil,
         onOpenStrengthSession: @escaping (UUID) -> Void = { _ in },
-        progressSummary: String = "",
+        progressSummary: String = "", cycle: CycleModel? = nil,
         onConnectGarmin: @escaping () -> Void = {}, @ViewBuilder progress: () -> Progress
     ) {
         _model = State(initialValue: model)
@@ -30,6 +31,7 @@ public struct TrendsView<Progress: View>: View {
         self.progressSummary = progressSummary
         self.progress = progress()
         self.onConnectGarmin = onConnectGarmin
+        self.cycle = cycle
     }
 
     public var body: some View {
@@ -48,7 +50,10 @@ public struct TrendsView<Progress: View>: View {
 
     private func reload() async {
         await model.load()
-        if section == nil { updateSectionHints() }
+        if section == nil {
+            updateSectionHints()
+            await cycle?.load()
+        }
     }
 
     private func updateSectionHints() {
@@ -81,6 +86,7 @@ public struct TrendsView<Progress: View>: View {
                     }
                     .accessibilityIdentifier("recovery.progress")
                 }
+                if let cycle { CycleLink(model: cycle) }
                 if let hint = model.unlockHint {
                     ListEmptyState(title: "No data yet", systemImage: "chart.xyaxis.line", description: Text(hint))
                 }
@@ -115,6 +121,22 @@ private struct RecentLoadLink: View {
                 NavigationCardRow(title: "Recent load", symbolName: "chart.bar", detail: model.recentLoadSummary)
             }
             .buttonStyle(.plain)
+        }
+    }
+}
+
+/// The row to the cycle screen, only with tracking on.
+private struct CycleLink: View {
+    let model: CycleModel
+
+    var body: some View {
+        switch model.state {
+        case .loading, .trackingOff: EmptyView()
+        case .ready, .failed:
+            NavigationLink(destination: CycleView(model: model)) {
+                NavigationCardRow(title: "Cycle", symbolName: "calendar", detail: model.summary)
+            }
+            .accessibilityIdentifier("recovery.cycle")
         }
     }
 }

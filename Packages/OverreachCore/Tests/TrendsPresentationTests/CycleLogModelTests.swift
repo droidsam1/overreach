@@ -53,6 +53,32 @@ struct CycleLogModelTests {
         #expect(model.flow == nil && !model.isPeriodStart && !model.canDelete && !model.canSave)
     }
 
+    @Test func deleteKeepsWhatOtherScreensWrote() async {
+        var log = periodStart(0)
+        log.longCycle = .realCycle
+        log.sessionOption = .rest
+        let store = CycleLogStore([log])
+        let model = CycleLogModel(day: cycleToday, logs: store)
+        await model.load()
+
+        #expect(await model.delete())
+
+        #expect(await store.stored[cycleToday]
+            == CycleDayLog(day: cycleToday, longCycle: .realCycle, sessionOption: .rest))
+        #expect(!model.canDelete)
+    }
+
+    @Test func takingBackTheOnlyAnswerCanBeSaved() async {
+        let store = CycleLogStore([CycleDayLog(day: cycleToday, flow: .light)])
+        let model = CycleLogModel(day: cycleToday, logs: store)
+        await model.load()
+        model.flow = nil
+
+        #expect(await model.save())
+        #expect(await store.stored.isEmpty)
+        #expect(!model.canSave && !model.canDelete)
+    }
+
     @Test func errorsKeepTheDraft() async {
         let store = CycleLogStore([periodStart(0)])
         let model = CycleLogModel(day: cycleToday, logs: store)

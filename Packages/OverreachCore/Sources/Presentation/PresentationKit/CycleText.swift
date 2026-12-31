@@ -16,7 +16,7 @@ extension LoggedFlow {
 extension BleedingSign {
     public var displayName: String {
         switch self {
-        case .soakingHourly: L10n.text("Soaking a pad or tampon every hour")
+        case .soakingHourly: L10n.text("Soaking a pad or tampon every hour for several hours")
         case .faintOrDizzy: L10n.text("Fainting or dizziness")
         case .largeClots: L10n.text("Large clots")
         case .doubleProtection: L10n.text("Needing double protection")

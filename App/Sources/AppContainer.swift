@@ -49,6 +49,7 @@ final class AppContainer {
     let activitySources: [any ActivitySource]
     /// Apple Health merged with the cycle log, for phase-aware baselines (ADR-0009).
     let cycleSource: (any CycleSource)?
+    let cycleLogs: any CycleLogRepository
     let bodyMassSource: (any BodyMassSource)?
     /// The person's Garmin account (ADR-0022). Also in `metricsSources`.
     let garmin: (any GarminAccount)?
@@ -111,6 +112,7 @@ final class AppContainer {
         self.metricsSources = metricsSources
         self.activitySources = activitySources
         self.cycleSource = LoggedCycleSource(health: cycleSource, logs: cycleLogs)
+        self.cycleLogs = cycleLogs
         self.bodyMassSource = bodyMassSource
         self.garmin = garmin
         self.weather = weather
@@ -449,16 +451,6 @@ final class AppContainer {
             diagnostics: diagnostics
         )
     }
-    func makeExercisesModel() -> ExercisesModel {
-        ExercisesModel(
-            workouts: workouts, exercises: exercises, progression: progression, routines: routines, backup: backup,
-            profiles: profiles, diagnostics: diagnostics)
-    }
-
-    func makeWhatsNewModel() -> WhatsNewModel {
-        WhatsNewModel(status: onboardingStatus, workouts: workouts, currentVersion: Self.appVersion)
-    }
-
     func makeOnboardingModel() -> OnboardingModel {
         OnboardingModel(profiles: profiles, workouts: workouts, status: onboardingStatus)
     }
