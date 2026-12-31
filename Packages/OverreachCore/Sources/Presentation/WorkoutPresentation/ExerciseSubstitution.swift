@@ -117,7 +117,11 @@ extension Array where Element == SubstitutionChoice {
 extension SubstitutionPreview {
     public func startingLoad(unit: WeightUnit) -> String {
         guard let weight = unit.value(fromKilograms: replacement.workingSets.first?.weightKg) else { return "" }
-        return String(format: "%g", weight)
+        guard let limit = unit.value(fromKilograms: loadLimitKg) else { return String(format: "%g", weight) }
+        let bounded = isAssisted ? max(weight, limit) : min(weight, limit)
+        let scaled = bounded * 10_000
+        let rounded = (isAssisted ? ceil(scaled) : floor(scaled)) / 10_000
+        return String(format: "%.4f", rounded)
     }
 
     public func canApply(load: String, difficulty: String, unit: WeightUnit = .kilograms) -> Bool {

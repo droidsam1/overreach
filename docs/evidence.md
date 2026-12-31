@@ -2321,15 +2321,16 @@ Refs: [ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/);
 [Kassiano et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35438660/);
 [Halperin et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/).
 
-## Running intensities and plan checks
-
-Searched 2026-12-09, from search summaries and abstracts. See ADR-0061.
-
 Directional extensions for #1035 use the [design review](design/exercise-substitution.md).
 Squat to leg press, barbell to dumbbell RDL and standing to incline curl use heuristic
 pair-level judgments. Cable to incline row is heuristic because direct regional evidence
 is unavailable. None establishes regional equivalence or exercise-specific strength.
 
+
+
+## Running intensities and plan checks
+
+Searched 2026-12-09, from search summaries and abstracts. See ADR-0061.
 
 ### `running-fitness-estimate` — limited
 

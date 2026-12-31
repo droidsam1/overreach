@@ -271,4 +271,29 @@ struct ExerciseSubstitutionTests {
         ))
         #expect(second.maximumRPE == 6)
     }
+
+    @Test func poundDisplayRespectsBothLoadBounds() async throws {
+        let model = model(TestStore(exercises: [bench, pushUp]))
+        await model.start(Routine(name: "Push", exerciseIDs: [bench.id]))
+        let original = try #require(model.exercises.first)
+        let dumbbell = try #require(ExerciseCatalog.builtIn.first { $0.name == "Bench Press (Dumbbell)" })
+        let initial = try #require(await model.substitutionPreview(
+            for: original.id, substitute: dumbbell, focus: .hypertrophy, feasible: true
+        ))
+        var replacement = initial.replacement
+        replacement.sets[0].weightKg = 20
+        func bounded(_ assisted: Bool) -> SubstitutionPreview {
+            SubstitutionPreview(original: initial.original, replacement: replacement, basis: initial.basis,
+                                explanation: initial.explanation, maximumRPE: nil, loadLimitKg: 20,
+                                isAssisted: assisted)
+        }
+        for assisted in [false, true] {
+            let preview = bounded(assisted)
+            let load = preview.startingLoad(unit: .pounds)
+            #expect(preview.canApply(load: load, difficulty: "", unit: .pounds))
+        }
+        model.weightUnit = .pounds
+        let preview = bounded(false)
+        #expect(model.applySubstitution(preview, load: preview.startingLoad(unit: .pounds), difficulty: ""))
+    }
 }
