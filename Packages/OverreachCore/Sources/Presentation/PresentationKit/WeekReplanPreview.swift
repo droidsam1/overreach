@@ -10,6 +10,8 @@ public struct WeekReplanPreview: Sendable {
     public let protectedSessions: [String]
     public let history: [String]
     public let missed: [String]
+    public let effortNotes: [String]
+    public let disclaimer: String?
 
     public init(proposal: WeekReplanner.Proposal, original: TrainingGoal, routines: [Routine], calendar: Calendar) {
         let builder = PreviewBuilder(proposal: proposal, original: original, routines: routines, calendar: calendar)
@@ -19,10 +21,12 @@ public struct WeekReplanPreview: Sendable {
         protectedSessions = builder.protectedSessions()
         history = builder.history()
         missed = builder.missed()
+        effortNotes = WeekReplanNotes.effortNotes(proposal)
+        disclaimer = WeekReplanNotes.disclaimer(proposal)
     }
 
     public var explanations: [String] { protectedSessions + tradeoffs + history }
-    public var lines: [String] { schedule + explanations + missed }
+    public var lines: [String] { schedule + explanations + effortNotes + missed + [disclaimer].compactMap { $0 } }
 }
 
 private struct PreviewBuilder {

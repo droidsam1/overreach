@@ -110,6 +110,27 @@ struct TodayPromptTests {
 @MainActor
 @Suite("Today week re-planning")
 struct TodayWeekReplanTests {
+    @Test func racePreviewMatchesTheSharedScheduleAndKeepsEffortUncertainty() async throws {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        let calendar = Calendar(identifier: .gregorian)
+        let today = CalendarDay(now, calendar: calendar)
+        func day(_ offset: Int) -> CalendarDay { today.adding(days: offset, calendar: calendar) }
+        let intervals = PlannedRun(day: day(-5), purpose: .intervals, durationMinutes: 45)
+        let race = PlannedRun(day: day(4), purpose: .race, distanceMeters: 10_000, racePriority: .primary)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 10_000))
+        goal.setRunningSchedule([intervals, PlannedRun(day: today, purpose: .easy), race])
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let model = TodayModel(sources: [], profiles: store, workouts: store, calendar: calendar)
+        await model.load(now: now)
+        let preview = try #require(model.weekReplanPreview)
+        #expect(preview.schedule.contains { $0.contains("Easy run") })
+        #expect(preview.protectedSessions.contains { $0.contains("Race") })
+        #expect(preview.effortNotes.contains { $0.contains("unknown") })
+        #expect(preview.disclaimer != nil)
+        #expect(preview.history.isEmpty)
+    }
+
     @Test func aMissedKeyRunPromptsForReviewEvenWhenAnotherRunMustBePostponed() async throws {
         let now = Date(timeIntervalSince1970: 1_790_000_000)
         let calendar = Calendar(identifier: .gregorian)

@@ -34,29 +34,7 @@ public struct WeekReplanDetails: Sendable {
         self.review = review
         let proposal = review.proposal
         requiresEasierChoice = proposal.requiresEasierChoice
-        effortNotes = proposal.effortReviews.flatMap { item -> [String] in
-            var notes: [String] = []
-            if item.raceWeek {
-                if let gap = item.daysSinceRun {
-                    notes.append(L10n.format("{1} days since the last recorded run.", gap))
-                } else {
-                    notes.append(L10n.text("Recent running history is unavailable."))
-                }
-                if let minutes = item.comparableMinutes {
-                    notes.append(L10n.format("Comparable hard run: {1} min.", minutes))
-                } else {
-                    notes.append(L10n.text(
-                        "Comparable effort is unknown. Review an easier option or leave the session out."
-                    ))
-                }
-            }
-            if let difference = item.minuteDifference, let replaced = item.replacedMinutes,
-               let proposed = item.proposedMinutes {
-                notes.append(L10n.format("Replacing {1} min with {2} min ({3} min difference).",
-                                         replaced, proposed, difference))
-            }
-            return notes
-        }
+        effortNotes = preview.effortNotes
         let originalGoal = review.originalGoal
         let dates = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).weekday().month().day()
         let names = Dictionary(routines.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
@@ -93,12 +71,7 @@ public struct WeekReplanDetails: Sendable {
                 )
             )
         }
-        disclaimer = proposal.effortReviews.contains { $0.raceWeek } || proposal.triggers.contains { trigger in
-            switch trigger {
-            case .lowReadiness, .illnessEnded: true
-            case .missedRun, .missedStrength: false
-            }
-        } ? HealthAdviceText.disclaimer : nil
+        disclaimer = preview.disclaimer
     }
 }
 
