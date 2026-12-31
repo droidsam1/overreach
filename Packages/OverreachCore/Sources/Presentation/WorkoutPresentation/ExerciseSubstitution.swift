@@ -28,7 +28,14 @@ public struct SubstitutionPreview {
     public let basis: String
     public let explanation: String
     public var maximumRPE: Double?
-    public var maximumLoadKg: Double?
+    public var loadLimitKg: Double?
+    public var isAssisted: Bool
+
+    public func permitsLoad(kg: Double) -> Bool {
+        guard kg.isFinite, kg >= 0 else { return false }
+        guard let loadLimitKg else { return true }
+        return isAssisted ? kg >= loadLimitKg : kg <= loadLimitKg
+    }
 }
 
 extension WorkoutModel {
@@ -43,7 +50,7 @@ extension WorkoutModel {
                     original: original.exercise, substitute: candidate,
                     confirmedFocus: priorityStrengthLifts.contains(original.exercise.id) ? .strength : focus,
                     feasibleDose: feasible && permitsSubstitutionDose(original)
-                        && (rotationRPECap ?? 9) >= 7 && (sessionDose.deload?.maximumRPE ?? 9) >= 7
+                        && (substitutionRPECap ?? 9) >= 7
                 )
                 let explanation: String
                 if let review = result.review {
@@ -85,6 +92,11 @@ extension WorkoutModel {
             }
     }
 
+    var substitutionRPECap: Double? {
+        [rotationRPECap, sessionDose.deload?.maximumRPE, cycleOption == .byEffort ? Self.byEffortRPE : nil]
+            .compactMap { $0 }.min()
+    }
+
     func permitsSubstitutionDose(_ original: DraftExercise) -> Bool {
         original.performanceProfile == nil && !original.target.sets.isEmpty && original.target.sets.allSatisfy {
             (5...30).contains($0.reps)
@@ -113,7 +125,7 @@ extension SubstitutionPreview {
             return !difficulty.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
         guard let value = Double(load.replacingOccurrences(of: ",", with: ".")) else { return false }
-        return value.isFinite && value >= 0 && (maximumLoadKg.map { value * unit.kilogramsPerUnit <= $0 } ?? true)
+        return permitsLoad(kg: value * unit.kilogramsPerUnit)
     }
 }
 
@@ -135,7 +147,8 @@ extension SubstitutionPreview {
         let explanation = reps < 5 || min(rpe, maximumRPE ?? 9) < 7
             ? L10n.text("Goal preservation is unconfirmed.") : explanation
         return SubstitutionPreview(original: original, replacement: edited, basis: basis,
-                                   explanation: explanation, maximumRPE: maximumRPE, maximumLoadKg: maximumLoadKg)
+                                   explanation: explanation, maximumRPE: maximumRPE,
+                                   loadLimitKg: loadLimitKg, isAssisted: isAssisted)
     }
 
     public var startingReps: Int { replacement.workingSets.first?.reps ?? 8 }
@@ -143,14 +156,19 @@ extension SubstitutionPreview {
 }
 
 extension DraftExercise {
-    mutating func prepareSubstitution(original: DraftExercise, count: Int, comparable: Bool, carriesIntent: Bool) {
+    mutating func prepareSubstitution(
+        original: DraftExercise, count: Int, comparable: Bool, carriesIntent: Bool, maximumRPE: Double?
+    ) {
         let source = original.target.sets.enumerated().compactMap { index, target in
             carriesIntent && !original.isCompletedWorkingSet(at: index) ? target : nil
         }
-        let targets = ExerciseSubstitution.startingTarget(
+        var targets = ExerciseSubstitution.startingTarget(
             original: source, own: target.sets, count: count,
             comparableHistory: comparable, bodyweight: exercise.equipment == .bodyweight
         ).sets
+        for index in targets.indices {
+            targets[index].targetRPE = min(targets[index].targetRPE, maximumRPE ?? 9)
+        }
         let timedTemplate = self.usesDuration ? self.sets.first : nil
         self.target = ExerciseTarget(sets: targets, reasons: comparable ? [.equipmentAdjusted] : [.noHistory])
         self.sets = targets.enumerated().map { index, target in

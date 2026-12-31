@@ -206,4 +206,69 @@ struct ExerciseSubstitutionTests {
         #expect(!edited.canApply(load: "40", difficulty: ""))
         #expect(!model.applySubstitution(edited, load: "40", difficulty: ""))
     }
+
+    @Test func loadLimitsRespectAssistanceDirectionAfterEditing() async throws {
+        let model = model(TestStore(exercises: [bench, pushUp]))
+        await model.start(Routine(name: "Push", exerciseIDs: [bench.id]))
+        let original = try #require(model.exercises.first)
+        let preview = try #require(await model.substitutionPreview(
+            for: original.id, substitute: pushUp, focus: .hypertrophy, feasible: true
+        ))
+        var assisted = preview
+        assisted.isAssisted = true
+        assisted.loadLimitKg = 35
+        #expect(!assisted.permitsLoad(kg: 10))
+        #expect(!assisted.permitsLoad(kg: 30))
+        #expect(assisted.permitsLoad(kg: 35))
+        #expect(assisted.permitsLoad(kg: 40))
+        var ordinary = assisted
+        ordinary.isAssisted = false
+        #expect(ordinary.permitsLoad(kg: 30))
+        #expect(!ordinary.permitsLoad(kg: 40))
+    }
+
+    @Test func assistedHistoryEnforcesMinimumAfterEditing() async throws {
+        let assisted = try #require(ExerciseCatalog.builtIn.first { $0.name == "Pull Up (Assisted)" })
+        let now = now
+        let history = (1...2).map { day in
+            StrengthSession(name: "Pull", startedAt: now.addingTimeInterval(-Double(day) * 86_400), entries: [
+                ExerciseEntry(exerciseID: assisted.id, sets: [WorkoutSet(weightKg: 30, reps: 10, rpe: 6)])
+            ])
+        }
+        let model = model(TestStore(exercises: [bench, assisted], sessions: history))
+        await model.start(Routine(name: "Push", exerciseIDs: [bench.id]), rotationRPECap: 6)
+        let original = try #require(model.exercises.first)
+        let preview = try #require(await model.substitutionPreview(
+            for: original.id, substitute: assisted, focus: .hypertrophy, feasible: true
+        ))
+        let edited = preview.edited(load: "10", unit: .kilograms, reps: 10, rpe: 9)
+        #expect(!model.applySubstitution(edited, load: "10", difficulty: ""))
+        if let limit = preview.loadLimitKg {
+            #expect(preview.permitsLoad(kg: limit))
+            #expect(preview.permitsLoad(kg: limit + 10))
+        }
+        #expect(edited.replacement.target.sets.allSatisfy { $0.targetRPE <= 6 })
+    }
+
+    @Test func effortModeKeepsTheStrictestCapAndEnteredLoad() async throws {
+        let dumbbell = try #require(ExerciseCatalog.builtIn.first { $0.name == "Bench Press (Dumbbell)" })
+        let model = model(TestStore(exercises: [bench, dumbbell]))
+        await model.start(Routine(name: "Push", exerciseIDs: [bench.id]))
+        model.cycleOption = .byEffort
+        let original = try #require(model.exercises.first)
+        let preview = try #require(await model.substitutionPreview(
+            for: original.id, substitute: dumbbell, focus: .hypertrophy, feasible: true
+        ))
+        #expect(preview.replacement.target.sets.allSatisfy { $0.targetRPE <= 7 })
+        let edited = preview.edited(load: "20", unit: .kilograms, reps: 10, rpe: 9)
+        #expect(edited.replacement.target.sets.allSatisfy { $0.targetRPE <= 7 })
+        #expect(model.applySubstitution(edited, load: "20", difficulty: ""))
+        #expect(model.exercises[0].target.sets.allSatisfy { $0.weightKg == nil })
+        #expect(model.exercises[0].workingSets.allSatisfy { $0.weightKg == 20 })
+        model.rotationRPECap = 6
+        let second = try #require(await model.substitutionPreview(
+            for: model.exercises[0].id, substitute: bench, focus: .hypertrophy, feasible: true
+        ))
+        #expect(second.maximumRPE == 6)
+    }
 }

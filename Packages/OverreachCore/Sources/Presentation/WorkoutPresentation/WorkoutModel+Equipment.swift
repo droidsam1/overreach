@@ -21,15 +21,20 @@ extension WorkoutModel {
         var replacement = await prepare(substitute, id: UUID(), context: context, sessions: sessions, now: now)
         let comparable = substitute.equipment != .bodyweight
             && ExerciseExposure.history(of: substitute.id, in: sessions).count >= 2
+        let maximumRPE = substitutionRPECap
         replacement.prepareSubstitution(
             original: original, count: count, comparable: comparable,
-            carriesIntent: focus == .hypertrophy && permitsSubstitutionDose(original)
+            carriesIntent: focus == .hypertrophy && permitsSubstitutionDose(original), maximumRPE: maximumRPE
         )
         replacement.focus = focus
         replacement.isFocusInferred = false
         replacement.restSeconds = FocusPrescription.for(focus ?? .hypertrophy).restSeconds
         let choice = substitutionChoices(for: original, query: "", focus: focus, feasible: feasible)
             .first { $0.id == substitute.id }
+        let assisted = substitute.effectiveProgressionProfile == .assistedBodyweight
+        let loads = replacement.target.sets.compactMap(\.weightKg)
+        let limit = comparable && (rotationRPECap != nil || sessionDose.deload != nil)
+            ? (assisted ? loads.max() : loads.min()) : nil
         return SubstitutionPreview(
             original: original, replacement: replacement,
             basis: comparable
@@ -38,10 +43,7 @@ extension WorkoutModel {
                     "First-set calibration: choose a conservative load or difficulty, then adjust reps and effort."
                 ),
             explanation: choice?.explanation ?? L10n.text("Goal preservation is unconfirmed."),
-            maximumRPE: [rotationRPECap, sessionDose.deload?.maximumRPE]
-                .compactMap { $0 }.min(),
-            maximumLoadKg: (rotationRPECap != nil || sessionDose.deload != nil)
-                ? replacement.target.sets.compactMap(\.weightKg).min() : nil
+            maximumRPE: maximumRPE, loadLimitKg: limit, isAssisted: assisted
         )
     }
 
@@ -55,8 +57,7 @@ extension WorkoutModel {
         guard preview.canApply(load: load, difficulty: difficulty, unit: weightUnit), bodyweight || weight != nil else {
             return false
         }
-        if let weight, let maximum = preview.maximumLoadKg,
-           weight > maximum { return false }
+        if let weight, !preview.permitsLoad(kg: weight) { return false }
         pairs.removeAll { $0.contains(preview.original.exercise.id) }
         rest.stop()
         for position in replacement.sets.indices { replacement.sets[position].weightKg = weight }
