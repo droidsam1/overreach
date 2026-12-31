@@ -178,7 +178,7 @@ public actor RepositoryBackupService: BackupService {
                 if sessions.contains(where: { saved.contains($0) && !before.contains($0) }) { written += 1 }
             } else {
                 // The store cannot establish whether the failed batch wrote anything.
-                written += 1
+                throw BackupRestoreFailure.uncertain
             }
             throw error
         }

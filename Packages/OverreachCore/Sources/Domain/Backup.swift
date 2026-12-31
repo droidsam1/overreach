@@ -136,7 +136,7 @@ public enum BackupError: Error, Equatable, Sendable {
 
 /// A restore failed after at least one confirmed write. Earlier writes remain on the device.
 public enum BackupRestoreFailure: Error, Sendable {
-    case partial
+    case partial, uncertain
 }
 
 /// Encoding, decoding and selection rules for backups. Pure, so it is tested on Linux.

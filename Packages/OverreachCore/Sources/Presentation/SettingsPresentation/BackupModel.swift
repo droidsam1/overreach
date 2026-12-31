@@ -250,10 +250,16 @@ public final class BackupModel {
 
     public func acceptRestoreOffer() async {
         restoreOffer = nil
+        let attempt = DiagnosticAttempt(.backupRestore, sink: diagnostics)
+        var failure: DiagnosticFailure = .unavailable
         do {
-            guard let backup = try await service.latestBackup() else { return }
-            await restore(try BackupCodec.encode(backup))
+            guard let backup = try await service.latestBackup() else { throw BackupError.notConfigured }
+            failure = .persistence
+            let data = try BackupCodec.encode(backup)
+            await restore(data, id: attempt.id)
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: failure))
+            diagnosticAttemptID = attempt.id
             message = L10n.text("Restore failed.")
         }
     }
@@ -279,6 +285,10 @@ public final class BackupModel {
             let summary = try await service.restore(from: data, attemptID: id)
             await attempt.finish(.succeeded)
             message = L10n.format("Restored {1} sessions.", summary.sessions) + Self.garminDetails(summary)
+        } catch BackupRestoreFailure.uncertain {
+            await attempt.finish(.failed(reason: .unavailable))
+            diagnosticAttemptID = id
+            message = L10n.text("Restore failed. Nothing already on this device was removed.")
         } catch BackupRestoreFailure.partial {
             await attempt.finish(.partial)
             diagnosticAttemptID = id
