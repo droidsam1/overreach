@@ -45,7 +45,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 47. [#1031](https://github.com/droidsam1/overreach/issues/1031) — Record whether a set used a different execution standard.
 48. [#1032](https://github.com/droidsam1/overreach/issues/1032) — Keep changed technique from driving progression.
 49. [#1033](https://github.com/droidsam1/overreach/issues/1033) — Let athletes mark a changed range of motion in the log.
-50. [#1034](https://github.com/droidsam1/overreach/issues/1034) — Review substitute exercises beyond bench press and push-ups.
 51. [#1035](https://github.com/droidsam1/overreach/issues/1035) — Rank reviewed exercise alternatives by purpose and feasibility.
 52. [#1036](https://github.com/droidsam1/overreach/issues/1036) — Compare effort targets by exercise, goal and fatigue.
 53. [#1037](https://github.com/droidsam1/overreach/issues/1037) — Use one effort policy for automatic lifting targets.
