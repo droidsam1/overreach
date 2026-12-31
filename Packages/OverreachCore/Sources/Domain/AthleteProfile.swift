@@ -103,6 +103,10 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
     /// In `menopause` mode (which covers perimenopause): whether the last period was more than 12 months ago.
     /// `nil`: not answered.
     public var noPeriodForAYear: Bool?
+    /// Set while the cycle rules are paused; cleared by `applyCyclePause(today:)`. Absent in older profiles.
+    public var cyclePausePending = false
+    /// The day natural-cycle tracking resumed after the last pause: earlier cycle events are ignored.
+    public var cyclePausedUntil: CalendarDay?
     public var walkingRoutine: WalkingRoutine
     /// Current goal; `nil` until the user sets one (the app then assumes `.general`).
     public var goal: TrainingGoal?
@@ -227,7 +231,7 @@ extension AthleteProfile {
         case timeTrialRuns, effortReports
         case bodyMassTrendEnabled, intentionalWeightChangeUntil, fuellingContext, strengthMaintenance
         case recommendationRecording, recommendationRecordingTurnedOnAt, automaticNextSetAdjustment
-        case noPeriodForAYear
+        case noPeriodForAYear, cyclePausePending, cyclePausedUntil
     }
 
     /// Tolerant decoding: fields added in later versions fall back to their defaults, so older stores and
@@ -273,6 +277,8 @@ extension AthleteProfile {
         )
         effortReports = try container.decodeIfPresent([RunEffortReport].self, forKey: .effortReports)
         noPeriodForAYear = try container.decodeIfPresent(Bool.self, forKey: .noPeriodForAYear)
+        cyclePausePending = try container.decodeIfPresent(Bool.self, forKey: .cyclePausePending) ?? false
+        cyclePausedUntil = try container.decodeIfPresent(CalendarDay.self, forKey: .cyclePausedUntil)
         fuellingContext = try container.decodeIfPresent(FuellingContextSettings.self, forKey: .fuellingContext)
         bodyMassTrendEnabled = try container.decodeIfPresent(Bool.self, forKey: .bodyMassTrendEnabled)
         intentionalWeightChangeUntil = try container.decodeIfPresent(

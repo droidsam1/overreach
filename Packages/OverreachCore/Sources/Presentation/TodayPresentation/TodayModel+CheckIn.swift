@@ -20,11 +20,13 @@ extension TodayModel {
     /// Saves one answer to the profile and never asks that question again. Returns false if it could not be saved.
     @discardableResult
     public func answerProfileQuestion(_ answer: String) async -> Bool {
-        guard let question = profileQuestion?.question, let profiles else { return false }
+        guard let question = profileQuestion?.question, let profiles, let today = loadedDay else { return false }
         let wasPending = pendingPrompt == .profileQuestion
         do {
             try await profiles.updateProfile { stored in
+                stored.applyCyclePause(today: today)
                 if let updated = question.apply(answer: answer, to: stored) { stored = updated }
+                stored.applyCyclePause(today: today)
             }
             questionProfile = (try? await profiles.profile()) ?? questionProfile
         } catch {

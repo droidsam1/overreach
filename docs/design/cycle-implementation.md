@@ -66,7 +66,16 @@ Merge, `CycleLogMerge.events(health: [MenstrualEvent], logs: [CycleDayLog]) -> [
   `isPeriodStart` creates an `unspecified` manual event.
 
 `LoggedCycleSource: CycleSource` wraps an optional Health `CycleSource` and the repository and returns the merge.
-A Health failure still returns the manual events. Nothing is written to Health.
+Nothing is written to Health.
+
+A Health failure still returns the manual events, but `CycleSource.cycleReading` says whether they are the whole
+picture (`CycleReading.isComplete`):
+
+- Health **unavailable on this install** (no Health data, restricted, or a signature without the HealthKit
+  entitlement): the source throws `CycleSourceUnavailable`. The log is the whole picture and is used normally.
+- A **failed read** (any other error): `isComplete` is false. Nothing is concluded from absence: no phase, no next
+  period or late state, no regularity, no fertile window, and no referral that depends on bleeding being missing or
+  on where a cycle started. Referrals about something logged still show.
 
 ## S3. Storage and backup
 
@@ -89,8 +98,8 @@ prediction, regularity, LH and fertile window, referrals, patterns) first drops 
 not a cycle.
 
 The flag and date are set by one function, `AthleteProfile.applyCyclePause(today:)` (new file in `Domain`), that
-every profile writer calls inside its update, including `BodyMassSettingsModel.updateContext`, which writes the
-toggle.
+every writer of the mode or the toggle calls inside its update, before and after its change, including
+`BodyMassSettingsModel.updateContext`, which writes the toggle.
 
 ## S5. Cycles and next period (`cycle-prediction-interval`)
 

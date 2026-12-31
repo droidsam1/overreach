@@ -97,6 +97,18 @@ struct TrainingProfileModelTests {
         #expect(!model.asksAboutLastPeriod)
     }
 
+    @Test func choosingNaturalCycleAfterAPauseRemembersTheDay() async throws {
+        let store = TestStore()
+        try await store.save(AthleteProfile(cycleTracking: .pregnancy))
+        let day = CalendarDay(year: 2026, month: 12, day: 31)
+        let model = TrainingProfileModel(profiles: store, today: { day })
+        await model.load()
+        model.cycleTracking = .naturalCycle
+        #expect(await model.save())
+        let saved = try await store.profile()
+        #expect(saved.cyclePausedUntil == day && !saved.cyclePausePending)
+    }
+
     @Test func onlyMaleHidesAndTurnsOffCycleTracking() async throws {
         let store = TestStore()
         try await store.save(AthleteProfile(sex: .female, cycleTracking: .naturalCycle))

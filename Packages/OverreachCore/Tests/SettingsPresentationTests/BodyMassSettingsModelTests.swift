@@ -113,6 +113,18 @@ struct BodyMassSettingsModelTests {
         #expect(model.errorMessage != nil)
     }
 
+    @Test func theToggleStartsACyclePauseAndTurningItOffEndsIt() async throws {
+        let store = TestStore()
+        try await store.save(AthleteProfile(cycleTracking: .naturalCycle))
+        let model = makeModel(store: store, source: BodyMassStub())
+        await model.load()
+        await model.setPregnancyOrBreastfeeding(true)
+        #expect(try await store.profile().cyclePausePending)
+        await model.setPregnancyOrBreastfeeding(false)
+        let saved = try await store.profile()
+        #expect(saved.cyclePausedUntil == day && !saved.cyclePausePending)
+    }
+
     private func makeModel(store: TestStore, source: BodyMassStub) -> BodyMassSettingsModel {
         let day = day
         return BodyMassSettingsModel(profiles: store, source: source, today: { day })

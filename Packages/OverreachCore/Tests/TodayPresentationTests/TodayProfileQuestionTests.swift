@@ -120,6 +120,12 @@ struct TodayProfileQuestionTests {
         #expect(model.profileQuestion == nil)
     }
 
+    @Test func theMenopauseAnswerStartsACyclePause() async throws {
+        let (model, store) = await model()
+        #expect(await model.answerProfileQuestion("menopause"))
+        #expect(try await store.profile().cyclePausePending)
+    }
+
     // MARK: Asked once
 
     @Test func anAnswerIsSavedAndNeverAskedAgain() async throws {

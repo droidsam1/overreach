@@ -28,10 +28,15 @@ public final class TrainingProfileModel {
     public let cycleOptions = CycleTrackingMode.allCases.map { Option(value: $0, name: $0.displayName) }
 
     private let currentYear: Int
+    private let today: @Sendable () -> CalendarDay
 
-    public init(profiles: any ProfileRepository, currentYear: Int = CalendarDay(Date()).year) {
+    public init(
+        profiles: any ProfileRepository, currentYear: Int = CalendarDay(Date()).year,
+        today: @escaping @Sendable () -> CalendarDay = { CalendarDay(Date()) }
+    ) {
         self.profiles = profiles
         self.currentYear = currentYear
+        self.today = today
     }
 
     /// The last hundred years, newest first, plus a stored year outside them so it stays selected.
@@ -96,7 +101,9 @@ public final class TrainingProfileModel {
             let (goalKind, sex, cycleTracking, wearables) = (goalKind, sex, cycleTracking, wearables)
             let (walking, showsCycle) = (walkingRoutine, showsCycleTracking)
             let (noPeriodForAYear, birthYear) = (noPeriodForAYear, birthYear)
+            let day = today()
             try await profiles.updateProfile { updated in
+                updated.applyCyclePause(today: day)
                 if let goalKind, goalKind != original.goal?.kind {
                     var goal = updated.goal ?? TrainingGoal(kind: goalKind)
                     goal.kind = goalKind
@@ -110,6 +117,7 @@ public final class TrainingProfileModel {
                 if noPeriodForAYear != original.noPeriodForAYear { updated.noPeriodForAYear = noPeriodForAYear }
                 if wearables != original.wearables { updated.wearables = wearables }
                 Self.applyWalkingChanges(walking, from: original.walkingRoutine, to: &updated.walkingRoutine)
+                updated.applyCyclePause(today: day)
             }
             errorMessage = nil
             return true

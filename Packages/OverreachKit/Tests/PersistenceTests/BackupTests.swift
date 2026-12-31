@@ -43,6 +43,15 @@ private func makeService(
 struct BackupServiceTests {
     private let custom = Exercise(name: "Zercher Squat", primaryMuscles: [.quadriceps], equipment: .barbell, isCustom: true)
 
+    @Test func restoresAVersionThirteenProfileWithoutACyclePause() async throws {
+        let data = Data(#"{"formatVersion":13,"createdAt":0,"profile":{"cycleTracking":"pregnancy"}}"#.utf8)
+        let store = InMemoryStore(exercises: [])
+        _ = try await makeService(store: store, destination: MemoryDestination()).restore(from: data)
+        let profile = await store.profile()
+        #expect(profile.cycleTracking == .pregnancy)
+        #expect(!profile.cyclePausePending && profile.cyclePausedUntil == nil)
+    }
+
     @Test func restoresStrengthAssignmentFromVersionNine() async throws {
         let data = Data("""
         {"formatVersion":9,"createdAt":0,"profile":{"goal":{"kind":"hybrid","priorityLifts":[],
