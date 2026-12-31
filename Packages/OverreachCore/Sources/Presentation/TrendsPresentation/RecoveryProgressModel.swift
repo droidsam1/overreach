@@ -66,12 +66,12 @@ public final class RecoveryProgressModel {
     private let garmin: (any GarminAccount)?
     private let profiles: (any ProfileRepository)?
     private let readinessSettings: ReadinessRules.Settings
-    private let calendar: Calendar
-    private let format: Format
+    let calendar: Calendar
+    let format: Format
     private var activeLoad: UUID?
     private var trendInputs: TrendInputs?
     private let runChoices: @MainActor () -> [RunMatchPair: RunMatchChoice]
-    private var performanceInputs: PerformanceInputs?
+    var performanceInputs: PerformanceInputs?
     private let runningSegments: RunningSegmentLoader
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
     private let runWeather: @Sendable (RunActivity) async -> WeatherHour?
@@ -80,13 +80,14 @@ public final class RecoveryProgressModel {
     private let saveEnvironmentalAssessments: @Sendable ([String: RunEnvironmentalAssessment]) -> Void
     private let savePulseSensors: @MainActor ([String: String]) -> Void
     private var pulseSensors: [String: String]
-
-    private struct PerformanceInputs {
+    struct PerformanceInputs {
         let today: CalendarDay
         let now: Date
         let profile: AthleteProfile?
         let runResults: [PerformanceDistance: [RunningPerformance.BestTime]]
         let runningSegments: [ComparableRunningHeartRate.Segment]
+        let runs: [RunActivity]
+        let sessionsAvailable: Bool
         let runningBlocks: [RunningBlockComparison.Result]
         let metrics: [DailyMetrics]
         let sets: [StrengthPerformance.RecordedSet]
@@ -95,10 +96,8 @@ public final class RecoveryProgressModel {
         let settings: [UUID: ProgressionSettings]
         let routines: [Routine]
     }
-
     public var performanceRange = TrendRange.days90
     public var performanceDistance = PerformanceDistance.fiveKilometers
-    public var powerliftingWeightUnitLabel: String { powerliftingWeightUnit.symbol }
     /// Inputs for an optional comparison; none are persisted or inferred from the athlete profile.
     public var powerliftingLiftChoice = PowerliftingLiftChoice.notSelected {
         didSet { clearPowerliftingAssessment() }
@@ -188,7 +187,9 @@ public final class RecoveryProgressModel {
     public var strengthPerformanceOptions: [StrengthPerformanceOption] {
         guard let inputs = performanceInputs else { return [] }
         return performance(using: inputs).strengthOptions(
-            inputs.sets, exercises: inputs.exercises, sessions: inputs.sessions, storedSettings: inputs.settings,
+            inputs.sets, exercises: inputs.exercises,
+            sessions: inputs.sessions.filter { $0.isCompleted(through: inputs.now) },
+            storedSettings: inputs.settings,
             routines: inputs.routines, now: inputs.now, weightUnit: inputs.profile?.weightUnit ?? .kilograms
         )
     }
@@ -269,11 +270,7 @@ public final class RecoveryProgressModel {
         powerliftingReferenceUnavailable = nil
     }
 
-    private var powerliftingWeightUnit: WeightUnit {
-        performanceInputs?.profile?.weightUnit ?? format.weightUnit
-    }
-
-    private func parsedNumber(_ text: String) -> Double? {
+    func parsedNumber(_ text: String) -> Double? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let decimalSeparator = format.locale.decimalSeparator ?? "."
         let escapedSeparator = NSRegularExpression.escapedPattern(for: decimalSeparator)
@@ -527,9 +524,10 @@ public final class RecoveryProgressModel {
         })
         return PerformanceInputs(
             today: today, now: now, profile: profile, runResults: results, runningSegments: runningSegments,
+            runs: record.runReadFailed ? [] : runs, sessionsAvailable: !snapshot.sessionsFailed,
             runningBlocks: blocks, metrics: snapshot.metrics.value,
             sets: StrengthPerformance.recordedSets(in: record.sessions, through: now), exercises: record.exercises,
-            sessions: record.sessions, settings: record.settings, routines: record.routines
+            sessions: snapshot.allSessions, settings: record.settings, routines: record.routines
         )
     }
 

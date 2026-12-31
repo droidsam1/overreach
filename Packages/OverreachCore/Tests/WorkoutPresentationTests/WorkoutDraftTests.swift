@@ -59,6 +59,26 @@ struct WorkoutDraftTests {
         )
     }
 
+    @Test func executionStandardSurvivesDraftRecoveryAndSave() async throws {
+        let store = TestStore(exercises: [bench])
+        let draft = DraftStore()
+        let first = model(store: store, draft: draft, at: now)
+        let prescription = RoutinePrescription(
+            exerciseID: bench.id, scheme: .linearLoad(sets: 2, reps: 8, targetRPE: 7)
+        )
+        await first.start(Routine(name: "Push", exerciseIDs: [bench.id], prescriptions: [prescription]))
+        let exercise = try #require(first.exercises.first)
+        let set = try #require(exercise.workingSets.first)
+        first.exercises[0].sets[0].differentExecutionStandard = true
+        first.setDone(true, set: set.id, in: exercise.id)
+        let resumed = model(store: store, draft: draft, at: now)
+        await resumed.resumeSavedWorkout()
+        #expect(resumed.exercises[0].sets[0].differentExecutionStandard == true)
+        #expect(await resumed.finish())
+        let saved = try #require(await store.sessions(from: now, to: now).first)
+        #expect(saved.entries[0].sets[0].differentExecutionStandard == true)
+    }
+
     @Test func hardSetAdjustsOnlyTheNextRowAndSavesBothTargetsAfterResuming() async throws {
         let previous = StrengthSession(
             name: "Push", startedAt: now.addingTimeInterval(-86_400),

@@ -579,6 +579,23 @@
         }
       }
     },
+    "A changed muscle mapping prevents comparison.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cambio en la asignación muscular impide comparar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cambio na asignación muscular impide comparar."
+          }
+        }
+      }
+    },
     "A comfortable walk or rest is also an option.": {
       "extractionState": "manual",
       "localizations": {
@@ -779,6 +796,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hai unha tirada longa de máis duns 150 minutos."
+          }
+        }
+      }
+    },
+    "A mapped lift with recorded load and effort is needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se necesita un ejercicio con músculos asignados, carga y esfuerzo registrados."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precísase un exercicio con músculos asignados, carga e esforzo rexistrados."
           }
         }
       }
@@ -5449,6 +5483,23 @@
         }
       }
     },
+    "Choose two separate, completed two-week blocks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige dos bloques de dos semanas completos y separados."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle dous bloques de dúas semanas completos e separados."
+          }
+        }
+      }
+    },
     "Choose your next session": {
       "extractionState": "manual",
       "localizations": {
@@ -5857,6 +5908,23 @@
         }
       }
     },
+    "Compare muscle blocks": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparar bloques musculares"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparar bloques musculares"
+          }
+        }
+      }
+    },
     "Compare steady blocks from both periods using the same heart-rate sensor.": {
       "extractionState": "manual",
       "localizations": {
@@ -5870,6 +5938,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compara bloques estables dos dous períodos co mesmo sensor de frecuencia cardíaca."
+          }
+        }
+      }
+    },
+    "Compare two completed two-week blocks using the same lift, load and effort.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara dos bloques completos de dos semanas con el mismo ejercicio, carga y esfuerzo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara dous bloques completos de dúas semanas co mesmo exercicio, carga e esforzo."
           }
         }
       }
@@ -6299,6 +6384,23 @@
         }
       }
     },
+    "Confirm coverage and matching conditions to compare.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma que los registros estén completos y las condiciones coincidan para comparar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma que os rexistros estean completos e as condicións coincidan para comparar."
+          }
+        }
+      }
+    },
     "Confirm exercise change": {
       "extractionState": "manual",
       "localizations": {
@@ -6418,6 +6520,23 @@
         }
       }
     },
+    "Confirm that the workout log is complete for both blocks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma que el registro de entrenamientos esté completo en ambos bloques."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma que o rexistro de adestramentos estea completo nos dous bloques."
+          }
+        }
+      }
+    },
     "Confirm the drug-tested unequipped category and the successful judged attempt.": {
       "extractionState": "manual",
       "localizations": {
@@ -6431,6 +6550,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirma que a categoría era sen equipamento e con controis antidopaxe, e que o intento foi válido e xulgado."
+          }
+        }
+      }
+    },
+    "Confirm the same lift equipment and technique in both blocks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma el mismo equipo y técnica del ejercicio en ambos bloques."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma o mesmo equipo e técnica do exercicio nos dous bloques."
           }
         }
       }
@@ -10328,6 +10464,40 @@
         }
       }
     },
+    "Each block needs two sessions at the reference load and effort.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada bloque necesita dos sesiones con la carga y el esfuerzo de referencia."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada bloque precisa dúas sesións coa carga e o esforzo de referencia."
+          }
+        }
+      }
+    },
+    "Each block starts on the first day of the selected week and lasts two weeks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada bloque empieza el primer día de la semana seleccionada y dura dos semanas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada bloque comeza o primeiro día da semana seleccionada e dura dúas semanas."
+          }
+        }
+      }
+    },
     "Each run counts once, even when several sources recorded it.": {
       "extractionState": "manual",
       "localizations": {
@@ -12245,6 +12415,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "A primeira barra abrangue {1} días: {2}."
+          }
+        }
+      }
+    },
+    "First block running distance in km (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia corrida del primer bloque en km (opcional)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia corrida do primeiro bloque en km (opcional)"
+          }
+        }
+      }
+    },
+    "First block week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana del primer bloque"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana do primeiro bloque"
           }
         }
       }
@@ -18964,6 +19168,23 @@
         }
       }
     },
+    "Median reps {1} · Matched sessions {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeticiones medianas {1} · Sesiones comparables {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeticións medianas {1} · Sesións comparables {2}"
+          }
+        }
+      }
+    },
     "Medium flow": {
       "extractionState": "manual",
       "localizations": {
@@ -19691,6 +19912,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Equilibrio muscular"
+          }
+        }
+      }
+    },
+    "Muscle mapping is missing or ambiguous. A changed mapping prevents comparison.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La asignación muscular falta o es ambigua. Un cambio de asignación impide comparar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A asignación muscular falta ou é ambigua. Un cambio de asignación impide comparar."
           }
         }
       }
@@ -27395,6 +27633,23 @@
         }
       }
     },
+    "Recorded running distances may be incomplete. Enter totals to override them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las distancias registradas pueden estar incompletas. Introduce los totales para sustituirlas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As distancias rexistradas poden estar incompletas. Introduce os totais para substituílas."
+          }
+        }
+      }
+    },
     "Recorded sleep was {1} h in the recent 7 nights versus {2} h in the preceding 28 nights. Coverage: {3}/7 and {4}/28 completed Garmin nights. This heuristic is a reason to review your schedule, not your sleep requirement. Review sleep in Recovery if scheduling limits your opportunity.": {
       "extractionState": "manual",
       "localizations": {
@@ -27680,6 +27935,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Baixadas"
+          }
+        }
+      }
+    },
+    "Reference lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicio de referencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercicio de referencia"
+          }
+        }
+      }
+    },
+    "Reference load and effort": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga y esfuerzo de referencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga e esforzo de referencia"
           }
         }
       }
@@ -30387,6 +30676,23 @@
         }
       }
     },
+    "Running distance not supplied": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia corrida no indicada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia corrida sen indicar"
+          }
+        }
+      }
+    },
     "Running distance per week": {
       "extractionState": "manual",
       "localizations": {
@@ -30400,6 +30706,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Distancia corrida por semana"
+          }
+        }
+      }
+    },
+    "Running distance {1} km": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia corrida {1} km"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia corrida {1} km"
           }
         }
       }
@@ -31067,6 +31390,23 @@
         }
       }
     },
+    "Same equipment, technique and muscle mapping in both blocks": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mismo equipo, técnica y asignación muscular en ambos bloques"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesmo equipo, técnica e asignación muscular nos dous bloques"
+          }
+        }
+      }
+    },
     "Same exercises, {1} of the working sets, about {2} less load, RPE {3} at most.": {
       "extractionState": "manual",
       "localizations": {
@@ -31403,6 +31743,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buscar exercicios, carreiras, fontes"
+          }
+        }
+      }
+    },
+    "Second block running distance in km (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia corrida del segundo bloque en km (opcional)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia corrida do segundo bloque en km (opcional)"
+          }
+        }
+      }
+    },
+    "Second block week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana del segundo bloque"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana do segundo bloque"
           }
         }
       }
@@ -31896,6 +32270,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fixar un tempo obxectivo"
+          }
+        }
+      }
+    },
+    "Set credit shows exposure. These observations cannot establish muscle gain or causality.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El crédito de series describe el entrenamiento realizado. Estas observaciones no permiten establecer ganancia muscular ni causalidad."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O crédito de series describe o adestramento realizado. Estas observacións non permiten establecer ganancia muscular nin causalidade."
           }
         }
       }
@@ -36779,6 +37170,23 @@
         }
       }
     },
+    "The selected muscle or reference lift is not mapped reliably.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El músculo o ejercicio de referencia seleccionado no está asignado de forma fiable."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O músculo ou exercicio de referencia seleccionado non está asignado de xeito fiable."
+          }
+        }
+      }
+    },
     "The server did not return a valid model list.": {
       "extractionState": "manual",
       "localizations": {
@@ -41522,6 +41930,23 @@
         }
       }
     },
+    "Weekly direct sets {1} · Secondary credit {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series directas semanales {1} · Crédito secundario {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series directas semanais {1} · Crédito secundario {2}"
+          }
+        }
+      }
+    },
     "Weekly dose is unknown; equal-volume outcomes cannot be inferred.": {
       "extractionState": "manual",
       "localizations": {
@@ -41569,6 +41994,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O tempo semanal de carreira sobe rápido."
+          }
+        }
+      }
+    },
+    "Weekly set credit {1} → {2} · Median reps {3} → {4}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crédito semanal de series {1} → {2} · Repeticiones medianas {3} → {4}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crédito semanal de series {1} → {2} · Repeticións medianas {3} → {4}"
           }
         }
       }
@@ -42606,6 +43048,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garda do borrador de adestramento"
+          }
+        }
+      }
+    },
+    "Workout logs are complete for both blocks": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los registros están completos en ambos bloques"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os rexistros están completos nos dous bloques"
           }
         }
       }

@@ -2,7 +2,7 @@ import Analytics
 import Domain
 import Foundation
 
-/// The three retrospective comparisons of ADR-0081, assembled from one snapshot. Local, descriptive and derived
+/// The three retrospective comparisons of ADR-0082, assembled from one snapshot. Local, descriptive and derived
 /// on every read: nothing here is stored, exported or used by a training decision.
 public struct RetrospectiveObservations: Equatable, Sendable {
     public enum Series: String, CaseIterable, Sendable { case lifting, running, recovery }
@@ -41,7 +41,7 @@ public struct RetrospectiveObservations: Equatable, Sendable {
     }
 
     /// The last completed calendar quarter, so there are about four looks a year and every load date in a
-    /// quarter reads the same records (ADR-0081).
+    /// quarter reads the same records (ADR-0082).
     public struct Window: Equatable, Sendable {
         /// The last 90 days of that quarter, the lookback the comparisons use.
         public let first: CalendarDay
@@ -102,7 +102,7 @@ public struct RetrospectiveObservations: Equatable, Sendable {
     /// over all pairs, so ties count against both sides. Under no effect, with independent pairs, both periods
     /// agree by chance at most 2 x 0.11 x 0.11 = 2.4% of the time per finding and look (1.6% at the floors).
     /// Four quarterly looks a year give at most 9.3% per finding and year (6.2% at the floors). Late-synced or
-    /// edited records can still change a closed quarter (ADR-0081).
+    /// edited records can still change a closed quarter (ADR-0082).
     public static func direction(of directions: PairDirections, pairs: Int) -> Int {
         if chance(atLeast: directions.higher, of: pairs) <= maximumChance { return 1 }
         return chance(atLeast: directions.lower, of: pairs) <= maximumChance ? -1 : 0

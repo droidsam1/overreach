@@ -1,4 +1,4 @@
-# 0081 — Show retrospective recovery observations
+# 0082 — Show retrospective recovery observations
 
 - **Status:** Accepted
 - **Date:** 2026-12-31
