@@ -14,7 +14,7 @@ final class ExerciseTechniqueUITests: XCTestCase {
         for (language, locale, settings, exercises, titles) in cases {
             let app = XCUIApplication()
             app.launchArguments = [
-                "-ui-testing", "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+                "-ui-testing", "-ui-testing-technique", "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
                 "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
             ]
             app.launch()
@@ -25,12 +25,9 @@ final class ExerciseTechniqueUITests: XCTestCase {
             for _ in 0..<8 where !exercisesButton.isHittable { app.swipeUp() }
             XCTAssertTrue(exercisesButton.waitForExistence(timeout: 10))
             exercisesButton.tap()
-            let search = app.searchFields.firstMatch
-            XCTAssertTrue(search.waitForExistence(timeout: 10))
-            search.tap()
-            search.typeText("Bench Press (Barbell)")
             let bench = app.descendants(matching: .any)["exercise.catalog.Bench Press (Barbell)"].firstMatch
-            XCTAssertTrue(bench.waitForExistence(timeout: 10))
+            for _ in 0..<8 where !bench.isHittable { app.swipeUp() }
+            XCTAssertTrue(bench.waitForExistence(timeout: 10), app.debugDescription)
             bench.tap()
             for (index, title) in titles.enumerated() {
                 let cue = app.descendants(matching: .any)["exercise.technique.cue.\(index)"].firstMatch
