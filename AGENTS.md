@@ -33,7 +33,7 @@ Packages/
     Analytics             Load, progression, fatigue, ACWR, readiness rules (pure functions)
     StrongImport          Strong CSV parsing + exercise → muscle-group mapping
     GarminImport          Garmin Personal API responses → domain values, endpoints, sync plan (ADR-0022)
-    WeatherImport         Forecast and archive responses, provider selection (ADR-0046)
+    WeatherImport         Weather providers: requests, response mapping, cache, request budget, choice
     Reports               Markdown report for sharing with ChatGPT/Claude
     AIExchange            Versioned messages exchanged with AI chat apps (ADR-0017, docs/ai-exchange.md)
     TrainingServices      Application layer: reads sources once, answers shared training questions (ADR-0035)
@@ -43,7 +43,7 @@ Packages/
   OverreachKit/           Apple frameworks (SwiftUI, SwiftData, HealthKit, Keychain)
     Persistence           SwiftData repositories, device-local drafts and portable backups (ADR-0004/0018)
     HealthKitSource       Apple Health reader/writer
-    WeatherSource         Weather provider clients, keys and setup (ADR-0046)
+    WeatherSource         URLSession, Keychain and settings wiring for the weather providers
     GarminSource          Garmin Connect Personal API client (optional, isolated; ADR-0022)
     AIKit                 Model server adapters for the Domain LLMProvider protocol
     LocalAlerts           Local notifications (rest timer, Garmin key expiry reminder)
@@ -87,7 +87,7 @@ When a change would grow a [budgeted Swift file](scripts/file-size-budget.json),
 
 ## Working in parallel
 
-- Batch related implementation steps with [Luna](.agents/skills/implement-batch/SKILL.md) when available
+- Batch related implementation steps with [implement-batch](.agents/skills/implement-batch/SKILL.md)
   ([ADR-0071](docs/adr/0071-batch-implementation.md)). Start with at most two subagents for independent workstreams.
 - Give each subagent a fresh context and the model selected for its role. Include the issue, worktree, owned
   files, interface, checks and handoff. Escalate for harder work or failed acceptance checks.
