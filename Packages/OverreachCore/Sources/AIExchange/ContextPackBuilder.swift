@@ -305,7 +305,8 @@ public enum ContextPackBuilder {
             exercises: session.entries.map { entry in
                 .init(exercise: name(entry.exerciseID), notes: entry.notes, sets: entry.sets.map { set in
                     .init(kind: set.kind == .working ? nil : set.kind.rawValue, weightKg: set.weightKg, reps: set.reps,
-                          rpe: set.rpe, durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters)
+                          rpe: set.rpe, durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters,
+                          differentExecutionStandard: set.differentExecutionStandard)
                 }, countsForProgression: entry.countsForProgression ? nil : false)
             }
         )

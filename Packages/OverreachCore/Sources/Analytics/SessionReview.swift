@@ -280,22 +280,24 @@ public enum SessionReviewer {
         guard !done.sets.isEmpty, let target else { return .noTarget }
         let performed = entry.sets.filter { $0.kind == .working || $0.kind == .failure }
         let links = entry.recordedStrengthTarget?.performedSetIDs
-        let planned = target.sets.enumerated().compactMap { index, set -> PlannedSet? in
+        let matches = target.sets.enumerated().compactMap { index, planned -> (PlannedSet, WorkoutSet?)? in
             let actual: WorkoutSet?
             if let links {
                 actual = performed.first { $0.id == links[index] }
             } else {
-                let standard = performed.filter(\.hasComparableExecution)
-                actual = standard.indices.contains(index) ? standard[index] : nil
+                actual = performed.indices.contains(index) ? performed[index] : nil
             }
-            return actual?.hasComparableExecution == false ? nil : set
+            return actual?.hasComparableExecution == false ? nil : (planned, actual)
         }
-        guard !planned.isEmpty else { return .noTarget }
-        let projected = ExerciseTarget(sets: planned, reasons: target.reasons)
-        guard let met = ProgressionTargets.didMeet(projected, in: done) else { return .noTarget }
-        guard met else { return .below(repsShort: StallDetection.shortfall(of: projected, in: done)) }
-        return zip(planned, done.sets).contains { planned, actual in
-            (actual.reps ?? 0) > planned.reps || (actual.weightKg ?? 0) > (planned.weightKg ?? 0) + 0.001
+        guard !matches.isEmpty, matches.allSatisfy({ $0.0.weightKg != nil }) else { return .noTarget }
+        let shortfall = matches.map { max(0, $0.0.reps - ($0.1?.reps ?? 0)) }.max() ?? 0
+        if shortfall > 0 || matches.contains(where: { planned, actual in
+            (actual?.weightKg ?? 0) < (planned.weightKg ?? 0) - 0.001
+        }) {
+            return .below(repsShort: shortfall)
+        }
+        return matches.contains { planned, actual in
+            (actual?.reps ?? 0) > planned.reps || (actual?.weightKg ?? 0) > (planned.weightKg ?? 0) + 0.001
         } ? .exceeded : .met
     }
     static func outcome(

@@ -39,7 +39,7 @@ struct ExecutionStandardTests {
                                            incrementKg: 2.5)
         let standard = WorkoutSet(weightKg: 100, reps: 8, rpe: 8)
         let changed = WorkoutSet(weightKg: 120, reps: 8, rpe: 8, differentExecutionStandard: true)
-        let final = session([changed, standard], day: 0)
+        let final = session([standard, changed], day: 0)
         let history = ExerciseExposure.history(of: lift.id, in: [final])
         #expect(history.first?.sets == [standard])
         #expect(ProgressionTargets.next(history: history, settings: settings).sets.first?.weightKg == 102.5)
@@ -48,15 +48,46 @@ struct ExecutionStandardTests {
         #expect(StrengthPerformance.record(in: raw, matching: .heaviestLoad)?.setID == standard.id)
         #expect(StrengthMetrics.tonnage(of: final.entries[0].sets) == 1760)
         let indexed = ExposureIndex(sessions: [final])
-        #expect(indexed.exposures(of: lift.id).first?.sets == [changed, standard])
+        #expect(indexed.exposures(of: lift.id).first?.sets == [standard, changed])
         #expect(indexed.exposures(of: lift.id).first?.bestEstimatedOneRepMax
             == history.first?.bestEstimatedOneRepMax)
         let target = ExerciseTarget(sets: [PlannedSet(weightKg: 100, reps: 8, targetRPE: 8)], reasons: [])
         let review = SessionReviewer.review(final, targets: [lift.id: target], history: [], exercises: [lift],
                                             settings: [lift.id: settings])
         #expect(review.exercises.first?.outcome == .met)
-        #expect(review.exercises.first?.done.sets == [changed, standard])
+        #expect(review.exercises.first?.done.sets == [standard, changed])
         #expect(review.tonnageKg == 1760)
         #expect(review.exercises.first?.nextTarget.sets.first?.weightKg == 102.5)
+    }
+    @Test func incompleteStandardLinearWorkDoesNotAccumulateMisses() {
+        let settings = ProgressionSettings(scheme: .linearLoad(sets: 2, reps: 8, targetRPE: 8), incrementKg: 2.5)
+        let baseline = session([WorkoutSet(weightKg: 100, reps: 8, rpe: 8),
+                                WorkoutSet(weightKg: 100, reps: 8, rpe: 8)], day: 0)
+        let partial = (1...3).map { day in
+            session([WorkoutSet(weightKg: 100, reps: 8, rpe: 8),
+                     WorkoutSet(weightKg: 120, reps: 8, rpe: 8, differentExecutionStandard: true)], day: day)
+        }
+        let history = ExerciseExposure.history(of: lift.id, in: [baseline] + partial)
+        let next = ProgressionTargets.next(history: history, settings: settings)
+        let prior = ProgressionTargets.next(history: Array(history.prefix(1)), settings: settings)
+        #expect(next == prior)
+        #expect(next.sets.first?.weightKg == 102.5)
+    }
+
+    @Test func linkedMissCannotBeReplacedByAnExtraStandardSet() {
+        let settings = ProgressionSettings(scheme: .linearLoad(sets: 2, reps: 8, targetRPE: 8), incrementKg: 2.5)
+        let changed = WorkoutSet(weightKg: 120, reps: 8, rpe: 8, differentExecutionStandard: true)
+        let missed = WorkoutSet(weightKg: 100, reps: 6, rpe: 8)
+        let extra = WorkoutSet(weightKg: 100, reps: 8, rpe: 8)
+        var final = session([changed, missed, extra], day: 0)
+        var recorded = RecordedExerciseTarget(
+            sets: Array(repeating: .init(weightKg: 100, reps: 8, targetRPE: 8), count: 2),
+            unavailableSetIndices: []
+        )
+        recorded.performedSetIDs = [0: changed.id, 1: missed.id]
+        final.entries[0].recordedStrengthTarget = recorded
+        let review = SessionReviewer.review(final, history: [], exercises: [lift], settings: [lift.id: settings])
+        #expect(review.exercises.first?.outcome == .below(repsShort: 2))
+        #expect(review.exercises.first?.done.sets == [changed, missed, extra])
     }
 }

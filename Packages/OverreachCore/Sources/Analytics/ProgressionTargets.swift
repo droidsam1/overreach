@@ -356,6 +356,18 @@ public enum ProgressionTargets {
         history: [ExerciseExposure], last: ExerciseExposure, sets: Int, reps: Int, rpe: Double,
         settings: ProgressionSettings
     ) -> ExerciseTarget {
+        // Changed execution leaves the standard prescription unobserved, not missed.
+        if last.hasExcludedExecution && last.setsAtWorkingWeight.count < sets {
+            let complete = history.filter {
+                !$0.hasExcludedExecution || $0.setsAtWorkingWeight.count >= sets
+            }
+            if let previous = complete.last {
+                return linearLoad(
+                    history: complete, last: previous, sets: sets, reps: reps, rpe: rpe, settings: settings
+                )
+            }
+            return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe, reasons: [.repeatBaseline])
+        }
         let increment = settings.incrementKg
         let weight = last.workingWeightKg
         let completedReps = { (exposure: ExerciseExposure) -> Bool in
@@ -380,6 +392,7 @@ public enum ProgressionTargets {
         var misses = 0
         var includesHighEffort = false
         for exposure in history.reversed() {
+            if exposure.hasExcludedExecution && exposure.setsAtWorkingWeight.count < sets { continue }
             guard abs(exposure.workingWeightKg - weight) < 0.001, !succeeded(exposure) else { break }
             misses += 1
             includesHighEffort = includesHighEffort || completedReps(exposure)
