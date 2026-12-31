@@ -476,3 +476,14 @@ public struct DeloadProposal: Sendable {       // whole program
     public var plan: DeloadPlan                // volume and load reductions, duration
 }
 ```
+
+### Bounded muscle set previews
+
+The read-only preview uses the existing direct/secondary fractional accounting for a nominated routine
+occurring once per week. It compares up to four planned weeks without changing other exercises, rests,
+warm-ups or the block. The caller must supply comparable dated observations, declared priority,
+muscle ceilings and a leg-work conflict assessment. Missing coverage, ambiguous mappings, holds,
+week overrides and unsupported cadence abstain. Leg totals sum fractional lower-body muscle sets
+and include adjacent work. The choice and two-observation tolerance threshold are coaching
+heuristics. Population dose-response evidence does not establish that one extra set resolves a stall.
+See `volume-dose-response` and `stall-heuristics` in the evidence register.
