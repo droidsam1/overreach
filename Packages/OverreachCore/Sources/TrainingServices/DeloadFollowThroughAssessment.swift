@@ -11,6 +11,7 @@ public struct DeloadFollowThroughAssessment: Hashable, Sendable {
     public let unloggedStrengthSessions: Int
     public let runs: Int?
     public let evidence: EvidenceReference
+    public let returns: DeloadReturnSummary
 
     public static func assess(
         profile: AthleteProfile, training: TrainingRecord, familiarStrengthDue: Bool, now: Date,
@@ -59,7 +60,8 @@ public struct DeloadFollowThroughAssessment: Hashable, Sendable {
             record: record, logged: DeloadFollowThrough.dose(sessions: completed, range: range, calendar: calendar),
             reference: comparable
                 ? DeloadFollowThrough.dose(sessions: completed, range: previous, calendar: calendar) : nil,
-            unloggedStrengthSessions: missing, runs: runs, evidence: DeloadFollowThrough.evidence
+            unloggedStrengthSessions: missing, runs: runs, evidence: DeloadFollowThrough.evidence,
+            returns: .assess(records: profile.deloads, training: training, now: now, calendar: calendar)
         )
     }
 }

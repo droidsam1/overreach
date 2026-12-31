@@ -218,19 +218,31 @@ struct WeekReplanPlan {
                 run: run, recentRuns: inputs.recordedRuns, checkIn: nil, nextSessionStart: nil
             ), calendar: calendar)
         }
-        let plannedStrength = goal.scheduledStrength.filter { entry in
-            entry.id != id && entry.routineID != nil && entry.day >= today
-                && !inputs.sessions.contains { session in
-                    session.routineID == entry.routineID
-                        && CalendarDay(session.startedAt, calendar: calendar) == entry.day
-                }
-        }.map { ConcurrentFatigue.Session(day: $0.day, kind: .strength(legs: plannedLegDemand($0.routineID))) }
-        let plannedRuns = runs.filter { entry in
-            entry.id != id && entry.day >= today && !entry.isPostponed
-                && entry.completion == nil && entry.purpose != .rest
-                && !inputs.recordedRuns.contains { run in CalendarDay(run.startedAt, calendar: calendar) == entry.day }
-        }.map { ConcurrentFatigue.Session(day: $0.day, kind: .run(hard: ConcurrentFatigue.isHard($0.purpose))) }
+        let plannedStrength = pendingStrength().filter { $0.id != id }.map {
+            ConcurrentFatigue.Session(day: $0.day, kind: .strength(legs: plannedLegDemand($0.routineID)))
+        }
+        let plannedRuns = pendingRuns(runs).filter { $0.id != id }.map {
+            ConcurrentFatigue.Session(day: $0.day, kind: .run(hard: ConcurrentFatigue.isHard($0.purpose)))
+        }
         return strength + recorded + plannedStrength + plannedRuns
+    }
+
+    /// Planned strength still to be done: not a rest day, and its routine not yet done on its day.
+    func pendingStrength() -> [PlannedStrength] {
+        goal.scheduledStrength.filter { entry in
+            entry.routineID != nil && entry.day >= today && !inputs.sessions.contains { session in
+                session.routineID == entry.routineID
+                    && CalendarDay(session.startedAt, calendar: calendar) == entry.day
+            }
+        }
+    }
+
+    /// Planned runs still to be done: nothing completed, linked or recorded on their day.
+    func pendingRuns(_ runs: [PlannedRun]) -> [PlannedRun] {
+        runs.filter { entry in
+            entry.day >= today && !entry.isPostponed && entry.completion == nil && entry.purpose != .rest
+                && !inputs.recordedRuns.contains { run in CalendarDay(run.startedAt, calendar: calendar) == entry.day }
+        }
     }
 
     // MARK: Changes

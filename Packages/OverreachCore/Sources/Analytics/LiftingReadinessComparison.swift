@@ -34,7 +34,7 @@ public enum LiftingReadinessComparison {
             self.phase = phase
         }
 
-        fileprivate var valid: Bool { !equipment.isEmpty && !technique.isEmpty && !phase.isEmpty }
+        var valid: Bool { !equipment.isEmpty && !technique.isEmpty && !phase.isEmpty }
     }
 
     public struct Observation: Sendable {
@@ -217,7 +217,32 @@ public enum LiftingReadinessComparison {
         guard observation.contextEligible, let context = observation.context, context.valid else {
             return .failure(.context)
         }
-        guard let entry = session.entries.first(where: { $0.id == observation.entryID }),
+        let first: FirstSet
+        switch firstSet(of: session, entryID: observation.entryID) {
+        case let .success(value): first = value
+        case let .failure(reason): return .failure(reason)
+        }
+        let contrast = readingContrast(observation, contract: contract, floor: readingFloor)
+        switch contrast {
+        case let .failure(reason): return .failure(reason)
+        case let .success((exposed, readingTime)):
+            return .success(Candidate(session: session, exercise: first.exercise, context: context,
+                                      target: first.target, reps: first.reps, rpe: first.rpe, exposed: exposed,
+                                      readingTime: readingTime))
+        }
+    }
+
+    /// The first working set of one exercise, performed as prescribed.
+    struct FirstSet {
+        let exercise: UUID
+        let target: RecordedExerciseTarget.Set
+        let reps: Int
+        let rpe: Double?
+    }
+
+    /// Reads the outcome shared by the local lifting comparisons. The caller checks completion.
+    static func firstSet(of session: StrengthSession, entryID: UUID) -> Swift.Result<FirstSet, Exclusion> {
+        guard let entry = session.entries.first(where: { $0.id == entryID }),
               entry.countsForProgression, let target = entry.targetForReview else { return .failure(.target) }
         guard !target.differentEquipment else { return .failure(.equipment) }
         guard target.isReducedDay != true, session.rotationCap == nil else { return .failure(.reduced) }
@@ -228,15 +253,8 @@ public enum LiftingReadinessComparison {
               let set = firstWorkingSet(entry: entry, target: target), let reps = set.reps, reps > 0,
               let actual = set.weightKg, actual.isFinite, StrengthPerformance.sameLoad(actual, load)
         else { return .failure(.target) }
-        let contrast = readingContrast(observation, contract: contract, floor: readingFloor)
-        switch contrast {
-        case let .failure(reason): return .failure(reason)
-        case let .success((exposed, readingTime)):
-            let rpe = set.rpe.flatMap { $0.isFinite && (1...10).contains($0) ? $0 : nil }
-            return .success(Candidate(session: session, exercise: entry.exerciseID, context: context,
-                                      target: prescribed, reps: reps, rpe: rpe, exposed: exposed,
-                                      readingTime: readingTime))
-        }
+        let rpe = set.rpe.flatMap { $0.isFinite && (1...10).contains($0) ? $0 : nil }
+        return .success(FirstSet(exercise: entry.exerciseID, target: prescribed, reps: reps, rpe: rpe))
     }
 
     private static func readingContrast(

@@ -24,7 +24,7 @@ public enum ReadinessAssessment {
     ) -> Readiness {
         ReadinessRules.readiness(
             today: today, history: history, checkIn: checkIn, settings: settings,
-            tracksNaturalCycle: profile?.usesCyclePhase ?? false, cycle: cycle, calendar: calendar
+            tracksNaturalCycle: profile?.tracksNaturalCycle ?? false, cycle: cycle, calendar: calendar
         )
     }
 }

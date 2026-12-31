@@ -47,7 +47,7 @@ final class AppContainer {
     let metricsSources: [any MetricsSource]
     /// Walks for Today (ADR-0010): Garmin's walking activities and Apple Health's walks, each walk once.
     let activitySources: [any ActivitySource]
-    /// Apple Health: menstrual flow for phase-aware baselines (ADR-0009).
+    /// Apple Health merged with the cycle log, for phase-aware baselines (ADR-0009).
     let cycleSource: (any CycleSource)?
     let bodyMassSource: (any BodyMassSource)?
     /// The person's Garmin account (ADR-0022). Also in `metricsSources`.
@@ -72,7 +72,7 @@ final class AppContainer {
         checkIns: any CheckInRepository,
         progression: any ProgressionSettingsRepository,
         profiles: any ProfileRepository,
-        routines: any RoutineRepository,
+        routines: any RoutineRepository, cycleLogs: any CycleLogRepository,
         importer: any TrainingHistoryImporter = StrongHistoryImporter(),
         backupDestination: any BackupDestination = FolderBackupDestination(),
         workoutDraftStore: (any WorkoutDraftStore)? = nil,
@@ -105,12 +105,12 @@ final class AppContainer {
         self.diagnostics = diagnostics
         self.backup = RepositoryBackupService(
             workouts: workouts, exercises: exercises, checkIns: checkIns, profiles: profiles, progression: progression,
-            routines: routines, destination: backupDestination, appVersion: Self.appVersion,
+            routines: routines, cycleLogs: cycleLogs, destination: backupDestination, appVersion: Self.appVersion,
             garmin: garmin as? any GarminBackupStore
         )
         self.metricsSources = metricsSources
         self.activitySources = activitySources
-        self.cycleSource = cycleSource
+        self.cycleSource = LoggedCycleSource(health: cycleSource, logs: cycleLogs)
         self.bodyMassSource = bodyMassSource
         self.garmin = garmin
         self.weather = weather
@@ -137,7 +137,7 @@ final class AppContainer {
             let store = SwiftDataStore.make(container: try PersistenceContainer.make())
             return AppContainer(
                 workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
-                routines: store, workoutDraftStore: FileWorkoutDraftStore(),
+                routines: store, cycleLogs: store, workoutDraftStore: FileWorkoutDraftStore(),
                 health: healthWriter, metricsSources: sources, activitySources: [garmin, healthKit],
                 cycleSource: healthKit, bodyMassSource: healthKit, garmin: garmin, weather: weather.source,
                 weatherCredentials: weather.credentials, weatherSelection: weather.selection,
@@ -148,7 +148,7 @@ final class AppContainer {
             let store = InMemoryStore(exercises: ExerciseCatalog.builtIn)
             return AppContainer(
                 workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
-                routines: store,
+                routines: store, cycleLogs: store,
                 health: healthWriter, metricsSources: sources, activitySources: [garmin, healthKit],
                 cycleSource: healthKit, bodyMassSource: healthKit, garmin: garmin, weather: weather.source,
                 weatherCredentials: weather.credentials, weatherSelection: weather.selection,

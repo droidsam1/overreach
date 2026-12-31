@@ -217,6 +217,30 @@ held-out pairs. The result gives no uncertainty estimate and does not assess ind
 blocks; its display follows [ADR-0081](../adr/0081-show-retrospective-recovery-observations.md). It gives
 no race prediction or pace advice, and has no storage, backup, report or AI export.
 
+The local `RunLiftPairingComparison` compares the second session of a run and lift pairing with matched sessions
+done alone. Groups are kept by order, hours between the sessions (under 3, 3 to under 24, 24 to 48), same local
+day, leg demand, run type and the measured exercise or run protocol. The dose contrast in the table above does
+not apply. A lift is measured by completed reps of its first working set at the same goal, context and
+prescription, a run by speed at comparable reported effort under the running checks above. Its leg demand comes
+from every set prescribed before the workout, ignoring changes made for effort during it, and an unknown run
+type stays unknown. A session done alone has no session of the other discipline in the previous 48 hours. Every
+session needs history covering those hours. Two or more earlier sessions are ambiguous and excluded. The caller
+marks other confounders as ineligible; cross-training is one of them.
+
+A first session without an end time (for a run, without its elapsed time) is listed apart from the hour groups.
+Pain reports count from any source's copy of either run, and from any run in the days below. Reported pain, very
+sore legs, heavy or limited legs, more fatigue than usual, illness and warning signs are read from the first
+session's day to the day after the second, up to the cutoff. They are listed with their group and kept out of
+its differences, even when the session fails another check. A group needs 3 matched pairs and reads as lower
+output from a median of one rep or 2% of speed. A lift reads as tolerated only with 3 pairs that record RPE and
+a median rise below 1. These are heuristics, far below the display floors above. Runs match on effort, so a run
+that needed more effort for the same speed is unmatched. A group never reads as tolerated when a session of the
+same pairing had symptoms, was excluded or unmatched, lacked an interval, or skipped or cut a later set. After a
+run this includes other leg demand groups, since a lowered prescription moves a lift between them. Symptoms on a
+session with ambiguous or uncovered history count against its exercise or protocol. Any unmatched session blocks
+it, also one left over because no session done alone was still free; a future consumer must separate the two.
+The result sets no wait time, changes no schedule or advice and has no UI, storage, backup, report or AI export.
+
 ### 3. Ask a question that changes the decision
 
 The first delivery ([#76](https://github.com/droidsam1/overreach/pull/76)) asked about unusual stress or new
@@ -295,6 +319,11 @@ Re-planning the rest of the week after missed sessions, a low-readiness streak o
 spacing rules ([ADR-0057](../adr/0057-adaptive-week-replanning.md)). Today's prompt, Plan's diff and apply/undo are
 [#517](https://github.com/droidsam1/overreach/issues/517).
 
+`WeekReplanner` proposals also carry each same-day run and strength pair, with its acute fatigue apart from what the
+pairing may cost power, maximal strength or size over time
+([`concurrent-training-quality`](../evidence.md#concurrent-training-quality--limited)). No screen shows it yet
+([#1026](https://github.com/droidsam1/overreach/issues/1026)).
+
 ### 9. Research and validate hybrid planning rules before automating plans
 
 - [x] Extend the evidence review with [candidate hybrid planning rules and replay cases](../evidence-readiness-and-hybrid.md#candidate-hybrid-planning-rules)
@@ -308,3 +337,29 @@ spacing rules ([ADR-0057](../adr/0057-adaptive-week-replanning.md)). Today's pro
   skips and adverse recommendations. Use opt-in feedback for ongoing calibration when available.
 
 Race-week moves also compare recorded session effort and duration with the proposed quality run. When comparable effort is unknown, the review offers an easy option or leaving the current plan intact. The athlete confirms any change. Race spacing remains protected. See [week-replan](../evidence.md#week-replan--heuristic) for the heuristic and limitations.
+
+#### Descriptive returns after accepted deloads
+
+The optional Today follow-up detail can show repeated returns for a lift within the last 90 days.
+Only explicitly accepted weeks with a logged reduced exposure for that lift qualify. A linked set must
+show lower load, fewer reps or fewer working sets than the preceding full session, with no increase
+in that set load or reps. Total logged load times reps must also be lower for the session, with all
+working sets known. Assisted exercises are excluded because assistance is not external load.
+An absence,
+an unconfirmed break, or an illness, pain, warning-sign or reported stress window cannot supply
+a return. No answer is inferred from silence. The first full exposure within 14 days after
+the week is compared with the last full exposure within 14 days before it. The same exercise,
+source, first-set prescription and load are required. Changed equipment, skipped targets,
+reduced days and incomplete logs cannot supply a match. A changed first prescription
+leaves the follow-up missing even if a later session matches.
+
+Count more, equal and fewer completed first-set reps at the matched target. Require two
+matched returns per lift before showing the counts and missing follow-ups. Show proposed
+set fractions, logged sets, comparable preceding counts when available, and optional feedback
+separately. The proposal fraction uses the current standard or stress-aware plan; it is not
+a fixed historical weekly target. Equipment and technique changes that were never recorded
+can still confound the comparison. These product heuristics describe observations only.
+They do not change DeloadAdvisor, infer recovery or establish a typical physiological effect.
+The existing [deload evidence](../evidence.md#deload-follow-through--heuristic) includes
+the survey and cessation trial limitations. Derived summaries remain local and are recomputed
+from current records.

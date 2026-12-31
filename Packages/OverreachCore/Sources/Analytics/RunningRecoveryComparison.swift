@@ -203,7 +203,7 @@ public enum RunningRecoveryComparison {
         )
     }
 
-    private static func comparable(_ lhs: Candidate, _ rhs: Candidate) -> Bool {
+    static func comparable(_ lhs: Candidate, _ rhs: Candidate) -> Bool {
         let durationRatio = max(lhs.duration, rhs.duration) / min(lhs.duration, rhs.duration)
         guard lhs.key == rhs.key, durationRatio <= 1.15,
               abs(lhs.anchorValue - rhs.anchorValue) <= lhs.anchorTolerance else { return false }

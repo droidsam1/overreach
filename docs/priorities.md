@@ -31,23 +31,17 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 22. [#736](https://github.com/droidsam1/overreach/issues/736) — Trace startup, store recovery and background work.
 23. [#737](https://github.com/droidsam1/overreach/issues/737) — Collect safe crash and hang diagnostics with MetricKit.
 24. [#738](https://github.com/droidsam1/overreach/issues/738) — Audit diagnostic coverage and validate a signed IPA.
-34. [#1017](https://github.com/droidsam1/overreach/issues/1017) — Compare muscle volume and performance across matched blocks.
-35. [#1018](https://github.com/droidsam1/overreach/issues/1018) — Compare performance before and after repeated deloads.
 36. [#1019](https://github.com/droidsam1/overreach/issues/1019) — Show muscle dose and performance side by side.
 37. [#1020](https://github.com/droidsam1/overreach/issues/1020) — Preview one reversible change to weekly muscle volume.
 38. [#1021](https://github.com/droidsam1/overreach/issues/1021) — Let an athlete try and undo one volume change.
 39. [#1022](https://github.com/droidsam1/overreach/issues/1022) — Review a volume experiment against its original aim.
-40. [#1023](https://github.com/droidsam1/overreach/issues/1023) — Measure performance after different run and lift pairings.
-41. [#1024](https://github.com/droidsam1/overreach/issues/1024) — Distinguish power, maximal strength and size in hybrid scheduling.
 42. [#1025](https://github.com/droidsam1/overreach/issues/1025) — Compare the weekly cost of moving a key hybrid session.
 43. [#1026](https://github.com/droidsam1/overreach/issues/1026) — Explain hybrid trade-offs before confirming a revised week.
-44. [#1028](https://github.com/droidsam1/overreach/issues/1028) — Add reviewed movement details for a small exercise set.
 45. [#1029](https://github.com/droidsam1/overreach/issues/1029) — Give lifters practical technique cues for reviewed exercises.
 46. [#1030](https://github.com/droidsam1/overreach/issues/1030) — Expose the same technique guidance during a set.
 47. [#1031](https://github.com/droidsam1/overreach/issues/1031) — Record whether a set used a different execution standard.
 48. [#1032](https://github.com/droidsam1/overreach/issues/1032) — Keep changed technique from driving progression.
 49. [#1033](https://github.com/droidsam1/overreach/issues/1033) — Let athletes mark a changed range of motion in the log.
-50. [#1034](https://github.com/droidsam1/overreach/issues/1034) — Review substitute exercises beyond bench press and push-ups.
 51. [#1035](https://github.com/droidsam1/overreach/issues/1035) — Rank reviewed exercise alternatives by purpose and feasibility.
 52. [#1036](https://github.com/droidsam1/overreach/issues/1036) — Compare effort targets by exercise, goal and fatigue.
 53. [#1037](https://github.com/droidsam1/overreach/issues/1037) — Use one effort policy for automatic lifting targets.

@@ -16,7 +16,7 @@ selection is available, prefer a stronger coordinator for these steps (GPT-6.X i
    that a plausible wrong implementation fails. Keep acceptance expectations fixed during repair.
 3. **Implement together.** Where delegation is available, give one worker (GPT-6 Luna in Codex, the
    harness's cheaper coding model elsewhere) the contracts, relevant source, tests and allowed paths
-   together. Use the current session when already on that model or when delegation is unavailable.
+   together. Use the current session when already on that model or when delegation or model selection is unavailable.
    Keep local models for explicit [evaluations](../../../docs/implementation-evals.md).
    Return one diff, checks and unresolved decisions to the coordinator.
 4. **Repair together.** Run each focused check. Collect failing inputs, expected and actual values,

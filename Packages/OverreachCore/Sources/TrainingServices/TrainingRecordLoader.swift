@@ -132,7 +132,7 @@ public struct TrainingRecordLoader: Sendable {
         let sessionStart = min(historyStart, blockStart ?? historyStart, exportStart ?? historyStart)
         let sessionReadStart = min(sessionStart, recoveryStart)
         let metricsRange = ReadinessAssessment.historyRange(
-            today: today, tracksCycle: cycle != nil && profile?.usesCyclePhase == true,
+            today: today, tracksCycle: cycle != nil && profile?.tracksNaturalCycle == true,
             settings: settings, calendar: calendar
         )
 
@@ -245,7 +245,7 @@ public struct TrainingRecordLoader: Sendable {
         let today = CalendarDay(now, calendar: calendar)
         let stressStart = today.adding(days: 1 - RecoveryTrend.stressWindowDays, calendar: calendar)
         let metricsRange = ReadinessAssessment.historyRange(
-            today: today, tracksCycle: cycle != nil && profile.usesCyclePhase, calendar: calendar
+            today: today, tracksCycle: cycle != nil && profile.tracksNaturalCycle, calendar: calendar
         )
         async let metrics = sources.readDailyMetrics(in: metricsRange)
         async let checkIns = readCheckIns(in: stressStart...today)
@@ -322,10 +322,11 @@ public struct TrainingRecordLoader: Sendable {
     }
 
     private func readCycle(profile: AthleteProfile?, today: CalendarDay, calendar: Calendar) async -> CycleContext? {
-        guard let profile, profile.usesCyclePhase, let cycle else { return nil }
+        guard let profile, profile.tracksNaturalCycle, let cycle else { return nil }
         let range = today.adding(days: -Self.cycleDays, calendar: calendar)...today
-        guard let events = try? await cycle.menstrualEvents(in: range) else { return nil }
-        return CycleContext(mode: profile.cycleTracking, events: events)
+        guard let reading = try? await cycle.cycleReading(in: range) else { return nil }
+        let events = reading.events.filter { event in profile.cyclePausedUntil.map { event.day >= $0 } ?? true }
+        return CycleContext(mode: profile.cycleTracking, events: events, isComplete: reading.isComplete)
     }
 
     private func movementStart(_ today: CalendarDay, calendar: Calendar) -> CalendarDay {

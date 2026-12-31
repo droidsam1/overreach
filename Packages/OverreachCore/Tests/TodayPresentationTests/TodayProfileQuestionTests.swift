@@ -108,6 +108,24 @@ struct TodayProfileQuestionTests {
         #expect(model.profileQuestion?.question == .cycleTracking)
     }
 
+    @Test(arguments: [("yes", true), ("no", false)])
+    func choosingMenopauseAsksAboutTheLastPeriod(answer: String, stored: Bool) async throws {
+        let (model, store) = await model()
+        #expect(await model.answerProfileQuestion("menopause"))
+        await model.load(now: now)
+        #expect(model.profileQuestion?.question == .lastPeriod)
+        #expect(await model.answerProfileQuestion(answer))
+        #expect(try await store.profile().noPeriodForAYear == stored)
+        await model.load(now: now)
+        #expect(model.profileQuestion == nil)
+    }
+
+    @Test func theMenopauseAnswerStartsACyclePause() async throws {
+        let (model, store) = await model()
+        #expect(await model.answerProfileQuestion("menopause"))
+        #expect(try await store.profile().cyclePausePending)
+    }
+
     // MARK: Asked once
 
     @Test func anAnswerIsSavedAndNeverAskedAgain() async throws {

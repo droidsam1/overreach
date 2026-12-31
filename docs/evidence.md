@@ -212,6 +212,23 @@ sign; treating it as urgent is our heuristic), heavy bleeding with fainting or d
 pregnancy. Refs: Munro et al. 2018, doi 10.1002/ijgo.12666; Jain et al. 2023, doi 10.1002/ijgo.14946;
 [CDC](https://www.cdc.gov/female-blood-disorders/about/heavy-menstrual-bleeding.html); Bruinvels et al. 2016, PLoS One,
 doi 10.1371/journal.pone.0149881. Reviewed 2026-12-29 (abstracts).
+Reviewed 2026-12-31 (independent review of the referral rules). Changes: a heavy-bleeding sign counts as bleeding
+without a flow answer; in pregnancy, fainting, dizziness or pain that stops daily activities is also "seek care
+now"; fainting with heavy bleeding reads Apple Health and both recent days; after a confirmed year without a
+period, any bleeding is raised also once natural-cycle tracking is chosen.
+[CDC warning signs](https://www.cdc.gov/hearher/maternal-warning-signs/index.html) (bleeding, dizziness or fainting
+and severe belly pain in pregnancy: care at once),
+[NHS ectopic pregnancy](https://www.nhs.uk/conditions/ectopic-pregnancy/),
+[NHS bleeding after menopause](https://www.nhs.uk/conditions/post-menopausal-bleeding/) (any amount: see a doctor).
+NICE NG12, MSD and StatPearls were seen only as summaries. Heuristics: the 90-day window; "recent" as today or
+yesterday; spotting more than 8 days after a start and not in the 3 days before the next; the 30-day blocks and 180
+quiet days on hormonal contraception; treating the pregnancy-or-breastfeeding toggle as pregnancy; reading pain that
+stops daily activities as the pregnancy warning sign. Residual uncertainty: the same signs after birth are not raised
+in postpartum mode; long bleeding is not flagged in menopause mode; between-periods notes count spotting only; with the answer about a year without a period "No" or missing,
+switching from menopause to natural cycle drops a recorded gap of 365 days or more.
+That iOS reports a missing HealthKit entitlement as
+[errorAuthorizationDenied](https://developer.apple.com/documentation/healthkit/hkerror/code) is observed, not
+documented (Apple documents it for saving without permission) and unverified on a device.
 
 ### `cycle-personal-patterns` — heuristic
 Effects differ between people and may not repeat: in 21 hormone-verified endurance athletes, individual patterns in
@@ -2038,6 +2055,28 @@ Refs: [Schumann et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34757594/) ·
 [Post-marathon recovery review](https://doi.org/10.3389/fphys.2023.1117687) ·
 [Sex and training-status analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC10933151/). Reviewed 2026-12-09.
 
+### `concurrent-training-quality` — limited
+
+What a run paired with leg work may cost each quality over weeks of training, kept apart from the acute fatigue of
+`concurrent-residual-fatigue` (`ConcurrentFatigue.pairing`). Searched 2026-12-31. It informs; it changes no verdict,
+schedule or target.
+
+| Quality | Known from | Same day, under 3 h apart | Limits |
+| --- | --- | --- | --- |
+| Power | exercise profile `power` | gains may be smaller | Schumann 2022 saw the loss within one session, defined as about 20 min or less between the two, and not with ≥ 3 h between, so "under 3 h" extrapolates to untested gaps. By mode, running alone showed no significant explosive-strength loss (cycling did, until an outlier study was removed), and mode did not differ as a moderator. The profile cannot tell how fast or heavy the athlete moved (a kettlebell swing and a power clean count alike). |
+| Maximal strength | a confirmed priority lift on a heavy-capable profile | gains may be smaller | Schumann 2022 found no average loss. Petré 2021 found smaller lower-body 1RM gains only in trained people training both in one session, under about 20 min apart, and none over 2 h apart. The app does not know training status. |
+| Size | a hypertrophy goal | not shown to be lost | Whole-muscle growth is preserved on average (Schumann 2022). Lundberg 2022 found slightly smaller fibre growth, possibly more with running than cycling. |
+
+The 3-hour cut is the existing `sameDayGapHours` heuristic and is wider than Petré's finding. With unknown times,
+power and maximal strength stay "timing unknown"; order is never guessed. Nothing is said across days, for
+upper-body work, or for exercises and goals that are unknown, because the trials do not cover them. The trials are
+mostly eight to twelve weeks in young adults, mostly men, and none studies one hard run beside one lift. A race that
+day or the next replaces this note, as does an illness or untolerated running pain on the days up to a week after it
+(a product heuristic).
+Refs: [Schumann et al. 2022](https://pubmed.ncbi.nlm.nih.gov/34757594/) ·
+[Petré et al. 2021](https://doi.org/10.1007/s40279-021-01426-9) ·
+[Lundberg et al. 2022](https://doi.org/10.1007/s40279-022-01688-x)
+
 ### `concurrent-lower-body-run` — heuristic
 
 Leg strength work today, or a heavy leg session yesterday, holds back an *unplanned* easy run in Today; a run
@@ -2500,4 +2539,12 @@ was checked for precision: these observations are retrospective and unrandomised
 
 `RunningRecoveryComparison` contrasts one same-day recovery signal instead of the specification's prior-day
 training dose. Its 2% pause limit, two familiarisation runs, 15% duration, 5 °C, 0.5 effort and 5 bpm
-tolerances are also product heuristics without validated thresholds. It is descriptive only.
+tolerances are also product heuristics without validated thresholds. It is descriptive only and is displayed
+under ADR-0081.
+
+`RunLiftPairingComparison` groups matched observations by order and interval. Its 3, 24 and 48 hour bins,
+3-pair minimum, one-rep, 2% speed and 1 RPE margins are product heuristics. The order and timing findings
+under `concurrent-residual-fatigue` are group results and set no personal wait time. It is not displayed.
+[Sangan et al. 2021](https://doi.org/10.1123/ijspp.2020-0904) report coefficients of variation of 2.5 to 5.6%
+on retest (11 runners, abstract only read) in a submaximal run test at prescribed effort, across speed, heart
+rate and lactate, so the 2% speed margin may be within normal variation.

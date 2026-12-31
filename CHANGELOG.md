@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Cycle tracking can be set to Pregnancy or to Postpartum or breastfeeding, which give no phase estimate, and
+  choosing peri- or post-menopause asks whether your last period was more than 12 months ago. Backups made now need
+  this version or later (#1131).
+- Answering "Prefer not to say" for sex keeps the cycle tracking option available (#1124).
+- The training profile asks your birth year, if you want to give it (#1160).
 - After a strength workout, the report asks (optionally) how hard the session was from 1 to 10, lets you note
   sensations and opens today's check-in for soreness or pain. Reopening a session shows the saved answer.
 - An optional daily check-in reminder in Settings, off by default, with the time you choose.

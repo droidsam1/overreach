@@ -101,12 +101,17 @@ public struct CycleContext: Hashable, Sendable {
     public var mode: CycleTrackingMode
     public var events: [MenstrualEvent]
 
-    public init(mode: CycleTrackingMode, events: [MenstrualEvent]) {
+    /// `false` after a failed read: no phase is estimated from a history with holes (`CycleReading`).
+    public var isComplete: Bool
+
+    public init(mode: CycleTrackingMode, events: [MenstrualEvent], isComplete: Bool = true) {
         self.mode = mode
         self.events = events
+        self.isComplete = isComplete
     }
 
     public func estimate(on day: CalendarDay, calendar: Calendar = .current) -> CyclePhaseEstimate? {
-        CyclePhaseEstimator.estimate(on: day, events: events, mode: mode, calendar: calendar)
+        guard isComplete else { return nil }
+        return CyclePhaseEstimator.estimate(on: day, events: events, mode: mode, calendar: calendar)
     }
 }

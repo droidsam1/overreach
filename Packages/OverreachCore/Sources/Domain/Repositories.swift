@@ -157,7 +157,16 @@ extension ProfileRepository {
 
 /// A source of menstrual cycle data (Apple Health, manual check-in entries). ADR-0009.
 public protocol CycleSource: Sendable {
+    /// Throws `CycleSourceUnavailable` when this install can never read it, any other error when a read failed.
     func menstrualEvents(in range: ClosedRange<CalendarDay>) async throws -> [MenstrualEvent]
+    /// The events with whether they are the whole picture. Consumers of bleeding history read this one.
+    func cycleReading(in range: ClosedRange<CalendarDay>) async throws -> CycleReading
+}
+
+extension CycleSource {
+    public func cycleReading(in range: ClosedRange<CalendarDay>) async throws -> CycleReading {
+        CycleReading(events: try await menstrualEvents(in: range))
+    }
 }
 
 /// A source of everyday steps and walks (Apple Health, Garmin). ADR-0010.

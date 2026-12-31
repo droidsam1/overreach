@@ -16,6 +16,8 @@ struct AthleteProfileTests {
         #expect(CycleTrackingMode.naturalCycle.estimatesPhase)
         #expect(!CycleTrackingMode.hormonalContraception.estimatesPhase)
         #expect(!CycleTrackingMode.menopause.estimatesPhase)
+        #expect(!CycleTrackingMode.pregnancy.estimatesPhase)
+        #expect(!CycleTrackingMode.postpartum.estimatesPhase)
         #expect(!CycleTrackingMode.off.estimatesPhase)
     }
 

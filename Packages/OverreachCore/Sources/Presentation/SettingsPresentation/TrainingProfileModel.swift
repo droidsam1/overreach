@@ -14,10 +14,12 @@ public final class TrainingProfileModel {
     public var goalKind: TrainingGoal.Kind?
     public var sex: BiologicalSex? {
         didSet {
-            if sex != oldValue && (sex == .male || sex == .unspecified) { cycleTracking = .off }
+            if sex != oldValue && sex == .male { cycleTracking = .off }
         }
     }
+    public var birthYear: Int?
     public var cycleTracking: CycleTrackingMode = .off
+    public var noPeriodForAYear: Bool?
     public var walkingRoutine = WalkingRoutine()
     public private(set) var wearables: Set<Wearable> = []
 
@@ -25,13 +27,34 @@ public final class TrainingProfileModel {
     public let sexOptions = BiologicalSex.allCases.map { Option(value: $0, name: $0.displayName) }
     public let cycleOptions = CycleTrackingMode.allCases.map { Option(value: $0, name: $0.displayName) }
 
-    public init(profiles: any ProfileRepository) {
+    private let currentYear: Int
+    private let today: @Sendable () -> CalendarDay
+
+    public init(
+        profiles: any ProfileRepository, currentYear: Int = CalendarDay(Date()).year,
+        today: @escaping @Sendable () -> CalendarDay = { CalendarDay(Date()) }
+    ) {
         self.profiles = profiles
+        self.currentYear = currentYear
+        self.today = today
+    }
+
+    /// The last hundred years, newest first, plus a stored year outside them so it stays selected.
+    public var birthYearOptions: [Int] {
+        let years = Array(((currentYear - 100)...currentYear).reversed())
+        guard let stored = original?.birthYear, !years.contains(stored) else { return years }
+        return years + [stored]
     }
 
     public var isLoaded: Bool { original != nil }
     public var canSave: Bool { isLoaded && !isSaving }
-    public var showsCycleTracking: Bool { sex == .female || sex == nil }
+    public var showsCycleTracking: Bool { sex != .male }
+    /// Asked with menopause, and in a natural cycle while the stored answer is yes, so it can be changed.
+    public var asksAboutLastPeriod: Bool {
+        showsCycleTracking
+            && (cycleTracking == .menopause
+                || (cycleTracking == .naturalCycle && original?.noPeriodForAYear == true))
+    }
     public var showsWalkDetails: Bool { walkingRoutine.hasDog || (walkingRoutine.usualWalksPerDay ?? 0) > 0 }
 
     public var walkOptions: [Int] {
@@ -63,7 +86,9 @@ public final class TrainingProfileModel {
             original = stored
             goalKind = stored.goal?.kind
             sex = stored.sex
+            birthYear = stored.birthYear
             cycleTracking = stored.cycleTracking
+            noPeriodForAYear = stored.noPeriodForAYear
             walkingRoutine = stored.walkingRoutine
             wearables = stored.wearables
             errorMessage = nil
@@ -80,18 +105,24 @@ public final class TrainingProfileModel {
         do {
             let (goalKind, sex, cycleTracking, wearables) = (goalKind, sex, cycleTracking, wearables)
             let (walking, showsCycle) = (walkingRoutine, showsCycleTracking)
+            let (noPeriodForAYear, birthYear) = (noPeriodForAYear, birthYear)
+            let day = today()
             try await profiles.updateProfile { updated in
+                updated.applyCyclePause(today: day)
                 if let goalKind, goalKind != original.goal?.kind {
                     var goal = updated.goal ?? TrainingGoal(kind: goalKind)
                     goal.kind = goalKind
                     updated.goal = goal
                 }
                 if sex != original.sex { updated.sex = sex }
+                if birthYear != original.birthYear { updated.birthYear = birthYear }
                 if cycleTracking != original.cycleTracking || (sex != original.sex && !showsCycle) {
                     updated.cycleTracking = cycleTracking
                 }
+                if noPeriodForAYear != original.noPeriodForAYear { updated.noPeriodForAYear = noPeriodForAYear }
                 if wearables != original.wearables { updated.wearables = wearables }
                 Self.applyWalkingChanges(walking, from: original.walkingRoutine, to: &updated.walkingRoutine)
+                updated.applyCyclePause(today: day)
             }
             errorMessage = nil
             return true

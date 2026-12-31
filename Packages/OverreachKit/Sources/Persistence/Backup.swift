@@ -12,11 +12,12 @@ public actor RepositoryBackupService: BackupService {
     private let profiles: any ProfileRepository
     private let progression: any ProgressionSettingsRepository
     private let routines: any RoutineRepository
+    private let cycleLogs: any CycleLogRepository
     private let garmin: (any GarminBackupStore)?
     private let destination: any BackupDestination
     private let appVersion: String?
 
-    /// Wide enough to cover every check-in ever stored.
+    /// Wide enough to cover every check-in and cycle log ever stored.
     private static let allDays = CalendarDay(year: 1970, month: 1, day: 1)...CalendarDay(year: 9999, month: 12, day: 31)
 
     public init(
@@ -26,6 +27,7 @@ public actor RepositoryBackupService: BackupService {
         profiles: any ProfileRepository,
         progression: any ProgressionSettingsRepository,
         routines: any RoutineRepository,
+        cycleLogs: any CycleLogRepository,
         destination: any BackupDestination,
         appVersion: String? = nil,
         garmin: (any GarminBackupStore)? = nil
@@ -36,6 +38,7 @@ public actor RepositoryBackupService: BackupService {
         self.profiles = profiles
         self.progression = progression
         self.routines = routines
+        self.cycleLogs = cycleLogs
         self.destination = destination
         self.appVersion = appVersion
         self.garmin = garmin
@@ -104,6 +107,10 @@ public actor RepositoryBackupService: BackupService {
         for routine in document.routines {
             try await routines.save(routine)
         }
+        // Saves the file's days and never deletes others; a file without logs changes nothing.
+        for log in document.cycleLogs ?? [] {
+            try await cycleLogs.save(log)
+        }
         // Keep a profile the user already set up on this device; otherwise take the backup's.
         let deviceProfile = try await profiles.profile()
         if deviceProfile == AthleteProfile() {
@@ -125,6 +132,7 @@ public actor RepositoryBackupService: BackupService {
 
     private func makeDocument(now: Date) async throws -> BackupDocument {
         let snapshot = await garmin?.backupSnapshot()
+        let logs = try await cycleLogs.cycleLogs(in: Self.allDays)
         return BackupDocument(
             createdAt: now,
             appVersion: appVersion,
@@ -136,7 +144,8 @@ public actor RepositoryBackupService: BackupService {
                 .map { ProgressionSettingsEntry(exerciseID: $0.key, settings: $0.value) }
                 .sorted { $0.exerciseID.uuidString < $1.exerciseID.uuidString },
             routines: try await routines.allRoutines(),
-            garmin: snapshot?.isEmpty == false ? snapshot : nil
+            garmin: snapshot?.isEmpty == false ? snapshot : nil,
+            cycleLogs: logs.isEmpty ? nil : logs
         )
     }
 }

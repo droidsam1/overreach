@@ -32,7 +32,7 @@ struct RecommendationLogBackupTests {
         "name":"Push","startedAt":0,"entries":[],"source":"app"}],"profile":{}}
         """.utf8)
         let decoded = try BackupCodec.decode(previous)
-        #expect(decoded.formatVersion == 11)
+        #expect(decoded.formatVersion == BackupDocument.currentFormatVersion)
         #expect(decoded.sessions.map(\.recommendationLog) == [nil])
         #expect(decoded.profile.recommendationRecording == nil)
         #expect(decoded.profile.recordsRecommendations && !decoded.profile.autoAdjustsNextSet)

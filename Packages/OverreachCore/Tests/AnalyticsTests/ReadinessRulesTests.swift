@@ -342,6 +342,20 @@ struct ReadinessRulesTests {
 
     // MARK: - Natural cycle (`hrv-cycle-phase`)
 
+    @Test func withThePregnancyToggleLowHRVIsNotPutDownToTheCycle() {
+        let days = history(recentHRV: [42, 44, 43, 45, 44, 46, 45], todayResting: 58)
+        var profile = AthleteProfile(cycleTracking: .naturalCycle)
+        profile.fuellingContext = .init()
+        profile.fuellingContext?.pregnancyOrBreastfeeding = true
+
+        let result = ReadinessRules.readiness(
+            today: today, history: days, checkIn: nil, tracksNaturalCycle: profile.tracksNaturalCycle,
+            calendar: calendar
+        )
+
+        #expect(!result.reasons.contains(.hrvMayReflectCycle))
+    }
+
     @Test func lowHRVInANaturalCycleIsContextNotRed() {
         let days = history(recentHRV: [42, 44, 43, 45, 44, 46, 45], todayResting: 58)
 
