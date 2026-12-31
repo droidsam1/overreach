@@ -130,9 +130,21 @@ public struct SettingsView<Library: View>: View {
             backupModel.isRequestingFolderChoice = false
             pick(.backupFolder)
         }
-        .fileImporter(isPresented: $isPickingFile, allowedContentTypes: filePick.contentTypes) { result in
-            handlePicked(result)
-        }
+        .fileImporter(
+            isPresented: $isPickingFile,
+            allowedContentTypes: filePick.contentTypes,
+            allowsMultipleSelection: false,
+            onCompletion: { result in
+                switch result {
+                case let .success(urls):
+                    if let url = urls.first { handlePicked(.success(url)) }
+                    else { reportPickFailure() }
+                case let .failure(error):
+                    handlePicked(.failure(error))
+                }
+            },
+            onCancellation: { handlePickerCancellation() }
+        )
     }
 
     private var suggestionsSection: some View {
@@ -210,16 +222,21 @@ public struct SettingsView<Library: View>: View {
         isPickingFile = true
     }
 
+    private func handlePickerCancellation() {
+        let selection = filePick
+        Task {
+            if selection == .strongCSV {
+                await importModel.pickerCancelled()
+            } else {
+                await backupModel.pickerCancelled(selection == .backupFolder)
+            }
+        }
+    }
+
     private func handlePicked(_ result: Result<URL, any Error>) {
         guard case let .success(url) = result else {
             if case let .failure(error) = result, (error as? CocoaError)?.code == .userCancelled {
-                Task {
-                    if filePick == .strongCSV {
-                        await importModel.pickerCancelled()
-                    } else {
-                        await backupModel.pickerCancelled(filePick == .backupFolder)
-                    }
-                }
+                handlePickerCancellation()
             } else { reportPickFailure() }
             return
         }
