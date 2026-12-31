@@ -13,6 +13,12 @@ extension ProgressionReason {
             } else {
                 L10n.text("Effort was high. Do fewer reps if you need more reps in reserve.")
             }
+        case let .reducedAfterHighEffort(onReducedDay):
+            if onReducedDay {
+                L10n.text("Effort on a lighter day was well above your usual target, so this target is easier.")
+            } else {
+                L10n.text("Effort was well above the target, so this target is easier.")
+            }
         case .repeatBeforeLargeRepRangeJump:
             L10n.text(
                 "The next load is a large jump even at the low end of the range. Repeat or adjust your rep range."

@@ -108,7 +108,8 @@ backup format, evidence keys and exposure ID.
   eligibility or a fix that changes a result. This covers `Analytics`, `NextSetAdjustment` and the inputs and
   triggers in `WorkoutModel` (`allowsIncrease`, the default increment, reduced days, automatic application).
   Refactors, wording, units, translations and evidence-only edits keep it.
-- Known: `{"family": "strength.next-set-adjustment", "revision": 1}`. Unknown: a record with no `policy` key.
+- Known: `{"family": "strength.next-set-adjustment", "revision": 1}` and revision 2 (reps-only suggestions for
+  unloaded, band and assisted sets; added bodyweight load adjusted, #1187). Unknown: a record with no `policy` key.
   Unknown stays unknown; never fill it from the installed build.
 
 The addition holds no readiness inputs, health values, notes or journal data.

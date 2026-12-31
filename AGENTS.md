@@ -125,7 +125,7 @@ Several agents work at once, each in its own branch or worktree.
 Before opening or updating a PR, run `python3 scripts/check-local.py` (Windows: `py -3 scripts/check-local.py`). It
 checks what the diff against `origin/main` touches and prints a log path. Without SwiftLint or Docker it lints line
 length only; Core changes need Swift or Docker.
-CI also runs the Apple packages and the simulator build; read its failures with `scripts/ci-failures.py`, not the
+CI runs the Apple jobs when the diff needs them (ADR-0080); read its failures with `scripts/ci-failures.py`, not the
 raw logs.
 
 ```bash

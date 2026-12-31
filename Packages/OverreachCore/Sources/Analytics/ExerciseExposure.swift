@@ -6,6 +6,11 @@ public struct ExerciseExposure: Hashable, Sendable {
     public let date: Date
     public let sets: [WorkoutSet]
     let adjustedTargets: [RecordedExerciseTarget]
+    /// The highest effort the recorded prescriptions asked for, when the session kept them.
+    private(set) var prescribedRPE: Double?
+    /// Completed reduced days since this exposure. They never count, except that clearly high effort on one can
+    /// make the next target easier.
+    private(set) var reducedDays: [ExerciseExposure] = []
 
     var usesDifferentEquipment: Bool { adjustedTargets.contains(where: \.differentEquipment) }
 
@@ -21,16 +26,29 @@ public struct ExerciseExposure: Hashable, Sendable {
     /// set positions and the working weight. Entries marked as not counting for progression (left unfinished) and
     /// sessions without usable sets are skipped.
     public static func history(of exerciseID: UUID, in sessions: [StrengthSession]) -> [ExerciseExposure] {
-        sessions
-            .sorted { $0.startedAt < $1.startedAt }
-            .compactMap { session -> ExerciseExposure? in
-                let entries = session.entries.filter { $0.exerciseID == exerciseID && $0.countsForProgression }
-                let exposure = ExerciseExposure(
-                    date: session.startedAt, sets: entries.flatMap(\.sets),
-                    adjustedTargets: entries.compactMap(\.targetForStallReview)
-                )
-                return exposure.sets.isEmpty ? nil : exposure
+        var result: [ExerciseExposure] = []
+        for session in sessions.sorted(by: { $0.startedAt < $1.startedAt }) {
+            let entries = session.entries.filter { $0.exerciseID == exerciseID && $0.countsForProgression }
+            var exposure = ExerciseExposure(
+                date: session.startedAt, sets: entries.flatMap(\.sets),
+                adjustedTargets: entries.compactMap(\.targetForStallReview)
+            )
+            if !exposure.sets.isEmpty {
+                exposure.prescribedRPE = entries.compactMap(\.recordedStrengthTarget)
+                    .flatMap(\.sets).map(\.targetRPE).max()
+                result.append(exposure)
+                continue
             }
+            // A rotation or light-day effort cap leaves the session out altogether.
+            guard !result.isEmpty, session.rotationCap?.maximumRPE == nil else { continue }
+            let reduced = ExerciseExposure(
+                date: session.startedAt,
+                sets: session.entries.filter { $0.exerciseID == exerciseID && $0.isCompletedReducedDay }
+                    .flatMap(\.sets)
+            )
+            if !reduced.sets.isEmpty { result[result.count - 1].reducedDays.append(reduced) }
+        }
+        return result
     }
 
     /// The load used for most sets (ties go to the heavier load). 0 for bodyweight sets without load.
@@ -67,6 +85,17 @@ public struct ExerciseExposure: Hashable, Sendable {
 }
 
 extension ExerciseEntry {
+    /// Left out only because it was a reduced day: every available prescribed set was done on the usual equipment.
+    var isCompletedReducedDay: Bool {
+        guard !countsForProgression, let target = recordedStrengthTarget, target.isReducedDay == true,
+              !target.differentEquipment else { return false }
+        let done = Set(sets.map(\.id))
+        return target.sets.indices.allSatisfy { index in
+            target.unavailableSetIndices.contains(index)
+                || target.performedSetIDs?[index].map { done.contains($0) } == true
+        }
+    }
+
     var targetForStallReview: RecordedExerciseTarget? {
         if let recordedStrengthTarget, recordedStrengthTarget.startingSets != nil { return recordedStrengthTarget }
         return equipmentAdjustedTarget

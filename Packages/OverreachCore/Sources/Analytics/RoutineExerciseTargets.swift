@@ -94,13 +94,7 @@ public enum RoutineExerciseTargets {
             }
             maintained.targetRPE = min(set.targetRPE, settings.scheme.targetRPE)
             return maintained
-        }, reasons: recoveryTarget.reasons.filter { reason in
-            switch reason {
-            case .topOfRangeReached, .addRepsBeforeLoad, .allRepsCompleted, .nextRepBlock,
-                 .loadFromEstimatedOneRepMax: false
-            default: true
-            }
-        } + [.strengthMaintenance]) : recoveryTarget
+        }, reasons: recoveryTarget.reasons.filter { !$0.claimsProgress } + [.strengthMaintenance]) : recoveryTarget
         let target = ExerciseTarget(
             sets: Array(cappedTarget.sets.prefix(
                 context.maintenanceSets.map { max(1, $0) } ?? cappedTarget.sets.count
