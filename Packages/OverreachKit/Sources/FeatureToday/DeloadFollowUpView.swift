@@ -20,7 +20,9 @@ struct DeloadFollowUpView: View {
                 VStack(alignment: .leading, spacing: Spacing.medium) {
                     Text(verbatim: card.period).font(.subheadline)
                     Text(verbatim: card.summary).font(.headline)
-                    ForEach(card.details, id: \.self) { Text(verbatim: $0) }
+                    ForEach(Array(card.details.enumerated()), id: \.offset) { row in
+                        Text(verbatim: row.element)
+                    }
                     Text(verbatim: card.rationale)
                     Text(verbatim: card.evidence).font(.caption)
                     Text(verbatim: HealthAdviceText.disclaimer).font(.caption)
