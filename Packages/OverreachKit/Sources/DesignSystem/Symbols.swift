@@ -9,6 +9,7 @@ public enum Symbols {
     public static let rest = "figure.mind.and.body"
     public static let sleep = "bed.double.fill"
     public static let history = "calendar"
+    public static let otherEntry = "minus"
     public static let recovery = "heart.text.square"
     public static let plan = "list.bullet.clipboard"
     public static let why = "questionmark.circle"

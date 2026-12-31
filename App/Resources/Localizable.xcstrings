@@ -647,6 +647,23 @@
         }
       }
     },
+    "A cycle runs from the first day of one period to the day before the next. Cycles marked as left out do not count towards the medians or regularity.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un ciclo va desde el primer día de una regla hasta la víspera de la siguiente. Los ciclos marcados como excluidos no cuentan para las medianas ni para la regularidad."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un ciclo vai desde o primeiro día dunha regra ata a véspera da seguinte. Os ciclos marcados como excluídos non contan para as medianas nin para a regularidade."
+          }
+        }
+      }
+    },
     "A daily notification that opens Today, so you can log how you feel.": {
       "extractionState": "manual",
       "localizations": {
@@ -9155,6 +9172,40 @@
         }
       }
     },
+    "Cycle history": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial del ciclo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial do ciclo"
+          }
+        }
+      }
+    },
+    "Cycle length in days": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración del ciclo en días"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración do ciclo en días"
+          }
+        }
+      }
+    },
     "Cycle lengths varied a lot.": {
       "extractionState": "manual",
       "localizations": {
@@ -9478,6 +9529,23 @@
         }
       }
     },
+    "Days": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días"
+          }
+        }
+      }
+    },
     "Days before the period": {
       "extractionState": "manual",
       "localizations": {
@@ -9508,6 +9576,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Días adestrados esta semana: {1}"
+          }
+        }
+      }
+    },
+    "Days with each symptom": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días con cada síntoma"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días con cada síntoma"
           }
         }
       }
@@ -14935,6 +15020,23 @@
         }
       }
     },
+    "History appears after one complete cycle or a logged symptom.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El historial aparece tras un ciclo completo o un síntoma registrado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O historial aparece tras un ciclo completo ou un síntoma rexistrado."
+          }
+        }
+      }
+    },
     "Hold target: {1} s": {
       "extractionState": "manual",
       "localizations": {
@@ -15271,6 +15373,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Que tan tenso ou estresado te sentes hoxe?"
+          }
+        }
+      }
+    },
+    "How this is worked out": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se calcula"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como se calcula"
           }
         }
       }
@@ -18335,6 +18454,23 @@
         }
       }
     },
+    "Left out: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluidos: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluídos: {1}"
+          }
+        }
+      }
+    },
     "Leg working sets {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -18352,6 +18488,23 @@
         }
       }
     },
+    "Length of 1 cycle: {1} days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración de 1 ciclo: {1} días."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración de 1 ciclo: {1} días."
+          }
+        }
+      }
+    },
     "Lengthened work": {
       "extractionState": "manual",
       "localizations": {
@@ -18365,6 +18518,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Traballo en posición alongada"
+          }
+        }
+      }
+    },
+    "Lengths of {1} cycles, from {2} to {3} days. Latest: {4} days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración de {1} ciclos, de {2} a {3} días. El último: {4} días."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración de {1} ciclos, de {2} a {3} días. O último: {4} días."
           }
         }
       }
@@ -19147,6 +19317,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rexistra adestramentos ou enlaza carreiras para ver a túa evolución persoal"
+          }
+        }
+      }
+    },
+    "Logged period": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regla registrada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regra rexistrada"
           }
         }
       }
@@ -23791,6 +23978,23 @@
         }
       }
     },
+    "Oldest to newest. * Left out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Del más antiguo al más reciente. * Excluido."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do máis antigo ao máis recente. * Excluído."
+          }
+        }
+      }
+    },
     "Omitted": {
       "extractionState": "manual",
       "localizations": {
@@ -24926,6 +25130,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Outro"
+          }
+        }
+      }
+    },
+    "Other entry logged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro registro"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro rexistro"
           }
         }
       }
@@ -26664,6 +26885,23 @@
         }
       }
     },
+    "Predicted period range": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo previsto de la regla"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo previsto da regra"
+          }
+        }
+      }
+    },
     "Prefer not to say": {
       "extractionState": "manual",
       "localizations": {
@@ -26830,6 +27068,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vista previa do contexto compartido"
+          }
+        }
+      }
+    },
+    "Previous cycles": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclos anteriores"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclos anteriores"
           }
         }
       }
@@ -47655,6 +47910,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pasaron {1} días desde a túa última sesión. Este adestramento busca deixar unha repetición máis en reserva."
+          }
+        }
+      }
+    },
+    "{1} days, period of 1 day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} días, regla de 1 día"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} días, regra de 1 día"
+          }
+        }
+      }
+    },
+    "{1} days, period of {2} days": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} días, regla de {2} días"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} días, regra de {2} días"
           }
         }
       }

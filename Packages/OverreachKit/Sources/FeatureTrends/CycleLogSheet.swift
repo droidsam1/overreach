@@ -24,6 +24,9 @@ struct CycleLogSheet: View {
                         if !model.isLoaded { Button("Try again") { Task { await model.load() } } }
                     }
                 }
+                if let dayText = model.dayText {
+                    Section { Text(dayText).font(.headline) }
+                }
                 if model.isLoaded {
                     flowSection
                     symptomSection

@@ -82,6 +82,12 @@ struct CycleHistoryModelTests {
         #expect(statistics.medianCycleLength == "Median cycle: 28 days, from 2 cycles")
     }
 
+    @Test func theBarsAreSpokenInWords() async throws {
+        let statistics = try await statistics(threeCycles)
+        #expect(statistics.chartSummary == "Lengths of 3 cycles, from 28 to 30 days. Latest: 29 days.")
+        #expect(statistics.cycles.first?.detail == "28 days, period of 1 day")
+    }
+
     @Test func otherModesShowOnlySymptoms() async throws {
         let symptoms = CycleDayLog(day: cycleDay(2), symptoms: CycleSymptoms(fatigue: 1))
         let statistics = try await statistics(
