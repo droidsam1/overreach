@@ -85,25 +85,36 @@ struct CycleLogSheet: View {
     private var moreSection: some View {
         @Bindable var model = model
         return Section {
-            DisclosureGroup("LH test") {
+            DisclosureGroup {
                 CycleChips(
                     options: model.lhTestOptions.map { ($0.value, $0.name) },
                     isSelected: { model.lhTest == $0 },
                     select: { model.lhTest = model.lhTest == $0 ? nil : $0 }
                 )
+            } label: {
+                disclosureLabel("LH test")
             }
-            DisclosureGroup("Heavy bleeding signs and pain") {
+            DisclosureGroup {
                 ForEach(model.signOptions) { option in
                     Toggle(option.name, isOn: Binding(
                         get: { model.isSelected(option.value) },
                         set: { model.setSign(option.value, isSelected: $0) }
                     ))
                 }
+            } label: {
+                disclosureLabel("Heavy bleeding signs and pain")
             }
-            DisclosureGroup("Notes") {
+            DisclosureGroup {
                 TextField("Notes", text: $model.note, axis: .vertical)
+            } label: {
+                disclosureLabel("Notes")
             }
         }
+    }
+
+    /// Disclosure labels centre their wrapped lines unless told otherwise.
+    private func disclosureLabel(_ title: LocalizedStringKey) -> some View {
+        Text(title).multilineTextAlignment(.leading)
     }
 
     private var deleteSection: some View {

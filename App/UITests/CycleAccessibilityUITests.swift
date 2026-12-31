@@ -27,6 +27,7 @@ final class CycleAccessibilityUITests: XCTestCase {
         recovery.tap()
         open("recovery.cycle", in: app)
         capture(app, "cycle-\(name)")
+        walkLogSheet(app, name)
 
         open("cycle.calendar", in: app)
         XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 10), app.debugDescription)
@@ -64,6 +65,23 @@ final class CycleAccessibilityUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10), "A cycle row reads as one button\n\(app.debugDescription)")
         audit(app, "previous-cycles-\(name)")
         scroll(app, capturing: "previous-cycles-\(name)")
+    }
+
+    /// Today's log with every group open.
+    private func walkLogSheet(_ app: XCUIApplication, _ name: String) {
+        let logToday = app.buttons["Log today"]
+        reveal(logToday, in: app)
+        logToday.tap()
+        XCTAssertTrue(app.navigationBars["Cycle log"].waitForExistence(timeout: 10), app.debugDescription)
+        for title in ["LH test", "Heavy bleeding signs and pain", "Notes"] {
+            let group = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch
+            reveal(group, in: app)
+            group.tap()
+            capture(app, "log-\(name)-\(title)")
+        }
+        audit(app, "log-\(name)")
+        app.navigationBars["Cycle log"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.navigationBars["Cycle"].waitForExistence(timeout: 10), app.debugDescription)
     }
 
     private func open(_ identifier: String, in app: XCUIApplication) {
