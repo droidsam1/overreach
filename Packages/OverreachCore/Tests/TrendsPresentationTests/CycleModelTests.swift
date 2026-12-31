@@ -99,8 +99,24 @@ struct CycleModelTests {
         profile.fuellingContext?.pregnancyOrBreastfeeding = true
         let screen = try await screen([periodStart(0)], profile: profile)
         #expect(screen.urgent.count == 2)
+        #expect(screen.urgentTitle == "Seek care now" && screen.discussionTitle == nil)
         #expect(screen.urgent.last?.text.hasPrefix("If you are breastfeeding") == true)
         #expect(screen.nextPeriod == nil)
+    }
+
+    @Test func aLeftOutLengthHidesTheEstimatedPhase() async throws {
+        let screen = try await screen([periodStart(103), periodStart(75), periodStart(19)])
+        #expect(screen.cycleDay == 20 && screen.phase == nil)
+    }
+
+    @Test func theBreastfeedingNoteAppearsOnce() async throws {
+        var profile = cycleProfile()
+        profile.fuellingContext = FuellingContextSettings()
+        profile.fuellingContext?.pregnancyOrBreastfeeding = true
+        let today = CycleDayLog(day: cycleToday, flow: .light, bleedingSigns: [.stopsActivities])
+        let screen = try await screen([today], profile: profile)
+        #expect(screen.urgent.count == 3)
+        #expect(screen.urgent.filter { $0.text.hasPrefix("If you are breastfeeding") }.count == 1)
     }
 
     @Test func manualLoggingWorksWithoutAppleHealth() async throws {

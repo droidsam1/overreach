@@ -41,9 +41,11 @@ public final class CycleModel {
         public let todaySymptoms: [String]
         /// Why there is no estimate, or why it may be missing something.
         public let notice: String?
-        /// "Seek care now".
+        /// Heading of the urgent notes; `nil` without one.
+        public let urgentTitle: String?
         public let urgent: [Note]
-        /// "Worth discussing with a doctor".
+        /// Heading of the notes worth discussing; `nil` without one.
+        public let discussionTitle: String?
         public let discussion: [Note]
     }
 
@@ -108,15 +110,23 @@ public final class CycleModel {
                 on: record.today, events: history.events, mode: record.profile.cycleTracking, calendar: calendar
             ) : nil
         let todayLog = history.logs.last { $0.day == record.today }
+        var urgent = referral.urgent.flatMap { urgentNotes($0) }
+        if referral.urgent.contains(where: isFromToggle) { urgent.append(breastfeedingNote) }
+        // The estimator counts every length: with one the range leaves out, only an observed period is shown.
+        let agrees = history.recent.allSatisfy(\.isUsable)
+        let shown = estimate.flatMap { agrees || $0.phase == .menstrual ? $0 : nil }
         return Screen(
             mode: record.profile.cycleTracking,
             cycleDay: estimate?.cycleDay,
-            phase: estimate.flatMap(phase),
+            phase: shown.flatMap { phase($0) },
             nextPeriod: natural ? nextPeriod(record, history: history, dates: dates) : nil,
-            lastBleeding: history.events.last.map { L10n.format("Last bleeding: {1}", dates($0.day)) },
+            lastBleeding: record.reading.isComplete
+                ? history.events.last.map { L10n.format("Last bleeding: {1}", dates($0.day)) } : nil,
             todaySymptoms: symptoms(todayLog?.symptoms),
             notice: notice(record),
-            urgent: referral.urgent.flatMap { urgentNotes($0) },
+            urgentTitle: urgent.isEmpty ? nil : L10n.text("Seek care now"),
+            urgent: urgent,
+            discussionTitle: referral.discussion.isEmpty ? nil : L10n.text("Worth discussing with a doctor"),
             discussion: referral.discussion.map { discussionNote($0) }
         )
     }
@@ -192,37 +202,40 @@ public final class CycleModel {
         }
     }
 
-    private func urgentNotes(_ urgent: CycleReferral.Urgent) -> [Note] {
-        let evidence = L10n.format("Evidence: {1}", CycleReferral.evidence.level.displayName)
-        let breastfeeding = L10n.text(
-            "If you are breastfeeding and not pregnant, set your situation to Postpartum or breastfeeding."
+    private var urgentEvidence: String {
+        L10n.format("Evidence: {1}", CycleReferral.evidence.level.displayName)
+    }
+
+    /// Added once, whatever the number of notes that come from the toggle.
+    private var breastfeedingNote: Note {
+        Note(
+            text: L10n.text(
+                "If you are breastfeeding and not pregnant, set your situation to Postpartum or breastfeeding."
+            ),
+            evidence: urgentEvidence
         )
-        var texts: [String]
-        var fromToggle = false
+    }
+
+    private func isFromToggle(_ urgent: CycleReferral.Urgent) -> Bool {
         switch urgent {
-        case .soakingHourly:
-            texts = [L10n.text("You logged soaking a pad or tampon every hour.")]
-        case .faintWithHeavyBleeding:
-            texts = [L10n.text("You logged fainting or dizziness with heavy bleeding.")]
-        case .bleedingInPregnancy(let toggle):
-            fromToggle = toggle
-            texts = [
-                toggle
-                    ? L10n.text("Bleeding was recorded while pregnancy or breastfeeding is on.")
-                    : L10n.text("Bleeding was recorded during pregnancy."),
-            ]
-        case .faintOrPainInPregnancy(let toggle):
-            fromToggle = toggle
-            texts = [
-                toggle
-                    ? L10n.text(
-                        "You logged fainting, dizziness or strong pain while pregnancy or breastfeeding is on."
-                    )
-                    : L10n.text("You logged fainting, dizziness or strong pain during pregnancy."),
-            ]
+        case .bleedingInPregnancy(true), .faintOrPainInPregnancy(true): true
+        default: false
         }
-        if fromToggle { texts.append(breastfeeding) }
-        return texts.map { Note(text: $0, evidence: evidence) }
+    }
+
+    private func urgentNotes(_ urgent: CycleReferral.Urgent) -> [Note] {
+        let text = switch urgent {
+        case .soakingHourly: L10n.text("You logged soaking a pad or tampon every hour.")
+        case .faintWithHeavyBleeding: L10n.text("You logged fainting or dizziness with heavy bleeding.")
+        case .bleedingInPregnancy(false): L10n.text("Bleeding was recorded during pregnancy.")
+        case .bleedingInPregnancy(true):
+            L10n.text("Bleeding was recorded while pregnancy or breastfeeding is on.")
+        case .faintOrPainInPregnancy(false):
+            L10n.text("You logged fainting, dizziness or strong pain during pregnancy.")
+        case .faintOrPainInPregnancy(true):
+            L10n.text("You logged fainting, dizziness or strong pain while pregnancy or breastfeeding is on.")
+        }
+        return [Note(text: text, evidence: urgentEvidence)]
     }
 
     private func discussionNote(_ discussion: CycleReferral.Discussion) -> Note {

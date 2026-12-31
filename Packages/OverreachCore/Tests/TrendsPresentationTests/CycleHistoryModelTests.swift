@@ -35,7 +35,7 @@ struct CycleHistoryModelTests {
         let statistics = try await statistics([periodStart(32), periodStart(4)])
         #expect(statistics.cycles.map(\.days) == [28])
         #expect(statistics.cycles.map(\.bleedingDays) == [1])
-        #expect(statistics.medianCycleLength == "Median cycle: 28 days, from 1 cycles")
+        #expect(statistics.medianCycleLength == "Median cycle: 28 days, from 1 cycle")
         #expect(statistics.rangeHits == nil)
     }
 
@@ -43,7 +43,7 @@ struct CycleHistoryModelTests {
         let symptoms = CycleDayLog(day: cycleDay(2), symptoms: CycleSymptoms(cramps: 3, headache: 0))
         let statistics = try await statistics(threeCycles + [symptoms])
         #expect(statistics.medianCycleLength == "Median cycle: 29 days, from 3 cycles")
-        #expect(statistics.medianBleedingLength == "Median period: 1 days")
+        #expect(statistics.medianBleedingLength == "Median period: 1 day")
         #expect(statistics.rangeHits == "Within the estimated range: 2 of 2 cycles")
         #expect(statistics.regularity == "Regular cycles")
         #expect(statistics.symptoms == [.init(name: "Cramps", days: 1)])

@@ -106,6 +106,8 @@ public final class CycleLogModel {
             }
             isLoaded = true
             errorMessage = nil
+        } catch is CancellationError {
+            return
         } catch {
             errorMessage = L10n.text("Could not load this day's cycle log.")
         }

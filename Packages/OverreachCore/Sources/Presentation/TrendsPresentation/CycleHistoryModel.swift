@@ -93,24 +93,33 @@ public final class CycleHistoryModel {
         // Lengths, hits and regularity describe a natural cycle only.
         let natural = record.isNaturalCycle
         let cycles = natural ? cycles(history) : []
-        let usable = natural ? history.lengths.filter(\.isUsable) : []
+        let usable = natural ? history.recent.filter(\.isUsable) : []
         let usableStarts = Set(usable.map(\.start))
         let score = NextPeriodPrediction.score(history: history, birthYear: record.profile.birthYear)
         let (regularity, reasons) = regularity(record, history: history)
         return Statistics(
             regularity: regularity, regularityReasons: reasons, cycles: cycles,
             medianCycleLength: median(usable.map(\.days)).map {
-                L10n.format("Median cycle: {1} days, from {2} cycles", $0, usable.count)
+                usable.count == 1
+                    ? L10n.format("Median cycle: {1} days, from 1 cycle", $0)
+                    : L10n.format("Median cycle: {1} days, from {2} cycles", $0, usable.count)
             },
             medianBleedingLength: median(cycles.filter { usableStarts.contains($0.id) }.map(\.bleedingDays)).map {
-                L10n.format("Median period: {1} days", $0)
+                $0 == "1" ? L10n.text("Median period: 1 day") : L10n.format("Median period: {1} days", $0)
             },
-            rangeHits: natural && score.scored > 0
-                ? L10n.format("Within the estimated range: {1} of {2} cycles", score.recentHits, score.scored) : nil,
+            rangeHits: natural ? rangeHits(score) : nil,
             symptoms: symptomCounts(history.logs),
             notice: record.reading.isComplete
                 ? nil : L10n.text("Apple Health could not be read, so nothing is estimated from your periods.")
         )
+    }
+
+    private func rangeHits(_ score: NextPeriodPrediction.Score) -> String? {
+        switch score.scored {
+        case 0: nil
+        case 1: L10n.format("Within the estimated range: {1} of 1 cycle", score.recentHits)
+        default: L10n.format("Within the estimated range: {1} of {2} cycles", score.recentHits, score.scored)
+        }
     }
 
     private func cycles(_ history: CycleHistory) -> [Cycle] {

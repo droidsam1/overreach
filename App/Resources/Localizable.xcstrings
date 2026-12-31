@@ -8498,13 +8498,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cólicos"
+            "value": "Dolor menstrual"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cólicas"
+            "value": "Dor menstrual"
           }
         }
       }
@@ -18777,6 +18777,23 @@
         }
       }
     },
+    "Median cycle: {1} days, from 1 cycle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediana del ciclo: {1} días, de 1 ciclo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediana do ciclo: {1} días, de 1 ciclo"
+          }
+        }
+      }
+    },
     "Median cycle: {1} days, from {2} cycles": {
       "extractionState": "manual",
       "localizations": {
@@ -18790,6 +18807,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mediana do ciclo: {1} días, de {2} ciclos"
+          }
+        }
+      }
+    },
+    "Median period: 1 day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediana de la regla: 1 día"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediana da regra: 1 día"
           }
         }
       }
@@ -30829,6 +30863,23 @@
         }
       }
     },
+    "Seek care now": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca atención médica ahora"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca atención médica agora"
+          }
+        }
+      }
+    },
     "Segment": {
       "extractionState": "manual",
       "localizations": {
@@ -41573,6 +41624,23 @@
         }
       }
     },
+    "Within the estimated range: {1} of 1 cycle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro del rango estimado: {1} de 1 ciclo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro do rango estimado: {1} de 1 ciclo"
+          }
+        }
+      }
+    },
     "Within the estimated range: {1} of {2} cycles": {
       "extractionState": "manual",
       "localizations": {
@@ -42011,6 +42079,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Convén revisar"
+          }
+        }
+      }
+    },
+    "Worth discussing with a doctor": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conviene comentarlo con un médico"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convén comentalo cun médico"
           }
         }
       }
