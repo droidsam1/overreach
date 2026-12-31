@@ -11,6 +11,7 @@ extension WeekReplanner {
         public let nextKeyDay: CalendarDay?
         public let nextKeyImpact: ConcurrentFatigue.Verdict
         public let nextKeyAdjacent: Bool
+        public let previousKeyAdjacent: Bool
     }
 
     /// Historical observations of a possible pairing. Planned order and interval remain unknown.
@@ -37,7 +38,7 @@ extension WeekReplanPlan {
         let required = cost.displaced.filter { $0.priority != .optional }
         return [required.count, required.filter { $0.minutes == nil }.count,
                 required.compactMap(\.minutes).reduce(0, +), cost.nextKeyImpact.rawValue,
-                cost.nextKeyAdjacent ? 1 : 0, cost.displaced.count]
+                cost.nextKeyAdjacent || cost.previousKeyAdjacent ? 1 : 0, cost.displaced.count]
     }
 
     func moveCost(
@@ -62,8 +63,18 @@ extension WeekReplanPlan {
             ConcurrentFatigue.compatibility(of: $0, with: [.init(day: target, kind: kind)], calendar: calendar).verdict
         }.max() ?? .compatible
         let adjacent = nextDay == day(1, from: target) && demanding(kind) && next.contains { demanding($0.kind) }
+        let previousRuns = pendingRuns(goal.scheduledRuns).filter {
+            $0.id != id && $0.day == day(-1, from: target) && WeekReplanner.priority(of: $0, goal: goal) == .key
+                && ConcurrentFatigue.isHard($0.purpose)
+        }
+        let previousLifts = pendingStrength().filter {
+            $0.id != id && $0.day == day(-1, from: target) && WeekReplanner.priority(of: $0, goal: goal) == .key
+                && plannedLegDemand($0.routineID) != .none
+        }
+        let previous = demanding(kind) && (!previousRuns.isEmpty || !previousLifts.isEmpty)
         return .init(id: id, target: target, priority: priority, displaced: displaced,
-                     nextKeyDay: nextDay, nextKeyImpact: impact, nextKeyAdjacent: adjacent)
+                     nextKeyDay: nextDay, nextKeyImpact: impact, nextKeyAdjacent: adjacent,
+                     previousKeyAdjacent: previous)
     }
 
     /// Avoid placing two demanding sessions on consecutive days when another feasible slot costs the same.
@@ -71,6 +82,24 @@ extension WeekReplanPlan {
         switch kind {
         case let .run(hard): hard
         case let .strength(legs): legs != .none
+        }
+    }
+
+    /// Re-evaluate the surrounding key sessions after all proposed moves have been placed.
+    func finalizedMoveCosts() -> [WeekReplanner.MoveCost] {
+        moveCosts.map { original in
+            let run = goal.scheduledRuns.first { $0.id == original.id }
+            let lift = goal.scheduledStrength.first { $0.id == original.id }
+            let kind: ConcurrentFatigue.SessionKind = if let run {
+                .run(hard: ConcurrentFatigue.isHard(run.purpose))
+            } else {
+                .strength(legs: plannedLegDemand(lift?.routineID))
+            }
+            let final = moveCost(id: original.id, target: original.target, priority: original.priority, kind: kind)
+            return .init(id: original.id, target: original.target, priority: original.priority,
+                         displaced: original.displaced, nextKeyDay: final.nextKeyDay,
+                         nextKeyImpact: final.nextKeyImpact, nextKeyAdjacent: final.nextKeyAdjacent,
+                         previousKeyAdjacent: final.previousKeyAdjacent)
         }
     }
 
@@ -160,7 +189,7 @@ extension WeekReplanPlan {
                                 priority: WeekReplanner.priority(of: entry, goal: goal), kind: kind)
             cost = .init(id: cost.id, target: cost.target, priority: cost.priority, displaced: [],
                          nextKeyDay: cost.nextKeyDay, nextKeyImpact: cost.nextKeyImpact,
-                         nextKeyAdjacent: cost.nextKeyAdjacent)
+                         nextKeyAdjacent: cost.nextKeyAdjacent, previousKeyAdjacent: cost.previousKeyAdjacent)
             costs.append(cost)
         }
         return best(costs)

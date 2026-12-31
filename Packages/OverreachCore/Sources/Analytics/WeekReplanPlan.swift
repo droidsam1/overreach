@@ -270,7 +270,7 @@ struct WeekReplanPlan {
                             kind: .strength(legs: plannedLegDemand(entry.routineID)))
         moveCosts.append(.init(id: cost.id, target: cost.target, priority: cost.priority, displaced: [],
                                nextKeyDay: cost.nextKeyDay, nextKeyImpact: cost.nextKeyImpact,
-                               nextKeyAdjacent: cost.nextKeyAdjacent))
+                               nextKeyAdjacent: cost.nextKeyAdjacent, previousKeyAdjacent: cost.previousKeyAdjacent))
         let strength = goal.scheduledStrength.map {
             $0.id == entry.id ? PlannedStrength(id: entry.id, day: target, routineID: routine) : $0
         }

@@ -245,7 +245,8 @@ public enum WeekReplanner {
         }
         guard !plan.changes.isEmpty || constrained else { return nil }
         return Proposal(
-            pairingContexts: plan.pairingContexts, moveCosts: plan.moveCosts, effortReviews: plan.effortReviews,
+            pairingContexts: plan.pairingContexts, moveCosts: plan.finalizedMoveCosts(),
+            effortReviews: plan.effortReviews,
             triggers: plan.triggers, changes: plan.changes,
             reasons: plan.reasons, notMadeUp: plan.notMadeUp,
             runs: plan.goal.scheduledRuns, strength: plan.goal.scheduledStrength, pairings: plan.plannedPairings()

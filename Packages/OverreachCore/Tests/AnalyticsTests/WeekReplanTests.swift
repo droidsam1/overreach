@@ -256,8 +256,9 @@ struct WeekReplanTests {
         let proposal = try #require(propose(.init(goal: goal(runs: [intervals], strength: [lift]))))
         #expect(proposal.changes == [
             .moveRun(id: intervals.id, from: day(-1), target: day(1)),
-            .moveStrength(id: lift.id, routineID: legs, from: day(-1), target: day(2)),
+            .moveStrength(id: lift.id, routineID: legs, from: day(-1), target: day(3)),
         ])
+        #expect(proposal.moveCosts.first { $0.id == intervals.id }?.nextKeyDay == day(3))
     }
 
     @Test func noFreeDayLeavesTheSessionMissedAndSaysWhy() {
