@@ -85,3 +85,10 @@ the athlete and setup; the range and loading categories describe the usual setup
 
 These descriptions cannot establish regional hypertrophy, equivalence between exercises or a
 fatigue ranking. Substitution decisions and user-facing explanations remain separate work.
+
+Loading categories describe how external moments change across a repetition. Squat demand
+varies with depth and trunk angle. Hinge and press demands vary with the load's moment arm
+relative to the joints. In a standing dumbbell curl the external elbow moment is largest
+near a horizontal forearm under gravity. Cable row and pushdown demand varies with the
+cable line relative to the joint across the arc; the setup is needed to locate a peak.
+These descriptions do not quantify muscle force or establish a fatigue ranking.

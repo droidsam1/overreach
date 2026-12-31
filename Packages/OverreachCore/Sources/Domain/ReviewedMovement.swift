@@ -6,7 +6,11 @@ public struct ReviewedMovement: Equatable, Sendable {
         case shoulderExtension, scapularRetraction, elbowFlexion }
     public enum Stability: Sendable { case standingFreeLoad, benchSupported, seatedSupported }
     public enum Range: Sendable { case depthDependent, hipHinge, chestToArmExtension, reachToTorso, elbowArc }
-    public enum Loading: Sendable { case gravityDependent, cableDirectionDependent }
+    /// Qualitative changes in external joint demand during a conventional repetition.
+    public enum Loading: Sendable {
+        case depthAndTrunkDependent, hipLeverageDependent, pressLeverageDependent
+        case forearmHorizontalPeak, cableDirectionDependent
+    }
     public let actions: [Action]
     /// Specific regional emphasis cannot be inferred from a catalog label.
     public let region: MuscleGroup?
@@ -33,19 +37,19 @@ extension ExerciseCatalog {
             ("Squat (Barbell)", ReviewedMovement(
                 actions: [.kneeExtension, .hipExtension], region: nil,
                 stability: .standingFreeLoad, range: .depthDependent,
-                loading: .gravityDependent,
+                loading: .depthAndTrunkDependent,
                 basis: "squat-biomechanics"
             )),
             ("Romanian Deadlift (Barbell)", ReviewedMovement(
                 actions: [.hipExtension], region: nil,
                 stability: .standingFreeLoad, range: .hipHinge,
-                loading: .gravityDependent,
+                loading: .hipLeverageDependent,
                 basis: "lifting-biomechanics"
             )),
             ("Bench Press (Barbell)", ReviewedMovement(
                 actions: [.shoulderHorizontalAdduction, .elbowExtension], region: nil,
                 stability: .benchSupported, range: .chestToArmExtension,
-                loading: .gravityDependent,
+                loading: .pressLeverageDependent,
                 basis: "lifting-biomechanics"
             )),
             ("Seated Row (Cable)", ReviewedMovement(
@@ -57,7 +61,7 @@ extension ExerciseCatalog {
             ("Bicep Curl (Dumbbell)", ReviewedMovement(
                 actions: [.elbowFlexion], region: nil,
                 stability: .standingFreeLoad, range: .elbowArc,
-                loading: .gravityDependent,
+                loading: .forearmHorizontalPeak,
                 basis: "joint-actions"
             )),
             ("Triceps Pushdown (Cable - Straight Bar)", ReviewedMovement(
