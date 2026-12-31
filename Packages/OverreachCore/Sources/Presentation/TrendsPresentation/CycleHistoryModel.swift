@@ -27,6 +27,8 @@ public final class CycleHistoryModel {
     public struct Statistics: Equatable, Sendable {
         public let regularity: String?
         public let regularityReasons: [String]
+        /// Shown beside the label; `nil` without one.
+        public let regularityEvidence: String?
         /// Complete cycles, oldest first: the bars.
         public let cycles: [Cycle]
         public let medianCycleLength: String?
@@ -48,6 +50,7 @@ public final class CycleHistoryModel {
     }
 
     public private(set) var state: State = .loading
+    public var disclaimer: String { HealthAdviceText.disclaimer }
 
     private let cycle: any CycleSource
     private let logs: any CycleLogRepository
@@ -97,8 +100,13 @@ public final class CycleHistoryModel {
         let usableStarts = Set(usable.map(\.start))
         let score = NextPeriodPrediction.score(history: history, birthYear: record.profile.birthYear)
         let (regularity, reasons) = regularity(record, history: history)
+        // Only a label is a claim; "appears after…" is not.
+        let labelled = usable.count >= CycleRegularity.minimumLengths && regularity != nil
         return Statistics(
-            regularity: regularity, regularityReasons: reasons, cycles: cycles,
+            regularity: regularity, regularityReasons: reasons,
+            regularityEvidence: labelled
+                ? L10n.format("Evidence: {1}", CycleRegularity.evidence.level.displayName) : nil,
+            cycles: cycles,
             medianCycleLength: median(usable.map(\.days)).map {
                 usable.count == 1
                     ? L10n.format("Median cycle: {1} days, from 1 cycle", $0)
@@ -169,10 +177,16 @@ public final class CycleHistoryModel {
             let referred = !referral.urgent.isEmpty || !referral.discussion.isEmpty
             return (referred ? nil : L10n.text("Regular cycles"), [])
         case .irregular(let reasons):
-            return (L10n.text("Irregular cycles"), reasons.map(text))
+            // Only variation is irregularity: lengths or bleeding out of range are not.
+            let title = reasons.contains(.variableLength)
+                ? L10n.text("Irregular cycles") : L10n.text("Outside the usual range")
+            return (title, reasons.map(text))
         case .notEnoughData:
             let text = record.reading.isComplete
-                ? L10n.format("Regularity appears after {1} complete cycles.", CycleRegularity.minimumLengths) : nil
+                ? L10n.format(
+                    "Regularity appears after {1} complete cycles that are not left out.",
+                    CycleRegularity.minimumLengths
+                ) : nil
             return (text, [])
         case .notApplicable:
             return (nil, [])

@@ -1,0 +1,88 @@
+import Domain
+import Foundation
+import Testing
+@testable import TrendsPresentation
+
+@Suite("Cycle first use")
+@MainActor
+struct CycleSetupModelTests {
+    private let profiles = SetupProfileStore(cycleProfile())
+
+    private func screenModel(_ store: CycleLogStore) -> CycleModel {
+        CycleModel(
+            cycle: LoggedCycleSource(health: MissingHealth(), logs: store), logs: store, profiles: profiles,
+            calendar: cycleCalendar, locale: Locale(identifier: "en_US"),
+            now: { cycleToday.startDate(in: cycleCalendar) }
+        )
+    }
+
+    private func showsFirstUse(_ model: CycleModel) async throws -> Bool {
+        await model.load()
+        guard case .ready(let screen) = model.state else { throw CycleTestFailure() }
+        return screen.showsFirstUse
+    }
+
+    @Test func theLastPeriodStartEndsFirstUse() async throws {
+        let store = CycleLogStore()
+        let screen = screenModel(store)
+        #expect(try await showsFirstUse(screen))
+        let setup = screen.setupModel()
+        await setup.load()
+        setup.knowsLastPeriod = true
+        setup.lastPeriodStart = cycleDay(4).startDate(in: cycleCalendar)
+
+        #expect(await setup.save())
+
+        #expect(await store.stored[cycleDay(4)] == CycleDayLog(day: cycleDay(4), isPeriodStart: true))
+        #expect(try await showsFirstUse(screen) == false)
+        #expect(screen.summary == "Cycle day 5")
+    }
+
+    @Test func nothingIsRecordedFromADefaultDate() async {
+        let store = CycleLogStore()
+        let setup = screenModel(store).setupModel()
+        await setup.load()
+
+        #expect(await setup.save())
+
+        #expect(await store.stored.isEmpty)
+    }
+
+    @Test func aStartDayKeepsItsAnswersAndCountsAsBleeding() async {
+        let store = CycleLogStore([CycleDayLog(day: cycleToday, flow: .noFlow, note: "kept")])
+        let setup = screenModel(store).setupModel()
+        await setup.load()
+        setup.knowsLastPeriod = true
+
+        #expect(await setup.save())
+
+        #expect(await store.stored[cycleToday]
+            == CycleDayLog(day: cycleToday, flow: .unspecified, isPeriodStart: true, note: "kept"))
+    }
+
+    @Test func anotherSituationSavesItAndNoDate() async throws {
+        let store = CycleLogStore()
+        let setup = screenModel(store).setupModel()
+        await setup.load()
+        setup.knowsLastPeriod = true
+        setup.mode = .menopause
+        setup.noPeriodForAYear = true
+        #expect(!setup.asksLastPeriodStart && setup.asksAboutLastPeriod)
+
+        #expect(await setup.save())
+
+        let profile = try await profiles.profile()
+        #expect(profile.cycleTracking == .menopause && profile.noPeriodForAYear == true)
+        #expect(profile.cyclePausePending)
+        #expect(await store.stored.isEmpty)
+    }
+}
+
+private actor SetupProfileStore: ProfileRepository {
+    private var stored: AthleteProfile
+
+    init(_ profile: AthleteProfile) { stored = profile }
+
+    func profile() async throws -> AthleteProfile { stored }
+    func save(_ profile: AthleteProfile) async throws { stored = profile }
+}

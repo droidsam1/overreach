@@ -65,11 +65,9 @@ struct CycleModelTests {
 
     @Test func aPassedRangeIsLateWithoutANewDate() async throws {
         let screen = try await screen([periodStart(68), periodStart(40)])
-        #expect(
-            screen.nextPeriod == .late(
-                title: "Your period is later than the estimate", advice: "If you could be pregnant, consider a test"
-            )
-        )
+        let advice = "If you could be pregnant, consider a test. "
+            + "Seek care now for severe abdominal pain, fainting or pain at the tip of the shoulder."
+        #expect(screen.nextPeriod == .late(title: "Your period is later than the estimate", advice: advice))
         #expect(screen.phase == nil)
         #expect(screen.cycleDay == 41)
     }
@@ -94,7 +92,7 @@ struct CycleModelTests {
     @Test func urgentAndDiscussionNotesComeWithTheirEvidence() async throws {
         let today = CycleDayLog(day: cycleToday, bleedingSigns: [.soakingHourly, .largeClots, .flooding])
         let screen = try await screen([today])
-        #expect(screen.urgent.map(\.text) == ["You logged soaking a pad or tampon every hour."])
+        #expect(screen.urgent.map(\.text) == ["You logged soaking a pad or tampon every hour for several hours."])
         #expect(screen.discussion.map(\.text) == ["You logged more than one sign of heavy bleeding."])
         #expect((screen.urgent + screen.discussion).allSatisfy { $0.evidence.hasPrefix("Evidence: ") })
     }
