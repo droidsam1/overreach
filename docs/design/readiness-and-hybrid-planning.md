@@ -292,6 +292,11 @@ Re-planning the rest of the week after missed sessions, a low-readiness streak o
 spacing rules ([ADR-0057](../adr/0057-adaptive-week-replanning.md)). Today's prompt, Plan's diff and apply/undo are
 [#517](https://github.com/droidsam1/overreach/issues/517).
 
+`WeekReplanner` proposals also carry each same-day run and strength pair, with its acute fatigue apart from what the
+pairing may cost power, maximal strength or size over time
+([`concurrent-training-quality`](../evidence.md#concurrent-training-quality--limited)). No screen shows it yet
+([#1026](https://github.com/droidsam1/overreach/issues/1026)).
+
 ### 9. Research and validate hybrid planning rules before automating plans
 
 - [x] Extend the evidence review with [candidate hybrid planning rules and replay cases](../evidence-readiness-and-hybrid.md#candidate-hybrid-planning-rules)
