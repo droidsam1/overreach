@@ -16,6 +16,8 @@ struct WeekReplanPlan {
     let today: CalendarDay
     let calendar: Calendar
     let settings: Settings
+    var pairingContexts: [WeekReplanner.PairingContext] = []
+    var moveCosts: [WeekReplanner.MoveCost] = []
     var effortReviews: [WeekReplanner.EffortReview] = []
     var triggers: [Trigger] = []
     var changes: [Change] = []
@@ -144,61 +146,10 @@ struct WeekReplanPlan {
 
     // MARK: Targets
 
-    /// The first available day two to seven days after the run, preserving run/run and race spacing and
-    /// requiring compatibility with planned and recorded strength through the shared residual-fatigue model.
-    func moveTarget(for run: PlannedRun, earliest: CalendarDay) -> CalendarDay? {
-        var candidate = goal
-        // A supporting run on the target day gives way, so judge the day without it.
-        let first = max(earliest, day(2, from: run.day))
-        let last = day(7, from: run.day)
-        guard first <= last else { return nil }
-        var current = first
-        while current <= last {
-            defer { current = day(1, from: current) }
-            guard !inputs.unavailableDays.contains(current), clearOfRaces(current, run: run) else { continue }
-            candidate.setRunningSchedule(goal.scheduledRuns.filter {
-                !($0.day == current && WeekReplanner.priority(of: $0, goal: goal) < .key && $0.completion == nil)
-            })
-            // Keep run/run and race spacing; strength compatibility comes from the shared model.
-            candidate.setStrengthSchedule([])
-            if EasyRunAdvisor.canReschedule(run, to: current, goal: candidate, calendar: calendar),
-               ConcurrentFatigue.compatibility(
-                   of: .init(day: current, kind: .run(hard: ConcurrentFatigue.isHard(run.purpose))),
-                   with: fatigueSessions(excluding: run.id, runs: candidate.scheduledRuns), calendar: calendar
-               ).verdict == .compatible {
-                return current
-            }
-        }
-        return nil
-    }
-
     /// With a race ahead, the race is the key session: a moved run stays before it, clear of its last days.
     func clearOfRaces(_ target: CalendarDay, run: PlannedRun) -> Bool {
         let days = run.purpose == .long ? settings.raceLongRunDays : settings.raceQualityDays
         return !races.contains { race in race >= today && target >= day(-days, from: race) }
-    }
-
-    /// The first available, unoccupied strength day with fully compatible residual fatigue.
-    func strengthTarget(for entry: PlannedStrength) -> CalendarDay? {
-        let last = day(settings.missedLookbackDays, from: entry.day)
-        var current = today
-        while current <= last {
-            defer { current = day(1, from: current) }
-            guard !inputs.unavailableDays.contains(current),
-                  !goal.scheduledStrength.contains(where: { $0.id != entry.id && $0.day == current }),
-                  !races.contains(current), !races.contains(day(1, from: current)) else { continue }
-            let doneToday = current == today && inputs.sessions.contains {
-                CalendarDay($0.startedAt, calendar: calendar) == today
-            }
-            guard !doneToday else { continue }
-            if ConcurrentFatigue.compatibility(
-                of: .init(day: current, kind: .strength(legs: plannedLegDemand(entry.routineID))),
-                with: fatigueSessions(excluding: entry.id, runs: goal.scheduledRuns), calendar: calendar
-            ).verdict == .compatible {
-                return current
-            }
-        }
-        return nil
     }
 
     /// Planned loads are unknown (ADR-0060). Missing routine details conservatively count as moderate legs.
@@ -248,6 +199,9 @@ struct WeekReplanPlan {
     // MARK: Changes
 
     mutating func move(_ run: PlannedRun, to target: CalendarDay, reason: Reason) {
+        moveCosts.append(moveCost(id: run.id, target: target,
+                                  priority: WeekReplanner.priority(of: run, goal: goal),
+                                  kind: .run(hard: ConcurrentFatigue.isHard(run.purpose))))
         let raceWeek = races.contains { $0 >= target && $0 <= day(settings.raceLongRunDays, from: target) }
         let replaced = goal.scheduledRuns.first {
             $0.day == target && $0.id != run.id && !$0.isPostponed && $0.completion == nil
@@ -312,6 +266,10 @@ struct WeekReplanPlan {
 
     mutating func moveStrength(_ entry: PlannedStrength, to target: CalendarDay) {
         guard let routine = entry.routineID else { return }
+        let cost = moveCost(id: entry.id, target: target, priority: WeekReplanner.priority(of: entry, goal: goal),
+                            kind: .strength(legs: plannedLegDemand(entry.routineID)))
+        moveCosts.append(.init(id: cost.id, target: cost.target, priority: cost.priority, displaced: [],
+                               nextKeyDay: cost.nextKeyDay, nextKeyImpact: cost.nextKeyImpact))
         let strength = goal.scheduledStrength.map {
             $0.id == entry.id ? PlannedStrength(id: entry.id, day: target, routineID: routine) : $0
         }

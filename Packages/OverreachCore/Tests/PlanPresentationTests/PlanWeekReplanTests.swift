@@ -75,9 +75,10 @@ struct PlanWeekReplanTests {
         #expect(details.requiresEasierChoice)
         #expect(details.disclaimer == HealthAdviceText.disclaimer)
         #expect(details.effortNotes.contains { $0.contains("unknown") })
-        #expect(details.effortNotes.contains { $0.contains("15 min") })
+        #expect(!details.effortNotes.contains { $0.contains("15 min") })
         await model.applyEasierWeekReplan(details)
         #expect(model.profile.goal?.scheduledRuns.first { $0.id == intervals.id }?.purpose == .easy)
+        #expect(model.profile.goal?.scheduledRuns.first { $0.id == intervals.id }?.day == day(1))
         #expect(model.profile.goal?.scheduledRuns.first { $0.id == race.id } == race)
     }
 

@@ -53,7 +53,8 @@ struct WeekReplanTests {
         let intervals = run(-1, .intervals)
         let easy = run(1, .easy, minutes: 30)
         let long = run(3, .long, minutes: 90)
-        let proposal = try #require(propose(.init(goal: goal(runs: [intervals, easy, long]))))
+        let proposal = try #require(propose(.init(goal: goal(runs: [intervals, easy, long]),
+                                                     unavailableDays: [day(5), day(6)])))
         #expect(proposal.changes == [
             .postponeRun(id: easy.id, day: day(1)),
             .moveRun(id: intervals.id, from: day(-1), target: day(1)),
@@ -146,7 +147,7 @@ struct WeekReplanTests {
         let previous = recording(-10)
         var inputs = WeekReplanner.Inputs(
             goal: goal(runs: [intervals, easy, race]), recordedRuns: [previous],
-            unavailableDays: [day(2), day(3)]
+            unavailableDays: [day(1), day(2), day(3)]
         )
         let proposal = try #require(propose(inputs))
         let review = try #require(proposal.effortReviews.first)
@@ -170,7 +171,8 @@ struct WeekReplanTests {
     @Test func normalWeekKeepsKeyMoveAndReportsReplacementDose() throws {
         let intervals = run(-1, .intervals, minutes: 45)
         let easy = run(1, .easy, minutes: 30)
-        let proposal = try #require(propose(.init(goal: goal(runs: [intervals, easy]))))
+        let proposal = try #require(propose(.init(goal: goal(runs: [intervals, easy]),
+                                                     unavailableDays: Set((2...6).map(day)))))
         #expect(!proposal.requiresEasierChoice)
         #expect(proposal.effortReviews.first?.minuteDifference == 15)
         #expect(proposal.runs.first { $0.id == intervals.id }?.purpose == .intervals)
