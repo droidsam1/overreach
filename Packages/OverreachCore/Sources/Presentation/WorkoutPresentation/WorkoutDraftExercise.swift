@@ -19,6 +19,7 @@ public struct DraftSet: Identifiable, Hashable, Codable, Sendable {
     /// A suggested warm-up set: saved as a warm-up, so it never counts for progress or volume.
     public let isWarmUp: Bool
     public var isSkipped: Bool?
+    public var differentExecutionStandard: Bool?
     var completedAt: Date?
     var prescriptionIndex: Int?
     var completionOrder: Int?

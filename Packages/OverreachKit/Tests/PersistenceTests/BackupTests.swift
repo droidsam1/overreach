@@ -52,6 +52,27 @@ struct BackupServiceTests {
         #expect(!profile.cyclePausePending && profile.cyclePausedUntil == nil)
     }
 
+    @Test func restoresExecutionStandardIntoSwiftData() async throws {
+        let session = StrengthSession(name: "Legs", startedAt: .now, entries: [
+            ExerciseEntry(exerciseID: custom.id, sets: [
+                WorkoutSet(weightKg: 100, reps: 5, differentExecutionStandard: true),
+                WorkoutSet(weightKg: 90, reps: 6, differentExecutionStandard: false),
+                WorkoutSet(weightKg: 80, reps: 7)
+            ])
+        ])
+        let source = InMemoryStore(exercises: [custom])
+        await source.save(session)
+        let data = try await makeService(store: source, destination: MemoryDestination()).exportData(now: .now)
+        let target = SwiftDataStore.make(container: try PersistenceContainer.make(inMemory: true))
+        let service = RepositoryBackupService(
+            workouts: target, exercises: target, checkIns: target, profiles: target, progression: target,
+            routines: target, cycleLogs: target, destination: MemoryDestination()
+        )
+        _ = try await service.restore(from: data)
+        let restored = try await target.sessions(from: .distantPast, to: .distantFuture)
+        #expect(restored == [session])
+    }
+
     @Test func restoresStrengthAssignmentFromVersionNine() async throws {
         let data = Data("""
         {"formatVersion":9,"createdAt":0,"profile":{"goal":{"kind":"hybrid","priorityLifts":[],

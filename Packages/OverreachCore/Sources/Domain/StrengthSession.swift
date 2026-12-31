@@ -15,6 +15,8 @@ public struct WorkoutSet: Identifiable, Hashable, Codable, Sendable {
     public var durationSeconds: Double?
     public var distanceMeters: Double?
     public var completedAt: Date?
+    /// Athlete report that this set used a different range or technique. Nil means unspecified.
+    public var differentExecutionStandard: Bool?
 
     public init(
         id: UUID = UUID(),
@@ -24,7 +26,8 @@ public struct WorkoutSet: Identifiable, Hashable, Codable, Sendable {
         rpe: Double? = nil,
         durationSeconds: Double? = nil,
         distanceMeters: Double? = nil,
-        completedAt: Date? = nil
+        completedAt: Date? = nil,
+        differentExecutionStandard: Bool? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -34,6 +37,7 @@ public struct WorkoutSet: Identifiable, Hashable, Codable, Sendable {
         self.durationSeconds = durationSeconds
         self.distanceMeters = distanceMeters
         self.completedAt = completedAt
+        self.differentExecutionStandard = differentExecutionStandard
     }
 
     /// Whether the set counts towards training volume (everything except warm-ups).

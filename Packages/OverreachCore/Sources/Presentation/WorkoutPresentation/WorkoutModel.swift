@@ -230,7 +230,7 @@ public final class WorkoutModel {
                 WorkoutSet(
                     id: set.id, kind: set.isWarmUp ? .warmup : .working, weightKg: set.weightKg, reps: set.reps, rpe: set.rpe,
                     durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters,
-                    completedAt: set.completedAt ?? now
+                    completedAt: set.completedAt ?? now, differentExecutionStandard: set.differentExecutionStandard
                 )
             }
             return done.isEmpty ? nil : ExerciseEntry(
