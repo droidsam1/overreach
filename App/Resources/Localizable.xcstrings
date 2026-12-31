@@ -7778,6 +7778,23 @@
         }
       }
     },
+    "Could not delete your cycle data. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron borrar tus datos del ciclo. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puideron borrar os teus datos do ciclo. Téntao de novo."
+          }
+        }
+      }
+    },
     "Could not export your data.": {
       "extractionState": "manual",
       "localizations": {
@@ -9899,6 +9916,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminar"
+          }
+        }
+      }
+    },
+    "Delete all": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo"
+          }
+        }
+      }
+    },
+    "Delete all cycle data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todos los datos del ciclo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todos os datos do ciclo"
+          }
+        }
+      }
+    },
+    "Delete all cycle data?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Borrar todos los datos del ciclo?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todos os datos do ciclo?"
           }
         }
       }
@@ -12330,6 +12398,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tempo estimado preto do comezo"
+          }
+        }
+      }
+    },
+    "Every day of your cycle log in Overreach is deleted. Apple Health, your settings and existing backups are not changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borran todos los días de tu registro del ciclo en Overreach. Apple Salud, tus ajustes y las copias de seguridad existentes no cambian."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bórranse todos os días do teu rexistro do ciclo en Overreach. Apple Saúde, os teus axustes e as copias de seguranza existentes non cambian."
           }
         }
       }

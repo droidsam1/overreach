@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   range, a daily log and a short first set-up. It works without Apple Health (#1130, #1141, #1142).
 - The Cycle screen opens a month calendar, with logged periods filled and the predicted range outlined, where you can
   tap a day to log or correct it, and a history of cycle lengths, medians and symptom counts (#1121, #1158).
+- The cycle log can delete all cycle data after a confirmation. Apple Health, settings and existing backups are not
+  changed (#1163).
 - After a positive LH test, the Cycle screen says which days are likely or may have been fertile, and the calendar
   marks them with a dotted circle and an F. It is not contraception and no day is shown as safe (#1148).
 - Cycle tracking can be set to Pregnancy or to Postpartum or breastfeeding, which give no phase estimate, and
