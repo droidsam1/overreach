@@ -2,8 +2,8 @@ import Domain
 import Foundation
 
 extension ReadinessRules {
+    // swiftlint:disable cyclomatic_complexity
     /// A representative source from the evidence register for the reason, shared by Today and reports.
-    // swiftlint:disable:next cyclomatic_complexity
     public static func evidenceURL(for reason: ReadinessReason) -> URL? {
         let address: String
         switch reason {
@@ -26,4 +26,5 @@ extension ReadinessRules {
         }
         return URL(string: address)
     }
+    // swiftlint:enable cyclomatic_complexity
 }
