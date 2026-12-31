@@ -5,13 +5,14 @@ import Foundation
 ///
 /// The app uses `SwiftDataStore` (ADR-0004); this one keeps previews and tests fast and dependency-free.
 public actor InMemoryStore: WorkoutRepository, ExerciseRepository, CheckInRepository, ProfileRepository,
-    ProgressionSettingsRepository, RoutineRepository {
+    ProgressionSettingsRepository, RoutineRepository, CycleLogRepository {
     private var sessionsByID: [UUID: StrengthSession]
     private var exercisesByID: [UUID: Exercise]
     private var checkInsByDay: [CalendarDay: CheckIn]
     private var storedProfile: AthleteProfile
     private var progressionByExercise: [UUID: ProgressionSettings] = [:]
     private var routinesByID: [UUID: Routine]
+    private var cycleLogsByDay: [CalendarDay: CycleDayLog] = [:]
 
     public init(
         exercises: [Exercise] = [], sessions: [StrengthSession] = [], checkIns: [CheckIn] = [],
@@ -74,6 +75,26 @@ public actor InMemoryStore: WorkoutRepository, ExerciseRepository, CheckInReposi
 
     public func save(_ checkIn: CheckIn) {
         checkInsByDay[checkIn.day] = checkIn
+    }
+
+    // MARK: CycleLogRepository
+
+    public func cycleLogs(in range: ClosedRange<CalendarDay>) -> [CycleDayLog] {
+        cycleLogsByDay.values
+            .filter { range.contains($0.day) }
+            .sorted { $0.day < $1.day }
+    }
+
+    public func save(_ log: CycleDayLog) {
+        cycleLogsByDay[log.day] = log
+    }
+
+    public func deleteCycleLog(on day: CalendarDay) {
+        cycleLogsByDay[day] = nil
+    }
+
+    public func deleteAllCycleLogs() {
+        cycleLogsByDay = [:]
     }
 
     // MARK: ProfileRepository

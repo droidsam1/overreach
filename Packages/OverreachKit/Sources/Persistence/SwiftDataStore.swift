@@ -78,9 +78,9 @@ final class RoutineRecord {
 // MARK: - Container
 
 public enum PersistenceContainer {
-    /// The SwiftData container for the app. `inMemory` is for tests and previews.
+    /// The SwiftData container for the app. `inMemory` is for tests and previews, `url` for tests on a real file.
     /// CloudKit stays off until the paid developer account (phase 4); turning it on is a configuration change.
-    public static func make(inMemory: Bool = false) throws -> ModelContainer {
+    public static func make(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer {
         let schema = Schema([
             SessionRecord.self,
             ExerciseRecord.self,
@@ -88,12 +88,13 @@ public enum PersistenceContainer {
             ProfileRecord.self,
             ProgressionSettingsRecord.self,
             RoutineRecord.self,
+            CycleLogRecord.self,
         ])
-        let configuration = ModelConfiguration(
-            schema: schema,
-            isStoredInMemoryOnly: inMemory,
-            cloudKitDatabase: .none
-        )
+        let configuration = if let url {
+            ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
+        } else {
+            ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
+        }
         return try ModelContainer(for: schema, configurations: [configuration])
     }
 }

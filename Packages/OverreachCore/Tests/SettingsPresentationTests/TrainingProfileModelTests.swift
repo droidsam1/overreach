@@ -81,4 +81,53 @@ struct TrainingProfileModelTests {
         #expect(model.errorMessage == nil)
         #expect(try await store.profile().walkingRoutine == WalkingRoutine())
     }
+
+    @Test func menopauseAsksAboutTheLastPeriodAndSavesTheAnswer() async throws {
+        let store = TestStore()
+        let model = TrainingProfileModel(profiles: store)
+        await model.load()
+        #expect(!model.asksAboutLastPeriod)
+        model.cycleTracking = .menopause
+        #expect(model.asksAboutLastPeriod)
+        model.noPeriodForAYear = true
+        #expect(await model.save())
+        #expect(try await store.profile().noPeriodForAYear == true)
+
+        model.sex = .male
+        #expect(!model.asksAboutLastPeriod)
+    }
+
+    @Test func onlyMaleHidesAndTurnsOffCycleTracking() async throws {
+        let store = TestStore()
+        try await store.save(AthleteProfile(sex: .female, cycleTracking: .naturalCycle))
+        let model = TrainingProfileModel(profiles: store)
+        await model.load()
+
+        model.sex = .unspecified
+        #expect(model.showsCycleTracking && model.cycleTracking == .naturalCycle)
+        #expect(await model.save())
+        #expect(try await store.profile().cycleTracking == .naturalCycle)
+
+        model.sex = .male
+        #expect(!model.showsCycleTracking && model.cycleTracking == .off)
+    }
+
+    @Test func theBirthYearIsOptionalSavedAndEditableWithoutReplacingOtherFields() async throws {
+        let store = TestStore()
+        try await store.save(AthleteProfile(sex: .female, goal: TrainingGoal(kind: .hybrid)))
+        let model = TrainingProfileModel(profiles: store, currentYear: 2026)
+        await model.load()
+        #expect(model.birthYear == nil)
+        #expect(model.birthYearOptions.first == 2026 && model.birthYearOptions.last == 1926)
+
+        // The screen is dismissed after saving, so each edit uses a new model.
+        for year in [1990, 1991, nil] {
+            let editor = TrainingProfileModel(profiles: store, currentYear: 2026)
+            await editor.load()
+            editor.birthYear = year
+            #expect(await editor.save())
+            let saved = try await store.profile()
+            #expect(saved.birthYear == year && saved.sex == .female && saved.goal?.kind == .hybrid)
+        }
+    }
 }

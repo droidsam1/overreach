@@ -73,10 +73,23 @@ public struct TrainingProfileView: View {
                 }
             }
             if model.showsCycleTracking {
+                Picker("Birth year", selection: $model.birthYear) {
+                    Text("Not provided").tag(Int?.none)
+                    ForEach(model.birthYearOptions, id: \.self) { year in
+                        Text(verbatim: String(year)).tag(Int?.some(year))
+                    }
+                }
                 Picker("Cycle tracking", selection: $model.cycleTracking) {
                     ForEach(model.cycleOptions) { option in
                         Text(option.name).tag(option.value)
                     }
+                }
+            }
+            if model.asksAboutLastPeriod {
+                Picker("Was your last period more than 12 months ago?", selection: $model.noPeriodForAYear) {
+                    Text("Not provided").tag(Bool?.none)
+                    Text("Yes").tag(Bool?.some(true))
+                    Text("No").tag(Bool?.some(false))
                 }
             }
         } header: {

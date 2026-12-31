@@ -3936,6 +3936,23 @@
         }
       }
     },
+    "Birth year": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Año de nacimiento"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano de nacemento"
+          }
+        }
+      }
+    },
     "Block week {1} · {2}–{3}": {
       "extractionState": "manual",
       "localizations": {
@@ -15326,6 +15343,23 @@
         }
       }
     },
+    "It stays on your device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se queda en tu dispositivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queda no teu dispositivo."
+          }
+        }
+      }
+    },
     "It takes a few seconds. You can keep this screen open.": {
       "extractionState": "manual",
       "localizations": {
@@ -24199,6 +24233,23 @@
         }
       }
     },
+    "Postpartum or breastfeeding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posparto o lactancia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posparto ou lactación"
+          }
+        }
+      }
+    },
     "Postpone hard sessions": {
       "extractionState": "manual",
       "localizations": {
@@ -24331,6 +24382,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prefiro non dicilo"
+          }
+        }
+      }
+    },
+    "Pregnancy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embarazo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embarazo"
           }
         }
       }
@@ -39206,6 +39274,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resultouche útil?"
+          }
+        }
+      }
+    },
+    "Was your last period more than 12 months ago?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tu última regla fue hace más de 12 meses?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa última regra foi hai máis de 12 meses?"
           }
         }
       }
