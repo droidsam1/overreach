@@ -96,12 +96,13 @@ public enum CycleContrasts {
                 set.rpe.flatMap { (1...10).contains($0) ? $0 : nil }
             },
             .reps: lifting(loaded, calendar: calendar) { set in set.reps.map(Double.init) },
-            .runHeartRate: runHeartRate(runs, excluding: excluded, calendar: calendar)
+            .runHeartRate: runHeartRate(asRecorded(runs, in: record.runs), excluding: excluded, calendar: calendar)
         ]
     }
 
-    /// Contrasts of one outcome, oldest first. Only complete cycles usable for prediction, in a natural cycle that
-    /// is not paused, with at least one observation on each side. Bleeding days are on neither side.
+    /// Contrasts of one outcome, oldest first. Only complete cycles without a probably missed log at any age, in a
+    /// natural cycle that is not paused, with at least one observation on each side. Bleeding days are on neither
+    /// side.
     public static func contrasts(
         of observations: [Observation], history: CycleHistory, mode: CycleTrackingMode,
         pregnancyOrBreastfeeding: Bool = false, calendar: Calendar = .current
@@ -109,7 +110,7 @@ public enum CycleContrasts {
         guard mode == .naturalCycle, !pregnancyOrBreastfeeding else { return [] }
         let bleeding = Set(history.events.map(\.day))
         let counted = observations.filter { !bleeding.contains($0.day) }
-        return history.lengths.filter(\.isUsable).compactMap { cycle in
+        return history.patternLengths.filter(\.isUsable).compactMap { cycle in
             let windowStart = cycle.end.adding(days: -windowDays, calendar: calendar)
             var inside: [Double] = []
             var outside: [Double] = []
@@ -126,6 +127,14 @@ public enum CycleContrasts {
                 insideCount: inside.count, outsideCount: outside.count
             )
         }
+    }
+
+    /// Each kept run as its own source recorded it, without values filled from the dropped copy: heart rate and
+    /// distance from different devices are never pooled.
+    private static func asRecorded(_ kept: [RunActivity], in all: [RunActivity]) -> [RunActivity] {
+        let identity = RunningRecoveryComparison.identity
+        let own = Dictionary(all.map { (identity($0), $0) }, uniquingKeysWith: { first, _ in first })
+        return kept.compactMap { own[identity($0)] }
     }
 
     /// Sick days, warning signs, reported pain, travel, unusual stress and competition days.
@@ -232,5 +241,20 @@ public enum CycleContrasts {
 
     private static func mean(_ values: [Double]) -> Double {
         values.reduce(0, +) / Double(values.count)
+    }
+}
+
+extension CycleHistory {
+    /// Every length flagged for a probably missed log, not only the latest ones: patterns read all cycles. The
+    /// latest keep the flag the cycle screen asks about; an older one is compared with its own neighbours, up to
+    /// three before it, in a window of `recentCycles` lengths.
+    var patternLengths: [Length] {
+        var result = lengths
+        for index in 0..<max(0, lengths.count - Self.recentCycles) {
+            let start = max(0, index - Self.recentCycles / 2)
+            let neighbourhood = Array(lengths[start..<start + Self.recentCycles])
+            result[index].isProbablyMissedLog = Self.flagged(neighbourhood)[index - start].isProbablyMissedLog
+        }
+        return result
     }
 }

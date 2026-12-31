@@ -97,6 +97,39 @@ struct CycleContrastsTests {
         #expect(contrasts([observation(-30, 1), observation(-8, 2)], history: long).isEmpty)
     }
 
+    @Test("a missed period stays out however old the cycle is", arguments: [5, 6, 12])
+    func oldMissedLog(later: Int) {
+        let lengths = [28, 56] + Array(repeating: 28, count: later)
+        let old = CycleFixture.history(lengths)
+        let start = CycleFixture.starts(lengths, lastStart: -5)[1]
+        let values = [observation(start + 10, 1), observation(start + 54, 2)]
+        #expect(contrasts(values, history: old).isEmpty)
+        #expect(old.lengths.filter(\.isProbablyMissedLog).count == (later < CycleHistory.recentCycles ? 1 : 0))
+    }
+
+    @Test("an old long cycle answered as real counts, one answered as a missed log does not")
+    func oldAnswers() {
+        let lengths = [28, 56] + Array(repeating: 28, count: 6)
+        let starts = CycleFixture.starts(lengths, lastStart: -5)
+        let values = [observation(starts[1] + 10, 1), observation(starts[1] + 54, 2)]
+        let answered = { (answer: LongCycleAnswer) in
+            let log = CycleDayLog(day: CycleFixture.day(starts[2]), longCycle: answer)
+            return CycleFixture.history(lengths, logs: [log])
+        }
+        #expect(contrasts(values, history: answered(.realCycle)).map(\.value) == [1])
+        #expect(contrasts(values, history: answered(.missedLog)).isEmpty)
+    }
+
+    @Test("a heart rate filled from another device's copy is not pooled")
+    func filledHeartRate() {
+        var bare = run(-20)
+        bare.averageHeartRate = nil
+        let record = CycleContrasts.Record(runs: [
+            bare, run(-20, heartRate: 170, source: .appleHealth), run(-18), run(-16)
+        ])
+        #expect(observations(record, .runHeartRate).map(\.id) == ["garmin-18", "garmin-16"])
+    }
+
     @Test("effort and reps are compared at identical loads with 3 sessions, against their mean")
     func liftingValues() {
         let record = CycleContrasts.Record(sessions: [
