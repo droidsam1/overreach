@@ -7,23 +7,56 @@ public enum ExerciseSubstitution {
         public let tier: Tier
         public let changesEmphasis: Bool
         public let isReviewedPair: Bool
+        public let review: Review?
         public let evidence: EvidenceReference
     }
 
+    public enum Review: String, CaseIterable, Sendable {
+        case benchPushUp, squatLegPress, rdlDumbbell, cableInclineRow, curlIncline
+    }
+
+    private struct Pair {
+        let review: Review
+        let original: String
+        let substitute: String
+    }
+
+    private static let pairs: [Pair] = [
+        .init(review: .benchPushUp, original: "Bench Press (Barbell)", substitute: "Push Up"),
+        .init(review: .squatLegPress, original: "Squat (Barbell)", substitute: "Leg Press"),
+        .init(review: .rdlDumbbell, original: "Romanian Deadlift (Barbell)",
+              substitute: "Romanian Deadlift (Dumbbell)"),
+        .init(review: .cableInclineRow, original: "Seated Row (Cable)", substitute: "Incline Row (Dumbbell)"),
+        .init(review: .curlIncline, original: "Bicep Curl (Dumbbell)", substitute: "Incline Curl (Dumbbell)")
+    ]
+
+    private static func matches(_ exercise: Exercise, name: String) -> Bool {
+        guard !exercise.isCustom, exercise.name == name,
+              let builtIn = ExerciseCatalog.builtIn.first(where: { $0.id == exercise.id }) else { return false }
+        return builtIn.name == name && exercise.name == builtIn.name
+            && exercise.primaryMuscles == builtIn.primaryMuscles
+            && exercise.secondaryMuscles == builtIn.secondaryMuscles
+            && exercise.equipment == builtIn.equipment && exercise.movementPattern == builtIn.movementPattern
+    }
+
     public static func assess(
-        original: Exercise, substitute: Exercise, confirmedFocus: TrainingFocus?, feasibleDose: Bool
+        original: Exercise, substitute: Exercise, confirmedFocus: TrainingFocus?, feasibleDose: Bool,
+        painRestricted: Bool = false
     ) -> Assessment {
-        let bench = ExerciseCatalog.builtIn.first { $0.name == "Bench Press (Barbell)" }
-        let pushUp = ExerciseCatalog.builtIn.first { $0.name == "Push Up" }
-        let reviewed = original == bench && substitute == pushUp
-            && !original.isCustom && !substitute.isCustom
-            && original.primaryMuscles == [.chest] && substitute.primaryMuscles == [.chest]
-        let related = original.movementPattern != nil && original.movementPattern == substitute.movementPattern
-        let preserves = reviewed && confirmedFocus == .hypertrophy && feasibleDose
+        let review = pairs.first {
+            matches(original, name: $0.original) && matches(substitute, name: $0.substitute)
+        }?.review
+        let reverse = pairs.contains {
+            matches(original, name: $0.substitute) && matches(substitute, name: $0.original)
+        }
+        let related = reverse || (original.movementPattern != nil
+            && original.movementPattern == substitute.movementPattern)
+        let preserves = review != nil && confirmedFocus == .hypertrophy && feasibleDose && !painRestricted
         return Assessment(
-            tier: preserves ? .keepsGoal : (reviewed || related ? .variation : .other),
-            changesEmphasis: original.primaryMuscles != substitute.primaryMuscles, isReviewedPair: reviewed,
-            evidence: EvidenceReference(key: "exercise-substitution", level: reviewed ? .moderate : .heuristic)
+            tier: painRestricted ? .other : (preserves ? .keepsGoal : (review != nil || related ? .variation : .other)),
+            changesEmphasis: original.primaryMuscles != substitute.primaryMuscles || review == .curlIncline,
+            isReviewedPair: review != nil, review: review,
+            evidence: EvidenceReference(key: "exercise-substitution", level: review != nil ? .moderate : .heuristic)
         )
     }
 

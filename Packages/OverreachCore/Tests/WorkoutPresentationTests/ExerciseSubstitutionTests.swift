@@ -169,4 +169,16 @@ struct ExerciseSubstitutionTests {
         #expect(model.applySubstitution(fresh, load: "17.5", difficulty: ""))
         #expect(model.exercises[0].workingSets.allSatisfy { $0.weightKg == 17.5 })
     }
+
+    @Test func substitutionCannotRaiseTheSessionEffortCap() async throws {
+        let dumbbell = try #require(ExerciseCatalog.builtIn.first { $0.name == "Bench Press (Dumbbell)" })
+        let model = model(TestStore(exercises: [bench, dumbbell]))
+        await model.start(Routine(name: "Push", exerciseIDs: [bench.id]), rotationRPECap: 6)
+        let original = try #require(model.exercises.first)
+        let preview = try #require(await model.substitutionPreview(
+            for: original.id, substitute: dumbbell, focus: .hypertrophy, feasible: true
+        ))
+        let edited = preview.edited(load: "10", unit: .kilograms, reps: 10, rpe: 9)
+        #expect(edited.replacement.target.sets.allSatisfy { $0.targetRPE <= 6 })
+    }
 }

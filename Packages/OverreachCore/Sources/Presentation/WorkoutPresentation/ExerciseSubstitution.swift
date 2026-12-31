@@ -27,14 +27,16 @@ public struct SubstitutionPreview {
     public let replacement: DraftExercise
     public let basis: String
     public let explanation: String
+    public var maximumRPE: Double?
 }
 
 extension WorkoutModel {
     public func substitutionChoices(
-        for original: DraftExercise, query: String, focus: TrainingFocus?, feasible: Bool
+        for original: DraftExercise, query: String, focus: TrainingFocus?, feasible: Bool,
+        restricted: Set<UUID> = []
     ) -> [SubstitutionChoice] {
         Exercise.byDisplayName(SearchText.filter(catalog, by: query))
-            .filter { $0.id != original.exercise.id }
+            .filter { $0.id != original.exercise.id && !restricted.contains($0.id) }
             .map { candidate in
                 let result = ExerciseSubstitution.assess(
                     original: original.exercise, substitute: candidate,
@@ -42,13 +44,31 @@ extension WorkoutModel {
                     feasibleDose: feasible && permitsSubstitutionDose(original)
                 )
                 let explanation: String
-                if result.tier == .keepsGoal {
-                    explanation = L10n.text(
-                        "Trains chest and triceps. Chest growth goal retained with suitable difficulty."
-                    )
-                } else if result.isReviewedPair && (focus == .strength || focus == .mixed
-                    || priorityStrengthLifts.contains(original.exercise.id)) {
-                    explanation = L10n.text("Trains chest and triceps. Changes the barbell strength goal.")
+                if let review = result.review {
+                    let detail: String
+                    switch review {
+                    case .benchPushUp:
+                        detail = result.tier == .keepsGoal
+                            ? L10n.text(
+                                "Trains chest and triceps. Chest growth goal retained with suitable difficulty."
+                            )
+                            : L10n.text(
+                                "Trains chest and triceps. Changes the barbell strength goal."
+                            )
+                    case .squatLegPress:
+                        detail = L10n.text("Trains knee extensors. Back support changes trunk demand and hip emphasis.")
+                    case .rdlDumbbell:
+                        detail = L10n.text("Trains hamstrings and glutes. Grip and available load can limit the hinge.")
+                    case .cableInclineRow:
+                        detail = L10n.text(
+                            "Trains the upper back. Chest support and gravity change stability and loading."
+                        )
+                    case .curlIncline:
+                        detail = L10n.text("Trains elbow flexors. Shoulder position changes muscle length and loading.")
+                    }
+                    let qualifier = result.tier == .keepsGoal
+                        ? "" : " " + L10n.text("Goal preservation is unconfirmed.")
+                    explanation = detail + qualifier
                 } else if result.tier == .other {
                     explanation = L10n.text("Goal preservation is unconfirmed.")
                 } else if result.changesEmphasis {
@@ -104,7 +124,7 @@ extension SubstitutionPreview {
         for index in edited.target.sets.indices {
             edited.target.sets[index].weightKg = weight
             edited.target.sets[index].reps = max(1, min(30, reps))
-            edited.target.sets[index].targetRPE = max(5, min(9, rpe))
+            edited.target.sets[index].targetRPE = min(max(5, min(9, rpe)), maximumRPE ?? 9)
         }
         for index in edited.sets.indices {
             edited.sets[index].weightKg = weight
@@ -112,7 +132,8 @@ extension SubstitutionPreview {
         }
         let explanation = reps < 5 || rpe < 7
             ? L10n.text("Goal preservation is unconfirmed.") : explanation
-        return SubstitutionPreview(original: original, replacement: edited, basis: basis, explanation: explanation)
+        return SubstitutionPreview(original: original, replacement: edited, basis: basis,
+                                   explanation: explanation, maximumRPE: maximumRPE)
     }
 
     public var startingReps: Int { replacement.workingSets.first?.reps ?? 8 }

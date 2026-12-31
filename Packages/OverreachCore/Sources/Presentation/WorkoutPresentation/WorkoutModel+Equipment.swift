@@ -37,7 +37,9 @@ extension WorkoutModel {
                 : L10n.text(
                     "First-set calibration: choose a conservative load or difficulty, then adjust reps and effort."
                 ),
-            explanation: choice?.explanation ?? L10n.text("Goal preservation is unconfirmed.")
+            explanation: choice?.explanation ?? L10n.text("Goal preservation is unconfirmed."),
+            maximumRPE: [rotationRPECap, sessionDose.deload?.maximumRPE]
+                .compactMap { $0 }.min()
         )
     }
 
@@ -51,6 +53,9 @@ extension WorkoutModel {
         guard preview.canApply(load: load, difficulty: difficulty), bodyweight || weight != nil else {
             return false
         }
+        if preview.maximumRPE != nil, let weight,
+           let maximum = preview.replacement.target.sets.compactMap(\.weightKg).min(),
+           weight > maximum { return false }
         pairs.removeAll { $0.contains(preview.original.exercise.id) }
         rest.stop()
         for position in replacement.sets.indices { replacement.sets[position].weightKg = weight }
