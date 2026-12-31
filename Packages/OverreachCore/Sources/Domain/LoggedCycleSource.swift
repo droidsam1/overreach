@@ -33,17 +33,35 @@ public struct LoggedCycleSource: CycleSource {
         self.logs = logs
     }
 
-    /// When Health fails, the logged events are still returned. With none of them, the Health error is thrown: an
-    /// unread source must not look like a confirmed absence of bleeding to the referral rules.
+    /// When a Health read fails, the logged events are still returned. With none of them, the Health error is thrown:
+    /// an unread source must not look like a confirmed absence of bleeding.
     public func menstrualEvents(in range: ClosedRange<CalendarDay>) async throws -> [MenstrualEvent] {
+        let (reading, failure) = try await read(in: range)
+        if let failure, reading.events.isEmpty { throw failure }
+        return reading.events
+    }
+
+    /// Without Health on this install the log is the whole picture; after a failed read it is incomplete.
+    public func cycleReading(in range: ClosedRange<CalendarDay>) async throws -> CycleReading {
+        try await read(in: range).reading
+    }
+
+    private func read(
+        in range: ClosedRange<CalendarDay>
+    ) async throws -> (reading: CycleReading, failure: (any Error)?) {
         let logged = try await logs.cycleLogs(in: range)
+        var events: [MenstrualEvent] = []
+        var failure: (any Error)?
         do {
-            let read = try await health?.menstrualEvents(in: range) ?? []
-            return CycleLogMerge.events(health: read, logs: logged)
+            events = try await health?.menstrualEvents(in: range) ?? []
+        } catch is CycleSourceUnavailable {
+            // Nothing to miss: the log is used as it is.
+        } catch let error as CancellationError {
+            throw error
         } catch {
-            let manual = CycleLogMerge.events(health: [], logs: logged)
-            guard !manual.isEmpty else { throw error }
-            return manual
+            failure = error
         }
+        let merged = CycleLogMerge.events(health: events, logs: logged)
+        return (CycleReading(events: merged, isComplete: failure == nil), failure)
     }
 }

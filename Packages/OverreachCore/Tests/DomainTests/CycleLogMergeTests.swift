@@ -4,9 +4,11 @@ import Testing
 private struct HealthStub: CycleSource {
     var events: [MenstrualEvent] = []
     var fails = false
+    var unavailable = false
     struct Unreadable: Error {}
 
     func menstrualEvents(in range: ClosedRange<CalendarDay>) async throws -> [MenstrualEvent] {
+        if unavailable { throw CycleSourceUnavailable() }
         if fails { throw Unreadable() }
         return events.filter { range.contains($0.day) }
     }
@@ -84,5 +86,22 @@ struct CycleLogMergeTests {
         await #expect(throws: HealthStub.Unreadable.self) {
             try await source.menstrualEvents(in: day(1)...day(9))
         }
+    }
+
+    @Test(arguments: [[], [CycleDayLog(day: CalendarDay(year: 2026, month: 12, day: 4), flow: .light)]])
+    func withoutHealthOnThisInstallTheLogIsTheWholePicture(logs: [CycleDayLog]) async throws {
+        let source = LoggedCycleSource(health: HealthStub(unavailable: true), logs: LogStub(logs: logs))
+        let reading = try await source.cycleReading(in: day(1)...day(9))
+        #expect(reading.isComplete)
+        #expect(reading.events.map(\.day) == logs.map(\.day))
+        #expect(try await source.menstrualEvents(in: day(1)...day(9)) == reading.events)
+    }
+
+    @Test(arguments: [[], [CycleDayLog(day: CalendarDay(year: 2026, month: 12, day: 4), flow: .light)]])
+    func aFailedReadIsIncomplete(logs: [CycleDayLog]) async throws {
+        let source = LoggedCycleSource(health: HealthStub(fails: true), logs: LogStub(logs: logs))
+        let reading = try await source.cycleReading(in: day(1)...day(9))
+        #expect(!reading.isComplete)
+        #expect(reading.events.map(\.day) == logs.map(\.day))
     }
 }
