@@ -6,6 +6,7 @@ public struct ExerciseTechnique: Equatable, Sendable {
         public let title: String
         public let text: String
     }
+    public static let evidence = EvidenceReference(key: "exercise-technique-cues", level: .heuristic)
     public let cues: [Cue]
     public var title: String { L10n.text("Technique cues") }
     public var safety: String { L10n.text("Cues are general guidance. Stop if you feel pain.") }

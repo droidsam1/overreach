@@ -178,6 +178,9 @@ struct ExerciseEditorView: View {
                     Text(technique.safety)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                    Text(HealthAdviceText.disclaimer)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 } header: {
                     Text(technique.title)
                 }
