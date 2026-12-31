@@ -6,7 +6,7 @@
   "Packages/OverreachCore/Sources/Analytics/ReadinessRules.swift": 634,
   "Packages/OverreachCore/Sources/Presentation/AssistantPresentation/PlanImportModel.swift": 519,
   "Packages/OverreachCore/Sources/Presentation/HistoryPresentation/HistoryModel.swift": 579,
-  "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayModel.swift": 582,
+  "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayModel.swift": 576,
   "Packages/OverreachCore/Sources/Presentation/TrendsPresentation/RecoveryProgressModel.swift": 572,
   "Packages/OverreachKit/Sources/FeaturePlan/PlanView.swift": 762,
   "Packages/OverreachKit/Sources/FeatureTrends/PerformanceProgressView.swift": 525,

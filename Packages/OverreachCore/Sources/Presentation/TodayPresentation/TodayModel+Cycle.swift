@@ -7,6 +7,16 @@ import TrainingServices
 /// The cycle on Today: the urgent referral, symptom options, the flow question and the week line
 /// (`docs/design/cycle-implementation.md` S8, S9). Nothing here shows with tracking off.
 extension TodayModel {
+    /// Keep a separate reassurance about soreness out of an active symptom precaution.
+    public var visiblePainGuidance: PainGuidanceCard? {
+        let careUnderReferral = cycleReferralReason != nil && painGuidance?.needsCareToday == true
+        guard showsTrainingGuidance || painGuidance?.needsEmergencyCare == true || careUnderReferral else {
+            return nil
+        }
+        guard let painGuidance else { return nil }
+        return painGuidance.emphasis != .calm || symptomAdvice == nil ? painGuidance : nil
+    }
+
     var cycleReferralTitle: String? {
         cycleToday.facts.urgent.isEmpty ? nil : CycleReferralText.title
     }

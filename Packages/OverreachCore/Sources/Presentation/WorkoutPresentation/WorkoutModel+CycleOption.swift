@@ -29,7 +29,6 @@ extension WorkoutModel {
                 set.targetRPE = min(set.targetRPE, byEffortRPE)
                 return set
             }
-            draft.sets.removeAll(where: \.isWarmUp)
             draft.warmUpPlan = []
             for index in draft.sets.indices { draft.sets[index].weightKg = nil }
         case .fewerSets:

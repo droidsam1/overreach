@@ -44888,19 +44888,19 @@
         }
       }
     },
-    "You logged a moderate or severe headache today.": {
+    "You logged a moderate or severe headache today. If it is sudden and extreme, call emergency services. If it is unusual, or exercise brings it on or worsens it, get medical help before training.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoy has registrado dolor de cabeza moderado o intenso."
+            "value": "Hoy has registrado un dolor de cabeza moderado o fuerte. Si es repentino y muy intenso, llama a emergencias. Si es distinto del habitual, o el ejercicio lo provoca o lo empeora, busca atención médica antes de entrenar."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoxe rexistraches dor de cabeza moderada ou intensa."
+            "value": "Hoxe rexistraches unha dor de cabeza moderada ou forte. Se é repentina e moi intensa, chama a emerxencias. Se é distinta da habitual, ou o exercicio a provoca ou a empeora, busca atención médica antes de adestrar."
           }
         }
       }
@@ -44973,19 +44973,19 @@
         }
       }
     },
-    "You logged moderate or severe cramps today.": {
+    "You logged moderate or severe cramps today. Pain that is severe or unusual for you, or that painkillers do not ease, needs medical advice today.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoy has registrado cólicos moderados o intensos."
+            "value": "Hoy has registrado cólicos moderados o fuertes. Un dolor muy fuerte o distinto del habitual, o que no cede con analgésicos, requiere consultar hoy con un profesional sanitario."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoxe rexistraches cólicas moderadas ou intensas."
+            "value": "Hoxe rexistraches cólicas moderadas ou fortes. Unha dor moi forte ou distinta da habitual, ou que non cede con analxésicos, require consultar hoxe cun profesional sanitario."
           }
         }
       }

@@ -64,7 +64,7 @@ struct WorkoutCycleOptionTests {
         let model = try await start(.byEffort).model
         let exercise = try #require(model.exercises.first)
         #expect(exercise.workingSets.count == 3)
-        #expect(exercise.sets.allSatisfy { $0.weightKg == nil && !$0.isWarmUp })
+        #expect(exercise.sets.allSatisfy { $0.weightKg == nil })
         #expect(exercise.target.sets.allSatisfy { $0.weightKg == nil && $0.targetRPE <= 7 })
         #expect(model.targetSummary(for: exercise).targetLine == "By effort, at most RPE 7")
     }

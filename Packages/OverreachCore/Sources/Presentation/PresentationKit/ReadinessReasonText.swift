@@ -58,9 +58,16 @@ public enum ReadinessReasonText {
         case .unusualStress:
             L10n.text("More stress than usual")
         case .cycleCramps:
-            L10n.text("You logged moderate or severe cramps today.")
+            L10n.text(
+                "You logged moderate or severe cramps today. Pain that is severe or unusual for you, or that "
+                    + "painkillers do not ease, needs medical advice today."
+            )
         case .cycleHeadache:
-            L10n.text("You logged a moderate or severe headache today.")
+            L10n.text(
+                "You logged a moderate or severe headache today. If it is sudden and extreme, call emergency "
+                    + "services. If it is unusual, or exercise brings it on or worsens it, get medical help before "
+                    + "training."
+            )
         case .lowEnergy(let score):
             L10n.format("Low energy in today's check-in ({1}/5).", String(score))
         case .highSoreness(let score):

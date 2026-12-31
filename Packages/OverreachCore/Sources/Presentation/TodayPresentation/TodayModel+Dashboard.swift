@@ -59,12 +59,17 @@ extension TodayModel {
             L10n.text("Weekly strength goal complete.")
         case .trainedToday: L10n.text("You've trained today. Recovery is part of the plan.")
         case .checkIn where shouldAskLegResponse: CheckInModel.warmupQuestion
-        case let .startStrength(routine) where checkIn?.legResponse == .heavy && rotationRPECap(for: routine) != nil:
+        case let .startStrength(routine) where isHeavyLegCapped(routine),
+             let .byEffort(routine) where isHeavyLegCapped(routine):
             L10n.text("Keep today's lift lighter.")
         case .startStrength where readinessLevel == .green && offeredBlockStrength != nil:
             L10n.text("Strength pending this week")
         default: runReviewTitle ?? readinessAdvice
         }
+    }
+
+    private func isHeavyLegCapped(_ routine: Routine) -> Bool {
+        checkIn?.legResponse == .heavy && rotationRPECap(for: routine) != nil
     }
 
     /// Clinical and pain guidance have their own cards and always take precedence.

@@ -14,7 +14,7 @@ public enum ReadinessEvidence {
     /// Self-reported well-being tracks training load better than common objective markers (Saw et al. 2016).
     public static let subjective = EvidenceReference(key: "readiness-subjective", level: .moderate)
     /// Symptoms logged in the cycle log; the severity threshold is heuristic.
-    public static let cycleSymptoms = EvidenceReference(key: "cycle-symptoms", level: .moderate)
+    public static let cycleSymptoms = EvidenceReference(key: "cycle-symptoms", level: .limited)
     public static let reportedSymptoms = EvidenceReference(key: "readiness-reported-symptoms", level: .limited)
     public static let contextPrompt = EvidenceReference(key: "readiness-context-prompt", level: .heuristic)
     /// HRV and resting HR do not identify stress or one cause; a named cause explains, it does not score (ADR-0049).

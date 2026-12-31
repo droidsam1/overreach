@@ -135,16 +135,20 @@ outside 21–35 days or an overdue period. Low confidence → no phase is used. 
 2:83; Elliott-Sale et al. 2021, Sports Med 51:843 (methodological recommendations); 2025 audit in J Sports Sci,
 doi 10.1080/02640414.2025.2583013. Reviewed 2026-11-20.
 
-### `cycle-symptoms` — moderate
-Most athletes report cycle symptoms (~74 % negative symptoms, ~32 % dysmenorrhoea; ~4 % miss training), but which
-phase and how much varies widely between people and studies; few athletes plan training around the cycle.
+### `cycle-symptoms` — limited
+Cycle symptoms are common (pooled dysmenorrhoea about 32 %; 74 % of non-users of hormonal contraception in one survey,
+where 45 % had at some point refrained from planned training), but which phase and how much varies widely between
+people and studies.
 → Symptoms logged on the day offer autoregulation (RPE-based targets), for any phase; the reason names the symptom,
 never the phase. Cramps or headache at severity 2–3 of 3 in the cycle log also turns Today amber, never red on its
 own; the threshold is our heuristic. Fatigue at 2–3 counts as low energy does (ADR-0020). Heuristic too: a missed
 target on such a day does not count towards a stall, and the session options (by effort at RPE 7 or less, one set
-less per exercise, easy run, rest) are the athlete's to choose. Refs: Taim et al. 2023, Sports Med 53:1963 (systematic review, 60 studies,
-6,380 athletes); McNamara et al. 2022, Front Physiol 13:964238 (survey, 1,086 athletes); JSAMS 2024 scoping review.
-Reviewed 2026-11-20; wording of the Today rules 2026-12-31.
+less per exercise, easy run, rest) are the athlete's to choose. The cramps and headache reasons say when to seek care
+(NHS period pain and headache pages). Refs: Taim et al. 2023, doi 10.1007/s40279-023-01871-8 (systematic review);
+Ekenros et al. 2022, doi 10.3389/fphys.2022.954760 (survey); Oester et al. 2024, doi 10.1016/j.jsams.2024.02.012
+(scoping review); Bruinvels et al. 2021, doi 10.1136/bjsports-2020-102792.
+Reviewed 2026-12-31, adversarially (ADR-0052). Residual uncertainty: the severity cut-off, the amber level, the stall
+exclusion and the options are untested in trials.
 
 ### `cycle-hormonal-contraception` — limited
 Combined oral contraceptives suppress the natural hormone cycle; in the active-pill phase resting HR is higher and

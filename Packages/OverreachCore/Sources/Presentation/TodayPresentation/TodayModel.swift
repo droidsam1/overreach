@@ -47,12 +47,6 @@ public final class TodayModel {
             String(change.recentWindow.nightsWithData), String(change.baselineWindow.nightsWithData)
         )
     }
-    /// Keep a separate reassurance about soreness out of an active symptom precaution.
-    public var visiblePainGuidance: PainGuidanceCard? {
-        guard showsTrainingGuidance || painGuidance?.needsEmergencyCare == true else { return nil }
-        guard let painGuidance else { return nil }
-        return painGuidance.emphasis != .calm || symptomAdvice == nil ? painGuidance : nil
-    }
     var weekProgress: WeekProgress?
     var completedWeekSessions: [TodayCompletedSession] = []
     var recordedDaysThisWeek: [RecordedDay] = []

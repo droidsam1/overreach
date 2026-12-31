@@ -21,7 +21,7 @@ extension ReadinessRules {
         case .restingHeartRateElevated: address = "https://pubmed.ncbi.nlm.nih.gov/18308872/"
         case .shortSleep: address = "https://doi.org/10.1007/s40279-022-01706-y"
         case .lowEnergy, .highSoreness, .unusualFatigue: address = "https://pubmed.ncbi.nlm.nih.gov/26423706/"
-        case .cycleCramps, .cycleHeadache: return nil
+        case .cycleCramps, .cycleHeadache: address = "https://doi.org/10.1007/s40279-023-01871-8"
         case .missingData: return nil
         }
         return URL(string: address)

@@ -15,8 +15,9 @@ struct TodayWhyView<Extra: View>: View {
         let why = model.why
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.medium) {
-                if let advice = model.symptomAdvice, model.visiblePainGuidance?.title != advice,
-                   model.fuellingGuidance?.message != advice {
+                if let advice = model.symptomAdvice,
+                   model.cycleReferralReason != nil || (model.visiblePainGuidance?.title != advice
+                       && model.fuellingGuidance?.message != advice) {
                     VStack(alignment: .leading, spacing: Spacing.small) {
                         Label(advice, systemImage: "exclamationmark.triangle.fill")
                             .font(.subheadline.weight(.semibold))
