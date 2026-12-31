@@ -3418,6 +3418,108 @@
         }
       }
     },
+    "Avoid leaning on the bar to force it down.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita apoyarte en la barra para bajarla."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita apoiarte na barra para baixala."
+          }
+        }
+      }
+    },
+    "Avoid letting the wrists fold back.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita doblar las muñecas hacia atrás."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita dobrar os pulsos cara atrás."
+          }
+        }
+      }
+    },
+    "Avoid letting your heels lift.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita levantar los talones."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita levantar os talóns."
+          }
+        }
+      }
+    },
+    "Avoid reaching lower by rounding your back.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita bajar más redondeando la espalda."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita baixar máis arredondando as costas."
+          }
+        }
+      }
+    },
+    "Avoid swinging the weight with your torso.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita balancear el tronco para mover el peso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita abanear o tronco para mover o peso."
+          }
+        }
+      }
+    },
+    "Avoid swinging your torso to pull.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita balancear el tronco para tirar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita abanear o tronco para tirar."
+          }
+        }
+      }
+    },
     "Back": {
       "extractionState": "manual",
       "localizations": {
@@ -3885,6 +3987,23 @@
         }
       }
     },
+    "Bending the elbow lengthens the triceps; cable angle affects demand.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flexionar el codo alarga el tríceps; el ángulo del cable cambia la demanda."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flexionar o cóbado alonga o tríceps; o ángulo do cable cambia a demanda."
+          }
+        }
+      }
+    },
     "Best fit for your available time": {
       "extractionState": "manual",
       "localizations": {
@@ -4170,6 +4289,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ambos equipos están dispoñibles"
+          }
+        }
+      }
+    },
+    "Brace and keep the bar close.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tensa el tronco y mantén la barra cerca."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tensa o tronco e mantén a barra preto."
+          }
+        }
+      }
+    },
+    "Brace your trunk before each rep.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tensa el tronco antes de cada repetición."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tensa o tronco antes de cada repetición."
           }
         }
       }
@@ -5530,6 +5683,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Próximo bloque: {1}"
+          }
+        }
+      }
+    },
+    "Common error": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error común"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erro común"
           }
         }
       }
@@ -8369,6 +8539,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Creative Commons Recoñecemento 4.0 (CC BY 4.0)"
+          }
+        }
+      }
+    },
+    "Cues are general guidance. Stop if you feel pain.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas claves son orientativas. Para si sientes dolor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas claves son orientativas. Para se sentes dor."
+          }
+        }
+      }
+    },
+    "Curl through a comfortable, repeatable elbow arc.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flexiona el codo con un recorrido cómodo y repetible."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flexiona o cóbado cun percorrido cómodo e repetible."
           }
         }
       }
@@ -11501,6 +11705,23 @@
         }
       }
     },
+    "Extend and bend the elbows through a comfortable arc.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extiende y flexiona los codos con un recorrido cómodo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estende e flexiona os cóbados cun percorrido cómodo."
+          }
+        }
+      }
+    },
     "Extra sets for {1} may add little benefit at this weekly volume.": {
       "extractionState": "manual",
       "localizations": {
@@ -12929,6 +13150,23 @@
         }
       }
     },
+    "Greater comfortable depth can lengthen the hip and knee extensors.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una mayor profundidad cómoda puede alargar los extensores de cadera y rodilla."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unha maior profundidade cómoda pode alongar os extensores da cadeira e do xeonllo."
+          }
+        }
+      }
+    },
     "Green": {
       "extractionState": "manual",
       "localizations": {
@@ -13673,6 +13911,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Accesorio de repeticións altas"
+          }
+        }
+      }
+    },
+    "Hinge at the hips to a repeatable depth.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flexiona la cadera hasta una profundidad repetible."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flexiona a cadeira ata unha profundidade repetible."
           }
         }
       }
@@ -15853,6 +16108,23 @@
         }
       }
     },
+    "Keep your feet braced and torso steady.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén los pies apoyados y el tronco estable."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén os pés apoiados e o tronco estable."
+          }
+        }
+      }
+    },
     "Keep your planned running rest day.": {
       "extractionState": "manual",
       "localizations": {
@@ -15900,6 +16172,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dálle prioridade á túa sesión de forza programada."
+          }
+        }
+      }
+    },
+    "Keep your upper arm relatively still.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén el brazo superior bastante quieto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén a parte superior do brazo bastante quieta."
+          }
+        }
+      }
+    },
+    "Keep your upper arms near your sides.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén los brazos superiores cerca del cuerpo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén os brazos preto dos costados."
+          }
+        }
+      }
+    },
+    "Keep your upper back supported on the bench.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la parte alta de la espalda apoyada."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén a parte alta das costas apoiada."
           }
         }
       }
@@ -16941,6 +17264,23 @@
         }
       }
     },
+    "Lengthened work": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabajo en posición alargada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traballo en posición alongada"
+          }
+        }
+      }
+    },
     "Less than 6 h of sleep on {1} of the last 7 nights.": {
       "extractionState": "manual",
       "localizations": {
@@ -16954,6 +17294,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menos de 6 h de sono en {1} das últimas 7 noites."
+          }
+        }
+      }
+    },
+    "Let the handle return slowly.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja que el agarre vuelva despacio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixa que a asa volva amodo."
           }
         }
       }
@@ -17876,6 +18233,23 @@
         }
       }
     },
+    "Lower smoothly without dropping.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja de forma suave y sin dejarte caer."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixa con suavidade, sen deixarte caer."
+          }
+        }
+      }
+    },
     "Lower than usual": {
       "extractionState": "manual",
       "localizations": {
@@ -17889,6 +18263,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Máis baixa do habitual"
+          }
+        }
+      }
+    },
+    "Lower the bar slowly along your legs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja la barra despacio junto a las piernas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixa a barra amodo xunto ás pernas."
+          }
+        }
+      }
+    },
+    "Lower the dumbbell slowly.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja la mancuerna despacio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixa a mancuerna amodo."
+          }
+        }
+      }
+    },
+    "Lower toward a consistent chest touch if comfortable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja hacia un punto estable del pecho si resulta cómodo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixa cara a un punto estable do peito se resulta cómodo."
+          }
+        }
+      }
+    },
+    "Lower under control without bouncing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja con control y sin rebotes."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixa con control e sen rebotes."
+          }
+        }
+      }
+    },
+    "Lowering": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descenso"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descenso"
           }
         }
       }
@@ -25695,6 +26154,23 @@
         }
       }
     },
+    "Range": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorrido"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Percorrido"
+          }
+        }
+      }
+    },
     "Range endpoints are published P20 and P80 cut points as multiples of same-meet body mass.": {
       "extractionState": "manual",
       "localizations": {
@@ -25759,6 +26235,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Datos en bruto, sen instrucións ocultas"
+          }
+        }
+      }
+    },
+    "Reach forward and pull toward the torso consistently.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extiende los brazos y tira hacia el tronco con el mismo recorrido."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estende os brazos e tira cara ao tronco co mesmo percorrido."
+          }
+        }
+      }
+    },
+    "Reaching can lengthen the back muscles; cable angle changes the demand.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extender los brazos puede alargar los músculos de la espalda; el ángulo cambia la demanda."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estender os brazos pode alongar os músculos das costas; o ángulo cambia a demanda."
           }
         }
       }
@@ -26766,6 +27276,23 @@
         }
       }
     },
+    "Repeat a comfortable depth.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repite una profundidad cómoda."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repite unha profundidade cómoda."
+          }
+        }
+      }
+    },
     "Repeat easy route": {
       "extractionState": "manual",
       "localizations": {
@@ -27748,6 +28275,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volve adestrar de xeito gradual tras a enfermidade."
+          }
+        }
+      }
+    },
+    "Return the bar upward slowly.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja subir la barra despacio."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixa subir a barra amodo."
           }
         }
       }
@@ -29962,6 +30506,23 @@
         }
       }
     },
+    "Secure the bar and plant your feet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloca la barra con seguridad y apoya los pies."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloca a barra con seguridade e apoia os pés."
+          }
+        }
+      }
+    },
     "See a clinician before training this area": {
       "extractionState": "manual",
       "localizations": {
@@ -30472,6 +31033,23 @@
         }
       }
     },
+    "Set your feet and grip the bar evenly.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apoya los pies y agarra la barra de forma simétrica."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apoia os pés e agarra a barra de xeito simétrico."
+          }
+        }
+      }
+    },
     "Sets": {
       "extractionState": "manual",
       "localizations": {
@@ -30597,13 +31175,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuración"
+            "value": "Preparación"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuración"
+            "value": "Preparación"
           }
         }
       }
@@ -31182,6 +31760,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desde o {1}"
+          }
+        }
+      }
+    },
+    "Sit with feet braced and take the handle.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siéntate con los pies apoyados y toma el agarre."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senta cos pés apoiados e colle a asa."
           }
         }
       }
@@ -32189,6 +32784,23 @@
         }
       }
     },
+    "Stability": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estabilidad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estabilidade"
+          }
+        }
+      }
+    },
     "Stable across comparable sessions": {
       "extractionState": "manual",
       "localizations": {
@@ -32270,6 +32882,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estancamentos explicados, con que probar"
+          }
+        }
+      }
+    },
+    "Stand near the cable and grip the straight bar.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colócate cerca de la polea y agarra la barra recta."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colócate preto da polea e agarra a barra recta."
+          }
+        }
+      }
+    },
+    "Stand tall with a dumbbell at your side.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponte de pie con una mancuerna al lado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponte de pé cunha mancuerna ao lado."
+          }
+        }
+      }
+    },
+    "Stand with the bar close to your thighs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colócate de pie con la barra cerca de los muslos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponte de pé coa barra preto das coxas."
           }
         }
       }
@@ -32784,6 +33447,40 @@
         }
       }
     },
+    "Stop if the bar path becomes uncontrolled; use safeties or a spotter.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para si pierdes el control de la barra; usa soportes de seguridad o un asistente."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para se perdes o control da barra; usa soportes de seguridade ou axuda."
+          }
+        }
+      }
+    },
+    "Stop if you lose balance or control.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para si pierdes el equilibrio o el control."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para se perdes o equilibrio ou o control."
+          }
+        }
+      }
+    },
     "Stop sets a rep or two earlier than usual for a week. Strength lost in a break comes back quickly.": {
       "extractionState": "manual",
       "localizations": {
@@ -32814,6 +33511,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deixa de adestrar e vai agora a un servizo de urxencias."
+          }
+        }
+      }
+    },
+    "Stop when you cannot curl without swinging.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cuando no puedas flexionar sin balancearte."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cando non poidas flexionar sen abanearte."
+          }
+        }
+      }
+    },
+    "Stop when you cannot maintain the hinge.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cuando no puedas mantener la bisagra de cadera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cando non poidas manter a flexión da cadeira."
+          }
+        }
+      }
+    },
+    "Stop when you need to swing to finish a rep.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cuando necesites balancearte para terminar."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cando precises abanearte para rematar."
+          }
+        }
+      }
+    },
+    "Stop when your elbows or torso cannot stay controlled.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cuando no puedas controlar los codos o el tronco."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cando non poidas controlar os cóbados ou o tronco."
           }
         }
       }
@@ -34178,6 +34943,40 @@
         }
       }
     },
+    "Technical stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite técnico"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite técnico"
+          }
+        }
+      }
+    },
+    "Technique cues": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claves de técnica"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claves de técnica"
+          }
+        }
+      }
+    },
     "Temperature": {
       "extractionState": "manual",
       "localizations": {
@@ -34399,6 +35198,23 @@
         }
       }
     },
+    "The biceps lengthen as the elbow opens; demand often peaks near a horizontal forearm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El bíceps se alarga al abrir el codo; la demanda suele ser máxima con el antebrazo horizontal."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O bíceps alonga ao abrir o cóbado; a demanda adoita ser máxima co antebrazo horizontal."
+          }
+        }
+      }
+    },
     "The blocks after it move back by the same time.": {
       "extractionState": "manual",
       "localizations": {
@@ -34412,6 +35228,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os bloques seguintes atrásanse o mesmo."
+          }
+        }
+      }
+    },
+    "The chest can lengthen near the bottom; use a comfortable range.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pecho puede alargarse al bajar; usa un recorrido cómodo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O peito pode alongarse ao baixar; usa un percorrido cómodo."
           }
         }
       }
@@ -34565,6 +35398,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A previsión non está dispoñible. Tenta actualizala máis tarde."
+          }
+        }
+      }
+    },
+    "The hinge can lengthen the hamstrings; depth varies.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La bisagra puede alargar los isquiotibiales; la profundidad varía."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A flexión da cadeira pode alongar os isquiotibiais; a profundidade varía."
           }
         }
       }

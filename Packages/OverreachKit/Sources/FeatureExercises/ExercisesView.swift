@@ -166,6 +166,22 @@ struct ExerciseEditorView: View {
                 namesSection
             }
             ExerciseArtworkSection(model: model)
+            if let technique = model.technique {
+                Section {
+                    ForEach(technique.cues, id: \.title) { cue in
+                        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                            Text(cue.title).font(.headline)
+                            Text(cue.text).font(.body)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    Text(technique.safety)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } header: {
+                    Text(technique.title)
+                }
+            }
             if !model.suggestions.isEmpty {
                 Section {
                     ForEach(model.suggestions) { suggestion in

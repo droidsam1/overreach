@@ -77,6 +77,13 @@ public final class ExerciseEditorModel {
 
     private var exercise: Exercise? { list.exercise(id: exerciseID) }
 
+    /// Guidance applies only while the displayed definition matches the reviewed catalog entry.
+    public var technique: ExerciseTechnique? {
+        guard let exercise, draft == MappingDraft(exercise),
+              name == exercise.name, movementPattern == exercise.movementPattern else { return nil }
+        return ExerciseTechnique.forExercise(exercise)
+    }
+
     public var illustration: String? {
         if canEditNames { return selectedIllustration }
         guard let exercise, exercise.equipment == draft.equipment else { return nil }
