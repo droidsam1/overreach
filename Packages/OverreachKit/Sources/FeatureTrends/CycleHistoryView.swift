@@ -34,8 +34,6 @@ struct CycleHistoryView: View {
                 }
             }
             .padding(Spacing.medium)
-            // Wrapped lines of disclosure labels and rows are centred without this.
-            .multilineTextAlignment(.leading)
         }
         .navigationTitle("Cycle history")
         #if os(iOS)
@@ -77,7 +75,7 @@ struct CycleHistoryView: View {
         }
         if !statistics.cycles.isEmpty {
             previousCycles(statistics.cycles)
-            DisclosureGroup("How this is worked out") {
+            DisclosureGroup {
                 Text(
                     """
                     A cycle runs from the first day of one period to the day before the next. \
@@ -86,6 +84,9 @@ struct CycleHistoryView: View {
                 )
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            } label: {
+                // Disclosure and link labels centre their wrapped lines unless told otherwise.
+                Text("How this is worked out").multilineTextAlignment(.leading)
             }
         }
         Text(model.disclaimer).font(.footnote).foregroundStyle(.secondary)
@@ -136,7 +137,7 @@ struct CycleHistoryView: View {
     }
 
     private func previousCycles(_ cycles: [CycleHistoryModel.Cycle]) -> some View {
-        DisclosureGroup("Previous cycles") {
+        DisclosureGroup {
             VStack(alignment: .leading, spacing: Spacing.small) {
                 ForEach(cycles.reversed()) { cycle in
                     NavigationLink {
@@ -154,6 +155,7 @@ struct CycleHistoryView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
                         }
+                        .multilineTextAlignment(.leading)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
@@ -161,6 +163,8 @@ struct CycleHistoryView: View {
                     Divider()
                 }
             }
+        } label: {
+            Text("Previous cycles").multilineTextAlignment(.leading)
         }
     }
 }
