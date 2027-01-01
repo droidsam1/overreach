@@ -26,6 +26,7 @@ extension DraftExercise {
         guard let nextIndex = working.firstIndex(where: { !$0.isDone }), nextIndex > 0 else { return nil }
         let next = working[nextIndex]
         let source = working[nextIndex - 1]
+        guard source.isDropSet != true, next.isDropSet != true else { return nil }
         guard let base = prescription(for: next) else { return nil }
         if let applied = appliedAdjustment(for: next.id, format: format) { return applied }
         guard !working.suffix(from: nextIndex).contains(where: \.isDone),
@@ -36,7 +37,8 @@ extension DraftExercise {
         var observations = [observation(source, target: source.effortAdjustedTarget ?? sourceTarget)]
         if nextIndex >= 2 {
             let previous = working[nextIndex - 2]
-            if previous.completionOrder == order - 1, let planned = prescription(for: previous) {
+            if previous.isDropSet != true, previous.completionOrder == order - 1,
+               let planned = prescription(for: previous) {
                 observations.insert(observation(previous, target: previous.effortAdjustedTarget ?? planned), at: 0)
             }
         }
@@ -83,7 +85,9 @@ extension DraftExercise {
         guard let index = working.firstIndex(where: { $0.id == setID }) else { return [] }
         let pending = working.dropFirst(index + 1)
         guard !pending.contains(where: \.isDone) else { return [] }
-        return pending.filter { isUntouched($0, matching: base) && $0.dismissedAdjustmentSource == nil }
+        return pending.filter {
+            $0.isDropSet != true && isUntouched($0, matching: base) && $0.dismissedAdjustmentSource == nil
+        }
             .map(\.id)
     }
 

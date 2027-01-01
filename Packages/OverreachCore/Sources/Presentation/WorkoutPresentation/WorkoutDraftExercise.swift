@@ -20,6 +20,7 @@ public struct DraftSet: Identifiable, Hashable, Codable, Sendable {
     public let isWarmUp: Bool
     public var isSkipped: Bool?
     public var differentExecutionStandard: Bool?
+    public var isDropSet: Bool?
     var completedAt: Date?
     var prescriptionIndex: Int?
     var completionOrder: Int?

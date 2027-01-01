@@ -233,8 +233,9 @@ public final class WorkoutModel {
         let now = clock()
         let entries = exercises.compactMap { exercise -> ExerciseEntry? in
             let done = exercise.sets.filter(\.isDone).map { set in
-                WorkoutSet(
-                    id: set.id, kind: set.isWarmUp ? .warmup : .working, weightKg: set.weightKg, reps: set.reps, rpe: set.rpe,
+                let kind: SetKind = set.isWarmUp ? .warmup : set.isDropSet == true ? .dropSet : .working
+                return WorkoutSet(
+                    id: set.id, kind: kind, weightKg: set.weightKg, reps: set.reps, rpe: set.rpe,
                     durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters,
                     completedAt: set.completedAt ?? now, differentExecutionStandard: set.differentExecutionStandard
                 )

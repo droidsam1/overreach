@@ -10,6 +10,8 @@ struct SetRow: View {
     let weightUnit: WeightUnit
     let usesDuration: Bool
     let usesDistance: Bool
+    let dropHelp: DropSetHelp?
+    let onDropChange: (Bool) -> Void
     let onEffortChange: (Double?) -> Void
     let onDoneChange: (Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -70,6 +72,24 @@ struct SetRow: View {
                     .accessibilityIdentifier(completionIdentifier)
                     // Confirms completion without looking at the screen.
                     .haptic(.completed, trigger: set.isDone) { _, isDone in isDone }
+                }
+            }
+            if !set.isWarmUp, !usesDuration, !usesDistance, let dropHelp {
+                Menu {
+                    if dropHelp.canMark || set.isDropSet == true {
+                        if set.isDropSet == true {
+                            Button("Use straight set") { onDropChange(false) }
+                        } else {
+                            Button("Mark as drop set") { onDropChange(true) }
+                        }
+                    }
+                    Text(dropHelp.detail)
+                } label: {
+                    if set.isDropSet == true {
+                        Label("Drop set", systemImage: "info.circle")
+                    } else {
+                        Label("Set technique", systemImage: "info.circle")
+                    }
                 }
             }
             if set.differentExecutionStandard == true {

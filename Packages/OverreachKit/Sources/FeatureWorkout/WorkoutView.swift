@@ -352,6 +352,8 @@ private struct SessionList: View {
                             number: next.number, set: $model.exercises[next.exerciseIndex].sets[next.setIndex],
                             showsRepsInReserve: model.showsRepsInReserve, weightUnit: model.weightUnit,
                             usesDuration: false, usesDistance: false,
+                            dropHelp: model.dropSetHelp(for: next.exerciseID, setID: next.setID),
+                            onDropChange: { model.markDropSet($0, setID: next.setID, exerciseID: next.exerciseID) },
                             onEffortChange: { model.setEffort($0, for: next.setID, in: next.exerciseID) },
                             onDoneChange: { model.setDone($0, set: next.setID, in: next.exerciseID) }
                         )
@@ -486,6 +488,8 @@ private struct SessionList: View {
                             number: exercise.number(of: set.id), set: $set,
                             showsRepsInReserve: model.showsRepsInReserve, weightUnit: model.weightUnit,
                             usesDuration: exercise.usesDuration, usesDistance: exercise.usesDistance,
+                            dropHelp: model.dropSetHelp(for: exercise.id, setID: set.id),
+                            onDropChange: { model.markDropSet($0, setID: set.id, exerciseID: exercise.id) },
                             onEffortChange: { model.setEffort($0, for: set.id, in: exercise.id) }
                         ) { isDone in
                             model.setDone(isDone, set: set.id, in: exercise.id)
@@ -548,87 +552,6 @@ private struct SessionList: View {
         .scrollDismissesKeyboard(.interactively)
     }
 }
-
-/// An exercise reduced to its name and size, so any exercise can be dragged anywhere without scrolling past sets.
-/// VoiceOver moves it with actions, as the exercise menu does.
-private struct ExerciseOrderCard: View {
-    let model: WorkoutModel
-    let exercise: DraftExercise
-
-    var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                Text(exercise.name).font(.headline)
-                Text(exercise.collapsedSummary)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Image(systemName: "line.3.horizontal")
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAction(named: "Move up") { model.moveExercise(exercise.id, by: -1) }
-        .accessibilityAction(named: "Move down") { model.moveExercise(exercise.id, by: 1) }
-    }
-}
-
-private struct ProgressionPicker: View {
-    let model: WorkoutModel
-    let exerciseID: DraftExercise.ID
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List {
-                if let offer = model.progressionOffer(for: exerciseID) {
-                    Text(offer.lastSession).font(.subheadline.monospacedDigit())
-                    if let note = offer.note {
-                        Text(note).font(.footnote).foregroundStyle(.secondary)
-                    }
-                    Section {
-                        ForEach(offer.options) { option in
-                            Button {
-                                Task {
-                                    if await model.chooseProgression(option, for: exerciseID) { dismiss() }
-                                }
-                            } label: {
-                                VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                                    Text(option.title).font(.headline)
-                                    Text(option.detail).font(.subheadline).foregroundStyle(.secondary)
-                                    Text(option.preview).font(.subheadline.monospacedDigit()).foregroundStyle(.primary)
-                                }
-                                .padding(.vertical, Spacing.xSmall)
-                            }
-                        }
-                    } footer: {
-                        Text("Choosing an option updates today's sets and saves the method for this exercise.")
-                    }
-                    .disabled(model.isSavingProgression)
-                }
-                if model.isSavingProgression {
-                    ProgressView("Saving progression…")
-                }
-                if let message = model.progressionSaveError {
-                    InlineNotice(Text(message), tone: .critical)
-                }
-            }
-            .navigationTitle("Choose progression")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .inlineTitle(true)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }.disabled(model.isSavingProgression)
-                }
-            }
-        }
-        .interactiveDismissDisabled(model.isSavingProgression)
-    }
-}
-
 
 extension View {
     /// Leave more vertical room for logging when the session is active.

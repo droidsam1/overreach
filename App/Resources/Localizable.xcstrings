@@ -1616,6 +1616,23 @@
         }
       }
     },
+    "Add an extra set after a straight set to log a drop set.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade una serie adicional después de una serie normal para registrar una serie descendente."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engade unha serie adicional despois dunha serie normal para rexistrar unha serie descendente."
+          }
+        }
+      }
+    },
     "Add at least one set, or delete the session from History.": {
       "extractionState": "manual",
       "localizations": {
@@ -2139,6 +2156,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Despois"
+          }
+        }
+      }
+    },
+    "After a controlled straight set, reduce the load and log the extra bout as a drop set. It adds volume and does not count toward straight-set progression. Stop if form breaks down or pain occurs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de una serie normal controlada, reduce la carga y registra la serie adicional como serie descendente. Añade volumen y no cuenta para la progresión de series normales. Para si pierdes la técnica o sientes dolor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despois dunha serie normal controlada, reduce a carga e rexistra a serie adicional como serie descendente. Engade volume e non conta para a progresión de series normais. Para se perdes a técnica ou sentes dor."
           }
         }
       }
@@ -11259,6 +11293,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serie descendente"
+          }
+        }
+      }
+    },
+    "Drop sets are offered only for reviewed machine or cable isolation exercises.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las series descendentes solo se ofrecen para ejercicios de aislamiento revisados en máquina o polea."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As series descendentes só se ofrecen para exercicios de illamento revisados en máquina ou polea."
+          }
+        }
+      }
+    },
+    "Drop sets are unavailable on reduced or priority training days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las series descendentes no están disponibles en días de entrenamiento reducido o prioritario."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As series descendentes non están dispoñibles en días de adestramento reducido ou prioritario."
           }
         }
       }
@@ -20813,6 +20881,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manual"
+          }
+        }
+      }
+    },
+    "Mark as drop set": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como serie descendente"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como serie descendente"
           }
         }
       }
@@ -34875,6 +34960,23 @@
         }
       }
     },
+    "Set technique": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Técnica de la serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Técnica da serie"
+          }
+        }
+      }
+    },
     "Set type": {
       "extractionState": "manual",
       "localizations": {
@@ -43847,6 +43949,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usa as notas para o que non din os números: molestias, técnica, sono ou axustes da máquina. Gárdanse coa sesión e inclúense nas copias."
+          }
+        }
+      }
+    },
+    "Use straight set": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar serie normal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar serie normal"
           }
         }
       }
