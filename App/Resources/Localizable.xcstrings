@@ -1616,6 +1616,23 @@
         }
       }
     },
+    "Add an extra set after a straight set to log a drop set.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade una serie adicional después de una serie normal para registrar una serie descendente."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engade unha serie adicional despois dunha serie normal para rexistrar unha serie descendente."
+          }
+        }
+      }
+    },
     "Add at least one set, or delete the session from History.": {
       "extractionState": "manual",
       "localizations": {
@@ -20031,23 +20048,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anota RPE ou repeticións en reserva, cunha guía para medilo ben."
-          }
-        }
-      }
-    },
-    "Log a straight set first to mark an extra bout as a drop set.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Registra primero una serie normal para marcar una serie adicional como descendente."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rexistra primeiro unha serie normal para marcar unha serie adicional como descendente."
           }
         }
       }

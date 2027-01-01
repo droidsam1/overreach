@@ -3,7 +3,7 @@ import Domain
 import Fixtures
 import Foundation
 import Testing
-import WorkoutPresentation
+@testable import WorkoutPresentation
 
 @MainActor
 private final class DropDraftStore: WorkoutDraftStore {
@@ -28,6 +28,11 @@ struct DropSetTests {
         let first = try #require(entry.workingSets.first)
         #expect(workout.dropSetHelp(for: entry.id, setID: first.id)?.canMark == false)
         workout.setDone(true, set: first.id, in: entry.id)
+        if let second = entry.workingSets.dropFirst().first {
+            #expect(workout.dropSetHelp(for: entry.id, setID: second.id)?.canMark == false)
+            workout.markDropSet(true, setID: second.id, exerciseID: entry.id)
+            #expect(workout.exercises[0].sets.first { $0.id == second.id }?.isDropSet != true)
+        }
         workout.addSet(to: entry.id)
         let extra = try #require(workout.exercises.first?.workingSets.last)
         #expect(workout.dropSetHelp(for: entry.id, setID: extra.id)?.canMark == true)

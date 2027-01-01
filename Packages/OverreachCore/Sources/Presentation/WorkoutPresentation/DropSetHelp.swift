@@ -43,9 +43,10 @@ extension WorkoutModel {
         let help = DropSetHelp.forExercise(exercise.exercise, restricted: restricted)
         guard help.canMark else { return help }
         guard let index = exercise.sets.firstIndex(where: { $0.id == setID }), index > 0,
+              exercise.sets[index].prescriptionIndex == nil,
               exercise.sets[..<index].contains(where: { $0.isDone && !$0.isWarmUp && $0.isDropSet != true })
         else {
-            let detail = L10n.text("Log a straight set first to mark an extra bout as a drop set.")
+            let detail = L10n.text("Add an extra set after a straight set to log a drop set.")
             return DropSetHelp(canMark: false, detail: detail)
         }
         return help
