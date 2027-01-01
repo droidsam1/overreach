@@ -184,16 +184,7 @@ struct SyntheticHistory {
         _ outcome: CycleContrasts.Outcome, days: [CalendarDay], gaps: Gaps,
         covariates: CycleAdjustment.Covariates, _ random: inout SeededGenerator
     ) -> [CycleContrasts.Observation] {
-        let (scale, every): (Double, Int) = switch outcome {
-        case .liftingRPE: (0.7, 2)
-        case .reps: (1.5, 2)
-        case .runHeartRate: (5, 3)
-        case .restingHeartRate: (3, 1)
-        // Whole severities from 0 to 3, rounded below.
-        case .symptomSeverity: (0.8, 2)
-        case .sleep: (45, 1)
-        case .hrv: (15, 1)
-        }
+        let (scale, every) = Self.sampling(of: outcome)
         let minimum = CyclePattern.minimumEffect(of: outcome)
         let injected = labels == .independent ? effect * minimum : 2 * minimum
         let windowDays = Set(gaps.effectStarts.dropFirst().flatMap { ($0 - CycleContrasts.windowDays)..<$0 })
@@ -230,6 +221,20 @@ struct SyntheticHistory {
                 id: "\(index)", startedAt: days[index].startDate(in: CycleFixture.calendar), day: days[index],
                 value: value, pace: outcome == .runHeartRate ? 360 + 15 * Self.normal(&random) : nil
             )
+        }
+    }
+
+    /// Day noise of one outcome, and one value every how many days on average.
+    private static func sampling(of outcome: CycleContrasts.Outcome) -> (scale: Double, every: Int) {
+        switch outcome {
+        case .liftingRPE: (0.7, 2)
+        case .reps: (1.5, 2)
+        case .runHeartRate: (5, 3)
+        case .restingHeartRate: (3, 1)
+        // Whole severities from 0 to 3, rounded below.
+        case .symptomSeverity: (0.8, 2)
+        case .sleep: (45, 1)
+        case .hrv: (15, 1)
         }
     }
 
