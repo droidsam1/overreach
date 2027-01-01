@@ -452,7 +452,8 @@ public enum ProgressionTargets {
         }
         let estimate = last.bestEstimatedOneRepMax
         guard let estimate, let fraction = LoadPrescription.fractionOfOneRepMax(reps: reps, rpe: rpe) else {
-            return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe,
+            let observedReps = last.setsAtWorkingWeight.compactMap(\.reps).min() ?? reps
+            return uniform(sets: sets, weight: last.workingWeightKg, reps: min(reps, observedReps), rpe: rpe,
                            reasons: [.repeatWithoutUsableEstimate])
         }
         let weight = LoadPrescription.round(estimate * fraction, toIncrement: increment)

@@ -4,6 +4,15 @@ import Foundation
 import Testing
 
 struct FinalEffortPolicyTests {
+    @Test func unavailableEstimateCannotIncreaseRepsAtTheSameLoad() {
+        let history = [ExerciseExposure(date: .distantPast, sets: [WorkoutSet(weightKg: 100, reps: 13, rpe: 8)])]
+        let scheme = ProgressionScheme.repCycle(sets: 1, repBlocks: [20, 13], targetRPE: 8)
+        let settings = ProgressionSettings(scheme: scheme, incrementKg: 2.5)
+        let target = ProgressionTargets.next(history: history, settings: settings)
+        #expect(target.sets.first?.reps == 13)
+        #expect(target.reasons.contains(.repeatWithoutUsableEstimate))
+    }
+
     @Test func partialLatestCapsOlderDecisionAtItsOwnLoad() {
         let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
                                 progressionProfile: .primary)
