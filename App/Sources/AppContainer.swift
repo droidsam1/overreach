@@ -441,7 +441,7 @@ final class AppContainer {
                 sources: metricsSources, activity: [], checkIns: checkIns,
                 workouts: nil, exercises: nil, recordedStrength: nil, routines: nil,
                 progression: nil, cycle: cycleSource, cycleLogs: cycleLogs
-            ),
+            ), adherenceCheckIns: checkIns,
             runTemperature: { run in await runWeather?.weather(for: run)?.temperatureCelsius },
             runEnvironmentalAssessment: { run in
                 guard let weather = await runWeather?.weather(for: run) else { return nil }

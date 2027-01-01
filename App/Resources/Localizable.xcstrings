@@ -851,6 +851,23 @@
         }
       }
     },
+    "A maintenance period overlapped this week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un periodo de mantenimiento coincidió con esta semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un período de mantemento coincidiu con esta semana."
+          }
+        }
+      }
+    },
     "A mapped lift with recorded load and effort is needed.": {
       "extractionState": "manual",
       "localizations": {
@@ -4476,6 +4493,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Semana de bloque {1} · {2}–{3}"
+          }
+        }
+      }
+    },
+    "Block week {1}: {2} of {3} required sessions completed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} del bloque: {2} de {3} sesiones obligatorias completadas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} do bloque: {2} de {3} sesións obrigatorias completadas."
           }
         }
       }
@@ -10685,6 +10719,23 @@
         }
       }
     },
+    "Dismiss explanation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar explicación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar explicación"
+          }
+        }
+      }
+    },
     "Dismiss finding: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -16465,6 +16516,23 @@
         }
       }
     },
+    "Illness was reported during this week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se informó de enfermedad durante esta semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informouse dunha enfermidade durante esta semana."
+          }
+        }
+      }
+    },
     "Illustrations by Bryl Lim and Everkinetic": {
       "extractionState": "manual",
       "localizations": {
@@ -17077,6 +17145,23 @@
         }
       }
     },
+    "Interrupted week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana interrumpida"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana interrompida"
+          }
+        }
+      }
+    },
     "Interval": {
       "extractionState": "manual",
       "localizations": {
@@ -17655,6 +17740,23 @@
         }
       }
     },
+    "Keep the planned lighter week and return to the usual schedule when ready.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la semana ligera prevista y vuelve al horario habitual cuando estés listo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén a semana lixeira prevista e volve ao horario habitual cando esteas listo."
+          }
+        }
+      }
+    },
     "Keep the planned run": {
       "extractionState": "manual",
       "localizations": {
@@ -17821,6 +17923,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mantén os pés apoiados e o tronco estable."
+          }
+        }
+      }
+    },
+    "Keep your maintenance plan and review it on your chosen date.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén tu plan de mantenimiento y revísalo en la fecha elegida."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén o teu plan de mantemento e revísao na data elixida."
           }
         }
       }
@@ -31016,6 +31135,23 @@
         }
       }
     },
+    "Rest while ill. When symptoms ease, return gradually with a shorter session.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descansa mientras estés enfermo. Cuando mejoren los síntomas, vuelve gradualmente con una sesión más corta."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descansa mentres esteas enfermo. Cando melloren os síntomas, volve gradualmente cunha sesión máis curta."
+          }
+        }
+      }
+    },
     "Rest, not logged": {
       "extractionState": "manual",
       "localizations": {
@@ -31369,6 +31505,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resultado"
+          }
+        }
+      }
+    },
+    "Resume the normal schedule when ready, or choose a shorter session. Do not double up.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retoma el horario normal cuando estés listo o elige una sesión más corta. No dupliques el trabajo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retoma o horario normal cando esteas listo ou escolle unha sesión máis curta. Non dupliques o traballo."
           }
         }
       }
@@ -36252,6 +36405,23 @@
         }
       }
     },
+    "Some required sessions were not completed. One week does not establish a plateau.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se completaron algunas sesiones obligatorias. Una semana no basta para establecer un estancamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se completaron algunhas sesións obrigatorias. Unha semana non abonda para establecer un estancamento."
+          }
+        }
+      }
+    },
     "Some running checks could not run: runs have no duration.": {
       "extractionState": "manual",
       "localizations": {
@@ -40787,6 +40957,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este foi o single válido e xulgado máis pesado deste levantamento nesa competición."
+          }
+        }
+      }
+    },
+    "This week included a planned reduction in training.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana incluía una reducción de entrenamiento prevista."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana incluía unha redución de adestramento prevista."
           }
         }
       }

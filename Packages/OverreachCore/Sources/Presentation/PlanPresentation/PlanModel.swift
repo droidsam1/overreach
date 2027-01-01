@@ -20,6 +20,7 @@ public final class PlanModel {
     public internal(set) var errorMessage: String?
     /// True while the history is being analysed (off the main actor).
     public private(set) var isAnalysing = false
+    var dismissedInterruptions: Set<String> = []
     public private(set) var importedPlanProgress: [ImportedPlanProgressRow] = []
     public private(set) var skillGoalRows: [SkillGoalRow] = []
     public internal(set) var isReviewingDeload = false
@@ -96,6 +97,7 @@ public final class PlanModel {
     private let runningTrack: @Sendable (RunActivity) async -> RunningTrack?
     let recordedStrength: (any RecordedStrengthSource)?
     let weekReplanLoader: TrainingRecordLoader?
+    let adherenceCheckIns: (any CheckInRepository)?
     let runTemperature: @Sendable (RunActivity) async -> Double?
     let runEnvironmentalAssessment: @Sendable (RunActivity) async -> RunEnvironmentalAssessment?
     var efficiencyReading: RunningEfficiencyReading?
@@ -111,7 +113,7 @@ public final class PlanModel {
         recordedStrength: (any RecordedStrengthSource)? = nil,
         activityMatchChoices: @escaping @MainActor () -> ActivityMatchChoices = { .init() },
         balanceDismissals: MuscleBalanceDismissals = .init(),
-        weekReplanLoader: TrainingRecordLoader? = nil,
+        weekReplanLoader: TrainingRecordLoader? = nil, adherenceCheckIns: (any CheckInRepository)? = nil,
         runTemperature: @escaping @Sendable (RunActivity) async -> Double? = { _ in nil },
         runEnvironmentalAssessment: @escaping @Sendable (RunActivity) async -> RunEnvironmentalAssessment? =
             { _ in nil },
@@ -132,6 +134,7 @@ public final class PlanModel {
         self.recordedStrength = recordedStrength
         self.dismissals = balanceDismissals
         self.weekReplanLoader = weekReplanLoader
+        self.adherenceCheckIns = adherenceCheckIns
         self.runTemperature = runTemperature
         self.runEnvironmentalAssessment = runEnvironmentalAssessment
         targetDate = clock().addingTimeInterval(Self.defaultTargetWeeks * 7 * 86_400)
@@ -434,7 +437,9 @@ public final class PlanModel {
             planned: profile.goal?.scheduledRuns.filter { $0.day == today && !$0.isPostponed } ?? [],
             exercises: catalog, now: now, calendar: calendar
         )
-        importedPlanProgress = ImportedPlanProgressRow.availableRows(blockProgress, in: calendar)
+        let progressRows = await interruptionProgressRows(blockProgress, now: now)
+        guard activeLoad == load else { return }
+        importedPlanProgress = progressRows
         skillGoalRows = makeSkillGoalRows(routines: routines, sessions: sessions)
         currentBlock = declaredBlock ?? analysis.currentBlock.flatMap { $0.isDeclared ? nil : $0 }
         updateMuscleBalance(

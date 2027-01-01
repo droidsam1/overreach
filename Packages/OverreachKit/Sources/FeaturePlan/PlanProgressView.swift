@@ -65,6 +65,20 @@ public struct PlanProgressView<Performance: View>: View {
                             SectionHeader(Text("Strength plan"))
                             ForEach(model.importedPlanProgress) { block in
                                 DisclosureGroup {
+                                    if let interruption = model.visibleInterruption(for: block) {
+                                        DisclosureGroup("Interrupted week") {
+                                            VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                                                Text(interruption.summary)
+                                                Text(interruption.explanation)
+                                                Text(interruption.nextAction)
+                                                Button("Dismiss explanation") {
+                                                    model.dismissInterruption(block: block.id, week: interruption.week)
+                                                }
+                                            }
+                                            .font(.subheadline)
+                                            .padding(.top, Spacing.xSmall)
+                                        }
+                                    }
                                     ForEach(block.weeks) { week in
                                         AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Spacing.xSmall) {
                                             Text(week.title)
