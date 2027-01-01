@@ -69,18 +69,9 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 79. [#1045](https://github.com/droidsam1/overreach/issues/1045) — Explain running intensity and taper reviews in context.
 80. [#1047](https://github.com/droidsam1/overreach/issues/1047) — Backtest a bounded recovery setting without changing advice.
 81. [#1048](https://github.com/droidsam1/overreach/issues/1048) — Check the new coaching paths together on hybrid histories.
-82. [#1103](https://github.com/droidsam1/overreach/issues/1103) — Log period days and daily cycle symptoms.
-83. [#1104](https://github.com/droidsam1/overreach/issues/1104) — Pause cycle predictions for pregnancy, postpartum and hormonal contraception.
-84. [#1105](https://github.com/droidsam1/overreach/issues/1105) — Predict the next period as a date range and score it.
-85. [#1106](https://github.com/droidsam1/overreach/issues/1106) — Summarise cycle regularity and add referral notes.
-86. [#1107](https://github.com/droidsam1/overreach/issues/1107) — Show a cycle screen with history, estimate and next-period range.
-88. [#1109](https://github.com/droidsam1/overreach/issues/1109) — Offer session options from today's symptoms.
-90. [#1111](https://github.com/droidsam1/overreach/issues/1111) — Detect the luteal temperature rise after the fact.
-91. [#1112](https://github.com/droidsam1/overreach/issues/1112) — Compare lifting and running across cycle windows.
-92. [#1113](https://github.com/droidsam1/overreach/issues/1113) — Show personal cycle observations for recovery and symptoms.
-93. [#1114](https://github.com/droidsam1/overreach/issues/1114) — Add practical cycle notes for heat, race week and fuelling.
-94. [#1115](https://github.com/droidsam1/overreach/issues/1115) — Include the cycle log in reports and Ask AI on opt-in.
-96. [#1118](https://github.com/droidsam1/overreach/issues/1118) — Offer a neuromuscular warm-up to reduce ACL injuries.
+82. [#1105](https://github.com/droidsam1/overreach/issues/1105) — Predict the next period as a date range and score it.
+85. [#1111](https://github.com/droidsam1/overreach/issues/1111) — Detect the luteal temperature rise after the fact.
+87. [#1118](https://github.com/droidsam1/overreach/issues/1118) — Offer a neuromuscular warm-up to reduce ACL injuries.
 
 ## Tracking
 
