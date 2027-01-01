@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- The Cycle screen asks whether you missed logging a period after an unusually long cycle, and your answer decides
+  whether that cycle counts towards the next-period range (#1162).
 - With cycle tracking on, Today asks about today's bleeding with one tap, states your period day or next-period
   range, and turns amber for cramps, headache or fatigue you logged, offering to train by effort, do a set less, run
   easy or rest. Missed targets on those days do not count towards a stall. When what you logged calls for care now,

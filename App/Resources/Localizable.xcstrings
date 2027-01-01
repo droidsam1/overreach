@@ -23706,6 +23706,23 @@
         }
       }
     },
+    "No, it was one cycle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, fue un solo ciclo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non, foi un só ciclo"
+          }
+        }
+      }
+    },
     "None": {
       "extractionState": "manual",
       "localizations": {
@@ -45653,6 +45670,23 @@
         }
       }
     },
+    "Yes, I missed one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, me faltó registrar una"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si, faltoume rexistrar unha"
+          }
+        }
+      }
+    },
     "Yes, it was rest": {
       "extractionState": "manual",
       "localizations": {
@@ -48709,6 +48743,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} días"
+          }
+        }
+      }
+    },
+    "{1} days between the periods of {2} and {3}. Did you miss logging a period?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} días entre las reglas del {2} y del {3}. ¿Te faltó registrar una regla?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} días entre as regras do {2} e do {3}. Faltouche rexistrar unha regra?"
           }
         }
       }

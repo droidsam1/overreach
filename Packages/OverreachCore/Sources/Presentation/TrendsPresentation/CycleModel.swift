@@ -56,6 +56,8 @@ public final class CycleModel {
         /// Heading of the notes worth discussing; `nil` without one.
         public let discussionTitle: String?
         public let discussion: [Note]
+        /// Long cycles still waiting for an answer.
+        public let missedLogQuestions: [MissedLogQuestion]
     }
 
     public enum State: Equatable, Sendable {
@@ -66,6 +68,8 @@ public final class CycleModel {
     }
 
     public private(set) var state: State = .loading
+    /// Why the last answer about a missed log was not saved.
+    public internal(set) var answerError: String?
     public var disclaimer: String { HealthAdviceText.disclaimer }
     public var contraceptionWarning: String { L10n.text("Not contraception: no day is shown as safe.") }
 
@@ -99,11 +103,11 @@ public final class CycleModel {
     }
 
     private let cycle: any CycleSource
-    private let logs: any CycleLogRepository
+    let logs: any CycleLogRepository
     private let profiles: any ProfileRepository
-    private let calendar: Calendar
+    let calendar: Calendar
     private let locale: Locale
-    private let now: @Sendable () -> Date
+    let now: @Sendable () -> Date
     private var loads = 0
 
     public init(
@@ -178,7 +182,8 @@ public final class CycleModel {
             urgentTitle: urgent.isEmpty ? nil : L10n.text("Seek care now"),
             urgent: urgent,
             discussionTitle: referral.discussion.isEmpty ? nil : L10n.text("Worth discussing with a doctor"),
-            discussion: referral.discussion.map { discussionNote($0) }
+            discussion: referral.discussion.map { discussionNote($0) },
+            missedLogQuestions: missedLogQuestions(record, history: history, dates: dates)
         )
     }
 

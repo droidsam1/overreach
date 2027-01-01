@@ -44,6 +44,7 @@ struct CycleView: View {
             CycleFirstUseCard { setup = model.setupModel() }
         }
         CycleMainCard(screen: screen, dayText: model.summary)
+        CycleMissedLogCards(model: model, questions: screen.missedLogQuestions)
         logButton(screen)
         CycleNotes(title: screen.discussionTitle, notes: screen.discussion, tone: .caution)
         if let guide = model.phaseGuideModel() {
