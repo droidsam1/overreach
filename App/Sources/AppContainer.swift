@@ -218,8 +218,8 @@ final class AppContainer {
             dismissedRotationDay: DeviceChoiceStore<CalendarDay>(key: Self.dismissedRotationDayKey).read(),
             saveDismissedRotationDay: { DeviceChoiceStore<CalendarDay>(key: Self.dismissedRotationDayKey).save($0) },
             dismissedSourceWarningSignature: signature.read(),
-            saveDismissedSourceWarningSignature: {
-                signature.save($0)
+            saveDismissedSourceWarningSignature: { value in
+                if let value { signature.save(value) } else { signature.remove() }
             },
             rotationFeedback: rotationFeedback, diagnostics: diagnostics
         )
