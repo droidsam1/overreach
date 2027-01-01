@@ -56,7 +56,9 @@ simple median of past cycles is a sound baseline: a learned model beat it only n
    never shown next to the word "normal".
 7. **Predictions pause** for pregnancy, postpartum and breastfeeding, and are off with hormonal contraception and
    menopause. In all these states there is no fertile window and no LH or temperature boundary. Bleeding on hormonal contraception is not a period. After a pause, older cycles do not feed the
-   prediction and the gap is not a cycle.
+   prediction and the gap is not a cycle. After hormonal contraception, the pause ends on the supplied stop day
+or today when skipped. A possible withdrawal episode cannot start a cycle; bleeding remains available for referrals.
+The seven-day window and one-day gap are heuristics.
 8. **Privacy.** The cycle log stays on the device and in the athlete's own backups: it is part of the automatic
    backups and the device backup, so it survives a lost phone, even when the chosen folder is in iCloud Drive.
    Restoring a file without cycle data never erases the log. It can be deleted on its own (older backups keep
