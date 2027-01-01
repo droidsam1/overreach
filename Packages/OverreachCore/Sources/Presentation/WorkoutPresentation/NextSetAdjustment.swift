@@ -85,7 +85,9 @@ extension DraftExercise {
         guard let index = working.firstIndex(where: { $0.id == setID }) else { return [] }
         let pending = working.dropFirst(index + 1)
         guard !pending.contains(where: \.isDone) else { return [] }
-        return pending.filter { isUntouched($0, matching: base) && $0.dismissedAdjustmentSource == nil }
+        return pending.filter {
+            $0.isDropSet != true && isUntouched($0, matching: base) && $0.dismissedAdjustmentSource == nil
+        }
             .map(\.id)
     }
 
