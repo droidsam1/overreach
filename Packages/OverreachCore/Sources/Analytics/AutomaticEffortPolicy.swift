@@ -7,11 +7,17 @@ enum AutomaticEffortPolicy {
     static func preservingHold(
         _ adjusted: ExerciseTarget, from base: ExerciseTarget, assisted: Bool
     ) -> ExerciseTarget {
-        let holds: Set<ProgressionReason> = [
-            .repeatWithoutEffort, .repeatWithoutComparableSets, .repeatWithoutUsableEstimate, .repeatAfterHighEffort,
-            .holdLoadAfterHighEffort,
-        ]
-        guard base.reasons.contains(where: holds.contains), let last = base.sets.last else { return adjusted }
+        let holds = base.reasons.contains { reason in
+            switch reason {
+            case .repeatWithoutEffort, .repeatWithLowRPE, .repeatWithoutComparableSets, .repeatWithoutUsableEstimate,
+                 .repeatAfterHighEffort, .holdLoadAfterHighEffort, .repeatAfterMiss, .repeatBeforeLoadJump,
+                 .repeatBeforeLargeRepRangeJump, .reducedAfterHighEffort, .belowRangeTwice,
+                 .resetAfterMisses, .resetAfterHighEffortOrMisses:
+                true
+            default: false
+            }
+        }
+        guard holds, let last = base.sets.last else { return adjusted }
         var result = adjusted
         for index in result.sets.indices {
             let limit = (index < base.sets.count ? base.sets[index] : last).weightKg
@@ -27,7 +33,9 @@ enum AutomaticEffortPolicy {
         let failure = latest.sets.contains { $0.kind == .failure }
         let highEffort = latest.setsAtWorkingWeight.contains { ($0.rpe ?? 0) > scheme.targetRPE + 0.5 }
         if failure || highEffort { return .repeatAfterHighEffort }
-        return hasUsableRatings(latest, scheme: scheme) ? nil : .repeatWithoutEffort
+        if hasUsableRatings(latest, scheme: scheme) { return nil }
+        let reasons = latest.setsAtWorkingWeight.compactMap { sourceHoldReason($0, scheme: scheme) }
+        return reasons.first ?? .repeatWithoutEffort
     }
 
     /// Cap each dose-induced increase at its own base set, including repeated extra sets.
@@ -53,7 +61,7 @@ enum AutomaticEffortPolicy {
         if !holds.isEmpty {
             result.reasons.removeAll { $0.claimsProgress }
             let reasons: [ProgressionReason] = [
-                .repeatWithoutComparableSets, .repeatAfterHighEffort, .repeatWithoutEffort,
+                .repeatWithoutComparableSets, .repeatAfterHighEffort, .repeatWithoutEffort, .repeatWithLowRPE,
             ]
             for reason in reasons where holds.contains(reason) && !result.reasons.contains(reason) {
                 result.reasons.append(reason)
@@ -69,6 +77,7 @@ enum AutomaticEffortPolicy {
         case .rpeBased, .repCycle: minimum = LoadPrescription.minimumReliableRPE
         default: minimum = 1
         }
+        if let rpe = set.rpe, rpe >= 1, rpe < minimum { return .repeatWithLowRPE }
         return (minimum...10).contains(set.rpe ?? 0) ? nil : .repeatWithoutEffort
     }
 
@@ -90,5 +99,19 @@ enum AutomaticEffortPolicy {
         default: minimum = 1
         }
         return !sets.isEmpty && sets.allSatisfy { (minimum...10).contains($0.rpe ?? 0) }
+    }
+}
+
+extension ProgressionTargets {
+    static func decisionExposure(_ history: [ExerciseExposure], scheme: ProgressionScheme) -> ExerciseExposure? {
+        guard case let .linearLoad(sets, reps, rpe) = scheme else { return history.last }
+        return history.last { !isUnobserved($0, sets: max(1, sets), reps: reps, rpe: rpe) } ?? history.last
+    }
+
+    static func isUnobserved(_ exposure: ExerciseExposure, sets: Int, reps: Int, rpe: Double) -> Bool {
+        let standard = exposure.setsAtWorkingWeight
+        return exposure.hasExcludedExecution && standard.count < sets
+            && standard.allSatisfy { ($0.reps ?? 0) >= reps && ($0.rpe.map { $0 <= rpe + 0.5 } ?? true) }
+            && !isClearlyHard(standard, target: max(rpe, exposure.prescribedRPE ?? 0))
     }
 }

@@ -38,7 +38,7 @@ struct AutomaticEffortPolicyTests {
                 exercise, sessions: [prior, last], stored: nil, context: context
             )
             #expect(target.target.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 })
-            #expect(target.target.reasons.contains(.repeatWithoutEffort))
+            #expect(target.target.reasons.contains(last == low ? .repeatWithLowRPE : .repeatWithoutEffort))
         }
         let target = RoutineExerciseTargets.resolve(
             exercise, sessions: [prior, reliable], stored: nil, context: context

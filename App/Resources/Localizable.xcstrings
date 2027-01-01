@@ -19576,6 +19576,23 @@
         }
       }
     },
+    "Load increase withheld. The logged effort was below the range used for estimates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha omitido el aumento de carga. El esfuerzo registrado estaba por debajo del rango usado para las estimaciones."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitiuse o aumento de carga. O esforzo rexistrado estaba por baixo do rango usado para as estimacións."
+          }
+        }
+      }
+    },
     "Load increment": {
       "extractionState": "manual",
       "localizations": {

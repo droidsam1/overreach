@@ -83,6 +83,66 @@ struct FinalEffortPolicyTests {
         }
     }
 
+    @Test func weeklyDosePreservesMissAndOversizedJumpDecisions() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let settings = ProgressionSettings(scheme: .linearLoad(sets: 3, reps: 5, targetRPE: 8), incrementKg: 10)
+        for reps in [[5, 5, 4], [5, 5, 5]] {
+            let history = [StrengthSession(name: "Push", startedAt: .distantPast, entries: [
+                ExerciseEntry(exerciseID: exercise.id, sets: reps.map { WorkoutSet(weightKg: 100, reps: $0, rpe: 8) }),
+            ])]
+            var configured = settings
+            configured.requiresLoggedEffort = true
+            let dose = RoutineSessionDose.plannedWeek(1, .init(week: 1, rpeOffset: 2))
+            let base = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: configured,
+                                                     context: .init(routine: nil)).target
+            let adjusted = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: configured,
+                                                         context: .init(routine: nil, dose: dose)).target
+            #expect(adjusted.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 })
+            #expect(adjusted.reasons.contains { base.reasons.contains($0) })
+        }
+    }
+
+    @Test func partialLatestCannotSupplyEffortForAnOlderDecision() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let older = StrengthSession(name: "Push", startedAt: .distantPast, entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: (0..<3).map { _ in WorkoutSet(weightKg: 100, reps: 5) }),
+        ])
+        let partial = StrengthSession(name: "Push", startedAt: .distantFuture, entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: [
+                WorkoutSet(weightKg: 100, reps: 5, rpe: 8), WorkoutSet(weightKg: 100, reps: 5, rpe: 8),
+                WorkoutSet(weightKg: 100, reps: 5, rpe: 8, differentExecutionStandard: true),
+            ]),
+        ])
+        let settings = ProgressionSettings(scheme: .linearLoad(sets: 3, reps: 5, targetRPE: 8), incrementKg: 2.5)
+        let dose = RoutineSessionDose.plannedWeek(1, .init(week: 1, rpeOffset: 1))
+        let history = ExerciseExposure.history(of: exercise.id, in: [older, partial])
+        let direct = ProgressionTargets.next(history: history, settings: settings)
+        let adjusted = RoutineExerciseTargets.resolve(exercise, sessions: [older, partial], stored: settings,
+                                                      context: .init(routine: nil, dose: dose)).target
+        #expect(direct.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 })
+        #expect(adjusted.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 })
+        #expect(adjusted.reasons.contains(.repeatWithoutEffort))
+    }
+
+    @Test func estimateRatingDistinguishesLowFromMissing() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let settings = ProgressionSettings(scheme: .rpeBased(sets: 3, reps: 4, targetRPE: 8), incrementKg: 2.5)
+        for (rating, reason) in [(Optional(5.0), Optional(ProgressionReason.repeatWithLowRPE)),
+                                 (6.0, nil), (nil, .repeatWithoutEffort)] {
+            let latest = session(exercise, reps: 6, ratings: [8, 8, rating], day: 1)
+            let history = ExerciseExposure.history(of: exercise.id, in: [latest])
+            let target = ProgressionTargets.next(history: history, settings: settings)
+            if let reason {
+                #expect(target.reasons.contains(reason))
+            } else {
+                #expect((target.sets.first?.weightKg ?? 0) > 100)
+            }
+        }
+    }
+
     @Test func directReportAndRoutineShareEffortTolerance() {
         let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
                                 progressionProfile: .primary)

@@ -83,8 +83,14 @@ public enum RoutineExerciseTargets {
                                               loadIsAssistance: assisted)
         let held = AutomaticEffortPolicy.preservingHold(doseTarget, from: base, assisted: assisted)
         let latest = history.last { !$0.usesDifferentEquipment }
+        let decision = ProgressionTargets.decisionExposure(
+            history.filter { !$0.usesDifferentEquipment }, scheme: settings.scheme
+        )
+        let checked = AutomaticEffortPolicy.checkingFinalLoad(
+            held, base: base, latest: decision, scheme: settings.scheme, assisted: assisted
+        )
         let adjusted = AutomaticEffortPolicy.checkingFinalLoad(
-            held, base: base, latest: latest, scheme: settings.scheme, assisted: assisted
+            checked, base: base, latest: latest, scheme: settings.scheme, assisted: assisted
         )
         let recoveryTarget = capped(
             adjusted, maximumRPE: context.maximumRPE, previousLoad: latest?.workingWeightKg,

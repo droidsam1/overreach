@@ -56,6 +56,14 @@ struct EffortAndStatusTests {
         }
     }
 
+    @Test func lowEffortRatingHasItsOwnExplanation() {
+        let target = ExerciseTarget(sets: [.init(weightKg: 100, reps: 4, targetRPE: 8)], reasons: [.repeatWithLowRPE])
+        let context = ReasonContext(exercise: bench, target: target,
+                                    scheme: .rpeBased(sets: 1, reps: 4, targetRPE: 8), format: format)
+        #expect(ProgressionReason.repeatWithLowRPE.instruction(context)
+            == "Load increase withheld. The logged effort was below the range used for estimates.")
+    }
+
     private func session(daysAgo: Double, weight: Double, reps: [Int]) -> StrengthSession {
         StrengthSession(
             name: "Push",
