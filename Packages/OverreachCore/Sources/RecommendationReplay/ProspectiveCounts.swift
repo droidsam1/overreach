@@ -330,7 +330,6 @@ extension ProspectiveCounts {
         }
     }
 
-
     private func validContext(
         _ context: ProspectiveInput.Context, offer: Offer, sources: Sources
     ) -> Bool {
