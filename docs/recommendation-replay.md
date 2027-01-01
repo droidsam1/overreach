@@ -57,3 +57,64 @@ publish that.
 - A set counts as followed when it was completed at the proposed weight. For a change of reps only, missed reps
   shows whether the proposed reps were reached.
 - Discarded workouts leave no record, and one athlete's counts do not show cause.
+
+## Optional prospective observations
+
+The next-set report is unchanged unless you request the separate prospective section. Register the
+question, policy revision, eligible routines, units, comparison conditions and four-week start locally
+before observing. Use weeks 1–2 and 3–4 as fixed windows. Stop on withdrawal or an adverse report
+requiring a stop. See the [prospective protocol](coaching-evals.md#prospective-coaching-outcomes).
+
+```sh
+swift run --package-path Packages/OverreachCore recommendation-replay /path/to/backup.json --prospective /path/to/protocol.json
+```
+
+The optional file is a local, explicitly consented record, kept outside the repository. It is not
+part of the app backup. A minimal synthetic example follows. Dates are UTC calendar days in
+`YYYY-MM-DD` format. A stop day is the first day excluded. The four weeks begin on `start`.
+
+```json
+{
+  "consent": true,
+  "start": "2026-01-01",
+  "stoppedOn": null,
+  "decisions": [
+    {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "policy": {"family": "example", "revision": 1},
+      "sport": "strength",
+      "exposure": "block",
+      "day": "2026-01-02",
+      "response": "accepted"
+    }
+  ],
+  "followUps": []
+}
+```
+
+Sports are `strength` and `running`. Exposures are `nextSet`, `session`, `block`, `deload`
+and `pairing`. Responses are `accepted`, `declined`, `overridden` and `unobserved`.
+Omit `policy` when unknown. For a next-set exposure supply `recommendationID` from the saved
+record. Its policy and UTC shown day must match. Other decisions and their IDs are explicitly
+registered in the local file; they are never inferred from workout proximity or acceptance alone.
+
+Each follow-up has `decisionID`, `policy` (the same family and revision), `measure`
+(`strength`, `running` or `recovery`), `day`, `sessionID` and `comparable`.
+The session ID is the saved strength UUID or source run ID. The linked session must occur after
+the decision and no later than the follow-up day, within the observation period. Set `comparable`
+only after checking the registered conditions locally. For strength, match exercise, load, target
+and set order. For running, match purpose, route or grade, HR, weather and device. For recovery,
+verify paired overnight readings from the same device with a positive baseline. These conditions
+are locally attested, not inferred or validated from raw samples by this command. A decision
+without a valid matched follow-up remains unavailable. Unknown policies cannot be matched.
+
+Reports separate policy revisions, sport, exposure and windows. Policies are numbered
+locally so free-text names never appear. The file may contain sensitive identifiers and dates.
+Keep it private and share only aggregate output by choice. No data is uploaded. The report does
+not infer block, deload or pairing effects from unrecorded decisions, and does not export the
+local-only observations governed by ADR-0058.
+
+An optional `change` on a follow-up records the direction of the prespecified measure as
+`higher`, `same` or `lower`. Omit it when the change was not recorded. The report keeps
+strength, running and recovery directions separate. These are local observations, not causal
+estimates. A policy change starts a separate group.
