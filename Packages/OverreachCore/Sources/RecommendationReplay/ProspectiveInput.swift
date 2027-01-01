@@ -17,6 +17,28 @@ struct ProspectiveInput: Codable {
         var recommendationID: UUID?
     }
     enum Change: String, Codable, CaseIterable { case higher, same, lower }
+    struct Context: Codable {
+        var comparisonID: UUID
+        var baselineSessionID: String
+        var nextSessionID: String
+        var confirmed: Bool
+        var firstNightID: String?
+        var secondNightID: String?
+        var device: String?
+        var firstNightEnd: Date?
+        var secondNightStart: Date?
+        var positiveBaseline: Bool?
+        var timestamps: [Date]?
+        var blockID: UUID?
+        var deloadAccepted: Bool?
+    }
+    struct PlanSession: Codable {
+        var id: UUID
+        var originalDay: String
+        var revisedDay: String?
+        var completedDay: String?
+        var change: String?
+    }
     struct FollowUp: Codable {
         var decisionID: UUID
         var policy: PolicyRevision
@@ -27,12 +49,14 @@ struct ProspectiveInput: Codable {
         /// The registered comparison conditions were checked locally.
         var comparable: Bool
         /// Direction of the prespecified local measure, if actually observed.
+        var context: Context?
         var change: Change?
     }
     var consent: Bool
     var start: String
     /// First day excluded after withdrawal or a stop. Nil means the full four weeks.
     var stoppedOn: String?
+    var plan: [PlanSession]?
     var decisions: [Decision]
     var followUps: [FollowUp]
 }

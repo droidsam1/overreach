@@ -8,6 +8,8 @@ struct ProspectiveCounts {
         var sport: TrainingDiscipline
         var exposure: ProspectiveInput.Exposure
         var window: Int
+        var mode: String?
+        var direction: String?
     }
 
     struct Tally {
@@ -38,6 +40,28 @@ struct ProspectiveCounts {
             runs = Dictionary(grouping: backup.garmin?.runs ?? [], by: \.id)
         }
 
+        func sessionDay(_ id: String, sport: TrainingDiscipline) -> Int? {
+            let follow = ProspectiveInput.FollowUp(
+                decisionID: UUID(), policy: .init(family: "", revision: 0),
+                measure: sport == .strength ? .strength : .running,
+                day: "", sessionID: id, comparable: true
+            )
+            return sourceDay(follow, sport: sport)
+        }
+
+        func isNext(_ context: ProspectiveInput.Context, sport: TrainingDiscipline) -> Bool {
+            guard let baseline = sessionDay(context.baselineSessionID, sport: sport),
+                let next = sessionDay(context.nextSessionID, sport: sport), next > baseline
+            else { return false }
+            let days: [Int]
+            if sport == .strength {
+                days = sessions.values.flatMap { $0 }.map { ProspectiveCounts.utcDay($0.startedAt) }
+            } else {
+                days = runs.values.flatMap { $0 }.map { ProspectiveCounts.utcDay($0.startedAt) }
+            }
+            return !days.contains { $0 > baseline && $0 < next }
+        }
+
         func sourceDay(_ follow: ProspectiveInput.FollowUp, sport: TrainingDiscipline) -> Int? {
             if follow.measure == .strength && sport != .strength { return nil }
             if follow.measure == .running && sport != .running { return nil }
@@ -56,6 +80,12 @@ struct ProspectiveCounts {
     var excluded = 0
     var unmatchedFollowUps = 0
     var stopped = false
+    var planOriginal: [Int: Int] = [:]
+    var planCompleted: [Int: Int] = [:]
+    var planRevised: [Int: Int] = [:]
+    var planRevisedCompleted: [Int: Int] = [:]
+    var planChanges: [String: Int] = [:]
+    var hasPlan = false
 
     enum Invalid: Error { case input }
 
@@ -72,6 +102,7 @@ struct ProspectiveCounts {
         }
         let ids = input.decisions.map(\.id)
         guard Set(ids).count == ids.count else { throw Invalid.input }
+        addPlan(input.plan, start: start, stop: stop)
         let sources = Sources(backup)
         var usedRecommendations: Set<UUID> = []
         var eligible: [UUID: Offer] = [:]
@@ -82,9 +113,18 @@ struct ProspectiveCounts {
                 excluded += 1
                 continue
             }
+            let record = decision.recommendationID.flatMap { sources.records[$0]?.first }
+            let mode = decision.exposure == .nextSet ? record?.sets.first.map { outcome in
+                PilotCounts.Mode(outcome.mode)
+            } : nil
+            let direction = record.flatMap { record -> String? in
+                guard decision.exposure == .nextSet, let proposed = record.proposed else { return nil }
+                let heavier = (proposed.weightKg ?? 0) > (record.base.weightKg ?? 0)
+                return heavier || proposed.reps > record.base.reps ? "increase" : "reduction"
+            }
             let group = Group(
                 policy: decision.policy, sport: decision.sport, exposure: decision.exposure,
-                window: (day - start) / 14 + 1
+                window: (day - start) / 14 + 1, mode: mode.map { String(describing: $0) }, direction: direction
             )
             eligible[decision.id] = Offer(decision: decision, day: day, group: group)
             groups[group, default: Tally()].responses[decision.response, default: 0] += 1
@@ -100,6 +140,7 @@ struct ProspectiveCounts {
         guard decision.sport == .strength, let id = decision.recommendationID,
             let matches = sources.records[id], matches.count == 1, let record = matches.first,
             record.kind == RecommendationRecord.nextSetKind, record.policy == decision.policy,
+            let proposed = record.proposed, proposed != record.base,
             let action = record.sets.first?.action, action != RecommendationRecord.SetOutcome.withdrawn,
             Self.response(action) == decision.response, Self.utcDay(record.shownAt) == day
         else { return false }
@@ -110,18 +151,30 @@ struct ProspectiveCounts {
         _ followUps: [ProspectiveInput.FollowUp], eligible: [UUID: Offer], sources: Sources, stop: Int
     ) {
         var matched: Set<UUID> = []
+        var usedSessions: Set<String> = []
+        var usedComparisons: Set<UUID> = []
         var measures: [UUID: Set<ProspectiveInput.Measure>] = [:]
         for follow in followUps {
             guard let offer = eligible[follow.decisionID], let policy = offer.decision.policy,
                 policy == follow.policy, follow.comparable, let day = Self.day(follow.day),
                 day > offer.day, day < stop,
                 !(measures[follow.decisionID] ?? []).contains(follow.measure),
+                let context = follow.context, context.confirmed,
+                !usedSessions.contains(follow.sessionID.lowercased()), !usedComparisons.contains(context.comparisonID),
+                validContext(context, exposure: offer.decision.exposure),
+                context.nextSessionID == follow.sessionID, context.baselineSessionID != follow.sessionID,
+                follow.measure != .recovery,
+                let baselineDay = sources.sessionDay(context.baselineSessionID, sport: offer.decision.sport),
+                baselineDay <= offer.day,
                 let sourceDay = sources.sourceDay(follow, sport: offer.decision.sport),
+                sources.isNext(context, sport: offer.decision.sport),
                 sourceDay > offer.day, sourceDay <= day
             else {
                 unmatchedFollowUps += 1
                 continue
             }
+            usedSessions.insert(follow.sessionID.lowercased())
+            usedComparisons.insert(context.comparisonID)
             let group = offer.group
             groups[group, default: Tally()].matched[follow.measure, default: 0] += 1
             if let change = follow.change {
@@ -134,6 +187,45 @@ struct ProspectiveCounts {
         }
         for (id, offer) in eligible where !matched.contains(id) {
             groups[offer.group, default: Tally()].unavailable += 1
+        }
+    }
+
+    private func validContext(_ context: ProspectiveInput.Context, exposure: ProspectiveInput.Exposure) -> Bool {
+        switch exposure {
+        case .block: return context.blockID != nil
+        case .deload: return context.deloadAccepted == true
+        case .pairing:
+            guard let times = context.timestamps, times.count == 2 else { return false }
+            return times[0] < times[1]
+        default: return true
+        }
+    }
+
+    private mutating func addPlan(_ plan: [ProspectiveInput.PlanSession]?, start: Int, stop: Int) {
+        guard let plan, Set(plan.map(\.id)).count == plan.count else { return }
+        let allowed = ["cancelled", "added", "rescheduled", "unchanged"]
+        guard plan.allSatisfy({ Self.day($0.originalDay) != nil && allowed.contains($0.change ?? "") })
+        else { return }
+        hasPlan = true
+        for item in plan {
+            guard let original = Self.day(item.originalDay), original >= start, original < stop else { continue }
+            let window = (original - start) / 14 + 1
+            if item.change != "added" { planOriginal[window, default: 0] += 1 }
+            let completed = item.completedDay.flatMap(Self.day)
+            if let completed, completed >= start, completed < stop {
+                if item.change != "added" && item.change != "cancelled" {
+                    planCompleted[window, default: 0] += 1
+                }
+            }
+            if item.change != "unchanged" { planChanges[item.change ?? "", default: 0] += 1 }
+            let revised = item.revisedDay.flatMap(Self.day) ?? original
+            if item.change != "cancelled", revised >= start, revised < stop {
+                let revisedWindow = (revised - start) / 14 + 1
+                planRevised[revisedWindow, default: 0] += 1
+                if let completed, completed >= start, completed < stop {
+                    planRevisedCompleted[revisedWindow, default: 0] += 1
+                }
+            }
         }
     }
 

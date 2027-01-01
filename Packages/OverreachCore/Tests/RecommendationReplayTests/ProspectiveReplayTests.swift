@@ -10,6 +10,8 @@ extension RecommendationReplayTests {
     @Test func separatesWindowsSportsResponsesAndMissingFollowUp() throws {
         let session = StrengthSession(name: "Private name", startedAt: Date(timeIntervalSince1970: 1_767_484_800),
                                       endedAt: Date(timeIntervalSince1970: 1_767_488_400))
+        let baseline = StrengthSession(name: "Private", startedAt: Date(timeIntervalSince1970: 1_767_225_600),
+                                       endedAt: Date(timeIntervalSince1970: 1_767_229_200))
         let first = UUID()
         let input = ProspectiveInput(
             consent: true, start: "2026-01-01", stoppedOn: nil,
@@ -27,12 +29,15 @@ extension RecommendationReplayTests {
             ],
             followUps: [
                 .init(decisionID: first, policy: policy, measure: .strength, day: "2026-01-04",
-                      sessionID: session.id.uuidString, comparable: true, change: .higher),
+                      sessionID: session.id.uuidString, comparable: true,
+                      context: .init(comparisonID: UUID(), baselineSessionID: baseline.id.uuidString,
+                                     nextSessionID: session.id.uuidString, confirmed: true, blockID: UUID()),
+                      change: .higher),
                 .init(decisionID: first, policy: .init(family: "private policy", revision: 1),
                       measure: .strength, day: "2026-01-04", sessionID: session.id.uuidString, comparable: true),
             ]
         )
-        let backup = BackupDocument(createdAt: Date(), sessions: [session])
+        let backup = BackupDocument(createdAt: Date(), sessions: [baseline, session])
         let counts = try ProspectiveCounts(input: input, backup: backup)
         #expect(counts.excluded == 1)
         #expect(counts.unmatchedFollowUps == 1)
@@ -82,5 +87,69 @@ extension RecommendationReplayTests {
         let counts = try ProspectiveCounts(input: input, backup: restored)
         #expect(counts.excluded == 1)
         #expect(counts.groups.isEmpty)
+    }
+
+    @Test func rejectsUnconfirmedAndInterveningComparisons() throws {
+        func session(_ day: Double) -> StrengthSession {
+            StrengthSession(name: "Private", startedAt: Date(timeIntervalSince1970: day),
+                            endedAt: Date(timeIntervalSince1970: day + 3600))
+        }
+        let baseline = session(1_767_225_600)
+        let intervening = session(1_767_398_400)
+        let next = session(1_767_484_800)
+        let id = UUID()
+        let input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
+            decisions: [.init(id: id, policy: policy, sport: .strength, exposure: .deload,
+                              day: "2026-01-02", response: .accepted, recommendationID: nil)],
+            followUps: [.init(decisionID: id, policy: policy, measure: .strength, day: "2026-01-04",
+                               sessionID: next.id.uuidString, comparable: true,
+                               context: .init(comparisonID: UUID(), baselineSessionID: baseline.id.uuidString,
+                                              nextSessionID: next.id.uuidString, confirmed: true))])
+        let counts = try ProspectiveCounts(input: input, backup: BackupDocument(
+            createdAt: Date(), sessions: [baseline, intervening, next]))
+        #expect(counts.unmatchedFollowUps == 1)
+        #expect(counts.groups.values.first?.unavailable == 1)
+    }
+
+    @Test func preservesOriginalWindowForReschedules() throws {
+        let plan: [ProspectiveInput.PlanSession] = [
+            .init(id: UUID(), originalDay: "2026-01-14", revisedDay: "2026-01-16",
+                  completedDay: "2026-01-16", change: "rescheduled"),
+            .init(id: UUID(), originalDay: "2026-01-15", revisedDay: nil,
+                  completedDay: nil, change: "cancelled"),
+            .init(id: UUID(), originalDay: "2026-01-16", revisedDay: nil,
+                  completedDay: "2026-01-16", change: "added"),
+        ]
+        let input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
+                                     plan: plan, decisions: [], followUps: [])
+        let counts = try ProspectiveCounts(input: input, backup: BackupDocument(createdAt: Date()))
+        #expect(counts.planCompleted[1] == 1)
+        #expect(counts.planOriginal[2] == 1)
+        #expect(counts.planRevised[2] == 2)
+        #expect(counts.planRevisedCompleted[2] == 2)
+    }
+
+    @Test func separatesNextSetModesAndDirections() throws {
+        let day = Date(timeIntervalSince1970: 1_767_312_000)
+        let base = RecordedExerciseTarget.Set(weightKg: 50, reps: 8, targetRPE: 8)
+        func record(_ weight: Double?, mode: String) -> RecommendationRecord {
+            let proposed = weight.map { RecordedExerciseTarget.Set(weightKg: $0, reps: 8, targetRPE: 8) }
+            return RecommendationRecord(shownAt: day, policy: policy, entryID: UUID(), sourceSetID: UUID(),
+                                        base: base, proposed: proposed,
+                                        sets: [.init(setID: UUID(), mode: mode, wasApplied: true,
+                                                     action: RecommendationRecord.SetOutcome.applied)])
+        }
+        let records = [record(55, mode: "manual"), record(45, mode: "automatic"), record(nil, mode: "manual")]
+        var session = StrengthSession(name: "Private", startedAt: day)
+        session.recommendationLog = .init(automaticAtStart: false, records: records)
+        let decisions = records.map {
+            ProspectiveInput.Decision(id: UUID(), policy: policy, sport: .strength, exposure: .nextSet,
+                                      day: "2026-01-02", response: .accepted, recommendationID: $0.id)
+        }
+        let input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
+                                     decisions: decisions, followUps: [])
+        let counts = try ProspectiveCounts(input: input, backup: BackupDocument(createdAt: day, sessions: [session]))
+        #expect(counts.excluded == 1)
+        #expect(counts.groups.count == 2)
     }
 }

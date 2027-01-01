@@ -118,3 +118,20 @@ An optional `change` on a follow-up records the direction of the prespecified me
 `higher`, `same` or `lower`. Omit it when the change was not recorded. The report keeps
 strength, running and recovery directions separate. These are local observations, not causal
 estimates. A policy change starts a separate group.
+
+### Comparison records and adherence
+
+Follow-ups require a confirmed `context` with a unique `comparisonID`,
+`baselineSessionID`, `nextSessionID`, and `confirmed` set to true.
+The next session must be the next recorded session for that sport.
+Block comparisons also require `blockID`, deloads require
+`deloadAccepted: true`, and pairings require two ordered `timestamps`.
+Missing or ambiguous comparisons remain unavailable. Recovery pairs are
+currently unavailable because this input cannot verify paired night provenance.
+
+An optional `plan` array records sessions using stable UUIDs and
+`originalDay`, `revisedDay`, `completedDay`, and `change` fields.
+The change is one of `unchanged`, `cancelled`, `added`, or `rescheduled`.
+Original adherence uses the original window even when a session moves.
+Revised adherence uses the revised window. Omit the plan when its original
+state was not recorded.

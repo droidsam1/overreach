@@ -24,7 +24,9 @@ extension ProspectiveCounts {
         for (group, tally) in ordered {
             let policy = label(group.policy, policies: policies)
             let weeks = group.window == 1 ? "1-2" : "3-4"
-            let prefix = [policy, group.sport.rawValue, group.exposure.rawValue, weeks]
+            let parts = [group.exposure.rawValue, group.mode, group.direction]
+            let exposure = parts.compactMap { $0 }.joined(separator: " ")
+            let prefix = [policy, group.sport.rawValue, exposure, weeks]
             var values = prefix
             values.append(String(tally.responses.values.reduce(0, +)))
             for response in ProspectiveInput.Response.allCases {
@@ -55,6 +57,21 @@ extension ProspectiveCounts {
             ]
             lines += changes
         }
+        if hasPlan {
+            lines += ["", "### Plan adherence", "",
+                      "| Weeks | Original completed | Original planned | Revised completed | Revised planned |",
+                      "| --- | --- | --- | --- | --- |"]
+            for window in 1...2 {
+                lines.append(row([window == 1 ? "1-2" : "3-4",
+                    String(planCompleted[window, default: 0]), String(planOriginal[window, default: 0]),
+                    String(planRevisedCompleted[window, default: 0]), String(planRevised[window, default: 0])]))
+            }
+            for change in ["cancelled", "added", "rescheduled"] {
+                lines.append("- \(change): \(planChanges[change, default: 0])")
+            }
+        } else {
+            lines += ["", "Plan adherence unavailable."]
+        }
         if groups.isEmpty { lines += ["", "No eligible decisions are recorded."] }
         lines += [
             "",
@@ -73,7 +90,11 @@ extension ProspectiveCounts {
         let policy = group.policy.flatMap { policies.firstIndex(of: $0) } ?? -1
         let sport = TrainingDiscipline.strength == group.sport ? 0 : 1
         let exposure = ProspectiveInput.Exposure.allCases.firstIndex(of: group.exposure) ?? 0
-        return [policy, sport, exposure, group.window]
+        let mode = PilotCounts.Mode.allCases.firstIndex {
+            String(describing: $0) == group.mode
+        } ?? -1
+        let direction = group.direction == "increase" ? 0 : (group.direction == "reduction" ? 1 : -1)
+        return [policy, sport, exposure, group.window, mode, direction]
     }
 
     private func row(_ values: [String]) -> String {
