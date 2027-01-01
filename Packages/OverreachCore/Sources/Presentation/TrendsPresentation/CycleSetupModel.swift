@@ -48,7 +48,9 @@ public final class CycleSetupModel: Identifiable {
     private var pauseEndsOnSave = false
     private var firstEligibleDate: Date {
         guard mode == .naturalCycle, pauseEndsOnSave else { return earliestDate }
-        guard asksContraceptionStop && knowsContraceptionStop else { return now() }
+        guard asksContraceptionStop && knowsContraceptionStop else {
+            return CalendarDay(now(), calendar: calendar).startDate(in: calendar)
+        }
         return CalendarDay(contraceptionStop, calendar: calendar).adding(days: 8, calendar: calendar)
             .startDate(in: calendar)
     }
@@ -86,6 +88,10 @@ public final class CycleSetupModel: Identifiable {
                 ? (asksContraceptionStop ? profile.cyclePausedUntil : CalendarDay(now(), calendar: calendar))
                 : profile.cyclePausedUntil
             if let pausedUntil { earliestDate = pausedUntil.startDate(in: calendar) }
+            if let stop = profile.contraceptionStopDay, !profile.cyclePausePending {
+                let first = stop.adding(days: 8, calendar: calendar).startDate(in: calendar)
+                earliestDate = max(earliestDate, first)
+            }
             isLoaded = true
             errorMessage = nil
         } catch is CancellationError {

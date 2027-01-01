@@ -172,7 +172,11 @@ public enum CycleReferral {
         if isBleedingAfterAYear(input, history, window: window, calendar: calendar) {
             result.append(.bleedingAfterAYear)
         }
-        let signs = logs.reduce(into: Set<BleedingSign>()) { $0.formUnion($1.bleedingSigns ?? []) }
+        let episodeDays = Set(referralEvents.map(\.day))
+        let referralLogs = input.logs.filter {
+            window.contains($0.day) && (logs.contains($0) || episodeDays.contains($0.day))
+        }
+        let signs = referralLogs.reduce(into: Set<BleedingSign>()) { $0.formUnion($1.bleedingSigns ?? []) }
         if signs.intersection(heavySigns).count >= heavySignsNeeded { result.append(.heavyBleedingSigns) }
         if signs.contains(.stopsActivities) { result.append(.painStopsActivities) }
         if natural, hasShortCycles(history, birthYear: input.birthYear) { result.append(.shortCycles) }

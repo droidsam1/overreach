@@ -92,6 +92,18 @@ struct CycleSetupModelTests {
         #expect(setup.dateRange.lowerBound == cycleToday.startDate(in: cycleCalendar))
     }
 
+    @Test func aSavedStopKeepsItsWindowWhenSetupIsReopened() async throws {
+        var profile = cycleProfile()
+        let stop = cycleToday.adding(days: -12, calendar: cycleCalendar)
+        profile.cyclePausedUntil = stop
+        profile.contraceptionStopDay = stop
+        try await profiles.save(profile)
+        let setup = screenModel(CycleLogStore()).setupModel()
+        await setup.load()
+        let first = stop.adding(days: 8, calendar: cycleCalendar).startDate(in: cycleCalendar)
+        #expect(setup.dateRange.lowerBound == first)
+    }
+
     @Test func aRecentStopHasNoPeriodStartToOffer() async throws {
         try await profiles.save(AthleteProfile(cycleTracking: .hormonalContraception))
         let setup = screenModel(CycleLogStore()).setupModel()

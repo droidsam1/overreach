@@ -190,7 +190,8 @@ public final class CycleModel {
         let upcoming = natural ? nextPeriod(record, history: history, dates: dates) : nil
         return Screen(
             mode: record.profile.cycleTracking,
-            showsFirstUse: natural && record.reading.isComplete && history.events.isEmpty,
+            showsFirstUse: record.reading.isComplete
+                && (record.profile.cycleTracking == .hormonalContraception || (natural && history.events.isEmpty)),
             cycleDay: estimate?.cycleDay,
             phase: shownPhase,
             lutealNote: luteal.note(dates),

@@ -48,7 +48,7 @@ public struct CycleHistory: Hashable, Sendable {
 
     public init(
         events: [MenstrualEvent], logs: [CycleDayLog] = [], pausedUntil: CalendarDay? = nil,
-            contraceptionStopDay: CalendarDay? = nil,
+        contraceptionStopDay: CalendarDay? = nil,
         isComplete: Bool = true,
         on today: CalendarDay, calendar: Calendar = .current
     ) {
