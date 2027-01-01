@@ -29,19 +29,20 @@ final class ExecutionStandardUITests: XCTestCase {
             editButton.tap()
             let menu = app.descendants(matching: .any)["history.set.options"].firstMatch
             XCTAssertTrue(menu.waitForExistence(timeout: 10), app.debugDescription)
-            XCTAssertEqual(menu.value as? String, usual)
+            XCTAssertTrue((menu.value as? String)?.contains(usual) == true)
+            XCTAssertTrue((menu.value as? String)?.contains(language == "en" ? "Working" : "Efectiva") == true)
             menu.tap()
             let toggle = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", option)).firstMatch
             XCTAssertTrue(toggle.waitForExistence(timeout: 5), app.debugDescription)
             toggle.tap()
             let spoken = app.staticTexts[explanation]
             XCTAssertTrue(spoken.waitForExistence(timeout: 5), app.debugDescription)
-            XCTAssertEqual(menu.value as? String, option)
+            XCTAssertTrue((menu.value as? String)?.contains(option) == true)
             menu.tap()
             XCTAssertTrue(toggle.waitForExistence(timeout: 5))
             toggle.tap()
             XCTAssertTrue(spoken.waitForNonExistence(timeout: 5))
-            XCTAssertEqual(menu.value as? String, usual)
+            XCTAssertTrue((menu.value as? String)?.contains(usual) == true)
             app.terminate()
         }
     }
