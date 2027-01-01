@@ -8,10 +8,15 @@ public struct ExecutionStandardOption: View {
         _isChanged = isChanged
     }
 
+    public static func accessibilityState(isChanged: Bool) -> Text {
+        isChanged ? Text("Different range of motion") : Text("Usual range of motion")
+    }
+
     public var body: some View {
         Toggle(isOn: $isChanged) {
             Text("Different range of motion")
         }
+        .accessibilityValue(Self.accessibilityState(isChanged: isChanged))
     }
 }
 

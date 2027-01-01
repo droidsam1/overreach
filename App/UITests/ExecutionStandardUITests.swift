@@ -4,14 +4,14 @@ import XCTest
 final class ExecutionStandardUITests: XCTestCase {
     func testLocalizedHistorySetOptionAndSpokenExplanation() {
         let cases = [
-            ("en", "en_US", "History", "Edit", "Different range of motion",
+            ("en", "en_US", "History", "Edit", "Different range of motion", "Usual range of motion",
              "This set stays in your log and volume, but won't guide weight progression."),
-            ("es", "es_ES", "Historial", "Editar", "Rango de movimiento diferente",
+            ("es", "es_ES", "Historial", "Editar", "Rango de movimiento diferente", "Rango de movimiento habitual",
              "Esta serie se conserva en el registro y el volumen, pero no guiará la progresión de peso."),
-            ("gl", "gl_ES", "Historial", "Editar", "Rango de movemento diferente",
+            ("gl", "gl_ES", "Historial", "Editar", "Rango de movemento diferente", "Rango de movemento habitual",
              "Esta serie consérvase no rexistro e no volume, pero non guiará a progresión de peso.")
         ]
-        for (language, locale, history, edit, option, explanation) in cases {
+        for (language, locale, history, edit, option, usual, explanation) in cases {
             let app = XCUIApplication()
             app.launchArguments = [
                 "-ui-testing", "-ui-testing-baseline", "-AppleLanguages", "(\(language))", "-AppleLocale", locale
@@ -29,16 +29,19 @@ final class ExecutionStandardUITests: XCTestCase {
             editButton.tap()
             let menu = app.descendants(matching: .any)["history.set.options"].firstMatch
             XCTAssertTrue(menu.waitForExistence(timeout: 10), app.debugDescription)
+            XCTAssertEqual(menu.value as? String, usual)
             menu.tap()
             let toggle = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", option)).firstMatch
             XCTAssertTrue(toggle.waitForExistence(timeout: 5), app.debugDescription)
             toggle.tap()
             let spoken = app.staticTexts[explanation]
             XCTAssertTrue(spoken.waitForExistence(timeout: 5), app.debugDescription)
+            XCTAssertEqual(menu.value as? String, option)
             menu.tap()
             XCTAssertTrue(toggle.waitForExistence(timeout: 5))
             toggle.tap()
             XCTAssertTrue(spoken.waitForNonExistence(timeout: 5))
+            XCTAssertEqual(menu.value as? String, usual)
             app.terminate()
         }
     }

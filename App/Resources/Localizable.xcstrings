@@ -42950,6 +42950,23 @@
         }
       }
     },
+    "Usual range of motion": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango de movimiento habitual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango de movemento habitual"
+          }
+        }
+      }
+    },
     "Usual range {1}–{2}": {
       "extractionState": "manual",
       "localizations": {

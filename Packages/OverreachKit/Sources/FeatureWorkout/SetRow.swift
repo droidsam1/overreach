@@ -51,6 +51,9 @@ struct SetRow: View {
                                 .contentShape(Rectangle())
                         }
                         .accessibilityLabel("Set options")
+                        .accessibilityValue(ExecutionStandardOption.accessibilityState(
+                            isChanged: set.differentExecutionStandard == true
+                        ))
                         .accessibilityIdentifier("workout.set.options")
                     }
                     Toggle(isOn: Binding(get: { set.isDone }, set: onDoneChange)) {

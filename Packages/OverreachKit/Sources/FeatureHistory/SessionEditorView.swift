@@ -173,6 +173,9 @@ private struct EntrySection: View {
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Set type")
+                    .accessibilityValue(ExecutionStandardOption.accessibilityState(
+                        isChanged: set.differentExecutionStandard == true
+                    ))
                     .accessibilityIdentifier("history.set.options")
                 }
                 .swipeActions {
