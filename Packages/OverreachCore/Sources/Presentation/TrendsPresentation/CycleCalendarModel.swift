@@ -123,7 +123,7 @@ public final class CycleCalendarModel {
     /// The log sheet of a day up to today; `nil` for a future one.
     public func logModel(for day: CalendarDay) -> CycleLogModel? {
         guard day <= CalendarDay(now(), calendar: calendar) else { return nil }
-        return CycleLogModel(day: day, logs: logs, dayText: fullDate(day))
+        return CycleLogModel(day: day, logs: logs, cycle: cycle, dayText: fullDate(day))
     }
 
     private func show() {

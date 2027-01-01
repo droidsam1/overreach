@@ -44,22 +44,37 @@ extension CycleModel {
 /// A period added inside a cycle answered "I missed one" splits it, so that answer no longer describes the cycle
 /// that closes there.
 enum MissedLogAnswer {
-    /// The starts the log itself shows; `nil` when it cannot be read.
-    static func loggedStarts(_ logs: any CycleLogRepository) async -> (starts: [CalendarDay], logs: [CycleDayLog])? {
-        let everything = CalendarDay(year: 1900, month: 1, day: 1)...CalendarDay(year: 9999, month: 12, day: 31)
-        guard let stored = try? await logs.cycleLogs(in: everything) else { return nil }
-        let events = CycleLogMerge.events(health: [], logs: stored)
-        return (CyclePhaseEstimator.cycleStarts(events: events), stored)
+    struct Starts {
+        let days: [CalendarDay]
+        /// `false` after a failed read of one source.
+        let isComplete: Bool
+    }
+
+    /// The starts around `day` in the merged bleeding (`LoggedCycleSource`), as a start may come from Apple Health
+    /// alone; `nil` when nothing can be read.
+    static func starts(around day: CalendarDay, cycle: any CycleSource) async -> Starts? {
+        let span = CycleRecord.years * 366
+        guard let reading = try? await cycle.cycleReading(in: day.adding(days: -span)...day.adding(days: span))
+        else { return nil }
+        return Starts(days: CyclePhaseEstimator.cycleStarts(events: reading.events), isComplete: reading.isComplete)
     }
 
     /// Takes back `.missedLog` from the start after `day`, when `day` has just become a start.
-    static func reopen(after day: CalendarDay, startsBefore: [CalendarDay], logs: any CycleLogRepository) async {
-        guard !startsBefore.contains(day), let now = await loggedStarts(logs), now.starts.contains(day),
-              let next = now.starts.first(where: { $0 > day }),
-              var closing = now.logs.first(where: { $0.day == next }), closing.longCycle == .missedLog
+    static func reopen(
+        after day: CalendarDay, startsBefore before: Starts, cycle: any CycleSource, logs: any CycleLogRepository
+    ) async {
+        // A source read only one of the two times would make an old start look new.
+        guard !before.days.contains(day), let now = await starts(around: day, cycle: cycle),
+              now.isComplete == before.isComplete, now.days.contains(day),
+              let next = now.days.first(where: { $0 > day }),
+              var closing = try? await logs.cycleLogs(in: next...next).first, closing.longCycle == .missedLog
         else { return }
         closing.longCycle = nil
         // Failing leaves that cycle out of the estimate, as before.
-        try? await logs.save(closing)
+        if closing == CycleDayLog(day: next) {
+            try? await logs.deleteCycleLog(on: next)
+        } else {
+            try? await logs.save(closing)
+        }
     }
 }

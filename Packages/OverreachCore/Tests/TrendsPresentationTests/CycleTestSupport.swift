@@ -66,6 +66,14 @@ struct BrokenHealth: CycleSource {
     }
 }
 
+struct HealthPeriods: CycleSource {
+    var events: [MenstrualEvent]
+
+    func menstrualEvents(in range: ClosedRange<CalendarDay>) async throws -> [MenstrualEvent] {
+        events.filter { range.contains($0.day) }
+    }
+}
+
 struct MissingHealth: CycleSource {
     func menstrualEvents(in range: ClosedRange<CalendarDay>) async throws -> [MenstrualEvent] {
         throw CycleSourceUnavailable()
