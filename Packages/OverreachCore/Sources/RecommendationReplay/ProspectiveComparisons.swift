@@ -71,7 +71,7 @@ extension ProspectiveCounts {
                 groups[group, default: Tally()].overrides += 1
             }
             if sets[outcome.setID]?.count == 1, let completed = sets[outcome.setID]?.first?.completedAt,
-                Self.utcDay(completed) < stop {
+                completed >= record.shownAt, Self.utcDay(completed) < stop {
                 groups[group, default: Tally()].linkedWork += 1
                 if let set = sets[outcome.setID]?.first {
                     addFollowed(set, outcome: outcome, proposed: record.proposed, group: group)

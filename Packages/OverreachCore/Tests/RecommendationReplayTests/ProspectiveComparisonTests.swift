@@ -90,6 +90,9 @@ extension RecommendationReplayTests {
         baseline.entries += strengthSession(day, exercise: exercises[1], reps: 5, rpe: 8).entries
         var next = strengthSession(day.addingTimeInterval(86_400), exercise: exercises[0], reps: 6, rpe: 7)
         next.entries += strengthSession(next.startedAt, exercise: exercises[1], reps: 6, rpe: 7).entries
+        for index in baseline.entries.indices {
+            baseline.entries[index].sets[0].completedAt = day.addingTimeInterval(180)
+        }
         let records = baseline.entries.map { entry in
             RecommendationRecord(shownAt: day.addingTimeInterval(120), policy: policy,
                 entryID: entry.id, sourceSetID: entry.sets[0].id,
@@ -116,10 +119,18 @@ extension RecommendationReplayTests {
                 decisions: decisions, followUps: ordered)
             #expect(try ProspectiveCounts(input: input, backup: backup).unmatchedFollowUps == 0)
         }
+        try checkCutoff(day: day, baseline: baseline, decisions: decisions, follow: follow, backup: backup)
+    }
+
+    private func checkCutoff(
+        day: Date, baseline: StrengthSession, decisions: [ProspectiveInput.Decision],
+        follow: [ProspectiveInput.FollowUp], backup: BackupDocument
+    ) throws {
         var late = follow[0]
         late.day = "2026-01-03"
         var stopped = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: "2026-01-03",
             decisions: decisions, followUps: follow + [late])
+        let next = backup.sessions[1]
         var crossing = next
         crossing.endedAt = day.addingTimeInterval(2 * 86_400 + 60)
         let crossingBackup = BackupDocument(createdAt: day, sessions: [baseline, crossing])
@@ -128,6 +139,11 @@ extension RecommendationReplayTests {
         let counts = try ProspectiveCounts(input: stopped, backup: backup)
         #expect(counts.unmatchedFollowUps == 1)
         #expect(counts.groups.values.reduce(0) { $0 + ($1.matched[.strength] ?? 0) } == 2)
+        var baseline = baseline
+        baseline.entries[0].sets[0].completedAt = day.addingTimeInterval(60)
+        let beforeOffer = BackupDocument(createdAt: day, sessions: [baseline, next])
+        let preOffer = try ProspectiveCounts(input: stopped, backup: beforeOffer)
+        #expect(preOffer.groups.values.reduce(0) { $0 + $1.linkedWork } == 1)
         baseline.entries[0].sets[0].completedAt = day.addingTimeInterval(2 * 86_400)
         stopped.followUps = []
         let lateWork = BackupDocument(createdAt: day, sessions: [baseline, next])

@@ -68,8 +68,8 @@ extension ProspectiveCounts {
             }
             let matches = runs[id] ?? []
             guard matches.count == 1, let run = matches.first else { return nil }
-            let duration = run.elapsedSeconds ?? run.durationSeconds
-            return duration > 0 ? run.startedAt.addingTimeInterval(duration) : nil
+            guard let duration = run.elapsedSeconds, duration.isFinite, duration > 0 else { return nil }
+            return run.startedAt.addingTimeInterval(duration)
         }
 
         func recoveryValid(_ context: ProspectiveInput.Context, sport: TrainingDiscipline) -> Bool {
