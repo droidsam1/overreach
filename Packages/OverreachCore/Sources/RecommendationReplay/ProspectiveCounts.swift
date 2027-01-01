@@ -256,20 +256,16 @@ struct ProspectiveCounts {
                 baselineDay <= offer.day,
                 let sourceDay = sources.sourceDay(follow, sport: offer.decision.sport),
                 sources.isNext(context, sport: offer.decision.sport),
-                sourceDay > offer.day, sourceDay <= day
+                sourceDay > offer.day, sourceDay <= day,
+                let change = follow.measure == .recovery
+                    ? sources.recoveryChange(context) : sources.performanceChange(context, measure: follow.measure)
             else {
                 unmatchedFollowUps += 1
                 continue
             }
             let group = offer.group
             groups[group, default: Tally()].matched[follow.measure, default: 0] += 1
-            let change = follow.measure == .recovery
-                ? sources.recoveryChange(context) : follow.change
-            if let change {
-                groups[group, default: Tally()].changes[follow.measure, default: [:]][change, default: 0] += 1
-            } else {
-                groups[group, default: Tally()].missingChange[follow.measure, default: 0] += 1
-            }
+            groups[group, default: Tally()].changes[follow.measure, default: [:]][change, default: 0] += 1
             measures[follow.decisionID, default: []].insert(follow.measure)
         }
         addMissingMeasures(eligible, matchedMeasures: measures)

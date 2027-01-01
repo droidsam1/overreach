@@ -99,6 +99,60 @@ extension ProspectiveCounts {
             return ProspectiveCounts.utcDay(interval.upperBound) <= day
         }
 
+        func performanceChange(_ context: ProspectiveInput.Context, measure: ProspectiveInput.Measure)
+            -> ProspectiveInput.Change? {
+            if measure == .running {
+                guard let before = runs[context.baselineSessionID], before.count == 1, let first = before.first,
+                    let after = runs[context.nextSessionID], after.count == 1, let second = after.first,
+                    let hr = first.averageHeartRate, hr > 0, hr == second.averageHeartRate,
+                    first.durationSeconds > 0, second.durationSeconds > 0,
+                    first.distanceMeters > 0, second.distanceMeters > 0
+                else { return nil }
+                return Self.direction(first.distanceMeters / first.durationSeconds,
+                                      second.distanceMeters / second.durationSeconds)
+            }
+            guard measure == .strength || measure == .strengthRPE,
+                let before = sessions[context.baselineSessionID.lowercased()], before.count == 1,
+                let after = sessions[context.nextSessionID.lowercased()], after.count == 1,
+                let first = before.first, let second = after.first
+            else { return nil }
+            let pairs = first.entries.compactMap { entry -> (Double, Double)? in
+                let matches = second.entries.filter { $0.exerciseID == entry.exerciseID }
+                guard matches.count == 1, let other = matches.first,
+                    first.entries.filter({ $0.exerciseID == entry.exerciseID }).count == 1,
+                    let left = Self.firstWorking(entry), let right = Self.firstWorking(other),
+                    left.target == right.target, left.set.weightKg == right.set.weightKg,
+                    left.set.weightKg == left.target.weightKg
+                else { return nil }
+                if measure == .strength {
+                    guard let oldReps = left.set.reps, let newReps = right.set.reps,
+                        oldReps > 0, newReps > 0 else { return nil }
+                    return (Double(oldReps), Double(newReps))
+                }
+                guard let oldRPE = left.set.rpe, let newRPE = right.set.rpe,
+                    (1...10).contains(oldRPE), (1...10).contains(newRPE) else { return nil }
+                return (oldRPE, newRPE)
+            }
+            guard pairs.count == 1, let pair = pairs.first else { return nil }
+            return Self.direction(pair.0, pair.1)
+        }
+
+        private static func firstWorking(_ entry: ExerciseEntry)
+            -> (set: WorkoutSet, target: RecordedExerciseTarget.Set)? {
+            guard let target = entry.recordedStrengthTarget, !target.differentEquipment,
+                let first = target.sets.first, !target.unavailableSetIndices.contains(0),
+                let id = target.performedSetIDs?[0],
+                let set = entry.sets.first(where: { $0.id == id }), set.kind == .working,
+                set.differentExecutionStandard != true, set.completedAt != nil
+            else { return nil }
+            return (set, first)
+        }
+
+        private static func direction(_ before: Double, _ after: Double) -> ProspectiveInput.Change? {
+            guard before.isFinite, after.isFinite else { return nil }
+            return after > before ? .higher : after < before ? .lower : .same
+        }
+
         func hasActivity(_ sport: TrainingDiscipline, from start: Date, through end: Date) -> Bool {
             let times = sport == .strength
                 ? sessions.values.flatMap { $0 }.map(\.startedAt)

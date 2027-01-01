@@ -114,10 +114,11 @@ Keep it private and share only aggregate output by choice. No data is uploaded. 
 not infer block, deload or pairing effects from unrecorded decisions, and does not export the
 local-only observations governed by ADR-0058.
 
-An optional `change` on a follow-up records the direction of the prespecified measure as
-`higher`, `same` or `lower`. Omit it when the change was not recorded. The report keeps
-strength, running and recovery directions separate. These are local observations, not causal
-estimates. A policy change starts a separate group.
+The report derives `higher`, `same` or `lower` from recorded comparable values. Strength
+requires a uniquely matched first working set with the same exercise, load and target.
+Running requires recorded distance, duration and matched heart rate. Missing measurements
+remain unavailable. These local observations do not establish causality. A policy change
+starts a separate group.
 
 ### Comparison records and adherence
 

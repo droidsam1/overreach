@@ -7,11 +7,20 @@ import Testing
 extension RecommendationReplayTests {
     private var policy: PolicyRevision { PolicyRevision(family: "private policy", revision: 2) }
 
+    private func strengthSession(_ start: Date, exercise: UUID, reps: Int, rpe: Double) -> StrengthSession {
+        let set = WorkoutSet(weightKg: 50, reps: reps, rpe: rpe, completedAt: start.addingTimeInterval(60))
+        var target = RecordedExerciseTarget(sets: [.init(weightKg: 50, reps: 5, targetRPE: 8)],
+                                            unavailableSetIndices: [])
+        target.performedSetIDs = [0: set.id]
+        let entry = ExerciseEntry(exerciseID: exercise, sets: [set], recordedStrengthTarget: target)
+        return StrengthSession(name: "Private", startedAt: start, endedAt: start.addingTimeInterval(3600),
+                               entries: [entry])
+    }
+
     @Test func separatesWindowsSportsResponsesAndMissingFollowUp() throws {
-        let session = StrengthSession(name: "Private name", startedAt: Date(timeIntervalSince1970: 1_767_484_800),
-                                      endedAt: Date(timeIntervalSince1970: 1_767_488_400))
-        let baseline = StrengthSession(name: "Private", startedAt: Date(timeIntervalSince1970: 1_767_225_600),
-                                       endedAt: Date(timeIntervalSince1970: 1_767_229_200))
+        let exercise = UUID()
+        let session = strengthSession(Date(timeIntervalSince1970: 1_767_484_800), exercise: exercise, reps: 6, rpe: 7)
+        let baseline = strengthSession(Date(timeIntervalSince1970: 1_767_225_600), exercise: exercise, reps: 5, rpe: 8)
         let first = UUID()
         let blockID = UUID()
         let input = ProspectiveInput(
@@ -59,10 +68,9 @@ extension RecommendationReplayTests {
     }
 
     @Test func reportsSeparateStrengthMeasuresForOneComparison() throws {
-        let baseline = StrengthSession(name: "Private", startedAt: Date(timeIntervalSince1970: 1_767_225_600),
-                                       endedAt: Date(timeIntervalSince1970: 1_767_229_200))
-        let next = StrengthSession(name: "Private", startedAt: Date(timeIntervalSince1970: 1_767_484_800),
-                                   endedAt: Date(timeIntervalSince1970: 1_767_488_400))
+        let exercise = UUID()
+        let baseline = strengthSession(Date(timeIntervalSince1970: 1_767_225_600), exercise: exercise, reps: 5, rpe: 8)
+        let next = strengthSession(Date(timeIntervalSince1970: 1_767_484_800), exercise: exercise, reps: 6, rpe: 7)
         let id = UUID()
         let context = ProspectiveInput.Context(comparisonID: UUID(), baselineSessionID: baseline.id.uuidString,
             nextSessionID: next.id.uuidString, confirmed: true, decisionID: id,
@@ -89,6 +97,10 @@ extension RecommendationReplayTests {
         let restricted = try ProspectiveCounts(input: partial, backup: backup)
         #expect(restricted.unmatchedFollowUps == 1)
         #expect(restricted.groups.values.first?.matched[.strengthRPE] == nil)
+        var empty = backup
+        empty.sessions[0].entries = []
+        let unrecorded = try ProspectiveCounts(input: input, backup: empty)
+        #expect(unrecorded.unmatchedFollowUps == 2)
     }
 
     @Test func emptyLegacyStoppedAndInvalidInputs() throws {
