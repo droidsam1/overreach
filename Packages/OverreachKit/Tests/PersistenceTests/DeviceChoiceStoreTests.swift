@@ -57,5 +57,4 @@ struct DeviceChoiceStoreTests {
         #expect(area.save([13.0, 43.0]))
         #expect(defaults.array(forKey: "today.weather.area") as? [Double] == [13.0, 43.0])
     }
-
 }
