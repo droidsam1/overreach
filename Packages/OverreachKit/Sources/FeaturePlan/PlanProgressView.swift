@@ -1,5 +1,6 @@
 import DesignSystem
 import PlanPresentation
+import PresentationKit
 import SwiftUI
 
 /// Progress in "Recovery & Progress": the last recovery periods, lifts that stopped progressing and the linked
@@ -71,6 +72,9 @@ public struct PlanProgressView<Performance: View>: View {
                                                 Text(interruption.summary)
                                                 Text(interruption.explanation)
                                                 Text(interruption.nextAction)
+                                                Text(interruption.evidence).font(.caption)
+                                                Text(HealthAdviceText.disclaimer).font(.footnote)
+                                                    .foregroundStyle(.secondary)
                                                 Button("Dismiss explanation") {
                                                     model.dismissInterruption(block: block.id, week: interruption.week)
                                                 }

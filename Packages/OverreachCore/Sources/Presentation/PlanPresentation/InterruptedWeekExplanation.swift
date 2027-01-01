@@ -56,6 +56,11 @@ public struct InterruptedWeekExplanation: Hashable, Sendable {
         )
     }
 
+    public var evidence: String {
+        let reference: EvidenceReference = context == .illness ? PlanEvidence.illness : PlanEvidence.heuristics
+        return reference.level.displayName
+    }
+
     public var explanation: String {
         switch context {
         case .plannedReduction: L10n.text("This week included a planned reduction in training.")
