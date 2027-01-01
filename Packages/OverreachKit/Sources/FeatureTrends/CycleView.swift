@@ -43,6 +43,10 @@ struct CycleView: View {
         if screen.showsFirstUse {
             CycleFirstUseCard { setup = model.setupModel() }
         }
+        if screen.mode == .hormonalContraception {
+            Button("Set up") { setup = model.setupModel() }
+                .buttonStyle(SecondaryButtonStyle())
+        }
         CycleMainCard(screen: screen, dayText: model.summary)
         CycleMissedLogCards(model: model, questions: screen.missedLogQuestions)
         logButton(screen)

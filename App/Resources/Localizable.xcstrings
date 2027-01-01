@@ -40349,6 +40349,23 @@
         }
       }
     },
+    "This date cannot start a cycle. Choose another date or skip it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta fecha no puede iniciar un ciclo. Elige otra fecha u omítela."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta data non pode iniciar un ciclo. Escolle outra data ou omítea."
+          }
+        }
+      }
+    },
     "This descriptive range gives no training target.": {
       "extractionState": "manual",
       "localizations": {

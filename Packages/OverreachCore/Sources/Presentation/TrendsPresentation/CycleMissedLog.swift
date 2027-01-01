@@ -52,19 +52,27 @@ enum MissedLogAnswer {
 
     /// The starts around `day` in the merged bleeding (`LoggedCycleSource`), as a start may come from Apple Health
     /// alone; `nil` when nothing can be read.
-    static func starts(around day: CalendarDay, cycle: any CycleSource) async -> Starts? {
+    static func starts(
+        around day: CalendarDay, cycle: any CycleSource, profile: AthleteProfile?
+    ) async -> Starts? {
         let span = CycleRecord.years * 366
         guard let reading = try? await cycle.cycleReading(in: day.adding(days: -span)...day.adding(days: span))
         else { return nil }
-        return Starts(days: CyclePhaseEstimator.cycleStarts(events: reading.events), isComplete: reading.isComplete)
+        let history = CycleHistory(
+            events: reading.events, pausedUntil: profile?.cyclePausedUntil,
+            contraceptionStopDay: profile?.contraceptionStopDay, isComplete: reading.isComplete,
+            on: day.adding(days: span)
+        )
+        return Starts(days: history.starts, isComplete: reading.isComplete)
     }
 
     /// Takes back `.missedLog` from the start after `day`, when `day` has just become a start.
     static func reopen(
-        after day: CalendarDay, startsBefore before: Starts, cycle: any CycleSource, logs: any CycleLogRepository
+        after day: CalendarDay, startsBefore before: Starts, cycle: any CycleSource,
+        logs: any CycleLogRepository, profile: AthleteProfile?
     ) async {
         // A source read only one of the two times would make an old start look new.
-        guard !before.days.contains(day), let now = await starts(around: day, cycle: cycle),
+        guard !before.days.contains(day), let now = await starts(around: day, cycle: cycle, profile: profile),
               now.isComplete == before.isComplete, now.days.contains(day),
               let next = now.days.first(where: { $0 > day }),
               var closing = try? await logs.cycleLogs(in: next...next).first, closing.longCycle == .missedLog

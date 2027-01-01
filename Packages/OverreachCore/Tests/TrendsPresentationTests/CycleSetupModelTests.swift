@@ -104,6 +104,16 @@ struct CycleSetupModelTests {
         #expect(setup.dateRange.lowerBound == first)
     }
 
+    @Test func aStartTooCloseToAnExistingPeriodCannotBeSaved() async {
+        let start = cycleDay(2)
+        let store = CycleLogStore([CycleDayLog(day: start, flow: .medium, isPeriodStart: true)])
+        let setup = screenModel(store).setupModel()
+        await setup.load()
+        setup.knowsLastPeriod = true
+        setup.lastPeriodStart = cycleDay(4).startDate(in: cycleCalendar)
+        #expect(!setup.canSave && setup.selectionNote != nil)
+    }
+
     @Test func aRecentStopHasNoPeriodStartToOffer() async throws {
         try await profiles.save(AthleteProfile(cycleTracking: .hormonalContraception))
         let setup = screenModel(CycleLogStore()).setupModel()

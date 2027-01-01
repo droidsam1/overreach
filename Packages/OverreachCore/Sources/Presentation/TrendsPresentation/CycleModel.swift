@@ -83,7 +83,7 @@ public final class CycleModel {
 
     /// The log sheet of today.
     public func todayLogModel() -> CycleLogModel {
-        CycleLogModel(day: CalendarDay(now(), calendar: calendar), logs: logs, cycle: cycle)
+        CycleLogModel(day: CalendarDay(now(), calendar: calendar), logs: logs, cycle: cycle, profiles: profiles)
     }
 
     public func setupModel() -> CycleSetupModel {
@@ -190,8 +190,7 @@ public final class CycleModel {
         let upcoming = natural ? nextPeriod(record, history: history, dates: dates) : nil
         return Screen(
             mode: record.profile.cycleTracking,
-            showsFirstUse: record.reading.isComplete
-                && (record.profile.cycleTracking == .hormonalContraception || (natural && history.events.isEmpty)),
+            showsFirstUse: natural && record.reading.isComplete && history.events.isEmpty,
             cycleDay: estimate?.cycleDay,
             phase: shownPhase,
             lutealNote: luteal.note(dates),

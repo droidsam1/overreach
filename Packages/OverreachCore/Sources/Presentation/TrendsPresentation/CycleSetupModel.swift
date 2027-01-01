@@ -28,6 +28,8 @@ public final class CycleSetupModel: Identifiable {
 
     private let cycle: any CycleSource
     private var events: [MenstrualEvent] = []
+    private var savedPause: CalendarDay?
+    private var savedStop: CalendarDay?
     private let logs: any CycleLogRepository
     private let profiles: any ProfileRepository
     private let calendar: Calendar
@@ -67,7 +69,28 @@ public final class CycleSetupModel: Identifiable {
         earliestDate == .distantPast
             ? nil : L10n.text("Dates before the end of a pause are not counted, so they are not offered.")
     }
-    public var canSave: Bool { isLoaded && !isSaving }
+    private var selectedStartCounts: Bool {
+        guard asksLastPeriodStart && knowsLastPeriod else { return true }
+        guard canOfferLastPeriod, dateRange.contains(lastPeriodStart) else { return false }
+        let day = CalendarDay(lastPeriodStart, calendar: calendar)
+        let candidate = MenstrualEvent(day: day, isCycleStart: true)
+        let proposed = events.filter { $0.day != day } + [candidate]
+        let stop = asksContraceptionStop && knowsContraceptionStop
+            ? CalendarDay(contraceptionStop, calendar: calendar) : nil
+        let today = CalendarDay(now(), calendar: calendar)
+        let pause = pauseEndsOnSave ? (stop ?? today) : savedPause
+        let history = CycleHistory(
+            events: proposed, pausedUntil: pause, contraceptionStopDay: pauseEndsOnSave ? stop : savedStop,
+            on: today, calendar: calendar
+        )
+        return history.starts.contains(day)
+    }
+
+    public var selectionNote: String? {
+        selectedStartCounts ? nil : L10n.text("This date cannot start a cycle. Choose another date or skip it.")
+    }
+
+    public var canSave: Bool { isLoaded && !isSaving && selectedStartCounts }
 
     /// What more records add.
     public var unlocks: [String] {
@@ -87,6 +110,8 @@ public final class CycleSetupModel: Identifiable {
             let range = today.adding(days: -CycleRecord.years * 366, calendar: calendar)...today
             let reading = try? await cycle.cycleReading(in: range)
             events = reading?.events ?? []
+            savedPause = profile.cyclePausedUntil
+            savedStop = profile.contraceptionStopDay
             noPeriodForAYear = profile.noPeriodForAYear
             asksContraceptionStop = profile.mayAskContraceptionStop
             pauseEndsOnSave = !profile.isPregnantOrBreastfeeding
@@ -131,6 +156,8 @@ public final class CycleSetupModel: Identifiable {
             // The profile is already saved if the separate log write fails. Keep the same boundary on retry.
             if mode == .naturalCycle {
                 earliestDate = savedFirstDate
+                savedPause = stop ?? (pauseEndsOnSave ? today : savedPause)
+                savedStop = pauseEndsOnSave ? stop : savedStop
                 pauseEndsOnSave = false
                 asksContraceptionStop = false
             }

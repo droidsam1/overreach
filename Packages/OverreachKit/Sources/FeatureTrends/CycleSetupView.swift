@@ -78,6 +78,7 @@ struct CycleSetupView: View {
                                 "First day", selection: $model.lastPeriodStart, in: model.dateRange,
                                 displayedComponents: .date
                             )
+                            if let note = model.selectionNote { Text(note).font(.footnote) }
                         }
                     }
                     Section("What more records add") {

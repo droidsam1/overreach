@@ -56,11 +56,14 @@ public final class CycleLogModel: Identifiable {
 
     private let logs: any CycleLogRepository
     private let cycle: any CycleSource
+    private let profiles: (any ProfileRepository)?
 
     /// - Parameter cycle: the merged source (`LoggedCycleSource`); `nil` reads the log alone.
     public init(
-        day: CalendarDay, logs: any CycleLogRepository, cycle: (any CycleSource)? = nil, dayText: String? = nil
+        day: CalendarDay, logs: any CycleLogRepository, cycle: (any CycleSource)? = nil,
+        profiles: (any ProfileRepository)? = nil, dayText: String? = nil
     ) {
+        self.profiles = profiles
         self.day = day
         self.cycle = cycle ?? LoggedCycleSource(health: nil, logs: logs)
         self.dayText = dayText
@@ -130,10 +133,22 @@ public final class CycleLogModel: Identifiable {
         isSaving = true
         defer { isSaving = false }
         do {
-            let startsBefore = await MissedLogAnswer.starts(around: day, cycle: cycle)
+            let profile: AthleteProfile?
+            let canReadProfile: Bool
+            if let profiles {
+                profile = try? await profiles.profile()
+                canReadProfile = profile != nil
+            } else {
+                profile = nil
+                canReadProfile = true
+            }
+            let startsBefore = canReadProfile
+                ? await MissedLogAnswer.starts(around: day, cycle: cycle, profile: profile) : nil
             try await writeDraft()
             if let startsBefore {
-                await MissedLogAnswer.reopen(after: day, startsBefore: startsBefore, cycle: cycle, logs: logs)
+                await MissedLogAnswer.reopen(
+                    after: day, startsBefore: startsBefore, cycle: cycle, logs: logs, profile: profile
+                )
             }
             hasStoredLog = hasAnswer
             errorMessage = nil
