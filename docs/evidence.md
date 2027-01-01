@@ -294,6 +294,15 @@ doi 10.1007/s40279-020-01317-5; Niering et al. 2024, doi 10.3390/sports12010031;
 doi 10.1519/JSC.0000000000003878; Front Sports Act Living 2026, doi 10.3389/fspor.2026.1878668; Sports Med 2026,
 doi 10.1007/s40279-026-02459-8; Kissow et al. 2025, doi 10.1016/j.mcpro.2025.101053; ventilation meta-analysis
 2025, doi 10.1016/j.resp.2025.104468. Reviewed 2026-12-29 (abstracts).
+Reviewed 2026-12-31, adversarially (ADR-0052), for the This phase texts, by the implementing agent and then by an
+independent reviewer, mostly on abstracts. Changes: "breathing rate" became "breathing", because the ventilation
+meta-analysis (Rattley et al. 2025, doi 10.1016/j.resp.2025.104468) finds more air per minute in the luteal phase
+with minimal effect on respiratory frequency; the period text is shown as limited, not moderate. Running heart rate
+is mixed: higher in the luteal phase in Barba-Moreno et al. 2022 (doi 10.1519/JSC.0000000000003447), no difference in
+Goldsmith and Glaister 2020, De Souza et al. 1990 (doi 10.1249/00005768-199010000-00006) or in the heat (Giersch et
+al. 2020), so "can run slightly higher" stays limited. Heuristics, not findings: "Train by how you feel", and "the
+same effort may feel warmer in the heat", an inference from higher core temperature that no cited study measured as
+sensation (perceived exertion shows no average difference). The recovery row rests on `cycle-phase-baselines`.
 
 ### `neuromuscular-warm-up` — strong (ACL), limited (all lower-limb injuries)
 In female athletes, neuromuscular training programmes reduced ACL injuries (RR 0.39, 0.25–0.60, high certainty);

@@ -21,12 +21,16 @@ public struct ExposureIndex: Sendable {
         var setsByExercise: [UUID: [WorkoutSet]] = [:]
         var adjustedTargets: [UUID: [RecordedExerciseTarget]] = [:]
         var progressionSets: [UUID: [WorkoutSet]] = [:]
+        var links: [UUID: [Int: UUID]] = [:]
+        var entryCounts: [UUID: Int] = [:]
         var byExercise: [UUID: [ExerciseExposure]] = [:]
         var progressionByExercise: [UUID: [ExerciseExposure]] = [:]
         var lastProgressionSession: [UUID: Int] = [:]
         for (index, session) in sorted.enumerated() {
             setsByExercise.removeAll(keepingCapacity: true)
             progressionSets.removeAll(keepingCapacity: true)
+            links.removeAll(keepingCapacity: true)
+            entryCounts.removeAll(keepingCapacity: true)
             adjustedTargets.removeAll(keepingCapacity: true)
             var order: [UUID] = []
             for entry in session.entries {
@@ -34,17 +38,22 @@ public struct ExposureIndex: Sendable {
                 setsByExercise[entry.exerciseID, default: []] += entry.sets
                 if entry.countsForProgression {
                     progressionSets[entry.exerciseID, default: []] += entry.sets
+                    entryCounts[entry.exerciseID, default: 0] += 1
+                    links[entry.exerciseID] = entry.recordedStrengthTarget?.performedSetIDs
                     if let target = entry.targetForStallReview {
                         adjustedTargets[entry.exerciseID, default: []].append(target)
                     }
                 }
             }
             for exerciseID in order {
-                let exposure = ExerciseExposure(date: session.startedAt, sets: setsByExercise[exerciseID] ?? [])
+                let exposure = ExerciseExposure(
+                    date: session.startedAt, sets: setsByExercise[exerciseID] ?? [], comparableOnly: false
+                )
                 if !exposure.sets.isEmpty { byExercise[exerciseID, default: []].append(exposure) }
                 let progression = ExerciseExposure(
                     date: session.startedAt, sets: progressionSets[exerciseID] ?? [],
-                    adjustedTargets: adjustedTargets[exerciseID] ?? []
+                    adjustedTargets: adjustedTargets[exerciseID] ?? [],
+                    performedSetIDs: entryCounts[exerciseID] == 1 ? links[exerciseID] : nil
                 )
                 if !progression.sets.isEmpty {
                     progressionByExercise[exerciseID, default: []].append(progression)

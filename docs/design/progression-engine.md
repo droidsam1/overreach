@@ -487,3 +487,59 @@ week overrides and unsupported cadence abstain. Leg totals sum fractional lower-
 and include adjacent work. The choice and two-observation tolerance threshold are coaching
 heuristics. Population dose-response evidence does not establish that one extra set resolves a stall.
 See `volume-dose-response` and `stall-heuristics` in the evidence register.
+
+## Effort targets by exercise and context
+
+[FocusPrescription](../../Packages/OverreachCore/Sources/Analytics/FocusPrescription.swift) supplies
+goal-level examples. [ExerciseProgressionDefaults](../../Packages/OverreachCore/Sources/Analytics/ExerciseProgressionDefaults.swift)
+selects an exercise-specific scheme. The target numbers below are coaching defaults, not measured
+optimal RPEs. RPE 8 is approximately two repetitions in reserve (RIR); the estimate is uncertain,
+especially for unfamiliar work or when far from failure. See the [evidence register](../evidence.md#progression-engine).
+
+| Context | Keep or change | Reason |
+| --- | --- | --- |
+| Heavy primary, strength | Keep the strength default of 4 × 4 at RPE 8 when the profile allows heavy progression. | Specific practice with heavy loads supports strength. Leave a margin for technique and accumulated fatigue; a failed rep is unnecessary. |
+| Stable isolation, hypertrophy | Use the isolation profile's 3 × 8–15 at RPE 8 instead of applying the strength default. | Double progression permits small rep increases before a load jump. Hypertrophy can occur across loads with sufficient effort; the exact RPE is heuristic. |
+| Novice with unreliable ratings | Keep a conservative, repeatable load and use completed reps and technique as observations. Avoid deriving a heavier load from an uncertain RIR estimate. | A rating alone cannot establish capacity. Ask for effort when useful and allow it to remain blank. This is a conservative interpretation, not a stored experience-specific rule. |
+| Priority run tomorrow | Preserve the run's priority and consider an explicitly lighter leg session or moving it. | Acute recovery cost matters even when the lift's normal target is appropriate. The app does not automatically assign a new RPE from tomorrow's run alone. |
+
+Early sets can feel easier than late sets at the same load and reps. Compare the same set position
+and prescription where possible. One easy first set does not establish that the final set can
+safely reach failure. The [intra-session rules](#adjusting-sets-during-the-workout) require
+comparable observations for increases and can reduce after a clearly hard set.
+
+Worked strength example. A primary lift logged 4 x 4 at 100 kg and RPE 8 can use the
+RPE-based 4 x 4 target at RPE 8 again. The engine estimates the load from the latest usable
+estimated 1RM and rounds to the available increment; it does not promise a weight increase.
+If the sets were clearly hard, the reduction rule can lower the next target instead.
+
+Worked hypertrophy example. An isolation lift logged 3 x 15 at 30 kg and RPE 8, with a
+2 kg increment and no cap, can progress to 3 x 8 at 32 kg when the jump passes the
+estimated-demand check. If the last set failed, the top-of-range condition is unmet and
+the high-effort rules can reduce the target. An oversized jump can also hold the load.
+
+### Resolution and limits
+
+[ProgressionTargets.settings](../../Packages/OverreachCore/Sources/Analytics/ProgressionTargets.swift)
+uses a routine's explicit prescription first, then stored exercise settings, then the
+exercise profile and focus. A strength focus selects the heavy scheme for eligible profiles;
+other profiles retain their own rep ranges. FocusPrescription also supplies focus-only fallbacks.
+[RoutineExerciseTargets](../../Packages/OverreachCore/Sources/Analytics/RoutineExerciseTargets.swift)
+applies active effort caps to the resolved target. A cap limits the target and prevents normal
+progression for that reduced exposure. The [exposure filter](../../Packages/OverreachCore/Sources/Analytics/ExerciseExposure.swift)
+excludes capped sessions from ordinary progression history.
+
+Missing effort prevents a load increase when the progression logic requires a valid rating;
+reps at the same load may still progress. Baseline-selected presets additionally require logged
+effort before advancing. For estimated 1RM, missing or below-6 RPE is treated as a set to failure, giving a conservative estimate. Sets above 12 reps are excluded. Unknown experience does
+not imply advanced status or select a special novice scheme. Pain takes priority over a training
+target: stop the painful movement and use [localized pain guidance](../adr/0051-localized-pain-check-in.md) where
+applicable. Progression alone cannot diagnose pain or determine a safe load.
+
+For example, a stored strength scheme of 4 × 4 at RPE 8 does not override an explicit routine
+of 3 × 10 at RPE 8.5. If that routine is capped at RPE 7, the effective target is at most 7
+and the capped work cannot justify a normal load increase. Conversely, an uncapped routine
+with a stable isolation exercise can progress reps under its own prescription. The engine
+does not distinguish individual RIR accuracy by exercise or experience, or infer a precise
+recovery penalty for a priority run. These examples describe the existing boundaries and
+conservative coaching choices. Runtime behavior remains unchanged.

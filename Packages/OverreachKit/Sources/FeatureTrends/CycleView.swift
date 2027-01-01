@@ -46,6 +46,15 @@ struct CycleView: View {
         CycleMainCard(screen: screen, dayText: model.summary)
         logButton(screen)
         CycleNotes(title: screen.discussionTitle, notes: screen.discussion, tone: .caution)
+        if let guide = model.phaseGuideModel() {
+            NavigationLink {
+                CyclePhaseGuideView(model: guide)
+            } label: {
+                NavigationCardRow(title: "This phase", symbolName: "text.book.closed")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("cycle.phase")
+        }
         NavigationLink {
             CycleCalendarView(model: model.calendarModel())
         } label: {

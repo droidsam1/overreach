@@ -239,7 +239,7 @@ with both; its earlier and later values are weekly means of the first and last h
 week is left out when their number is odd).
 
 **Exposures and exclusions.** An exercise's `exposures` are the sessions that rep-based progression (load, reps and
-estimated one-rep max) is judged on: those with a working or failure set with reps in an entry that counts. Timed and
+estimated one-rep max) is judged on: those with a standard-execution working or failure set with reps in an entry that counts. Timed and
 distance work never appears there; the app progresses it separately, so it shows as `noRepSets` and does not mean the
 exercise is not progressed. `excludedSessions` lists the other sessions with working sets of the exercise as `reason`
 and `sessions`, so zero exposures is not missing data. It is absent when none are excluded.
@@ -247,6 +247,7 @@ and `sessions`, so zero exposures is not missing data. It is absent when none ar
 | `reason` | Meaning |
 |---|---|
 | `markedNotCounting` | The session has rep sets, but the context has `countsForProgression: false`: the app left the exercise out, as when it was left unfinished or done on a reduced day or under an effort cap. The context does not say which |
+| `differentExecutionStandard` | Rep sets explicitly marked as using a different range or technique. The work remains in volume and history |
 | `noRepSets` | No working or failure set with reps, such as timed, distance or drop sets only. Reported whether or not the entry counts |
 
 Each session counts once, so `exposures` plus these counts is the number of sessions with working sets. Their sets

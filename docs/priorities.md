@@ -34,10 +34,7 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 38. [#1021](https://github.com/droidsam1/overreach/issues/1021) — Let an athlete try and undo one volume change.
 39. [#1022](https://github.com/droidsam1/overreach/issues/1022) — Review a volume experiment against its original aim.
 43. [#1026](https://github.com/droidsam1/overreach/issues/1026) — Explain hybrid trade-offs before confirming a revised week.
-46. [#1030](https://github.com/droidsam1/overreach/issues/1030) — Expose the same technique guidance during a set.
-48. [#1032](https://github.com/droidsam1/overreach/issues/1032) — Keep changed technique from driving progression.
 49. [#1033](https://github.com/droidsam1/overreach/issues/1033) — Let athletes mark a changed range of motion in the log.
-52. [#1036](https://github.com/droidsam1/overreach/issues/1036) — Compare effort targets by exercise, goal and fatigue.
 53. [#1037](https://github.com/droidsam1/overreach/issues/1037) — Use one effort policy for automatic lifting targets.
 54. [#1038](https://github.com/droidsam1/overreach/issues/1038) — Carry the selected effort target through preview and logging.
 55. [#1046](https://github.com/droidsam1/overreach/issues/1046) — Report longitudinal outcomes locally from existing records.
@@ -72,7 +69,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 84. [#1105](https://github.com/droidsam1/overreach/issues/1105) — Predict the next period as a date range and score it.
 85. [#1106](https://github.com/droidsam1/overreach/issues/1106) — Summarise cycle regularity and add referral notes.
 86. [#1107](https://github.com/droidsam1/overreach/issues/1107) — Show a cycle screen with history, estimate and next-period range.
-87. [#1108](https://github.com/droidsam1/overreach/issues/1108) — Describe each cycle phase with its evidence level.
 88. [#1109](https://github.com/droidsam1/overreach/issues/1109) — Offer session options from today's symptoms.
 89. [#1110](https://github.com/droidsam1/overreach/issues/1110) — Place the luteal boundary from logged LH tests.
 90. [#1111](https://github.com/droidsam1/overreach/issues/1111) — Detect the luteal temperature rise after the fact.

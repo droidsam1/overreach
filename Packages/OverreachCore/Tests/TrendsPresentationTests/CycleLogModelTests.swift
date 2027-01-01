@@ -68,6 +68,43 @@ struct CycleLogModelTests {
         #expect(!model.canDelete)
     }
 
+    @Test func deleteAllRemovesEveryDayIncludingOtherScreensAnswers() async {
+        var log = periodStart(28)
+        log.longCycle = .realCycle
+        log.sessionOption = .rest
+        let store = CycleLogStore([periodStart(0), log])
+        let model = CycleLogModel(day: cycleToday, logs: store)
+        await model.load()
+
+        #expect(await model.deleteAll())
+
+        #expect(await store.stored.isEmpty)
+        #expect(model.flow == nil && !model.isPeriodStart && !model.canDelete && !model.canSave)
+    }
+
+    @Test func deleteAllIsOfferedOnAnEmptyDay() async {
+        let store = CycleLogStore([periodStart(28)])
+        let model = CycleLogModel(day: cycleToday, logs: store)
+        #expect(!model.canDeleteAll)
+        await model.load()
+
+        #expect(model.canDeleteAll && !model.canDelete)
+        #expect(await model.deleteAll())
+        #expect(await store.stored.isEmpty)
+    }
+
+    @Test func failedDeleteAllKeepsTheLogsAndTheDraft() async {
+        let store = CycleLogStore([periodStart(0), periodStart(28)])
+        let model = CycleLogModel(day: cycleToday, logs: store)
+        await model.load()
+        await store.fail(writes: true)
+
+        #expect(await model.deleteAll() == false)
+
+        #expect(await store.stored.count == 2)
+        #expect(model.errorMessage != nil && model.flow == .medium && model.isPeriodStart && model.canDelete)
+    }
+
     @Test func takingBackTheOnlyAnswerCanBeSaved() async {
         let store = CycleLogStore([CycleDayLog(day: cycleToday, flow: .light)])
         let model = CycleLogModel(day: cycleToday, logs: store)

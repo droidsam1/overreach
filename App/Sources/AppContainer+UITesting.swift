@@ -117,7 +117,7 @@ extension AppContainer {
         } else {
             []
         }
-        let store = InMemoryStore(exercises: exercises, sessions: sessions, profile: profile, routines: routines)
+        let store = uiTestingStore(exercises: exercises, sessions: sessions, profile: profile, routines: routines)
         let container = AppContainer(
             workouts: store, exercises: store, checkIns: store, progression: store, profiles: store,
             routines: store, cycleLogs: store, backupDestination: UITestingSystemServices(),

@@ -8,6 +8,7 @@ import TrendsPresentation
 struct CycleHistoryView: View {
     @State private var model: CycleHistoryModel
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .caption2) private var barRowHeight = 24.0
     private let calendarModel: @MainActor (CalendarDay?) -> CycleCalendarModel
 
     init(model: CycleHistoryModel, calendarModel: @escaping @MainActor (CalendarDay?) -> CycleCalendarModel) {
@@ -74,7 +75,7 @@ struct CycleHistoryView: View {
         }
         if !statistics.cycles.isEmpty {
             previousCycles(statistics.cycles)
-            DisclosureGroup("How this is worked out") {
+            DisclosureGroup {
                 Text(
                     """
                     A cycle runs from the first day of one period to the day before the next. \
@@ -83,6 +84,9 @@ struct CycleHistoryView: View {
                 )
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            } label: {
+                // Disclosure and link labels centre their wrapped lines unless told otherwise.
+                Text("How this is worked out").multilineTextAlignment(.leading)
             }
         }
         Text(model.disclaimer).font(.footnote).foregroundStyle(.secondary)
@@ -92,21 +96,8 @@ struct CycleHistoryView: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.small) {
                 Text("Cycle length in days").font(.headline).accessibilityAddTraits(.isHeader)
-                Chart(statistics.bars) { cycle in
-                    BarMark(x: .value("Start", cycle.id.description), y: .value("Days", cycle.days))
-                        .foregroundStyle(cycle.exclusion == nil ? Color.accentColor : Color.secondary.opacity(0.4))
-                        .annotation(position: .top) {
-                            // Twelve numbers collide at large text; the previous cycles list them.
-                            if !typeSize.isAccessibilitySize {
-                                Text(cycle.exclusion == nil ? "\(cycle.days)" : "\(cycle.days)*").font(.caption2)
-                            }
-                        }
-                }
-                .chartXAxis(.hidden)
-                .frame(height: 160)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(statistics.chartSummary ?? "")
-                Text("Oldest to newest. * Left out.").font(.footnote).foregroundStyle(.secondary)
+                lengthChart(statistics)
+                Text("Oldest at the top. * Left out.").font(.footnote).foregroundStyle(.secondary)
                 ForEach(
                     [statistics.medianCycleLength, statistics.medianBleedingLength, statistics.rangeHits]
                         .compactMap { $0 },
@@ -116,8 +107,37 @@ struct CycleHistoryView: View {
         }
     }
 
+    /// One row per cycle, so every start date stays readable with twelve bars and large text.
+    private func lengthChart(_ statistics: CycleHistoryModel.Statistics) -> some View {
+        let bars = statistics.bars
+        let labels = Dictionary(uniqueKeysWithValues: bars.map { ($0.id.description, $0.axisLabel) })
+        // Room after the longest bar for its number.
+        let room = typeSize.isAccessibilitySize ? 1.5 : 1.15
+        return Chart(bars) { cycle in
+            BarMark(x: .value("Days", cycle.days), y: .value("Start", cycle.id.description))
+                .foregroundStyle(cycle.exclusion == nil ? Color.accentColor : Color.secondary.opacity(0.4))
+                .annotation(position: .trailing) {
+                    Text(cycle.exclusion == nil ? "\(cycle.days)" : "\(cycle.days)*").font(.caption2)
+                }
+        }
+        .chartXScale(domain: 0...Double(statistics.longestBar) * room)
+        .chartXAxis(.hidden)
+        .chartYAxis {
+            AxisMarks(position: .leading) { value in
+                AxisValueLabel {
+                    if let id = value.as(String.self), let label = labels[id] {
+                        Text(label).font(.caption2)
+                    }
+                }
+            }
+        }
+        .frame(height: Double(bars.count) * barRowHeight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(statistics.chartSummary ?? "")
+    }
+
     private func previousCycles(_ cycles: [CycleHistoryModel.Cycle]) -> some View {
-        DisclosureGroup("Previous cycles") {
+        DisclosureGroup {
             VStack(alignment: .leading, spacing: Spacing.small) {
                 ForEach(cycles.reversed()) { cycle in
                     NavigationLink {
@@ -135,6 +155,7 @@ struct CycleHistoryView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
                         }
+                        .multilineTextAlignment(.leading)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
@@ -142,6 +163,8 @@ struct CycleHistoryView: View {
                     Divider()
                 }
             }
+        } label: {
+            Text("Previous cycles").multilineTextAlignment(.leading)
         }
     }
 }

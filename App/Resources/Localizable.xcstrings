@@ -681,6 +681,23 @@
         }
       }
     },
+    "A date estimate cannot tell when ovulation happens. No training change is supported.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una estimación por fechas no puede saber cuándo ocurre la ovulación. No hay base para cambiar el entrenamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unha estimación por datas non pode saber cando ocorre a ovulación. Non hai base para cambiar o adestramento."
+          }
+        }
+      }
+    },
     "A date range appears after one complete cycle.": {
       "extractionState": "manual",
       "localizations": {
@@ -1425,6 +1442,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Semana aceptada: {1} – {2}"
+          }
+        }
+      }
+    },
+    "Across the cycle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lo largo del ciclo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ao longo do ciclo"
           }
         }
       }
@@ -3197,6 +3231,23 @@
         }
       }
     },
+    "Around ovulation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alrededor de la ovulación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arredor da ovulación"
+          }
+        }
+      }
+    },
     "As usual": {
       "extractionState": "manual",
       "localizations": {
@@ -3482,6 +3533,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dispoñible ata"
+          }
+        }
+      }
+    },
+    "Average differences between phases are trivial and uncertain.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las diferencias medias entre fases son insignificantes e inciertas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As diferenzas medias entre fases son insignificantes e incertas."
           }
         }
       }
@@ -5411,6 +5479,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escolle un ficheiro de plan non baleiro de menos de 1 MB."
+          }
+        }
+      }
+    },
+    "Choose a phase": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una fase"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle unha fase"
           }
         }
       }
@@ -7778,6 +7863,23 @@
         }
       }
     },
+    "Could not delete your cycle data. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron borrar tus datos del ciclo. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puideron borrar os teus datos do ciclo. Téntao de novo."
+          }
+        }
+      }
+    },
     "Could not export your data.": {
       "extractionState": "manual",
       "localizations": {
@@ -9903,6 +10005,57 @@
         }
       }
     },
+    "Delete all": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo"
+          }
+        }
+      }
+    },
+    "Delete all cycle data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todos los datos del ciclo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todos os datos do ciclo"
+          }
+        }
+      }
+    },
+    "Delete all cycle data?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Borrar todos los datos del ciclo?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todos os datos do ciclo?"
+          }
+        }
+      }
+    },
     "Delete this day's log": {
       "extractionState": "manual",
       "localizations": {
@@ -10205,6 +10358,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xa fixeches un descanso?"
+          }
+        }
+      }
+    },
+    "Different execution: not used for regular progression.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecución diferente: no se usa para la progresión habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Execución diferente: non se usa para a progresión habitual."
           }
         }
       }
@@ -11569,6 +11739,23 @@
         }
       }
     },
+    "Effort": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esfuerzo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esforzo"
+          }
+        }
+      }
+    },
     "Effort (RPE)": {
       "extractionState": "manual",
       "localizations": {
@@ -12330,6 +12517,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tempo estimado preto do comezo"
+          }
+        }
+      }
+    },
+    "Every day of your cycle log in Overreach is deleted. Apple Health, your settings and existing backups are not changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borran todos los días de tu registro del ciclo en Overreach. Apple Salud, tus ajustes y las copias de seguridad existentes no cambian."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bórranse todos os días do teu rexistro do ciclo en Overreach. Apple Saúde, os teus axustes e as copias de seguranza existentes non cambian."
           }
         }
       }
@@ -13966,6 +14170,23 @@
         }
       }
     },
+    "General information from studies of groups, not from your data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información general de estudios con grupos, no de tus datos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información xeral de estudos con grupos, non dos teus datos."
+          }
+        }
+      }
+    },
     "Get emergency medical help now": {
       "extractionState": "manual",
       "localizations": {
@@ -14727,6 +14948,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Frecuencia cardíaca a ritmo comparable"
+          }
+        }
+      }
+    },
+    "Heart rate at the same pace can run slightly higher after ovulation; economy findings conflict.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La frecuencia cardíaca al mismo ritmo puede ser algo más alta tras la ovulación; los resultados sobre economía de carrera se contradicen."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A frecuencia cardíaca ao mesmo ritmo pode ser algo máis alta tras a ovulación; os resultados sobre economía de carreira contradinse."
           }
         }
       }
@@ -24199,19 +24437,19 @@
         }
       }
     },
-    "Oldest to newest. * Left out.": {
+    "Oldest at the top. * Left out.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Del más antiguo al más reciente. * Excluido."
+            "value": "Los más antiguos arriba. * Excluido."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do máis antigo ao máis recente. * Excluído."
+            "value": "Os máis antigos arriba. * Excluído."
           }
         }
       }
@@ -24229,6 +24467,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Omitido"
+          }
+        }
+      }
+    },
+    "On average, strength and endurance differ little or not at all from other phases.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De media, la fuerza y la resistencia difieren poco o nada respecto a otras fases."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De media, a forza e a resistencia difiren pouco ou nada respecto doutras fases."
           }
         }
       }
@@ -26307,6 +26562,23 @@
         }
       }
     },
+    "Perceived effort in aerobic exercise shows no difference on average.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El esfuerzo percibido en ejercicio aeróbico no muestra diferencias de media."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esforzo percibido no exercicio aeróbico non amosa diferenzas de media."
+          }
+        }
+      }
+    },
     "Peri- or post-menopause": {
       "extractionState": "manual",
       "localizations": {
@@ -26422,6 +26694,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Observacións persoais"
+          }
+        }
+      }
+    },
+    "Phase": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase"
           }
         }
       }
@@ -30451,6 +30740,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faltan os datos de frecuencia cardíaca en repouso de hoxe."
+          }
+        }
+      }
+    },
+    "Resting heart rate rises a little and HRV falls after ovulation for many people.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En muchas personas, la frecuencia cardíaca en reposo sube un poco y la VFC baja tras la ovulación."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En moitas persoas, a frecuencia cardíaca en repouso sobe un pouco e a VFC baixa tras a ovulación."
           }
         }
       }
@@ -35419,6 +35725,40 @@
         }
       }
     },
+    "Some people have cramps, tiredness or heavy legs; others notice nothing. Train by how you feel.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunas personas tienen cólicos, cansancio o piernas pesadas; otras no notan nada. Entrena según cómo te sientas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunhas persoas teñen cólicas, cansazo ou pernas pesadas; outras non notan nada. Adestra segundo como te sintas."
+          }
+        }
+      }
+    },
+    "Some people notice bloating, mood changes or tiredness. Nothing says you will have a bad day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunas personas notan hinchazón, cambios de humor o cansancio. Nada indica que vayas a tener un mal día."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunhas persoas notan inchazo, cambios de humor ou cansazo. Nada indica que vaias ter un mal día."
+          }
+        }
+      }
+    },
     "Some recent workouts could not be loaded.": {
       "extractionState": "manual",
       "localizations": {
@@ -37952,6 +38292,23 @@
         }
       }
     },
+    "Technical failure means form or control breaks down. Repetition failure means you cannot complete another rep. Stop when technique breaks down.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El fallo técnico ocurre cuando se pierde la forma o el control. El fallo en las repeticiones ocurre cuando no puedes completar otra repetición. Para cuando se deteriore la técnica."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O fallo técnico ocorre cando se perde a forma ou o control. O fallo nas repeticións ocorre cando non podes completar outra repetición. Para cando se deteriore a técnica."
+          }
+        }
+      }
+    },
     "Technical stop": {
       "extractionState": "manual",
       "localizations": {
@@ -37999,6 +38356,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Temperatura"
+          }
+        }
+      }
+    },
+    "Temperature and breathing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatura y respiración"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatura e respiración"
+          }
+        }
+      }
+    },
+    "Temperature and breathing can be a bit higher. The same effort may feel warmer in the heat.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La temperatura y la ventilación pueden ser algo más altas. Con calor, el mismo esfuerzo puede dar más sensación de calor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A temperatura e a ventilación poden ser algo máis altas. Con calor, o mesmo esforzo pode dar máis sensación de calor."
           }
         }
       }
@@ -39652,6 +40043,23 @@
         }
       }
     },
+    "This phase": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta fase"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta fase"
+          }
+        }
+      }
+    },
     "This plan needs a newer version of the app.": {
       "extractionState": "manual",
       "localizations": {
@@ -40345,6 +40753,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoxe · {1} · {2}"
+          }
+        }
+      }
+    },
+    "Today's estimated phase, counted from your period dates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase estimada de hoy, contada a partir de las fechas de tus reglas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase estimada de hoxe, contada a partir das datas das túas regras."
           }
         }
       }

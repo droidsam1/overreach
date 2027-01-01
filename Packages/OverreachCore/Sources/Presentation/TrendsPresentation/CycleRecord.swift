@@ -63,4 +63,9 @@ struct CycleDateText {
             Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, timeZone: calendar.timeZone)
         )
     }
+
+    func dayAndMonth(_ day: CalendarDay) -> String {
+        let style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+        return day.startDate(in: calendar).formatted(style.day().month(.abbreviated))
+    }
 }
