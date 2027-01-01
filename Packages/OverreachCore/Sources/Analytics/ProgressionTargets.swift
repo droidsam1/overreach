@@ -218,9 +218,14 @@ public enum ProgressionTargets {
         let isHarder = { (load: Double) in
             assisted ? load < workingWeight - 0.0001 : load > workingWeight + 0.0001
         }
-        guard assisted || workingWeight > 0, target.sets.contains(where: { isHarder($0.weightKg ?? workingWeight) }),
-              last.setsAtWorkingWeight.contains(where: { !(1...10).contains($0.rpe ?? 0) })
+        guard assisted || workingWeight > 0, target.sets.contains(where: { isHarder($0.weightKg ?? workingWeight) })
         else { return nil }
+        let working = last.setsAtWorkingWeight
+        if working.contains(where: { $0.kind == .failure }) {
+            return FirstProgression.repeatSets(from: last, rpe: settings.scheme.targetRPE,
+                                               reason: .repeatAfterHighEffort)
+        }
+        if AutomaticEffortPolicy.hasUsableRatings(working, scheme: settings.scheme) { return nil }
         let topReps = target.reasons.compactMap { reason -> Int? in
             if case let .topOfRangeReached(reps) = reason { return reps }
             return nil

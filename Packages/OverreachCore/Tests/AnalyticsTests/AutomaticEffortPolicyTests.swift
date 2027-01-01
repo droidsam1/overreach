@@ -1,0 +1,93 @@
+import Analytics
+import Domain
+import Foundation
+import Testing
+
+struct AutomaticEffortPolicyTests {
+    private func session(_ exercise: Exercise, reps: Int, ratings: [Double?], day: Int) -> StrengthSession {
+        StrengthSession(name: "Fixture", startedAt: Date(timeIntervalSince1970: Double(day) * 86_400), entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: ratings.map {
+                WorkoutSet(weightKg: 100, reps: reps, rpe: $0)
+            }),
+        ])
+    }
+
+    @Test func primaryAndIsolationKeepTheirOwnDefaults() throws {
+        let primary = try #require(ExerciseCatalog.builtIn.first { $0.name == "Squat (Barbell)" })
+        let isolation = try #require(ExerciseCatalog.builtIn.first { $0.name == "Bicep Curl (Barbell)" })
+        let heavy = RoutineExerciseTargets.resolve(primary, sessions: [], stored: nil,
+                                                    context: .init(routine: nil, focus: .strength))
+        let small = RoutineExerciseTargets.resolve(isolation, sessions: [], stored: nil,
+                                                    context: .init(routine: nil, focus: .hypertrophy))
+        #expect(heavy.target.sets.count == 4)
+        #expect(heavy.target.sets.map(\.reps) == [4, 4, 4, 4])
+        #expect(small.target.sets.map(\.reps) == [8, 8, 8])
+        #expect((heavy.target.sets + small.target.sets).allSatisfy { $0.targetRPE == 8 })
+    }
+
+    @Test func sparseRatingsCannotBorrowConfidenceFromAnEarlierSession() {
+        let exercise = Exercise(name: "Primary", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let prior = session(exercise, reps: 8, ratings: [8, 8, 8, 8], day: 1)
+        let sparse = session(exercise, reps: 6, ratings: [8, 8, 8, nil], day: 2)
+        let low = session(exercise, reps: 6, ratings: [8, 8, 8, 5], day: 2)
+        let reliable = session(exercise, reps: 6, ratings: [8, 8, 8, 8], day: 2)
+        let context = RoutineExerciseTargets.Context(routine: nil, focus: .strength)
+        for last in [sparse, low] {
+            let target = RoutineExerciseTargets.resolve(
+                exercise, sessions: [prior, last], stored: nil, context: context
+            )
+            #expect(target.target.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 })
+            #expect(target.target.reasons.contains(.repeatWithoutEffort))
+        }
+        let target = RoutineExerciseTargets.resolve(
+            exercise, sessions: [prior, reliable], stored: nil, context: context
+        )
+        #expect((target.target.sets.first?.weightKg ?? 0) > 100)
+    }
+
+    @Test func firstEasySetDoesNotAuthorizeFailureOnTheFinalSet() {
+        let exercise = Exercise(name: "Curl", primaryMuscles: [.biceps], equipment: .barbell,
+                                progressionProfile: .isolation)
+        let sets = [
+            WorkoutSet(weightKg: 100, reps: 15, rpe: 7),
+            WorkoutSet(weightKg: 100, reps: 15, rpe: 8),
+            WorkoutSet(kind: .failure, weightKg: 100, reps: 15, rpe: 10),
+        ]
+        let history = [StrengthSession(name: "Fixture", startedAt: .distantPast, entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: sets),
+        ])]
+        let target = RoutineExerciseTargets.resolve(exercise, sessions: history,
+                                                    stored: .init(scheme: .doubleProgression(
+                                                        sets: 3, minReps: 8, maxReps: 15, targetRPE: 8
+                                                    ), incrementKg: 2.5),
+                                                    context: .init(routine: nil, focus: .hypertrophy)).target
+        #expect(target.sets.count == 3)
+        #expect(target.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 && $0.targetRPE == 8 })
+        #expect(target.sets.last?.reps == 15)
+        #expect(target.reasons.contains(.repeatAfterHighEffort))
+    }
+
+    @Test func explicitPrescriptionAndStricterRecoveryCeilingCompose() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let scheme = ProgressionScheme.doubleProgression(sets: 3, minReps: 10, maxReps: 12, targetRPE: 8.5)
+        let routine = Routine(name: "Push", exerciseIDs: [exercise.id], prescriptions: [
+            RoutinePrescription(exerciseID: exercise.id, scheme: scheme),
+        ])
+        let history = [session(exercise, reps: 12, ratings: [8, 8, 8], day: 1)]
+        let normal = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: nil,
+                                                    context: .init(routine: routine, focus: .strength))
+        let capped = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: nil,
+                                                    context: .init(routine: routine, focus: .strength, maximumRPE: 7))
+        let maintained = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: nil,
+                                                        context: .init(routine: routine, maintenanceSets: 2))
+        #expect(normal.settings.scheme == scheme)
+        #expect(normal.target.sets.first?.targetRPE == 8.5)
+        #expect(capped.target.sets.count == 3)
+        #expect(capped.target.sets.allSatisfy { $0.targetRPE <= 7 && ($0.weightKg ?? 0) <= 100 })
+        #expect(capped.target.reasons.contains(.rotationEffortCap(maximumRPE: 7)))
+        #expect(maintained.target.sets.count == 2)
+        #expect(maintained.target.reasons.contains(.strengthMaintenance))
+    }
+}
