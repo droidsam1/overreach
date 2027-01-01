@@ -56,6 +56,10 @@ public final class CycleModel {
         /// Heading of the notes worth discussing; `nil` without one.
         public let discussionTitle: String?
         public let discussion: [Note]
+        /// Long cycles still waiting for an answer.
+        public let missedLogQuestions: [MissedLogQuestion]
+        /// Heat, race and iron notes; none while care is needed now.
+        public let practicalNotes: [Note]
     }
 
     public enum State: Equatable, Sendable {
@@ -66,6 +70,8 @@ public final class CycleModel {
     }
 
     public private(set) var state: State = .loading
+    /// Why the last answer about a missed log was not saved.
+    public internal(set) var answerError: String?
     public var disclaimer: String { HealthAdviceText.disclaimer }
     public var contraceptionWarning: String { L10n.text("Not contraception: no day is shown as safe.") }
 
@@ -98,24 +104,41 @@ public final class CycleModel {
         )
     }
 
+    /// `nil` when the app gave nothing to read training with.
+    public func patternsModel() -> CyclePatternsModel? {
+        patterns.map {
+            CyclePatternsModel(
+                training: $0, profiles: profiles, calendar: calendar, locale: locale, now: now
+            )
+        }
+    }
+
+    private let patterns: CyclePatternsModel.Training?
     private let cycle: any CycleSource
-    private let logs: any CycleLogRepository
+    let logs: any CycleLogRepository
     private let profiles: any ProfileRepository
-    private let calendar: Calendar
+    let calendar: Calendar
     private let locale: Locale
-    private let now: @Sendable () -> Date
+    let now: @Sendable () -> Date
+    let weather: (any WeatherSource)?
+    let weatherArea: @Sendable () -> WeatherArea?
     private var loads = 0
 
     public init(
         cycle: any CycleSource, logs: any CycleLogRepository, profiles: any ProfileRepository,
-        calendar: Calendar = .current, locale: Locale = .current, now: @escaping @Sendable () -> Date = { Date() }
+        calendar: Calendar = .current, locale: Locale = .current, now: @escaping @Sendable () -> Date = { Date() },
+        weather: (any WeatherSource)? = nil, weatherArea: @escaping @Sendable () -> WeatherArea? = { nil },
+        patterns: CyclePatternsModel.Training? = nil
     ) {
+        self.patterns = patterns
         self.cycle = cycle
         self.logs = logs
         self.profiles = profiles
         self.calendar = calendar
         self.locale = locale
         self.now = now
+        self.weather = weather
+        self.weatherArea = weatherArea
     }
 
     /// Reads everything again, so the screen follows what the log sheet saved.
@@ -128,7 +151,8 @@ public final class CycleModel {
                 cycle: cycle, logs: logs, profiles: profiles,
                 today: CalendarDay(now(), calendar: calendar), calendar: calendar
             )
-            result = record.map { .ready(screen($0)) } ?? .trackingOff
+            let heat = record?.isNaturalCycle == true ? await heatToday() : nil
+            result = record.map { .ready(screen($0, heat: heat)) } ?? .trackingOff
         } catch is CancellationError {
             return
         } catch {
@@ -139,7 +163,7 @@ public final class CycleModel {
         state = result
     }
 
-    private func screen(_ record: CycleRecord) -> Screen {
+    private func screen(_ record: CycleRecord, heat: RunHeatContext.Tier?) -> Screen {
         let history = record.history(calendar: calendar)
         let natural = record.isNaturalCycle
         let referral = record.referral(calendar: calendar)
@@ -161,16 +185,18 @@ public final class CycleModel {
         // Spotting is bleeding too, though it is not a period day.
         let spotting = history.logs.filter { $0.flow == .spotting }.map(\.day)
         let lastBleeding = (history.events.map(\.day) + spotting).max()
+        // An observed period is not something the test estimated.
+        let shownPhase = shown.flatMap { phase($0, fromTest: luteal.isFromTest && $0.phase != .menstrual) }
+        let upcoming = natural ? nextPeriod(record, history: history, dates: dates) : nil
         return Screen(
             mode: record.profile.cycleTracking,
             showsFirstUse: natural && record.reading.isComplete && history.events.isEmpty,
             cycleDay: estimate?.cycleDay,
-            // An observed period is not something the test estimated.
-            phase: shown.flatMap { phase($0, fromTest: luteal.isFromTest && $0.phase != .menstrual) },
+            phase: shownPhase,
             lutealNote: luteal.note(dates),
             showsPhaseGuide: natural && urgent.isEmpty,
             fertile: CycleFertility(record, history: history, dates: dates, calendar: calendar),
-            nextPeriod: natural ? nextPeriod(record, history: history, dates: dates) : nil,
+            nextPeriod: upcoming,
             lastBleeding: record.reading.isComplete
                 ? lastBleeding.map { L10n.format("Last bleeding: {1}", dates($0)) } : nil,
             todaySymptoms: symptoms(todayLog?.symptoms),
@@ -178,7 +204,13 @@ public final class CycleModel {
             urgentTitle: urgent.isEmpty ? nil : L10n.text("Seek care now"),
             urgent: urgent,
             discussionTitle: referral.discussion.isEmpty ? nil : L10n.text("Worth discussing with a doctor"),
-            discussion: referral.discussion.map { discussionNote($0) }
+            discussion: referral.discussion.map { discussionNote($0) },
+            missedLogQuestions: missedLogQuestions(record, history: history, dates: dates),
+            practicalNotes: urgent.isEmpty
+                ? practicalNotes(
+                    record, history: history,
+                    context: NoteContext(phase: shownPhase?.phase, nextPeriod: upcoming, heat: heat, dates: dates)
+                ) : []
         )
     }
 

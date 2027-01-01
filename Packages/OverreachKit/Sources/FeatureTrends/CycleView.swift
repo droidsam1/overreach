@@ -44,8 +44,10 @@ struct CycleView: View {
             CycleFirstUseCard { setup = model.setupModel() }
         }
         CycleMainCard(screen: screen, dayText: model.summary)
+        CycleMissedLogCards(model: model, questions: screen.missedLogQuestions)
         logButton(screen)
         CycleNotes(title: screen.discussionTitle, notes: screen.discussion, tone: .caution)
+        CyclePracticalNotesCard(notes: screen.practicalNotes)
         if let guide = model.phaseGuideModel() {
             NavigationLink {
                 CyclePhaseGuideView(model: guide)
@@ -62,6 +64,15 @@ struct CycleView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("cycle.calendar")
+        if let patterns = model.patternsModel() {
+            NavigationLink {
+                CyclePatternsView(model: patterns)
+            } label: {
+                NavigationCardRow(title: "Your patterns", symbolName: "arrow.left.arrow.right")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("cycle.patterns")
+        }
         NavigationLink {
             CycleHistoryView(model: model.historyModel(), calendarModel: model.calendarModel(month:))
         } label: {

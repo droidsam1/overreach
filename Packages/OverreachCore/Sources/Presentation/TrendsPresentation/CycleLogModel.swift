@@ -125,7 +125,11 @@ public final class CycleLogModel: Identifiable {
         isSaving = true
         defer { isSaving = false }
         do {
+            let startsBefore = await MissedLogAnswer.loggedStarts(logs)?.starts
             try await writeDraft()
+            if let startsBefore {
+                await MissedLogAnswer.reopen(after: day, startsBefore: startsBefore, logs: logs)
+            }
             hasStoredLog = hasAnswer
             errorMessage = nil
             return true

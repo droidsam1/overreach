@@ -93,10 +93,12 @@ public enum CycleAdjustment {
         ]
         // Sleep is no term of its own outcome.
         switch outcome {
-        case .liftingRPE, .reps, .runHeartRate: columns.append(observations.map { sleep[$0.day] })
+        case .liftingRPE, .reps, .runHeartRate, .restingHeartRate, .symptomSeverity, .hrv:
+            columns.append(observations.map { sleep[$0.day] })
+        case .sleep: break
         }
         switch outcome {
-        case .liftingRPE, .reps: break
+        case .liftingRPE, .reps, .restingHeartRate, .symptomSeverity, .sleep, .hrv: break
         case .runHeartRate:
             columns.append(observations.map(\.pace))
             columns.append(observations.map { covariates.temperatures[$0.id] })

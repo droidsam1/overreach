@@ -59,11 +59,11 @@ final class AppContainer {
     private var isRefreshingRunWeather = false
     private(set) var pendingPlanDocuments: [URL] = []
 
-    private var runWeather: GarminRunWeather? {
+    var runWeather: GarminRunWeather? {
         guard let weather, let tracks = garmin as? any RunningTrackSource else { return nil }
         return GarminRunWeather(weather: weather, tracks: tracks)
     }
-    private let recordedStrength: (any RecordedStrengthSource)?
+    let recordedStrength: (any RecordedStrengthSource)?
     private let historyRecordedStrength: (any RecordedStrengthSource)?
     @ObservationIgnored private lazy var sleepOpportunityModel = makeSleepOpportunityModel()
 
@@ -373,7 +373,7 @@ final class AppContainer {
     private static let runChoicesKey = "history.runMatchChoices"
     private static let strengthChoicesKey = "history.strengthMatchChoices"
 
-    private func readActivityMatchChoices() -> ActivityMatchChoices {
+    func readActivityMatchChoices() -> ActivityMatchChoices {
         let defaults = UserDefaults.standard
         let choices = defaults.data(forKey: Self.runChoicesKey).flatMap {
             try? JSONDecoder().decode([RunMatchPair: RunMatchChoice].self, from: $0)

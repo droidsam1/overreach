@@ -14,14 +14,14 @@ public struct TrainingRecordLoader: Sendable {
     public static let historyDays = DeloadDetection.historyDays
     public static let cycleDays = 366
 
-    private let sources: SourceReader
+    let sources: SourceReader
     private let activity: [any ActivitySource]
-    private let checkIns: (any CheckInRepository)?
-    private let workouts: (any WorkoutRepository)?
-    private let exercises: (any ExerciseRepository)?
-    private let recordedStrength: (any RecordedStrengthSource)?
-    private let routines: (any RoutineRepository)?
-    private let progression: (any ProgressionSettingsRepository)?
+    let checkIns: (any CheckInRepository)?
+    let workouts: (any WorkoutRepository)?
+    let exercises: (any ExerciseRepository)?
+    let recordedStrength: (any RecordedStrengthSource)?
+    let routines: (any RoutineRepository)?
+    let progression: (any ProgressionSettingsRepository)?
     let cycle: (any CycleSource)?
     public let cycleLogs: (any CycleLogRepository)?
 

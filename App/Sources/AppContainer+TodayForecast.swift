@@ -4,6 +4,14 @@ import Foundation
 import TodayPresentation
 
 extension AppContainer {
+    /// The area the athlete chose for the forecast.
+    nonisolated static func storedWeatherArea() -> WeatherArea? {
+        let saved = UserDefaults.standard.array(forKey: "today.weather.area") as? [Double]
+        return saved.flatMap { values in
+            values.count == 2 ? WeatherArea(latitude: values[0], longitude: values[1]) : nil
+        }
+    }
+
     func makeTodayForecastModel() -> TodayForecastModel? {
         guard let weather else { return nil }
         let key = "today.weather.area"
@@ -12,10 +20,7 @@ extension AppContainer {
         let preference = defaults.data(forKey: preferenceKey).flatMap {
             try? JSONDecoder().decode(RunWindowPreference.self, from: $0)
         }
-        let saved = defaults.array(forKey: key) as? [Double]
-        let area = saved.flatMap { values in
-            values.count == 2 ? WeatherArea(latitude: values[0], longitude: values[1]) : nil
-        }
+        let area = Self.storedWeatherArea()
         let locator = ForecastAreaLocator()
         return TodayForecastModel(
             source: weather, area: area,

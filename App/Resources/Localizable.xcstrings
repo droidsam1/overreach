@@ -885,6 +885,23 @@
         }
       }
     },
+    "A pattern needs at least {1} complete cycles with records both before the period and on other days. So far: {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un patrón necesita al menos {1} ciclos completos con registros tanto antes de la regla como otros días. Hasta ahora: {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un patrón precisa polo menos {1} ciclos completos con rexistros tanto antes da regra como noutros días. Ata agora: {2}."
+          }
+        }
+      }
+    },
     "A priority lift": {
       "extractionState": "manual",
       "localizations": {
@@ -4123,6 +4140,23 @@
         }
       }
     },
+    "Before the period minus other days: {1} (spread ±{2})": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de la regla menos otros días: {1} (dispersión ±{2})"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes da regra menos outros días: {1} (dispersión ±{2})"
+          }
+        }
+      }
+    },
     "Below target: {1} vs {2}": {
       "extractionState": "manual",
       "localizations": {
@@ -4884,6 +4918,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancelado"
+          }
+        }
+      }
+    },
+    "Cannot tell yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se puede saber"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aínda non se pode saber"
           }
         }
       }
@@ -9495,6 +9546,23 @@
         }
       }
     },
+    "Cycles compared: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclos comparados: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclos comparados: {1}"
+          }
+        }
+      }
+    },
     "Cycling": {
       "extractionState": "manual",
       "localizations": {
@@ -10358,6 +10426,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xa fixeches un descanso?"
+          }
+        }
+      }
+    },
+    "Difference": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diferencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diferenza"
           }
         }
       }
@@ -11603,6 +11688,40 @@
         }
       }
     },
+    "Eat enough in every phase, with the same protein range all month.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come lo suficiente en todas las fases, con el mismo rango de proteína todo el mes."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come o suficiente en todas as fases, co mesmo intervalo de proteína todo o mes."
+          }
+        }
+      }
+    },
+    "Eating": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alimentación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alimentación"
+          }
+        }
+      }
+    },
     "Edit": {
       "extractionState": "manual",
       "localizations": {
@@ -12840,6 +12959,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caducidade que escolliches"
+          }
+        }
+      }
+    },
+    "Exploratory: never labelled a difference.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exploratorio: nunca se marca como diferencia."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exploratorio: nunca se marca como diferenza."
           }
         }
       }
@@ -14986,6 +15122,40 @@
         }
       }
     },
+    "Heart rate on runs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecuencia cardíaca al correr"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecuencia cardíaca ao correr"
+          }
+        }
+      }
+    },
+    "Heart rate variability": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variabilidad de la frecuencia cardíaca"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variabilidade da frecuencia cardíaca"
+          }
+        }
+      }
+    },
     "Heart rate zone": {
       "extractionState": "manual",
       "localizations": {
@@ -15152,6 +15322,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serie con maior carga"
+          }
+        }
+      }
+    },
+    "Heavy bleeding is linked to low iron. Consider asking a doctor for a ferritin check.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El sangrado abundante se asocia con el hierro bajo. Plantéate pedir a tu médico un análisis de ferritina."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O sangrado abundante asóciase co ferro baixo. Pensa en pedir ao teu médico unha análise de ferritina."
           }
         }
       }
@@ -16754,19 +16941,19 @@
         }
       }
     },
-    "Include cycle tracking setting": {
+    "Include cycle data": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Incluir el ajuste de seguimiento del ciclo"
+            "value": "Incluir datos del ciclo"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Incluír o axuste de seguimento do ciclo"
+            "value": "Incluír datos do ciclo"
           }
         }
       }
@@ -18994,6 +19181,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Forza tras durmir pouco"
+          }
+        }
+      }
+    },
+    "Lifting effort (RPE)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esfuerzo al levantar (RPE)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esforzo ao levantar (RPE)"
           }
         }
       }
@@ -23366,6 +23570,23 @@
         }
       }
     },
+    "No result yet: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún sin resultado: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aínda sen resultado: {1}"
+          }
+        }
+      }
+    },
     "No results in this period": {
       "extractionState": "manual",
       "localizations": {
@@ -23702,6 +23923,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sen adestramento programado"
+          }
+        }
+      }
+    },
+    "No, it was one cycle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, fue un solo ciclo"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non, foi un só ciclo"
           }
         }
       }
@@ -26528,6 +26766,23 @@
         }
       }
     },
+    "Patterns are read only in a natural cycle.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los patrones solo se leen en un ciclo natural."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os patróns só se len nun ciclo natural."
+          }
+        }
+      }
+    },
     "Pause exercises that bring on the pain": {
       "extractionState": "manual",
       "localizations": {
@@ -27918,6 +28173,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adiantar as prioridades é unha heurística. As prioridades manteñen a súa orde relativa actual."
+          }
+        }
+      }
+    },
+    "Probably no meaningful difference": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probablemente sin diferencia relevante"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probablemente sen diferenza relevante"
           }
         }
       }
@@ -30332,6 +30604,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Informe confirmado. Se cambias as opcións, terás que confirmalo de novo."
+          }
+        }
+      }
+    },
+    "Reps at the same load": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeticiones con la misma carga"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeticións coa mesma carga"
           }
         }
       }
@@ -34331,6 +34620,23 @@
         }
       }
     },
+    "Setting, cycle day, estimated phase, regularity and symptoms. No fertile days or LH tests.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste, día del ciclo, fase estimada, regularidad y síntomas. Sin días fértiles ni pruebas de LH."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axuste, día do ciclo, fase estimada, regularidade e síntomas. Sen días fértiles nin probas de LH."
+          }
+        }
+      }
+    },
     "Settings": {
       "extractionState": "manual",
       "localizations": {
@@ -35334,6 +35640,23 @@
         }
       }
     },
+    "Sleep duration": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración del sueño"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración do sono"
+          }
+        }
+      }
+    },
     "Sleep last night was {1} h.": {
       "extractionState": "manual",
       "localizations": {
@@ -35755,6 +36078,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faltan algunhas asignacións musculares; os totais por músculo seguintes son parciais."
+          }
+        }
+      }
+    },
+    "Some of your records could not be read, so no pattern is concluded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer algunos de tus registros, así que no se concluye ningún patrón."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puideron ler algúns dos teus rexistros, así que non se conclúe ningún patrón."
           }
         }
       }
@@ -37867,6 +38207,23 @@
         }
       }
     },
+    "Symptom severity": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidad de los síntomas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidade dos síntomas"
+          }
+        }
+      }
+    },
     "Symptoms": {
       "extractionState": "manual",
       "localizations": {
@@ -39580,6 +39937,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A sesión pode axustar esta prescrición segundo a rutina escollida, o plan ou a recuperación."
+          }
+        }
+      }
+    },
+    "The {1} days before a period compared with your other non-bleeding days, allowing for training, sleep and time. It changes no target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los {1} días antes de una regla comparados con tus otros días sin sangrado, teniendo en cuenta el entrenamiento, el sueño y el tiempo. No cambia ningún objetivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os {1} días antes dunha regra comparados cos teus outros días sen sangrado, tendo en conta o adestramento, o sono e o tempo. Non cambia ningún obxectivo."
           }
         }
       }
@@ -45721,6 +46095,23 @@
         }
       }
     },
+    "Worth knowing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conviene saber"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convén saber"
+          }
+        }
+      }
+    },
     "Yes": {
       "extractionState": "manual",
       "localizations": {
@@ -45734,6 +46125,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Si"
+          }
+        }
+      }
+    },
+    "Yes, I missed one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, me faltó registrar una"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si, faltoume rexistrar unha"
           }
         }
       }
@@ -46125,6 +46533,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No rexistro diario de hoxe indicaches que estás enfermo."
+          }
+        }
+      }
+    },
+    "You may run warmer today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy puede que tengas más calor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe pode que teñas máis calor."
           }
         }
       }
@@ -47336,6 +47761,23 @@
         }
       }
     },
+    "Your patterns": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus patrones"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os teus patróns"
+          }
+        }
+      }
+    },
     "Your period is later than the estimate": {
       "extractionState": "manual",
       "localizations": {
@@ -47485,6 +47927,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A carreira é hoxe. Sigue a recomendación de recuperación de arriba."
+          }
+        }
+      }
+    },
+    "Your race or goal date, {1}, may fall during your period. Make a checklist of what you usually need for your period.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu carrera o fecha objetivo, {1}, puede coincidir con la regla. Haz una lista de lo que sueles necesitar durante la regla."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa carreira ou data obxectivo, {1}, pode coincidir coa regra. Fai unha lista do que adoitas necesitar durante a regra."
           }
         }
       }
@@ -48543,6 +49002,23 @@
         }
       }
     },
+    "{1} RPE": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} RPE"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} RPE"
+          }
+        }
+      }
+    },
     "{1} RPE easier": {
       "extractionState": "manual",
       "localizations": {
@@ -48794,6 +49270,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} días"
+          }
+        }
+      }
+    },
+    "{1} days between the periods of {2} and {3}. Did you miss logging a period?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} días entre las reglas del {2} y del {3}. ¿Te faltó registrar una regla?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} días entre as regras do {2} e do {3}. Faltouche rexistrar unha regra?"
           }
         }
       }
@@ -49831,6 +50324,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} series · {2}"
+          }
+        }
+      }
+    },
+    "{1} severity steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} niveles de intensidad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} niveis de intensidade"
           }
         }
       }

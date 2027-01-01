@@ -7,10 +7,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- The Cycle screen asks whether you missed logging a period after an unusually long cycle, and your answer decides
+  whether that cycle counts towards the next-period range (#1162).
+- The Cycle screen shows practical notes only when they apply: a warmer day before a period, a race that may fall
+  during your period and asking for a ferritin check after heavy bleeding. This phase says to eat enough all month
+  (#1114).
+- With Include cycle data on (off by default), Ask AI shares your cycle day, estimated phase, regularity and logged
+  symptoms, never fertile days or LH tests (#1115).
 - With cycle tracking on, Today asks about today's bleeding with one tap, states your period day or next-period
   range, and turns amber for cramps, headache or fatigue you logged, offering to train by effort, do a set less, run
   easy or rest. Missed targets on those days do not count towards a stall. When what you logged calls for care now,
   Today says so and suggests no training (#1143, #1144, #1145, #1146, #1161, #1165).
+- The Cycle screen's Your patterns page groups outcomes into difference, probably no meaningful difference and
+  cannot tell yet, comparing the days before a period with other days, with the spread and the number of cycles. It
+  shows only what two reviews agree on and changes no target (#1156).
 - With cycle tracking on, Recovery & Progress has a Cycle screen with the cycle day, estimated phase and next-period
   range, a daily log and a short first set-up. It works without Apple Health (#1130, #1141, #1142).
 - The Cycle screen opens a month calendar, with logged periods filled and the predicted range outlined, where you can

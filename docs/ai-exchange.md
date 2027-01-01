@@ -24,8 +24,8 @@ Shared from **Plan → Ask AI**, as text or as a Markdown file with the same con
 code block and the request. Above 30 KB (a heuristic) the app recommends the file.
 For **Plan my next block**, the shareable text also includes the reply schema, an example, the request and any
 training availability the user enters. Choose the period and any health metric groups to include: sleep, heart rate and HRV, recovery,
-training load and fitness, steps and walks, or profile biometrics and check-ins. Each group and the cycle tracking
-setting are off by default. Body mass has a separate, off-by-default **Include body mass** control; selecting
+training load and fitness, steps and walks, or profile biometrics and check-ins. Each group and **Include cycle data**
+are off by default. Body mass has a separate, off-by-default **Include body mass** control; selecting
 profile biometrics does not include it. Body-mass trend readings and fuelling-specific settings stay on the device.
 Today and Assistant display the same fuelling explanation locally; a clinician referral replaces the starter
 request with a request for referral only, without exporting its private reasons. The app previews the exact
@@ -33,8 +33,8 @@ report and requires confirmation before enabling the share
 sheet, clipboard and file export. Editing the selection requires a new confirmation. Restored Garmin data is read
 from the on-device cache. The export contains normalized fields and excludes credentials, raw provider payloads
 and precise GPS routes. Without health data, the export excludes profile biometrics, check-ins (and with them each run's `pain` answers), daily metrics, the daily
-assessment, strength watch summaries, and heart rate, load and training effect from runs. The daily assessment is also excluded when cycle tracking is configured and the cycle setting
-is kept private. Training notes are
+assessment, strength watch summaries, and heart rate, load and training effect from runs. The daily assessment is also excluded when cycle tracking is configured and cycle data
+is kept private, and then neither `athlete.cycleTracking` nor `cycle` is sent. Training notes are
 included and can contain information the user entered manually.
 
 The context's top-level fields:
@@ -45,6 +45,7 @@ The context's top-level fields:
 | `generatedAt`, `app`, `units` | When it was made, by which app version, and in which units |
 | `period` | `from` / `to` days the sessions, check-ins and metrics cover (4 weeks, 12 weeks or 6 months) |
 | `athlete` | `sex`, `birthYear`, `bodyMassKg`, `maxHeartRate`, `restingHeartRate`, `cycleTracking`; `goal` (`kind`: `strength`, `hypertrophy`, `general` or `hybrid`; `targetDate`; `priorityLifts` by name; `priority`: `running` or `strength` for a hybrid goal, absent when balanced); `declaredBlocks` (`focus`, `start`, `plannedWeeks`, `name`, `routines` by name, `sessionsPerWeek`, and when set `id`, `minSessionsPerWeek`, `maxSessionsPerWeek`, `optionalRoutines`, `weekAdjustments`, `strengthWindows` and `runSessions` in the plan's shape) |
+| `cycle` | Optional, only with **Include cycle data**. `cycleDay` on `period.to` (1 is the first day of the latest period); `estimatedPhase` (`menstrual`, `follicular`, `luteal` or `lateLuteal`, counted from period dates: an estimate, not a measurement); `regularity` (`regular`, `irregular` or `notEnoughData`) with `irregularReasons` (`lengthOutOfRange`, `variableLength`, `longBleeding`); `symptoms`, one entry per logged day of the period with `date` and `cramps`, `fatigue`, `headache`, `bloating` (0–3). The first three exist only for a natural cycle. No fertile window, LH test, flow, bleeding sign or note is sent ([`cycle-regularity`](evidence.md#cycle-regularity--limited)). |
 | `catalog` | Names of every exercise in the app. Proposals should use these names. |
 | `exercises` | Exercises used in the period, in routines or with their own settings: `name`, `equipment`, `primaryMuscles`, `secondaryMuscles`, `isCustom`, and `progression` when the user changed the defaults |
 | `routines` | `id`, `name`, `focus`, `exercises` (names, in order), `prescriptions` (`exercise`, `scheme`) when the routine has its own sets and reps, `kind` when not strength, `holds` (`exercise`, `sets`, `seconds`) and optional `skillGoal` (`measure`, target, and exercise or ordered levels) |
