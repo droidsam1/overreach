@@ -12,6 +12,16 @@ public struct ExecutionStandardOption: View {
         Toggle(isOn: $isChanged) {
             Text("Different range of motion")
         }
+    }
+}
+
+/// Shown beside a marked set so its effect remains visible after closing the menu.
+public struct ExecutionStandardExplanation: View {
+    public init() {}
+
+    public var body: some View {
         Text("This set stays in your log and volume, but won't guide weight progression.")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
     }
 }

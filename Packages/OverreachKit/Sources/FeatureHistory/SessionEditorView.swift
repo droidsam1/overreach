@@ -177,6 +177,9 @@ private struct EntrySection: View {
                 .swipeActions {
                     Button("Delete", role: .destructive) { model.removeSet(set.id, from: entry.id) }
                 }
+                if set.differentExecutionStandard == true {
+                    ExecutionStandardExplanation()
+                }
             }
             Button("Add set", systemImage: "plus") { model.addSet(to: entry.id) }
             TextField(
