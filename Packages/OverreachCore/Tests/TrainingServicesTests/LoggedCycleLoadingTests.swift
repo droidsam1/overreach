@@ -19,6 +19,13 @@ private struct FailingHealth: CycleSource {
     func menstrualEvents(in range: ClosedRange<CalendarDay>) async throws -> [MenstrualEvent] { throw Locked() }
 }
 
+private struct WindowedCycle: CycleSource {
+    let events: [MenstrualEvent]
+    func menstrualEvents(in range: ClosedRange<CalendarDay>) async throws -> [MenstrualEvent] {
+        events.filter { range.contains($0.day) }
+    }
+}
+
 @Suite("Logged cycle in the training record")
 struct LoggedCycleLoadingTests {
     @Test func aManualEntryReachesTheLoader() async {
@@ -51,6 +58,22 @@ struct LoggedCycleLoadingTests {
         let snapshot = await loader.load(now: today.startDate(in: calendar), profile: profile, calendar: calendar)
         #expect(snapshot.record.cycle?.events.isEmpty == true)
         #expect(snapshot.record.cycle?.estimate(on: today, calendar: calendar) == nil)
+    }
+
+    @Test func aWithdrawalEpisodeCrossingTheTrainingWindowIsExcluded() async {
+        let stop = today.adding(days: -375, calendar: calendar)
+        let events = (3...10).map {
+            MenstrualEvent(day: stop.adding(days: $0, calendar: calendar), flow: .medium, isCycleStart: $0 == 3)
+        }
+        var profile = AthleteProfile(cycleTracking: .naturalCycle)
+        profile.cyclePausedUntil = stop
+        profile.contraceptionStopDay = stop
+        let loader = TrainingRecordLoader(
+            sources: [], activity: [], checkIns: nil, workouts: nil, exercises: nil, recordedStrength: nil,
+            routines: nil, progression: nil, cycle: WindowedCycle(events: events)
+        )
+        let snapshot = await loader.load(now: today.startDate(in: calendar), profile: profile, calendar: calendar)
+        #expect(snapshot.record.cycle?.events.isEmpty == true)
     }
 
     private let calendar = Calendar(identifier: .gregorian)

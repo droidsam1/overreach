@@ -333,13 +333,14 @@ public struct TrainingRecordLoader: Sendable {
     private func readCycle(profile: AthleteProfile?, today: CalendarDay, calendar: Calendar) async -> CycleContext? {
         guard let profile, profile.tracksNaturalCycle, let cycle else { return nil }
         let range = today.adding(days: -Self.cycleDays, calendar: calendar)...today
-        guard let reading = try? await cycle.cycleReading(in: range) else { return nil }
+        let start = min(range.lowerBound, profile.contraceptionStopDay ?? range.lowerBound)
+        guard let reading = try? await cycle.cycleReading(in: start...today) else { return nil }
         let history = CycleHistory(
             events: reading.events, pausedUntil: profile.cyclePausedUntil,
             contraceptionStopDay: profile.contraceptionStopDay, isComplete: reading.isComplete,
             on: today, calendar: calendar
         )
-        let events = history.cycleEvents
+        let events = history.cycleEvents.filter { range.contains($0.day) }
         // Without the log the phase is still counted from period dates.
         let logs = (try? await cycleLogs?.cycleLogs(in: range)) ?? []
         return CycleContext(

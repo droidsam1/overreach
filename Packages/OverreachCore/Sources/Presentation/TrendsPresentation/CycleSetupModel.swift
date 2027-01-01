@@ -117,6 +117,7 @@ public final class CycleSetupModel: Identifiable {
         isSaving = true
         defer { isSaving = false }
         let today = CalendarDay(now(), calendar: calendar)
+        let savedFirstDate = firstEligibleDate
         let (mode, answer) = (mode, asksAboutLastPeriod ? noPeriodForAYear : nil)
         let stop = asksContraceptionStop && knowsContraceptionStop
             ? CalendarDay(contraceptionStop, calendar: calendar) : nil
@@ -126,6 +127,12 @@ public final class CycleSetupModel: Identifiable {
                 profile.cycleTracking = mode
                 if let answer { profile.noPeriodForAYear = answer }
                 profile.applyCyclePause(today: today, contraceptionStopped: stop)
+            }
+            // The profile is already saved if the separate log write fails. Keep the same boundary on retry.
+            if mode == .naturalCycle {
+                earliestDate = savedFirstDate
+                pauseEndsOnSave = false
+                asksContraceptionStop = false
             }
             if asksLastPeriodStart, knowsLastPeriod, canOfferLastPeriod, dateRange.contains(lastPeriodStart) {
                 try await savePeriodStart(on: CalendarDay(lastPeriodStart, calendar: calendar))
