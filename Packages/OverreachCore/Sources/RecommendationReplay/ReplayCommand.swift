@@ -4,7 +4,8 @@ import Foundation
 @main
 enum ReplayCommand {
     static let usage =
-        "Usage: recommendation-replay BACKUP.json [--muscle-balance OUTPUT.csv] [--circadian OUTPUT.csv]"
+        "Usage: recommendation-replay BACKUP.json [--muscle-balance OUTPUT.csv]"
+        + " [--circadian OUTPUT.csv] [--prospective PROTOCOL.json]"
 
     struct Failure: Error, Equatable {
         let message: String
@@ -30,10 +31,13 @@ enum ReplayCommand {
     static func report(arguments: [String], read: (String) throws -> Data) throws -> String {
         let options: [String: ReplayOutput] = ["--muscle-balance": .muscleBalance, "--circadian": .circadian]
         var backupPath: String?
+        var prospectivePath: String?
         var outputPaths: [ReplayOutput: String] = [:]
         var remaining = arguments[...]
         while let argument = remaining.popFirst() {
-            if let kind = options[argument], outputPaths[kind] == nil, let path = remaining.popFirst() {
+            if argument == "--prospective", prospectivePath == nil, let path = remaining.popFirst() {
+                prospectivePath = path
+            } else if let kind = options[argument], outputPaths[kind] == nil, let path = remaining.popFirst() {
                 outputPaths[kind] = path
             } else if !argument.hasPrefix("--"), backupPath == nil {
                 backupPath = argument
@@ -57,6 +61,14 @@ enum ReplayCommand {
                 report += "\n\n## \(kind.title)\n\n```csv\n\(lines.joined(separator: "\n"))\n```"
             } catch {
                 throw Failure(message: "Could not read the \(kind.title.lowercased()) output. Pass its saved CSV.")
+            }
+        }
+        if let prospectivePath {
+            do {
+                let input = try JSONDecoder().decode(ProspectiveInput.self, from: read(prospectivePath))
+                report += "\n\n" + (try ProspectiveCounts(input: input, backup: backup)).report
+            } catch {
+                throw Failure(message: "Could not read the prospective protocol. Check consent, dates and identities.")
             }
         }
         return report
