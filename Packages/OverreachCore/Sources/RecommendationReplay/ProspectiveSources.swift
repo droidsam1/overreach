@@ -79,6 +79,16 @@ extension ProspectiveCounts {
                 && !nights.contains { $0.lowerBound > end && $0.lowerBound < secondNight.lowerBound }
         }
 
+        /// Call after validating the paired nights and device provenance.
+        func recoveryChange(_ context: ProspectiveInput.Context) -> ProspectiveInput.Change? {
+            guard let first = context.firstNightID, let second = context.secondNightID,
+                let before = metrics[first]?.first?.hrvRMSSDMs,
+                let after = metrics[second]?.first?.hrvRMSSDMs,
+                before.isFinite, after.isFinite, before > 0, after > 0
+            else { return nil }
+            return after > before ? .higher : after < before ? .lower : .same
+        }
+
         func hasActivity(_ sport: TrainingDiscipline, from start: Date, through end: Date) -> Bool {
             let times = sport == .strength
                 ? sessions.values.flatMap { $0 }.map(\.startedAt)
@@ -113,7 +123,7 @@ extension ProspectiveCounts {
         }
 
         func sourceDay(_ follow: ProspectiveInput.FollowUp, sport: TrainingDiscipline) -> Int? {
-            if follow.measure == .strength && sport != .strength { return nil }
+            if (follow.measure == .strength || follow.measure == .strengthRPE) && sport != .strength { return nil }
             if follow.measure == .running && sport != .running { return nil }
             if sport == .strength {
                 let matches = sessions[follow.sessionID.lowercased()] ?? []

@@ -58,6 +58,29 @@ extension RecommendationReplayTests {
         #expect(counts.report.contains("Recorded changes"))
     }
 
+    @Test func reportsSeparateStrengthMeasuresForOneComparison() throws {
+        let baseline = StrengthSession(name: "Private", startedAt: Date(timeIntervalSince1970: 1_767_225_600),
+                                       endedAt: Date(timeIntervalSince1970: 1_767_229_200))
+        let next = StrengthSession(name: "Private", startedAt: Date(timeIntervalSince1970: 1_767_484_800),
+                                   endedAt: Date(timeIntervalSince1970: 1_767_488_400))
+        let id = UUID()
+        let context = ProspectiveInput.Context(comparisonID: UUID(), baselineSessionID: baseline.id.uuidString,
+            nextSessionID: next.id.uuidString, confirmed: true, decisionID: id,
+            evidenceSessionID: next.id.uuidString, evidenceTime: next.startedAt)
+        let input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
+            decisions: [.init(id: id, policy: policy, sport: .strength, exposure: .session,
+                              day: "2026-01-02", response: .accepted, recommendationID: nil)],
+            followUps: [.init(decisionID: id, policy: policy, measure: .strength, day: "2026-01-04",
+                              sessionID: next.id.uuidString, comparable: true, context: context, change: .higher),
+                        .init(decisionID: id, policy: policy, measure: .strengthRPE, day: "2026-01-04",
+                              sessionID: next.id.uuidString, comparable: true, context: context, change: .lower)])
+        let backup = BackupDocument(createdAt: Date(), sessions: [baseline, next])
+        let counts = try ProspectiveCounts(input: input, backup: backup)
+        let tally = counts.groups.values.first
+        #expect(tally?.changes[.strength]?[.higher] == 1)
+        #expect(tally?.changes[.strengthRPE]?[.lower] == 1)
+    }
+
     @Test func emptyLegacyStoppedAndInvalidInputs() throws {
         let backup = BackupDocument(createdAt: Date())
         var input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: "2026-01-15",
@@ -257,6 +280,7 @@ extension RecommendationReplayTests {
             secondNightID: "2026-01-03", firstDeviceID: "watch", secondDeviceID: "watch")
         let sources = ProspectiveCounts.Sources(backup)
         #expect(sources.recoveryValid(context, sport: .strength))
+        #expect(sources.recoveryChange(context) == .higher)
         context.secondDeviceID = "different"
         #expect(!sources.recoveryValid(context, sport: .strength))
         context.secondDeviceID = "watch"

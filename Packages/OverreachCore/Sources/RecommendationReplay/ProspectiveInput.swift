@@ -5,7 +5,7 @@ import Domain
 struct ProspectiveInput: Codable {
     enum Exposure: String, Codable, CaseIterable { case nextSet, session, block, deload, pairing }
     enum Response: String, Codable, CaseIterable { case accepted, declined, overridden, unobserved, ignored, unknown }
-    enum Measure: String, Codable, CaseIterable { case strength, running, recovery }
+    enum Measure: String, Codable, CaseIterable { case strength, strengthRPE, running, recovery }
     struct Decision: Codable {
         var id: UUID
         var policy: PolicyRevision?
@@ -22,7 +22,7 @@ struct ProspectiveInput: Codable {
         var evidenceID: UUID?
     }
     enum Change: String, Codable, CaseIterable { case higher, same, lower }
-    struct Context: Codable {
+    struct Context: Codable, Equatable {
         var comparisonID: UUID
         var baselineSessionID: String
         var nextSessionID: String

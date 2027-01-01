@@ -206,23 +206,27 @@ struct ProspectiveCounts {
         _ followUps: [ProspectiveInput.FollowUp], eligible: [UUID: Offer], sources: Sources, stop: Int
     ) {
         var matched: Set<UUID> = []
-        var usedSessions: Set<String> = []
-        var usedComparisons: Set<UUID> = []
         var measures: [UUID: Set<ProspectiveInput.Measure>] = [:]
         let candidates = followUps.filter { eligible[$0.decisionID]?.decision.policy == $0.policy }
         let byDecision = Dictionary(grouping: candidates, by: \.decisionID)
         let bySession = Dictionary(grouping: candidates, by: { $0.sessionID.lowercased() })
-        let byComparison = Dictionary(grouping: candidates.compactMap { $0.context?.comparisonID }, by: { $0 })
+        let byComparison = Dictionary(grouping: candidates.compactMap { follow in
+            follow.context.map { ($0.comparisonID, follow) }
+        }, by: { $0.0 })
         for follow in followUps {
+            let sameSession = (bySession[follow.sessionID.lowercased()] ?? []).allSatisfy {
+                $0.decisionID == follow.decisionID && $0.context == follow.context
+            }
+            let sameComparison = (follow.context.flatMap { byComparison[$0.comparisonID] } ?? []).allSatisfy {
+                $0.1.decisionID == follow.decisionID && $0.1.sessionID.lowercased() == follow.sessionID.lowercased()
+            }
             guard byDecision[follow.decisionID]?.filter({ $0.measure == follow.measure }).count == 1,
-                bySession[follow.sessionID.lowercased()]?.count == 1,
-                let comparison = follow.context?.comparisonID, byComparison[comparison]?.count == 1,
+                sameSession, sameComparison,
                 let offer = eligible[follow.decisionID], let policy = offer.decision.policy,
                 policy == follow.policy, follow.comparable, let day = Self.day(follow.day),
                 day > offer.day, day < stop,
                 !(measures[follow.decisionID] ?? []).contains(follow.measure),
                 let context = follow.context, context.confirmed,
-                !usedSessions.contains(follow.sessionID.lowercased()), !usedComparisons.contains(context.comparisonID),
                 validContext(context, offer: offer, sources: sources),
                 context.nextSessionID == follow.sessionID, context.baselineSessionID != follow.sessionID,
                 follow.measure != .recovery || sources.recoveryValid(context, sport: offer.decision.sport),
@@ -235,11 +239,11 @@ struct ProspectiveCounts {
                 unmatchedFollowUps += 1
                 continue
             }
-            usedSessions.insert(follow.sessionID.lowercased())
-            usedComparisons.insert(context.comparisonID)
             let group = offer.group
             groups[group, default: Tally()].matched[follow.measure, default: 0] += 1
-            if let change = follow.change, follow.measure != .recovery {
+            let change = follow.measure == .recovery
+                ? sources.recoveryChange(context) : follow.change
+            if let change {
                 groups[group, default: Tally()].changes[follow.measure, default: [:]][change, default: 0] += 1
             } else {
                 groups[group, default: Tally()].missingChange[follow.measure, default: 0] += 1
