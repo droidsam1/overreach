@@ -110,6 +110,13 @@ private struct CycleMainCard: View {
                     Text(phase.method).font(.footnote).foregroundStyle(.secondary)
                     ForEach(phase.caveats, id: \.self) { Text($0).font(.footnote).foregroundStyle(.secondary) }
                 }
+                if let note = screen.lutealNote {
+                    VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                        Text(note.text).font(.subheadline)
+                        Text(note.evidence).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
                 nextPeriod
                 if let lastBleeding = screen.lastBleeding { Text(lastBleeding).font(.subheadline) }
                 if !screen.todaySymptoms.isEmpty {

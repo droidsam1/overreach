@@ -12436,6 +12436,23 @@
         }
       }
     },
+    "Estimated from your logged LH test.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimada a partir de tu test de LH registrado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimada a partir do teu test de LH rexistrado."
+          }
+        }
+      }
+    },
     "Estimated maxes dropped on {1} lifts this month.": {
       "extractionState": "manual",
       "localizations": {
@@ -20082,6 +20099,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descenso"
+          }
+        }
+      }
+    },
+    "Luteal phase probably since about {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase lútea probablemente desde alrededor del {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase lútea probablemente desde arredor do {1}"
           }
         }
       }
@@ -40753,6 +40787,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fase estimada de hoxe, contada a partir das datas das túas regras."
+          }
+        }
+      }
+    },
+    "Today's estimated phase, from your logged LH test.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase estimada para hoy, a partir de tu test de LH registrado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase estimada para hoxe, a partir do teu test de LH rexistrado."
           }
         }
       }
