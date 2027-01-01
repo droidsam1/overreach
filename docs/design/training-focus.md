@@ -204,3 +204,46 @@ WorkoutModel preparation uses focus defaults while DraftExercise.summary resolve
 RestPrescription. An explicitly chosen 60-second rest wins over the 120-second multi-joint default, even
 though longer rest may help preserve repetitions. The user can change it after reviewing the trade-off.
 No stored schema, localization or recommendation behavior changes in this documentation pass.
+
+## Advanced set methods (2027-01-01)
+
+Straight sets remain the default. Choose a method for a specific constraint and review whether
+performance and recovery remain acceptable. These options are for healthy adults and do not
+establish an individual safe dose. Stop if pain or loss of control occurs.
+
+| Method | Audience and purpose | Setup and fatigue constraints | Logging and comparison |
+| --- | --- | --- | --- |
+| Drop sets | Experienced lifters seeking time-efficient accessory work | Reduce load after a controlled bout on a stable machine or isolation exercise. Effort can rise quickly; avoid forced reps and heavy unsupported lifts. | Record each load and reps, marking reduced-load bouts as drop sets. They count as working volume but are excluded from strength estimates. Compare the initial straight bout only when conditions match. |
+| Rest-pause | Experienced lifters with limited time for a stable accessory | Use brief pauses within a bout and stop before technique deteriorates. Additional bouts can increase fatigue. | Record bouts and pauses in notes where available. There is no dedicated rest-pause kind. Avoid comparing the combined reps with a straight set or treating each mini-bout as an equivalent set. |
+| Myo-reps | Experienced lifters exploring compact accessory work | An activation bout followed by short-rest mini-bouts requires careful effort control. Avoid compulsory failure and stop when form changes. Evidence for this named protocol is limited. | Note the activation and mini-bouts separately in the workout record where possible. No dedicated kind or reliable equivalence exists. Keep straight-set comparisons separate. |
+| Lengthened partials | Experienced lifters experimenting with an exercise-specific range | Use a controlled, tolerable range with suitable equipment. Avoid forcing depth or working through pain. Evidence varies by exercise and comparator. | Record the changed execution standard when applicable. Compare only like ranges and technique; partial reps cannot be assumed equivalent to full-range reps. |
+| Paired sets | Time-limited lifters alternating non-competing accessories | Use available equipment and preserve recovery before repeating each exercise. Pairing can increase perceived exertion. Avoid priority heavy lifts and overlapping muscles. | Use the existing pair and individual set records. Compare each exercise only with similar pairing, rest and execution; allow for changed fatigue. |
+
+### Optional time-saving pilot
+
+Offer the existing user-selected paired-set flow for eligible non-competing accessories only.
+The existing eligibility checks exclude priority lifts, overlapping muscle groups and uncertain
+profiles. Keep explicit recovery and transition times and show the duration range, including
+zero possible saving. Let the athlete decline or unpair. No new automatic technique prescription,
+stored set kind or progression rule is introduced here. The other methods remain educational
+until their logging and comparison semantics can be represented reliably.
+
+For a short accessory session, a user can alternate a curl and an eligible non-competing
+accessory when both stations are available, retaining the prescribed recovery for each.
+If the second station is busy or repetitions fall, use straight sets. In a heavy primary
+squat session, preserve the planned rest and straight sets. Pairing squats with lunges
+would overlap demand and could compromise the priority work even if the clock improves.
+
+### Evidence and limits
+
+The [drop-set meta-analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC10390395/) found
+similar growth across methods in a small evidence base. The [2026 acute review](https://pubmed.ncbi.nlm.nih.gov/41920484/)
+reports greater perceived exertion and lactate. Neither establishes superior long-term growth.
+A [volume-matched trial](https://pubmed.ncbi.nlm.nih.gov/34260860/) found similar hypertrophy
+with rest-pause and traditional sets. The [advanced systems review](https://pubmed.ncbi.nlm.nih.gov/41718208/)
+found no overall hypertrophy advantage; evidence specific to myo-reps remains uncertain.
+The [lengthened training review](https://pubmed.ncbi.nlm.nih.gov/41646176/) describes mixed
+findings and measurement limits. A [full versus lengthened-partial trial](https://pubmed.ncbi.nlm.nih.gov/41055237/)
+found small between-condition differences. The [superset meta-analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC12011898/)
+supports shorter sessions on average, with greater perceived exertion and similar chronic
+adaptations. These group results do not guarantee time savings for an individual.
