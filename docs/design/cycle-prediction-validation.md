@@ -60,7 +60,8 @@ not committed, and no constant was fitted to them.
 The file has 3,324 rows from 581 women. One line per woman went into the replay's corpus format
 (`CyclePredictionCorpus`: `age: length,length,…`):
 
-1. Group by `new_id` and sort by `cycle_number`; take the age of the first row.
+1. Group by `new_id` and sort by `cycle_number`; take the age of the first row. Write women in numeric `new_id`
+   order: it affects the seeded bootstrap.
 2. Keep every `cycle_length`, including the 7 rows whose `conception_cycle` is `Missing`. Drop the 180 rows with a
    blank length, all of them conception cycles.
 3. Drop the 19 women left without a length.
@@ -78,17 +79,18 @@ root in Git Bash (drop `MSYS_NO_PATHCONV` and `cygpath` elsewhere):
 ```bash
 MSYS_NO_PATHCONV=1 docker run --rm \
   -v "$(cygpath -m "$PWD"):/src" -v overreach-swift-build:/build \
-  -v "<absolute path>/corpus.txt:/corpus.txt:ro" -e CYCLE_REPLAY_CORPUS=/corpus.txt \
+  -v "C:/<folder>/corpus.txt:/corpus.txt:ro" -e CYCLE_REPLAY_CORPUS=/corpus.txt \
   -w /src swift:6.0 swift test --package-path Packages/OverreachCore --scratch-path /build \
   --filter CyclePredictionReplay
 ```
 
 ## Limits
 
-- Selected population: regular bleeding, no known subfertility, followed for up to a year. It says nothing about
+- Selected population: regular bleeding and followed for up to a year. The readme's methods say no known
+  subfertility, yet one source cohort (CMFS) included presumably subfertile women. It says nothing about
   athletes or irregular cycles.
-- 186 pairs of consecutive rows skip a `cycle_number` and were joined as consecutive cycles.
-- 416 women start above `cycle_number` 1, so their first cycle here is not their first observed one.
+- 170 pairs of consecutive lengths skip a `cycle_number` and were joined as consecutive cycles.
+- 397 of the 562 women start above `cycle_number` 1, so their first cycle here is not their first observed one.
 - Aggregate results have now been seen. A split of this corpus is no longer a blind test of a change they inspired.
 
 ## What it implies
@@ -97,6 +99,8 @@ MSYS_NO_PATHCONV=1 docker run --rm \
 - **#1159** (full model): it must pass the same three criteria. Its CI cohorts propose a 0.77–0.87 band, which differs
   from ADR-0078's 0.77–0.86; settle that before running it. Its plan to tune on half of Creighton needs a second,
   unseen dataset for the decision.
+- **ADR-0078** takes the decision on Creighton and fits no constant to it. Deciding on another dataset, fractional
+  quantiles or #1159's tune-on-half plan each need an update to it first.
 
 ## Next steps (proposals)
 
@@ -104,8 +108,8 @@ MSYS_NO_PATHCONV=1 docker run --rm \
 2. Before any run on it, commit a pre-registration: constants and their sources, comparison arms, pass criteria,
    preparation rules and both long-cycle treatments. Change nothing after seeing the result; a new idea needs new data.
 3. Any new width or criterion chosen after seeing Creighton is validated only that way.
-4. Keep the app as it is until then. It has one user; her data stay on the device. Her own check is the recent
-   prediction error the cycle screen already computes.
+4. Keep the app as it is until then. Logged cycles stay on the device; the cycle screen's "Within the estimated
+   range" count is the athlete's own check. It does not show the prediction error that ADR-0078 mentions.
 
 ### Tests to run
 
@@ -128,7 +132,7 @@ Checked 2027-01-01 from the linked page or paper unless noted. None was download
 | --- | --- | --- | --- |
 | [Marquette, Fehring 2012](https://epublications.marquette.edu/data_nfp/7) | Participants in a trial of two natural family planning methods; the record states no counts. Cycle number and length, demographics, health history, mucus and fertile-day fields | Open download (SPSS and CSV), CC BY-NC-ND 4.0: non-commercial, share no derived file | Best next candidate |
 | [mcPHASES 1.0.1](https://physionet.org/content/mcphases/1.0.1/), doi 10.13026/ccxq-br61 | 42 young adults in Canada, up to two 3-month intervals; daily LH and oestrogen and progesterone metabolites, symptoms, wearable data | PhysioNet credentialing, CITI training and a data use agreement; scientific research only. No stated rule for applicants without an institution (not verified) | Too few cycles for length; possible for LH or temperature rules |
-| [Apple Women's Health Study](https://doi.org/10.1038/s41746-023-00848-1) | 12,608 participants, 165,668 cycles in the 2023 analysis; US iPhone users | Aggregated de-identified data on request to the corresponding author, reviewed against consent and protocol | Per-woman sequences not offered |
+| [Apple Women's Health Study](https://doi.org/10.1038/s41746-023-00848-1) | 12,608 participants, 165,668 cycles in the 2023 analysis; US iPhone users | Aggregated de-identified data on request to the corresponding author, reviewed against consent and protocol | Its data statement does not mention per-woman sequences |
 | [Clue](https://doi.org/10.1038/s41746-020-0269-8) | 378,694 users, 4,881,697 cycles, ages 21–33 | Not shared directly; ask Clue by BioWink and sign a data use agreement. Whether an individual can is not verified | Large and relevant; needs the company |
 | [Natural Cycles](https://doi.org/10.1038/s41746-019-0152-7) | 124,648 users, 612,613 ovulatory cycles | On reasonable request, with the company's permission | Needs the company; only ovulatory cycles |
 | [FitrWoman athletes](https://doi.org/10.1038/s41598-021-95960-1) | 2,125 female athletes, 16,524 cycles | Licensed from Orreco; not freely available | Closest population; no route offered |
