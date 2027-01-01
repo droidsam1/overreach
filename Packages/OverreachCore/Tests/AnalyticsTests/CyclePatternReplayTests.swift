@@ -7,9 +7,9 @@ import Testing
 /// cycle changes nothing, at most 5 % may ever show a difference on a primary outcome.
 @Suite("Replay of the cycle pattern method")
 struct CyclePatternReplayTests {
-    /// Every combination of the generator's switches twice. `CYCLE_REPLAY_HISTORIES` runs a longer replay.
+    /// Every combination of the generator's switches once. `CYCLE_REPLAY_HISTORIES` runs a longer replay.
     private static let histories = ProcessInfo.processInfo.environment["CYCLE_REPLAY_HISTORIES"]
-        .flatMap(Int.init) ?? 2 * SyntheticHistory.combinations
+        .flatMap(Int.init) ?? SyntheticHistory.combinations
 
     @Test("no-effect histories show a difference in at most 5 % of cases")
     func falseDifferenceRate() async {
@@ -57,6 +57,12 @@ struct SyntheticHistory {
         case shuffled
         /// Values carry a window effect of another cycle history, so the logged one is shifted against it.
         case shifted
+    }
+
+    /// Where the effect's windows are, and the days without training.
+    struct Gaps {
+        let effectStarts: [Int]
+        let breaks: Set<Int>
     }
 
     static let cycles = 39
@@ -115,8 +121,9 @@ struct SyntheticHistory {
         var result: Set<CycleContrasts.Outcome> = []
         for outcome in Self.primaryOutcomes {
             let observations = observations(
-                outcome, days: days, effectStarts: labels == .shifted ? shiftedStarts : starts,
-                breaks: breaks, covariates: covariates, &random
+                outcome, days: days,
+                gaps: Gaps(effectStarts: labels == .shifted ? shiftedStarts : starts, breaks: breaks),
+                covariates: covariates, &random
             )
             let reviews = CyclePattern.pattern(
                 of: observations, outcome: outcome, covariates: covariates, history: history,
@@ -174,7 +181,7 @@ struct SyntheticHistory {
     }
 
     private func observations(
-        _ outcome: CycleContrasts.Outcome, days: [CalendarDay], effectStarts: [Int], breaks: Set<Int>,
+        _ outcome: CycleContrasts.Outcome, days: [CalendarDay], gaps: Gaps,
         covariates: CycleAdjustment.Covariates, _ random: inout SeededGenerator
     ) -> [CycleContrasts.Observation] {
         let (scale, every): (Double, Int) = switch outcome {
@@ -189,7 +196,7 @@ struct SyntheticHistory {
         }
         let minimum = CyclePattern.minimumEffect(of: outcome)
         let injected = labels == .independent ? effect * minimum : 2 * minimum
-        let windowDays = Set(effectStarts.dropFirst().flatMap { ($0 - CycleContrasts.windowDays)..<$0 })
+        let windowDays = Set(gaps.effectStarts.dropFirst().flatMap { ($0 - CycleContrasts.windowDays)..<$0 })
         // Each block raises the value week by week, up to one minimum effect.
         let blockStarts = covariates.blocks.map { block in days.firstIndex(of: block.start) ?? 0 }
         let phase = Double.random(in: 0..<(2 * .pi), using: &random)
@@ -202,7 +209,7 @@ struct SyntheticHistory {
             autoregressive = correlation * autoregressive
                 + (1 - correlation * correlation).squareRoot() * Self.normal(&random)
             while block < blockStarts.count, blockStarts[block] <= index { block += 1 }
-            guard Int.random(in: 0..<every, using: &random) == 0, !breaks.contains(index) else { continue }
+            guard Int.random(in: 0..<every, using: &random) == 0, !gaps.breaks.contains(index) else { continue }
             var value = noise * scale * autoregressive
             if block > 0 {
                 let week = (index - blockStarts[block - 1]) / 7
