@@ -189,9 +189,8 @@ struct ProspectiveCounts {
             }
             let ordered = values.sorted { $0.order < $1.order }
             var previous: Bool?
-            for entry in ordered {
+            for (position, entry) in ordered.enumerated() {
                 let key = entry.stratum
-                let order = entry.order
                 let automatic = entry.automatic
                 routineLinks[entry.id] = (key, automatic)
                 if let offer = eligible[entry.id] {
@@ -202,7 +201,7 @@ struct ProspectiveCounts {
                 }
                 routineOffers[key, default: [:]][automatic, default: 0] += 1
                 let mode = automatic ? "automatic" : "manual"
-                recordedOrders[key, default: []].append("\(order) \(mode)")
+                recordedOrders[key, default: []].append("\(position + 1) \(mode)")
                 if let preference = entry.preference {
                     if let prior = previous, prior != preference { preferenceChanges += 1 }
                     previous = preference

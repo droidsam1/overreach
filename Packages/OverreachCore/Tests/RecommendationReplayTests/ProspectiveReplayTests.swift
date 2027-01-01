@@ -36,6 +36,13 @@ extension RecommendationReplayTests {
         #expect(sources.uniquePartner(baseline.id.uuidString, sport: .strength, before: start) == nil)
         #expect(sources.uniquePartner(baseline.id.uuidString, sport: .strength,
                                       before: start.addingTimeInterval(4 * 86_400)) == nil)
+        #expect(sources.hasActivity(.strength, from: start.addingTimeInterval(1800),
+                                    through: start.addingTimeInterval(7200)))
+        var extra = baseline
+        extra.entries.removeLast()
+        extra.entries[0].sets.insert(WorkoutSet(weightKg: 50, reps: 4), at: 0)
+        let unlinked = ProspectiveCounts.Sources(BackupDocument(createdAt: start, sessions: [extra, next]))
+        #expect(unlinked.performanceChange(context, measure: .strength, recordID: nil) == nil)
     }
 
     @Test func ordersNextSetFollowUpWithinTheSameDay() throws {
@@ -332,7 +339,8 @@ extension RecommendationReplayTests {
         let decisions = records.enumerated().map { index, record in
             ProspectiveInput.Decision(id: UUID(), policy: policy, sport: .strength, exposure: .nextSet,
                 day: "2026-01-02", response: index == 0 ? .accepted : .declined, recommendationID: record.id,
-                routineID: routine, outcomeDefinition: "reps", order: index, automaticPreference: index == 0)
+                routineID: routine, outcomeDefinition: "reps", order: 20_260_101 + index,
+                automaticPreference: index == 0)
         }
         let backup = BackupDocument(createdAt: day, sessions: [session])
         var input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
@@ -351,7 +359,9 @@ extension RecommendationReplayTests {
         let automatic = counts.groups.first { $0.key.mode == "automatic" }?.value
         #expect(automatic?.appliedOffers == 1)
         #expect(automatic?.responses[.declined] == 1)
-        input.decisions[0].order = 0
+        #expect(!counts.report.contains("20260101"))
+        #expect(counts.report.contains("2 automatic"))
+        input.decisions[0].order = input.decisions[1].order
         let ambiguous = try ProspectiveCounts(input: input, backup: backup)
         #expect(ambiguous.ambiguousOrders)
         #expect(ambiguous.routineOffers.isEmpty)

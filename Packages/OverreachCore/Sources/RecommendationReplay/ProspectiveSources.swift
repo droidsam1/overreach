@@ -174,7 +174,9 @@ extension ProspectiveCounts {
             guard let target = entry.recordedStrengthTarget, !target.differentEquipment,
                 let first = target.sets.first, !target.unavailableSetIndices.contains(0),
                 let id = target.performedSetIDs?[0],
-                let set = entry.sets.first(where: { $0.id == id }), set.kind == .working,
+                entry.sets.filter({ $0.id == id }).count == 1,
+                let set = entry.sets.first(where: { $0.kind == .working || $0.kind == .failure }),
+                set.id == id, set.kind == .working,
                 set.differentExecutionStandard != true, set.completedAt != nil
             else { return nil }
             return (set, first)
@@ -186,10 +188,16 @@ extension ProspectiveCounts {
         }
 
         func hasActivity(_ sport: TrainingDiscipline, from start: Date, through end: Date) -> Bool {
-            let times = sport == .strength
-                ? sessions.values.flatMap { $0 }.map(\.startedAt)
-                : runs.values.flatMap { $0 }.map(\.startedAt)
-            return times.contains { $0 >= start && $0 <= end }
+            if sport == .strength {
+                return sessions.values.flatMap { $0 }.contains {
+                    $0.startedAt <= end && ($0.endedAt ?? .distantFuture) >= start
+                }
+            }
+            return runs.values.flatMap { $0 }.contains { run in
+                let duration = run.elapsedSeconds ?? run.durationSeconds
+                let finish = duration > 0 ? run.startedAt.addingTimeInterval(duration) : .distantFuture
+                return run.startedAt <= end && finish >= start
+            }
         }
 
         func hasTime(_ time: Date, sport: TrainingDiscipline) -> Bool {
