@@ -62,9 +62,15 @@ public struct RoutinePreview: Identifiable {
                 targetRPE: exercise.target.sets.indices.contains(index) ? exercise.target.sets[index].targetRPE : nil
             )
         }
-        let constraint = exercise.target.reasons.last { reason in
+        let cap = exercise.target.reasons.last { reason in
             switch reason {
-            case .lightEffortCap, .rotationEffortCap, .deloadWeek, .strengthMaintenance, .plannedWeek, .returnSession:
+            case .lightEffortCap, .rotationEffortCap, .deloadWeek: true
+            default: false
+            }
+        }
+        let constraint = cap ?? exercise.target.reasons.last { reason in
+            switch reason {
+            case .strengthMaintenance, .plannedWeek, .returnSession:
                 true
             default: false
             }

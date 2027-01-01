@@ -57,6 +57,10 @@ struct RoutineVariantTests {
         #expect(preview.adapted.first?.explanation != nil)
         #expect(preview.original.first?.explanation == nil)
         #expect(preview.adapted.first?.sets != preview.original.first?.sets)
+        var combined = try #require(preview.adaptedDrafts.first)
+        let capExplanation = RoutinePreview.row(for: combined, format: .init()).explanation
+        combined.target.reasons.append(.strengthMaintenance)
+        #expect(RoutinePreview.row(for: combined, format: .init()).explanation == capExplanation)
         #expect(!first.isSessionActive)
         first.startPreviewedRoutine(adapted: light)
         let target = try #require(first.exercises.first?.target.sets.first)
