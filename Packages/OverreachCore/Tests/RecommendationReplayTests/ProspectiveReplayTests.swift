@@ -235,4 +235,49 @@ extension RecommendationReplayTests {
             #expect(counts.groups.values.first?.unavailable == 1)
         }
     }
+
+    @Test func validatesRecoveryNightsAndDeviceWithoutExportingSamples() {
+        let start = Date(timeIntervalSince1970: 1_767_312_000)
+        let session = StrengthSession(name: "Private", startedAt: start, endedAt: start.addingTimeInterval(3600))
+        func night(_ day: Int, _ offset: Double, value: Double) -> DailyMetrics {
+            var metric = DailyMetrics(day: CalendarDay(year: 2026, month: 1, day: day), sources: [.garmin])
+            metric.hrvRMSSDMs = value
+            metric.sleepSource = .garmin
+            metric.sleepSeconds = 28_800
+            metric.sleepStart = start.addingTimeInterval(offset)
+            metric.sleepEnd = start.addingTimeInterval(offset + 28_800)
+            return metric
+        }
+        let before = night(2, -43_200, value: 42)
+        let after = night(3, 43_200, value: 45)
+        let backup = BackupDocument(createdAt: start, sessions: [session],
+                                   garmin: .init(metrics: [before, after]))
+        var context = ProspectiveInput.Context(comparisonID: UUID(), baselineSessionID: "unused",
+            nextSessionID: session.id.uuidString, confirmed: true, firstNightID: "2026-01-02",
+            secondNightID: "2026-01-03", firstDeviceID: "watch", secondDeviceID: "watch")
+        let sources = ProspectiveCounts.Sources(backup)
+        #expect(sources.recoveryValid(context, sport: .strength))
+        context.secondDeviceID = "different"
+        #expect(!sources.recoveryValid(context, sport: .strength))
+        context.secondDeviceID = "watch"
+        context.firstNightID = "missing"
+        #expect(!sources.recoveryValid(context, sport: .strength))
+    }
+
+    @Test func rejectsSetFromAnotherWorkoutOrEntry() {
+        let source = WorkoutSet(completedAt: Date())
+        let alien = WorkoutSet(completedAt: Date())
+        let entry = ExerciseEntry(exerciseID: UUID(), sets: [source])
+        let record = RecommendationRecord(shownAt: Date(), policy: policy, entryID: entry.id,
+            sourceSetID: source.id, base: .init(weightKg: 50, reps: 8, targetRPE: 8),
+            proposed: .init(weightKg: 55, reps: 8, targetRPE: 8),
+            sets: [.init(setID: alien.id, mode: "manual", wasApplied: true, action: "applied")])
+        var owner = StrengthSession(name: "Private", startedAt: Date(), entries: [entry])
+        owner.recommendationLog = .init(automaticAtStart: false, records: [record])
+        let other = StrengthSession(name: "Private", startedAt: Date(),
+                                    entries: [.init(exerciseID: UUID(), sets: [alien])])
+        let sources = ProspectiveCounts.Sources(BackupDocument(createdAt: Date(), sessions: [owner, other]))
+        #expect(sources.owningSets(record)[alien.id] == nil)
+        #expect(sources.owningSets(record)[source.id]?.count == 1)
+    }
 }

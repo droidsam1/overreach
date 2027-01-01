@@ -1,0 +1,124 @@
+import Domain
+import Foundation
+
+extension ProspectiveCounts {
+    struct Sources {
+        var records: [UUID: [RecommendationRecord]]
+        var sessions: [String: [StrengthSession]]
+        var runs: [String: [RunActivity]]
+        var metrics: [String: [DailyMetrics]]
+
+        init(_ backup: BackupDocument) {
+            let logs = backup.sessions.compactMap(\.recommendationLog)
+                .filter { $0.version <= RecommendationLog.currentVersion }
+            records = Dictionary(grouping: logs.flatMap(\.records), by: \.id)
+            sessions = Dictionary(grouping: backup.sessions, by: { $0.id.uuidString.lowercased() })
+            runs = Dictionary(grouping: backup.garmin?.runs ?? [], by: \.id)
+            metrics = Dictionary(grouping: backup.garmin?.metrics ?? [], by: { $0.day.description })
+        }
+
+        func sessionDay(_ id: String, sport: TrainingDiscipline) -> Int? {
+            let follow = ProspectiveInput.FollowUp(
+                decisionID: UUID(), policy: .init(family: "", revision: 0),
+                measure: sport == .strength ? .strength : .running,
+                day: "", sessionID: id, comparable: true
+            )
+            return sourceDay(follow, sport: sport)
+        }
+
+        func sessionTime(_ id: String, sport: TrainingDiscipline) -> Date? {
+            if sport == .strength {
+                let matches = sessions[id.lowercased()] ?? []
+                guard matches.count == 1, let session = matches.first, session.endedAt != nil else { return nil }
+                return session.startedAt
+            }
+            let matches = runs[id] ?? []
+            guard matches.count == 1, let run = matches.first, run.durationSeconds > 0 else { return nil }
+            return run.startedAt
+        }
+
+        func owningSets(_ record: RecommendationRecord) -> [UUID: [WorkoutSet]] {
+            let owners = sessions.values.flatMap { $0 }.filter {
+                $0.recommendationLog?.records.contains(where: { $0.id == record.id }) == true
+            }
+            guard owners.count == 1, let owner = owners.first else { return [:] }
+            let entries = owner.entries.filter { $0.id == record.entryID }
+            guard entries.count == 1, let entry = entries.first,
+                entry.sets.filter({ $0.id == record.sourceSetID }).count == 1
+            else { return [:] }
+            return Dictionary(grouping: entry.sets, by: \.id)
+        }
+
+        func sessionEnd(_ id: String, sport: TrainingDiscipline) -> Date? {
+            if sport == .strength {
+                let matches = sessions[id.lowercased()] ?? []
+                guard matches.count == 1 else { return nil }
+                return matches.first?.endedAt
+            }
+            let matches = runs[id] ?? []
+            guard matches.count == 1, let run = matches.first else { return nil }
+            let duration = run.elapsedSeconds ?? run.durationSeconds
+            return duration > 0 ? run.startedAt.addingTimeInterval(duration) : nil
+        }
+
+        func recoveryValid(_ context: ProspectiveInput.Context, sport: TrainingDiscipline) -> Bool {
+            guard let first = context.firstNightID, let second = context.secondNightID, first != second,
+                let device = context.firstDeviceID, !device.isEmpty, device == context.secondDeviceID,
+                let before = metrics[first], before.count == 1, let after = metrics[second], after.count == 1,
+                let beforeNight = before.first, let afterNight = after.first,
+                let baseline = beforeNight.hrvRMSSDMs, baseline.isFinite, baseline > 0,
+                let result = afterNight.hrvRMSSDMs, result.isFinite, result > 0,
+                let firstNight = beforeNight.hrvReadingInterval(.rmssd),
+                let secondNight = afterNight.hrvReadingInterval(.rmssd),
+                let start = sessionTime(context.nextSessionID, sport: sport),
+                let end = sessionEnd(context.nextSessionID, sport: sport)
+            else { return false }
+            guard firstNight.upperBound < start, secondNight.lowerBound > end else { return false }
+            let nights = metrics.values.flatMap { $0 }.compactMap { $0.hrvReadingInterval(.rmssd) }
+            return !nights.contains { $0.upperBound > firstNight.upperBound && $0.upperBound < start }
+                && !nights.contains { $0.lowerBound > end && $0.lowerBound < secondNight.lowerBound }
+        }
+
+        func hasActivity(_ sport: TrainingDiscipline, from start: Date, through end: Date) -> Bool {
+            let times = sport == .strength
+                ? sessions.values.flatMap { $0 }.map(\.startedAt)
+                : runs.values.flatMap { $0 }.map(\.startedAt)
+            return times.contains { $0 >= start && $0 <= end }
+        }
+
+        func hasTime(_ time: Date, sport: TrainingDiscipline) -> Bool {
+            if sport == .strength {
+                return sessions.values.flatMap { $0 }.filter { $0.startedAt == time && $0.endedAt != nil }.count == 1
+            }
+            return runs.values.flatMap { $0 }.filter { $0.startedAt == time && $0.durationSeconds > 0 }.count == 1
+        }
+
+        func isNext(_ context: ProspectiveInput.Context, sport: TrainingDiscipline) -> Bool {
+            guard let baseline = sessionTime(context.baselineSessionID, sport: sport),
+                let next = sessionTime(context.nextSessionID, sport: sport), next > baseline
+            else { return false }
+            let times: [Date]
+            if sport == .strength {
+                times = sessions.values.flatMap { $0 }.map(\.startedAt)
+            } else {
+                times = runs.values.flatMap { $0 }.map(\.startedAt)
+            }
+            return !times.contains { $0 > baseline && $0 < next }
+                && times.filter { $0 == baseline }.count == 1
+                && times.filter { $0 == next }.count == 1
+        }
+
+        func sourceDay(_ follow: ProspectiveInput.FollowUp, sport: TrainingDiscipline) -> Int? {
+            if follow.measure == .strength && sport != .strength { return nil }
+            if follow.measure == .running && sport != .running { return nil }
+            if sport == .strength {
+                let matches = sessions[follow.sessionID.lowercased()] ?? []
+                guard matches.count == 1, let session = matches.first, session.endedAt != nil else { return nil }
+                return ProspectiveCounts.utcDay(session.startedAt)
+            }
+            let matches = runs[follow.sessionID] ?? []
+            guard matches.count == 1, let run = matches.first, run.durationSeconds > 0 else { return nil }
+            return ProspectiveCounts.utcDay(run.startedAt)
+        }
+    }
+}

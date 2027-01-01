@@ -62,14 +62,25 @@ extension ProspectiveCounts {
         let work = groups.filter { $0.key.exposure == .nextSet }
         if !work.isEmpty {
             lines += ["", "### Linked next-set work", "",
-                      "| Policy | Mode | Direction | Weeks | Linked sets | Overrides | Missing sets |",
-                      "| --- | --- | --- | --- | --- | --- | --- |"]
+                      "| Policy | Mode | Direction | Weeks | Linked | Overrides | Missing | Applied | Followed |",
+                      "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+]
+            var effortRows: [String] = []
             for (group, tally) in work.sorted(by: { order($0.key, policies: policies)
                 .lexicographicallyPrecedes(order($1.key, policies: policies)) }) {
-                lines.append(row([label(group.policy, policies: policies), group.mode ?? "unknown",
-                    group.direction ?? "unknown", group.window == 1 ? "1-2" : "3-4",
-                    String(tally.linkedWork), String(tally.overrides), String(tally.missingWork)]))
+                let prefix = [label(group.policy, policies: policies), group.mode ?? "unknown",
+                              group.direction ?? "unknown", group.window == 1 ? "1-2" : "3-4"]
+                let linked = [String(tally.linkedWork), String(tally.overrides), String(tally.missingWork),
+                              String(tally.appliedSets), "\(tally.followed)/\(tally.appliedSets)"]
+                let effort = ["\(tally.withinBand)/\(tally.rated)", "\(tally.exhausted)/\(tally.rated)",
+                              "\(tally.missedReps)/\(tally.withReps)",
+                              "\(tally.followed - tally.rated)/\(tally.followed)"]
+                lines.append(row(prefix + linked))
+                effortRows.append(row(prefix + effort))
             }
+            lines += ["",
+                      "| Policy | Mode | Direction | Weeks | Effort band | RPE 10 | Missed reps | Missing ratings |",
+                      "| --- | --- | --- | --- | --- | --- | --- | --- |"] + effortRows
         }
         let firstAdverse = adverseRecorded ? String(adverseByWindow[1, default: 0]) : "unavailable"
         let secondAdverse = adverseRecorded ? String(adverseByWindow[2, default: 0]) : "unavailable"

@@ -22,81 +22,19 @@ struct ProspectiveCounts {
         var linkedWork = 0
         var overrides = 0
         var missingWork = 0
+        var appliedSets = 0
+        var followed = 0
+        var rated = 0
+        var withinBand = 0
+        var exhausted = 0
+        var withReps = 0
+        var missedReps = 0
     }
 
     struct Offer {
         var decision: ProspectiveInput.Decision
         var day: Int
         var group: Group
-    }
-
-    struct Sources {
-        var records: [UUID: [RecommendationRecord]]
-        var sessions: [String: [StrengthSession]]
-        var runs: [String: [RunActivity]]
-
-        init(_ backup: BackupDocument) {
-            let logs = backup.sessions.compactMap(\.recommendationLog)
-                .filter { $0.version <= RecommendationLog.currentVersion }
-            records = Dictionary(grouping: logs.flatMap(\.records), by: \.id)
-            sessions = Dictionary(grouping: backup.sessions, by: { $0.id.uuidString.lowercased() })
-            runs = Dictionary(grouping: backup.garmin?.runs ?? [], by: \.id)
-        }
-
-        func sessionDay(_ id: String, sport: TrainingDiscipline) -> Int? {
-            let follow = ProspectiveInput.FollowUp(
-                decisionID: UUID(), policy: .init(family: "", revision: 0),
-                measure: sport == .strength ? .strength : .running,
-                day: "", sessionID: id, comparable: true
-            )
-            return sourceDay(follow, sport: sport)
-        }
-
-        func sessionTime(_ id: String, sport: TrainingDiscipline) -> Date? {
-            if sport == .strength {
-                let matches = sessions[id.lowercased()] ?? []
-                guard matches.count == 1, let session = matches.first, session.endedAt != nil else { return nil }
-                return session.startedAt
-            }
-            let matches = runs[id] ?? []
-            guard matches.count == 1, let run = matches.first, run.durationSeconds > 0 else { return nil }
-            return run.startedAt
-        }
-
-        func hasTime(_ time: Date, sport: TrainingDiscipline) -> Bool {
-            if sport == .strength {
-                return sessions.values.flatMap { $0 }.filter { $0.startedAt == time && $0.endedAt != nil }.count == 1
-            }
-            return runs.values.flatMap { $0 }.filter { $0.startedAt == time && $0.durationSeconds > 0 }.count == 1
-        }
-
-        func isNext(_ context: ProspectiveInput.Context, sport: TrainingDiscipline) -> Bool {
-            guard let baseline = sessionTime(context.baselineSessionID, sport: sport),
-                let next = sessionTime(context.nextSessionID, sport: sport), next > baseline
-            else { return false }
-            let times: [Date]
-            if sport == .strength {
-                times = sessions.values.flatMap { $0 }.map(\.startedAt)
-            } else {
-                times = runs.values.flatMap { $0 }.map(\.startedAt)
-            }
-            return !times.contains { $0 > baseline && $0 < next }
-                && times.filter { $0 == baseline }.count == 1
-                && times.filter { $0 == next }.count == 1
-        }
-
-        func sourceDay(_ follow: ProspectiveInput.FollowUp, sport: TrainingDiscipline) -> Int? {
-            if follow.measure == .strength && sport != .strength { return nil }
-            if follow.measure == .running && sport != .running { return nil }
-            if sport == .strength {
-                let matches = sessions[follow.sessionID.lowercased()] ?? []
-                guard matches.count == 1, let session = matches.first, session.endedAt != nil else { return nil }
-                return ProspectiveCounts.utcDay(session.startedAt)
-            }
-            let matches = runs[follow.sessionID] ?? []
-            guard matches.count == 1, let run = matches.first, run.durationSeconds > 0 else { return nil }
-            return ProspectiveCounts.utcDay(run.startedAt)
-        }
     }
 
     var groups: [Group: Tally] = [:]
@@ -123,6 +61,7 @@ struct ProspectiveCounts {
     var routineOffers: [Stratum: [Bool: Int]] = [:]
     var recordedOrders: [Stratum: [String]] = [:]
     var ambiguousOrders = false
+    var pairingControls: [UUID: [ProspectiveInput.PairingControl]] = [:]
     var preferenceChanges = 0
 
     enum Invalid: Error { case input }
@@ -156,6 +95,7 @@ struct ProspectiveCounts {
             }
         }
         addPlan(input.plan, start: start, stop: stop)
+        pairingControls = Dictionary(grouping: input.pairingControls ?? [], by: \.id)
         let sources = Sources(backup)
         let eligible = addDecisions(input.decisions, start: start, stop: stop, sources: sources)
         addFollowUps(input.followUps, eligible: eligible, sources: sources, stop: stop)
@@ -285,7 +225,7 @@ struct ProspectiveCounts {
                 !usedSessions.contains(follow.sessionID.lowercased()), !usedComparisons.contains(context.comparisonID),
                 validContext(context, offer: offer, sources: sources),
                 context.nextSessionID == follow.sessionID, context.baselineSessionID != follow.sessionID,
-                follow.measure != .recovery,
+                follow.measure != .recovery || sources.recoveryValid(context, sport: offer.decision.sport),
                 let baselineDay = sources.sessionDay(context.baselineSessionID, sport: offer.decision.sport),
                 baselineDay <= offer.day,
                 let sourceDay = sources.sourceDay(follow, sport: offer.decision.sport),
@@ -299,7 +239,7 @@ struct ProspectiveCounts {
             usedComparisons.insert(context.comparisonID)
             let group = offer.group
             groups[group, default: Tally()].matched[follow.measure, default: 0] += 1
-            if let change = follow.change {
+            if let change = follow.change, follow.measure != .recovery {
                 groups[group, default: Tally()].changes[follow.measure, default: [:]][change, default: 0] += 1
             } else {
                 groups[group, default: Tally()].missingChange[follow.measure, default: 0] += 1
@@ -315,19 +255,48 @@ struct ProspectiveCounts {
 
 extension ProspectiveCounts {
     private mutating func addWork(_ record: RecommendationRecord, group: Group, sources: Sources) {
-        let saved = sources.sessions.values.flatMap { $0 }.flatMap(\.entries).flatMap(\.sets)
-        let sets = Dictionary(grouping: saved, by: \.id)
+        let sets = sources.owningSets(record)
         for outcome in record.sets where outcome.action != RecommendationRecord.SetOutcome.withdrawn {
+            if outcome.wasApplied { groups[group, default: Tally()].appliedSets += 1 }
             if outcome.wasApplied && [RecommendationRecord.SetOutcome.changed,
                                       RecommendationRecord.SetOutcome.dismissed].contains(outcome.action) {
                 groups[group, default: Tally()].overrides += 1
             }
             if sets[outcome.setID]?.count == 1, sets[outcome.setID]?.first?.completedAt != nil {
                 groups[group, default: Tally()].linkedWork += 1
+                if let set = sets[outcome.setID]?.first {
+                    addFollowed(set, outcome: outcome, proposed: record.proposed, group: group)
+                }
             } else {
                 groups[group, default: Tally()].missingWork += 1
             }
         }
+    }
+
+    private mutating func addFollowed(
+        _ set: WorkoutSet, outcome: RecommendationRecord.SetOutcome,
+        proposed: RecordedExerciseTarget.Set?, group: Group
+    ) {
+        guard outcome.wasApplied, outcome.action != RecommendationRecord.SetOutcome.dismissed,
+            let proposed, sameLoad(set.weightKg, proposed.weightKg)
+        else { return }
+        groups[group, default: Tally()].followed += 1
+        if let rpe = set.rpe, (0...10).contains(rpe) {
+            groups[group, default: Tally()].rated += 1
+            if rpe > proposed.targetRPE - 1 && rpe <= proposed.targetRPE + 1 {
+                groups[group, default: Tally()].withinBand += 1
+            }
+            if rpe == 10 { groups[group, default: Tally()].exhausted += 1 }
+        }
+        if let reps = set.reps {
+            groups[group, default: Tally()].withReps += 1
+            if reps < proposed.reps { groups[group, default: Tally()].missedReps += 1 }
+        }
+    }
+
+    private func sameLoad(_ lhs: Double?, _ rhs: Double?) -> Bool {
+        guard let lhs, let rhs else { return lhs == rhs }
+        return abs(lhs - rhs) < 0.001
     }
 
     private func validContext(
@@ -351,7 +320,21 @@ extension ProspectiveCounts {
             else { return false }
             let other: TrainingDiscipline = offer.decision.sport == .strength ? .running : .strength
             guard let otherID = context.otherSessionID else { return false }
-            return times[1] == time && sources.sessionTime(otherID, sport: other) == times[0]
+            guard times[1] == time, sources.sessionTime(otherID, sport: other) == times[0],
+                let controlID = context.pairingControlID, let matches = pairingControls[controlID],
+                matches.count == 1, let control = matches.first, control.confirmed,
+                control.decisionID == offer.decision.id, control.pairedSessionID == context.nextSessionID,
+                control.secondSport == offer.decision.sport, let standalone = context.standaloneSessionID,
+                standalone == control.standaloneSessionID,
+                let demand = context.legDemand, !demand.isEmpty, demand == control.legDemand,
+                let runType = context.runType, !runType.isEmpty, runType == control.runType,
+                let interval = context.intervalSeconds, interval == times[1].timeIntervalSince(times[0])
+            else { return false }
+            let secondSport: TrainingDiscipline = offer.decision.sport
+            guard let controlTime = sources.sessionTime(standalone, sport: secondSport),
+                let controlEnd = sources.sessionEnd(standalone, sport: secondSport)
+            else { return false }
+            return !sources.hasActivity(other, from: controlTime.addingTimeInterval(-interval), through: controlEnd)
         default: return true
         }
     }
@@ -423,7 +406,7 @@ extension ProspectiveCounts {
         return utcDay(date)
     }
 
-    private static func utcDay(_ date: Date) -> Int {
+    static func utcDay(_ date: Date) -> Int {
         Int(floor(date.timeIntervalSince1970 / 86_400))
     }
 }

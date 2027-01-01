@@ -33,6 +33,13 @@ struct ProspectiveInput: Codable {
         var firstNightEnd: Date?
         var secondNightStart: Date?
         var positiveBaseline: Bool?
+        var firstDeviceID: String?
+        var secondDeviceID: String?
+        var pairingControlID: UUID?
+        var standaloneSessionID: String?
+        var legDemand: String?
+        var runType: String?
+        var intervalSeconds: Double?
         var timestamps: [Date]?
         var blockID: UUID?
         var deloadAccepted: Bool?
@@ -40,6 +47,16 @@ struct ProspectiveInput: Codable {
         var evidenceSessionID: String?
         var evidenceTime: Date?
         var otherSessionID: String?
+    }
+    struct PairingControl: Codable {
+        var id: UUID
+        var decisionID: UUID
+        var pairedSessionID: String
+        var standaloneSessionID: String
+        var secondSport: TrainingDiscipline
+        var legDemand: String
+        var runType: String
+        var confirmed: Bool
     }
     struct PlanSession: Codable {
         var id: UUID
@@ -71,6 +88,7 @@ struct ProspectiveInput: Codable {
     }
     var stopReason: String?
     var adverseReports: [AdverseReport]?
+    var pairingControls: [PairingControl]?
     var plan: [PlanSession]?
     var decisions: [Decision]
     var followUps: [FollowUp]
