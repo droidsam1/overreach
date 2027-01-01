@@ -4,7 +4,7 @@ import Domain
 /// An optional, locally registered protocol. Nothing here is written to the app backup.
 struct ProspectiveInput: Codable {
     enum Exposure: String, Codable, CaseIterable { case nextSet, session, block, deload, pairing }
-    enum Response: String, Codable, CaseIterable { case accepted, declined, overridden, unobserved }
+    enum Response: String, Codable, CaseIterable { case accepted, declined, overridden, unobserved, ignored, unknown }
     enum Measure: String, Codable, CaseIterable { case strength, running, recovery }
     struct Decision: Codable {
         var id: UUID
@@ -15,6 +15,11 @@ struct ProspectiveInput: Codable {
         var response: Response
         /// For next-set offers, the ID of the saved recommendation record.
         var recommendationID: UUID?
+        var routineID: UUID?
+        var outcomeDefinition: String?
+        var order: Int?
+        var automaticPreference: Bool?
+        var evidenceID: UUID?
     }
     enum Change: String, Codable, CaseIterable { case higher, same, lower }
     struct Context: Codable {
@@ -31,6 +36,9 @@ struct ProspectiveInput: Codable {
         var timestamps: [Date]?
         var blockID: UUID?
         var deloadAccepted: Bool?
+        var decisionID: UUID?
+        var evidenceSessionID: String?
+        var evidenceTime: Date?
     }
     struct PlanSession: Codable {
         var id: UUID
@@ -56,6 +64,12 @@ struct ProspectiveInput: Codable {
     var start: String
     /// First day excluded after withdrawal or a stop. Nil means the full four weeks.
     var stoppedOn: String?
+    struct AdverseReport: Codable {
+        var day: String
+        var requiresStop: Bool
+    }
+    var stopReason: String?
+    var adverseReports: [AdverseReport]?
     var plan: [PlanSession]?
     var decisions: [Decision]
     var followUps: [FollowUp]

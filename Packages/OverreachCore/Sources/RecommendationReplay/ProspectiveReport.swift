@@ -6,12 +6,14 @@ extension ProspectiveCounts {
             "## Prospective coaching outcomes",
             "",
             "- Decisions outside the eligible window or without a matching recorded next-set exposure: \(excluded)",
+            "- Withdrawn next-set exposures: \(withdrawn)",
             "- Unmatched or ineligible follow-ups: \(unmatchedFollowUps)",
             "- Observation stopped early: \(stopped ? "yes" : "no")",
             "",
-            "| Policy | Sport | Exposure | Weeks | Offers | Accepted | Declined | Overridden | Response unknown |"
+            "| Policy | Sport | Exposure | Weeks | Offers | Accepted | Declined |"
+                + " Overridden | Unobserved | Ignored | Unknown |"
                 + " Unknown policy | Strength pairs | Running pairs | Recovery pairs | Follow-up unavailable |",
-            "| " + Array(repeating: "---", count: 14).joined(separator: " | ") + " |",
+            "| " + Array(repeating: "---", count: 16).joined(separator: " | ") + " |",
         ]
         let policies = Set(groups.keys.compactMap(\.policy)).sorted {
             if $0.family != $1.family { return $0.family < $1.family }
@@ -56,6 +58,30 @@ extension ProspectiveCounts {
                 "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
             ]
             lines += changes
+        }
+        let firstAdverse = adverseRecorded ? String(adverseByWindow[1, default: 0]) : "unavailable"
+        let secondAdverse = adverseRecorded ? String(adverseByWindow[2, default: 0]) : "unavailable"
+        let stopTiming = stopWindow.map(String.init) ?? "unavailable"
+        lines += ["", "### Observation monitoring", "", "Stop reason: \(stopReason)",
+                  "Stop window: \(stopTiming)",
+                  "Adverse reports in weeks 1-2: \(firstAdverse)",
+                  "Adverse reports in weeks 3-4: \(secondAdverse)",
+                  "Recorded preference changes: \(preferenceChanges)",
+                  "Routines with both modes: \(routineModes.values.filter { $0.count == 2 }.count)",
+                  "Routines without both modes have no mode comparison."]
+        if !routineOffers.isEmpty {
+            lines += ["", "### Routine mode comparisons", "",
+                      "| Routine | Manual offers | Automatic offers | Comparison |",
+                      "| --- | --- | --- | --- |"]
+            let routines = routineOffers.keys.sorted { $0.uuidString < $1.uuidString }
+            for (index, routine) in routines.enumerated() {
+                let offers = routineOffers[routine] ?? [:]
+                let manual = offers[false, default: 0]
+                let automatic = offers[true, default: 0]
+                lines.append(row([String(index + 1), String(manual), String(automatic),
+                                  manual > 0 && automatic > 0 && !inconsistentRoutines.contains(routine)
+                                      ? "available" : "unavailable"]))
+            }
         }
         if hasPlan {
             lines += ["", "### Plan adherence", "",

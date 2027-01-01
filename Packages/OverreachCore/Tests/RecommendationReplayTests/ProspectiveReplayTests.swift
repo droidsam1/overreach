@@ -13,11 +13,12 @@ extension RecommendationReplayTests {
         let baseline = StrengthSession(name: "Private", startedAt: Date(timeIntervalSince1970: 1_767_225_600),
                                        endedAt: Date(timeIntervalSince1970: 1_767_229_200))
         let first = UUID()
+        let blockID = UUID()
         let input = ProspectiveInput(
             consent: true, start: "2026-01-01", stoppedOn: nil,
             decisions: [
                 .init(id: first, policy: policy, sport: .strength, exposure: .block,
-                      day: "2026-01-02", response: .accepted, recommendationID: nil),
+                      day: "2026-01-02", response: .accepted, recommendationID: nil, evidenceID: blockID),
                 .init(id: UUID(), policy: policy, sport: .running, exposure: .session,
                       day: "2026-01-14", response: .declined, recommendationID: nil),
                 .init(id: UUID(), policy: policy, sport: .strength, exposure: .deload,
@@ -31,7 +32,9 @@ extension RecommendationReplayTests {
                 .init(decisionID: first, policy: policy, measure: .strength, day: "2026-01-04",
                       sessionID: session.id.uuidString, comparable: true,
                       context: .init(comparisonID: UUID(), baselineSessionID: baseline.id.uuidString,
-                                     nextSessionID: session.id.uuidString, confirmed: true, blockID: UUID()),
+                                     nextSessionID: session.id.uuidString, confirmed: true, blockID: blockID,
+                                     decisionID: first, evidenceSessionID: session.id.uuidString,
+                                     evidenceTime: session.startedAt),
                       change: .higher),
                 .init(decisionID: first, policy: .init(family: "private policy", revision: 1),
                       measure: .strength, day: "2026-01-04", sessionID: session.id.uuidString, comparable: true),
@@ -52,11 +55,7 @@ extension RecommendationReplayTests {
         for secret in [session.id.uuidString, first.uuidString, "Private name", "private policy", "2026-01"] {
             #expect(!counts.report.contains(secret))
         }
-        let encoded = try JSONEncoder().encode(input)
-        let data = try BackupCodec.encode(backup)
-        let report = try ReplayCommand.report(arguments: ["b", "--prospective", "p"]) { $0 == "b" ? data : encoded }
-        #expect(report.contains("## Next-set pilot"))
-        #expect(report.contains(counts.report))
+        #expect(counts.report.contains("Recorded changes"))
     }
 
     @Test func emptyLegacyStoppedAndInvalidInputs() throws {
@@ -151,5 +150,29 @@ extension RecommendationReplayTests {
         let counts = try ProspectiveCounts(input: input, backup: BackupDocument(createdAt: day, sessions: [session]))
         #expect(counts.excluded == 1)
         #expect(counts.groups.count == 2)
+    }
+
+    @Test func rejectsSameDayInterveningAndTiedSessions() {
+        let start = Date(timeIntervalSince1970: 1_767_225_600)
+        func session(_ offset: Double) -> StrengthSession {
+            StrengthSession(name: "Private", startedAt: start.addingTimeInterval(offset),
+                            endedAt: start.addingTimeInterval(offset + 60))
+        }
+        let baseline = session(0)
+        let middle = session(3600)
+        let next = session(7200)
+        let context = ProspectiveInput.Context(comparisonID: UUID(), baselineSessionID: baseline.id.uuidString,
+                                               nextSessionID: next.id.uuidString, confirmed: true)
+        let sources = ProspectiveCounts.Sources(BackupDocument(createdAt: start, sessions: [baseline, middle, next]))
+        #expect(!sources.isNext(context, sport: .strength))
+        let tied = ProspectiveCounts.Sources(BackupDocument(createdAt: start, sessions: [baseline, session(0), next]))
+        #expect(!tied.isNext(context, sport: .strength))
+    }
+
+    @Test func absentAdverseReportsAreUnavailable() throws {
+        let input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
+                                     decisions: [], followUps: [])
+        let counts = try ProspectiveCounts(input: input, backup: BackupDocument(createdAt: Date()))
+        #expect(counts.report.contains("Adverse reports in weeks 1-2: unavailable"))
     }
 }

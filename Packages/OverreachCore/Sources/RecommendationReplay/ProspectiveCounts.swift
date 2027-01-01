@@ -49,17 +49,37 @@ struct ProspectiveCounts {
             return sourceDay(follow, sport: sport)
         }
 
-        func isNext(_ context: ProspectiveInput.Context, sport: TrainingDiscipline) -> Bool {
-            guard let baseline = sessionDay(context.baselineSessionID, sport: sport),
-                let next = sessionDay(context.nextSessionID, sport: sport), next > baseline
-            else { return false }
-            let days: [Int]
+        func sessionTime(_ id: String, sport: TrainingDiscipline) -> Date? {
             if sport == .strength {
-                days = sessions.values.flatMap { $0 }.map { ProspectiveCounts.utcDay($0.startedAt) }
-            } else {
-                days = runs.values.flatMap { $0 }.map { ProspectiveCounts.utcDay($0.startedAt) }
+                let matches = sessions[id.lowercased()] ?? []
+                guard matches.count == 1, let session = matches.first, session.endedAt != nil else { return nil }
+                return session.startedAt
             }
-            return !days.contains { $0 > baseline && $0 < next }
+            let matches = runs[id] ?? []
+            guard matches.count == 1, let run = matches.first, run.durationSeconds > 0 else { return nil }
+            return run.startedAt
+        }
+
+        func hasTime(_ time: Date, sport: TrainingDiscipline) -> Bool {
+            if sport == .strength {
+                return sessions.values.flatMap { $0 }.filter { $0.startedAt == time && $0.endedAt != nil }.count == 1
+            }
+            return runs.values.flatMap { $0 }.filter { $0.startedAt == time && $0.durationSeconds > 0 }.count == 1
+        }
+
+        func isNext(_ context: ProspectiveInput.Context, sport: TrainingDiscipline) -> Bool {
+            guard let baseline = sessionTime(context.baselineSessionID, sport: sport),
+                let next = sessionTime(context.nextSessionID, sport: sport), next > baseline
+            else { return false }
+            let times: [Date]
+            if sport == .strength {
+                times = sessions.values.flatMap { $0 }.map(\.startedAt)
+            } else {
+                times = runs.values.flatMap { $0 }.map(\.startedAt)
+            }
+            return !times.contains { $0 > baseline && $0 < next }
+                && times.filter { $0 == baseline }.count == 1
+                && times.filter { $0 == next }.count == 1
         }
 
         func sourceDay(_ follow: ProspectiveInput.FollowUp, sport: TrainingDiscipline) -> Int? {
@@ -78,6 +98,7 @@ struct ProspectiveCounts {
 
     var groups: [Group: Tally] = [:]
     var excluded = 0
+    var withdrawn = 0
     var unmatchedFollowUps = 0
     var stopped = false
     var planOriginal: [Int: Int] = [:]
@@ -86,6 +107,15 @@ struct ProspectiveCounts {
     var planRevisedCompleted: [Int: Int] = [:]
     var planChanges: [String: Int] = [:]
     var hasPlan = false
+    var adverseByWindow: [Int: Int] = [:]
+    var adverseRecorded = false
+    var stopWindow: Int?
+    var stopReason = "unavailable"
+    var routineModes: [UUID: Set<Bool>] = [:]
+    var routineOffers: [UUID: [Bool: Int]] = [:]
+    var routineDefinitions: [UUID: String] = [:]
+    var inconsistentRoutines: Set<UUID> = []
+    var preferenceChanges = 0
 
     enum Invalid: Error { case input }
 
@@ -102,11 +132,39 @@ struct ProspectiveCounts {
         }
         let ids = input.decisions.map(\.id)
         guard Set(ids).count == ids.count else { throw Invalid.input }
+        if stopped, let reason = input.stopReason, ["withdrawal", "adverse"].contains(reason) {
+            stopReason = reason
+        }
+        adverseRecorded = input.adverseReports != nil
+        for report in input.adverseReports ?? [] {
+            guard let day = Self.day(report.day), day >= start,
+                day < end, day < stop || (day == stop && report.requiresStop)
+            else { continue }
+            let window = (day - start) / 14 + 1
+            adverseByWindow[window, default: 0] += 1
+            if report.requiresStop {
+                guard input.stoppedOn != nil, day == stop else { throw Invalid.input }
+                stopWindow = window
+            }
+        }
         addPlan(input.plan, start: start, stop: stop)
         let sources = Sources(backup)
+        let eligible = addDecisions(input.decisions, start: start, stop: stop, sources: sources)
+        addFollowUps(input.followUps, eligible: eligible, sources: sources, stop: stop)
+    }
+
+    private mutating func addDecisions(
+        _ decisions: [ProspectiveInput.Decision], start: Int, stop: Int, sources: Sources
+    ) -> [UUID: Offer] {
         var usedRecommendations: Set<UUID> = []
         var eligible: [UUID: Offer] = [:]
-        for decision in input.decisions {
+        for decision in decisions {
+            if decision.exposure == .nextSet,
+                let id = decision.recommendationID,
+                sources.records[id]?.first?.sets.first?.action == RecommendationRecord.SetOutcome.withdrawn {
+                withdrawn += 1
+                continue
+            }
             guard let day = Self.day(decision.day), day >= start, day < stop,
                 valid(decision, day: day, sources: sources, used: &usedRecommendations)
             else {
@@ -126,11 +184,22 @@ struct ProspectiveCounts {
                 policy: decision.policy, sport: decision.sport, exposure: decision.exposure,
                 window: (day - start) / 14 + 1, mode: mode.map { String(describing: $0) }, direction: direction
             )
+            if decision.exposure == .nextSet, let routine = decision.routineID,
+                let automatic = decision.automaticPreference, let definition = decision.outcomeDefinition,
+                decision.order != nil {
+                if let previous = routineDefinitions[routine], previous != definition {
+                    inconsistentRoutines.insert(routine)
+                }
+                routineDefinitions[routine] = definition
+                if let previous = routineModes[routine], !previous.contains(automatic) { preferenceChanges += 1 }
+                routineModes[routine, default: []].insert(automatic)
+                routineOffers[routine, default: [:]][automatic, default: 0] += 1
+            }
             eligible[decision.id] = Offer(decision: decision, day: day, group: group)
             groups[group, default: Tally()].responses[decision.response, default: 0] += 1
             if decision.policy == nil { groups[group, default: Tally()].unknownPolicy += 1 }
         }
-        addFollowUps(input.followUps, eligible: eligible, sources: sources, stop: stop)
+        return eligible
     }
 
     private func valid(
@@ -161,7 +230,7 @@ struct ProspectiveCounts {
                 !(measures[follow.decisionID] ?? []).contains(follow.measure),
                 let context = follow.context, context.confirmed,
                 !usedSessions.contains(follow.sessionID.lowercased()), !usedComparisons.contains(context.comparisonID),
-                validContext(context, exposure: offer.decision.exposure),
+                validContext(context, offer: offer, sources: sources),
                 context.nextSessionID == follow.sessionID, context.baselineSessionID != follow.sessionID,
                 follow.measure != .recovery,
                 let baselineDay = sources.sessionDay(context.baselineSessionID, sport: offer.decision.sport),
@@ -189,14 +258,29 @@ struct ProspectiveCounts {
             groups[offer.group, default: Tally()].unavailable += 1
         }
     }
+}
 
-    private func validContext(_ context: ProspectiveInput.Context, exposure: ProspectiveInput.Exposure) -> Bool {
-        switch exposure {
-        case .block: return context.blockID != nil
-        case .deload: return context.deloadAccepted == true
+extension ProspectiveCounts {
+    private func validContext(
+        _ context: ProspectiveInput.Context, offer: Offer, sources: Sources
+    ) -> Bool {
+        guard context.decisionID == offer.decision.id,
+            context.evidenceSessionID == context.nextSessionID,
+            let time = context.evidenceTime,
+            time == sources.sessionTime(context.nextSessionID, sport: offer.decision.sport)
+        else { return false }
+        switch offer.decision.exposure {
+        case .block:
+            return context.blockID != nil && context.blockID == offer.decision.evidenceID
+        case .deload:
+            return context.deloadAccepted == true && offer.decision.evidenceID != nil
+                && context.blockID == offer.decision.evidenceID
         case .pairing:
-            guard let times = context.timestamps, times.count == 2 else { return false }
-            return times[0] < times[1]
+            guard let times = context.timestamps, times.count == 2, times[0] < times[1],
+                let evidence = offer.decision.evidenceID, evidence == context.blockID
+            else { return false }
+            let other: TrainingDiscipline = offer.decision.sport == .strength ? .running : .strength
+            return times[1] == time && sources.hasTime(times[0], sport: other)
         default: return true
         }
     }
@@ -208,24 +292,37 @@ struct ProspectiveCounts {
         else { return }
         hasPlan = true
         for item in plan {
-            guard let original = Self.day(item.originalDay), original >= start, original < stop else { continue }
-            let window = (original - start) / 14 + 1
-            if item.change != "added" { planOriginal[window, default: 0] += 1 }
+            guard let original = Self.day(item.originalDay) else { continue }
+            let revised = item.revisedDay.flatMap(Self.day)
+            if item.change == "rescheduled" && revised == nil { continue }
             let completed = item.completedDay.flatMap(Self.day)
-            if let completed, completed >= start, completed < stop {
-                if item.change != "added" && item.change != "cancelled" {
-                    planCompleted[window, default: 0] += 1
-                }
-            }
-            if item.change != "unchanged" { planChanges[item.change ?? "", default: 0] += 1 }
-            let revised = item.revisedDay.flatMap(Self.day) ?? original
-            if item.change != "cancelled", revised >= start, revised < stop {
-                let revisedWindow = (revised - start) / 14 + 1
-                planRevised[revisedWindow, default: 0] += 1
-                if let completed, completed >= start, completed < stop {
-                    planRevisedCompleted[revisedWindow, default: 0] += 1
-                }
-            }
+            let originalWindow = original >= start && original < stop ? (original - start) / 14 + 1 : nil
+            let revisedDay = revised ?? original
+            let revisedWindow = revisedDay >= start && revisedDay < stop ? (revisedDay - start) / 14 + 1 : nil
+            addOriginal(item, window: originalWindow, completed: completed, start: start, stop: stop)
+            addRevised(item, window: revisedWindow, completed: completed, start: start, stop: stop)
+        }
+    }
+
+    private mutating func addOriginal(
+        _ item: ProspectiveInput.PlanSession, window: Int?, completed: Int?, start: Int, stop: Int
+    ) {
+        guard let window else { return }
+        if item.change != "added" { planOriginal[window, default: 0] += 1 }
+        if let completed, completed >= start, completed < stop,
+            item.change != "added", item.change != "cancelled" {
+            planCompleted[window, default: 0] += 1
+        }
+        if item.change != "unchanged" { planChanges[item.change ?? "", default: 0] += 1 }
+    }
+
+    private mutating func addRevised(
+        _ item: ProspectiveInput.PlanSession, window: Int?, completed: Int?, start: Int, stop: Int
+    ) {
+        guard let window, item.change != "cancelled" else { return }
+        planRevised[window, default: 0] += 1
+        if let completed, completed >= start, completed < stop {
+            planRevisedCompleted[window, default: 0] += 1
         }
     }
 
@@ -234,7 +331,8 @@ struct ProspectiveCounts {
         case RecommendationRecord.SetOutcome.applied: .accepted
         case RecommendationRecord.SetOutcome.changed: .overridden
         case RecommendationRecord.SetOutcome.dismissed: .declined
-        default: .unobserved
+        case RecommendationRecord.SetOutcome.ignored: .ignored
+        default: .unknown
         }
     }
 
