@@ -59,6 +59,18 @@ extension ProspectiveCounts {
             ]
             lines += changes
         }
+        let work = groups.filter { $0.key.exposure == .nextSet }
+        if !work.isEmpty {
+            lines += ["", "### Linked next-set work", "",
+                      "| Policy | Mode | Direction | Weeks | Linked sets | Overrides | Missing sets |",
+                      "| --- | --- | --- | --- | --- | --- | --- |"]
+            for (group, tally) in work.sorted(by: { order($0.key, policies: policies)
+                .lexicographicallyPrecedes(order($1.key, policies: policies)) }) {
+                lines.append(row([label(group.policy, policies: policies), group.mode ?? "unknown",
+                    group.direction ?? "unknown", group.window == 1 ? "1-2" : "3-4",
+                    String(tally.linkedWork), String(tally.overrides), String(tally.missingWork)]))
+            }
+        }
         let firstAdverse = adverseRecorded ? String(adverseByWindow[1, default: 0]) : "unavailable"
         let secondAdverse = adverseRecorded ? String(adverseByWindow[2, default: 0]) : "unavailable"
         let stopTiming = stopWindow.map(String.init) ?? "unavailable"

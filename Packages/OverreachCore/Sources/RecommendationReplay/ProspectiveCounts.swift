@@ -19,6 +19,9 @@ struct ProspectiveCounts {
         var changes: [ProspectiveInput.Measure: [ProspectiveInput.Change: Int]] = [:]
         var missingChange: [ProspectiveInput.Measure: Int] = [:]
         var unavailable = 0
+        var linkedWork = 0
+        var overrides = 0
+        var missingWork = 0
     }
 
     struct Offer {
@@ -191,6 +194,9 @@ struct ProspectiveCounts {
             )
             eligible[decision.id] = Offer(decision: decision, day: day, group: group)
             groups[group, default: Tally()].responses[decision.response, default: 0] += 1
+            if decision.exposure == .nextSet, let record {
+                addWork(record, group: group, sources: sources)
+            }
             if decision.policy == nil { groups[group, default: Tally()].unknownPolicy += 1 }
         }
         addRoutineComparisons(eligible)
@@ -201,6 +207,7 @@ struct ProspectiveCounts {
         var stratum: Stratum
         var order: Int
         var automatic: Bool
+        var preference: Bool?
     }
 
     private mutating func addRoutineComparisons(_ eligible: [UUID: Offer]) {
@@ -210,10 +217,13 @@ struct ProspectiveCounts {
             guard decision.exposure == .nextSet, let routine = decision.routineID,
                 let policy = decision.policy, let direction = offer.group.direction,
                 let definition = decision.outcomeDefinition, !definition.isEmpty,
-                let order = decision.order, let automatic = decision.automaticPreference
+                let order = decision.order, let mode = offer.group.mode,
+                mode == "manual" || mode == "automatic"
             else { continue }
+            let automatic = mode == "automatic"
             let key = Stratum(routine: routine, policy: policy, direction: direction, definition: definition)
-            entries.append(.init(stratum: key, order: order, automatic: automatic))
+            entries.append(.init(stratum: key, order: order, automatic: automatic,
+                                 preference: decision.automaticPreference))
         }
         let byRoutine = Dictionary(grouping: entries, by: { $0.stratum.routine })
         for values in byRoutine.values {
@@ -230,8 +240,10 @@ struct ProspectiveCounts {
                 routineOffers[key, default: [:]][automatic, default: 0] += 1
                 let mode = automatic ? "automatic" : "manual"
                 recordedOrders[key, default: []].append("\(order) \(mode)")
-                if let prior = previous[key], prior != automatic { preferenceChanges += 1 }
-                previous[key] = automatic
+                if let preference = entry.preference {
+                    if let prior = previous[key], prior != preference { preferenceChanges += 1 }
+                    previous[key] = preference
+                }
             }
         }
     }
@@ -257,8 +269,15 @@ struct ProspectiveCounts {
         var usedSessions: Set<String> = []
         var usedComparisons: Set<UUID> = []
         var measures: [UUID: Set<ProspectiveInput.Measure>] = [:]
+        let candidates = followUps.filter { eligible[$0.decisionID]?.decision.policy == $0.policy }
+        let byDecision = Dictionary(grouping: candidates, by: \.decisionID)
+        let bySession = Dictionary(grouping: candidates, by: { $0.sessionID.lowercased() })
+        let byComparison = Dictionary(grouping: candidates.compactMap { $0.context?.comparisonID }, by: { $0 })
         for follow in followUps {
-            guard let offer = eligible[follow.decisionID], let policy = offer.decision.policy,
+            guard byDecision[follow.decisionID]?.filter({ $0.measure == follow.measure }).count == 1,
+                bySession[follow.sessionID.lowercased()]?.count == 1,
+                let comparison = follow.context?.comparisonID, byComparison[comparison]?.count == 1,
+                let offer = eligible[follow.decisionID], let policy = offer.decision.policy,
                 policy == follow.policy, follow.comparable, let day = Self.day(follow.day),
                 day > offer.day, day < stop,
                 !(measures[follow.decisionID] ?? []).contains(follow.measure),
@@ -295,6 +314,23 @@ struct ProspectiveCounts {
 }
 
 extension ProspectiveCounts {
+    private mutating func addWork(_ record: RecommendationRecord, group: Group, sources: Sources) {
+        let saved = sources.sessions.values.flatMap { $0 }.flatMap(\.entries).flatMap(\.sets)
+        let sets = Dictionary(grouping: saved, by: \.id)
+        for outcome in record.sets where outcome.action != RecommendationRecord.SetOutcome.withdrawn {
+            if outcome.wasApplied && [RecommendationRecord.SetOutcome.changed,
+                                      RecommendationRecord.SetOutcome.dismissed].contains(outcome.action) {
+                groups[group, default: Tally()].overrides += 1
+            }
+            if sets[outcome.setID]?.count == 1, sets[outcome.setID]?.first?.completedAt != nil {
+                groups[group, default: Tally()].linkedWork += 1
+            } else {
+                groups[group, default: Tally()].missingWork += 1
+            }
+        }
+    }
+
+
     private func validContext(
         _ context: ProspectiveInput.Context, offer: Offer, sources: Sources
     ) -> Bool {
@@ -307,14 +343,16 @@ extension ProspectiveCounts {
         case .block:
             return context.blockID != nil && context.blockID == offer.decision.evidenceID
         case .deload:
-            return context.deloadAccepted == true && offer.decision.evidenceID != nil
+            return offer.decision.response == .accepted && context.deloadAccepted == true
+                && offer.decision.evidenceID != nil
                 && context.blockID == offer.decision.evidenceID
         case .pairing:
             guard let times = context.timestamps, times.count == 2, times[0] < times[1],
                 let evidence = offer.decision.evidenceID, evidence == context.blockID
             else { return false }
             let other: TrainingDiscipline = offer.decision.sport == .strength ? .running : .strength
-            return times[1] == time && sources.hasTime(times[0], sport: other)
+            guard let otherID = context.otherSessionID else { return false }
+            return times[1] == time && sources.sessionTime(otherID, sport: other) == times[0]
         default: return true
         }
     }

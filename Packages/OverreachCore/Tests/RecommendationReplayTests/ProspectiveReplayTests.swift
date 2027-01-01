@@ -192,7 +192,7 @@ extension RecommendationReplayTests {
         let decisions = records.enumerated().map { index, record in
             ProspectiveInput.Decision(id: UUID(), policy: policy, sport: .strength, exposure: .nextSet,
                 day: "2026-01-02", response: .accepted, recommendationID: record.id,
-                routineID: routine, outcomeDefinition: "reps", order: index, automaticPreference: index == 1)
+                routineID: routine, outcomeDefinition: "reps", order: index, automaticPreference: index == 0)
         }
         let backup = BackupDocument(createdAt: day, sessions: [session])
         var input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
@@ -200,10 +200,39 @@ extension RecommendationReplayTests {
         let counts = try ProspectiveCounts(input: input, backup: backup)
         #expect(counts.routineOffers.count == 2)
         #expect(counts.routineOffers.values.allSatisfy { $0.count == 1 })
+        let increase = counts.routineOffers.first { $0.key.direction == "increase" }
+        let reduction = counts.routineOffers.first { $0.key.direction == "reduction" }
+        #expect(increase?.value[false] == 1)
+        #expect(reduction?.value[true] == 1)
         #expect(counts.preferenceChanges == 0)
         input.decisions[0].order = 0
         let ambiguous = try ProspectiveCounts(input: input, backup: backup)
         #expect(ambiguous.ambiguousOrders)
         #expect(ambiguous.routineOffers.isEmpty)
+    }
+
+    @Test func rejectsConflictingFollowUpsInEitherOrder() throws {
+        let start = Date(timeIntervalSince1970: 1_767_225_600)
+        let baseline = StrengthSession(name: "Private", startedAt: start, endedAt: start.addingTimeInterval(60))
+        let next = StrengthSession(name: "Private", startedAt: start.addingTimeInterval(259_200),
+                                   endedAt: start.addingTimeInterval(259_260))
+        let id = UUID()
+        let context = ProspectiveInput.Context(comparisonID: UUID(), baselineSessionID: baseline.id.uuidString,
+            nextSessionID: next.id.uuidString, confirmed: true, decisionID: id,
+            evidenceSessionID: next.id.uuidString, evidenceTime: next.startedAt)
+        let follow = ProspectiveInput.FollowUp(decisionID: id, policy: policy, measure: .strength,
+            day: "2026-01-04", sessionID: next.id.uuidString, comparable: true, context: context, change: .higher)
+        var conflict = follow
+        conflict.change = .lower
+        let decision = ProspectiveInput.Decision(id: id, policy: policy, sport: .strength, exposure: .session,
+            day: "2026-01-02", response: .accepted, recommendationID: nil)
+        let backup = BackupDocument(createdAt: start, sessions: [baseline, next])
+        for pair in [[follow, conflict], [conflict, follow]] {
+            let input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
+                                         decisions: [decision], followUps: pair)
+            let counts = try ProspectiveCounts(input: input, backup: backup)
+            #expect(counts.unmatchedFollowUps == 2)
+            #expect(counts.groups.values.first?.unavailable == 1)
+        }
     }
 }

@@ -39,6 +39,7 @@ struct ProspectiveInput: Codable {
         var decisionID: UUID?
         var evidenceSessionID: String?
         var evidenceTime: Date?
+        var otherSessionID: String?
     }
     struct PlanSession: Codable {
         var id: UUID
