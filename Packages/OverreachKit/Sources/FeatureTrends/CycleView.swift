@@ -47,6 +47,7 @@ struct CycleView: View {
         CycleMissedLogCards(model: model, questions: screen.missedLogQuestions)
         logButton(screen)
         CycleNotes(title: screen.discussionTitle, notes: screen.discussion, tone: .caution)
+        CyclePracticalNotesCard(notes: screen.practicalNotes)
         if let guide = model.phaseGuideModel() {
             NavigationLink {
                 CyclePhaseGuideView(model: guide)

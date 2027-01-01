@@ -27,3 +27,26 @@ struct CycleMissedLogCards: View {
         Task { await model.answer(answer, to: question) }
     }
 }
+
+/// Heat, race and iron notes. Plain text: none of them is a warning.
+struct CyclePracticalNotesCard: View {
+    let notes: [CycleModel.Note]
+
+    var body: some View {
+        if !notes.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: Spacing.small) {
+                    Text("Worth knowing").font(.headline).accessibilityAddTraits(.isHeader)
+                    ForEach(notes, id: \.text) { note in
+                        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                            Text(note.text).font(.subheadline)
+                            Text(note.evidence).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}

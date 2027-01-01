@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import TrendsPresentation
 
-@Suite("Cycle screen missed logs")
+@Suite("Cycle screen notes and missed logs")
 @MainActor
 struct CycleNotesModelTests {
     /// Starts 28 and 28 days apart, then a 60-day gap.
@@ -58,5 +58,14 @@ struct CycleNotesModelTests {
         #expect(await log.save())
 
         #expect(await store.stored[cycleDay(10)]?.longCycle == nil)
+    }
+
+    @Test func theIronNoteFollowsTwoHeavyDays() async throws {
+        var first = periodStart(3)
+        first.flow = .heavy
+        let heavy = CycleDayLog(day: cycleDay(2), flow: .heavy)
+        let notes = try await screen(model(CycleLogStore([first, heavy]))).practicalNotes
+        #expect(notes.map(\.text).first?.hasPrefix("Heavy bleeding is linked to low iron.") == true)
+        #expect(try await screen(model(CycleLogStore([first]))).practicalNotes.isEmpty)
     }
 }

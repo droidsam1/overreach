@@ -6,7 +6,12 @@ import TrendsPresentation
 extension AppContainer {
     /// Recovery's cycle screen. `cycleSource` already merges the log with Apple Health.
     func makeCycleModel() -> CycleModel? {
-        cycleSource.map { CycleModel(cycle: $0, logs: cycleLogs, profiles: profiles) }
+        cycleSource.map {
+            CycleModel(
+                cycle: $0, logs: cycleLogs, profiles: profiles, weather: weather,
+                weatherArea: { Self.storedWeatherArea() }
+            )
+        }
     }
 
     func makeExercisesModel() -> ExercisesModel {

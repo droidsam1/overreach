@@ -11603,6 +11603,40 @@
         }
       }
     },
+    "Eat enough in every phase, with the same protein range all month.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come lo suficiente en todas las fases, con el mismo rango de proteína todo el mes."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come o suficiente en todas as fases, co mesmo intervalo de proteína todo o mes."
+          }
+        }
+      }
+    },
+    "Eating": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alimentación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alimentación"
+          }
+        }
+      }
+    },
     "Edit": {
       "extractionState": "manual",
       "localizations": {
@@ -15152,6 +15186,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serie con maior carga"
+          }
+        }
+      }
+    },
+    "Heavy bleeding is linked to low iron. Consider asking a doctor for a ferritin check.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El sangrado abundante se asocia con el hierro bajo. Plantéate pedir a tu médico un análisis de ferritina."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O sangrado abundante asóciase co ferro baixo. Pensa en pedir ao teu médico unha análise de ferritina."
           }
         }
       }
@@ -45653,6 +45704,23 @@
         }
       }
     },
+    "Worth knowing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conviene saber"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convén saber"
+          }
+        }
+      }
+    },
     "Yes": {
       "extractionState": "manual",
       "localizations": {
@@ -46074,6 +46142,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No rexistro diario de hoxe indicaches que estás enfermo."
+          }
+        }
+      }
+    },
+    "You may run warmer today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy puede que tengas más calor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoxe pode que teñas máis calor."
           }
         }
       }
@@ -47434,6 +47519,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A carreira é hoxe. Sigue a recomendación de recuperación de arriba."
+          }
+        }
+      }
+    },
+    "Your race or goal date, {1}, may fall during your period. Make a checklist of what you usually need for your period.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu carrera o fecha objetivo, {1}, puede coincidir con la regla. Haz una lista de lo que sueles necesitar durante la regla."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa carreira ou data obxectivo, {1}, pode coincidir coa regra. Fai unha lista do que adoitas necesitar durante a regra."
           }
         }
       }

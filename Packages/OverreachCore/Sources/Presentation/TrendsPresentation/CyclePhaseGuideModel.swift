@@ -72,6 +72,8 @@ public final class CyclePhaseGuideModel {
     public var estimateCaveats: [String] { estimateNote == nil ? [] : caveats }
 
     public var outcomes: [Outcome] { CyclePhaseGuide.outcomes }
+    /// The same in every phase (`cycle-luteal-nutrition`).
+    public var fuelling: Entry { CyclePhaseGuide.fuelling }
     public var sources: [Source] { CyclePhaseGuide.sources }
     public var disclaimer: String { HealthAdviceText.disclaimer }
 }
