@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,6 +27,16 @@ BEHIND_LIMIT = 10
 # Labels on the Docker build volumes, so a later run can tell which checkout each one belongs to.
 CHECKOUT_LABEL = "overreach.checkout"
 PLATFORM_LABEL = "overreach.platform"
+# Limits for build volumes whose checkout still exists and for `overreach-*` volumes made by hand, which have no
+# label. All of them are SwiftPM caches: removing one only costs a cold build.
+BUILD_VOLUME_PREFIX = "overreach-"
+MAX_BUILD_VOLUMES = 10
+MAX_IDLE_SECONDS = 7 * 24 * 3600
+MAX_TEMPORARY_IDLE_SECONDS = 24 * 3600  # checkouts under the temp directory, such as review copies
+# A volume used this recently may belong to a run that has not started its container yet.
+RECENT_USE_SECONDS = 3600
+# Docker does not record when a volume was last used, so each run touches a file named after its volume.
+VOLUME_USE = Path.home() / ".cache" / "overreach" / "volume-use"
 _docker_ready = None
 
 
@@ -181,28 +192,67 @@ def checkout_gone(path):
         return False
 
 
-def prune_build_volumes():
-    """Remove the build volumes of checkouts that no longer exist. Best effort: it never fails the check.
+def mark_used(volume):
+    try:
+        VOLUME_USE.mkdir(parents=True, exist_ok=True)
+        (VOLUME_USE / volume).touch()
+    except OSError:
+        pass  # Then the volume's creation time counts as its last use.
 
-    Only volumes labelled by this platform are considered (a path from WSL means nothing on Windows), and Docker
-    refuses to remove a volume that a container is using.
+
+def last_used(volume):
+    times = []
+    try:
+        times.append((VOLUME_USE / volume["Name"]).stat().st_mtime)
+    except OSError:
+        pass
+    try:
+        times.append(datetime.fromisoformat(volume["CreatedAt"].replace("Z", "+00:00")).timestamp())
+    except (KeyError, ValueError):
+        pass
+    return max(times, default=time.time())
+
+
+def idle_limit(checkout):
+    temporary = checkout and Path(checkout).resolve().is_relative_to(Path(tempfile.gettempdir()).resolve())
+    return MAX_TEMPORARY_IDLE_SECONDS if temporary else MAX_IDLE_SECONDS
+
+
+def prune_build_volumes(keep=None):
+    """Remove build volumes that are orphaned, idle or over the limit. Best effort: it never fails the check.
+
+    A volume goes when its checkout no longer exists, when it has been idle too long, or when MAX_BUILD_VOLUMES
+    more recently used ones exist. `keep` is this run's volume. Labelled volumes of another platform are left
+    alone (a path from WSL means nothing on Windows), and Docker refuses to remove a volume a container is using.
     """
     def docker(*args):
         return subprocess.run(["docker", *args], capture_output=True, encoding="utf-8", errors="replace", timeout=60)
 
     try:
-        names = docker("volume", "ls", "--quiet", "--filter", f"label={PLATFORM_LABEL}={sys.platform}").stdout.split()
+        names = docker("volume", "ls", "--quiet", "--filter", f"name={BUILD_VOLUME_PREFIX}").stdout.split()
+        names = [name for name in names if name.startswith(BUILD_VOLUME_PREFIX) and name != keep]
         if not names:
             return
         # A volume removed by a parallel run makes inspect fail, but it still describes the others.
         volumes = json.loads(docker("volume", "inspect", *names).stdout or "[]")
-        removed = 0
-        for volume in volumes:
-            checkout = (volume.get("Labels") or {}).get(CHECKOUT_LABEL)
-            if checkout and checkout_gone(checkout):
-                removed += docker("volume", "rm", volume["Name"]).returncode == 0
+        allowed = MAX_BUILD_VOLUMES - (keep is not None)
+        present = removed = 0
+        for volume in sorted(volumes, key=last_used, reverse=True):
+            labels = volume.get("Labels") or {}
+            checkout = labels.get(CHECKOUT_LABEL)
+            if checkout and labels.get(PLATFORM_LABEL) != sys.platform:
+                continue
+            if not (checkout and checkout_gone(checkout)):
+                present += 1
+                # Read again here: a parallel run may have started using it since the sort.
+                idle = time.time() - last_used(volume)
+                if idle < RECENT_USE_SECONDS or (present <= allowed and idle <= idle_limit(checkout)):
+                    continue
+            if docker("volume", "rm", volume["Name"]).returncode == 0:
+                removed += 1
+                (VOLUME_USE / volume["Name"]).unlink(missing_ok=True)
         if removed:
-            print(f"Removed {removed} Docker build volumes of deleted checkouts.", flush=True)
+            print(f"Removed {removed} old Docker build volumes.", flush=True)
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"WARN could not clean old Docker build volumes: {error}", flush=True)
 
@@ -217,15 +267,19 @@ def core_tests(logs, clean=False):
     if not docker_ready("core"):
         return 1
 
-    prune_build_volumes()
     env = {**os.environ}
+    volume = None
     if clean:
+        prune_build_volumes()
         # An anonymous volume: `docker run --rm` removes it, even if this script is killed.
         env["OVERREACH_SWIFT_BUILD_CLEAN"] = "1"
     else:
         # Each checkout gets its own SwiftPM build products. Creating an existing volume changes nothing.
         checkout = hashlib.sha256(os.fsencode(ROOT)).hexdigest()[:12]
         volume = f"overreach-swift-build-{checkout}"
+        # Marked before cleaning and creating, so that parallel runs leave it alone.
+        mark_used(volume)
+        prune_build_volumes(keep=volume)
         labels = [f"{CHECKOUT_LABEL}={ROOT}", f"{PLATFORM_LABEL}={sys.platform}"]
         options = [option for label in labels for option in ("--label", label)]
         subprocess.run(["docker", "volume", "create", *options, volume], check=True, stdout=subprocess.DEVNULL)
@@ -236,7 +290,10 @@ def core_tests(logs, clean=False):
         command = [shell, "-NoProfile", "-File", str(ROOT / "scripts/test-core.ps1")]
     else:
         command = ["sh", "scripts/test-core.sh"]
-    return run_check("core", command, logs, env=env)
+    status = run_check("core", command, logs, env=env)
+    if volume:
+        mark_used(volume)
+    return status
 
 
 def configure_merge_drivers():

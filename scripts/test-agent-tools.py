@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -206,47 +206,94 @@ class BuildVolumeTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.calls = []
+        # The test folder is itself temporary: point the temp directory at a subfolder of it.
+        self.temporary = self.root / "tmp"
+        for patcher in (patch.object(local_checks, "VOLUME_USE", self.root / "use"),
+                        patch.object(local_checks.tempfile, "gettempdir", return_value=str(self.temporary))):
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def checkout(self, name):
         script = self.root / name / "scripts" / "check-local.py"
-        script.parent.mkdir(parents=True)
+        script.parent.mkdir(parents=True, exist_ok=True)
         script.touch()
         return str(self.root / name)
 
-    def prune(self, checkouts, in_use=()):
+    def volume(self, name, checkout=None, *, idle_hours=0, platform=sys.platform):
+        created = datetime.now(timezone.utc) - timedelta(hours=idle_hours)
+        labels = checkout and {local_checks.CHECKOUT_LABEL: checkout, local_checks.PLATFORM_LABEL: platform}
+        return {"Name": f"overreach-{name}", "Labels": labels, "CreatedAt": created.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+    def prune(self, volumes, in_use=(), keep=None):
         def docker(command, **_):
             self.calls.append(command[1:])
             output, status = "", 0
             if command[2] == "ls":
-                output = "\n".join(checkouts)
+                output = "\n".join(volume["Name"] for volume in volumes)
             elif command[2] == "inspect":
-                output = json.dumps([{"Name": name, "Labels": {local_checks.CHECKOUT_LABEL: path}}
-                                     for name, path in checkouts.items()])
+                output = json.dumps([volume for volume in volumes if volume["Name"] in command[3:]])
             elif command[3] in in_use:
                 status = 1
             return subprocess.CompletedProcess(command, status, output, "")
 
         with patch.object(local_checks.subprocess, "run", docker), redirect_stdout(io.StringIO()) as printed:
-            local_checks.prune_build_volumes()
-        return [call[2] for call in self.calls if call[1] == "rm"], printed.getvalue()
+            local_checks.prune_build_volumes(keep=keep)
+        removed = [call[2].removeprefix("overreach-") for call in self.calls if call[1] == "rm"]
+        return removed, printed.getvalue()
 
-    def test_removes_only_volumes_of_deleted_checkouts(self):
+    def test_removes_volumes_of_deleted_checkouts_even_when_recent(self):
         emptied = self.root / "emptied"
         emptied.mkdir()
-        removed, printed = self.prune({
-            "alive": self.checkout("alive"), "deleted": str(self.root / "deleted"), "emptied": str(emptied),
-        })
-        self.assertEqual(removed, ["deleted", "emptied"])
+        removed, printed = self.prune([
+            self.volume("alive", self.checkout("alive")), self.volume("deleted", str(self.root / "deleted")),
+            self.volume("emptied", str(emptied)),
+        ])
+        self.assertEqual(sorted(removed), ["deleted", "emptied"])
         self.assertIn("Removed 2 ", printed)
-        self.assertIn(f"label={local_checks.PLATFORM_LABEL}={sys.platform}", self.calls[0])
+
+    def test_idle_limit_is_shorter_for_temporary_checkouts_and_covers_hand_made_volumes(self):
+        removed, _ = self.prune([
+            self.volume("fresh", self.checkout("fresh"), idle_hours=48),
+            self.volume("stale", self.checkout("stale"), idle_hours=8 * 24),
+            self.volume("review", self.checkout("tmp/review"), idle_hours=25),
+            self.volume("manual-old", idle_hours=8 * 24),
+            self.volume("manual-new", idle_hours=48),
+        ])
+        self.assertEqual(sorted(removed), ["manual-old", "review", "stale"])
+
+    def test_keeps_only_the_most_recently_used_volumes(self):
+        checkout = self.checkout("alive")
+        volumes = [self.volume(f"v{hours}", checkout, idle_hours=hours) for hours in range(2, 14)]
+        removed, _ = self.prune(volumes)
+        self.assertEqual(removed, ["v12", "v13"])
+
+    def test_this_runs_volume_counts_against_the_limit_and_is_kept(self):
+        volumes = [self.volume(f"v{hours}", idle_hours=hours) for hours in range(2, 12)]
+        removed, _ = self.prune([*volumes, self.volume("mine", idle_hours=999)], keep="overreach-mine")
+        self.assertEqual(removed, ["v11"])
+
+    def test_recorded_use_outlives_the_creation_time(self):
+        local_checks.mark_used("overreach-used")
+        removed, _ = self.prune([self.volume("used", idle_hours=30 * 24)])
+        self.assertEqual(removed, [])
+
+    def test_recently_used_volumes_stay_even_over_the_limit(self):
+        removed, _ = self.prune([self.volume(f"v{number}") for number in range(15)])
+        self.assertEqual(removed, [])
+
+    def test_leaves_other_platforms_and_other_names_alone(self):
+        foreign = self.volume("wsl", "/home/me/gone", idle_hours=999, platform="another")
+        other = {**self.volume("x", idle_hours=999), "Name": "my_overreach-data"}
+        removed, _ = self.prune([foreign, other])
+        self.assertEqual(removed, [])
 
     def test_volume_in_use_is_left_alone_without_force(self):
-        removed, printed = self.prune({"busy": str(self.root / "deleted")}, in_use={"busy"})
+        removed, printed = self.prune([self.volume("busy", idle_hours=999)], in_use={"overreach-busy"})
         self.assertEqual((removed, printed), (["busy"], ""))
         self.assertNotIn("--force", self.calls[-1])
 
     def test_no_volumes_means_nothing_to_inspect(self):
-        self.prune({})
+        self.prune([])
         self.assertEqual(len(self.calls), 1)
 
     def test_docker_failure_does_not_fail_the_check(self):
@@ -271,6 +318,7 @@ class BuildVolumeTests(unittest.TestCase):
         self.assertEqual(command[:3], ["docker", "volume", "create"])
         self.assertIn(f"{local_checks.CHECKOUT_LABEL}={local_checks.ROOT}", command)
         self.assertEqual(command[-1], env["OVERREACH_SWIFT_BUILD_VOLUME"])
+        self.assertTrue((local_checks.VOLUME_USE / command[-1]).is_file())
 
     def test_clean_run_creates_no_named_volume(self):
         run, env = self.core(clean=True)
