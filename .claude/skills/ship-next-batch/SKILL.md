@@ -16,10 +16,14 @@ with the coordinator. Prefer a different model for independent review when pract
 | Claude Code | Current stronger model | Available cheaper coding model | Available stronger model |
 | Other | Current session | Available cheaper coding model | Available stronger model |
 
-If model selection or delegation is unavailable, implement in the current session. Record the effective
-model when known. Escalate unresolved architecture or correctness questions to the coordinator.
-Track every run with the [comparison procedure](../../../docs/implementation-evals.md#two-task-workflow-comparison).
-When the harness exposes quota, snapshot both usage windows before reservation and after the batch.
+If a named model is unavailable, choose an available cheaper coding model for the light worker and a
+stronger model for escalation. If selection or delegation is unavailable, use the current session.
+Record the effective model when known. Escalate unresolved architecture or correctness questions
+to the coordinator.
+Record models and review outcomes for every run. When explicitly evaluating the Luna workflow, use the
+[comparison procedure](../../../docs/implementation-evals.md#two-task-workflow-comparison). Use the
+harness's supported usage reports and mark unavailable data as incomplete. When the harness exposes quota,
+snapshot both usage windows before reservation and after the batch.
 
 1. **Reserve before delegating.** Check available roles and record the chosen models or session fallback.
    Run `python3 scripts/claim-task.py --next --worktree --batch 3`
