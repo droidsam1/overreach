@@ -96,6 +96,7 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
     var unavailableSetIndices: [Int]?
     var differentEquipment: Bool?
     var isReducedDay: Bool?
+    var isVolumeTrialIncrease: Bool?
 
     public var technique: ExerciseTechnique? { ExerciseTechnique.forExercise(exercise) }
 
@@ -151,6 +152,7 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
         }, uniquingKeysWith: { first, _ in first })
         recorded.startingSets = effective.sets == target.sets ? nil : target.sets.map(\.recorded)
         recorded.isReducedDay = isReducedDay
+        recorded.isVolumeTrialIncrease = isVolumeTrialIncrease
         return recorded
     }
 

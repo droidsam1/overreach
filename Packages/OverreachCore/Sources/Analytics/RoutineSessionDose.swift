@@ -25,6 +25,8 @@ public enum RoutineSessionDose: Hashable, Codable, Sendable {
         if case let .plannedWeek(_, adjustment) = self {
             return (adjustment.setsMultiplier ?? 1) < 1 || (adjustment.rpeOffset ?? 0) < 0
         }
+        // A set trial keeps normal progression for the rest of the workout.
+        if case let .variant(variant) = self, variant.reason == .volumeExperiment { return false }
         return deload != nil || isAdaptedRoutine
     }
 

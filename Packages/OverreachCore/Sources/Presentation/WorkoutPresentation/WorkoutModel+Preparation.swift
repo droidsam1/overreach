@@ -97,7 +97,8 @@ extension WorkoutModel {
             firstProgressionChoices: choices,
             setsBeforeProgressionChoice: choices.isEmpty ? [] : sets,
             lastTime: LastTimeSets.latest(of: exercise.id, in: sessions),
-            isReducedDay: context.isReduced || maintenanceSets != nil
+            isReducedDay: context.isReduced || maintenanceSets != nil || resolved.isVolumeReduced,
+            isVolumeTrialIncrease: resolved.isVolumeTrialIncrease
         )
         return Self.applying(context.cycleOption, to: draft)
     }

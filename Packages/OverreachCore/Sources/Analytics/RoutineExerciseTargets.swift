@@ -47,6 +47,8 @@ public enum RoutineExerciseTargets {
         public let target: ExerciseTarget
         /// Non-nil for time/distance and unprescribed power exercises; empty when explicitly omitted.
         public let performanceSets: [SetValues]?
+        public var isVolumeReduced = false
+        public var isVolumeTrialIncrease = false
 
         public var sets: [SetValues] {
             performanceSets ?? target.sets.map {
@@ -79,8 +81,11 @@ public enum RoutineExerciseTargets {
                                            weightUnit: context.weightUnit)
         }
         let assisted = profile == .assistedBodyweight
-        let doseTarget = context.dose.applied(to: base, exerciseID: exercise.id, incrementKg: settings.incrementKg,
-                                              loadIsAssistance: assisted)
+        let guardedPower = profile == .power
+            && context.dose.exerciseOverride(for: exercise.id)?.expectedWorkingSets != nil
+        let doseTarget = guardedPower ? base : context.dose.applied(
+            to: base, exerciseID: exercise.id, incrementKg: settings.incrementKg, loadIsAssistance: assisted
+        )
         let held = AutomaticEffortPolicy.preservingHold(doseTarget, from: base, assisted: assisted)
         let latest = history.last { !$0.usesDifferentEquipment }
         let decision = ProgressionTargets.decisionExposure(
@@ -115,7 +120,19 @@ public enum RoutineExerciseTargets {
         if profile == .power, stored == nil, prescription == nil {
             return power(target, settings: settings, context: context, exerciseID: exercise.id)
         }
-        return Result(settings: settings, target: target, performanceSets: nil)
+        let change = guardedPower ? 0 : volumeChange(
+            context.dose, exerciseID: exercise.id, baseCount: base.sets.count
+        )
+        return Result(settings: settings, target: target, performanceSets: nil,
+                      isVolumeReduced: change < 0, isVolumeTrialIncrease: change > 0)
+    }
+
+    private static func volumeChange(_ dose: RoutineSessionDose, exerciseID: UUID, baseCount: Int) -> Int {
+        guard case let .variant(variant) = dose, variant.reason == .volumeExperiment,
+              let override = dose.exerciseOverride(for: exerciseID),
+              override.expectedWorkingSets == baseCount, let count = override.workingSets,
+              (1...20).contains(count) else { return 0 }
+        return count - baseCount
     }
 
     private static func power(
@@ -154,7 +171,9 @@ public enum RoutineExerciseTargets {
                                    distanceMeters: $0.distanceMeters)
                 }
         }
-        let override = context.dose.exerciseOverride(for: exercise.id)
+        let proposed = context.dose.exerciseOverride(for: exercise.id)
+        // Set trials apply only to strength prescriptions, even if the exercise is later reclassified.
+        let override = proposed?.expectedWorkingSets == nil ? proposed : nil
         let count = min(performanceCount(base.count, override: override, dose: context.dose),
                         context.maintenanceSets.map { max(1, $0) } ?? Int.max)
         let sets = base.last.map { last in (0..<count).map { base.indices.contains($0) ? base[$0] : last } } ?? []

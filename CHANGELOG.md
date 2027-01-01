@@ -36,6 +36,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - In a natural cycle, a positive LH test now places the start of the luteal phase 2 days later: the phase, its
   baselines and the next-period range follow it, and the Cycle screen says since about when once the likely fertile
   days have ended (#1110).
+- Plan can preview, confirm and undo a temporary one-set change for one exercise in up to four future weeks.
+  The original routine stays intact. Backups made now need this version or later (#1021).
 - Cycle tracking can be set to Pregnancy or to Postpartum or breastfeeding, which give no phase estimate, and
   choosing peri- or post-menopause asks whether your last period was more than 12 months ago. Backups made now need
   this version or later (#1131).

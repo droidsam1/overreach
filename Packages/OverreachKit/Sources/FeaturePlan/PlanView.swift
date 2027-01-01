@@ -115,7 +115,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
         let hasPrompts = model.pendingBlockStrength != nil || model.postMarathonReturnReview != nil
             || model.canUndoPostMarathonReturn || model.weekReplanDetails != nil || model.canUndoWeekReplan
             || model.maintenanceEditor() != nil || !model.pendingDeloadRows.isEmpty
-            || model.undatedStrengthRemainingCount != nil
+            || model.undatedStrengthRemainingCount != nil || model.currentBlock?.isDeclared == true
         if hasPrompts {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.medium) {
@@ -135,7 +135,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     }
                     postMarathonReturnCard
                     postMarathonReturnUndo
-                    weekReplanLink
+                    PlanReviewLinks(model: model)
                     if let editor = model.maintenanceEditor() {
                         NavigationLink {
                             MaintenanceView(model: editor)
@@ -150,24 +150,6 @@ public struct PlanView<Assistant: View, Progress: View>: View {
                     }
                 }
             }
-        }
-    }
-
-    @ViewBuilder private var weekReplanLink: some View {
-        if let details = model.weekReplanDetails {
-            NavigationLink {
-                WeekReplanView(model: model)
-            } label: {
-                NavigationCardRow(title: "Review week changes", symbolName: "calendar", detail: details.leadingReason)
-            }
-            .buttonStyle(.plain)
-        } else if model.canUndoWeekReplan {
-            NavigationLink {
-                WeekReplanView(model: model)
-            } label: {
-                NavigationCardRow(title: "Week plan updated", symbolName: "calendar")
-            }
-            .buttonStyle(.plain)
         }
     }
 

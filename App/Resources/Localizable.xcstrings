@@ -1684,6 +1684,23 @@
         }
       }
     },
+    "Add one set": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir una serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engadir unha serie"
+          }
+        }
+      }
+    },
     "Add reps first": {
       "extractionState": "manual",
       "localizations": {
@@ -5823,6 +5840,23 @@
         }
       }
     },
+    "Choose one exercise and one working set to change in the next full weeks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un ejercicio y una serie de trabajo para cambiar en las próximas semanas completas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle un exercicio e unha serie de traballo para cambiar nas próximas semanas completas."
+          }
+        }
+      }
+    },
     "Choose progression": {
       "extractionState": "manual",
       "localizations": {
@@ -6822,6 +6856,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirmar Open-Meteo"
+          }
+        }
+      }
+    },
+    "Confirm change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar cambio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar cambio"
           }
         }
       }
@@ -8386,6 +8437,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puideron ler algúns datos de actividade. As túas sesións seguen á vista."
+          }
+        }
+      }
+    },
+    "Could not read the current plan. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer el plan actual. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido ler o plan actual. Téntao de novo."
           }
         }
       }
@@ -11297,6 +11365,23 @@
         }
       }
     },
+    "Duration in weeks": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración en semanas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración en semanas"
+          }
+        }
+      }
+    },
     "Duration: {1} seconds": {
       "extractionState": "manual",
       "localizations": {
@@ -12198,6 +12283,23 @@
         }
       }
     },
+    "Ends on {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina el {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remata o {1}"
+          }
+        }
+      }
+    },
     "Endurance": {
       "extractionState": "manual",
       "localizations": {
@@ -12857,6 +12959,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Excluír do mantemento"
+          }
+        }
+      }
+    },
+    "Exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercicio"
           }
         }
       }
@@ -24250,6 +24369,23 @@
         }
       }
     },
+    "Not counted for progression": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cuenta para la progresión"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non conta para a progresión"
+          }
+        }
+      }
+    },
     "Not done yet": {
       "extractionState": "manual",
       "localizations": {
@@ -28075,6 +28211,23 @@
         }
       }
     },
+    "Preview change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa del cambio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa do cambio"
+          }
+        }
+      }
+    },
     "Preview for a regular day · {1}: {2} → {3} working sets. Affected lifts combined: {4} → {5}.": {
       "extractionState": "manual",
       "localizations": {
@@ -30353,6 +30506,23 @@
         }
       }
     },
+    "Remove one set": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar una serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar unha serie"
+          }
+        }
+      }
+    },
     "Remove running day": {
       "extractionState": "manual",
       "localizations": {
@@ -31624,6 +31794,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisar un plan de Overreach copiado dunha resposta de IA."
+          }
+        }
+      }
+    },
+    "Review change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar cambio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar cambio"
           }
         }
       }
@@ -34293,6 +34480,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Segmento"
+          }
+        }
+      }
+    },
+    "Select a routine": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona una rutina"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona unha rutina"
+          }
+        }
+      }
+    },
+    "Select an exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona un ejercicio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona un exercicio"
           }
         }
       }
@@ -39057,6 +39278,57 @@
         }
       }
     },
+    "Temporary set change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series"
+          }
+        }
+      }
+    },
+    "Temporary set change saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series guardado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series gardado."
+          }
+        }
+      }
+    },
+    "Temporary set change undone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series deshecho."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series desfeito."
+          }
+        }
+      }
+    },
     "Temporary weekly prescriptions or timed holds prevent a base-dose comparison.": {
       "extractionState": "manual",
       "localizations": {
@@ -39733,6 +40005,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O plan cambiou. Volve cargar a vista previa antes de confirmar."
+          }
+        }
+      }
+    },
+    "The plan changed. Review the change again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan cambió. Revisa el cambio de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plan cambiou. Revisa o cambio de novo."
           }
         }
       }
@@ -40464,6 +40753,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta categoría só serve para escoller o grupo publicado da fonte e non modifica o teu perfil."
+          }
+        }
+      }
+    },
+    "This change cannot be applied safely to the selected weeks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede aplicar este cambio con seguridad a las semanas seleccionadas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se pode aplicar este cambio con seguridade ás semanas seleccionadas."
           }
         }
       }
@@ -42542,6 +42848,23 @@
         }
       }
     },
+    "Try a volume change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar un cambio de volumen"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar un cambio de volume"
+          }
+        }
+      }
+    },
     "Try again": {
       "extractionState": "manual",
       "localizations": {
@@ -42895,6 +43218,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desfacer a coincidencia de forza"
+          }
+        }
+      }
+    },
+    "Undo temporary set change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer el cambio temporal de series"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfacer o cambio temporal de series"
           }
         }
       }
@@ -44157,6 +44497,23 @@
         }
       }
     },
+    "Volume trial: not used for regular progression.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba de volumen: no se usa para la progresión habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proba de volume: non se usa para a progresión habitual."
+          }
+        }
+      }
+    },
     "Volume {1} compared with the last “{2}” ({3}).": {
       "extractionState": "manual",
       "localizations": {
@@ -44969,6 +45326,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plan semanal actualizado"
+          }
+        }
+      }
+    },
+    "Week {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1}"
           }
         }
       }
@@ -47438,6 +47812,23 @@
         }
       }
     },
+    "Your choice": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu elección"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa elección"
+          }
+        }
+      }
+    },
     "Your choice · {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -48182,6 +48573,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O teu plan cambiou. Revisa o calendario actualizado."
+          }
+        }
+      }
+    },
+    "Your plan includes a temporary set change for this workout.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan incluye un cambio temporal de series para este entrenamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu plan inclúe un cambio temporal de series para este adestramento."
           }
         }
       }
@@ -51582,6 +51990,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}: {2} series fraccionarias rexistradas por semana durante {3} días."
+          }
+        }
+      }
+    },
+    "{1}: {2} to {3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}: de {2} a {3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}: de {2} a {3}"
           }
         }
       }
