@@ -4,6 +4,33 @@ import Foundation
 import Testing
 
 struct FinalEffortPolicyTests {
+    @Test func partialLatestCapsOlderDecisionAtItsOwnLoad() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let settings = ProgressionSettings(scheme: .linearLoad(sets: 3, reps: 5, targetRPE: 8), incrementKg: 2.5)
+        let dose = RoutineSessionDose.plannedWeek(1, .init(week: 1, rpeOffset: 2))
+        for (oldLoad, newLoad) in [(100.0, 80.0), (80.0, 100.0)] {
+            let oldSets = (0..<3).map { _ in WorkoutSet(weightKg: oldLoad, reps: 5) }
+            let older = StrengthSession(name: "Push", startedAt: .distantPast, entries: [
+                ExerciseEntry(exerciseID: exercise.id, sets: oldSets),
+            ])
+            let partial = StrengthSession(name: "Push", startedAt: .distantFuture, entries: [
+                ExerciseEntry(exerciseID: exercise.id, sets: [
+                    WorkoutSet(weightKg: newLoad, reps: 5), WorkoutSet(weightKg: newLoad, reps: 5),
+                    WorkoutSet(weightKg: newLoad, reps: 5, differentExecutionStandard: true),
+                ]),
+            ])
+            let history = ExerciseExposure.history(of: exercise.id, in: [older, partial])
+            let direct = ProgressionTargets.next(history: history, settings: settings)
+            #expect(direct.sets.allSatisfy { ($0.weightKg ?? 0) <= min(oldLoad, newLoad) })
+            for adjustment in [RoutineSessionDose.original, dose] {
+                let target = RoutineExerciseTargets.resolve(exercise, sessions: [older, partial], stored: settings,
+                    context: .init(routine: nil, dose: adjustment)).target
+                #expect(target.sets.allSatisfy { ($0.weightKg ?? 0) <= min(oldLoad, newLoad) })
+            }
+        }
+    }
+
     @Test func nonmodalUnratedAndPartialLinearWorkCannotAuthorizeWeeklyLoad() {
         let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
                                 progressionProfile: .primary)

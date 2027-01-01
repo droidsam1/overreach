@@ -204,9 +204,9 @@ public enum ProgressionTargets {
         }
         if let decision = decisionExposure(history, scheme: scheme),
            let hold = holdLoadIncrease(target, from: decision, settings: settings) {
-            return hold
+            target = hold
         }
-        if let hold = holdLoadIncrease(target, from: last, settings: settings) { return hold }
+        if let hold = holdLoadIncrease(target, from: last, settings: settings) { target = hold }
         // The cap is on lifted load; a share of the help says nothing about it.
         if settings.requiresLoggedEffort == true, settings.assistanceStepKg == nil,
            FirstProgression.isOversizedLoadStep(target, from: last, scheme: scheme) {
