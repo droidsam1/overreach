@@ -12,6 +12,26 @@ enum WithdrawalBleeding {
     ) -> [MenstrualEvent] {
         guard let stop else { return events }
         let windowEnd = stop.adding(days: daysAfterStop, calendar: calendar)
+        return episodes(events, calendar: calendar).filter { episode in
+            guard let first = episode.first, let last = episode.last else { return false }
+            return last.day < stop || first.day > windowEnd
+        }.flatMap { $0 }
+    }
+
+    /// Keep a whole episode that overlaps the pause boundary for bleeding referrals.
+    static func referralEvents(
+        _ events: [MenstrualEvent], pause: CalendarDay?, stop: CalendarDay?,
+        today: CalendarDay, calendar: Calendar
+    ) -> [MenstrualEvent] {
+        let past = events.filter { $0.day <= today }
+        guard let pause else { return past }
+        guard stop != nil else { return past.filter { $0.day >= pause } }
+        return episodes(past, calendar: calendar).filter { episode in
+            episode.last.map { $0.day >= pause } ?? false
+        }.flatMap { $0 }
+    }
+
+    private static func episodes(_ events: [MenstrualEvent], calendar: Calendar) -> [[MenstrualEvent]] {
         var episodes: [[MenstrualEvent]] = []
         for event in events.sorted(by: { $0.day < $1.day }) {
             if let last = episodes.last?.last,
@@ -21,9 +41,6 @@ enum WithdrawalBleeding {
                 episodes.append([event])
             }
         }
-        return episodes.filter { episode in
-            guard let first = episode.first, let last = episode.last else { return false }
-            return last.day < stop || first.day > windowEnd
-        }.flatMap { $0 }
+        return episodes
     }
 }

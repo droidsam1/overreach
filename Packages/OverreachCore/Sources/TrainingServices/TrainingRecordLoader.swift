@@ -334,7 +334,12 @@ public struct TrainingRecordLoader: Sendable {
         guard let profile, profile.tracksNaturalCycle, let cycle else { return nil }
         let range = today.adding(days: -Self.cycleDays, calendar: calendar)...today
         guard let reading = try? await cycle.cycleReading(in: range) else { return nil }
-        let events = reading.events.filter { event in profile.cyclePausedUntil.map { event.day >= $0 } ?? true }
+        let history = CycleHistory(
+            events: reading.events, pausedUntil: profile.cyclePausedUntil,
+            contraceptionStopDay: profile.contraceptionStopDay, isComplete: reading.isComplete,
+            on: today, calendar: calendar
+        )
+        let events = history.cycleEvents
         // Without the log the phase is still counted from period dates.
         let logs = (try? await cycleLogs?.cycleLogs(in: range)) ?? []
         return CycleContext(

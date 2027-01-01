@@ -80,7 +80,8 @@ public enum CycleReferral {
             today: CalendarDay, mode: CycleTrackingMode, events: [MenstrualEvent] = [], logs: [CycleDayLog] = [],
             isComplete: Bool = true, birthYear: Int? = nil, pregnancyOrBreastfeeding: Bool = false,
             noPeriodForAYear: Bool? = nil, cycleRecordsCompleteFrom: CalendarDay? = nil,
-            previouslyIrregular: Bool = false, pausedUntil: CalendarDay? = nil, contraceptionStopDay: CalendarDay? = nil
+            previouslyIrregular: Bool = false, pausedUntil: CalendarDay? = nil,
+            contraceptionStopDay: CalendarDay? = nil
         ) {
             self.today = today
             self.mode = mode
@@ -140,7 +141,8 @@ public enum CycleReferral {
 
     private static func discussion(_ input: Input, calendar: Calendar) -> [Discussion] {
         let history = CycleHistory(
-            events: input.events, logs: input.logs, pausedUntil: input.pausedUntil, contraceptionStopDay: input.contraceptionStopDay,
+            events: input.events, logs: input.logs, pausedUntil: input.pausedUntil,
+            contraceptionStopDay: input.contraceptionStopDay,
             isComplete: input.isComplete,
             on: input.today, calendar: calendar
         )
@@ -149,7 +151,12 @@ public enum CycleReferral {
         let spotting = history.logs.filter { $0.flow == .spotting }.map(\.day)
         let logs = history.logs.filter { window.contains($0.day) }
         var result: [Discussion] = []
-        if natural, history.bleedingRuns(calendar: calendar).contains(where: { run in
+        let referralEvents = WithdrawalBleeding.referralEvents(
+            input.events, pause: input.pausedUntil, stop: input.contraceptionStopDay,
+            today: input.today, calendar: calendar
+        )
+        let bleedingHistory = CycleHistory(events: referralEvents, on: input.today, calendar: calendar)
+        if natural, bleedingHistory.bleedingRuns(calendar: calendar).contains(where: { run in
             window.contains(run.upperBound)
                 && CyclePhaseEstimator.days(from: run.lowerBound, to: run.upperBound, calendar: calendar)
                     >= maximumBleedingDays

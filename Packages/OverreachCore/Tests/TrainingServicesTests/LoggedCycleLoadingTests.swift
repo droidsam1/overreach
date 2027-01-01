@@ -38,6 +38,21 @@ struct LoggedCycleLoadingTests {
         ])
     }
 
+    @Test func withdrawalBleedingDoesNotEnterTheTrainingCycle() async {
+        let stop = today.adding(days: -10, calendar: calendar)
+        let log = CycleDayLog(day: stop.adding(days: 3, calendar: calendar), flow: .medium, isPeriodStart: true)
+        var profile = AthleteProfile(cycleTracking: .naturalCycle)
+        profile.cyclePausedUntil = stop
+        profile.contraceptionStopDay = stop
+        let loader = TrainingRecordLoader(
+            sources: [], activity: [], checkIns: nil, workouts: nil, exercises: nil, recordedStrength: nil,
+            routines: nil, progression: nil, cycle: LoggedCycleSource(health: nil, logs: OneLog(log: log))
+        )
+        let snapshot = await loader.load(now: today.startDate(in: calendar), profile: profile, calendar: calendar)
+        #expect(snapshot.record.cycle?.events.isEmpty == true)
+        #expect(snapshot.record.cycle?.estimate(on: today, calendar: calendar) == nil)
+    }
+
     private let calendar = Calendar(identifier: .gregorian)
     private let today = CalendarDay(year: 2026, month: 12, day: 23)
 

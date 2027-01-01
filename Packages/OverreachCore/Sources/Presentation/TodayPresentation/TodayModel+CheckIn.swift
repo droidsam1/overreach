@@ -18,8 +18,7 @@ extension TodayModel {
     }
 
     public var asksContraceptionStop: Bool {
-        guard let profile = questionProfile, profile.cycleTracking == .off, profile.cyclePausePending else { return false }
-        return profile.contraceptionPausePending != false && !profile.isPregnantOrBreastfeeding
+        questionProfile?.mayAskContraceptionStop == true
     }
 
     public var contraceptionStopRange: ClosedRange<Date> {
@@ -31,7 +30,8 @@ extension TodayModel {
     /// Saves one answer to the profile and never asks that question again. Returns false if it could not be saved.
     @discardableResult
     public func answerProfileQuestion(_ answer: String, contraceptionStop: Date? = nil) async -> Bool {
-        guard let question = profileQuestion?.question, let profiles, let today = loadedDay else { return false }
+        guard let question = profileQuestion?.question, let profiles, let today = loadedDay
+        else { return false }
         let wasPending = pendingPrompt == .profileQuestion
         let stop = asksContraceptionStop ? contraceptionStop.map { CalendarDay($0, calendar: calendar) } : nil
         do {

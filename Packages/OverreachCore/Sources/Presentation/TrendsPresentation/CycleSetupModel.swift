@@ -45,11 +45,15 @@ public final class CycleSetupModel: Identifiable {
     public var asksLastPeriodStart: Bool { mode == .naturalCycle }
     public var asksAboutLastPeriod: Bool { mode == .menopause }
     /// A start before a pause is not counted, so it is not offered.
-    public var dateRange: ClosedRange<Date> {
-        let start = asksContraceptionStop && knowsContraceptionStop && mode == .naturalCycle
-            ? contraceptionStop : earliestDate
-        return min(start, now())...now()
+    private var pauseEndsOnSave = false
+    private var firstEligibleDate: Date {
+        guard mode == .naturalCycle, pauseEndsOnSave else { return earliestDate }
+        guard asksContraceptionStop && knowsContraceptionStop else { return now() }
+        return CalendarDay(contraceptionStop, calendar: calendar).adding(days: 8, calendar: calendar)
+            .startDate(in: calendar)
     }
+    public var canOfferLastPeriod: Bool { firstEligibleDate <= now() }
+    public var dateRange: ClosedRange<Date> { min(firstEligibleDate, now())...now() }
     private var earliestDate = Date.distantPast
     /// Says why earlier dates are not offered; `nil` without a pause.
     public var dateNote: String? {
@@ -73,9 +77,9 @@ public final class CycleSetupModel: Identifiable {
             guard !Task.isCancelled, !isLoaded else { return }
             if profile.cycleTracking != .off { mode = profile.cycleTracking }
             noPeriodForAYear = profile.noPeriodForAYear
-            asksContraceptionStop = profile.cycleTracking != .pregnancy && profile.cycleTracking != .postpartum
-                && profile.cycleTracking != .menopause
-                && (profile.cycleTracking == .hormonalContraception || profile.cyclePausePending)
+            asksContraceptionStop = profile.mayAskContraceptionStop
+            pauseEndsOnSave = !profile.isPregnantOrBreastfeeding
+                && (profile.cyclePausePending || profile.cycleTracking == .hormonalContraception)
             if let bound = profile.cyclePausedUntil { stopEarliest = bound.startDate(in: calendar) }
             // A pause still pending ends with this save, today, unless the toggle keeps it going.
             let pausedUntil = profile.cyclePausePending && !profile.isPregnantOrBreastfeeding
@@ -107,7 +111,7 @@ public final class CycleSetupModel: Identifiable {
                 if let answer { profile.noPeriodForAYear = answer }
                 profile.applyCyclePause(today: today, contraceptionStopped: stop)
             }
-            if asksLastPeriodStart, knowsLastPeriod {
+            if asksLastPeriodStart, knowsLastPeriod, canOfferLastPeriod, dateRange.contains(lastPeriodStart) {
                 try await savePeriodStart(on: CalendarDay(lastPeriodStart, calendar: calendar))
             }
             errorMessage = nil

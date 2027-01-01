@@ -44,7 +44,8 @@ public enum ContextCycleBuilder {
             return copy
         }
         let history = CycleHistory(
-            events: reading.events, logs: untested, pausedUntil: profile.cyclePausedUntil, contraceptionStopDay: profile.contraceptionStopDay,
+            events: reading.events, logs: untested, pausedUntil: profile.cyclePausedUntil,
+            contraceptionStopDay: profile.contraceptionStopDay,
             isComplete: reading.isComplete, on: today, calendar: calendar
         )
         var result = ContextPack.Cycle()
@@ -57,7 +58,8 @@ public enum ContextCycleBuilder {
                 noPeriodForAYear: profile.noPeriodForAYear,
                 cycleRecordsCompleteFrom: profile.fuellingContext?.cycleRecordsCompleteFrom,
                 previouslyIrregular: profile.fuellingContext?.previouslyIrregular ?? false,
-                pausedUntil: profile.cyclePausedUntil, contraceptionStopDay: profile.contraceptionStopDay
+                pausedUntil: profile.cyclePausedUntil,
+            contraceptionStopDay: profile.contraceptionStopDay
             )
             addRegularity(to: &result, history: history, input: referral, calendar: calendar)
         }

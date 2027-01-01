@@ -32,7 +32,8 @@ struct CycleRecord: Sendable {
 
     func history(calendar: Calendar) -> CycleHistory {
         CycleHistory(
-            events: reading.events, logs: logs, pausedUntil: profile.cyclePausedUntil, contraceptionStopDay: profile.contraceptionStopDay,
+            events: reading.events, logs: logs, pausedUntil: profile.cyclePausedUntil,
+            contraceptionStopDay: profile.contraceptionStopDay,
             isComplete: reading.isComplete, on: today, calendar: calendar
         )
     }
@@ -46,7 +47,8 @@ struct CycleRecord: Sendable {
                 noPeriodForAYear: profile.noPeriodForAYear,
                 cycleRecordsCompleteFrom: profile.fuellingContext?.cycleRecordsCompleteFrom,
                 previouslyIrregular: profile.fuellingContext?.previouslyIrregular ?? false,
-                pausedUntil: profile.cyclePausedUntil, contraceptionStopDay: profile.contraceptionStopDay
+                pausedUntil: profile.cyclePausedUntil,
+            contraceptionStopDay: profile.contraceptionStopDay
             ),
             calendar: calendar
         )

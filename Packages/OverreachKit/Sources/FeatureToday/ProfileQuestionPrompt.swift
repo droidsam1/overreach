@@ -35,9 +35,9 @@ struct ProfileQuestionPrompt: View {
             if let range = stopRange, let selectedAnswer {
                 NavigationStack {
                     Form {
-                        DatePicker("When did your hormonal method stop?", selection: $stopDate,
+                        DatePicker("If you stopped a hormonal method, when?", selection: $stopDate,
                                    in: range, displayedComponents: .date)
-                        Text("Use the last hormone pill, removal day, or the day the next injection was due.")
+                        Text("Use the last active pill, removal day for a patch, ring, implant or hormonal IUD, or a past injection due day.")
                     }
                     .navigationTitle("Hormonal contraception")
                     .toolbar {
@@ -53,4 +53,3 @@ struct ProfileQuestionPrompt: View {
         }
     }
 }
-

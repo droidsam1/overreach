@@ -16414,6 +16414,23 @@
         }
       }
     },
+    "If you stopped a hormonal method, when?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si dejaste un método hormonal, ¿cuándo?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se deixaches un método hormonal, cando?"
+          }
+        }
+      }
+    },
     "If you want to run today, try {1} min at a conversational pace.": {
       "extractionState": "manual",
       "localizations": {
@@ -43358,19 +43375,19 @@
         }
       }
     },
-    "Use the last hormone pill, removal day, or the day the next injection was due.": {
+    "Use the last active pill, removal day for a patch, ring, implant or hormonal IUD, or a past injection due day.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa el día de la última píldora hormonal, de la retirada o de la siguiente inyección prevista."
+            "value": "Usa la última píldora activa, la retirada del parche, anillo, implante o DIU hormonal, o una fecha de inyección ya pasada."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa o día da última pílula hormonal, da retirada ou da seguinte inxección prevista."
+            "value": "Usa a última pílula activa, a retirada do parche, anel, implante ou DIU hormonal, ou unha data de inxección xa pasada."
           }
         }
       }
@@ -45394,23 +45411,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "O que escriba en Apple Saúde."
-          }
-        }
-      }
-    },
-    "When did your hormonal method stop?": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Cuándo dejaste el método hormonal?"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cando deixaches o método hormonal?"
           }
         }
       }

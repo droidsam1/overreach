@@ -29,9 +29,8 @@ public final class TrainingProfileModel {
     }
     public var asksContraceptionStop: Bool {
         guard showsCycleTracking, cycleTracking == .naturalCycle, let original,
-              ![CycleTrackingMode.pregnancy, .postpartum, .menopause].contains(original.cycleTracking),
-              !original.isPregnantOrBreastfeeding else { return false }
-        return original.cycleTracking == .hormonalContraception || original.cyclePausePending
+              original.mayAskContraceptionStop else { return false }
+        return true
     }
     public var walkingRoutine = WalkingRoutine()
     public private(set) var wearables: Set<Wearable> = []

@@ -19,7 +19,8 @@ public struct CycleDayFacts: Hashable, Sendable {
         guard input.mode != .off else { return facts }
         facts.urgent = CycleReferral.evaluate(input, calendar: calendar).urgent
         let history = CycleHistory(
-            events: input.events, logs: input.logs, pausedUntil: input.pausedUntil, contraceptionStopDay: input.contraceptionStopDay,
+            events: input.events, logs: input.logs, pausedUntil: input.pausedUntil,
+            contraceptionStopDay: input.contraceptionStopDay,
             isComplete: input.isComplete,
             on: input.today, calendar: calendar
         )

@@ -56,4 +56,28 @@ struct WithdrawalBleedingTests {
             #expect(profile.contraceptionStopDay == nil && profile.cyclePausedUntil == day(40))
         }
     }
+
+    @Test func aBleedAcrossThePauseStillTriggersLongBleeding() {
+        let events = (-4...4).map { event($0, start: $0 == -4) }
+        let input = CycleReferral.Input(today: day(4), mode: .naturalCycle, events: events,
+                                        pausedUntil: stop, contraceptionStopDay: stop)
+        #expect(CycleReferral.evaluate(input).discussion.contains(.longBleeding))
+    }
+
+    @Test func onlyHormonalOrUnknownPausesAskForADate() {
+        for mode in [CycleTrackingMode.pregnancy, .postpartum, .menopause] {
+            var profile = AthleteProfile(cycleTracking: mode)
+            profile.applyCyclePause(today: stop)
+            profile.cycleTracking = .off
+            profile.applyCyclePause(today: day(1))
+            #expect(!profile.mayAskContraceptionStop)
+        }
+        var hormonal = AthleteProfile(cycleTracking: .hormonalContraception)
+        hormonal.applyCyclePause(today: stop)
+        hormonal.cycleTracking = .off
+        #expect(hormonal.mayAskContraceptionStop)
+        hormonal.fuellingContext = .init()
+        hormonal.fuellingContext?.pregnancyOrBreastfeeding = true
+        #expect(!hormonal.mayAskContraceptionStop)
+    }
 }

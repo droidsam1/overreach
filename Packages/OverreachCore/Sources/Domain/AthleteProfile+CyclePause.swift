@@ -6,6 +6,13 @@ extension AthleteProfile {
     /// A natural cycle that is not paused: the only case where the cycle is read as context for recovery.
     public var tracksNaturalCycle: Bool { usesCyclePhase && !isPregnantOrBreastfeeding }
 
+    /// An off-mode pause can have an unknown cause in older profiles.
+    public var mayAskContraceptionStop: Bool {
+        guard !isPregnantOrBreastfeeding else { return false }
+        return cycleTracking == .hormonalContraception
+            || (cycleTracking == .off && cyclePausePending && contraceptionPausePending != false)
+    }
+
     /// Records a pause, and ends it (S4). Every writer of the tracking mode or the toggle calls this inside its
     /// update, before the change (so a mode stored earlier counts) and after it. Cycle events before
     /// `cyclePausedUntil` are ignored by every consumer.
