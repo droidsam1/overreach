@@ -1,5 +1,5 @@
-import Foundation
 import Domain
+import Foundation
 
 /// Aggregate-only prospective observations. Dates and identities never enter the rendered report.
 struct ProspectiveCounts {
@@ -9,6 +9,7 @@ struct ProspectiveCounts {
         var exposure: ProspectiveInput.Exposure
         var window: Int
     }
+
     struct Tally {
         var responses: [ProspectiveInput.Response: Int] = [:]
         var unknownPolicy = 0
@@ -16,6 +17,39 @@ struct ProspectiveCounts {
         var changes: [ProspectiveInput.Measure: [ProspectiveInput.Change: Int]] = [:]
         var missingChange: [ProspectiveInput.Measure: Int] = [:]
         var unavailable = 0
+    }
+
+    struct Offer {
+        var decision: ProspectiveInput.Decision
+        var day: Int
+        var group: Group
+    }
+
+    struct Sources {
+        var records: [UUID: [RecommendationRecord]]
+        var sessions: [String: [StrengthSession]]
+        var runs: [String: [RunActivity]]
+
+        init(_ backup: BackupDocument) {
+            let logs = backup.sessions.compactMap(\.recommendationLog)
+                .filter { $0.version <= RecommendationLog.currentVersion }
+            records = Dictionary(grouping: logs.flatMap(\.records), by: \.id)
+            sessions = Dictionary(grouping: backup.sessions, by: { $0.id.uuidString.lowercased() })
+            runs = Dictionary(grouping: backup.garmin?.runs ?? [], by: \.id)
+        }
+
+        func sourceDay(_ follow: ProspectiveInput.FollowUp, sport: TrainingDiscipline) -> Int? {
+            if follow.measure == .strength && sport != .strength { return nil }
+            if follow.measure == .running && sport != .running { return nil }
+            if sport == .strength {
+                let matches = sessions[follow.sessionID.lowercased()] ?? []
+                guard matches.count == 1, let session = matches.first, session.endedAt != nil else { return nil }
+                return ProspectiveCounts.utcDay(session.startedAt)
+            }
+            let matches = runs[follow.sessionID] ?? []
+            guard matches.count == 1, let run = matches.first, run.durationSeconds > 0 else { return nil }
+            return ProspectiveCounts.utcDay(run.startedAt)
+        }
     }
 
     var groups: [Group: Tally] = [:]
@@ -38,84 +72,68 @@ struct ProspectiveCounts {
         }
         let ids = input.decisions.map(\.id)
         guard Set(ids).count == ids.count else { throw Invalid.input }
-        let records = backup.sessions.compactMap(\.recommendationLog)
-            .filter { $0.version <= RecommendationLog.currentVersion }.flatMap(\.records)
-        let recordMap = Dictionary(grouping: records, by: \.id)
-        let sessions = Dictionary(grouping: backup.sessions, by: { $0.id.uuidString.lowercased() })
-        let runs = Dictionary(grouping: backup.garmin?.runs ?? [], by: \.id)
+        let sources = Sources(backup)
         var usedRecommendations: Set<UUID> = []
-        var eligible: [UUID: (ProspectiveInput.Decision, Int, Group)] = [:]
+        var eligible: [UUID: Offer] = [:]
         for decision in input.decisions {
-            guard let day = Self.day(decision.day), day >= start, day < stop else {
+            guard let day = Self.day(decision.day), day >= start, day < stop,
+                valid(decision, day: day, sources: sources, used: &usedRecommendations)
+            else {
                 excluded += 1
                 continue
             }
-            if decision.exposure == .nextSet {
-                guard decision.sport == .strength, let id = decision.recommendationID, let matches = recordMap[id], matches.count == 1,
-                    let record = matches.first, record.kind == RecommendationRecord.nextSetKind,
-                    record.policy == decision.policy, !record.sets.isEmpty,
-                    let action = record.sets.first?.action, action != RecommendationRecord.SetOutcome.withdrawn,
-                    Self.response(action) == decision.response, Self.utcDay(record.shownAt) == day,
-                    usedRecommendations.insert(id).inserted
-                else {
-                    excluded += 1
-                    continue
-                }
-            }
-            let group = Group(policy: decision.policy, sport: decision.sport, exposure: decision.exposure, window: (day - start) / 14 + 1)
-            eligible[decision.id] = (decision, day, group)
+            let group = Group(
+                policy: decision.policy, sport: decision.sport, exposure: decision.exposure,
+                window: (day - start) / 14 + 1
+            )
+            eligible[decision.id] = Offer(decision: decision, day: day, group: group)
             groups[group, default: Tally()].responses[decision.response, default: 0] += 1
             if decision.policy == nil { groups[group, default: Tally()].unknownPolicy += 1 }
         }
+        addFollowUps(input.followUps, eligible: eligible, sources: sources, stop: stop)
+    }
+
+    private func valid(
+        _ decision: ProspectiveInput.Decision, day: Int, sources: Sources, used: inout Set<UUID>
+    ) -> Bool {
+        guard decision.exposure == .nextSet else { return true }
+        guard decision.sport == .strength, let id = decision.recommendationID,
+            let matches = sources.records[id], matches.count == 1, let record = matches.first,
+            record.kind == RecommendationRecord.nextSetKind, record.policy == decision.policy,
+            let action = record.sets.first?.action, action != RecommendationRecord.SetOutcome.withdrawn,
+            Self.response(action) == decision.response, Self.utcDay(record.shownAt) == day
+        else { return false }
+        return used.insert(id).inserted
+    }
+
+    private mutating func addFollowUps(
+        _ followUps: [ProspectiveInput.FollowUp], eligible: [UUID: Offer], sources: Sources, stop: Int
+    ) {
         var matched: Set<UUID> = []
-        var matchedMeasures: [UUID: Set<ProspectiveInput.Measure>] = [:]
-        for follow in input.followUps {
-            guard let (decision, day, _) = eligible[follow.decisionID], let policy = decision.policy,
-                policy == follow.policy, follow.comparable, let followDay = Self.day(follow.day),
-                followDay > day, followDay < stop, !(matchedMeasures[decision.id] ?? []).contains(follow.measure)
+        var measures: [UUID: Set<ProspectiveInput.Measure>] = [:]
+        for follow in followUps {
+            guard let offer = eligible[follow.decisionID], let policy = offer.decision.policy,
+                policy == follow.policy, follow.comparable, let day = Self.day(follow.day),
+                day > offer.day, day < stop,
+                !(measures[follow.decisionID] ?? []).contains(follow.measure),
+                let sourceDay = sources.sourceDay(follow, sport: offer.decision.sport),
+                sourceDay > offer.day, sourceDay <= day
             else {
                 unmatchedFollowUps += 1
                 continue
             }
-            let key = follow.sessionID.lowercased()
-            let sourceDay: Int?
-            switch follow.measure {
-            case .strength:
-                let matches = sessions[key] ?? []
-                sourceDay = decision.sport == .strength && matches.count == 1
-                    ? matches.first.flatMap { $0.endedAt == nil ? nil : Self.utcDay($0.startedAt) } : nil
-            case .running:
-                let matches = runs[follow.sessionID] ?? []
-                sourceDay = decision.sport == .running && matches.count == 1
-                    ? matches.first.flatMap { $0.durationSeconds > 0 ? Self.utcDay($0.startedAt) : nil } : nil
-            case .recovery:
-                // The linked session identifies the bout; paired same-device nights are attested locally.
-                if decision.sport == .strength {
-                    let matches = sessions[key] ?? []
-                    sourceDay = matches.count == 1
-                        ? matches.first.flatMap { $0.endedAt == nil ? nil : Self.utcDay($0.startedAt) } : nil
-                } else {
-                    let matches = runs[follow.sessionID] ?? []
-                    sourceDay = matches.count == 1
-                        ? matches.first.flatMap { $0.durationSeconds > 0 ? Self.utcDay($0.startedAt) : nil } : nil
-                }
-            }
-            guard let sourceDay, sourceDay > day, sourceDay <= followDay else {
-                unmatchedFollowUps += 1
-                continue
-            }
-            let group = Group(policy: decision.policy, sport: decision.sport, exposure: decision.exposure, window: (day - start) / 14 + 1)
+            let group = offer.group
             groups[group, default: Tally()].matched[follow.measure, default: 0] += 1
             if let change = follow.change {
                 groups[group, default: Tally()].changes[follow.measure, default: [:]][change, default: 0] += 1
             } else {
                 groups[group, default: Tally()].missingChange[follow.measure, default: 0] += 1
             }
-            matched.insert(decision.id)
-            matchedMeasures[decision.id, default: []].insert(follow.measure)
+            matched.insert(follow.decisionID)
+            measures[follow.decisionID, default: []].insert(follow.measure)
         }
-        for (id, (_, _, group)) in eligible where !matched.contains(id) {
-            groups[group, default: Tally()].unavailable += 1
+        for (id, offer) in eligible where !matched.contains(id) {
+            groups[offer.group, default: Tally()].unavailable += 1
         }
     }
 
@@ -133,10 +151,10 @@ struct ProspectiveCounts {
         let parts = text.split(separator: "-", omittingEmptySubsequences: false)
         guard parts.count == 3, parts[0].count == 4, parts[1].count == 2, parts[2].count == 2,
             let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]),
-            (1900...9999).contains(year)
+            (1900...9999).contains(year), let zone = TimeZone(secondsFromGMT: 0)
         else { return nil }
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        calendar.timeZone = zone
         let components = DateComponents(year: year, month: month, day: day)
         guard let date = calendar.date(from: components) else { return nil }
         let actual = calendar.dateComponents([.year, .month, .day], from: date)

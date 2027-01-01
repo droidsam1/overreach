@@ -27,7 +27,7 @@ struct ProspectiveInput: Codable {
         /// The registered comparison conditions were checked locally.
         var comparable: Bool
         /// Direction of the prespecified local measure, if actually observed.
-        var change: Change? = nil
+        var change: Change?
     }
     var consent: Bool
     var start: String

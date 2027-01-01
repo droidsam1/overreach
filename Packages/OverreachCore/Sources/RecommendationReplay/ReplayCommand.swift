@@ -4,7 +4,8 @@ import Foundation
 @main
 enum ReplayCommand {
     static let usage =
-        "Usage: recommendation-replay BACKUP.json [--muscle-balance OUTPUT.csv] [--circadian OUTPUT.csv] [--prospective PROTOCOL.json]"
+        "Usage: recommendation-replay BACKUP.json [--muscle-balance OUTPUT.csv]"
+        + " [--circadian OUTPUT.csv] [--prospective PROTOCOL.json]"
 
     struct Failure: Error, Equatable {
         let message: String
