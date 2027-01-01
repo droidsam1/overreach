@@ -31,6 +31,29 @@ struct VolumeTrialPlannerTests {
                                    delta: delta, weeks: weeks, today: start, calendar: calendar)
     }
 
+    @Test func rejectsPreviewWhenPartialHistoryChangesTheLoggedTargetCount() {
+        let (original, block) = fixture()
+        let routine = Routine(id: original.id, name: original.name, exerciseIDs: original.exerciseIDs)
+        var settings = ProgressionSettings(scheme: .linearLoad(sets: 3, reps: 8, targetRPE: 8), incrementKg: 2.5)
+        settings.requiresLoggedEffort = true
+        let date = start.startDate(in: calendar)
+        let session = StrengthSession(name: "Partial", startedAt: date, endedAt: date.addingTimeInterval(60), entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: [
+                WorkoutSet(weightKg: 50, reps: 8), WorkoutSet(weightKg: 50, reps: 8),
+            ]),
+        ])
+        let target = RoutineExerciseTargets.resolve(
+            exercise, sessions: [session], stored: settings, context: .init(routine: routine, focus: routine.focus)
+        )
+        #expect(target.sets.count == 2)
+        let proposed = VolumeTrialPlanner.preview(
+            block: block, routines: [routine], exercises: [exercise.id: exercise, other.id: other], settings: [exercise.id: settings],
+            maintenance: nil, routineID: routine.id, exerciseID: exercise.id, delta: 1, weeks: 2...3,
+            today: start, calendar: calendar, sessions: [session]
+        )
+        #expect(proposed == nil)
+    }
+
     @Test(arguments: [-1, 1]) func targetsAndRollback(delta: Int) throws {
         let (routine, block) = fixture()
         let proposed = try #require(preview(block, routine, delta: delta))
