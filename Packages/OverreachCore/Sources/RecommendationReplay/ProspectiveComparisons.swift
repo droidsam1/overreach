@@ -2,6 +2,27 @@ import Domain
 import Foundation
 
 extension ProspectiveCounts {
+    func candidate(
+        _ follow: ProspectiveInput.FollowUp, eligible: [UUID: Offer], sources: Sources, stop: Int
+    ) -> Bool {
+        guard follow.comparable, let offer = eligible[follow.decisionID], offer.decision.policy == follow.policy,
+            expectedMeasures(offer).contains(follow.measure), let context = follow.context, context.confirmed,
+            context.nextSessionID == follow.sessionID, context.baselineSessionID != follow.sessionID,
+            let day = Self.day(follow.day), day >= offer.day, day < stop,
+            let end = sources.sessionEnd(follow.sessionID, sport: offer.decision.sport), Self.utcDay(end) <= day,
+            validContext(context, offer: offer, sources: sources),
+            follow.measure != .recovery || sources.recoveryValid(context, sport: offer.decision.sport),
+            follow.measure != .recovery || sources.recoveryObserved(context, by: day),
+            let baseline = sources.sessionDay(context.baselineSessionID, sport: offer.decision.sport),
+            baseline <= offer.day,
+            let sourceDay = sources.sourceDay(follow, sport: offer.decision.sport),
+            sources.isNext(context, sport: offer.decision.sport),
+            occursAfterOffer(offer, session: context.nextSessionID, sourceDay: sourceDay, sources: sources),
+            sources.observedChange(context, measure: follow.measure, recordID: offer.decision.recommendationID) != nil
+        else { return false }
+        return true
+    }
+
     mutating func recordRoutineChange(_ follow: ProspectiveInput.FollowUp, change: ProspectiveInput.Change) {
         guard let (key, automatic) = routineLinks[follow.decisionID] else { return }
         routineTallies[key, default: [:]][automatic, default: Tally()]

@@ -288,17 +288,6 @@ struct ProspectiveCounts {
         addMissingMeasures(eligible, matchedMeasures: measures)
     }
 
-    private func candidate(
-        _ follow: ProspectiveInput.FollowUp, eligible: [UUID: Offer], sources: Sources, stop: Int
-    ) -> Bool {
-        guard let offer = eligible[follow.decisionID], offer.decision.policy == follow.policy,
-            let context = follow.context, let day = Self.day(follow.day), day < stop,
-            let end = sources.sessionEnd(follow.sessionID, sport: offer.decision.sport),
-            Self.utcDay(end) <= day
-        else { return false }
-        return validContext(context, offer: offer, sources: sources)
-    }
-
     private mutating func addMissingMeasures(
         _ eligible: [UUID: Offer], matchedMeasures: [UUID: Set<ProspectiveInput.Measure>]
     ) {
@@ -311,7 +300,7 @@ struct ProspectiveCounts {
         }
     }
 
-    private func expectedMeasures(_ offer: Offer) -> Set<ProspectiveInput.Measure> {
+    func expectedMeasures(_ offer: Offer) -> Set<ProspectiveInput.Measure> {
         let defaults: [ProspectiveInput.Measure] = offer.decision.sport == .strength
             ? [.strength, .strengthRPE] : [.running]
         return Set(offer.decision.measures ?? defaults)
