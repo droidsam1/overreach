@@ -34,7 +34,7 @@ extension ProspectiveCounts {
         return firstExercise != secondExercise
     }
 
-    mutating func addWork(_ record: RecommendationRecord, group: Group, sources: Sources) {
+    mutating func addWork(_ record: RecommendationRecord, group: Group, sources: Sources, stop: Int) {
         let sets = sources.owningSets(record)
         for outcome in record.sets where outcome.action != RecommendationRecord.SetOutcome.withdrawn {
             var group = group
@@ -44,7 +44,8 @@ extension ProspectiveCounts {
                                       RecommendationRecord.SetOutcome.dismissed].contains(outcome.action) {
                 groups[group, default: Tally()].overrides += 1
             }
-            if sets[outcome.setID]?.count == 1, sets[outcome.setID]?.first?.completedAt != nil {
+            if sets[outcome.setID]?.count == 1, let completed = sets[outcome.setID]?.first?.completedAt,
+                Self.utcDay(completed) < stop {
                 groups[group, default: Tally()].linkedWork += 1
                 if let set = sets[outcome.setID]?.first {
                     addFollowed(set, outcome: outcome, proposed: record.proposed, group: group)

@@ -116,5 +116,22 @@ extension RecommendationReplayTests {
                 decisions: decisions, followUps: ordered)
             #expect(try ProspectiveCounts(input: input, backup: backup).unmatchedFollowUps == 0)
         }
+        var late = follow[0]
+        late.day = "2026-01-03"
+        var stopped = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: "2026-01-03",
+            decisions: decisions, followUps: follow + [late])
+        var crossing = next
+        crossing.endedAt = day.addingTimeInterval(2 * 86_400 + 60)
+        let crossingBackup = BackupDocument(createdAt: day, sessions: [baseline, crossing])
+        let crossingCounts = try ProspectiveCounts(input: stopped, backup: crossingBackup)
+        #expect(crossingCounts.groups.values.reduce(0) { $0 + ($1.matched[.strength] ?? 0) } == 0)
+        let counts = try ProspectiveCounts(input: stopped, backup: backup)
+        #expect(counts.unmatchedFollowUps == 1)
+        #expect(counts.groups.values.reduce(0) { $0 + ($1.matched[.strength] ?? 0) } == 2)
+        baseline.entries[0].sets[0].completedAt = day.addingTimeInterval(2 * 86_400)
+        stopped.followUps = []
+        let lateWork = BackupDocument(createdAt: day, sessions: [baseline, next])
+        let work = try ProspectiveCounts(input: stopped, backup: lateWork)
+        #expect(work.groups.values.reduce(0) { $0 + $1.linkedWork } == 1)
     }
 }

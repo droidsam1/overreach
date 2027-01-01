@@ -149,7 +149,7 @@ struct ProspectiveCounts {
             groups[group, default: Tally()].responses[decision.response, default: 0] += 1
             if decision.exposure == .nextSet, let record {
                 if record.sets.first?.wasApplied == true { groups[group, default: Tally()].appliedOffers += 1 }
-                addWork(record, group: group, sources: sources)
+                addWork(record, group: group, sources: sources, stop: stop)
             }
             if decision.policy == nil { groups[group, default: Tally()].unknownPolicy += 1 }
         }
@@ -241,11 +241,7 @@ struct ProspectiveCounts {
         _ followUps: [ProspectiveInput.FollowUp], eligible: [UUID: Offer], sources: Sources, stop: Int
     ) {
         var measures: [UUID: Set<ProspectiveInput.Measure>] = [:]
-        let candidates = followUps.filter { follow in
-            guard let offer = eligible[follow.decisionID], offer.decision.policy == follow.policy,
-                let context = follow.context else { return false }
-            return validContext(context, offer: offer, sources: sources)
-        }
+        let candidates = followUps.filter { candidate($0, eligible: eligible, sources: sources, stop: stop) }
         let byDecision = Dictionary(grouping: candidates, by: \.decisionID)
         let bySession = Dictionary(grouping: candidates, by: { $0.sessionID.lowercased() })
         let byComparison = Dictionary(grouping: candidates.compactMap { follow in
@@ -258,7 +254,8 @@ struct ProspectiveCounts {
             let sameComparison = (follow.context.flatMap { byComparison[$0.comparisonID] } ?? []).allSatisfy {
                 $0.1.decisionID == follow.decisionID && $0.1.sessionID.lowercased() == follow.sessionID.lowercased()
             }
-            guard byDecision[follow.decisionID]?.filter({ $0.measure == follow.measure }).count == 1,
+            guard candidate(follow, eligible: eligible, sources: sources, stop: stop),
+                byDecision[follow.decisionID]?.filter({ $0.measure == follow.measure }).count == 1,
                 sameSession, sameComparison,
                 let offer = eligible[follow.decisionID], let policy = offer.decision.policy,
                 expectedMeasures(offer).contains(follow.measure),
@@ -289,6 +286,17 @@ struct ProspectiveCounts {
             measures[follow.decisionID, default: []].insert(follow.measure)
         }
         addMissingMeasures(eligible, matchedMeasures: measures)
+    }
+
+    private func candidate(
+        _ follow: ProspectiveInput.FollowUp, eligible: [UUID: Offer], sources: Sources, stop: Int
+    ) -> Bool {
+        guard let offer = eligible[follow.decisionID], offer.decision.policy == follow.policy,
+            let context = follow.context, let day = Self.day(follow.day), day < stop,
+            let end = sources.sessionEnd(follow.sessionID, sport: offer.decision.sport),
+            Self.utcDay(end) <= day
+        else { return false }
+        return validContext(context, offer: offer, sources: sources)
     }
 
     private mutating func addMissingMeasures(
