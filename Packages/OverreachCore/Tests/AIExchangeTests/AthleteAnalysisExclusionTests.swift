@@ -61,6 +61,14 @@ struct AthleteAnalysisExclusionTests {
         #expect(summary.excludedSessions == [.init(reason: "markedNotCounting", sessions: 1)])
     }
 
+    @Test func changedExecutionIsExcludedOnlyWhenNoStandardSiblingCounts() throws {
+        let changed = WorkoutSet(weightKg: 120, reps: 5, differentExecutionStandard: true)
+        let result = try summary([[entry([changed])], [entry([changed, heavy])]])
+        #expect(result.exposures == 1)
+        #expect(result.workingSets == 3)
+        #expect(result.excludedSessions == [.init(reason: "differentExecutionStandard", sessions: 1)])
+    }
+
     @Test func omitsTheFieldWhenNothingIsExcluded() throws {
         #expect(try summary([[entry([heavy])]]).excludedSessions == nil)
     }

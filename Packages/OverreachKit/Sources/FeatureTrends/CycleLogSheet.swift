@@ -7,6 +7,7 @@ import TrendsPresentation
 struct CycleLogSheet: View {
     @State private var model: CycleLogModel
     @State private var confirmsDelete = false
+    @State private var confirmsDeleteAll = false
     @Environment(\.dismiss) private var dismiss
     private let onSaved: () -> Void
 
@@ -24,11 +25,15 @@ struct CycleLogSheet: View {
                         if !model.isLoaded { Button("Try again") { Task { await model.load() } } }
                     }
                 }
+                if let dayText = model.dayText {
+                    Section { Text(dayText).font(.headline) }
+                }
                 if model.isLoaded {
                     flowSection
                     symptomSection
                     moreSection
                     if model.canDelete { deleteSection }
+                    deleteAllSection
                 }
             }
             .navigationTitle("Cycle log")
@@ -82,25 +87,36 @@ struct CycleLogSheet: View {
     private var moreSection: some View {
         @Bindable var model = model
         return Section {
-            DisclosureGroup("LH test") {
+            DisclosureGroup {
                 CycleChips(
                     options: model.lhTestOptions.map { ($0.value, $0.name) },
                     isSelected: { model.lhTest == $0 },
                     select: { model.lhTest = model.lhTest == $0 ? nil : $0 }
                 )
+            } label: {
+                disclosureLabel("LH test")
             }
-            DisclosureGroup("Heavy bleeding signs and pain") {
+            DisclosureGroup {
                 ForEach(model.signOptions) { option in
                     Toggle(option.name, isOn: Binding(
                         get: { model.isSelected(option.value) },
                         set: { model.setSign(option.value, isSelected: $0) }
                     ))
                 }
+            } label: {
+                disclosureLabel("Heavy bleeding signs and pain")
             }
-            DisclosureGroup("Notes") {
+            DisclosureGroup {
                 TextField("Notes", text: $model.note, axis: .vertical)
+            } label: {
+                disclosureLabel("Notes")
             }
         }
+    }
+
+    /// Disclosure labels centre their wrapped lines unless told otherwise.
+    private func disclosureLabel(_ title: LocalizedStringKey) -> some View {
+        Text(title).multilineTextAlignment(.leading)
     }
 
     private var deleteSection: some View {
@@ -110,6 +126,25 @@ struct CycleLogSheet: View {
                     "Delete this day's log?", isPresented: $confirmsDelete, titleVisibility: .visible
                 ) {
                     Button("Delete", role: .destructive) { finish { await model.delete() } }
+                }
+        }
+    }
+
+    private var deleteAllSection: some View {
+        Section {
+            Button("Delete all cycle data", role: .destructive) { confirmsDeleteAll = true }
+                .disabled(!model.canDeleteAll)
+                .confirmationDialog(
+                    "Delete all cycle data?", isPresented: $confirmsDeleteAll, titleVisibility: .visible
+                ) {
+                    Button("Delete all", role: .destructive) { finish { await model.deleteAll() } }
+                } message: {
+                    Text(
+                        """
+                        Every day of your cycle log in Overreach is deleted. Apple Health, your settings and existing \
+                        backups are not changed.
+                        """
+                    )
                 }
         }
     }

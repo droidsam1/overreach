@@ -47,7 +47,10 @@ actor CycleLogStore: CycleLogRepository {
         stored[day] = nil
     }
 
-    func deleteAllCycleLogs() async throws { stored = [:] }
+    func deleteAllCycleLogs() async throws {
+        if failsWrites { throw CycleTestFailure() }
+        stored = [:]
+    }
 }
 
 struct CycleProfileStore: ProfileRepository {

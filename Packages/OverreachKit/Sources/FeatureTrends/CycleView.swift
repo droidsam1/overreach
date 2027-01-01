@@ -46,6 +46,29 @@ struct CycleView: View {
         CycleMainCard(screen: screen, dayText: model.summary)
         logButton(screen)
         CycleNotes(title: screen.discussionTitle, notes: screen.discussion, tone: .caution)
+        if let guide = model.phaseGuideModel() {
+            NavigationLink {
+                CyclePhaseGuideView(model: guide)
+            } label: {
+                NavigationCardRow(title: "This phase", symbolName: "text.book.closed")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("cycle.phase")
+        }
+        NavigationLink {
+            CycleCalendarView(model: model.calendarModel())
+        } label: {
+            NavigationCardRow(title: "Calendar", symbolName: Symbols.history)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("cycle.calendar")
+        NavigationLink {
+            CycleHistoryView(model: model.historyModel(), calendarModel: model.calendarModel(month:))
+        } label: {
+            NavigationCardRow(title: "Cycle history", symbolName: "chart.bar")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("cycle.history")
         VStack(alignment: .leading, spacing: Spacing.xSmall) {
             Text(model.contraceptionWarning)
             Text(model.disclaimer)
@@ -81,6 +104,7 @@ private struct CycleMainCard: View {
                 if let dayText {
                     Text(dayText).font(.title2.weight(.heavy)).accessibilityAddTraits(.isHeader)
                 }
+                if let fertile = screen.fertile { CycleFertilityNote(fertile: fertile) }
                 if let phase = screen.phase {
                     Text(phase.name).font(.headline)
                     Text(phase.method).font(.footnote).foregroundStyle(.secondary)

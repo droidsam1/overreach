@@ -133,7 +133,8 @@ struct AthleteAnalysisRecords {
                             id: UUID.stable("\(key):\(index):\(setIndex)"),
                             kind: set.kind.flatMap(SetKind.init(rawValue:)) ?? .working,
                             weightKg: set.weightKg, reps: set.reps, rpe: set.rpe,
-                            durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters
+                            durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters,
+                            differentExecutionStandard: set.differentExecutionStandard
                         )
                     },
                     countsForProgression: entry.countsForProgression ?? true

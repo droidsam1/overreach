@@ -74,7 +74,7 @@ public final class HistoryCalendarModel {
         self.format = format
         self.clock = clock
         self.runChoices = runChoices
-        month = Self.firstDay(of: CalendarDay(clock(), calendar: calendar))
+        month = MonthGrid.firstDay(of: CalendarDay(clock(), calendar: calendar))
     }
 
     // MARK: Screen state
@@ -83,33 +83,24 @@ public final class HistoryCalendarModel {
 
     /// "November 2026"
     public var monthTitle: String {
-        let style = Date.FormatStyle(
-            locale: format.locale, calendar: calendar, timeZone: calendar.timeZone, capitalizationContext: .standalone
-        )
-        return month.startDate(in: calendar).formatted(style.month(.wide).year())
+        MonthGrid.title(of: month, calendar: calendar, locale: format.locale)
     }
 
-    public var isShowingCurrentMonth: Bool { month == Self.firstDay(of: today) }
+    public var isShowingCurrentMonth: Bool { month == MonthGrid.firstDay(of: today) }
     /// Nothing is recorded ahead of today, so the grid stops at the current month.
-    public var canShowNextMonth: Bool { month < Self.firstDay(of: today) }
+    public var canShowNextMonth: Bool { month < MonthGrid.firstDay(of: today) }
 
     /// Monday first.
     public var weekdays: [CalendarWeekday] {
-        var localized = calendar
-        localized.locale = format.locale
-        let symbols = localized.veryShortStandaloneWeekdaySymbols
-        let names = localized.standaloneWeekdaySymbols
-        // Calendar lists Sunday first.
-        return (0..<7).map { index in
-            let weekday = (index + 1) % 7
-            return CalendarWeekday(id: index, symbol: symbols[weekday], name: names[weekday])
+        MonthGrid.weekdays(calendar: calendar, locale: format.locale).enumerated().map {
+            CalendarWeekday(id: $0.offset, symbol: $0.element.symbol, name: $0.element.name)
         }
     }
 
     /// The month grid, a multiple of 7 cells: blanks before the 1st (Monday first) and after the last day.
     public var cells: [CalendarDayCell] {
         let days = daysOfMonth
-        let leading = Self.mondayIndex(of: month, calendar: calendar)
+        let leading = MonthGrid.mondayIndex(of: month, calendar: calendar)
         let trailing = (7 - (leading + days.count) % 7) % 7
         let average = averageSteps
         let today = today
@@ -254,24 +245,24 @@ public final class HistoryCalendarModel {
 
     public func showPreviousMonth() async {
         selectedDay = nil
-        await load(month: month.adding(months: -1, calendar: calendar))
+        await load(month: MonthGrid.month(month, adding: -1, calendar: calendar))
     }
 
     public func showNextMonth() async {
         guard canShowNextMonth else { return }
         selectedDay = nil
-        await load(month: month.adding(months: 1, calendar: calendar))
+        await load(month: MonthGrid.month(month, adding: 1, calendar: calendar))
     }
 
     /// Back to the current month, with today selected.
     public func showToday() async {
         selectedDay = today
-        await load(month: Self.firstDay(of: today))
+        await load(month: MonthGrid.firstDay(of: today))
     }
 
     /// Selects a day of the shown month; selecting it again clears the selection.
     public func select(_ day: CalendarDay?) {
-        guard let day, Self.firstDay(of: day) == month else {
+        guard let day, MonthGrid.firstDay(of: day) == month else {
             selectedDay = nil
             return
         }
@@ -281,7 +272,7 @@ public final class HistoryCalendarModel {
     /// Keeps the grid in line with an edited session.
     func didSave(_ session: StrengthSession) {
         sessions.removeAll { $0.id == session.id }
-        guard Self.firstDay(of: CalendarDay(session.startedAt, calendar: calendar)) == month else { return }
+        guard MonthGrid.firstDay(of: CalendarDay(session.startedAt, calendar: calendar)) == month else { return }
         sessions.append(session)
         sessions.sort { $0.startedAt < $1.startedAt }
     }
@@ -315,7 +306,7 @@ public final class HistoryCalendarModel {
         }
 
         let start = requested.startDate(in: calendar)
-        let next = requested.adding(months: 1, calendar: calendar)
+        let next = MonthGrid.month(requested, adding: 1, calendar: calendar)
         let end = next.startDate(in: calendar)
         let range = requested...next.adding(days: -1, calendar: calendar)
         // Match copies on opposite sides of midnight before filtering by the preferred record's start.
@@ -385,16 +376,6 @@ public final class HistoryCalendarModel {
         )
     }
 
-    static func firstDay(of day: CalendarDay) -> CalendarDay {
-        CalendarDay(year: day.year, month: day.month, day: 1)
-    }
-
-    /// 0 for Monday … 6 for Sunday.
-    static func mondayIndex(of day: CalendarDay, calendar: Calendar) -> Int {
-        let weekday = calendar.component(.weekday, from: day.startDate(in: calendar))  // 1 = Sunday
-        return (weekday + 5) % 7
-    }
-
     /// Steps against the average day, capped at 1.
     static func fraction(steps: Int, average: Double?) -> Double {
         guard let average, average > 0 else { return 0 }
@@ -407,7 +388,7 @@ public final class HistoryCalendarModel {
     }
 
     private func isInMonth(_ date: Date) -> Bool {
-        Self.firstDay(of: CalendarDay(date, calendar: calendar)) == month
+        MonthGrid.firstDay(of: CalendarDay(date, calendar: calendar)) == month
     }
 
     func updateRunChoices(_ choices: [RunMatchPair: RunMatchChoice]) {

@@ -30,6 +30,8 @@ public final class CycleLogModel: Identifiable {
     }
 
     public let day: CalendarDay
+    /// The date, when the sheet is not necessarily about today.
+    public let dayText: String?
     public var flow: LoggedFlow? {
         didSet {
             if !offersPeriodStart { isPeriodStart = false }
@@ -54,8 +56,9 @@ public final class CycleLogModel: Identifiable {
 
     private let logs: any CycleLogRepository
 
-    public init(day: CalendarDay, logs: any CycleLogRepository) {
+    public init(day: CalendarDay, logs: any CycleLogRepository, dayText: String? = nil) {
         self.day = day
+        self.dayText = dayText
         self.logs = logs
     }
 
@@ -64,6 +67,8 @@ public final class CycleLogModel: Identifiable {
     /// Taking back every stored answer is a change too.
     public var canSave: Bool { isLoaded && !isSaving && (hasAnswer || hasStoredLog) }
     public var canDelete: Bool { isLoaded && !isSaving && hasStoredLog }
+    /// Other days can have logs, so an empty day offers it too.
+    public var canDeleteAll: Bool { isLoaded && !isSaving }
 
     private var hasAnswer: Bool {
         flow != nil || isPeriodStart || symptoms != CycleSymptoms() || lhTest != nil || !bleedingSigns.isEmpty
@@ -145,6 +150,23 @@ public final class CycleLogModel: Identifiable {
         } catch {
             (flow, isPeriodStart, symptoms, lhTest, bleedingSigns, note) = draft
             errorMessage = L10n.text("Could not delete this day's cycle log. Try again.")
+            return false
+        }
+    }
+
+    /// Deletes the logs of every day, whoever wrote them, and nothing else. The view confirms first.
+    public func deleteAll() async -> Bool {
+        guard canDeleteAll else { return false }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            try await logs.deleteAllCycleLogs()
+            clear()
+            hasStoredLog = false
+            errorMessage = nil
+            return true
+        } catch {
+            errorMessage = L10n.text("Could not delete your cycle data. Try again.")
             return false
         }
     }

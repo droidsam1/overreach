@@ -33,6 +33,7 @@ public final class HistoryModel {
     private let profiles: (any ProfileRepository)?
     private var rotationAdjustments: [RotationAdjustment] = []
     private let progression: (any ProgressionSettingsRepository)?
+    private let cycleLogs: (any CycleLogRepository)?
     private let recordedStrength: (any RecordedStrengthSource)?
     let activitySources: [any ActivitySource]
     private let companionAnswers: DogWalkAnswers
@@ -43,7 +44,7 @@ public final class HistoryModel {
     private var cardioLines: [CardioActivitySummary] = []
     private let runSources: [any MetricsSource]
     private let runWeather: @Sendable (RunActivity) async -> WeatherHour?
-    private let weatherProvider: @Sendable () async -> WeatherProvider
+    let weatherProvider: @Sendable () async -> WeatherProvider
     private var format: Format
     private let clock: @Sendable () -> Date
     private var effortScale = EffortScale.rpe
@@ -70,7 +71,7 @@ public final class HistoryModel {
         backup: (any BackupService)? = nil,
         health: (any HealthWorkoutWriter)? = nil,
         profiles: (any ProfileRepository)? = nil,
-        progression: (any ProgressionSettingsRepository)? = nil,
+        progression: (any ProgressionSettingsRepository)? = nil, cycleLogs: (any CycleLogRepository)? = nil,
         runSources: [any MetricsSource] = [],
         runWeather: @escaping @Sendable (RunActivity) async -> WeatherHour? = { _ in nil },
         weatherProvider: @escaping @Sendable () async -> WeatherProvider = { .openWeatherOneCall },
@@ -95,6 +96,7 @@ public final class HistoryModel {
         self.health = health
         self.profiles = profiles
         self.progression = progression
+        self.cycleLogs = cycleLogs
         self.recordedStrength = recordedStrength
         self.activitySources = activitySources
         self.companionAnswers = companionAnswers ?? DogWalkAnswers()
@@ -112,15 +114,6 @@ public final class HistoryModel {
             workouts: workouts, activitySources: activitySources, runSources: runSources,
             calendar: calendar, format: format, runChoices: runChoices, diagnostics: diagnostics, clock: clock
         )
-    }
-
-    /// The credit line for the weather shown on a run, naming the active provider.
-    public func weatherAttribution() async -> String {
-        await weatherProvider().attributionTitle
-    }
-
-    public func weatherAttributionURL() async -> URL? {
-        await weatherProvider().attributionURL
     }
 
     public func weatherDetails(for run: HistoryRunActivity) async -> [HistoryMetric] {
@@ -428,7 +421,9 @@ public final class HistoryModel {
         } else {
             routine = nil
         }
-        let goal = try? await profiles?.profile().goal
+        let profile = try? await profiles?.profile()
+        let goal = profile?.goal
+        let symptomDays = await cycleLogs?.symptomDays(for: profile, through: CalendarDay(session.startedAt)) ?? []
         let start = session.startedAt.addingTimeInterval(-ProgressionTargets.historyWindow)
         let history: [StrengthSession]
         do {
@@ -439,7 +434,7 @@ public final class HistoryModel {
         }
         let review = SessionReviewer.review(
             session, history: history, exercises: catalog, settings: settings, routine: routine,
-            weightUnit: format.weightUnit, goal: goal
+            weightUnit: format.weightUnit, goal: goal, symptomDays: symptomDays
         )
         report = SessionReport(
             review: review, effortScale: effortScale, format: format, goal: goal, routine: routine, settings: settings

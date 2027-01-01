@@ -159,7 +159,7 @@ Fertile window (`cycle-fertile-window`), only from a positive LH test (P = first
   length except those answered `missedLog`; positives on more than 3 days of the cycle, or a positive after a
   negative that followed a positive; mode not `naturalCycle` or paused.
   In the last two LH cases (more than 3 days, positive after negative) move no boundary and show the PCOS and perimenopause note.
-- Always with: estimate, not medical advice, not contraception; earlier days may also have been fertile; days
+- Always with: estimate, not medical advice, not contraception; other days, before or after, may also be fertile; days
   outside are not safe. Never "safe days", never from dates or temperature.
 
 Temperature (`cycle-retrospective-ovulation`, heuristic): rise on the first of 3 consecutive nights each above the
@@ -260,10 +260,10 @@ estimated `CyclePhase` selects: `menstrual` Period, `follicular` Before ovulatio
 
 | Phase | Text | Level |
 | --- | --- | --- |
-| Period | Some people have cramps, tiredness or heavy legs; others notice nothing. Train by how you feel. | moderate (symptoms) |
+| Period | Some people have cramps, tiredness or heavy legs; others notice nothing. Train by how you feel. | limited |
 | Before ovulation | On average, strength and endurance differ little or not at all from other phases. | limited |
 | Around ovulation | A date estimate cannot tell when ovulation happens. No training change is supported. | limited |
-| Early luteal | Temperature and breathing rate can be a bit higher. The same effort may feel warmer in the heat. | limited |
+| Early luteal | Temperature and breathing can be a bit higher. The same effort may feel warmer in the heat. | limited |
 | Days before the period | Some people notice bloating, mood changes or tiredness. Nothing says you will have a bad day. | limited |
 
 | Outcome row | Text | Level |
@@ -298,6 +298,8 @@ its pair matching, 90-day window or same-phase rule.
 
 1. One contrast per complete cycle: mean in window − mean outside, of adjusted values. A cycle without both sides
    is skipped.
+   For patterns, an older cycle length is compared with its neighbours in a 6-length window, up to 3 before it and
+   the rest after (the missed-log rule of S5).
 2. Adjustment before contrasting: least squares of the value, without the window label, on training-block week (or
    whole weeks since the last detected deload, capped at 8), summed session-RPE load of the previous 7 days
    (`Workload`), previous night's sleep (not for sleep), linear day index and, for runs, temperature. Use the residuals. No result if the window label's variance inflation factor on those terms is > 5.

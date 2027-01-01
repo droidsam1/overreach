@@ -43,10 +43,12 @@ extension WorkoutModel {
             from: now.addingTimeInterval(-Self.historyWindow), to: now
         )) ?? []
         let settings = (try? await progression.allProgressionSettings()) ?? [:]
-        let goal = try? await profiles?.profile().goal
+        let profile = try? await profiles?.profile()
+        let goal = profile?.goal
+        let symptomDays = await cycleLogs?.symptomDays(for: profile, through: CalendarDay(now)) ?? []
         let review = SessionReviewer.review(
             session, targets: targets, history: history, exercises: catalog, settings: settings,
-            routine: sessionRoutine, weightUnit: weightUnit, goal: goal
+            routine: sessionRoutine, weightUnit: weightUnit, goal: goal, symptomDays: symptomDays
         )
         return SessionReport(
             review: review, effortScale: effortScale, format: format, goal: goal,
@@ -109,6 +111,7 @@ extension WorkoutModel {
         sessionRoutine = pendingDraft.routine
         rotationRPECap = pendingDraft.rotationRPECap
         rotationCap = pendingDraft.rotationCap
+        cycleOption = pendingDraft.cycleOption
         usesLightLoad = pendingDraft.usesLightLoad ?? false
         workoutDose = pendingDraft.dose
         setsBeforeShortening = pendingDraft.setsBeforeShortening
@@ -148,7 +151,7 @@ extension WorkoutModel {
             startsFromRotationHistory: startsFromRotationHistory ? true : nil,
             rotationCap: rotationCap, autoAdjustPendingSets: autoAdjustPendingSets, dose: workoutDose,
             setsBeforeShortening: setsBeforeShortening, pairs: pairs, pairNotice: pairNotice,
-            recommendationLog: recommendationLog
+            recommendationLog: recommendationLog, cycleOption: cycleOption
         )
     }
 

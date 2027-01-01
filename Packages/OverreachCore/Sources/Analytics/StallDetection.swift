@@ -62,17 +62,23 @@ public enum StallDetection {
         settings: ProgressionSettings,
         weeklyFractionalSets: Double? = nil,
         allowsSetIncrease: Bool = true,
-        thresholds: Thresholds = Thresholds()
+        thresholds: Thresholds = Thresholds(),
+        symptomDays: Set<CalendarDay> = [], calendar: Calendar = .current
     ) -> ExerciseStatus {
         assessment(history: history, settings: settings, weeklyFractionalSets: weeklyFractionalSets,
-                   allowsSetIncrease: allowsSetIncrease, thresholds: thresholds).status
+                   allowsSetIncrease: allowsSetIncrease, thresholds: thresholds,
+                   symptomDays: symptomDays, calendar: calendar).status
     }
 
     static func assessment(
         history: [ExerciseExposure], settings: ProgressionSettings, weeklyFractionalSets: Double? = nil,
-        allowsSetIncrease: Bool = true, thresholds: Thresholds = Thresholds()
+        allowsSetIncrease: Bool = true, thresholds: Thresholds = Thresholds(),
+        symptomDays: Set<CalendarDay> = [], calendar: Calendar = .current
     ) -> (status: ExerciseStatus, facts: StallFacts?) {
-        guard let facts = facts(history: history, settings: settings, thresholds: thresholds) else {
+        guard let facts = facts(
+            history: history, settings: settings, thresholds: thresholds,
+            symptomDays: symptomDays, calendar: calendar
+        ) else {
             return (.notEnoughData, nil)
         }
         let canAskAboutIncrement = history.suffix(facts.recentSessions).allSatisfy { $0.adjustedTargets.isEmpty }
@@ -113,7 +119,8 @@ public enum StallDetection {
 
     /// The numbers behind the status, to explain it; `nil` without enough history.
     public static func facts(
-        history: [ExerciseExposure], settings: ProgressionSettings, thresholds: Thresholds = Thresholds()
+        history: [ExerciseExposure], settings: ProgressionSettings, thresholds: Thresholds = Thresholds(),
+        symptomDays: Set<CalendarDay> = [], calendar: Calendar = .current
     ) -> StallFacts? {
         let recentCount = max(1, thresholds.recentExposures)
         guard history.count > recentCount else { return nil }
@@ -130,24 +137,59 @@ public enum StallDetection {
         var lastShortfall: Int?
         for index in recentStart..<history.count {
             let exposure = history[index]
+            // A missed target on a day with symptoms says nothing about the lift (`cycle-symptoms`).
+            if symptomDays.contains(CalendarDay(exposure.date, calendar: calendar)) { continue }
             let target: ExerciseTarget
             let comparable: ExerciseExposure
             switch exposure.adjustedTargets.count {
             case 0:
-                target = ProgressionTargets.next(history: Array(history[..<index]), settings: settings)
-                comparable = exposure
+                let prescribed = ProgressionTargets.next(history: Array(history[..<index]), settings: settings)
+                guard exposure.hasExcludedExecution else {
+                    target = prescribed
+                    comparable = exposure
+                    break
+                }
+                let matches = prescribed.sets.enumerated().compactMap { position, planned
+                    -> (PlannedSet, WorkoutSet?)? in
+                    let actual: WorkoutSet?
+                    if let links = exposure.performedSetIDs {
+                        actual = exposure.originalRepSets.first { $0.id == links[position] }
+                    } else {
+                        actual = exposure.originalRepSets.indices.contains(position)
+                            ? exposure.originalRepSets[position] : nil
+                    }
+                    guard actual?.hasComparableExecution != false else { return nil }
+                    return (planned, actual)
+                }
+                target = ExerciseTarget(sets: matches.map { $0.0 }, reasons: prescribed.reasons)
+                comparable = ExerciseExposure(date: exposure.date, sets: matches.compactMap { $0.1 })
             case 1:
                 let recorded = exposure.adjustedTargets[0]
                 let unavailable = Set(recorded.unavailableSetIndices)
+                let available = recorded.sets.indices.filter { !unavailable.contains($0) }
+                let matches = available.compactMap { index -> (RecordedExerciseTarget.Set, WorkoutSet?)? in
+                    let actual: WorkoutSet?
+                    if let links = recorded.performedSetIDs ?? exposure.performedSetIDs {
+                        actual = exposure.originalRepSets.first { $0.id == links[index] }
+                    } else if exposure.originalRepSets.count >= recorded.sets.count,
+                              exposure.originalRepSets.indices.contains(index) {
+                        actual = exposure.originalRepSets[index]
+                    } else if let position = available.firstIndex(of: index),
+                              exposure.originalRepSets.indices.contains(position) {
+                        actual = exposure.originalRepSets[position]
+                    } else {
+                        actual = nil
+                    }
+                    guard actual?.hasComparableExecution != false else { return nil }
+                    return (recorded.sets[index], actual)
+                }
                 target = ExerciseTarget(
-                    sets: ExerciseTarget(recorded: recorded).sets.enumerated()
-                        .filter { !unavailable.contains($0.offset) }.map(\.element),
+                    sets: matches.map {
+                        PlannedSet(weightKg: $0.0.weightKg, reps: $0.0.reps, targetRPE: $0.0.targetRPE)
+                    },
                     reasons: [.equipmentAdjusted]
                 )
-                comparable = ExerciseExposure(
-                    date: exposure.date,
-                    sets: exposure.sets.enumerated().filter { !unavailable.contains($0.offset) }.map(\.element)
-                )
+                comparable = ExerciseExposure(date: exposure.date, sets: matches.compactMap { $0.1 })
             default:
                 continue
             }

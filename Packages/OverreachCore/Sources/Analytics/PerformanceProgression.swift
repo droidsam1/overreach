@@ -12,7 +12,7 @@ public enum PerformanceProgression {
             let sets = session.entries
                 .filter { $0.exerciseID == exerciseID && $0.countsForProgression }
                 .flatMap(\.sets)
-                .filter { $0.kind == .working || $0.kind == .failure }
+                .filter { $0.hasComparableExecution && ($0.kind == .working || $0.kind == .failure) }
             guard !sets.isEmpty else { continue }
             return sets
         }

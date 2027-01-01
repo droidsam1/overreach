@@ -12,9 +12,13 @@ public final class CycleHistoryModel {
         /// The first day of its period.
         public let id: CalendarDay
         public let start: String
+        /// The same day without the year, short enough to label its bar.
+        public let axisLabel: String
         public let days: Int
         /// Days of its period.
         public let bleedingDays: Int
+        /// Its length and period in words.
+        public let detail: String
         /// Why its length is left out of the estimate and regularity.
         public let exclusion: String?
     }
@@ -29,8 +33,10 @@ public final class CycleHistoryModel {
         public let regularityReasons: [String]
         /// Shown beside the label; `nil` without one.
         public let regularityEvidence: String?
-        /// Complete cycles, oldest first: the bars.
+        /// Complete cycles, oldest first.
         public let cycles: [Cycle]
+        /// What the bars show, in words; `nil` without cycles.
+        public let chartSummary: String?
         public let medianCycleLength: String?
         public let medianBleedingLength: String?
         /// How often the real length fell inside the estimated range.
@@ -38,7 +44,12 @@ public final class CycleHistoryModel {
         /// Logged days with each symptom.
         public let symptoms: [SymptomCount]
         public let notice: String?
+        /// Why there is nothing to show yet.
+        public let emptyText: String
 
+        /// The latest cycles, as many as the bars fit.
+        public var bars: [Cycle] { Array(cycles.suffix(CycleHistoryModel.maximumBars)) }
+        public var longestBar: Int { bars.map(\.days).max() ?? 0 }
         public var isEmpty: Bool { cycles.isEmpty && symptoms.isEmpty }
     }
 
@@ -48,6 +59,9 @@ public final class CycleHistoryModel {
         case ready(Statistics)
         case failed(String)
     }
+
+    /// Display choice: more bars than this are unreadable on a phone.
+    nonisolated static let maximumBars = 12
 
     public private(set) var state: State = .loading
     public var disclaimer: String { HealthAdviceText.disclaimer }
@@ -106,7 +120,7 @@ public final class CycleHistoryModel {
             regularity: regularity, regularityReasons: reasons,
             regularityEvidence: labelled
                 ? L10n.format("Evidence: {1}", CycleRegularity.evidence.level.displayName) : nil,
-            cycles: cycles,
+            cycles: cycles, chartSummary: chartSummary(Array(cycles.suffix(Self.maximumBars))),
             medianCycleLength: median(usable.map(\.days)).map {
                 usable.count == 1
                     ? L10n.format("Median cycle: {1} days, from 1 cycle", $0)
@@ -118,7 +132,10 @@ public final class CycleHistoryModel {
             rangeHits: natural ? rangeHits(score) : nil,
             symptoms: symptomCounts(history.logs),
             notice: record.reading.isComplete
-                ? nil : L10n.text("Apple Health could not be read, so nothing is estimated from your periods.")
+                ? nil : L10n.text("Apple Health could not be read, so nothing is estimated from your periods."),
+            emptyText: natural
+                ? L10n.text("History appears after one complete cycle or a logged symptom.")
+                : L10n.text("Cycle lengths are shown only for a natural cycle. Logged symptoms appear here.")
         )
     }
 
@@ -128,6 +145,28 @@ public final class CycleHistoryModel {
         case 1: L10n.format("Within the estimated range: {1} of 1 cycle", score.recentHits)
         default: L10n.format("Within the estimated range: {1} of {2} cycles", score.recentHits, score.scored)
         }
+    }
+
+    private func chartSummary(_ cycles: [Cycle]) -> String? {
+        let lengths = cycles.map(\.days)
+        guard let shortest = lengths.min(), let longest = lengths.max(), let latest = lengths.last else { return nil }
+        var parts = [
+            cycles.count == 1
+                ? L10n.format("Length of 1 cycle: {1} days.", latest)
+                : L10n.format(
+                    "Lengths of {1} cycles, from {2} to {3} days. Latest: {4} days.",
+                    cycles.count, shortest, longest, latest
+                )
+        ]
+        let leftOut = cycles.filter { $0.exclusion != nil }.map { "\($0.start): \($0.days)" }
+        if !leftOut.isEmpty { parts.append(L10n.format("Left out: {1}", leftOut.formatted(.list(type: .and)))) }
+        return parts.joined(separator: " ")
+    }
+
+    private func detail(days: Int, bleedingDays: Int) -> String {
+        bleedingDays == 1
+            ? L10n.format("{1} days, period of 1 day", days)
+            : L10n.format("{1} days, period of {2} days", days, bleedingDays)
     }
 
     private func cycles(_ history: CycleHistory) -> [Cycle] {
@@ -149,8 +188,9 @@ public final class CycleHistoryModel {
                     L10n.text("Left out: a period may not have been logged")
                 }
             return Cycle(
-                id: length.start, start: dates(length.start), days: length.days, bleedingDays: count,
-                exclusion: exclusion
+                id: length.start, start: dates(length.start), axisLabel: dates.dayAndMonth(length.start),
+                days: length.days, bleedingDays: count,
+                detail: detail(days: length.days, bleedingDays: count), exclusion: exclusion
             )
         }
     }

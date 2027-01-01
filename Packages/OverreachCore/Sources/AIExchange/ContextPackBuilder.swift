@@ -19,6 +19,8 @@ public struct ContextInput: Sendable {
     public var strengthRecordings: [RecordedStrengthActivity]
     public var today: ContextPack.Today?
     public var appVersion: String?
+    /// Days whose missed targets do not count towards a stall (`cycle-symptoms`).
+    public var symptomDays: Set<CalendarDay> = []
 
     public init(
         sessions: [StrengthSession] = [],
@@ -305,7 +307,8 @@ public enum ContextPackBuilder {
             exercises: session.entries.map { entry in
                 .init(exercise: name(entry.exerciseID), notes: entry.notes, sets: entry.sets.map { set in
                     .init(kind: set.kind == .working ? nil : set.kind.rawValue, weightKg: set.weightKg, reps: set.reps,
-                          rpe: set.rpe, durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters)
+                          rpe: set.rpe, durationSeconds: set.durationSeconds, distanceMeters: set.distanceMeters,
+                          differentExecutionStandard: set.differentExecutionStandard)
                 }, countsForProgression: entry.countsForProgression ? nil : false)
             }
         )
@@ -322,7 +325,8 @@ public enum ContextPackBuilder {
         let statuses = Dictionary(
             LiftStatus.assessAll(
                 index: ExposureIndex(sessions: history), exercises: byID,
-                stored: input.settings, routines: input.routines, now: now, calendar: calendar, profile: input.profile
+                stored: input.settings, routines: input.routines, now: now, calendar: calendar, profile: input.profile,
+                symptomDays: input.symptomDays
             ).map { lift in
                 let excludedStall = lift.isStalled && currentIDs?.contains(lift.exerciseID) == false
                 return (lift.exerciseID, excludedStall ? ExerciseStatus.notEnoughData : lift.status)

@@ -407,6 +407,7 @@ struct HistoryModelTests {
         let squatSession = session("Lower", daysAgo: 1, sets: [
             WorkoutSet(kind: .warmup, weightKg: 60, reps: 5),
             WorkoutSet(weightKg: 100, reps: 5, rpe: 8),
+            WorkoutSet(weightKg: 120, reps: 5, rpe: 8, differentExecutionStandard: true),
         ], focus: .strength)
         let (model, _) = await model([squatSession])
 
@@ -415,11 +416,13 @@ struct HistoryModelTests {
         #expect(detail.durationSeconds == 3_600)
         let sets = try #require(detail.entries.first).sets
         #expect(detail.entries.first?.name == "Back Squat")
-        #expect(sets.map(\.number) == [1, 2])
+        #expect(sets.map(\.number) == [1, 2, 3])
         #expect(sets[0].text == "60 kg × 5 (warm-up)")
         #expect(sets[0].estimatedOneRepMax == nil)
         #expect(sets[1].text == "100 kg × 5 @ 8")
         #expect(sets[1].estimatedOneRepMax?.hasPrefix("e1RM ") == true)
+        #expect(sets[2].text == "120 kg × 5 @ 8")
+        #expect(sets[2].estimatedOneRepMax == nil)
     }
 
     @Test func deletingByOffsetsRemovesThoseSessions() async throws {

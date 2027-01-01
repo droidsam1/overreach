@@ -26,6 +26,8 @@ struct WorkoutDraft: Codable {
     var pairs: [ExercisePair]?
     var pairNotice: String?
     var recommendationLog: RecommendationLog?
+    /// The session option chosen on Today (`cycle-symptoms`); optional so older drafts still load.
+    var cycleOption: CycleSessionOption?
 
     var isSupported: Bool {
         (1...Self.currentVersion).contains(version)

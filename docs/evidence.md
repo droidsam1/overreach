@@ -135,14 +135,20 @@ outside 21–35 days or an overdue period. Low confidence → no phase is used. 
 2:83; Elliott-Sale et al. 2021, Sports Med 51:843 (methodological recommendations); 2025 audit in J Sports Sci,
 doi 10.1080/02640414.2025.2583013. Reviewed 2026-11-20.
 
-### `cycle-symptoms` — moderate
-Most athletes report cycle symptoms (~74 % negative symptoms, ~32 % dysmenorrhoea; ~4 % miss training), but which
-phase and how much varies widely between people and studies; few athletes plan training around the cycle.
+### `cycle-symptoms` — limited
+Cycle symptoms are common (pooled dysmenorrhoea about 32 %; 74 % of non-users of hormonal contraception in one survey,
+where 45 % had at some point refrained from planned training), but which phase and how much varies widely between
+people and studies.
 → Symptoms logged on the day offer autoregulation (RPE-based targets), for any phase; the reason names the symptom,
 never the phase. Cramps or headache at severity 2–3 of 3 in the cycle log also turns Today amber, never red on its
-own; the threshold is our heuristic. Refs: Taim et al. 2023, Sports Med 53:1963 (systematic review, 60 studies,
-6,380 athletes); McNamara et al. 2022, Front Physiol 13:964238 (survey, 1,086 athletes); JSAMS 2024 scoping review.
-Reviewed 2026-11-20.
+own; the threshold is our heuristic. Fatigue at 2–3 counts as low energy does (ADR-0020). Heuristic too: a missed
+target on such a day does not count towards a stall, and the session options (by effort at RPE 7 or less, one set
+less per exercise, easy run, rest) are the athlete's to choose. The cramps and headache reasons say when to seek care
+(NHS period pain and headache pages). Refs: Taim et al. 2023, doi 10.1007/s40279-023-01871-8 (systematic review);
+Ekenros et al. 2022, doi 10.3389/fphys.2022.954760 (survey); Oester et al. 2024, doi 10.1016/j.jsams.2024.02.012
+(scoping review); Bruinvels et al. 2021, doi 10.1136/bjsports-2020-102792.
+Reviewed 2026-12-31, adversarially (ADR-0052). Residual uncertainty: the severity cut-off, the amber level, the stall
+exclusion and the options are untested in trials.
 
 ### `cycle-hormonal-contraception` — limited
 Combined oral contraceptives suppress the natural hormone cycle; in the active-pill phase resting HR is higher and
@@ -215,6 +221,11 @@ doi 10.1136/bmj.321.7271.1259; Johnson et al. 2018, doi 10.1080/03007995.2018.14
 2018, Obstet Gynecol, doi 10.1097/AOG.0000000000002784; Behre et al. 2000; Gibbons et al. 2023, Cochrane,
 doi 10.1002/14651858.CD011345.pub3; one 107-woman cohort: doi 10.3389/fpubh.2017.00320 and
 doi 10.3389/fendo.2026.1992715; strips: doi 10.1016/j.fertnstert.2024.09.031; reading: doi 10.1517/17530059.2011.617737. Reviewed 2026-12-29 (abstracts).
+Wording reviewed 2026-12-31 (issue #1148): the FDA advises against using urine ovulation tests to help prevent
+pregnancy (https://www.fda.gov/medical-devices/home-use-tests/ovulation-urine-test). The warning names days before
+and after the window, and the calendar legend says "possibly fertile". Residual uncertainty: no study validates the
+retrospective days with generic strips; strip accuracy in PCOS or perimenopause is unknown; early pregnancy might
+turn a test positive (unverified), so a late period with a positive test can still read "likely fertile".
 
 ### `cycle-regularity` — limited (FIGO consensus ranges), heuristic (repetition, urgency and wording)
 FIGO normal bleeding: 24–38 days between periods, up to 8 days, shortest-to-longest variation up to 7–9 days by
@@ -283,6 +294,15 @@ doi 10.1007/s40279-020-01317-5; Niering et al. 2024, doi 10.3390/sports12010031;
 doi 10.1519/JSC.0000000000003878; Front Sports Act Living 2026, doi 10.3389/fspor.2026.1878668; Sports Med 2026,
 doi 10.1007/s40279-026-02459-8; Kissow et al. 2025, doi 10.1016/j.mcpro.2025.101053; ventilation meta-analysis
 2025, doi 10.1016/j.resp.2025.104468. Reviewed 2026-12-29 (abstracts).
+Reviewed 2026-12-31, adversarially (ADR-0052), for the This phase texts, by the implementing agent and then by an
+independent reviewer, mostly on abstracts. Changes: "breathing rate" became "breathing", because the ventilation
+meta-analysis (Rattley et al. 2025, doi 10.1016/j.resp.2025.104468) finds more air per minute in the luteal phase
+with minimal effect on respiratory frequency; the period text is shown as limited, not moderate. Running heart rate
+is mixed: higher in the luteal phase in Barba-Moreno et al. 2022 (doi 10.1519/JSC.0000000000003447), no difference in
+Goldsmith and Glaister 2020, De Souza et al. 1990 (doi 10.1249/00005768-199010000-00006) or in the heat (Giersch et
+al. 2020), so "can run slightly higher" stays limited. Heuristics, not findings: "Train by how you feel", and "the
+same effort may feel warmer in the heat", an inference from higher core temperature that no cited study measured as
+sensation (perceived exertion shows no average difference). The recovery row rests on `cycle-phase-baselines`.
 
 ### `neuromuscular-warm-up` — strong (ACL), limited (all lower-limb injuries)
 In female athletes, neuromuscular training programmes reduced ACL injuries (RR 0.39, 0.25–0.60, high certainty);

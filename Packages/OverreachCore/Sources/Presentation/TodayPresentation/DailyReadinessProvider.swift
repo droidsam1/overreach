@@ -12,11 +12,13 @@ public enum DailyReadinessProvider {
         workouts: (any WorkoutRepository)?, exercises: (any ExerciseRepository)?,
         recordedStrength: (any RecordedStrengthSource)?, routines: (any RoutineRepository)?,
         progression: (any ProgressionSettingsRepository)?, cycle: (any CycleSource)?,
+        cycleLogs: (any CycleLogRepository)? = nil,
         settings: ReadinessRules.Settings = .init(), calendar: Calendar = .current
     ) -> @Sendable (Date, AthleteProfile) async -> Readiness? {
         let loader = TrainingRecordLoader(
             sources: sources, activity: activity, checkIns: checkIns, workouts: workouts, exercises: exercises,
-            recordedStrength: recordedStrength, routines: routines, progression: progression, cycle: cycle
+            recordedStrength: recordedStrength, routines: routines, progression: progression, cycle: cycle,
+            cycleLogs: cycleLogs
         )
         return { now, profile in
             await loader.readiness(now: now, profile: profile, settings: settings, calendar: calendar)

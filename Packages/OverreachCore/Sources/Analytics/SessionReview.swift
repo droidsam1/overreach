@@ -28,7 +28,7 @@ public struct ExerciseReview: Hashable, Sendable {
     public let exercise: Exercise
     public let outcome: TargetOutcome
     public enum ProgressionExclusion: Hashable, Sendable {
-        case reducedDay, effortCap
+        case reducedDay, effortCap, differentExecutionStandard
     }
     /// Planned lighter work can meet its session target without advancing regular progression.
     public let progressionExclusion: ProgressionExclusion?
@@ -93,7 +93,8 @@ public enum SessionReviewer {
         history: [StrengthSession],
         exercises: [Exercise],
         settings: [UUID: ProgressionSettings],
-        routine: Routine? = nil, weightUnit: WeightUnit = .kilograms, goal: TrainingGoal? = nil
+        routine: Routine? = nil, weightUnit: WeightUnit = .kilograms, goal: TrainingGoal? = nil,
+        symptomDays: Set<CalendarDay> = []
     ) -> SessionReview {
         let byID = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let earlier = history.filter { $0.id != session.id && $0.startedAt < session.startedAt }
@@ -118,7 +119,7 @@ public enum SessionReviewer {
                         entry, of: exercise, in: session, target: targets[exercise.id],
                         context: ReviewContext(
                             earlier: earlier, settings: config.settings, startFromBaseline: config.startFromBaseline,
-                            weightUnit: weightUnit, catalog: byID
+                            weightUnit: weightUnit, catalog: byID, symptomDays: symptomDays
                         )
                     )
                 }
@@ -137,7 +138,7 @@ public enum SessionReviewer {
     public static func review(
         _ session: StrengthSession, history: [StrengthSession], exercises: [Exercise],
         settings: [UUID: ProgressionSettings], routine: Routine? = nil, weightUnit: WeightUnit = .kilograms,
-        goal: TrainingGoal? = nil
+        goal: TrainingGoal? = nil, symptomDays: Set<CalendarDay> = []
     ) -> SessionReview {
         let earlier = history.filter { $0.id != session.id && $0.startedAt < session.startedAt }
         var targets: [UUID: ExerciseTarget] = [:]
@@ -154,7 +155,7 @@ public enum SessionReviewer {
         }
         return review(
             session, targets: targets, history: history, exercises: exercises, settings: settings, routine: routine,
-            weightUnit: weightUnit, goal: goal
+            weightUnit: weightUnit, goal: goal, symptomDays: symptomDays
         )
     }
 
@@ -216,6 +217,7 @@ public enum SessionReviewer {
         let startFromBaseline: Bool
         let weightUnit: WeightUnit
         let catalog: [UUID: Exercise]
+        let symptomDays: Set<CalendarDay>
     }
 
     private static func review(
@@ -228,7 +230,11 @@ public enum SessionReviewer {
         let weightUnit = context.weightUnit
         let catalog = context.catalog
         let exclusion: ExerciseReview.ProgressionExclusion?
-        if entry.countsForProgression {
+        if entry.countsForProgression && entry.sets.contains(where: {
+            !$0.hasComparableExecution && ($0.kind == .working || $0.kind == .failure) && ($0.reps ?? 0) > 0
+        }) {
+            exclusion = .differentExecutionStandard
+        } else if entry.countsForProgression {
             exclusion = nil
         } else if entry.recordedStrengthTarget?.isReducedDay == true {
             exclusion = .reducedDay
@@ -239,9 +245,10 @@ public enum SessionReviewer {
         }
         // Never reconstruct a lighter session's target from the regular progression prescription.
         let recorded = entry.targetForReview.map(ExerciseTarget.init(recorded:))
-        let target = exclusion == nil ? recorded ?? target : recorded
+        let target = exclusion == nil || exclusion == .differentExecutionStandard ? recorded ?? target : recorded
         let working = entry.sets.filter(\.isWorking)
-        let done = ExerciseExposure(date: session.startedAt, sets: working)
+        let done = ExerciseExposure(date: session.startedAt, sets: working, comparableOnly: false)
+        let comparableDone = ExerciseExposure(date: session.startedAt, sets: working)
         let before = ExerciseExposure.history(of: exercise.id, in: earlier)
         let comparable = before.filter { !$0.usesDifferentEquipment }
         let after = ExerciseExposure.history(of: exercise.id, in: earlier + [session])
@@ -251,21 +258,60 @@ public enum SessionReviewer {
         )?.sets
         return ExerciseReview(
             exercise: exercise,
-            outcome: outcome(of: entry, done: done, target: target, plannedExclusion: exclusion != nil),
+            outcome: exclusion == .differentExecutionStandard
+                ? changedExecutionOutcome(entry: entry, done: comparableDone, target: target)
+                : outcome(of: entry, done: done, target: target, plannedExclusion: exclusion != nil),
             progressionExclusion: exclusion,
             done: done,
             target: target,
             averageRPE: rpes.isEmpty ? nil : rpes.reduce(0, +) / Double(rpes.count),
             records: entry.targetForReview?.differentEquipment == true
-                ? [] : records(in: done, before: comparable),
+                ? [] : records(in: comparableDone, before: comparable),
             nextTarget: ProgressionTargets.next(
                 history: after, settings: settings, startFromBaseline: startFromBaseline, weightUnit: weightUnit
             ),
-            statusBefore: StallDetection.status(history: before, settings: settings, weeklyFractionalSets: volume),
-            statusAfter: StallDetection.status(history: after, settings: settings, weeklyFractionalSets: volume)
+            statusBefore: StallDetection.status(
+                history: before, settings: settings, weeklyFractionalSets: volume, symptomDays: context.symptomDays
+            ),
+            statusAfter: StallDetection.status(
+                history: after, settings: settings, weeklyFractionalSets: volume, symptomDays: context.symptomDays
+            )
         )
     }
 
+    /// Compare only prescribed sets whose execution remained standard. Keep the original sets in the report.
+    private static func changedExecutionOutcome(
+        entry: ExerciseEntry, done: ExerciseExposure, target: ExerciseTarget?
+    ) -> TargetOutcome {
+        guard !done.sets.isEmpty, let target else { return .noTarget }
+        let performed = entry.sets.filter { $0.kind == .working || $0.kind == .failure }
+        let links = entry.recordedStrengthTarget?.performedSetIDs
+        let unavailable = Set(entry.targetForReview?.unavailableSetIndices ?? [])
+        let available = target.sets.indices.filter { !unavailable.contains($0) }
+        let matches = available.compactMap { index -> (PlannedSet, WorkoutSet?)? in
+            let actual: WorkoutSet?
+            if let links {
+                actual = performed.first { $0.id == links[index] }
+            } else if performed.count >= target.sets.count, performed.indices.contains(index) {
+                actual = performed[index]
+            } else if let position = available.firstIndex(of: index), performed.indices.contains(position) {
+                actual = performed[position]
+            } else {
+                actual = nil
+            }
+            return actual?.hasComparableExecution == false ? nil : (target.sets[index], actual)
+        }
+        guard !matches.isEmpty, matches.allSatisfy({ $0.0.weightKg != nil }) else { return .noTarget }
+        let shortfall = matches.map { max(0, $0.0.reps - ($0.1?.reps ?? 0)) }.max() ?? 0
+        if shortfall > 0 || matches.contains(where: { planned, actual in
+            (actual?.weightKg ?? 0) < (planned.weightKg ?? 0) - 0.001
+        }) {
+            return .below(repsShort: shortfall)
+        }
+        return matches.contains { planned, actual in
+            (actual?.reps ?? 0) > planned.reps || (actual?.weightKg ?? 0) > (planned.weightKg ?? 0) + 0.001
+        } ? .exceeded : .met
+    }
     static func outcome(
         of entry: ExerciseEntry, done: ExerciseExposure, target: ExerciseTarget?, plannedExclusion: Bool
     ) -> TargetOutcome {

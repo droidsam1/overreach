@@ -206,7 +206,7 @@ public struct AthleteAnalysis: Codable, Hashable, Sendable {
     public struct ExcludedSessions: Codable, Hashable, Sendable {
         /// `markedNotCounting` (the app left the exercise out of progression, as when it was left unfinished or done
         /// on a reduced day or under an effort cap; the context does not say which) or `noRepSets` (no working or
-        /// failure set with reps).
+        /// failure set with reps), or `differentExecutionStandard` (the athlete changed range or technique).
         public var reason: String
         public var sessions: Int
 

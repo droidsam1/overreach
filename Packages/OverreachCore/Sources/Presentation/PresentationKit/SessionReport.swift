@@ -267,6 +267,8 @@ extension SessionReport {
             lines.append(L10n.text("Reduced session: not used for regular progression."))
         case .effortCap:
             lines.append(L10n.text("Effort-capped session: not used for regular progression."))
+        case .differentExecutionStandard:
+            lines.append(L10n.text("Different execution: not used for regular progression."))
         case nil:
             break
         }
@@ -290,7 +292,8 @@ extension SessionReport {
         } else if review.statusBefore.isStalled && review.statusAfter == .progressing {
             lines.append(L10n.text("No longer stalled."))
         }
-        if review.outcome != .unfinished, review.progressionExclusion == nil,
+        if review.outcome != .unfinished,
+           review.progressionExclusion == nil || review.progressionExclusion == .differentExecutionStandard,
            let first = review.nextTarget.sets.first {
             let sets = review.nextTarget.sets
             let next = sets.contains { $0.weightKg != first.weightKg }

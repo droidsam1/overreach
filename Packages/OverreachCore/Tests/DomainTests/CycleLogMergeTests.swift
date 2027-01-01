@@ -16,9 +16,12 @@ private struct HealthStub: CycleSource {
 
 private struct LogStub: CycleLogRepository {
     var logs: [CycleDayLog] = []
+    var fails = false
+    struct Unreadable: Error {}
 
     func cycleLogs(in range: ClosedRange<CalendarDay>) async throws -> [CycleDayLog] {
-        logs.filter { range.contains($0.day) }
+        if fails { throw Unreadable() }
+        return logs.filter { range.contains($0.day) }
     }
     func save(_ log: CycleDayLog) async throws {}
     func deleteCycleLog(on day: CalendarDay) async throws {}
@@ -103,5 +106,16 @@ struct CycleLogMergeTests {
         let reading = try await source.cycleReading(in: day(1)...day(9))
         #expect(!reading.isComplete)
         #expect(reading.events.map(\.day) == logs.map(\.day))
+    }
+
+    @Test func aFailedLogReadKeepsTheHealthEvents() async throws {
+        let source = LoggedCycleSource(health: HealthStub(events: [health(7)]), logs: LogStub(fails: true))
+        let reading = try await source.cycleReading(in: day(1)...day(9))
+        #expect(!reading.isComplete)
+        #expect(reading.events.map(\.day) == [day(7)])
+        let empty = LoggedCycleSource(health: nil, logs: LogStub(fails: true))
+        await #expect(throws: LogStub.Unreadable.self) {
+            try await empty.cycleReading(in: day(1)...day(9))
+        }
     }
 }

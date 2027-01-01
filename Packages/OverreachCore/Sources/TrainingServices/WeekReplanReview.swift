@@ -27,7 +27,7 @@ extension TrainingRecord {
         let assessments = Dictionary(uniqueKeysWithValues: recent.map { day in
             let assessment = ReadinessAssessment.assess(
                 today: day, history: metrics, checkIn: byDay[day], profile: profile, cycle: cycle,
-                settings: settings, calendar: calendar
+                settings: settings, calendar: calendar, cycleSymptoms: day == today ? cycleSymptoms : nil
             )
             return (day, assessment)
         })

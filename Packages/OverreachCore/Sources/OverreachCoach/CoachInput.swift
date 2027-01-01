@@ -151,7 +151,7 @@ enum CoachInput {
             let sessions = Dictionary(grouping: backup.sessions) { session in
                 period.contains(CalendarDay(session.startedAt, calendar: calendar))
             }
-            let input = ContextInput(
+            var input = ContextInput(
                 sessions: sessions[true] ?? [], earlierSessions: (sessions[false] ?? []).filter {
                     CalendarDay($0.startedAt, calendar: calendar) < start
                 }, exercises: Self.exercises(backup), settings: Self.settings(backup), routines: backup.routines,
@@ -164,6 +164,9 @@ enum CoachInput {
                     period.contains(CalendarDay($0.startedAt, calendar: calendar))
                 }, appVersion: backup.appVersion
             )
+            if backup.profile.readsCycleData {
+                input.symptomDays = CycleSymptomDays.days(in: backup.cycleLogs ?? [])
+            }
             // A backup has no declared observation window. Begin at the first exported record, if any.
             let recorded = input.sessions.map { CalendarDay($0.startedAt, calendar: calendar) }
                 + input.checkIns.map(\.day) + input.dailyMetrics.map(\.day)

@@ -18,19 +18,27 @@ struct TodayWeekCard: View {
     var reviewPlanned: (TodayPlannedOccurrence) -> Void = { _ in }
     var reviewCompleted: (TodayCompletedSession.Reference) -> Void = { _ in }
     var startExtra: (Routine) -> Void = { _ in }
+    /// The period day or predicted range; no day is marked in the strip.
+    var cycleLine: String?
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var selectedDay: WeekDayDetail?
 
+    @ViewBuilder private var cycleText: some View {
+        if let cycleLine { Text(verbatim: cycleLine).font(.subheadline).foregroundStyle(.primary) }
+    }
+
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.medium) {
+                if week == nil { cycleText }
                 if let week {
                     header(week)
                     WeekStrip(days: week.days.map(Self.day)) { index in
                         selectedDay = week.days[index].detail
                     }
                     progress(week)
+                    cycleText
                     ForEach(week.completedSessions) { session in
                         Button { reviewCompleted(session.reference) } label: {
                             completedSessionRow(session)
