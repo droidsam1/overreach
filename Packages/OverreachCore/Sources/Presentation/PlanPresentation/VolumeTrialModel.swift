@@ -30,6 +30,8 @@ public final class VolumeTrialModel {
     private var settings: [UUID: ProgressionSettings] = [:]
     private var maintenance: StrengthMaintenanceIntent?
     private var activeTrial: VolumeTrial?
+    private var sessions: [StrengthSession] = []
+    private let workouts: (any WorkoutRepository)?
     private let profiles: any ProfileRepository
     private let routineStore: any RoutineRepository
     private let exerciseStore: any ExerciseRepository
@@ -41,7 +43,8 @@ public final class VolumeTrialModel {
     public init(profiles: any ProfileRepository, routines: any RoutineRepository,
                 exercises: any ExerciseRepository, progression: any ProgressionSettingsRepository,
                 clock: @escaping @Sendable () -> Date, calendar: Calendar,
-                diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()) {
+                workouts: (any WorkoutRepository)? = nil, diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()) {
+        self.workouts = workouts
         self.profiles = profiles
         routineStore = routines
         exerciseStore = exercises
@@ -87,6 +90,12 @@ public final class VolumeTrialModel {
             let catalog = try await exerciseStore.allExercises()
             exercises = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             settings = try await progression.allProgressionSettings()
+            if let workouts {
+                let now = clock()
+                sessions = try await workouts.completeSessions(
+                    from: now.addingTimeInterval(-ProgressionTargets.historyWindow), to: now
+                )
+            }
             let eligible = routines.filter {
                 block?.routineIDs.contains($0.id) == true && $0.effectiveKind == .strength
             }
@@ -116,7 +125,7 @@ public final class VolumeTrialModel {
         preview = VolumeTrialPlanner.preview(
             block: block, routines: routines, exercises: exercises, settings: settings, maintenance: maintenance,
             routineID: routineID, exerciseID: exerciseID, delta: delta, weeks: first...(first + duration - 1),
-            today: today, calendar: calendar
+            today: today, calendar: calendar, sessions: sessions
         )
         if let proposed = preview, blockEnd.map({ proposed.end <= $0 }) != true { preview = nil }
         if preview == nil { message = L10n.text("This change cannot be applied safely to the selected weeks.") }
@@ -188,6 +197,6 @@ extension PlanModel {
     public func volumeTrialModel() -> VolumeTrialModel? {
         guard let routines else { return nil }
         return VolumeTrialModel(profiles: profiles, routines: routines, exercises: exercises, progression: progression,
-                                clock: clock, calendar: calendar, diagnostics: diagnostics)
+                                clock: clock, calendar: calendar, workouts: workouts, diagnostics: diagnostics)
     }
 }

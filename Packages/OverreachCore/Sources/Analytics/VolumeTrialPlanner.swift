@@ -23,7 +23,7 @@ public enum VolumeTrialPlanner {
         block: TrainingBlock, routines: [Routine], exercises: [UUID: Exercise],
         settings: [UUID: ProgressionSettings], maintenance: StrengthMaintenanceIntent?,
         routineID: UUID, exerciseID: UUID, delta: Int, weeks: ClosedRange<Int>,
-        today: CalendarDay, calendar: Calendar
+        today: CalendarDay, calendar: Calendar, sessions: [StrengthSession] = []
     ) -> Preview? {
         guard block.isDeclared, delta == -1 || delta == 1, weeks.lowerBound >= 1,
               weeks.upperBound <= 52, weeks.count <= 4,
@@ -46,6 +46,13 @@ public enum VolumeTrialPlanner {
         }
         guard let variant = makeVariant(routine: routine, exercise: exercise, settings: settings, delta: delta)
         else { return nil }
+        // The logger can hold a shorter target after a partial exposure. A guarded
+        // variant would be ignored in that case, so the configured-volume preview is invalid.
+        let resolved = RoutineExerciseTargets.resolve(
+            exercise, sessions: sessions, stored: settings[exerciseID],
+            context: .init(routine: routine, focus: routine.focus)
+        )
+        guard resolved.sets.count == variant.exercises.first?.expectedWorkingSets else { return nil }
         var changed = block
         var entries: [VolumeTrial.Entry] = []
         var rows: [Week] = []
