@@ -76,9 +76,9 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 93. [#1243](https://github.com/droidsam1/overreach/issues/1243) — Hold back cycle conclusions during the transition.
 94. [#1242](https://github.com/droidsam1/overreach/issues/1242) — Estimate the first periods after stopping as wide ranges.
 95. [#1245](https://github.com/droidsam1/overreach/issues/1245) — Ask about a stopped method in cycle setup.
-96. [#1248](https://github.com/droidsam1/overreach/issues/1248) — Check the whole transition on example histories.
-97. [#1246](https://github.com/droidsam1/overreach/issues/1246) — Explain what to expect after stopping a method.
-98. [#1247](https://github.com/droidsam1/overreach/issues/1247) — Read contraceptive records from Apple Health.
+96. [#1246](https://github.com/droidsam1/overreach/issues/1246) — Explain what to expect after stopping a method.
+97. [#1247](https://github.com/droidsam1/overreach/issues/1247) — Read contraceptive records from Apple Health.
+98. [#1248](https://github.com/droidsam1/overreach/issues/1248) — Check the whole transition on example histories.
 99. [#1251](https://github.com/droidsam1/overreach/issues/1251) — Update the cycle-aware training design to what is built.
 
 ## Tracking
