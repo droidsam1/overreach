@@ -126,8 +126,10 @@ Follow-ups require a confirmed `context` with a unique `comparisonID`,
 The next session must be the next recorded session for that sport.
 Block comparisons also require `blockID`, deloads require
 `deloadAccepted: true`, and pairings require two ordered `timestamps`.
-Missing or ambiguous comparisons remain unavailable. Recovery pairs are
-currently unavailable because this input cannot verify paired night provenance.
+Missing or ambiguous comparisons remain unavailable. Recovery pairs require locally attested
+matching device IDs and adjacent recorded nights bracketing the session within 24 hours.
+The report derives direction from the paired RMSSD values. The backup does not independently
+verify device identity. Use `strength` for reps and `strengthRPE` for the separate RPE comparison.
 
 An optional `plan` array records sessions using stable UUIDs and
 `originalDay`, `revisedDay`, `completedDay`, and `change` fields.

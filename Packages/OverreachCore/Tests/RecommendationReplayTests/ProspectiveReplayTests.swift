@@ -283,6 +283,9 @@ extension RecommendationReplayTests {
         let sources = ProspectiveCounts.Sources(backup)
         #expect(sources.recoveryValid(context, sport: .strength))
         #expect(sources.recoveryChange(context) == .higher)
+        let sparseBackup = BackupDocument(createdAt: start, sessions: [session],
+            garmin: .init(metrics: [before, night(3, 4 * 86_400, value: 45)]))
+        #expect(!ProspectiveCounts.Sources(sparseBackup).recoveryValid(context, sport: .strength))
         let id = UUID()
         context.baselineSessionID = baseline.id.uuidString
         context.decisionID = id

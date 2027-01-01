@@ -73,7 +73,10 @@ extension ProspectiveCounts {
                 let start = sessionTime(context.nextSessionID, sport: sport),
                 let end = sessionEnd(context.nextSessionID, sport: sport)
             else { return false }
-            guard firstNight.upperBound < start, secondNight.lowerBound > end else { return false }
+            let day: TimeInterval = 86_400
+            guard firstNight.upperBound < start, start.timeIntervalSince(firstNight.upperBound) <= day,
+                secondNight.lowerBound > end, secondNight.lowerBound.timeIntervalSince(end) <= day
+            else { return false }
             let nights = metrics.values.flatMap { $0 }.compactMap { $0.hrvReadingInterval(.rmssd) }
             return !nights.contains { $0.upperBound > firstNight.upperBound && $0.upperBound < start }
                 && !nights.contains { $0.lowerBound > end && $0.lowerBound < secondNight.lowerBound }
