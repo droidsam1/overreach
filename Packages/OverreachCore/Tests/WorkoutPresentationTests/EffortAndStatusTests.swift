@@ -23,6 +23,15 @@ struct EffortAndStatusTests {
             == "Keep the load until you have comparable working sets at the same weight.")
     }
 
+    @Test func missingEstimateExplainsTheRepLimit() {
+        let target = ExerciseTarget(sets: [.init(weightKg: 100, reps: 4, targetRPE: 8)],
+                                    reasons: [.repeatWithoutUsableEstimate])
+        let context = ReasonContext(exercise: bench, target: target,
+                                    scheme: .rpeBased(sets: 1, reps: 4, targetRPE: 8), format: format)
+        #expect(ProgressionReason.repeatWithoutUsableEstimate.instruction(context)
+            == "Keep the load. An estimate needs a loaded set of 12 reps or fewer.")
+    }
+
     private func session(daysAgo: Double, weight: Double, reps: [Int]) -> StrengthSession {
         StrengthSession(
             name: "Push",

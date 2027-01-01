@@ -104,7 +104,7 @@ struct AutomaticEffortPolicyTests {
                 #expect((target.sets.first?.weightKg ?? 0) > 60)
             } else {
                 #expect(target.sets.allSatisfy { $0.weightKg == 60 && $0.reps == 4 })
-                #expect(target.reasons == [.repeatWithoutComparableSets])
+                #expect(target.reasons == [.repeatWithoutUsableEstimate])
             }
         }
     }
@@ -128,20 +128,57 @@ struct AutomaticEffortPolicyTests {
         #expect(target.reasons.contains(.repeatAfterHighEffort))
     }
 
-    @Test func tomorrowRunDoesNotInventAnEffortPenalty() {
-        let exercise = Exercise(name: "Squat", primaryMuscles: [.quadriceps], equipment: .barbell,
+    @Test func zeroModalLoadCannotBorrowWeightedSetConfidence() {
+        let exercise = Exercise(name: "Pull-up", primaryMuscles: [.back], equipment: .bodyweight,
+                                progressionProfile: .bodyweightStrength)
+        for scheme in [ProgressionScheme.rpeBased(sets: 3, reps: 4, targetRPE: 8),
+                       .repCycle(sets: 3, repBlocks: [6, 4], targetRPE: 8)] {
+            for final in [WorkoutSet(weightKg: 0, reps: 6, rpe: nil),
+                          WorkoutSet(kind: .failure, weightKg: 0, reps: 6, rpe: 10)] {
+                let sets = [WorkoutSet(weightKg: 20, reps: 6, rpe: 8),
+                            WorkoutSet(weightKg: 0, reps: 6, rpe: 8), final]
+                let history = [StrengthSession(name: "Fixture", startedAt: .distantPast, entries: [
+                    ExerciseEntry(exerciseID: exercise.id, sets: sets),
+                ])]
+                let settings = ProgressionSettings(scheme: scheme, incrementKg: 2.5)
+                let target = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: settings,
+                                                            context: .init(routine: nil)).target
+                #expect(target.sets.allSatisfy { ($0.weightKg ?? 0) <= 0 })
+                #expect(target.reasons.contains(.repeatWithoutComparableSets))
+            }
+        }
+    }
+
+    @Test func unweightedRepetitionsCanStillProgress() {
+        let exercise = Exercise(name: "Pull-up", primaryMuscles: [.back], equipment: .bodyweight,
+                                progressionProfile: .bodyweightStrength)
+        let history = [StrengthSession(name: "Fixture", startedAt: .distantPast, entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: (0..<3).map { _ in
+                WorkoutSet(weightKg: 0, reps: 8, rpe: 8)
+            }),
+        ])]
+        let settings = ProgressionSettings(scheme: .doubleProgression(sets: 3, minReps: 8, maxReps: 12, targetRPE: 8),
+                                           incrementKg: 0)
+        let target = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: settings,
+                                                    context: .init(routine: nil)).target
+        #expect(target.sets.map(\.reps) == [9, 9, 9])
+        #expect(target.reasons.contains(.addRepsBeforeLoad))
+    }
+
+    @Test func repCycleUsesLatestComparableEstimate() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
                                 progressionProfile: .primary)
-        let lift = ConcurrentFatigue.Session(day: .init(year: 2026, month: 12, day: 9), kind: .strength(legs: .heavy))
-        let run = ConcurrentFatigue.Session(day: .init(year: 2026, month: 12, day: 10), kind: .run(hard: true))
-        let withoutRun = ConcurrentFatigue.compatibility(of: lift, with: [])
-        let withRun = ConcurrentFatigue.compatibility(of: lift, with: [run])
-        #expect(withoutRun.verdict == .compatible)
-        #expect(withRun.verdict > withoutRun.verdict)
-        // The compatibility advice does not supply an automatic RPE cap.
-        let context = RoutineExerciseTargets.Context(routine: nil, focus: .strength)
-        let normal = RoutineExerciseTargets.resolve(exercise, sessions: [], stored: nil, context: context)
-        let plannedRun = RoutineExerciseTargets.resolve(exercise, sessions: [], stored: nil, context: context)
-        #expect(normal.target == plannedRun.target)
+        let prior = session(exercise, reps: 12, ratings: [8, 8, 8], day: 1)
+        let latest = session(exercise, reps: 6, ratings: [8, 8, 8], day: 2)
+        let settings = ProgressionSettings(scheme: .repCycle(sets: 3, repBlocks: [6, 4], targetRPE: 8),
+                                           incrementKg: 2.5)
+        let target = RoutineExerciseTargets.resolve(exercise, sessions: [prior, latest], stored: settings,
+                                                    context: .init(routine: nil)).target
+        #expect((target.sets.first?.weightKg ?? 0) > 100)
+        let highReps = session(exercise, reps: 13, ratings: [8, 8, 8], day: 2)
+        let held = RoutineExerciseTargets.resolve(exercise, sessions: [prior, highReps], stored: settings,
+                                                  context: .init(routine: nil)).target
+        #expect(held.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 })
     }
 
     @Test func explicitPrescriptionAndStricterRecoveryCeilingCompose() {

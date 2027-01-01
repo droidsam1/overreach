@@ -1,6 +1,7 @@
 import Domain
 
-/// A load increase based on an estimated maximum needs usable ratings on every working set.
+/// Conservative coaching gates (first-progression, rir-estimation). The same-load and
+/// RPE 6–10 boundaries are heuristics, not validated individual accuracy thresholds.
 enum AutomaticEffortPolicy {
     static func hasMixedLoads(_ exposure: ExerciseExposure, scheme: ProgressionScheme) -> Bool {
         switch scheme {

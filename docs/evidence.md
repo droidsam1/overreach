@@ -438,6 +438,14 @@ Refalo et al. 2023, Sports Med 53(3) (meta-analysis); Refalo et al. 2024, J Spor
 [IUSCA 2021](https://journal.iusca.org/index.php/Journal/article/download/81/140/5323).
 Reviewed 2026-12-11: confirmed direction, qualified exact target; see the [source pass](#strength-source-pass-2026-12-11).
 
+Overreach's automatic estimated-load policy also holds when working loads differ, any working set
+lacks an RPE from 6 to 10, or a set was marked as failure. It uses only the latest exposure's
+estimate, and declines to estimate from unloaded sets or sets above 12 reps. Ordinary unweighted
+rep progression can still proceed. These are conservative coaching heuristics. The
+[`rir-estimation`](#rir-estimation--moderate) review by Halperin et al. supports greater uncertainty
+far from failure and at higher reps. It does not validate these exact cutoffs, a same-load
+requirement, or a session-to-session hold rule. The Epley calculation is described separately below.
+
 ### `rir-based-rpe` — moderate
 RPE scale anchored to reps in reserve (RPE = 10 − RIR). Loads for reps × RPE are derived from the estimated
 1RM assuming a set of r reps at RIR behaves like a set of r + RIR to failure (Epley).

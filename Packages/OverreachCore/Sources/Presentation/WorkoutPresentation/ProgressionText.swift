@@ -142,7 +142,7 @@ extension ProgressionReason {
     func instruction(_ context: ReasonContext) -> String {
         switch self {
         case .noHistory, .lighterStartForProfile, .repeatBaseline, .repeatWithoutEffort, .repeatWithoutComparableSets,
-             .repeatAfterHighEffort,
+             .repeatAfterHighEffort, .repeatWithoutUsableEstimate,
              .holdLoadAfterHighEffort, .repeatBeforeLoadJump, .repeatBeforeLargeRepRangeJump,
              .reducedAfterHighEffort, .holdAssistance:
             return baselineInstruction(context)
@@ -172,6 +172,8 @@ extension ProgressionReason {
             return L10n.text("Keep the same help today.")
         case .repeatBaseline:
             return L10n.text("Use your last session's working sets as today's starting point.")
+        case .repeatWithoutUsableEstimate:
+            return L10n.text("Keep the load. An estimate needs a loaded set of 12 reps or fewer.")
         case .repeatWithoutComparableSets:
             return L10n.text("Keep the load until you have comparable working sets at the same weight.")
         case .repeatWithoutEffort:

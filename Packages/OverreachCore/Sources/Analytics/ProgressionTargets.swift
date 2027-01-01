@@ -21,6 +21,7 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     case lighterStartForProfile
     case repeatWithoutEffort
     case repeatWithoutComparableSets
+    case repeatWithoutUsableEstimate
     case repeatAfterHighEffort
     /// Linear load: every rep was done, but above the target effort.
     case holdLoadAfterHighEffort
@@ -55,7 +56,7 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     public var evidence: EvidenceReference {
         switch self {
         case .repeatBaseline, .repeatWithoutEffort, .repeatWithoutComparableSets, .repeatAfterHighEffort,
-             .repeatBeforeLoadJump:
+             .repeatBeforeLoadJump, .repeatWithoutUsableEstimate:
             ProgressionEvidence.firstExposure
         case .noHistory, .repeatAfterMiss, .resetAfterMisses, .belowRangeTwice, .nextRepBlock:
             ProgressionEvidence.stallHeuristics
@@ -220,7 +221,7 @@ public enum ProgressionTargets {
         let isHarder = { (load: Double) in
             assisted ? load < workingWeight - 0.0001 : load > workingWeight + 0.0001
         }
-        guard assisted || workingWeight > 0, target.sets.contains(where: { isHarder($0.weightKg ?? workingWeight) })
+        guard target.sets.contains(where: { isHarder($0.weightKg ?? workingWeight) })
         else { return nil }
         let failure = last.sets.contains { $0.kind == .failure }
         if !failure, AutomaticEffortPolicy.hasUsableRatings(last, scheme: settings.scheme) { return nil }
@@ -233,9 +234,8 @@ public enum ProgressionTargets {
             return PlannedSet(weightKg: isHarder(load) ? workingWeight : load,
                               reps: topReps ?? set.reps, targetRPE: set.targetRPE)
         }
-        let reason: ProgressionReason = failure ? .repeatAfterHighEffort
-            : AutomaticEffortPolicy.hasMixedLoads(last, scheme: settings.scheme) ? .repeatWithoutComparableSets
-            : .repeatWithoutEffort
+        let reason: ProgressionReason = AutomaticEffortPolicy.hasMixedLoads(last, scheme: settings.scheme)
+            ? .repeatWithoutComparableSets : failure ? .repeatAfterHighEffort : .repeatWithoutEffort
         return ExerciseTarget(sets: sets, reasons: [reason])
     }
 
@@ -463,7 +463,7 @@ public enum ProgressionTargets {
         let estimate = last.bestEstimatedOneRepMax
         guard let estimate, let fraction = LoadPrescription.fractionOfOneRepMax(reps: reps, rpe: rpe) else {
             return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe,
-                           reasons: [.repeatWithoutComparableSets])
+                           reasons: [.repeatWithoutUsableEstimate])
         }
         let weight = LoadPrescription.round(estimate * fraction, toIncrement: increment)
         let reason = ProgressionReason.loadFromEstimatedOneRepMax(estimateKg: estimate, percent: fraction * 100)

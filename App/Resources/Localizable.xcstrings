@@ -17638,6 +17638,23 @@
         }
       }
     },
+    "Keep the load. An estimate needs a loaded set of 12 reps or fewer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la carga. Una estimación requiere una serie con carga de 12 repeticiones o menos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén a carga. Unha estimación require unha serie con carga de 12 repeticións ou menos."
+          }
+        }
+      }
+    },
     "Keep the plan": {
       "extractionState": "manual",
       "localizations": {
