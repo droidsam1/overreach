@@ -51,6 +51,7 @@ struct SetRow: View {
                                 .contentShape(Rectangle())
                         }
                         .accessibilityLabel("Set options")
+                        .accessibilityIdentifier("workout.set.options")
                     }
                     Toggle(isOn: Binding(get: { set.isDone }, set: onDoneChange)) {
                         Label("Set \(number) done", systemImage: set.isDone ? "checkmark.circle.fill" : "circle")

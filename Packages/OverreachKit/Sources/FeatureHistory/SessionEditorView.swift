@@ -173,6 +173,7 @@ private struct EntrySection: View {
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Set type")
+                    .accessibilityIdentifier("history.set.options")
                 }
                 .swipeActions {
                     Button("Delete", role: .destructive) { model.removeSet(set.id, from: entry.id) }
