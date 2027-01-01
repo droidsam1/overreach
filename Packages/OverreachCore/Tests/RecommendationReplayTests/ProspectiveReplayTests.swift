@@ -75,15 +75,7 @@ extension RecommendationReplayTests {
         let tally = counts.groups.values.first
         #expect(tally?.changes[.strength]?[.higher] == 1)
         #expect(tally?.changes[.strengthRPE]?[.lower] == 1)
-        var invalid = input.followUps[0]
-        invalid.comparable = false
-        for rows in [input.followUps + [invalid], [invalid] + input.followUps] {
-            var duplicated = input
-            duplicated.followUps = rows
-            let result = try ProspectiveCounts(input: duplicated, backup: backup)
-            #expect(result.groups.values.first?.matched[.strength] == 1)
-            #expect(result.unmatchedFollowUps == 1)
-        }
+        try checkFollowUpEligibility(input: input, backup: backup)
         var partial = input
         partial.followUps.removeLast()
         let incomplete = try ProspectiveCounts(input: partial, backup: backup)
@@ -104,6 +96,23 @@ extension RecommendationReplayTests {
             $0 == "backup" ? backupData : protocolData
         }
         #expect(report.contains("Recorded changes"))
+    }
+
+    private func checkFollowUpEligibility(input: ProspectiveInput, backup: BackupDocument) throws {
+        var enriched = input
+        enriched.followUps[1].context?.firstDeviceID = "additional provenance"
+        let enrichedCounts = try ProspectiveCounts(input: enriched, backup: backup)
+        #expect(enrichedCounts.groups.values.first?.matched[.strength] == 1)
+        #expect(enrichedCounts.groups.values.first?.matched[.strengthRPE] == 1)
+        var invalid = input.followUps[0]
+        invalid.comparable = false
+        for rows in [input.followUps + [invalid], [invalid] + input.followUps] {
+            var duplicated = input
+            duplicated.followUps = rows
+            let result = try ProspectiveCounts(input: duplicated, backup: backup)
+            #expect(result.groups.values.first?.matched[.strength] == 1)
+            #expect(result.unmatchedFollowUps == 1)
+        }
     }
 
     @Test func emptyLegacyStoppedAndInvalidInputs() throws {

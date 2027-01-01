@@ -44,7 +44,12 @@ extension ProspectiveCounts {
         _ lhs: ProspectiveInput.FollowUp, _ rhs: ProspectiveInput.FollowUp,
         eligible: [UUID: Offer], sources: Sources
     ) -> Bool {
-        if lhs.decisionID == rhs.decisionID { return lhs.context == rhs.context }
+        guard let left = lhs.context, let right = rhs.context else { return false }
+        if lhs.decisionID == rhs.decisionID {
+            return left.comparisonID == right.comparisonID && left.baselineSessionID == right.baselineSessionID
+                && left.nextSessionID == right.nextSessionID && left.evidenceTime == right.evidenceTime
+        }
+        if lhs.measure == .recovery || rhs.measure == .recovery { return false }
         guard let first = eligible[lhs.decisionID], let second = eligible[rhs.decisionID],
             first.decision.exposure == .nextSet, second.decision.exposure == .nextSet,
             let firstID = first.decision.recommendationID, let secondID = second.decision.recommendationID,
