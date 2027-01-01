@@ -70,7 +70,7 @@ public final class CycleSetupModel: Identifiable {
             ? nil : L10n.text("Dates before the end of a pause are not counted, so they are not offered.")
     }
     private var selectedStartCounts: Bool {
-        guard asksLastPeriodStart && knowsLastPeriod else { return true }
+        guard asksLastPeriodStart && knowsLastPeriod && canOfferLastPeriod else { return true }
         guard canOfferLastPeriod, dateRange.contains(lastPeriodStart) else { return false }
         let day = CalendarDay(lastPeriodStart, calendar: calendar)
         let candidate = MenstrualEvent(day: day, isCycleStart: true)
