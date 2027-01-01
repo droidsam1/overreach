@@ -1,5 +1,6 @@
 import Analytics
 import Foundation
+import Persistence
 
 final class EnvironmentalAssessmentStore: @unchecked Sendable {
     private let defaults: UserDefaults
@@ -11,9 +12,7 @@ final class EnvironmentalAssessmentStore: @unchecked Sendable {
     }
 
     func read() -> [String: RunEnvironmentalAssessment] {
-        defaults.data(forKey: key).flatMap {
-            try? JSONDecoder().decode([String: RunEnvironmentalAssessment].self, from: $0)
-        } ?? [:]
+        DeviceChoiceStore<[String: RunEnvironmentalAssessment]>(defaults: defaults, key: key).read() ?? [:]
     }
 
     func save(_ assessments: [String: RunEnvironmentalAssessment]) {
@@ -22,7 +21,6 @@ final class EnvironmentalAssessmentStore: @unchecked Sendable {
             guard bounded.count < 512 else { break }
             bounded[key] = value
         }
-        guard let data = try? JSONEncoder().encode(bounded) else { return }
-        defaults.set(data, forKey: key)
+        DeviceChoiceStore<[String: RunEnvironmentalAssessment]>(defaults: defaults, key: key).save(bounded)
     }
 }

@@ -3,6 +3,7 @@ import FeatureSettings
 import FeatureToday
 import Foundation
 import LocalAlerts
+import Persistence
 import SettingsPresentation
 import SwiftUI
 import TodayPresentation
@@ -21,13 +22,12 @@ extension AppContainer {
     func makeCheckInReminderModel() -> CheckInReminderModel {
         let defaults = Self.isUITesting ? UserDefaults(suiteName: Self.uiTestingSuite) ?? .standard : .standard
         let key = Self.reminderPreferenceKey
-        let saved = defaults.data(forKey: key).flatMap {
-            try? JSONDecoder().decode(CheckInReminderPreference.self, from: $0)
-        }
+        let store = DeviceChoiceStore<CheckInReminderPreference>(defaults: defaults, key: key)
+        let saved = store.read()
         let scheduler: any DailyReminderScheduler = Self.isUITesting ? QuietDailyReminders() : LocalDailyReminders()
         let preference = saved ?? CheckInReminderPreference()
         return CheckInReminderModel(scheduler: scheduler, preference: preference) { preference in
-            if let data = try? JSONEncoder().encode(preference) { defaults.set(data, forKey: key) }
+            store.save(preference)
         }
     }
 

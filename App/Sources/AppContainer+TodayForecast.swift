@@ -1,12 +1,13 @@
 import CoreLocation
 import Domain
 import Foundation
+import Persistence
 import TodayPresentation
 
 extension AppContainer {
     /// The area the athlete chose for the forecast.
     nonisolated static func storedWeatherArea() -> WeatherArea? {
-        let saved = UserDefaults.standard.array(forKey: "today.weather.area") as? [Double]
+        let saved = DeviceChoiceStore<[Double]>(key: "today.weather.area", format: .defaults).read()
         return saved.flatMap { values in
             values.count == 2 ? WeatherArea(latitude: values[0], longitude: values[1]) : nil
         }
@@ -17,9 +18,9 @@ extension AppContainer {
         let key = "today.weather.area"
         let defaults = UserDefaults.standard
         let preferenceKey = "today.weather.runWindowPreference"
-        let preference = defaults.data(forKey: preferenceKey).flatMap {
-            try? JSONDecoder().decode(RunWindowPreference.self, from: $0)
-        }
+        let preferenceStore = DeviceChoiceStore<RunWindowPreference>(defaults: defaults, key: preferenceKey)
+        let areaStore = DeviceChoiceStore<[Double]>(defaults: defaults, key: key, format: .defaults)
+        let preference = preferenceStore.read()
         let area = Self.storedWeatherArea()
         let locator = ForecastAreaLocator()
         return TodayForecastModel(
@@ -27,14 +28,14 @@ extension AppContainer {
             locate: { await locator.currentArea() },
             storeArea: { area in
                 if let area {
-                    defaults.set([area.latitude, area.longitude], forKey: key)
+                    areaStore.save([area.latitude, area.longitude])
                 } else {
-                    defaults.removeObject(forKey: key)
+                    areaStore.remove()
                 }
             },
             runWindowPreference: preference,
             storeRunWindowPreference: { preference in
-                if let data = try? JSONEncoder().encode(preference) { defaults.set(data, forKey: preferenceKey) }
+                preferenceStore.save(preference)
             }
         )
     }

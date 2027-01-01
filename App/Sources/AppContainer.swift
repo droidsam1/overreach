@@ -204,6 +204,7 @@ final class AppContainer {
     }
 
     func makeTodayModel() -> TodayModel {
+        let signature = DeviceChoiceStore<String>(key: "today.sourceWarning.dismissedSignature", format: .defaults)
         TodayModel(
             sources: metricsSources, activity: activitySources,
             checkIns: checkIns, backup: backup, garmin: garmin, profiles: profiles, workouts: workouts,
@@ -212,25 +213,13 @@ final class AppContainer {
             activityMatchChoices: readActivityMatchChoices,
             companionAnswers: dogWalkAnswers, dogRunAnswers: dogRunAnswers,
             profileQuestions: profileQuestions, sectionHints: sectionHints,
-            dismissedRunOfferDay: UserDefaults.standard.data(forKey: Self.dismissedRunOfferDayKey).flatMap {
-                try? JSONDecoder().decode(CalendarDay.self, from: $0)
-            },
-            saveDismissedRunOfferDay: { day in
-                if let data = try? JSONEncoder().encode(day) {
-                    UserDefaults.standard.set(data, forKey: Self.dismissedRunOfferDayKey)
-                }
-            },
-            dismissedRotationDay: UserDefaults.standard.data(forKey: Self.dismissedRotationDayKey).flatMap {
-                try? JSONDecoder().decode(CalendarDay.self, from: $0)
-            },
-            saveDismissedRotationDay: { day in
-                if let data = try? JSONEncoder().encode(day) {
-                    UserDefaults.standard.set(data, forKey: Self.dismissedRotationDayKey)
-                }
-            },
-            dismissedSourceWarningSignature: Self.dismissedSourceWarningSignature,
-            saveDismissedSourceWarningSignature: { signature in
-                UserDefaults.standard.set(signature, forKey: "today.sourceWarning.dismissedSignature")
+            dismissedRunOfferDay: DeviceChoiceStore<CalendarDay>(key: Self.dismissedRunOfferDayKey).read(),
+            saveDismissedRunOfferDay: { DeviceChoiceStore<CalendarDay>(key: Self.dismissedRunOfferDayKey).save($0) },
+            dismissedRotationDay: DeviceChoiceStore<CalendarDay>(key: Self.dismissedRotationDayKey).read(),
+            saveDismissedRotationDay: { DeviceChoiceStore<CalendarDay>(key: Self.dismissedRotationDayKey).save($0) },
+            dismissedSourceWarningSignature: signature.read(),
+            saveDismissedSourceWarningSignature: {
+                signature.save($0)
             },
             rotationFeedback: rotationFeedback, diagnostics: diagnostics
         )
@@ -240,75 +229,34 @@ final class AppContainer {
     private static let dismissedRunOfferDayKey = "today.runOffer.dismissedDay"
 
     private static let dismissedRotationDayKey = "today.rotation.dismissedDay"
-    private static var dismissedSourceWarningSignature: String? {
-        UserDefaults.standard.string(forKey: "today.sourceWarning.dismissedSignature")
-    }
-
     private let rotationFeedback: RotationFeedback = {
-        let defaults = UserDefaults.standard
-        let key = "today.rotationFeedback"
-        let state = defaults.data(forKey: key).flatMap {
-            try? JSONDecoder().decode(RotationFeedback.State.self, from: $0)
-        }
-        return RotationFeedback(state ?? RotationFeedback.State()) { state in
-            if let data = try? JSONEncoder().encode(state) { defaults.set(data, forKey: key) }
-        }
+        let store = DeviceChoiceStore<RotationFeedback.State>(key: "today.rotationFeedback")
+        return RotationFeedback(store.read() ?? RotationFeedback.State()) { store.save($0) }
     }()
 
-    private static let profileQuestionsKey = "today.profileQuestions"
-
-    /// Which profile questions Today already asked or put off (ADR-0041). Per device, not in backups.
     private let profileQuestions: ProfileQuestionLog = {
-        let state = UserDefaults.standard.data(forKey: AppContainer.profileQuestionsKey).flatMap {
-            try? JSONDecoder().decode(ProfileQuestionLog.State.self, from: $0)
-        } ?? ProfileQuestionLog.State()
-        return ProfileQuestionLog(state) { state in
-            if let data = try? JSONEncoder().encode(state) {
-                UserDefaults.standard.set(data, forKey: AppContainer.profileQuestionsKey)
-            }
-        }
+        let store = DeviceChoiceStore<ProfileQuestionLog.State>(key: "today.profileQuestions")
+        return ProfileQuestionLog(store.read() ?? ProfileQuestionLog.State()) { store.save($0) }
     }()
-
-    private static let sectionHintsKey = "sectionHints"
 
     private let sectionHints: SectionHints = {
-        let defaults = UserDefaults.standard
-        let key = AppContainer.sectionHintsKey
-        let state = defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(SectionHints.State.self, from: $0) }
-        return SectionHints(state ?? SectionHints.State()) { state in
-            if let data = try? JSONEncoder().encode(state) { defaults.set(data, forKey: key) }
-        }
+        let store = DeviceChoiceStore<SectionHints.State>(key: "sectionHints")
+        return SectionHints(store.read() ?? SectionHints.State()) { store.save($0) }
     }()
-
-    private static let dogWalkAnswersKey = "today.dogWalkAnswers"
 
     private let dogWalkAnswers: DogWalkAnswers = {
-        let answers = UserDefaults.standard.data(forKey: AppContainer.dogWalkAnswersKey).flatMap {
-            try? JSONDecoder().decode([WalkCompanionAnswer].self, from: $0)
-        } ?? []
-        return DogWalkAnswers(answers) { answers in
-            if let data = try? JSONEncoder().encode(answers) {
-                UserDefaults.standard.set(data, forKey: AppContainer.dogWalkAnswersKey)
-            }
-        }
+        let store = DeviceChoiceStore<[WalkCompanionAnswer]>(key: "today.dogWalkAnswers")
+        return DogWalkAnswers(store.read() ?? []) { store.save($0) }
     }()
 
-    private static let dogRunAnswersKey = "history.dogRunAnswers"
-
     private let dogRunAnswers: DogRunAnswers = {
-        let answers = UserDefaults.standard.data(forKey: AppContainer.dogRunAnswersKey).flatMap {
-            try? JSONDecoder().decode([DogRunAnswers.Key: Bool].self, from: $0)
-        } ?? [:]
-        return DogRunAnswers(answers) { answers in
-            if let data = try? JSONEncoder().encode(answers) {
-                UserDefaults.standard.set(data, forKey: AppContainer.dogRunAnswersKey)
-            }
-        }
+        let store = DeviceChoiceStore<[DogRunAnswers.Key: Bool]>(key: "history.dogRunAnswers")
+        return DogRunAnswers(store.read() ?? [:]) { store.save($0) }
     }()
 
     func makeRecoveryProgressModel() -> RecoveryProgressModel {
         let trackSource = garmin as? any RunningTrackSource
-        let pulseKey = "trends.garminPulseSensors"
+        let pulseStore = DeviceChoiceStore<[String: String]>(key: "trends.garminPulseSensors", format: .defaults)
         let defaults = UserDefaults.standard
         let environmentalAssessments = EnvironmentalAssessmentStore(
             defaults: defaults, key: Self.runEnvironmentalAssessmentsKey
@@ -329,8 +277,8 @@ final class AppContainer {
             runWeather: { run in await runWeather?.weather(for: run) },
             cachedRunWeather: { run in await runWeather?.cachedWeather(for: run) },
             readEnvironmentalAssessments: readAssessments, saveEnvironmentalAssessments: saveAssessments,
-            pulseSensors: defaults.dictionary(forKey: pulseKey) as? [String: String] ?? [:],
-            savePulseSensors: { defaults.set($0, forKey: pulseKey) },
+            pulseSensors: pulseStore.read() ?? [:],
+            savePulseSensors: { pulseStore.save($0) },
             balanceDismissals: muscleBalanceDismissals,
             sleepOpportunity: sleepOpportunityModel, diagnostics: diagnostics
         )
@@ -341,12 +289,8 @@ final class AppContainer {
     private func makeSleepOpportunityModel() -> SleepOpportunityModel {
         let key = "trends.sleepOpportunity"
         let defaults = Self.isUITesting ? UserDefaults(suiteName: Self.uiTestingSuite) ?? .standard : .standard
-        let saved = defaults.data(forKey: key).flatMap {
-            try? JSONDecoder().decode(SleepOpportunityModel.StoredWeek.self, from: $0)
-        }
-        return SleepOpportunityModel(storedWeek: saved) { state in
-            if let data = try? JSONEncoder().encode(state) { defaults.set(data, forKey: key) }
-        }
+        let store = DeviceChoiceStore<SleepOpportunityModel.StoredWeek>(defaults: defaults, key: key)
+        return SleepOpportunityModel(storedWeek: store.read()) { store.save($0) }
     }
 
     func makeWorkoutModel() -> WorkoutModel {
@@ -374,21 +318,15 @@ final class AppContainer {
     private static let strengthChoicesKey = "history.strengthMatchChoices"
 
     func readActivityMatchChoices() -> ActivityMatchChoices {
-        let defaults = UserDefaults.standard
-        let choices = defaults.data(forKey: Self.runChoicesKey).flatMap {
-            try? JSONDecoder().decode([RunMatchPair: RunMatchChoice].self, from: $0)
-        } ?? [:]
-        let strengthChoices = defaults.data(forKey: Self.strengthChoicesKey).flatMap {
-            try? JSONDecoder().decode([StrengthMatchPair: StrengthMatchChoice].self, from: $0)
-        } ?? [:]
-        return ActivityMatchChoices(runs: choices, strength: strengthChoices)
+        let runs = DeviceChoiceStore<[RunMatchPair: RunMatchChoice]>(key: Self.runChoicesKey)
+        let strength = DeviceChoiceStore<[StrengthMatchPair: StrengthMatchChoice]>(key: Self.strengthChoicesKey)
+        return ActivityMatchChoices(runs: runs.read() ?? [:], strength: strength.read() ?? [:])
     }
 
     func makeHistoryModel() -> HistoryModel {
         let choices = readActivityMatchChoices()
         let runWeather = self.runWeather
         let weather = self.weather
-        let defaults = UserDefaults.standard
         return HistoryModel(
             workouts: workouts, exercises: exercises, routines: routines, backup: backup, health: health,
             profiles: profiles, progression: progression, cycleLogs: cycleLogs, runSources: metricsSources,
@@ -398,16 +336,10 @@ final class AppContainer {
             companionAnswers: dogWalkAnswers,
             dogRunAnswers: dogRunAnswers,
             runChoices: choices.runs,
-            saveRunChoices: { choices in
-                if let data = try? JSONEncoder().encode(choices) {
-                    defaults.set(data, forKey: Self.runChoicesKey)
-                }
-            },
+            saveRunChoices: { DeviceChoiceStore<[RunMatchPair: RunMatchChoice]>(key: Self.runChoicesKey).save($0) },
             strengthChoices: choices.strength,
-            saveStrengthChoices: { choices in
-                if let data = try? JSONEncoder().encode(choices) {
-                    defaults.set(data, forKey: Self.strengthChoicesKey)
-                }
+            saveStrengthChoices: {
+                DeviceChoiceStore<[StrengthMatchPair: StrengthMatchChoice]>(key: Self.strengthChoicesKey).save($0)
             },
             diagnostics: diagnostics
         )
@@ -416,15 +348,13 @@ final class AppContainer {
     private var muscleBalanceDismissals: MuscleBalanceDismissals {
         let key = "muscleBalance.dismissedFindings"
         let defaults = Self.isUITesting ? UserDefaults(suiteName: Self.uiTestingSuite) ?? .standard : .standard
+        let store = DeviceChoiceStore<[String: [String]]>(defaults: defaults, key: key, format: .defaults)
         return MuscleBalanceDismissals(
-            read: { scope in
-                let scopes = defaults.dictionary(forKey: key) as? [String: [String]]
-                return Set(scopes?[scope] ?? [])
-            },
+            read: { scope in Set(store.read()?[scope] ?? []) },
             save: { scope, ids in
-                var scopes = defaults.dictionary(forKey: key) as? [String: [String]] ?? [:]
+                var scopes = store.read() ?? [:]
                 scopes[scope] = ids.sorted()
-                defaults.set(scopes, forKey: key)
+                store.save(scopes)
             }
         )
     }
