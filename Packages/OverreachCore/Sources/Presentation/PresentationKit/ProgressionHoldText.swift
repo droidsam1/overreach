@@ -7,9 +7,9 @@ extension ProgressionReason {
     public func holdExplanation(for exercise: Exercise, target: ExerciseTarget) -> String? {
         switch self {
         case .repeatWithoutUsableEstimate:
-            L10n.text("Keep the load. An estimate needs a loaded set of 12 reps or fewer.")
+            L10n.text("Load increase withheld. An estimate needs a loaded set of 12 reps or fewer.")
         case .repeatWithoutComparableSets:
-            L10n.text("Keep the load until you have comparable working sets at the same weight.")
+            L10n.text("Load increase withheld. Comparable working sets at the same weight are needed.")
         case .repeatAfterHighEffort, .holdLoadAfterHighEffort:
             if exercise.effectiveProgressionProfile != .assistedBodyweight,
                target.sets.contains(where: { ($0.weightKg ?? 0) > 0 }) {

@@ -20,7 +20,7 @@ struct EffortAndStatusTests {
         let context = ReasonContext(exercise: bench, target: target,
                                     scheme: .rpeBased(sets: 1, reps: 4, targetRPE: 8), format: format)
         #expect(ProgressionReason.repeatWithoutComparableSets.instruction(context)
-            == "Keep the load until you have comparable working sets at the same weight.")
+            == "Load increase withheld. Comparable working sets at the same weight are needed.")
     }
 
     @Test func missingEstimateExplainsTheRepLimit() {
@@ -29,7 +29,7 @@ struct EffortAndStatusTests {
         let context = ReasonContext(exercise: bench, target: target,
                                     scheme: .rpeBased(sets: 1, reps: 4, targetRPE: 8), format: format)
         #expect(ProgressionReason.repeatWithoutUsableEstimate.instruction(context)
-            == "Keep the load. An estimate needs a loaded set of 12 reps or fewer.")
+            == "Load increase withheld. An estimate needs a loaded set of 12 reps or fewer.")
     }
 
     @Test func completedReportSharesBothHoldExplanations() {
@@ -49,8 +49,8 @@ struct EffortAndStatusTests {
                                                 settings: [bench.id: settings])
             let report = SessionReport(review: review, effortScale: .rpe, format: format)
             let expected = mixed
-                ? "Keep the load until you have comparable working sets at the same weight."
-                : "Keep the load. An estimate needs a loaded set of 12 reps or fewer."
+                ? "Load increase withheld. Comparable working sets at the same weight are needed."
+                : "Load increase withheld. An estimate needs a loaded set of 12 reps or fewer."
             #expect(report.rows.first?.details.contains(expected) == true)
             #expect(report.shareText.contains(expected))
         }

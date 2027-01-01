@@ -35,25 +35,41 @@ enum AutomaticEffortPolicy {
         _ target: ExerciseTarget, base: ExerciseTarget, latest: ExerciseExposure?,
         scheme: ProgressionScheme, assisted: Bool
     ) -> ExerciseTarget {
-        guard let latest, let reason = holdReason(latest, scheme: scheme), let last = base.sets.last else {
-            return target
-        }
+        guard let latest, let last = base.sets.last, let lastSource = latest.sets.last else { return target }
+        let sharedReason = holdReason(latest, scheme: scheme)
         var result = target
-        var capped = false
+        var holds: Set<ProgressionReason> = []
         for index in result.sets.indices {
             let baseline = index < base.sets.count ? base.sets[index] : last
+            let source = index < latest.sets.count ? latest.sets[index] : lastSource
             guard let limit = baseline.weightKg, let load = result.sets[index].weightKg else { continue }
             let harder = assisted ? load < limit - 0.0001 : load > limit + 0.0001
-            if harder {
+            let reason = sharedReason ?? sourceHoldReason(source, scheme: scheme)
+            if harder, let reason {
                 result.sets[index].weightKg = limit
-                capped = true
+                holds.insert(reason)
             }
         }
-        if capped {
+        if !holds.isEmpty {
             result.reasons.removeAll { $0.claimsProgress }
-            if !result.reasons.contains(reason) { result.reasons.append(reason) }
+            let reasons: [ProgressionReason] = [
+                .repeatWithoutComparableSets, .repeatAfterHighEffort, .repeatWithoutEffort,
+            ]
+            for reason in reasons where holds.contains(reason) && !result.reasons.contains(reason) {
+                result.reasons.append(reason)
+            }
         }
         return result
+    }
+
+    private static func sourceHoldReason(_ set: WorkoutSet, scheme: ProgressionScheme) -> ProgressionReason? {
+        if set.kind == .failure || (set.rpe ?? 0) > scheme.targetRPE + 0.5 { return .repeatAfterHighEffort }
+        let minimum: Double
+        switch scheme {
+        case .rpeBased, .repCycle: minimum = LoadPrescription.minimumReliableRPE
+        default: minimum = 1
+        }
+        return (minimum...10).contains(set.rpe ?? 0) ? nil : .repeatWithoutEffort
     }
 
     static func hasMixedLoads(_ exposure: ExerciseExposure, scheme: ProgressionScheme) -> Bool {

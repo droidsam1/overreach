@@ -59,6 +59,30 @@ struct FinalEffortPolicyTests {
         }
     }
 
+    @Test func weeklyScalingChecksTheNonmodalSourceSet() {
+        let exercise = Exercise(name: "Curl", primaryMuscles: [.biceps], equipment: .barbell,
+                                progressionProfile: .isolation)
+        let history = [StrengthSession(name: "Push", startedAt: .distantPast, entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: [
+                WorkoutSet(weightKg: 100, reps: 8, rpe: 8),
+                WorkoutSet(weightKg: 100, reps: 8, rpe: 8),
+                WorkoutSet(weightKg: 85, reps: 8, rpe: nil),
+            ]),
+        ])]
+        let normal = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: nil,
+                                                    context: .init(routine: nil)).target
+        for offset in [-1.0, 1.0] {
+            let dose = RoutineSessionDose.plannedWeek(1, .init(week: 1, rpeOffset: offset))
+            let adjusted = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: nil,
+                                                          context: .init(routine: nil, dose: dose)).target
+            let baseline = try? #require(normal.sets.last?.weightKg)
+            let final = adjusted.sets.last?.weightKg ?? 0
+            #expect(final <= (baseline ?? 0))
+            if offset > 0 { #expect(adjusted.reasons.contains(.repeatWithoutEffort)) }
+            if offset < 0 { #expect(final < (baseline ?? 0)) }
+        }
+    }
+
     @Test func directReportAndRoutineShareEffortTolerance() {
         let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
                                 progressionProfile: .primary)

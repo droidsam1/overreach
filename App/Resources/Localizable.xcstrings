@@ -17621,40 +17621,6 @@
         }
       }
     },
-    "Keep the load until you have comparable working sets at the same weight.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantén la carga hasta tener series de trabajo comparables con el mismo peso."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantén a carga ata ter series de traballo comparables co mesmo peso."
-          }
-        }
-      }
-    },
-    "Keep the load. An estimate needs a loaded set of 12 reps or fewer.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantén la carga. Una estimación requiere una serie con carga de 12 repeticiones o menos."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantén a carga. Unha estimación require unha serie con carga de 12 repeticións ou menos."
-          }
-        }
-      }
-    },
     "Keep the plan": {
       "extractionState": "manual",
       "localizations": {
@@ -19572,6 +19538,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carga"
+          }
+        }
+      }
+    },
+    "Load increase withheld. An estimate needs a loaded set of 12 reps or fewer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha omitido el aumento de carga. Una estimación requiere una serie con carga de 12 repeticiones o menos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitiuse o aumento de carga. Unha estimación require unha serie con carga de 12 repeticións ou menos."
+          }
+        }
+      }
+    },
+    "Load increase withheld. Comparable working sets at the same weight are needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha omitido el aumento de carga. Se necesitan series comparables con el mismo peso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitiuse o aumento de carga. Precísanse series comparables co mesmo peso."
           }
         }
       }
