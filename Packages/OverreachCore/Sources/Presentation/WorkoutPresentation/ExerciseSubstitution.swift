@@ -27,28 +27,57 @@ public struct SubstitutionPreview {
     public let replacement: DraftExercise
     public let basis: String
     public let explanation: String
+    public var maximumRPE: Double?
+    public var loadLimitKg: Double?
+    public var isAssisted: Bool
+
+    public func permitsLoad(kg: Double) -> Bool {
+        guard kg.isFinite, kg >= 0 else { return false }
+        guard let loadLimitKg else { return true }
+        return isAssisted ? kg >= loadLimitKg : kg <= loadLimitKg
+    }
 }
 
 extension WorkoutModel {
     public func substitutionChoices(
-        for original: DraftExercise, query: String, focus: TrainingFocus?, feasible: Bool
+        for original: DraftExercise, query: String, focus: TrainingFocus?, feasible: Bool,
+        restricted: Set<UUID> = []
     ) -> [SubstitutionChoice] {
         Exercise.byDisplayName(SearchText.filter(catalog, by: query))
-            .filter { $0.id != original.exercise.id }
+            .filter { $0.id != original.exercise.id && !restricted.contains($0.id) }
             .map { candidate in
                 let result = ExerciseSubstitution.assess(
                     original: original.exercise, substitute: candidate,
                     confirmedFocus: priorityStrengthLifts.contains(original.exercise.id) ? .strength : focus,
                     feasibleDose: feasible && permitsSubstitutionDose(original)
+                        && (substitutionRPECap ?? 9) >= 7
                 )
                 let explanation: String
-                if result.tier == .keepsGoal {
-                    explanation = L10n.text(
-                        "Trains chest and triceps. Chest growth goal retained with suitable difficulty."
-                    )
-                } else if result.isReviewedPair && (focus == .strength || focus == .mixed
-                    || priorityStrengthLifts.contains(original.exercise.id)) {
-                    explanation = L10n.text("Trains chest and triceps. Changes the barbell strength goal.")
+                if let review = result.review {
+                    let detail: String
+                    switch review {
+                    case .benchPushUp:
+                        detail = result.tier == .keepsGoal
+                            ? L10n.text(
+                                "Trains chest and triceps. Chest growth goal retained with suitable difficulty."
+                            )
+                            : L10n.text(
+                                "Trains chest and triceps. Changes the barbell strength goal."
+                            )
+                    case .squatLegPress:
+                        detail = L10n.text("Trains knee extensors. Back support changes trunk demand and hip emphasis.")
+                    case .rdlDumbbell:
+                        detail = L10n.text("Trains hamstrings and glutes. Grip and available load can limit the hinge.")
+                    case .cableInclineRow:
+                        detail = L10n.text(
+                            "Trains the upper back. Chest support and gravity change stability and loading."
+                        )
+                    case .curlIncline:
+                        detail = L10n.text("Trains elbow flexors. Shoulder position changes muscle length and loading.")
+                    }
+                    let qualifier = result.tier == .keepsGoal
+                        ? "" : " " + L10n.text("Goal preservation is unconfirmed.")
+                    explanation = detail + qualifier
                 } else if result.tier == .other {
                     explanation = L10n.text("Goal preservation is unconfirmed.")
                 } else if result.changesEmphasis {
@@ -61,6 +90,11 @@ extension WorkoutModel {
                     explanation: explanation + " (" + result.evidence.level.displayName + ")"
                 )
             }
+    }
+
+    var substitutionRPECap: Double? {
+        [rotationRPECap, sessionDose.deload?.maximumRPE, cycleOption == .byEffort ? Self.byEffortRPE : nil]
+            .compactMap { $0 }.min()
     }
 
     func permitsSubstitutionDose(_ original: DraftExercise) -> Bool {
@@ -81,17 +115,33 @@ extension Array where Element == SubstitutionChoice {
 }
 
 extension SubstitutionPreview {
-    public func startingLoad(unit: WeightUnit) -> String {
-        guard let weight = unit.value(fromKilograms: replacement.workingSets.first?.weightKg) else { return "" }
-        return String(format: "%g", weight)
+    public static func parsedLoad(_ text: String, unit: WeightUnit) -> Double? {
+        let separator = Locale.current.decimalSeparator ?? "."
+        let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: separator, with: ".")
+            .replacingOccurrences(of: "٫", with: ".")
+        guard input.range(of: #"^[0-9]+([.,][0-9]+)?$"#, options: .regularExpression) != nil,
+              let value = Double(input.replacingOccurrences(of: ",", with: ".")),
+              let kg = unit.kilograms(from: value), kg.isFinite, kg >= 0 else { return nil }
+        return kg
     }
 
-    public func canApply(load: String, difficulty: String) -> Bool {
+    public func startingLoad(unit: WeightUnit, locale: Locale = .current) -> String {
+        guard let weight = unit.value(fromKilograms: replacement.workingSets.first?.weightKg) else { return "" }
+        let limit = unit.value(fromKilograms: loadLimitKg)
+        let bounded = limit.map { isAssisted ? max(weight, $0) : min(weight, $0) } ?? weight
+        let scaled = bounded * 10_000
+        let rounded = (limit == nil ? scaled.rounded() : (isAssisted ? ceil(scaled) : floor(scaled))) / 10_000
+        let text = String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), rounded)
+        return text.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
+    }
+
+    public func canApply(load: String, difficulty: String, unit: WeightUnit = .kilograms) -> Bool {
         if replacement.exercise.equipment == .bodyweight {
             return !difficulty.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
-        guard let value = Double(load.replacingOccurrences(of: ",", with: ".")) else { return false }
-        return value.isFinite && value >= 0
+        guard let kg = Self.parsedLoad(load, unit: unit) else { return false }
+        return permitsLoad(kg: kg)
     }
 }
 
@@ -100,19 +150,21 @@ extension SubstitutionPreview {
         var edited = replacement
         let timed = replacement.usesDuration
         let weight = edited.exercise.equipment == .bodyweight ? nil
-            : unit.kilograms(from: Double(load.replacingOccurrences(of: ",", with: ".")))
+            : Self.parsedLoad(load, unit: unit)
         for index in edited.target.sets.indices {
             edited.target.sets[index].weightKg = weight
             edited.target.sets[index].reps = max(1, min(30, reps))
-            edited.target.sets[index].targetRPE = max(5, min(9, rpe))
+            edited.target.sets[index].targetRPE = min(max(5, min(9, rpe)), maximumRPE ?? 9)
         }
         for index in edited.sets.indices {
             edited.sets[index].weightKg = weight
             if !timed { edited.sets[index].reps = max(1, min(30, reps)) }
         }
-        let explanation = reps < 5 || rpe < 7
+        let explanation = reps < 5 || min(rpe, maximumRPE ?? 9) < 7
             ? L10n.text("Goal preservation is unconfirmed.") : explanation
-        return SubstitutionPreview(original: original, replacement: edited, basis: basis, explanation: explanation)
+        return SubstitutionPreview(original: original, replacement: edited, basis: basis,
+                                   explanation: explanation, maximumRPE: maximumRPE,
+                                   loadLimitKg: loadLimitKg, isAssisted: isAssisted)
     }
 
     public var startingReps: Int { replacement.workingSets.first?.reps ?? 8 }
@@ -120,14 +172,19 @@ extension SubstitutionPreview {
 }
 
 extension DraftExercise {
-    mutating func prepareSubstitution(original: DraftExercise, count: Int, comparable: Bool, carriesIntent: Bool) {
+    mutating func prepareSubstitution(
+        original: DraftExercise, count: Int, comparable: Bool, carriesIntent: Bool, maximumRPE: Double?
+    ) {
         let source = original.target.sets.enumerated().compactMap { index, target in
             carriesIntent && !original.isCompletedWorkingSet(at: index) ? target : nil
         }
-        let targets = ExerciseSubstitution.startingTarget(
+        var targets = ExerciseSubstitution.startingTarget(
             original: source, own: target.sets, count: count,
             comparableHistory: comparable, bodyweight: exercise.equipment == .bodyweight
         ).sets
+        for index in targets.indices {
+            targets[index].targetRPE = min(targets[index].targetRPE, maximumRPE ?? 9)
+        }
         let timedTemplate = self.usesDuration ? self.sets.first : nil
         self.target = ExerciseTarget(sets: targets, reasons: comparable ? [.equipmentAdjusted] : [.noHistory])
         self.sets = targets.enumerated().map { index, target in

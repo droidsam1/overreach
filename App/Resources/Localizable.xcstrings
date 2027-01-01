@@ -39856,6 +39856,23 @@
         }
       }
     },
+    "This exercise causes pain": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ejercicio causa dolor"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este exercicio causa dor"
+          }
+        }
+      }
+    },
     "This export is partial. Unreadable records are still on this device.": {
       "extractionState": "manual",
       "localizations": {
@@ -41654,6 +41671,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Traballa peito e tríceps. Mantén o obxectivo de hipertrofia do peito cunha dificultade axeitada."
+          }
+        }
+      }
+    },
+    "Trains elbow flexors. Shoulder position changes muscle length and loading.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabaja los flexores del codo. La posición del hombro cambia la longitud muscular y la carga."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traballa os flexores do cóbado. A posición do ombreiro cambia a lonxitude muscular e a carga."
+          }
+        }
+      }
+    },
+    "Trains hamstrings and glutes. Grip and available load can limit the hinge.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabaja isquiotibiales y glúteos. El agarre y la carga disponible pueden limitar la bisagra."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traballa os isquiotibiais e os glúteos. O agarre e a carga dispoñible poden limitar a bisagra."
+          }
+        }
+      }
+    },
+    "Trains knee extensors. Back support changes trunk demand and hip emphasis.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabaja los extensores de rodilla. El apoyo de espalda cambia la demanda del tronco y el énfasis de cadera."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traballa os extensores do xeonllo. O apoio das costas cambia a demanda do tronco e a énfase da cadeira."
+          }
+        }
+      }
+    },
+    "Trains the upper back. Chest support and gravity change stability and loading.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabaja la espalda alta. El apoyo del pecho y la gravedad cambian la estabilidad y la carga."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traballa a parte superior das costas. O apoio do peito e a gravidade cambian a estabilidade e a carga."
           }
         }
       }
