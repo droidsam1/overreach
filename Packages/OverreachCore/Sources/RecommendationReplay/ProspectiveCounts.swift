@@ -256,7 +256,7 @@ struct ProspectiveCounts {
                 let offer = eligible[follow.decisionID], let policy = offer.decision.policy,
                 expectedMeasures(offer).contains(follow.measure),
                 policy == follow.policy, follow.comparable, let day = Self.day(follow.day),
-                day > offer.day, day < stop,
+                day > offer.day || (day == offer.day && offer.decision.exposure == .nextSet), day < stop,
                 !(measures[follow.decisionID] ?? []).contains(follow.measure),
                 let context = follow.context, context.confirmed,
                 validContext(context, offer: offer, sources: sources),
@@ -267,7 +267,8 @@ struct ProspectiveCounts {
                 baselineDay <= offer.day,
                 let sourceDay = sources.sourceDay(follow, sport: offer.decision.sport),
                 sources.isNext(context, sport: offer.decision.sport),
-                sourceDay > offer.day, sourceDay <= day,
+                occursAfterOffer(offer, session: context.nextSessionID, sourceDay: sourceDay, sources: sources),
+                sourceDay <= day,
                 let change = sources.observedChange(context, measure: follow.measure,
                                                     recordID: offer.decision.recommendationID)
             else {
@@ -304,6 +305,13 @@ struct ProspectiveCounts {
         let defaults: [ProspectiveInput.Measure] = offer.decision.sport == .strength
             ? [.strength, .strengthRPE] : [.running]
         return Set(offer.decision.measures ?? defaults)
+    }
+
+    private func occursAfterOffer(_ offer: Offer, session: String, sourceDay: Int, sources: Sources) -> Bool {
+        guard offer.decision.exposure == .nextSet else { return sourceDay > offer.day }
+        guard let id = offer.decision.recommendationID, let record = sources.records[id]?.first,
+            let start = sources.sessionTime(session, sport: offer.decision.sport) else { return false }
+        return start > record.shownAt
     }
 }
 
@@ -377,6 +385,7 @@ extension ProspectiveCounts {
             let other: TrainingDiscipline = offer.decision.sport == .strength ? .running : .strength
             guard let otherID = context.otherSessionID else { return false }
             guard times[1] == time, sources.sessionTime(otherID, sport: other) == times[0],
+                let partnerEnd = sources.uniquePartner(otherID, sport: other, before: time),
                 let controlID = context.pairingControlID, let matches = pairingControls[controlID],
                 matches.count == 1, let control = matches.first, control.confirmed,
                 control.decisionID == offer.decision.id, control.pairedSessionID == context.nextSessionID,
@@ -384,7 +393,7 @@ extension ProspectiveCounts {
                 standalone == control.standaloneSessionID, standalone == context.baselineSessionID,
                 let demand = context.legDemand, !demand.isEmpty, demand == control.legDemand,
                 let runType = context.runType, !runType.isEmpty, runType == control.runType,
-                let interval = context.intervalSeconds, interval == times[1].timeIntervalSince(times[0])
+                let interval = context.intervalSeconds, interval == time.timeIntervalSince(partnerEnd)
             else { return false }
             let secondSport: TrainingDiscipline = offer.decision.sport
             guard let controlTime = sources.sessionTime(standalone, sport: secondSport),

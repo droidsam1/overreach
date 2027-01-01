@@ -151,6 +151,9 @@ block or accepted-deload identities. Pairings require a decision `evidenceID`, m
 `standaloneSessionID`, `pairingControlID`, `legDemand`, `runType` and `intervalSeconds`.
 The protocol's `pairingControls` must contain the matching confirmed control with `id`,
 `decisionID`, `pairedSessionID`, `standaloneSessionID`, `secondSport`, `legDemand` and `runType`.
+The baseline must be the standalone control. The interval is measured from the preceding
+partner's end to the paired session's start, within 48 hours. The standalone control must
+have no other-sport activity in the preceding 48 hours or during the session.
 Missing or ambiguous comparisons remain unavailable. Recovery pairs require locally attested
 matching device IDs and adjacent recorded nights bracketing the session within 24 hours.
 The report derives direction from the paired RMSSD values. The backup does not independently

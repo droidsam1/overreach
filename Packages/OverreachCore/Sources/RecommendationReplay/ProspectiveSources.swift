@@ -130,7 +130,7 @@ extension ProspectiveCounts {
             let exercise = recordID.flatMap { ownedExercise($0, sessionID: context.baselineSessionID) }
             if recordID != nil && exercise == nil { return nil }
             let candidates = first.entries.filter { exercise == nil || $0.exerciseID == exercise }
-            let pairs = candidates.compactMap { entry -> (Double, Double)? in
+            let pairs = candidates.compactMap { entry -> (WorkoutSet, WorkoutSet)? in
                 let matches = second.entries.filter { $0.exerciseID == entry.exerciseID }
                 guard matches.count == 1, let other = matches.first,
                     first.entries.filter({ $0.exerciseID == entry.exerciseID }).count == 1,
@@ -138,17 +138,29 @@ extension ProspectiveCounts {
                     left.target == right.target, left.set.weightKg == right.set.weightKg,
                     left.set.weightKg == left.target.weightKg
                 else { return nil }
-                if measure == .strength {
-                    guard let oldReps = left.set.reps, let newReps = right.set.reps,
-                        oldReps > 0, newReps > 0 else { return nil }
-                    return (Double(oldReps), Double(newReps))
-                }
-                guard let oldRPE = left.set.rpe, let newRPE = right.set.rpe,
-                    (1...10).contains(oldRPE), (1...10).contains(newRPE) else { return nil }
-                return (oldRPE, newRPE)
+                return (left.set, right.set)
             }
             guard pairs.count == 1, let pair = pairs.first else { return nil }
-            return Self.direction(pair.0, pair.1)
+            if measure == .strength {
+                guard let oldReps = pair.0.reps, let newReps = pair.1.reps,
+                    oldReps > 0, newReps > 0 else { return nil }
+                return Self.direction(Double(oldReps), Double(newReps))
+            }
+            guard let oldRPE = pair.0.rpe, let newRPE = pair.1.rpe,
+                (1...10).contains(oldRPE), (1...10).contains(newRPE) else { return nil }
+            return Self.direction(oldRPE, newRPE)
+        }
+
+        func uniquePartner(_ id: String, sport: TrainingDiscipline, before start: Date) -> Date? {
+            let ids = sport == .strength ? Array(sessions.keys) : Array(runs.keys)
+            let candidates = ids.compactMap { candidate -> (String, Date)? in
+                guard let end = sessionEnd(candidate, sport: sport), end < start,
+                    start.timeIntervalSince(end) <= 48 * 3600 else { return nil }
+                return (candidate, end)
+            }
+            guard candidates.count == 1, let partner = candidates.first,
+                partner.0.lowercased() == id.lowercased() else { return nil }
+            return partner.1
         }
 
         func observedChange(_ context: ProspectiveInput.Context, measure: ProspectiveInput.Measure, recordID: UUID?)
