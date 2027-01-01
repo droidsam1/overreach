@@ -185,7 +185,7 @@ private struct EntrySection: View {
                 .swipeActions {
                     Button("Delete", role: .destructive) { model.removeSet(set.id, from: entry.id) }
                 }
-                if set.differentExecutionStandard == true {
+                if set.kind != .warmup && set.differentExecutionStandard == true {
                     ExecutionStandardExplanation()
                 }
             }
