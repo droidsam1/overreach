@@ -68,10 +68,22 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 82. [#1105](https://github.com/droidsam1/overreach/issues/1105) — Predict the next period as a date range and score it.
 85. [#1111](https://github.com/droidsam1/overreach/issues/1111) — Detect the luteal temperature rise after the fact.
 87. [#1118](https://github.com/droidsam1/overreach/issues/1118) — Offer a neuromuscular warm-up to reduce ACL injuries.
+88. [#1238](https://github.com/droidsam1/overreach/issues/1238) — Review the evidence on cycles after stopping hormonal contraception.
+89. [#1239](https://github.com/droidsam1/overreach/issues/1239) — Decide the transition after hormonal contraception in an ADR.
+90. [#1240](https://github.com/droidsam1/overreach/issues/1240) — Store the stopped contraceptive method and date.
+91. [#1241](https://github.com/droidsam1/overreach/issues/1241) — Count the natural cycle from the date the method stopped.
+92. [#1244](https://github.com/droidsam1/overreach/issues/1244) — Say when to test or see a doctor after stopping.
+93. [#1243](https://github.com/droidsam1/overreach/issues/1243) — Hold back cycle conclusions during the transition.
+94. [#1242](https://github.com/droidsam1/overreach/issues/1242) — Estimate the first periods after stopping as wide ranges.
+95. [#1245](https://github.com/droidsam1/overreach/issues/1245) — Ask about a stopped method in cycle setup.
+96. [#1248](https://github.com/droidsam1/overreach/issues/1248) — Check the whole transition on example histories.
+97. [#1246](https://github.com/droidsam1/overreach/issues/1246) — Explain what to expect after stopping a method.
+98. [#1247](https://github.com/droidsam1/overreach/issues/1247) — Read contraceptive records from Apple Health.
 
 ## Tracking
 
 - [#1102](https://github.com/droidsam1/overreach/issues/1102) — Cycle tracking for female athletes (ADR-0078, ADR-0079).
+- [#1237](https://github.com/droidsam1/overreach/issues/1237) — Cycle tracking after stopping hormonal contraception.
 - [#1004](https://github.com/droidsam1/overreach/issues/1004) — Personal training guidance, hybrid scheduling and outcome checks.
 
 - [#924](https://github.com/droidsam1/overreach/issues/924) — Chat with a model server the user runs (ADR-0074).
