@@ -54,23 +54,28 @@ enum CyclePredictionReplay {
         }
     }
 
-    /// A model to replay: from the earlier usable lengths, the age and the cycle day (0: the cycle has just started,
-    /// nothing is conditioned on), a distribution of this cycle's length. Any further model plugs in as one more.
+    /// A model to replay: from all earlier lengths, oldest first and flagged as the app would have had them then, the
+    /// age and the cycle day (0: the cycle has just started, nothing is conditioned on), a distribution of this cycle's
+    /// length. Long and probably missed lengths are included, so a model may weigh them itself.
     struct Model: Sendable {
         let name: String
-        let forecast: @Sendable (_ earlier: [Int], _ age: CycleAge?, _ cycleDay: Int) -> Distribution?
+        let forecast: @Sendable (_ earlier: [CycleHistory.Length], _ age: CycleAge?, _ cycleDay: Int) -> Distribution?
     }
 
     /// The S5 baseline read as a distribution, unwidened.
     static let unconditioned = Model(name: "baseline") { earlier, age, _ in
-        CycleLengthDistribution(lengths: earlier, age: age, widened: false).map(Distribution.init)
+        baseline(earlier, age: age).map(Distribution.init)
     }
 
     /// The same with the elapsed-day update.
     static let elapsedDay = Model(name: "elapsed-day") { earlier, age, cycleDay in
-        guard let start = CycleLengthDistribution(lengths: earlier, age: age, widened: false) else { return nil }
+        guard let start = baseline(earlier, age: age) else { return nil }
         guard cycleDay > 0 else { return Distribution(start) }
         return start.conditioned(onCycleDay: cycleDay).map(Distribution.init)
+    }
+
+    private static func baseline(_ earlier: [CycleHistory.Length], age: CycleAge?) -> CycleLengthDistribution? {
+        CycleLengthDistribution(lengths: CycleHistory.usableDays(earlier), age: age, widened: false)
     }
 
     /// Complete cycles of one woman, oldest first.
@@ -91,22 +96,25 @@ enum CyclePredictionReplay {
 
     struct ScoredCycle: Equatable {
         let actual: Int
-        /// Usable lengths before this cycle, as the app would have had them then.
-        let earlier: [Int]
+        /// Every length before this cycle, flagged as the app would have had them then.
+        let earlier: [CycleHistory.Length]
         let age: CycleAge?
 
         /// Day 0, then the later days on which no period had started yet.
         var forecastDays: [Int] { [0] + laterCycleDays.filter { actual >= $0 } }
     }
 
-    /// The cycles `NextPeriodPrediction.score` scores, with the same flags applied to each prefix.
+    /// The cycles `NextPeriodPrediction.score` scores, with the same flags applied to each prefix. A long cycle that
+    /// S5 flags as a probably missed log, with no answer, is neither scored nor used by the baselines, and that
+    /// includes a long cycle that really happened.
     static func scoredCycles(_ woman: Woman) -> [ScoredCycle] {
         let lengths = woman.lengths
         return lengths.indices.dropFirst().compactMap { index in
             let actual = CycleHistory.flagged(Array(lengths[...index]))[index]
             let age = CycleAge(birthYear: woman.birthYear, year: actual.start.year)
-            let earlier = CycleHistory.usableDays(CycleHistory.flagged(Array(lengths[..<index])))
-            guard actual.isUsable, age?.reachesUpperLimit != true, !earlier.isEmpty else { return nil }
+            let earlier = CycleHistory.flagged(Array(lengths[..<index]))
+            guard actual.isUsable, age?.reachesUpperLimit != true, !CycleHistory.usableDays(earlier).isEmpty
+            else { return nil }
             return ScoredCycle(actual: actual.days, earlier: earlier, age: age)
         }
     }
@@ -126,8 +134,9 @@ enum CyclePredictionReplay {
         var crps: Double { crpsByWoman.reduce(0, +) / Double(crpsByWoman.count) }
     }
 
-    /// `nil` when nothing is scored, or when a model gives no distribution for a forecast: models are compared on
-    /// the same forecasts or not at all.
+    /// CRPS is averaged per woman over her forecasts; coverage and both absolute errors are pooled over all scored
+    /// cycles, so a woman with more cycles weighs more in those. `nil` when nothing is scored, or when a model gives no
+    /// distribution for a forecast: models are compared on the same forecasts or not at all.
     static func replay(_ model: Model, women: [[ScoredCycle]]) -> Result? {
         var crpsByWoman: [Double] = []
         var scored = 0
@@ -145,7 +154,8 @@ enum CyclePredictionReplay {
                     guard day == 0 else { continue }
                     covered += distribution.shownDays.contains(cycle.actual) ? 1 : 0
                     error += Double(abs(distribution.quantile(0.5) - cycle.actual))
-                    medianError += abs(CycleHistory.median(cycle.earlier) - Double(cycle.actual))
+                    let median = CycleHistory.median(CycleHistory.usableDays(cycle.earlier))
+                    medianError += abs(median - Double(cycle.actual))
                 }
             }
             scored += cycles.count
