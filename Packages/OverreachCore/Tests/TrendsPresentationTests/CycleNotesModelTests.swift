@@ -60,6 +60,29 @@ struct CycleNotesModelTests {
         #expect(await store.stored[cycleDay(10)]?.longCycle == nil)
     }
 
+    /// Periods from Apple Health leave only the answer in the log, on the start that closes the long cycle.
+    @Test func aPeriodAddedInsideTakesBackTheAnswerOnAStartFromHealth() async throws {
+        let closing = CycleDayLog(day: cycleDay(10), longCycle: .missedLog)
+        let store = CycleLogStore([closing])
+        let health = HealthPeriods(events: [70, 10].map {
+            MenstrualEvent(day: cycleDay($0), flow: .medium, isCycleStart: true)
+        })
+        let model = CycleModel(
+            cycle: LoggedCycleSource(health: health, logs: store), logs: store,
+            profiles: CycleProfileStore(stored: cycleProfile()), calendar: cycleCalendar,
+            locale: Locale(identifier: "en_US"), now: { cycleToday.startDate(in: cycleCalendar) }
+        )
+        let log = try #require(model.calendarModel().logModel(for: cycleDay(40)))
+        await log.load()
+        log.flow = .medium
+        log.isPeriodStart = true
+
+        #expect(await log.save())
+
+        // The log held only the answer.
+        #expect(await store.stored[cycleDay(10)] == nil)
+    }
+
     @Test func theIronNoteFollowsTwoHeavyDays() async throws {
         var first = periodStart(3)
         first.flow = .heavy

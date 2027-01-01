@@ -328,7 +328,7 @@ Shown on the cycle screen only (`cycle-practical-notes`, `cycle-luteal-nutrition
 | --- | --- |
 | "You may run warmer" | `RunHeatContext` gives a tier today and the estimate is `luteal` or `lateLuteal` |
 | Race checklist | the training goal's target date or a planned race falls from the first predicted start day to the last one plus her median bleeding length (5 if unknown) − 1 |
-| Ask a doctor about a ferritin check | `heavy` flow on 2+ days of the latest period, or a heavy sign in 90 days (**heuristic**) |
+| Ask a doctor about a ferritin check | `heavy` flow on 2+ days of the latest period, or `soakingHourly` or a heavy sign in 90 days (**heuristic**) |
 | Eat enough in every phase, same protein range all month | on the This phase screen |
 
 No load change, supplement or medicine dose.

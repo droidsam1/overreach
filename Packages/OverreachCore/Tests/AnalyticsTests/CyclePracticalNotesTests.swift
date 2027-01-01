@@ -60,5 +60,8 @@ struct CyclePracticalNotesTests {
         let sign = { (offset: Int) in CycleDayLog(day: CycleFixture.day(offset), bleedingSigns: [.flooding]) }
         #expect(asks([], logs: [sign(-89)], natural: false))
         #expect(!asks([], logs: [sign(-90)]))
+        // The heaviest sign counts on its own, after its urgent note has gone.
+        let soaking = CycleDayLog(day: CycleFixture.day(-2), bleedingSigns: [.soakingHourly])
+        #expect(asks([], logs: [soaking], natural: false))
     }
 }

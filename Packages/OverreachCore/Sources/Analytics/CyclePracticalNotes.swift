@@ -42,8 +42,10 @@ public enum CyclePracticalNotes {
         history: CycleHistory, isNaturalCycle: Bool, calendar: Calendar = .current
     ) -> Bool {
         let since = history.today.adding(days: 1 - heavySignDays, calendar: calendar)
+        // The urgent sign is not among the referral's counted ones, but it is heavy bleeding too.
+        let signs = CycleReferral.heavySigns.union([.soakingHourly])
         let hasSign = history.logs.contains { log in
-            log.day >= since && !(log.bleedingSigns ?? []).isDisjoint(with: CycleReferral.heavySigns)
+            log.day >= since && !(log.bleedingSigns ?? []).isDisjoint(with: signs)
         }
         if hasSign { return true }
         guard isNaturalCycle, let start = history.lastStart,

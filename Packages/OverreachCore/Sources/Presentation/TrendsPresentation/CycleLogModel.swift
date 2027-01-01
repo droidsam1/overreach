@@ -55,9 +55,14 @@ public final class CycleLogModel: Identifiable {
     public let severityOptions = CycleSymptomText.severities.enumerated().map { Option(value: $0, name: $1) }
 
     private let logs: any CycleLogRepository
+    private let cycle: any CycleSource
 
-    public init(day: CalendarDay, logs: any CycleLogRepository, dayText: String? = nil) {
+    /// - Parameter cycle: the merged source (`LoggedCycleSource`); `nil` reads the log alone.
+    public init(
+        day: CalendarDay, logs: any CycleLogRepository, cycle: (any CycleSource)? = nil, dayText: String? = nil
+    ) {
         self.day = day
+        self.cycle = cycle ?? LoggedCycleSource(health: nil, logs: logs)
         self.dayText = dayText
         self.logs = logs
     }
@@ -125,10 +130,10 @@ public final class CycleLogModel: Identifiable {
         isSaving = true
         defer { isSaving = false }
         do {
-            let startsBefore = await MissedLogAnswer.loggedStarts(logs)?.starts
+            let startsBefore = await MissedLogAnswer.starts(around: day, cycle: cycle)
             try await writeDraft()
             if let startsBefore {
-                await MissedLogAnswer.reopen(after: day, startsBefore: startsBefore, logs: logs)
+                await MissedLogAnswer.reopen(after: day, startsBefore: startsBefore, cycle: cycle, logs: logs)
             }
             hasStoredLog = hasAnswer
             errorMessage = nil

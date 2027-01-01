@@ -83,7 +83,7 @@ public final class CycleModel {
 
     /// The log sheet of today.
     public func todayLogModel() -> CycleLogModel {
-        CycleLogModel(day: CalendarDay(now(), calendar: calendar), logs: logs)
+        CycleLogModel(day: CalendarDay(now(), calendar: calendar), logs: logs, cycle: cycle)
     }
 
     public func setupModel() -> CycleSetupModel {
