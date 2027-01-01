@@ -72,6 +72,9 @@ public struct PlanProgressView<Performance: View>: View {
                                                 Text(interruption.summary)
                                                 Text(interruption.explanation)
                                                 Text(interruption.nextAction)
+                                                if let urgency = interruption.urgency {
+                                                    Text(urgency)
+                                                }
                                                 Text(interruption.evidence).font(.caption)
                                                 Text(HealthAdviceText.disclaimer).font(.footnote)
                                                     .foregroundStyle(.secondary)

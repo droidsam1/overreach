@@ -38,7 +38,7 @@ public struct InterruptedWeekExplanation: Hashable, Sendable {
         let action: String
         if warning {
             context = .warningSigns
-            action = HealthAdviceText.clinicianMessage
+            action = HealthAdviceText.exerciseWarningAdvice
         } else if sick {
             context = .illness
             action = L10n.text("Rest while ill. When symptoms ease, return gradually with a shorter session.")
@@ -60,6 +60,10 @@ public struct InterruptedWeekExplanation: Hashable, Sendable {
                                  min(finished.done, finished.planned), finished.planned),
             nextAction: action
         )
+    }
+
+    public var urgency: String? {
+        context == .warningSigns ? HealthAdviceText.exerciseWarningUrgency : nil
     }
 
     public var evidence: String {

@@ -42,7 +42,8 @@ struct InterruptedWeekTests {
             block: plan, weeks: missed, historyAvailable: true, checkIns: [warning]
         )
         #expect(flagged?.context == .warningSigns)
-        #expect(flagged?.nextAction == HealthAdviceText.clinicianMessage)
+        #expect(flagged?.urgency == HealthAdviceText.exerciseWarningUrgency)
+        #expect(flagged?.nextAction == HealthAdviceText.exerciseWarningAdvice)
         plan.weekAdjustments = [.init(week: 1, setsMultiplier: 0.6)]
         #expect(InterruptedWeekExplanation.make(block: plan, weeks: missed, historyAvailable: true,
                                                 checkIns: [])?.context == .plannedReduction)
