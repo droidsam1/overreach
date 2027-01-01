@@ -230,6 +230,7 @@ struct ProspectiveCounts {
                 validContext(context, offer: offer, sources: sources),
                 context.nextSessionID == follow.sessionID, context.baselineSessionID != follow.sessionID,
                 follow.measure != .recovery || sources.recoveryValid(context, sport: offer.decision.sport),
+                follow.measure != .recovery || sources.recoveryObserved(context, by: day),
                 let baselineDay = sources.sessionDay(context.baselineSessionID, sport: offer.decision.sport),
                 baselineDay <= offer.day,
                 let sourceDay = sources.sourceDay(follow, sport: offer.decision.sport),

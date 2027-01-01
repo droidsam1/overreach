@@ -12,8 +12,9 @@ extension ProspectiveCounts {
             "",
             "| Policy | Sport | Exposure | Weeks | Offers | Accepted | Declined |"
                 + " Overridden | Unobserved | Ignored | Unknown |"
-                + " Unknown policy | Strength pairs | Running pairs | Recovery pairs | Follow-up unavailable |",
-            "| " + Array(repeating: "---", count: 16).joined(separator: " | ") + " |",
+                + " Unknown policy | Strength reps pairs | Strength RPE pairs | Running pairs | Recovery pairs |"
+                + " Follow-up unavailable |",
+            "| " + Array(repeating: "---", count: 17).joined(separator: " | ") + " |",
         ]
         let policies = Set(groups.keys.compactMap(\.policy)).sorted {
             if $0.family != $1.family { return $0.family < $1.family }

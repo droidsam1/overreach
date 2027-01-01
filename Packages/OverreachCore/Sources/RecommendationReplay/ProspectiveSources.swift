@@ -89,6 +89,13 @@ extension ProspectiveCounts {
             return after > before ? .higher : after < before ? .lower : .same
         }
 
+        func recoveryObserved(_ context: ProspectiveInput.Context, by day: Int) -> Bool {
+            guard let second = context.secondNightID,
+                let interval = metrics[second]?.first?.hrvReadingInterval(.rmssd)
+            else { return false }
+            return ProspectiveCounts.utcDay(interval.upperBound) <= day
+        }
+
         func hasActivity(_ sport: TrainingDiscipline, from start: Date, through end: Date) -> Bool {
             let times = sport == .strength
                 ? sessions.values.flatMap { $0 }.map(\.startedAt)

@@ -259,7 +259,7 @@ extension RecommendationReplayTests {
         }
     }
 
-    @Test func validatesRecoveryNightsAndDeviceWithoutExportingSamples() {
+    @Test func validatesRecoveryNightsAndDeviceWithoutExportingSamples() throws {
         let start = Date(timeIntervalSince1970: 1_767_312_000)
         let session = StrengthSession(name: "Private", startedAt: start, endedAt: start.addingTimeInterval(3600))
         func night(_ day: Int, _ offset: Double, value: Double) -> DailyMetrics {
@@ -272,8 +272,10 @@ extension RecommendationReplayTests {
             return metric
         }
         let before = night(2, -43_200, value: 42)
-        let after = night(3, 43_200, value: 45)
-        let backup = BackupDocument(createdAt: start, sessions: [session],
+        let after = night(3, 86_400, value: 45)
+        let baseline = StrengthSession(name: "Private", startedAt: start.addingTimeInterval(-86_400),
+                                       endedAt: start.addingTimeInterval(-82_800))
+        let backup = BackupDocument(createdAt: start, sessions: [baseline, session],
                                    garmin: .init(metrics: [before, after]))
         var context = ProspectiveInput.Context(comparisonID: UUID(), baselineSessionID: "unused",
             nextSessionID: session.id.uuidString, confirmed: true, firstNightID: "2026-01-02",
@@ -281,6 +283,22 @@ extension RecommendationReplayTests {
         let sources = ProspectiveCounts.Sources(backup)
         #expect(sources.recoveryValid(context, sport: .strength))
         #expect(sources.recoveryChange(context) == .higher)
+        let id = UUID()
+        context.baselineSessionID = baseline.id.uuidString
+        context.decisionID = id
+        context.evidenceSessionID = session.id.uuidString
+        context.evidenceTime = session.startedAt
+        var input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
+            decisions: [.init(id: id, policy: policy, sport: .strength, exposure: .session,
+                              day: "2026-01-01", response: .accepted, recommendationID: nil)],
+            followUps: [.init(decisionID: id, policy: policy, measure: .recovery, day: "2026-01-02",
+                              sessionID: session.id.uuidString, comparable: true, context: context)])
+        let early = try ProspectiveCounts(input: input, backup: backup)
+        #expect(early.unmatchedFollowUps == 1)
+        input.followUps[0].day = "2026-01-03"
+        let observed = try ProspectiveCounts(input: input, backup: backup)
+        #expect(observed.groups.values.first?.changes[.recovery]?[.higher] == 1)
+        #expect(observed.report.contains("Strength RPE pairs | Running pairs | Recovery pairs"))
         context.secondDeviceID = "different"
         #expect(!sources.recoveryValid(context, sport: .strength))
         context.secondDeviceID = "watch"
