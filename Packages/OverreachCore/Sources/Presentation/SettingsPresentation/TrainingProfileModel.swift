@@ -25,7 +25,8 @@ public final class TrainingProfileModel {
     public var stopDateRange: ClosedRange<Date> {
         let end = today().startDate(in: .current)
         let start = original?.cyclePausedUntil?.startDate(in: .current) ?? .distantPast
-        return min(start, end)...end
+        let lastInstant = Calendar.current.date(byAdding: .day, value: 1, to: end)?.addingTimeInterval(-0.001) ?? end
+        return min(start, end)...lastInstant
     }
     public var asksContraceptionStop: Bool {
         guard showsCycleTracking, cycleTracking == .naturalCycle, let original,

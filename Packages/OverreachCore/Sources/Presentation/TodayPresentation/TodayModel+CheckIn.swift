@@ -24,7 +24,8 @@ extension TodayModel {
     public var contraceptionStopRange: ClosedRange<Date> {
         let end = (loadedDay ?? CalendarDay(Date())).startDate(in: calendar)
         let start = questionProfile?.cyclePausedUntil?.startDate(in: calendar) ?? .distantPast
-        return min(start, end)...end
+        let lastInstant = calendar.date(byAdding: .day, value: 1, to: end)?.addingTimeInterval(-0.001) ?? end
+        return min(start, end)...lastInstant
     }
 
     /// Saves one answer to the profile and never asks that question again. Returns false if it could not be saved.
