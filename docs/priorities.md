@@ -31,6 +31,7 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 
 ## Ready to implement
 
+19. [#1250](https://github.com/droidsam1/overreach/issues/1250) — Count the natural cycle from when hormonal contraception stopped.
 20. [#734](https://github.com/droidsam1/overreach/issues/734) — Trace imports, backup and restore.
 21. [#735](https://github.com/droidsam1/overreach/issues/735) — Trace Assistant, onboarding and settings failures.
 22. [#736](https://github.com/droidsam1/overreach/issues/736) — Trace startup, store recovery and background work.
@@ -71,7 +72,7 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 88. [#1238](https://github.com/droidsam1/overreach/issues/1238) — Review the evidence on cycles after stopping hormonal contraception.
 89. [#1239](https://github.com/droidsam1/overreach/issues/1239) — Decide the transition after hormonal contraception in an ADR.
 90. [#1240](https://github.com/droidsam1/overreach/issues/1240) — Store the stopped contraceptive method and date.
-91. [#1241](https://github.com/droidsam1/overreach/issues/1241) — Count the natural cycle from the date the method stopped.
+91. [#1241](https://github.com/droidsam1/overreach/issues/1241) — Apply the ADR's stop date and withdrawal bleed rule per method.
 92. [#1244](https://github.com/droidsam1/overreach/issues/1244) — Say when to test or see a doctor after stopping.
 93. [#1243](https://github.com/droidsam1/overreach/issues/1243) — Hold back cycle conclusions during the transition.
 94. [#1242](https://github.com/droidsam1/overreach/issues/1242) — Estimate the first periods after stopping as wide ranges.
@@ -79,6 +80,7 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 96. [#1248](https://github.com/droidsam1/overreach/issues/1248) — Check the whole transition on example histories.
 97. [#1246](https://github.com/droidsam1/overreach/issues/1246) — Explain what to expect after stopping a method.
 98. [#1247](https://github.com/droidsam1/overreach/issues/1247) — Read contraceptive records from Apple Health.
+99. [#1251](https://github.com/droidsam1/overreach/issues/1251) — Update the cycle-aware training design to what is built.
 
 ## Tracking
 
