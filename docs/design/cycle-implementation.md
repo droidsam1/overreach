@@ -140,8 +140,9 @@ started on cycle day k, set lengths < k to zero and renormalise. Shown range: th
 Once today passes the upper day computed on cycle day 1, or k ≥ 90, apply S5 "Late" and show no new date. S5
 widening applies to this model too.
 It goes on screen only after it passes the replay of ADR-0078's update, which
-includes the owner running the Creighton corpus locally (downloading it needs the owner's permission). The full grid model has no fixed priors yet: its task must
-propose them with sources and is not for a small model.
+includes the owner running the Creighton corpus locally (downloading it needs the owner's permission). It did not
+pass on 2027-01-01: [results and next steps](cycle-prediction-validation.md). The full grid model has no fixed priors
+yet: its task must propose them with sources and is not for a small model.
 
 ## S7. Luteal boundary and fertile window
 
