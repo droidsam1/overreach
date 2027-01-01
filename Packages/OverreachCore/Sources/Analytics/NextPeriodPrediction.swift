@@ -31,12 +31,22 @@ public enum NextPeriodPrediction {
         public let days: ClosedRange<Int>
         public let dates: ClosedRange<CalendarDay>
         public let isWidened: Bool
+        /// Counted from this cycle's positive LH test (S7), not from earlier cycle lengths.
+        public let isFromLHTest: Bool
 
-        init(days: ClosedRange<Int>, after start: CalendarDay, isWidened: Bool, calendar: Calendar) {
+        public var evidence: EvidenceReference {
+            isFromLHTest ? LutealBoundary.evidence : NextPeriodPrediction.evidence
+        }
+
+        init(
+            days: ClosedRange<Int>, after start: CalendarDay, isWidened: Bool, isFromLHTest: Bool = false,
+            calendar: Calendar
+        ) {
             self.days = days
             dates = start.adding(days: days.lowerBound, calendar: calendar)
                 ... start.adding(days: days.upperBound, calendar: calendar)
             self.isWidened = isWidened
+            self.isFromLHTest = isFromLHTest
         }
     }
 
@@ -77,9 +87,29 @@ public enum NextPeriodPrediction {
         guard let last = history.lastStart,
               let days = days(lengths: history.usableRecentDays, age: age, widened: score.isWidened)
         else { return Forecast(result: .unavailable(.noCompleteCycle), score: score) }
-        let range = Range(days: days, after: last, isWidened: score.isWidened, calendar: calendar)
+        let range = rangeFromLHTest(history: history, mode: mode, calendar: calendar)
+            ?? Range(days: days, after: last, isWidened: score.isWidened, calendar: calendar)
         let result: Result = history.today > range.dates.upperBound ? .late(range) : .range(range)
         return Forecast(result: result, score: score)
+    }
+
+    /// From two days after a positive test, the next period is counted from the test (S7). Not widened: the
+    /// scored predictions are those from cycle lengths.
+    private static func rangeFromLHTest(
+        history: CycleHistory, mode: CycleTrackingMode, calendar: Calendar
+    ) -> Range? {
+        guard let last = history.lastStart,
+              let positive = LutealBoundary.positive(history: history, mode: mode),
+              history.today >= positive.adding(days: LutealBoundary.daysAfterPositive, calendar: calendar)
+        else { return nil }
+        let offset = CyclePhaseEstimator.days(from: last, to: positive, calendar: calendar)
+        let days = LutealBoundary.daysToNextPeriod(
+            personal: LutealBoundary.personalLengths(history: history, calendar: calendar)
+        )
+        return Range(
+            days: (offset + days.lowerBound)...(offset + days.upperBound), after: last, isWidened: false,
+            isFromLHTest: true, calendar: calendar
+        )
     }
 
     static func unavailable(
@@ -94,7 +124,11 @@ public enum NextPeriodPrediction {
     /// Days after the last start for up to `CycleHistory.recentCycles` lengths; `nil` with none.
     public static func days(lengths: [Int], age: CycleAge?, widened: Bool = false) -> ClosedRange<Int>? {
         guard let spread = spread(lengths: lengths, age: age) else { return nil }
-        let count = min(lengths.count, intervalT.count)
+        return days(spread, widened: widened)
+    }
+
+    static func days(_ spread: Spread, widened: Bool = false) -> ClosedRange<Int> {
+        let count = min(spread.count, intervalT.count)
         let half = intervalT[count - 1] * spread.scale * (widened ? wideningFactor : 1)
         return Int((spread.median - half).rounded(.down))...Int((spread.median + half).rounded(.up))
     }
@@ -107,10 +141,14 @@ public enum NextPeriodPrediction {
     }
 
     static func spread(lengths: [Int], age: CycleAge?) -> Spread? {
+        let prior = age.map { narrowPriorAges.contains($0.years) } == true ? narrowPriorDeviation : widePriorDeviation
+        return spread(lengths: lengths, prior: prior)
+    }
+
+    static func spread(lengths: [Int], prior: Double) -> Spread? {
         let recent = Array(lengths.suffix(CycleHistory.recentCycles))
         guard !recent.isEmpty else { return nil }
         let median = CycleHistory.median(recent)
-        let prior = age.map { narrowPriorAges.contains($0.years) } == true ? narrowPriorDeviation : widePriorDeviation
         let squares = recent.reduce(0.0) { $0 + pow(Double($1) - median, 2) }
         let variance = (priorWeight * prior * prior + squares) / Double(recent.count + priorDegreesOfFreedom)
         let scale = (variance * (1 + 1 / Double(recent.count))).squareRoot()

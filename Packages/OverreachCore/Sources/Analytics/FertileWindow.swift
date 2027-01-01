@@ -41,7 +41,7 @@ public enum FertileWindow {
         let tests = history.logs.filter { $0.day >= lastStart }
             .compactMap { log in log.lhTest.map { (day: log.day, result: $0) } }
         let positives = tests.filter { $0.result == .positive }.map(\.day)
-        if positives.count > maximumPositiveDays || isPositiveAgain(tests.map(\.result)) { return .misleadingTests }
+        if isMisleading(tests.map(\.result)) { return .misleadingTests }
         guard let positive = positives.first else { return .unavailable(.noPositiveTest) }
         guard let age = CycleAge(birthYear: birthYear, year: history.today.year) else {
             return .unavailable(.unknownAge)
@@ -55,6 +55,11 @@ public enum FertileWindow {
         return history.today <= end
             ? .likelyFertile(positive...end)
             : .mayHaveBeenFertile(positive.adding(days: -daysBeforePositive, calendar: calendar)...end)
+    }
+
+    /// Positives on too many days of one cycle, or positive again after a negative. Results oldest first.
+    static func isMisleading(_ results: [LHTestResult]) -> Bool {
+        results.filter { $0 == .positive }.count > maximumPositiveDays || isPositiveAgain(results)
     }
 
     /// A positive, then a negative, then a positive.

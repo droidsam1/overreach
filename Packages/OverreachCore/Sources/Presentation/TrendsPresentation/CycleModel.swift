@@ -15,6 +15,7 @@ public final class CycleModel {
         public let method: String
         /// Why it is only a rough estimate.
         public let caveats: [String]
+        public let isFromLHTest: Bool
     }
 
     public enum NextPeriod: Equatable, Sendable {
@@ -36,6 +37,8 @@ public final class CycleModel {
         /// 1 = first day of the latest period. Natural cycle only.
         public let cycleDay: Int?
         public let phase: Phase?
+        /// Where the luteal phase probably started, from a logged LH test, once "likely fertile" has ended.
+        public let lutealNote: Note?
         /// The general phase texts apply: a natural cycle with nothing to seek care for now.
         public let showsPhaseGuide: Bool
         /// Only with a positive LH test logged in the current cycle.
@@ -143,14 +146,18 @@ public final class CycleModel {
         let dates = CycleDateText(calendar: calendar, locale: locale)
         let estimate = natural && record.reading.isComplete
             ? CyclePhaseEstimator.estimate(
-                on: record.today, events: history.events, mode: record.profile.cycleTracking, calendar: calendar
+                on: record.today, events: history.events, logs: history.logs,
+                mode: record.profile.cycleTracking, calendar: calendar
             ) : nil
+        let luteal = CycleLuteal(record, history: history, estimate: estimate, calendar: calendar)
         let todayLog = history.logs.last { $0.day == record.today }
         var urgent = referral.urgent.flatMap { urgentNotes($0) }
         if referral.urgent.contains(where: { isFromToggle($0) }) { urgent.append(breastfeedingNote) }
         // The estimator counts every length: with one the range leaves out, only an observed period is shown.
         let agrees = history.recent.allSatisfy(\.isUsable)
-        let shown = estimate.flatMap { agrees || $0.phase == .menstrual ? $0 : nil }
+        // A phase placed by a test does not depend on the lengths, and waits like its note.
+        let shown = estimate.flatMap { agrees || luteal.isFromTest || $0.phase == .menstrual ? $0 : nil }
+            .flatMap { luteal.waits($0.phase) ? nil : $0 }
         // Spotting is bleeding too, though it is not a period day.
         let spotting = history.logs.filter { $0.flow == .spotting }.map(\.day)
         let lastBleeding = (history.events.map(\.day) + spotting).max()
@@ -158,7 +165,8 @@ public final class CycleModel {
             mode: record.profile.cycleTracking,
             showsFirstUse: natural && record.reading.isComplete && history.events.isEmpty,
             cycleDay: estimate?.cycleDay,
-            phase: shown.flatMap { phase($0) },
+            phase: shown.flatMap { phase($0, fromTest: luteal.isFromTest) },
+            lutealNote: luteal.note(dates),
             showsPhaseGuide: natural && urgent.isEmpty,
             fertile: CycleFertility(record, history: history, dates: dates, calendar: calendar),
             nextPeriod: natural ? nextPeriod(record, history: history, dates: dates) : nil,
@@ -173,7 +181,7 @@ public final class CycleModel {
         )
     }
 
-    private func phase(_ estimate: CyclePhaseEstimate) -> Phase? {
+    private func phase(_ estimate: CyclePhaseEstimate, fromTest: Bool) -> Phase? {
         let name: String
         switch estimate.phase {
         case .menstrual: name = L10n.text("Menstrual period")
@@ -184,14 +192,18 @@ public final class CycleModel {
         }
         let caveats = estimate.reasons.compactMap { reason -> String? in
             switch reason {
-            case .fewCycles: L10n.text("Based on a 28-day cycle until two complete cycles are logged.")
+            case .fewCycles:
+                fromTest ? nil : L10n.text("Based on a 28-day cycle until two complete cycles are logged.")
             case .irregularCycles: L10n.text("Your recent cycles vary, so this is a rough estimate.")
             case .overdue: nil
             }
         }
         return Phase(
-            phase: estimate.phase, name: name, method: L10n.text("Estimated by counting from your period dates."),
-            caveats: caveats
+            phase: estimate.phase, name: name,
+            method: fromTest
+                ? L10n.text("Estimated from your logged LH test.")
+                : L10n.text("Estimated by counting from your period dates."),
+            caveats: caveats, isFromLHTest: fromTest
         )
     }
 
@@ -207,7 +219,7 @@ public final class CycleModel {
                 text: L10n.format(
                     "Next period: between {1} and {2}", dates(range.dates.lowerBound), dates(range.dates.upperBound)
                 ),
-                evidence: L10n.format("Evidence: {1}", NextPeriodPrediction.evidence.level.displayName)
+                evidence: L10n.format("Evidence: {1}", range.evidence.level.displayName)
             )
         case .late:
             return .late(

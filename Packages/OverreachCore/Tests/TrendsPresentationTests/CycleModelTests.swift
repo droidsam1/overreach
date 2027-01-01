@@ -35,6 +35,30 @@ struct CycleModelTests {
         #expect(fertile?.warnings.contains("Days outside this window are not safe.") == true)
     }
 
+    @Test func theLutealNoteWaitsUntilLikelyFertileHasEnded() async throws {
+        let cycles = [periodStart(73), periodStart(45), periodStart(17)]
+        let positive = { (ago: Int) in CycleDayLog(day: cycleDay(ago), lhTest: .positive) }
+        let waiting = try await screen(cycles + [positive(2)])
+        #expect(waiting.lutealNote == nil && waiting.phase == nil && waiting.fertile != nil)
+        let after = try await screen(cycles + [positive(3)])
+        #expect(after.lutealNote?.text == "Luteal phase probably since about Nov 20, 2026")
+        #expect(after.lutealNote?.evidence.hasPrefix("Evidence: ") == true)
+        #expect(after.phase?.phase == .luteal)
+        #expect(after.phase?.method == "Estimated from your logged LH test.")
+    }
+
+    @Test func noLutealNoteWithoutAUsableTestOrANaturalCycle() async throws {
+        let cycles = [periodStart(73), periodStart(45), periodStart(17)]
+        let positive = CycleDayLog(day: cycleDay(5), lhTest: .positive)
+        let misleading = [positive, CycleDayLog(day: cycleDay(4), lhTest: .negative),
+                          CycleDayLog(day: cycleDay(3), lhTest: .positive)]
+        #expect(try await screen(cycles).lutealNote == nil)
+        #expect(try await screen(cycles + misleading).lutealNote == nil)
+        for mode in [CycleTrackingMode.hormonalContraception, .menopause, .pregnancy, .postpartum] {
+            #expect(try await screen(cycles + [positive], profile: cycleProfile(mode)).lutealNote == nil)
+        }
+    }
+
     @Test func noDataShowsNoEstimate() async throws {
         let screen = try await screen()
         #expect(screen.cycleDay == nil && screen.phase == nil && screen.lastBleeding == nil)

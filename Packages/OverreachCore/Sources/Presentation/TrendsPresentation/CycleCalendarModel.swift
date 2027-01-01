@@ -133,8 +133,9 @@ public final class CycleCalendarModel {
             history: history, birthYear: record.profile.birthYear, mode: record.profile.cycleTracking,
             pregnancyOrBreastfeeding: record.profile.isPregnantOrBreastfeeding, calendar: calendar
         )
-        let range: ClosedRange<CalendarDay>? =
-            if record.isNaturalCycle, case .range(let value) = forecast.result { value.dates } else { nil }
+        let predicted: NextPeriodPrediction.Range? =
+            if record.isNaturalCycle, case .range(let value) = forecast.result { value } else { nil }
+        let range = predicted?.dates
         let dates = CycleDateText(calendar: calendar, locale: locale)
         let fertile = CycleFertility(record, history: history, dates: dates, calendar: calendar)
         let periods = Set(record.reading.events.map(\.day))
@@ -173,8 +174,9 @@ public final class CycleCalendarModel {
                 prediction: range.map {
                     L10n.format("Next period: between {1} and {2}", dates($0.lowerBound), dates($0.upperBound))
                 },
-                predictionEvidence: range == nil
-                    ? nil : L10n.format("Evidence: {1}", NextPeriodPrediction.evidence.level.displayName),
+                predictionEvidence: predicted.map {
+                    L10n.format("Evidence: {1}", $0.evidence.level.displayName)
+                },
                 fertile: fertile,
                 notice: record.reading.isComplete
                     ? nil : L10n.text("Apple Health could not be read, so nothing is estimated from your periods.")

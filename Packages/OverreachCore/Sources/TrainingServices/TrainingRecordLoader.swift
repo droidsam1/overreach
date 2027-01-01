@@ -335,7 +335,11 @@ public struct TrainingRecordLoader: Sendable {
         let range = today.adding(days: -Self.cycleDays, calendar: calendar)...today
         guard let reading = try? await cycle.cycleReading(in: range) else { return nil }
         let events = reading.events.filter { event in profile.cyclePausedUntil.map { event.day >= $0 } ?? true }
-        return CycleContext(mode: profile.cycleTracking, events: events, isComplete: reading.isComplete)
+        // Without the log the phase is still counted from period dates.
+        let logs = (try? await cycleLogs?.cycleLogs(in: range)) ?? []
+        return CycleContext(
+            mode: profile.cycleTracking, events: events, logs: logs, isComplete: reading.isComplete
+        )
     }
 
     private func movementStart(_ today: CalendarDay, calendar: Calendar) -> CalendarDay {
