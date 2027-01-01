@@ -111,10 +111,15 @@ struct ProspectiveCounts {
     var adverseRecorded = false
     var stopWindow: Int?
     var stopReason = "unavailable"
-    var routineModes: [UUID: Set<Bool>] = [:]
-    var routineOffers: [UUID: [Bool: Int]] = [:]
-    var routineDefinitions: [UUID: String] = [:]
-    var inconsistentRoutines: Set<UUID> = []
+    struct Stratum: Hashable {
+        var routine: UUID
+        var policy: PolicyRevision
+        var direction: String
+        var definition: String
+    }
+    var routineOffers: [Stratum: [Bool: Int]] = [:]
+    var recordedOrders: [Stratum: [String]] = [:]
+    var ambiguousOrders = false
     var preferenceChanges = 0
 
     enum Invalid: Error { case input }
@@ -184,22 +189,51 @@ struct ProspectiveCounts {
                 policy: decision.policy, sport: decision.sport, exposure: decision.exposure,
                 window: (day - start) / 14 + 1, mode: mode.map { String(describing: $0) }, direction: direction
             )
-            if decision.exposure == .nextSet, let routine = decision.routineID,
-                let automatic = decision.automaticPreference, let definition = decision.outcomeDefinition,
-                decision.order != nil {
-                if let previous = routineDefinitions[routine], previous != definition {
-                    inconsistentRoutines.insert(routine)
-                }
-                routineDefinitions[routine] = definition
-                if let previous = routineModes[routine], !previous.contains(automatic) { preferenceChanges += 1 }
-                routineModes[routine, default: []].insert(automatic)
-                routineOffers[routine, default: [:]][automatic, default: 0] += 1
-            }
             eligible[decision.id] = Offer(decision: decision, day: day, group: group)
             groups[group, default: Tally()].responses[decision.response, default: 0] += 1
             if decision.policy == nil { groups[group, default: Tally()].unknownPolicy += 1 }
         }
+        addRoutineComparisons(eligible)
         return eligible
+    }
+
+    struct OrderedExposure {
+        var stratum: Stratum
+        var order: Int
+        var automatic: Bool
+    }
+
+    private mutating func addRoutineComparisons(_ eligible: [UUID: Offer]) {
+        var entries: [OrderedExposure] = []
+        for offer in eligible.values {
+            let decision = offer.decision
+            guard decision.exposure == .nextSet, let routine = decision.routineID,
+                let policy = decision.policy, let direction = offer.group.direction,
+                let definition = decision.outcomeDefinition, !definition.isEmpty,
+                let order = decision.order, let automatic = decision.automaticPreference
+            else { continue }
+            let key = Stratum(routine: routine, policy: policy, direction: direction, definition: definition)
+            entries.append(.init(stratum: key, order: order, automatic: automatic))
+        }
+        let byRoutine = Dictionary(grouping: entries, by: { $0.stratum.routine })
+        for values in byRoutine.values {
+            guard Set(values.map(\.order)).count == values.count else {
+                ambiguousOrders = true
+                continue
+            }
+            let ordered = values.sorted { $0.order < $1.order }
+            var previous: [Stratum: Bool] = [:]
+            for entry in ordered {
+                let key = entry.stratum
+                let order = entry.order
+                let automatic = entry.automatic
+                routineOffers[key, default: [:]][automatic, default: 0] += 1
+                let mode = automatic ? "automatic" : "manual"
+                recordedOrders[key, default: []].append("\(order) \(mode)")
+                if let prior = previous[key], prior != automatic { preferenceChanges += 1 }
+                previous[key] = automatic
+            }
+        }
     }
 
     private func valid(

@@ -67,20 +67,21 @@ extension ProspectiveCounts {
                   "Adverse reports in weeks 1-2: \(firstAdverse)",
                   "Adverse reports in weeks 3-4: \(secondAdverse)",
                   "Recorded preference changes: \(preferenceChanges)",
-                  "Routines with both modes: \(routineModes.values.filter { $0.count == 2 }.count)",
+                  "Strata with both modes: \(routineOffers.values.filter { $0.count == 2 }.count)",
                   "Routines without both modes have no mode comparison."]
         if !routineOffers.isEmpty {
             lines += ["", "### Routine mode comparisons", "",
                       "| Routine | Manual offers | Automatic offers | Comparison |",
                       "| --- | --- | --- | --- |"]
-            let routines = routineOffers.keys.sorted { $0.uuidString < $1.uuidString }
-            for (index, routine) in routines.enumerated() {
-                let offers = routineOffers[routine] ?? [:]
+            let strata = routineOffers.keys.sorted { stratumLabel($0) < stratumLabel($1) }
+            for (index, stratum) in strata.enumerated() {
+                let offers = routineOffers[stratum] ?? [:]
                 let manual = offers[false, default: 0]
                 let automatic = offers[true, default: 0]
                 lines.append(row([String(index + 1), String(manual), String(automatic),
-                                  manual > 0 && automatic > 0 && !inconsistentRoutines.contains(routine)
-                                      ? "available" : "unavailable"]))
+                                  manual > 0 && automatic > 0 ? "available" : "unavailable"]))
+                let order = (recordedOrders[stratum] ?? []).joined(separator: ", ")
+                lines.append("- Exposure order for row \(index + 1): \(order)")
             }
         }
         if hasPlan {
@@ -105,6 +106,11 @@ extension ProspectiveCounts {
             "These observations do not establish coaching effects or injury prevention.",
         ]
         return lines.joined(separator: "\n")
+    }
+
+    private func stratumLabel(_ value: Stratum) -> String {
+        [value.routine.uuidString, value.policy.family, String(value.policy.revision),
+         value.direction, value.definition].joined(separator: "|")
     }
 
     private func label(_ policy: PolicyRevision?, policies: [PolicyRevision]) -> String {

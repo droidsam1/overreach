@@ -175,4 +175,35 @@ extension RecommendationReplayTests {
         let counts = try ProspectiveCounts(input: input, backup: BackupDocument(createdAt: Date()))
         #expect(counts.report.contains("Adverse reports in weeks 1-2: unavailable"))
     }
+
+    @Test func separatesRoutineDirectionsAndValidatesOrder() throws {
+        let day = Date(timeIntervalSince1970: 1_767_312_000)
+        let base = RecordedExerciseTarget.Set(weightKg: 50, reps: 8, targetRPE: 8)
+        func record(_ weight: Double, mode: String) -> RecommendationRecord {
+            RecommendationRecord(shownAt: day, policy: policy, entryID: UUID(), sourceSetID: UUID(),
+                base: base, proposed: .init(weightKg: weight, reps: 8, targetRPE: 8),
+                sets: [.init(setID: UUID(), mode: mode, wasApplied: true,
+                             action: RecommendationRecord.SetOutcome.applied)])
+        }
+        let records = [record(55, mode: "manual"), record(45, mode: "automatic")]
+        var session = StrengthSession(name: "Private", startedAt: day)
+        session.recommendationLog = .init(automaticAtStart: false, records: records)
+        let routine = UUID()
+        let decisions = records.enumerated().map { index, record in
+            ProspectiveInput.Decision(id: UUID(), policy: policy, sport: .strength, exposure: .nextSet,
+                day: "2026-01-02", response: .accepted, recommendationID: record.id,
+                routineID: routine, outcomeDefinition: "reps", order: index, automaticPreference: index == 1)
+        }
+        let backup = BackupDocument(createdAt: day, sessions: [session])
+        var input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
+                                     decisions: Array(decisions.reversed()), followUps: [])
+        let counts = try ProspectiveCounts(input: input, backup: backup)
+        #expect(counts.routineOffers.count == 2)
+        #expect(counts.routineOffers.values.allSatisfy { $0.count == 1 })
+        #expect(counts.preferenceChanges == 0)
+        input.decisions[0].order = 0
+        let ambiguous = try ProspectiveCounts(input: input, backup: backup)
+        #expect(ambiguous.ambiguousOrders)
+        #expect(ambiguous.routineOffers.isEmpty)
+    }
 }
