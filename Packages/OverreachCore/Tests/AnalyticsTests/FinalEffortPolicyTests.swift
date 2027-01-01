@@ -1,0 +1,87 @@
+@testable import Analytics
+import Domain
+import Foundation
+import Testing
+
+struct FinalEffortPolicyTests {
+    private func session(_ exercise: Exercise, reps: Int, ratings: [Double?], day: Int) -> StrengthSession {
+        StrengthSession(name: "Fixture", startedAt: Date(timeIntervalSince1970: Double(day) * 86_400), entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: ratings.map {
+                WorkoutSet(weightKg: 100, reps: reps, rpe: $0)
+            }),
+        ])
+    }
+
+    @Test func excludedEquipmentNeverChangesTheFinalLoadOrItsHold() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let normal = [session(exercise, reps: 4, ratings: [8, 8, 8, nil], day: 1)]
+        let settings = ProgressionSettings(scheme: .rpeBased(sets: 4, reps: 4, targetRPE: 8), incrementKg: 2.5)
+        let dose = RoutineSessionDose.plannedWeek(1, .init(week: 1, rpeOffset: 1))
+        let context = RoutineExerciseTargets.Context(routine: nil, dose: dose, maximumRPE: nil)
+        let expected = RoutineExerciseTargets.resolve(exercise, sessions: normal, stored: settings, context: context)
+        for weight in [50.0, 150.0] {
+            var excluded = StrengthSession(name: "Fixture", startedAt: .distantFuture, entries: [
+                ExerciseEntry(exerciseID: exercise.id, sets: [WorkoutSet(weightKg: weight, reps: 4, rpe: 8)]),
+            ])
+            excluded.entries[0].equipmentAdjustedTarget = .init(sets: [], unavailableSetIndices: [],
+                                                               differentEquipment: true)
+            let result = RoutineExerciseTargets.resolve(exercise, sessions: normal + [excluded], stored: settings,
+                                                        context: context)
+            #expect(result.target == expected.target)
+            #expect(result.target.sets.allSatisfy { $0.weightKg == 100 })
+            #expect(result.target.reasons.contains(.repeatWithoutEffort))
+        }
+    }
+
+    @Test func finalDoseCapsEachOriginalSetIncludingRepeatedExtras() {
+        let exposure = ExerciseExposure(date: .distantPast, sets: [
+            WorkoutSet(weightKg: 100, reps: 5, rpe: nil),
+            WorkoutSet(weightKg: 85, reps: 8, rpe: nil),
+        ])
+        for assisted in [false, true] {
+            let base = ExerciseTarget(sets: [.init(weightKg: 100, reps: 5, targetRPE: 8),
+                                             .init(weightKg: 85, reps: 8, targetRPE: 8)],
+                                      reasons: [.repeatWithoutEffort])
+            let weights = assisted ? [95.0, 80, 80] : [105.0, 90, 90]
+            let adjusted = ExerciseTarget(sets: weights.map { .init(weightKg: $0, reps: 5, targetRPE: 9) },
+                                          reasons: base.reasons)
+            let held = AutomaticEffortPolicy.checkingFinalLoad(
+                adjusted, base: base, latest: exposure, scheme: .linearLoad(sets: 2, reps: 5, targetRPE: 8),
+                assisted: assisted
+            )
+            #expect(held.sets.map(\.weightKg) == [100, 85, 85])
+            let unchanged = AutomaticEffortPolicy.checkingFinalLoad(
+                base, base: base, latest: exposure, scheme: .linearLoad(sets: 2, reps: 5, targetRPE: 8),
+                assisted: assisted
+            )
+            #expect(unchanged == base)
+        }
+    }
+
+    @Test func directReportAndRoutineShareEffortTolerance() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        for scheme in [ProgressionScheme.rpeBased(sets: 4, reps: 4, targetRPE: 8),
+                       .repCycle(sets: 4, repBlocks: [6, 4], targetRPE: 8)] {
+            let settings = ProgressionSettings(scheme: scheme, incrementKg: 2.5)
+            for final in [8.5, 10.0] {
+                let latest = session(exercise, reps: 6, ratings: [8, 8, 8, final], day: 1)
+                let exposure = ExerciseExposure.history(of: exercise.id, in: [latest])
+                let direct = ProgressionTargets.next(history: exposure, settings: settings)
+                let routine = RoutineExerciseTargets.resolve(exercise, sessions: [latest], stored: settings,
+                                                             context: .init(routine: nil)).target
+                let review = SessionReviewer.review(latest, history: [], exercises: [exercise],
+                                                    settings: [exercise.id: settings])
+                #expect(direct == routine)
+                #expect(review.exercises.first?.nextTarget == direct)
+                if final == 10 {
+                    #expect(direct.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 })
+                    #expect(direct.reasons.contains(.repeatAfterHighEffort))
+                } else {
+                    #expect((direct.sets.first?.weightKg ?? 0) > 100)
+                }
+            }
+        }
+    }
+}

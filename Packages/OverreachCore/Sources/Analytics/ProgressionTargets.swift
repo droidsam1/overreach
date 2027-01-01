@@ -223,8 +223,7 @@ public enum ProgressionTargets {
         }
         guard target.sets.contains(where: { isHarder($0.weightKg ?? workingWeight) })
         else { return nil }
-        let failure = last.sets.contains { $0.kind == .failure }
-        if !failure, AutomaticEffortPolicy.hasUsableRatings(last, scheme: settings.scheme) { return nil }
+        guard let reason = AutomaticEffortPolicy.holdReason(last, scheme: settings.scheme) else { return nil }
         let topReps = target.reasons.compactMap { reason -> Int? in
             if case let .topOfRangeReached(reps) = reason { return reps }
             return nil
@@ -234,8 +233,6 @@ public enum ProgressionTargets {
             return PlannedSet(weightKg: isHarder(load) ? workingWeight : load,
                               reps: topReps ?? set.reps, targetRPE: set.targetRPE)
         }
-        let reason: ProgressionReason = AutomaticEffortPolicy.hasMixedLoads(last, scheme: settings.scheme)
-            ? .repeatWithoutComparableSets : failure ? .repeatAfterHighEffort : .repeatWithoutEffort
         return ExerciseTarget(sets: sets, reasons: [reason])
     }
 

@@ -82,18 +82,19 @@ public enum RoutineExerciseTargets {
         let doseTarget = context.dose.applied(to: base, exerciseID: exercise.id, incrementKg: settings.incrementKg,
                                               loadIsAssistance: assisted)
         let held = AutomaticEffortPolicy.preservingHold(doseTarget, from: base, assisted: assisted)
+        let latest = history.last { !$0.usesDifferentEquipment }
         let adjusted = AutomaticEffortPolicy.checkingFinalLoad(
-            held, latest: history.last, scheme: settings.scheme, assisted: assisted
+            held, base: base, latest: latest, scheme: settings.scheme, assisted: assisted
         )
         let recoveryTarget = capped(
-            adjusted, maximumRPE: context.maximumRPE, previousLoad: history.last?.workingWeightKg,
+            adjusted, maximumRPE: context.maximumRPE, previousLoad: latest?.workingWeightKg,
             assisted: assisted, keepReasons: context.dose.deload != nil,
             scaleLoad: context.scaleLightLoad, increment: settings.incrementKg
         )
         let maintenanceActive = context.maintenanceSets != nil
         let cappedTarget = maintenanceActive ? ExerciseTarget(sets: recoveryTarget.sets.map { set in
             var maintained = set
-            if let last = history.last?.workingWeightKg, let proposed = set.weightKg {
+            if let last = latest?.workingWeightKg, let proposed = set.weightKg {
                 maintained.weightKg = assisted ? max(last, proposed) : min(last, proposed)
             }
             maintained.targetRPE = min(set.targetRPE, settings.scheme.targetRPE)
