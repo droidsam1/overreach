@@ -86,4 +86,16 @@ struct WithdrawalBleedingTests {
         let first = CycleHistory.firstStartAfterContraception(stop: stop, events: events)
         #expect(first == day(10))
     }
+
+    @Test func signsBetweenFlowDaysSurviveThePause() {
+        var before = CycleDayLog(day: day(-1))
+        before.bleedingSigns = [.flooding]
+        var after = CycleDayLog(day: stop)
+        after.bleedingSigns = [.largeClots]
+        let input = CycleReferral.Input(
+            today: stop, mode: .naturalCycle, events: [event(-2), event(0)], logs: [before, after],
+            pausedUntil: stop, contraceptionStopDay: stop
+        )
+        #expect(CycleReferral.evaluate(input).discussion.contains(.heavyBleedingSigns))
+    }
 }
