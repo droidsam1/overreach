@@ -376,6 +376,16 @@ options and leave the size and timing of each increment open. ACSM's historical
 consecutive sessions. The 2026 update discusses individualizing the stimulus and gives no universal
 session-to-session step. Overreach's equipment increments, effort gate, two-rep range extension and
 5%/10% caps are product heuristics. They are not estimates of the optimal training dose.
+Overreach's automatic estimated-load policy also holds when working loads differ, any working set
+lacks an RPE from 6 to 10, or a set was marked as failure. It uses only the latest exposure's
+estimate, and declines to estimate from unloaded sets or sets above 12 reps. The final load is checked after weekly dose scaling, including when
+the unscaled estimate equals the previous load. Easier loads and additional assistance remain possible.
+Ordinary unweighted rep progression can still proceed. These are conservative coaching heuristics. The
+[`rir-estimation`](#rir-estimation--moderate) review by Halperin et al. supports greater uncertainty
+far from failure and at higher reps. The [ACSM 2026 review](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/)
+supports individualizing progression and does not establish a universal increment. Neither source
+validates these exact cutoffs, a same-load requirement, or a session-to-session hold rule. The Epley calculation is described separately below.
+
 Refs: [ACSM 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/),
 [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/),
 [Plotkin et al. 2022](https://doi.org/10.7717/peerj.14142),

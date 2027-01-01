@@ -4,7 +4,7 @@ import Fixtures
 import Foundation
 import PresentationKit
 import Testing
-import WorkoutPresentation
+@testable import WorkoutPresentation
 
 @MainActor
 @Suite("Effort scale, status explanations and unfinished exercises")
@@ -13,6 +13,56 @@ struct EffortAndStatusTests {
     private let bench = Exercise(name: "Bench Press", primaryMuscles: [.chest], equipment: .barbell)
     private let row = Exercise(name: "Row", primaryMuscles: [.back], equipment: .barbell)
     private let format = Format(locale: Locale(identifier: "en_US"))
+
+    @Test func comparableSetsHoldExplainsTheLoadRatherThanRequestingEffort() {
+        let target = ExerciseTarget(sets: [.init(weightKg: 100, reps: 4, targetRPE: 8)],
+                                    reasons: [.repeatWithoutComparableSets])
+        let context = ReasonContext(exercise: bench, target: target,
+                                    scheme: .rpeBased(sets: 1, reps: 4, targetRPE: 8), format: format)
+        #expect(ProgressionReason.repeatWithoutComparableSets.instruction(context)
+            == "Load increase withheld. Comparable working sets at the same weight are needed.")
+    }
+
+    @Test func missingEstimateExplainsTheRepLimit() {
+        let target = ExerciseTarget(sets: [.init(weightKg: 100, reps: 4, targetRPE: 8)],
+                                    reasons: [.repeatWithoutUsableEstimate])
+        let context = ReasonContext(exercise: bench, target: target,
+                                    scheme: .rpeBased(sets: 1, reps: 4, targetRPE: 8), format: format)
+        #expect(ProgressionReason.repeatWithoutUsableEstimate.instruction(context)
+            == "Load increase withheld. An estimate needs a loaded set of 12 reps or fewer.")
+    }
+
+    @Test func completedReportSharesBothHoldExplanations() {
+        let settings = ProgressionSettings(scheme: .rpeBased(sets: 3, reps: 5, targetRPE: 8), incrementKg: 2.5)
+        for mixed in [true, false] {
+            let sets = mixed
+                ? [WorkoutSet(weightKg: 100, reps: 6, rpe: 8), WorkoutSet(weightKg: 100, reps: 6, rpe: 8),
+                   WorkoutSet(weightKg: 95, reps: 6, rpe: 8)]
+                : (0..<3).map { _ in WorkoutSet(weightKg: 100, reps: 13, rpe: 8) }
+            let history = StrengthSession(name: "Push", startedAt: now.addingTimeInterval(-86_400), entries: [
+                ExerciseEntry(exerciseID: bench.id, sets: sets),
+            ])
+            let completed = StrengthSession(name: "Push", startedAt: now, entries: [
+                ExerciseEntry(exerciseID: bench.id, sets: sets),
+            ])
+            let review = SessionReviewer.review(completed, history: [history], exercises: [bench],
+                                                settings: [bench.id: settings])
+            let report = SessionReport(review: review, effortScale: .rpe, format: format)
+            let expected = mixed
+                ? "Load increase withheld. Comparable working sets at the same weight are needed."
+                : "Load increase withheld. An estimate needs a loaded set of 12 reps or fewer."
+            #expect(report.rows.first?.details.contains(expected) == true)
+            #expect(report.shareText.contains(expected))
+        }
+    }
+
+    @Test func lowEffortRatingHasItsOwnExplanation() {
+        let target = ExerciseTarget(sets: [.init(weightKg: 100, reps: 4, targetRPE: 8)], reasons: [.repeatWithLowRPE])
+        let context = ReasonContext(exercise: bench, target: target,
+                                    scheme: .rpeBased(sets: 1, reps: 4, targetRPE: 8), format: format)
+        #expect(ProgressionReason.repeatWithLowRPE.instruction(context)
+            == "Load increase withheld. The logged effort was below the range used for estimates.")
+    }
 
     private func session(daysAgo: Double, weight: Double, reps: [Int]) -> StrengthSession {
         StrengthSession(

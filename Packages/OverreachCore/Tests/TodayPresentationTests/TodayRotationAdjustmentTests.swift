@@ -460,6 +460,22 @@ struct TodayRotationAdjustmentTests {
         #expect(sessions.first?.rotationCap == cap)
     }
 
+    @Test func priorityRunTomorrowDoesNotChangeUncappedStrengthRows() async throws {
+        let (store, routines) = history(templates: true)
+        var goal = TrainingGoal(kind: .hybrid)
+        goal.setStrengthSchedule([PlannedStrength(day: today, routineID: routines[0].id)])
+        try await store.save(AthleteProfile(goal: goal))
+        let normal = await load(store)
+        let tomorrow = today.adding(days: 1, calendar: calendar)
+        goal.nextRun = PlannedRun(day: tomorrow, purpose: .intervals)
+        try await store.save(AthleteProfile(goal: goal))
+        let planned = await load(store)
+        let normalRows = try #require(normal.strengthOption).exerciseRows
+        let plannedRows = try #require(planned.strengthOption).exerciseRows
+        #expect(!normalRows.isEmpty)
+        #expect(normalRows == plannedRows)
+    }
+
     @Test(arguments: [PlannedRun.Purpose.intervals, .long, .race, .rest])
     func postponementDoesNotMoveLegWorkOntoAProtectedRunDay(purpose: PlannedRun.Purpose) async throws {
         let (store, routines) = history(allHeavy: true)

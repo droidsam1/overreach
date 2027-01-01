@@ -1,4 +1,5 @@
 import DesignSystem
+import PresentationKit
 import SwiftUI
 import WorkoutPresentation
 
@@ -17,6 +18,9 @@ struct TargetSummaryView: View {
                 if !summary.stallSuggestions.isEmpty {
                     Text("Stalled — try, in order:").bold()
                     ForEach(Array(summary.stallSuggestions.enumerated()), id: \.offset) { Text($0.element) }
+                }
+                if !summary.reasons.isEmpty {
+                    Text(verbatim: HealthAdviceText.disclaimer).font(.footnote).foregroundStyle(.secondary)
                 }
                 ReadingLinks(items: summary.readings.map(ReadingLinkItem.init))
             }

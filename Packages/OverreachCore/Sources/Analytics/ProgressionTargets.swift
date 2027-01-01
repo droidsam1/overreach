@@ -20,6 +20,9 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     case repeatBaseline
     case lighterStartForProfile
     case repeatWithoutEffort
+    case repeatWithLowRPE
+    case repeatWithoutComparableSets
+    case repeatWithoutUsableEstimate
     case repeatAfterHighEffort
     /// Linear load: every rep was done, but above the target effort.
     case holdLoadAfterHighEffort
@@ -53,7 +56,9 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
 
     public var evidence: EvidenceReference {
         switch self {
-        case .repeatBaseline, .repeatWithoutEffort, .repeatAfterHighEffort, .repeatBeforeLoadJump:
+        case .repeatBaseline, .repeatWithoutEffort, .repeatWithLowRPE, .repeatWithoutComparableSets,
+             .repeatAfterHighEffort,
+             .repeatBeforeLoadJump, .repeatWithoutUsableEstimate:
             ProgressionEvidence.firstExposure
         case .noHistory, .repeatAfterMiss, .resetAfterMisses, .belowRangeTwice, .nextRepBlock:
             ProgressionEvidence.stallHeuristics
@@ -197,9 +202,11 @@ public enum ProgressionTargets {
            let hold = FirstProgression.hold(from: last, settings: settings) {
             return hold
         }
-        if let hold = holdLoadIncrease(target, from: last, settings: settings) {
-            return hold
+        if let decision = decisionExposure(history, scheme: scheme),
+           let hold = holdLoadIncrease(target, from: decision, settings: settings) {
+            target = hold
         }
+        if let hold = holdLoadIncrease(target, from: last, settings: settings) { target = hold }
         // The cap is on lifted load; a share of the help says nothing about it.
         if settings.requiresLoggedEffort == true, settings.assistanceStepKg == nil,
            FirstProgression.isOversizedLoadStep(target, from: last, scheme: scheme) {
@@ -218,9 +225,9 @@ public enum ProgressionTargets {
         let isHarder = { (load: Double) in
             assisted ? load < workingWeight - 0.0001 : load > workingWeight + 0.0001
         }
-        guard assisted || workingWeight > 0, target.sets.contains(where: { isHarder($0.weightKg ?? workingWeight) }),
-              last.setsAtWorkingWeight.contains(where: { !(1...10).contains($0.rpe ?? 0) })
+        guard target.sets.contains(where: { isHarder($0.weightKg ?? workingWeight) })
         else { return nil }
+        guard let reason = AutomaticEffortPolicy.holdReason(last, scheme: settings.scheme) else { return nil }
         let topReps = target.reasons.compactMap { reason -> Int? in
             if case let .topOfRangeReached(reps) = reason { return reps }
             return nil
@@ -230,7 +237,7 @@ public enum ProgressionTargets {
             return PlannedSet(weightKg: isHarder(load) ? workingWeight : load,
                               reps: topReps ?? set.reps, targetRPE: set.targetRPE)
         }
-        return ExerciseTarget(sets: sets, reasons: [.repeatWithoutEffort])
+        return ExerciseTarget(sets: sets, reasons: [reason])
     }
 
     private static func nextTarget(
@@ -356,22 +363,11 @@ public enum ProgressionTargets {
         history: [ExerciseExposure], last: ExerciseExposure, sets: Int, reps: Int, rpe: Double,
         settings: ProgressionSettings
     ) -> ExerciseTarget {
-        // A partial exposure can establish a miss, but cannot establish full completion.
-        let unobserved = { (exposure: ExerciseExposure) -> Bool in
-            let standard = exposure.setsAtWorkingWeight
-            return exposure.hasExcludedExecution && standard.count < sets
-                && standard.allSatisfy {
-                    ($0.reps ?? 0) >= reps && rpeAllowsProgress($0.rpe, target: rpe)
-                }
-                && !isClearlyHard(standard, target: max(rpe, exposure.prescribedRPE ?? 0))
+        if let observed = decisionExposure(history, scheme: settings.scheme), observed.date != last.date {
+            let comparable = history.filter { !isUnobserved($0, sets: sets, reps: reps, rpe: rpe) }
+            return linearLoad(history: comparable, last: observed, sets: sets, reps: reps, rpe: rpe, settings: settings)
         }
-        if unobserved(last) {
-            let observed = history.filter { !unobserved($0) }
-            if let previous = observed.last {
-                return linearLoad(
-                    history: observed, last: previous, sets: sets, reps: reps, rpe: rpe, settings: settings
-                )
-            }
+        if isUnobserved(last, sets: sets, reps: reps, rpe: rpe) {
             return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe, reasons: [.repeatBaseline])
         }
         let increment = settings.incrementKg
@@ -398,7 +394,7 @@ public enum ProgressionTargets {
         var misses = 0
         var includesHighEffort = false
         for exposure in history.reversed() {
-            if unobserved(exposure) { continue }
+            if isUnobserved(exposure, sets: sets, reps: reps, rpe: rpe) { continue }
             guard abs(exposure.workingWeightKg - weight) < 0.001, !succeeded(exposure) else { break }
             misses += 1
             includesHighEffort = includesHighEffort || completedReps(exposure)
@@ -454,9 +450,11 @@ public enum ProgressionTargets {
             return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe,
                            reasons: extraReasons + [.holdAssistance])
         }
-        let estimate = last.bestEstimatedOneRepMax ?? history.reversed().lazy.compactMap(\.bestEstimatedOneRepMax).first
+        let estimate = last.bestEstimatedOneRepMax
         guard let estimate, let fraction = LoadPrescription.fractionOfOneRepMax(reps: reps, rpe: rpe) else {
-            return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe, reasons: extraReasons)
+            let observedReps = last.setsAtWorkingWeight.compactMap(\.reps).min() ?? reps
+            return uniform(sets: sets, weight: last.workingWeightKg, reps: min(reps, observedReps), rpe: rpe,
+                           reasons: [.repeatWithoutUsableEstimate])
         }
         let weight = LoadPrescription.round(estimate * fraction, toIncrement: increment)
         let reason = ProgressionReason.loadFromEstimatedOneRepMax(estimateKg: estimate, percent: fraction * 100)

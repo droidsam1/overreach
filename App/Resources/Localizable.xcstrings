@@ -19542,6 +19542,57 @@
         }
       }
     },
+    "Load increase withheld. An estimate needs a loaded set of 12 reps or fewer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha omitido el aumento de carga. Una estimación requiere una serie con carga de 12 repeticiones o menos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitiuse o aumento de carga. Unha estimación require unha serie con carga de 12 repeticións ou menos."
+          }
+        }
+      }
+    },
+    "Load increase withheld. Comparable working sets at the same weight are needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha omitido el aumento de carga. Se necesitan series comparables con el mismo peso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitiuse o aumento de carga. Precísanse series comparables co mesmo peso."
+          }
+        }
+      }
+    },
+    "Load increase withheld. The logged effort was below the range used for estimates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha omitido el aumento de carga. El esfuerzo registrado estaba por debajo del rango usado para las estimaciones."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitiuse o aumento de carga. O esforzo rexistrado estaba por baixo do rango usado para as estimacións."
+          }
+        }
+      }
+    },
     "Load increment": {
       "extractionState": "manual",
       "localizations": {
