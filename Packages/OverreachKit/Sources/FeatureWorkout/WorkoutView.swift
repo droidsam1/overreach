@@ -352,6 +352,8 @@ private struct SessionList: View {
                             number: next.number, set: $model.exercises[next.exerciseIndex].sets[next.setIndex],
                             showsRepsInReserve: model.showsRepsInReserve, weightUnit: model.weightUnit,
                             usesDuration: false, usesDistance: false,
+                            dropHelp: model.dropSetHelp(for: next.exerciseID, setID: next.setID),
+                            onDropChange: { model.markDropSet($0, setID: next.setID, exerciseID: next.exerciseID) },
                             onEffortChange: { model.setEffort($0, for: next.setID, in: next.exerciseID) },
                             onDoneChange: { model.setDone($0, set: next.setID, in: next.exerciseID) }
                         )
@@ -486,6 +488,8 @@ private struct SessionList: View {
                             number: exercise.number(of: set.id), set: $set,
                             showsRepsInReserve: model.showsRepsInReserve, weightUnit: model.weightUnit,
                             usesDuration: exercise.usesDuration, usesDistance: exercise.usesDistance,
+                            dropHelp: model.dropSetHelp(for: exercise.id, setID: set.id),
+                            onDropChange: { model.markDropSet($0, setID: set.id, exerciseID: exercise.id) },
                             onEffortChange: { model.setEffort($0, for: set.id, in: exercise.id) }
                         ) { isDone in
                             model.setDone(isDone, set: set.id, in: exercise.id)
