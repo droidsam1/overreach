@@ -18,6 +18,7 @@ struct ProspectiveCounts {
         var matched: [ProspectiveInput.Measure: Int] = [:]
         var changes: [ProspectiveInput.Measure: [ProspectiveInput.Change: Int]] = [:]
         var missingChange: [ProspectiveInput.Measure: Int] = [:]
+        var missingMeasures: [ProspectiveInput.Measure: Int] = [:]
         var unavailable = 0
         var linkedWork = 0
         var overrides = 0
@@ -205,7 +206,6 @@ struct ProspectiveCounts {
     private mutating func addFollowUps(
         _ followUps: [ProspectiveInput.FollowUp], eligible: [UUID: Offer], sources: Sources, stop: Int
     ) {
-        var matched: Set<UUID> = []
         var measures: [UUID: Set<ProspectiveInput.Measure>] = [:]
         let candidates = followUps.filter { eligible[$0.decisionID]?.decision.policy == $0.policy }
         let byDecision = Dictionary(grouping: candidates, by: \.decisionID)
@@ -249,11 +249,22 @@ struct ProspectiveCounts {
             } else {
                 groups[group, default: Tally()].missingChange[follow.measure, default: 0] += 1
             }
-            matched.insert(follow.decisionID)
             measures[follow.decisionID, default: []].insert(follow.measure)
         }
-        for (id, offer) in eligible where !matched.contains(id) {
-            groups[offer.group, default: Tally()].unavailable += 1
+        addMissingMeasures(eligible, matchedMeasures: measures)
+    }
+
+    private mutating func addMissingMeasures(
+        _ eligible: [UUID: Offer], matchedMeasures: [UUID: Set<ProspectiveInput.Measure>]
+    ) {
+        for (id, offer) in eligible {
+            if matchedMeasures[id] == nil { groups[offer.group, default: Tally()].unavailable += 1 }
+            let defaults: [ProspectiveInput.Measure] = offer.decision.sport == .strength
+                ? [.strength, .strengthRPE] : [.running]
+            let missing = Set(offer.decision.measures ?? defaults).subtracting(matchedMeasures[id] ?? [])
+            for measure in missing {
+                groups[offer.group, default: Tally()].missingMeasures[measure, default: 0] += 1
+            }
         }
     }
 }

@@ -24,6 +24,7 @@ extension ProspectiveCounts {
             order($0.key, policies: policies).lexicographicallyPrecedes(order($1.key, policies: policies))
         }
         var changes: [String] = []
+        var missing: [String] = []
         for (group, tally) in ordered {
             let policy = label(group.policy, policies: policies)
             let weeks = group.window == 1 ? "1-2" : "3-4"
@@ -41,6 +42,11 @@ extension ProspectiveCounts {
             }
             values.append(String(tally.unavailable))
             lines.append(row(values))
+            for measure in ProspectiveInput.Measure.allCases {
+                if let missingCount = tally.missingMeasures[measure] {
+                    missing.append(row(prefix + [measure.rawValue, String(missingCount)]))
+                }
+            }
             for measure in ProspectiveInput.Measure.allCases where tally.matched[measure, default: 0] > 0 {
                 var change = prefix
                 change.append(measure.rawValue)
@@ -59,6 +65,12 @@ extension ProspectiveCounts {
                 "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
             ]
             lines += changes
+        }
+        if !missing.isEmpty {
+            lines += ["", "### Missing prespecified measures", "",
+                      "| Policy | Sport | Exposure | Weeks | Measure | Missing |",
+                      "| --- | --- | --- | --- | --- | --- |"]
+            lines += missing
         }
         let work = groups.filter { $0.key.exposure == .nextSet }
         if !work.isEmpty {

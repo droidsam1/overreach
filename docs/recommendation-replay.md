@@ -130,6 +130,9 @@ Missing or ambiguous comparisons remain unavailable. Recovery pairs require loca
 matching device IDs and adjacent recorded nights bracketing the session within 24 hours.
 The report derives direction from the paired RMSSD values. The backup does not independently
 verify device identity. Use `strength` for reps and `strengthRPE` for the separate RPE comparison.
+An optional decision `measures` array specifies expected outcomes. By default, strength
+expects reps and RPE, and running expects its performance measure. Missing expected outcomes
+are counted individually even when another measure has a matched follow-up.
 
 An optional `plan` array records sessions using stable UUIDs and
 `originalDay`, `revisedDay`, `completedDay`, and `change` fields.

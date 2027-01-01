@@ -20,6 +20,8 @@ struct ProspectiveInput: Codable {
         var order: Int?
         var automaticPreference: Bool?
         var evidenceID: UUID?
+        /// Prespecified longitudinal measures. Defaults to the sport's performance measures.
+        var measures: [Measure]?
     }
     enum Change: String, Codable, CaseIterable { case higher, same, lower }
     struct Context: Codable, Equatable {

@@ -79,6 +79,11 @@ extension RecommendationReplayTests {
         let tally = counts.groups.values.first
         #expect(tally?.changes[.strength]?[.higher] == 1)
         #expect(tally?.changes[.strengthRPE]?[.lower] == 1)
+        var partial = input
+        partial.followUps.removeLast()
+        let incomplete = try ProspectiveCounts(input: partial, backup: backup)
+        #expect(incomplete.groups.values.first?.missingMeasures[.strengthRPE] == 1)
+        #expect(incomplete.report.contains("Missing prespecified measures"))
     }
 
     @Test func emptyLegacyStoppedAndInvalidInputs() throws {
