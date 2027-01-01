@@ -58,8 +58,11 @@ struct ProspectiveCounts {
         var policy: PolicyRevision
         var direction: String
         var definition: String
+        var window: Int
     }
     var routineOffers: [Stratum: [Bool: Int]] = [:]
+    var routineTallies: [Stratum: [Bool: Tally]] = [:]
+    var routineLinks: [UUID: (Stratum, Bool)] = [:]
     var recordedOrders: [Stratum: [String]] = [:]
     var ambiguousOrders = false
     var pairingControls: [UUID: [ProspectiveInput.PairingControl]] = [:]
@@ -153,6 +156,7 @@ struct ProspectiveCounts {
     }
 
     struct OrderedExposure {
+        var id: UUID
         var stratum: Stratum
         var order: Int
         var automatic: Bool
@@ -170,8 +174,9 @@ struct ProspectiveCounts {
                 mode == "manual" || mode == "automatic"
             else { continue }
             let automatic = mode == "automatic"
-            let key = Stratum(routine: routine, policy: policy, direction: direction, definition: definition)
-            entries.append(.init(stratum: key, order: order, automatic: automatic,
+            let key = Stratum(routine: routine, policy: policy, direction: direction, definition: definition,
+                              window: offer.group.window)
+            entries.append(.init(id: decision.id, stratum: key, order: order, automatic: automatic,
                                  preference: decision.automaticPreference))
         }
         let byRoutine = Dictionary(grouping: entries, by: { $0.stratum.routine })
@@ -186,6 +191,13 @@ struct ProspectiveCounts {
                 let key = entry.stratum
                 let order = entry.order
                 let automatic = entry.automatic
+                routineLinks[entry.id] = (key, automatic)
+                if let offer = eligible[entry.id] {
+                    for measure in expectedMeasures(offer) {
+                        routineTallies[key, default: [:]][automatic, default: Tally()]
+                            .missingMeasures[measure, default: 0] += 1
+                    }
+                }
                 routineOffers[key, default: [:]][automatic, default: 0] += 1
                 let mode = automatic ? "automatic" : "manual"
                 recordedOrders[key, default: []].append("\(order) \(mode)")
@@ -266,6 +278,12 @@ struct ProspectiveCounts {
             let group = offer.group
             groups[group, default: Tally()].matched[follow.measure, default: 0] += 1
             groups[group, default: Tally()].changes[follow.measure, default: [:]][change, default: 0] += 1
+            if let (key, automatic) = routineLinks[follow.decisionID] {
+                routineTallies[key, default: [:]][automatic, default: Tally()]
+                    .changes[follow.measure, default: [:]][change, default: 0] += 1
+                routineTallies[key, default: [:]][automatic, default: Tally()]
+                    .missingMeasures[follow.measure, default: 0] -= 1
+            }
             measures[follow.decisionID, default: []].insert(follow.measure)
         }
         addMissingMeasures(eligible, matchedMeasures: measures)

@@ -107,18 +107,20 @@ extension ProspectiveCounts {
                   "Routines without both modes have no mode comparison."]
         if !routineOffers.isEmpty {
             lines += ["", "### Routine mode comparisons", "",
-                      "| Routine | Manual offers | Automatic offers | Comparison |",
-                      "| --- | --- | --- | --- |"]
+                      "| Stratum | Policy | Direction | Weeks | Manual offers | Automatic offers | Comparison |",
+                      "| --- | --- | --- | --- | --- | --- | --- |"]
             let strata = routineOffers.keys.sorted { stratumLabel($0) < stratumLabel($1) }
             for (index, stratum) in strata.enumerated() {
                 let offers = routineOffers[stratum] ?? [:]
                 let manual = offers[false, default: 0]
                 let automatic = offers[true, default: 0]
-                lines.append(row([String(index + 1), String(manual), String(automatic),
+                lines.append(row([String(index + 1), label(stratum.policy, policies: policies), stratum.direction,
+                                  stratum.window == 1 ? "1-2" : "3-4", String(manual), String(automatic),
                                   manual > 0 && automatic > 0 ? "available" : "unavailable"]))
                 let order = (recordedOrders[stratum] ?? []).joined(separator: ", ")
                 lines.append("- Exposure order for row \(index + 1): \(order)")
             }
+            lines += routineOutcomeRows(strata)
         }
         if hasPlan {
             lines += ["", "### Plan adherence", "",
@@ -146,7 +148,27 @@ extension ProspectiveCounts {
 
     private func stratumLabel(_ value: Stratum) -> String {
         [value.routine.uuidString, value.policy.family, String(value.policy.revision),
-         value.direction, value.definition].joined(separator: "|")
+         value.direction, value.definition, String(value.window)].joined(separator: "|")
+    }
+
+    private func routineOutcomeRows(_ strata: [Stratum]) -> [String] {
+        var rows = ["", "### Routine outcomes", "",
+                    "| Routine | Weeks | Mode | Measure | Higher | Same | Lower | Missing |",
+                    "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+        for (index, stratum) in strata.enumerated() {
+            for mode in [false, true] {
+                guard let tally = routineTallies[stratum]?[mode] else { continue }
+                for measure in ProspectiveInput.Measure.allCases {
+                    guard let missing = tally.missingMeasures[measure] else { continue }
+                    let changes = tally.changes[measure] ?? [:]
+                    rows.append(row([String(index + 1), stratum.window == 1 ? "1-2" : "3-4",
+                                     mode ? "automatic" : "manual", measure.rawValue,
+                                     String(changes[.higher, default: 0]), String(changes[.same, default: 0]),
+                                     String(changes[.lower, default: 0]), String(missing)]))
+                }
+            }
+        }
+        return rows
     }
 
     private func label(_ policy: PolicyRevision?, policies: [PolicyRevision]) -> String {

@@ -284,6 +284,9 @@ extension RecommendationReplayTests {
         let reduction = counts.routineOffers.first { $0.key.direction == "reduction" }
         #expect(increase?.value[false] == 1)
         #expect(reduction?.value[true] == 1)
+        #expect(increase.flatMap { counts.routineTallies[$0.key]?[false]?.missingMeasures[.strength] } == 1)
+        #expect(reduction.flatMap { counts.routineTallies[$0.key]?[true]?.missingMeasures[.strengthRPE] } == 1)
+        #expect(counts.report.contains("Routine outcomes"))
         #expect(counts.preferenceChanges == 0)
         input.decisions[0].order = 0
         let ambiguous = try ProspectiveCounts(input: input, backup: backup)
