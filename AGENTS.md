@@ -89,7 +89,8 @@ When a change would grow a [budgeted Swift file](scripts/file-size-budget.json),
 
 - Batch related implementation steps with [implement-batch](.agents/skills/implement-batch/SKILL.md)
   ([ADR-0071](docs/adr/0071-batch-implementation.md)). Start with at most two subagents for independent workstreams.
-- Give each subagent a fresh context and the model selected for its role. Include the issue, worktree, owned
+- Give each subagent a fresh context and select an available model for its role using
+  [ship-next-batch](.agents/skills/ship-next-batch/SKILL.md). Include the issue, worktree, owned
   files, interface, checks and handoff. Escalate for harder work or failed acceptance checks.
 - Subagents hand off the PR, SHA, checks and blockers, then stop polling. One coordinator follows the
   [CI and merge procedure](.agents/skills/ship-next/SKILL.md#ci-and-merge) for the batch.

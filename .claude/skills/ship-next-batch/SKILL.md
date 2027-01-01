@@ -1,25 +1,38 @@
 ---
 name: ship-next-batch
-description: Coordinate and implement two or three ready Overreach priorities with GPT-6 Luna and measure cost against separate runs.
+description: Coordinate two or three ready Overreach priorities and measure cost against separate runs.
 ---
 
 # Ship the next Overreach priorities in parallel
 
 Run from the coordinator checkout. Use `py -3` on Windows and `python3` elsewhere.
 Keep one row per task with issue, PR, worktree, checked head, review and CI status.
-Start the coordinator session on `gpt-6-luna`. If invoked from another model, use a fresh Luna coordinator
-when the harness lets it launch its own workers. Otherwise start this skill in a new Luna session.
-Track every run with the [comparison procedure](../../../docs/implementation-evals.md#two-task-workflow-comparison).
-When the harness exposes quota, snapshot both usage windows before reservation and after the batch.
+Choose models by role using the harness's available models. Keep planning, architecture and final decisions
+with the coordinator. Prefer a different model for independent review when practical.
 
-1. **Reserve before delegating.** Check that the harness can select `gpt-6-luna` explicitly. If unavailable,
-   report the limit before reserving. Run `python3 scripts/claim-task.py --next --worktree --batch 3`
+| Harness | Coordinator | Light worker | Escalation |
+| --- | --- | --- | --- |
+| Codex | Current stronger model | GPT-6 Luna when available | GPT-6.2 Sol when available |
+| Claude Code | Current stronger model | Available cheaper coding model | Available stronger model |
+| Other | Current session | Available cheaper coding model | Available stronger model |
+
+If a named model is unavailable, choose an available cheaper coding model for the light worker and a
+stronger model for escalation. If selection or delegation is unavailable, use the current session.
+Record the effective model when known. Escalate unresolved architecture or correctness questions
+to the coordinator.
+Record models and review outcomes for every run. When explicitly evaluating the Luna workflow, use the
+[comparison procedure](../../../docs/implementation-evals.md#two-task-workflow-comparison). Use the
+harness's supported usage reports and mark unavailable data as incomplete. When the harness exposes quota,
+snapshot both usage windows before reservation and after the batch.
+
+1. **Reserve before delegating.** Check available roles and record the chosen models or session fallback.
+   Run `python3 scripts/claim-task.py --next --worktree --batch 3`
    for three tasks or pass `--batch 2` for two. Use the fresh-checkout procedure from
    [ship-next](../ship-next/SKILL.md) if the selector reports `STALE`. Pair each `CLAIMED` line
    with its preceding `WORKTREE` line. Continue with confirmed claims on a partial batch and report
    any incomplete reservations. Confirm the affected modules from the issues before starting workers.
    Dispatch in priority order and run overlapping implementations sequentially.
-2. **Implement.** Start at most two workers with fresh contexts and explicit `gpt-6-luna` selection.
+2. **Implement.** Start at most two workers with fresh contexts and the available light model.
    Record the effective model from the harness when available. Resolve a mismatch before dispatching more work.
    Pass each its issue, draft PR, absolute worktree, acceptance criteria and relevant checks.
    Start at step 2 of [ship-next](../ship-next/SKILL.md) in the assigned worktree. Ask each worker to
@@ -27,10 +40,10 @@ When the harness exposes quota, snapshot both usage windows before reservation a
    results. The worker stops at handoff. Keep orchestration, review and CI with the coordinator.
    Dispatch the third reserved task when an implementation slot is free. Reuse its original worker
    for repairs when possible. Each worker implements its claimed task directly in one context.
-   Keep routine decisions, repairs and follow-up with Luna. For an unresolved product or architectural
-   tradeoff, or a correctness blocker after one focused repair, ask `gpt-6.2-sol` one bounded question in
+   Keep routine decisions, repairs and follow-up with the worker. For an unresolved product or architectural
+   tradeoff, or a correctness blocker after one focused repair, ask the available escalation model one bounded question in
    a fresh context. Send the competing options, relevant evidence and smallest reproducer in one handoff.
-   Apply the decision with Luna and record the reason for escalation.
+   Apply the decision with the worker or current session and record the reason for escalation.
 3. **Review fixed heads.** For each checked handoff run `python3 scripts/ship-review.py prepare PR SHA`.
    Give a fresh independent reviewer the issue, PR, returned checkout, SHA and record path.
    Use [review](../review/SKILL.md) and the model routing in [ship-next](../ship-next/SKILL.md).
