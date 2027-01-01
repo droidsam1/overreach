@@ -10,11 +10,11 @@ extension ProspectiveCounts {
             "- Unmatched or ineligible follow-ups: \(unmatchedFollowUps)",
             "- Observation stopped early: \(stopped ? "yes" : "no")",
             "",
-            "| Policy | Sport | Exposure | Weeks | Offers | Accepted | Declined |"
+            "| Policy | Sport | Exposure | Weeks | Offers | Applied offers | Accepted | Declined |"
                 + " Overridden | Unobserved | Ignored | Unknown |"
                 + " Unknown policy | Strength reps pairs | Strength RPE pairs | Running pairs | Recovery pairs |"
                 + " Follow-up unavailable |",
-            "| " + Array(repeating: "---", count: 17).joined(separator: " | ") + " |",
+            "| " + Array(repeating: "---", count: 18).joined(separator: " | ") + " |",
         ]
         let policies = Set(groups.keys.compactMap(\.policy)).sorted {
             if $0.family != $1.family { return $0.family < $1.family }
@@ -33,6 +33,7 @@ extension ProspectiveCounts {
             let prefix = [policy, group.sport.rawValue, exposure, weeks]
             var values = prefix
             values.append(String(tally.responses.values.reduce(0, +)))
+            values.append(String(tally.appliedOffers))
             for response in ProspectiveInput.Response.allCases {
                 values.append(String(tally.responses[response, default: 0]))
             }

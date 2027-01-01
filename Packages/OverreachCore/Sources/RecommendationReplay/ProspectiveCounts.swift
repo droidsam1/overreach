@@ -23,6 +23,7 @@ struct ProspectiveCounts {
         var overrides = 0
         var missingWork = 0
         var appliedSets = 0
+        var appliedOffers = 0
         var followed = 0
         var rated = 0
         var withinBand = 0
@@ -85,6 +86,7 @@ struct ProspectiveCounts {
         if stopped, let reason = input.stopReason, ["withdrawal", "adverse"].contains(reason) {
             stopReason = reason
         }
+        if stopped { stopWindow = (stop - start) / 14 + 1 }
         adverseRecorded = input.adverseReports != nil
         for report in input.adverseReports ?? [] {
             guard let day = Self.day(report.day), day >= start,
@@ -146,6 +148,7 @@ struct ProspectiveCounts {
             eligible[decision.id] = Offer(decision: decision, day: day, group: group)
             groups[group, default: Tally()].responses[decision.response, default: 0] += 1
             if decision.exposure == .nextSet, let record {
+                if record.sets.first?.wasApplied == true { groups[group, default: Tally()].appliedOffers += 1 }
                 addWork(record, group: group, sources: sources)
             }
             if decision.policy == nil { groups[group, default: Tally()].unknownPolicy += 1 }
@@ -185,7 +188,7 @@ struct ProspectiveCounts {
                 continue
             }
             let ordered = values.sorted { $0.order < $1.order }
-            var previous: [Stratum: Bool] = [:]
+            var previous: Bool?
             for entry in ordered {
                 let key = entry.stratum
                 let order = entry.order
@@ -201,8 +204,8 @@ struct ProspectiveCounts {
                 let mode = automatic ? "automatic" : "manual"
                 recordedOrders[key, default: []].append("\(order) \(mode)")
                 if let preference = entry.preference {
-                    if let prior = previous[key], prior != preference { preferenceChanges += 1 }
-                    previous[key] = preference
+                    if let prior = previous, prior != preference { preferenceChanges += 1 }
+                    previous = preference
                 }
             }
         }

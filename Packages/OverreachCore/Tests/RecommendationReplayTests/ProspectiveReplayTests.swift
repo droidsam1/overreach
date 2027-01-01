@@ -167,6 +167,7 @@ extension RecommendationReplayTests {
                                      decisions: [], followUps: [])
         let counts = try ProspectiveCounts(input: input, backup: backup)
         #expect(counts.stopped)
+        #expect(counts.stopWindow == 2)
         #expect(counts.report.contains("No eligible decisions"))
         input.consent = false
         #expect(throws: ProspectiveCounts.Invalid.self) { try ProspectiveCounts(input: input, backup: backup) }
@@ -321,7 +322,8 @@ extension RecommendationReplayTests {
             RecommendationRecord(shownAt: day, policy: policy, entryID: UUID(), sourceSetID: UUID(),
                 base: base, proposed: .init(weightKg: weight, reps: 8, targetRPE: 8),
                 sets: [.init(setID: UUID(), mode: mode, wasApplied: true,
-                             action: RecommendationRecord.SetOutcome.applied)])
+                             action: mode == "automatic" ? RecommendationRecord.SetOutcome.dismissed
+                                 : RecommendationRecord.SetOutcome.applied)])
         }
         let records = [record(55, mode: "manual"), record(45, mode: "automatic")]
         var session = StrengthSession(name: "Private", startedAt: day)
@@ -329,7 +331,7 @@ extension RecommendationReplayTests {
         let routine = UUID()
         let decisions = records.enumerated().map { index, record in
             ProspectiveInput.Decision(id: UUID(), policy: policy, sport: .strength, exposure: .nextSet,
-                day: "2026-01-02", response: .accepted, recommendationID: record.id,
+                day: "2026-01-02", response: index == 0 ? .accepted : .declined, recommendationID: record.id,
                 routineID: routine, outcomeDefinition: "reps", order: index, automaticPreference: index == 0)
         }
         let backup = BackupDocument(createdAt: day, sessions: [session])
@@ -345,7 +347,10 @@ extension RecommendationReplayTests {
         #expect(increase.flatMap { counts.routineTallies[$0.key]?[false]?.missingMeasures[.strength] } == 1)
         #expect(reduction.flatMap { counts.routineTallies[$0.key]?[true]?.missingMeasures[.strengthRPE] } == 1)
         #expect(counts.report.contains("Routine outcomes"))
-        #expect(counts.preferenceChanges == 0)
+        #expect(counts.preferenceChanges == 1)
+        let automatic = counts.groups.first { $0.key.mode == "automatic" }?.value
+        #expect(automatic?.appliedOffers == 1)
+        #expect(automatic?.responses[.declined] == 1)
         input.decisions[0].order = 0
         let ambiguous = try ProspectiveCounts(input: input, backup: backup)
         #expect(ambiguous.ambiguousOrders)
