@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The Cycle screen shows practical notes only when they apply: a warmer day before a period, a race that may fall
   during your period and asking for a ferritin check after heavy bleeding. This phase says to eat enough all month
   (#1114).
+- With Include cycle data on (off by default), Ask AI shares your cycle day, estimated phase, regularity and logged
+  symptoms, never fertile days or LH tests (#1115).
 - With cycle tracking on, Today asks about today's bleeding with one tap, states your period day or next-period
   range, and turns amber for cramps, headache or fatigue you logged, offering to train by effort, do a set less, run
   easy or rest. Missed targets on those days do not count towards a stall. When what you logged calls for care now,

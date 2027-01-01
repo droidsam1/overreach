@@ -106,13 +106,7 @@ public struct AskAIView: View {
                         get: { model.includesBodyMass },
                         set: { model.setIncludesBodyMass($0); didCopy = false }
                     ))
-                    Toggle("Include cycle tracking setting", isOn: Binding(
-                        get: { model.includesCycle },
-                        set: {
-                            model.setIncludesCycle($0)
-                            didCopy = false
-                        }
-                    ))
+                    AskAICycleToggle(model: model) { didCopy = false }
                 } header: {
                     Text("Prepare your report")
                 } footer: {

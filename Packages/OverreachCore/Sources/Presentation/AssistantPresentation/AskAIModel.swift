@@ -98,6 +98,8 @@ public final class AskAIModel {
     private var json: String?
     private var context: ContextPack?
     private let recordLoader: TrainingRecordLoader
+    private let cycle: (any CycleSource)?
+    private let cycleLogs: (any CycleLogRepository)?
     private let activityMatchChoices: @MainActor () -> ActivityMatchChoices
     private let profiles: any ProfileRepository
     private let bodyMass: (any BodyMassSource)?
@@ -127,6 +129,8 @@ public final class AskAIModel {
         balanceDismissals: MuscleBalanceDismissals = .init()
     ) {
         self.bodyMass = bodyMass
+        self.cycle = cycle
+        self.cycleLogs = cycleLogs
         self.activityMatchChoices = activityMatchChoices
         recordLoader = TrainingRecordLoader(
             sources: sources, activity: activity, checkIns: checkIns, workouts: workouts, exercises: exercises,
@@ -196,6 +200,9 @@ public final class AskAIModel {
         let fuelling = await snapshot.fuellingAssessment(
             profile: profile, source: bodyMass, now: now, calendar: calendar
         )
+        let cycleContext = await Self.cycleContext(
+            profile: profile, cycle: cycle, logs: cycleLogs, period: first...today, calendar: calendar
+        )
         guard preparationID == id else { return }
         fuellingGuidance = FuellingGuidance(
             cue: fuelling.cue, menstrualFlags: fuelling.menstrualFlags, reportedConcern: fuelling.reportedConcern
@@ -233,6 +240,7 @@ public final class AskAIModel {
         context = ContextPackBuilder.build(
             input, period: first...today, now: now, calendar: calendar, matchedStrength: strength
         )
+        context?.cycle = cycleContext
         setRecordedActivities(snapshot, strength: strength, dates: start...now)
         context?.muscleBalance = muscleBalance(
             record: record, profile: profile, runs: runResolution.activities(for: .derivedContribution), now: now

@@ -16805,19 +16805,19 @@
         }
       }
     },
-    "Include cycle tracking setting": {
+    "Include cycle data": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Incluir el ajuste de seguimiento del ciclo"
+            "value": "Incluir datos del ciclo"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Incluír o axuste de seguimento do ciclo"
+            "value": "Incluír datos do ciclo"
           }
         }
       }
@@ -34395,6 +34395,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Series: {1}"
+          }
+        }
+      }
+    },
+    "Setting, cycle day, estimated phase, regularity and symptoms. No fertile days or LH tests.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste, día del ciclo, fase estimada, regularidad y síntomas. Sin días fértiles ni pruebas de LH."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axuste, día do ciclo, fase estimada, regularidade e síntomas. Sen días fértiles nin probas de LH."
           }
         }
       }

@@ -41,6 +41,8 @@ public struct ContextPack: Codable, Hashable, Sendable {
     public var muscleBalance: [BalanceSuggestion]?
     /// Recent sleep and training timing. Shared only with health data.
     public var sleepTrainingTiming: SleepTrainingTimingSummary?
+    /// Only with cycle data included.
+    public var cycle: Cycle?
 
     public struct BalanceSuggestion: Codable, Hashable, Sendable {
         public var text: String
