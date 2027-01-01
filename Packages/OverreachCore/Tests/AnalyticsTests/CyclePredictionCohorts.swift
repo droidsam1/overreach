@@ -27,9 +27,9 @@ struct CyclePredictionCohort {
     var missedShare = 0.0
     var womenCount = 200
 
-    /// Spread equal to the model's prior for these ages: the data are as the baseline assumes them. Its day-0
-    /// coverage sits on the upper bound of ADR-0078's band: across seeds at 200 women it ranged 0.850-0.869. This cohort
-    /// is larger to narrow that spread.
+    /// Spread equal to the model's prior for these ages: the data are as the baseline assumes them. Its
+    /// day-0 coverage sits on the upper bound of ADR-0078's band: across seeds at 200 women it ranged 0.850-0.869.
+    /// This cohort is larger to narrow that spread.
     static let matched = CyclePredictionCohort(
         name: "matched", seed: 1, deviation: { _ in NextPeriodPrediction.narrowPriorDeviation }, womenCount: 2_000
     )
