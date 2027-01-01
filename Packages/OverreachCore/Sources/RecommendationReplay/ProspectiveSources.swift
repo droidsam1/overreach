@@ -49,6 +49,17 @@ extension ProspectiveCounts {
             return Dictionary(grouping: entry.sets, by: \.id)
         }
 
+        func ownedExercise(_ recordID: UUID, sessionID: String) -> UUID? {
+            guard let matches = records[recordID], matches.count == 1, let record = matches.first,
+                let owners = sessions[sessionID.lowercased()], owners.count == 1, let owner = owners.first,
+                owner.recommendationLog?.records.contains(where: { $0.id == recordID }) == true
+            else { return nil }
+            let entries = owner.entries.filter { $0.id == record.entryID }
+            guard entries.count == 1, let entry = entries.first,
+                entry.sets.filter({ $0.id == record.sourceSetID }).count == 1 else { return nil }
+            return entry.exerciseID
+        }
+
         func sessionEnd(_ id: String, sport: TrainingDiscipline) -> Date? {
             if sport == .strength {
                 let matches = sessions[id.lowercased()] ?? []
@@ -99,7 +110,7 @@ extension ProspectiveCounts {
             return ProspectiveCounts.utcDay(interval.upperBound) <= day
         }
 
-        func performanceChange(_ context: ProspectiveInput.Context, measure: ProspectiveInput.Measure)
+        func performanceChange(_ context: ProspectiveInput.Context, measure: ProspectiveInput.Measure, recordID: UUID?)
             -> ProspectiveInput.Change? {
             if measure == .running {
                 guard let before = runs[context.baselineSessionID], before.count == 1, let first = before.first,
@@ -116,7 +127,10 @@ extension ProspectiveCounts {
                 let after = sessions[context.nextSessionID.lowercased()], after.count == 1,
                 let first = before.first, let second = after.first
             else { return nil }
-            let pairs = first.entries.compactMap { entry -> (Double, Double)? in
+            let exercise = recordID.flatMap { ownedExercise($0, sessionID: context.baselineSessionID) }
+            if recordID != nil && exercise == nil { return nil }
+            let candidates = first.entries.filter { exercise == nil || $0.exerciseID == exercise }
+            let pairs = candidates.compactMap { entry -> (Double, Double)? in
                 let matches = second.entries.filter { $0.exerciseID == entry.exerciseID }
                 guard matches.count == 1, let other = matches.first,
                     first.entries.filter({ $0.exerciseID == entry.exerciseID }).count == 1,
@@ -135,6 +149,12 @@ extension ProspectiveCounts {
             }
             guard pairs.count == 1, let pair = pairs.first else { return nil }
             return Self.direction(pair.0, pair.1)
+        }
+
+        func observedChange(_ context: ProspectiveInput.Context, measure: ProspectiveInput.Measure, recordID: UUID?)
+            -> ProspectiveInput.Change? {
+            measure == .recovery
+                ? recoveryChange(context) : performanceChange(context, measure: measure, recordID: recordID)
         }
 
         private static func firstWorking(_ entry: ExerciseEntry)

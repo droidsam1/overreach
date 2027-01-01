@@ -54,7 +54,7 @@ extension ProspectiveCounts {
                 for direction in ProspectiveInput.Change.allCases {
                     change.append(String(directions[direction, default: 0]))
                 }
-                change.append(String(tally.missingChange[measure, default: 0]))
+                change.append(String(tally.missingMeasures[measure, default: 0]))
                 changes.append(row(change))
             }
         }

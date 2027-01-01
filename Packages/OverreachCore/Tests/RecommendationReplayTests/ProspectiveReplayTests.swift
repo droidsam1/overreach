@@ -26,7 +26,7 @@ extension RecommendationReplayTests {
         let input = ProspectiveInput(
             consent: true, start: "2026-01-01", stoppedOn: nil,
             decisions: [
-                .init(id: first, policy: policy, sport: .strength, exposure: .block,
+                .init(id: first, policy: policy, sport: .strength, exposure: .session,
                       day: "2026-01-02", response: .accepted, recommendationID: nil, evidenceID: blockID),
                 .init(id: UUID(), policy: policy, sport: .running, exposure: .session,
                       day: "2026-01-14", response: .declined, recommendationID: nil),
@@ -54,7 +54,7 @@ extension RecommendationReplayTests {
         #expect(counts.excluded == 1)
         #expect(counts.unmatchedFollowUps == 1)
         #expect(counts.groups.count == 4)
-        let block = ProspectiveCounts.Group(policy: policy, sport: .strength, exposure: .block, window: 1)
+        let block = ProspectiveCounts.Group(policy: policy, sport: .strength, exposure: .session, window: 1)
         let deload = ProspectiveCounts.Group(policy: policy, sport: .strength, exposure: .deload, window: 2)
         #expect(counts.groups[block]?.changes[.strength]?[.higher] == 1)
         #expect(counts.groups[block]?.matched[.strength] == 1)
@@ -101,6 +101,12 @@ extension RecommendationReplayTests {
         empty.sessions[0].entries = []
         let unrecorded = try ProspectiveCounts(input: input, backup: empty)
         #expect(unrecorded.unmatchedFollowUps == 2)
+        let protocolData = try JSONEncoder().encode(input)
+        let backupData = try BackupCodec.encode(backup)
+        let report = try ReplayCommand.report(arguments: ["backup", "--prospective", "protocol"]) {
+            $0 == "backup" ? backupData : protocolData
+        }
+        #expect(report.contains("Recorded changes"))
     }
 
     @Test func emptyLegacyStoppedAndInvalidInputs() throws {

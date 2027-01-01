@@ -83,14 +83,34 @@ part of the app backup. A minimal synthetic example follows. Dates are UTC calen
       "id": "00000000-0000-0000-0000-000000000001",
       "policy": {"family": "example", "revision": 1},
       "sport": "strength",
-      "exposure": "block",
+      "exposure": "session",
       "day": "2026-01-02",
       "response": "accepted"
     }
   ],
-  "followUps": []
+  "followUps": [{
+    "decisionID": "00000000-0000-0000-0000-000000000001",
+    "policy": {"family": "example", "revision": 1},
+    "measure": "strength",
+    "day": "2026-01-04",
+    "sessionID": "00000000-0000-0000-0000-000000000003",
+    "comparable": true,
+    "context": {
+      "comparisonID": "00000000-0000-0000-0000-000000000004",
+      "baselineSessionID": "00000000-0000-0000-0000-000000000002",
+      "nextSessionID": "00000000-0000-0000-0000-000000000003",
+      "confirmed": true,
+      "decisionID": "00000000-0000-0000-0000-000000000001",
+      "evidenceSessionID": "00000000-0000-0000-0000-000000000003",
+      "evidenceTime": 789177600
+    }
+  }]
 }
 ```
+
+Replace the example IDs and times with matching saved records. `evidenceTime` is a JSON
+number of seconds since 2001-01-01 00:00 UTC, as used by Swift's default `Date` decoding.
+The example requires completed sessions with recorded first-set targets and values.
 
 Sports are `strength` and `running`. Exposures are `nextSet`, `session`, `block`, `deload`
 and `pairing`. Responses are `accepted`, `declined`, `overridden` and `unobserved`.
@@ -125,8 +145,12 @@ starts a separate group.
 Follow-ups require a confirmed `context` with a unique `comparisonID`,
 `baselineSessionID`, `nextSessionID`, and `confirmed` set to true.
 The next session must be the next recorded session for that sport.
-Block comparisons also require `blockID`, deloads require
-`deloadAccepted: true`, and pairings require two ordered `timestamps`.
+Block and deload comparisons remain unavailable because backups do not retain verifiable
+block or accepted-deload identities. Pairings require a decision `evidenceID`, matching
+`blockID`, two ordered `timestamps` in the same numeric date format, `otherSessionID`,
+`standaloneSessionID`, `pairingControlID`, `legDemand`, `runType` and `intervalSeconds`.
+The protocol's `pairingControls` must contain the matching confirmed control with `id`,
+`decisionID`, `pairedSessionID`, `standaloneSessionID`, `secondSport`, `legDemand` and `runType`.
 Missing or ambiguous comparisons remain unavailable. Recovery pairs require locally attested
 matching device IDs and adjacent recorded nights bracketing the session within 24 hours.
 The report derives direction from the paired RMSSD values. The backup does not independently

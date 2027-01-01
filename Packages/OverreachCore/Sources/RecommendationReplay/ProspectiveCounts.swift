@@ -17,7 +17,6 @@ struct ProspectiveCounts {
         var unknownPolicy = 0
         var matched: [ProspectiveInput.Measure: Int] = [:]
         var changes: [ProspectiveInput.Measure: [ProspectiveInput.Change: Int]] = [:]
-        var missingChange: [ProspectiveInput.Measure: Int] = [:]
         var missingMeasures: [ProspectiveInput.Measure: Int] = [:]
         var unavailable = 0
         var linkedWork = 0
@@ -269,8 +268,8 @@ struct ProspectiveCounts {
                 let sourceDay = sources.sourceDay(follow, sport: offer.decision.sport),
                 sources.isNext(context, sport: offer.decision.sport),
                 sourceDay > offer.day, sourceDay <= day,
-                let change = follow.measure == .recovery
-                    ? sources.recoveryChange(context) : sources.performanceChange(context, measure: follow.measure)
+                let change = sources.observedChange(context, measure: follow.measure,
+                                                    recordID: offer.decision.recommendationID)
             else {
                 unmatchedFollowUps += 1
                 continue
@@ -312,6 +311,8 @@ extension ProspectiveCounts {
     private mutating func addWork(_ record: RecommendationRecord, group: Group, sources: Sources) {
         let sets = sources.owningSets(record)
         for outcome in record.sets where outcome.action != RecommendationRecord.SetOutcome.withdrawn {
+            var group = group
+            group.mode = String(describing: PilotCounts.Mode(outcome.mode))
             if outcome.wasApplied { groups[group, default: Tally()].appliedSets += 1 }
             if outcome.wasApplied && [RecommendationRecord.SetOutcome.changed,
                                       RecommendationRecord.SetOutcome.dismissed].contains(outcome.action) {
@@ -363,12 +364,12 @@ extension ProspectiveCounts {
             time == sources.sessionTime(context.nextSessionID, sport: offer.decision.sport)
         else { return false }
         switch offer.decision.exposure {
-        case .block:
-            return context.blockID != nil && context.blockID == offer.decision.evidenceID
-        case .deload:
-            return offer.decision.response == .accepted && context.deloadAccepted == true
-                && offer.decision.evidenceID != nil
-                && context.blockID == offer.decision.evidenceID
+        case .block, .deload:
+            // The backup does not retain verifiable block or accepted-deload identities.
+            return false
+        case .nextSet:
+            guard let record = offer.decision.recommendationID else { return false }
+            return sources.ownedExercise(record, sessionID: context.baselineSessionID) != nil
         case .pairing:
             guard let times = context.timestamps, times.count == 2, times[0] < times[1],
                 let evidence = offer.decision.evidenceID, evidence == context.blockID
@@ -380,7 +381,7 @@ extension ProspectiveCounts {
                 matches.count == 1, let control = matches.first, control.confirmed,
                 control.decisionID == offer.decision.id, control.pairedSessionID == context.nextSessionID,
                 control.secondSport == offer.decision.sport, let standalone = context.standaloneSessionID,
-                standalone == control.standaloneSessionID,
+                standalone == control.standaloneSessionID, standalone == context.baselineSessionID,
                 let demand = context.legDemand, !demand.isEmpty, demand == control.legDemand,
                 let runType = context.runType, !runType.isEmpty, runType == control.runType,
                 let interval = context.intervalSeconds, interval == times[1].timeIntervalSince(times[0])
@@ -389,7 +390,7 @@ extension ProspectiveCounts {
             guard let controlTime = sources.sessionTime(standalone, sport: secondSport),
                 let controlEnd = sources.sessionEnd(standalone, sport: secondSport)
             else { return false }
-            return !sources.hasActivity(other, from: controlTime.addingTimeInterval(-interval), through: controlEnd)
+            return !sources.hasActivity(other, from: controlTime.addingTimeInterval(-48 * 3600), through: controlEnd)
         default: return true
         }
     }
@@ -397,7 +398,10 @@ extension ProspectiveCounts {
     private mutating func addPlan(_ plan: [ProspectiveInput.PlanSession]?, start: Int, stop: Int) {
         guard let plan, Set(plan.map(\.id)).count == plan.count else { return }
         let allowed = ["cancelled", "added", "rescheduled", "unchanged"]
-        guard plan.allSatisfy({ Self.day($0.originalDay) != nil && allowed.contains($0.change ?? "") })
+        guard plan.allSatisfy({ item in
+            Self.day(item.originalDay) != nil && allowed.contains(item.change ?? "")
+                && (item.change != "rescheduled" || item.revisedDay.flatMap(Self.day) != nil)
+        })
         else { return }
         hasPlan = true
         for item in plan {
