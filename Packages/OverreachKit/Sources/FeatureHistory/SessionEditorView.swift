@@ -155,6 +155,12 @@ private struct EntrySection: View {
                     )
                 } action: {
                     Menu {
+                        if set.kind != .warmup {
+                            ExecutionStandardOption(isChanged: Binding(
+                                get: { set.differentExecutionStandard == true },
+                                set: { set.differentExecutionStandard = $0 }
+                            ))
+                        }
                         Picker("Set type", selection: $set.kind) {
                             ForEach(model.setKindOptions) { option in
                                 Text(option.name).tag(option.value)
@@ -167,9 +173,20 @@ private struct EntrySection: View {
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Set type")
+                    .accessibilityValue(
+                        set.kind == .warmup ? Text(set.kind.displayName) :
+                            Text(set.kind.displayName) + Text(verbatim: ", ") +
+                            ExecutionStandardOption.accessibilityState(
+                                isChanged: set.differentExecutionStandard == true
+                            )
+                    )
+                    .accessibilityIdentifier("history.set.options")
                 }
                 .swipeActions {
                     Button("Delete", role: .destructive) { model.removeSet(set.id, from: entry.id) }
+                }
+                if set.kind != .warmup && set.differentExecutionStandard == true {
+                    ExecutionStandardExplanation()
                 }
             }
             Button("Add set", systemImage: "plus") { model.addSet(to: entry.id) }

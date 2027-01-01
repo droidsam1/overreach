@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Mark a working set with a different range of motion while logging or correcting History. It stays in volume and the log, and is excluded from weight progression (#1033).
 - The Cycle screen asks whether you missed logging a period after an unusually long cycle, and your answer decides
   whether that cycle counts towards the next-period range (#1162).
 - The Cycle screen shows practical notes only when they apply: a warmer day before a period, a race that may fall
