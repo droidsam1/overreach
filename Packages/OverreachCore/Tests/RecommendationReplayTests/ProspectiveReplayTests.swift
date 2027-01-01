@@ -84,6 +84,11 @@ extension RecommendationReplayTests {
         let incomplete = try ProspectiveCounts(input: partial, backup: backup)
         #expect(incomplete.groups.values.first?.missingMeasures[.strengthRPE] == 1)
         #expect(incomplete.report.contains("Missing prespecified measures"))
+        partial = input
+        partial.decisions[0].measures = [.strength]
+        let restricted = try ProspectiveCounts(input: partial, backup: backup)
+        #expect(restricted.unmatchedFollowUps == 1)
+        #expect(restricted.groups.values.first?.matched[.strengthRPE] == nil)
     }
 
     @Test func emptyLegacyStoppedAndInvalidInputs() throws {
@@ -336,6 +341,7 @@ extension RecommendationReplayTests {
                               day: "2026-01-01", response: .accepted, recommendationID: nil)],
             followUps: [.init(decisionID: id, policy: policy, measure: .recovery, day: "2026-01-02",
                               sessionID: session.id.uuidString, comparable: true, context: context)])
+        input.decisions[0].measures = [.recovery]
         let early = try ProspectiveCounts(input: input, backup: backup)
         #expect(early.unmatchedFollowUps == 1)
         input.followUps[0].day = "2026-01-03"

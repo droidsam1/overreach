@@ -243,6 +243,7 @@ struct ProspectiveCounts {
             guard byDecision[follow.decisionID]?.filter({ $0.measure == follow.measure }).count == 1,
                 sameSession, sameComparison,
                 let offer = eligible[follow.decisionID], let policy = offer.decision.policy,
+                expectedMeasures(offer).contains(follow.measure),
                 policy == follow.policy, follow.comparable, let day = Self.day(follow.day),
                 day > offer.day, day < stop,
                 !(measures[follow.decisionID] ?? []).contains(follow.measure),
@@ -279,13 +280,17 @@ struct ProspectiveCounts {
     ) {
         for (id, offer) in eligible {
             if matchedMeasures[id] == nil { groups[offer.group, default: Tally()].unavailable += 1 }
-            let defaults: [ProspectiveInput.Measure] = offer.decision.sport == .strength
-                ? [.strength, .strengthRPE] : [.running]
-            let missing = Set(offer.decision.measures ?? defaults).subtracting(matchedMeasures[id] ?? [])
+            let missing = expectedMeasures(offer).subtracting(matchedMeasures[id] ?? [])
             for measure in missing {
                 groups[offer.group, default: Tally()].missingMeasures[measure, default: 0] += 1
             }
         }
+    }
+
+    private func expectedMeasures(_ offer: Offer) -> Set<ProspectiveInput.Measure> {
+        let defaults: [ProspectiveInput.Measure] = offer.decision.sport == .strength
+            ? [.strength, .strengthRPE] : [.running]
+        return Set(offer.decision.measures ?? defaults)
     }
 }
 
