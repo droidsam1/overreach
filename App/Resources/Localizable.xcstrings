@@ -17621,6 +17621,23 @@
         }
       }
     },
+    "Keep the load until you have comparable working sets at the same weight.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la carga hasta tener series de trabajo comparables con el mismo peso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén a carga ata ter series de traballo comparables co mesmo peso."
+          }
+        }
+      }
+    },
     "Keep the plan": {
       "extractionState": "manual",
       "localizations": {

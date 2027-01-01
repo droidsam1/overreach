@@ -45,7 +45,7 @@ public struct ProgressionOffer: Hashable, Sendable {
         let note = choices.first.flatMap { first -> String? in
             let reason = first.target.reasons.first
             switch reason {
-            case .repeatWithoutEffort, .repeatAfterHighEffort, .reducedAfterHighEffort:
+            case .repeatWithoutEffort, .repeatWithoutComparableSets, .repeatAfterHighEffort, .reducedAfterHighEffort:
                 let context = ReasonContext(exercise: exercise, target: first.target, scheme: first.settings.scheme,
                                             format: format, effortScale: effortScale)
                 return reason?.instruction(context)

@@ -2,6 +2,13 @@ import Domain
 
 /// A load increase based on an estimated maximum needs usable ratings on every working set.
 enum AutomaticEffortPolicy {
+    static func hasMixedLoads(_ exposure: ExerciseExposure, scheme: ProgressionScheme) -> Bool {
+        switch scheme {
+        case .rpeBased, .repCycle: exposure.setsAtWorkingWeight.count != exposure.sets.count
+        default: false
+        }
+    }
+
     static func hasUsableRatings(_ exposure: ExerciseExposure, scheme: ProgressionScheme) -> Bool {
         let sets = exposure.setsAtWorkingWeight
         let minimum: Double

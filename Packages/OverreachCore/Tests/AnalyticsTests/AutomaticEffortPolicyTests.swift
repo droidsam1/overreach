@@ -84,7 +84,29 @@ struct AutomaticEffortPolicyTests {
                                                     context: .init(routine: nil)).target
         #expect(target.sets.count == 4)
         #expect(target.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 && $0.reps == 4 })
-        #expect(target.reasons.contains(.repeatWithoutEffort))
+        #expect(target.reasons.contains(.repeatWithoutComparableSets))
+    }
+
+    @Test func latestEstimateStopsAtTwelveReps() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let prior = session(exercise, reps: 12, ratings: [8, 8, 8], day: 1)
+        let settings = ProgressionSettings(scheme: .rpeBased(sets: 3, reps: 4, targetRPE: 8), incrementKg: 2.5)
+        for reps in [12, 13] {
+            let last = StrengthSession(name: "Fixture", startedAt: .distantFuture, entries: [
+                ExerciseEntry(exerciseID: exercise.id, sets: (0..<3).map { _ in
+                    WorkoutSet(weightKg: 60, reps: reps, rpe: 8)
+                }),
+            ])
+            let target = RoutineExerciseTargets.resolve(exercise, sessions: [prior, last], stored: settings,
+                                                        context: .init(routine: nil)).target
+            if reps == 12 {
+                #expect((target.sets.first?.weightKg ?? 0) > 60)
+            } else {
+                #expect(target.sets.allSatisfy { $0.weightKg == 60 && $0.reps == 4 })
+                #expect(target.reasons == [.repeatWithoutComparableSets])
+            }
+        }
     }
 
     @Test func failurePreservesTheRequestedPrescription() {

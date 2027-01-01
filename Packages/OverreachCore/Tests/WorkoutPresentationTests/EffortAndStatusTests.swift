@@ -4,7 +4,7 @@ import Fixtures
 import Foundation
 import PresentationKit
 import Testing
-import WorkoutPresentation
+@testable import WorkoutPresentation
 
 @MainActor
 @Suite("Effort scale, status explanations and unfinished exercises")
@@ -13,6 +13,15 @@ struct EffortAndStatusTests {
     private let bench = Exercise(name: "Bench Press", primaryMuscles: [.chest], equipment: .barbell)
     private let row = Exercise(name: "Row", primaryMuscles: [.back], equipment: .barbell)
     private let format = Format(locale: Locale(identifier: "en_US"))
+
+    @Test func comparableSetsHoldExplainsTheLoadRatherThanRequestingEffort() {
+        let target = ExerciseTarget(sets: [.init(weightKg: 100, reps: 4, targetRPE: 8)],
+                                    reasons: [.repeatWithoutComparableSets])
+        let context = ReasonContext(exercise: bench, target: target,
+                                    scheme: .rpeBased(sets: 1, reps: 4, targetRPE: 8), format: format)
+        #expect(ProgressionReason.repeatWithoutComparableSets.instruction(context)
+            == "Keep the load until you have comparable working sets at the same weight.")
+    }
 
     private func session(daysAgo: Double, weight: Double, reps: [Int]) -> StrengthSession {
         StrengthSession(

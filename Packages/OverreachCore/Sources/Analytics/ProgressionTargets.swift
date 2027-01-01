@@ -20,6 +20,7 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
     case repeatBaseline
     case lighterStartForProfile
     case repeatWithoutEffort
+    case repeatWithoutComparableSets
     case repeatAfterHighEffort
     /// Linear load: every rep was done, but above the target effort.
     case holdLoadAfterHighEffort
@@ -53,7 +54,8 @@ public enum ProgressionReason: Hashable, Codable, Sendable {
 
     public var evidence: EvidenceReference {
         switch self {
-        case .repeatBaseline, .repeatWithoutEffort, .repeatAfterHighEffort, .repeatBeforeLoadJump:
+        case .repeatBaseline, .repeatWithoutEffort, .repeatWithoutComparableSets, .repeatAfterHighEffort,
+             .repeatBeforeLoadJump:
             ProgressionEvidence.firstExposure
         case .noHistory, .repeatAfterMiss, .resetAfterMisses, .belowRangeTwice, .nextRepBlock:
             ProgressionEvidence.stallHeuristics
@@ -231,7 +233,10 @@ public enum ProgressionTargets {
             return PlannedSet(weightKg: isHarder(load) ? workingWeight : load,
                               reps: topReps ?? set.reps, targetRPE: set.targetRPE)
         }
-        return ExerciseTarget(sets: sets, reasons: [failure ? .repeatAfterHighEffort : .repeatWithoutEffort])
+        let reason: ProgressionReason = failure ? .repeatAfterHighEffort
+            : AutomaticEffortPolicy.hasMixedLoads(last, scheme: settings.scheme) ? .repeatWithoutComparableSets
+            : .repeatWithoutEffort
+        return ExerciseTarget(sets: sets, reasons: [reason])
     }
 
     private static func nextTarget(
@@ -455,9 +460,10 @@ public enum ProgressionTargets {
             return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe,
                            reasons: extraReasons + [.holdAssistance])
         }
-        let estimate = last.bestEstimatedOneRepMax ?? history.reversed().lazy.compactMap(\.bestEstimatedOneRepMax).first
+        let estimate = last.bestEstimatedOneRepMax
         guard let estimate, let fraction = LoadPrescription.fractionOfOneRepMax(reps: reps, rpe: rpe) else {
-            return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe, reasons: extraReasons)
+            return uniform(sets: sets, weight: last.workingWeightKg, reps: reps, rpe: rpe,
+                           reasons: [.repeatWithoutComparableSets])
         }
         let weight = LoadPrescription.round(estimate * fraction, toIncrement: increment)
         let reason = ProgressionReason.loadFromEstimatedOneRepMax(estimateKg: estimate, percent: fraction * 100)
