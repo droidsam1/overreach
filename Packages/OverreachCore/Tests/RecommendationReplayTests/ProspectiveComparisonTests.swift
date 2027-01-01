@@ -150,4 +150,21 @@ extension RecommendationReplayTests {
         let work = try ProspectiveCounts(input: stopped, backup: lateWork)
         #expect(work.groups.values.reduce(0) { $0 + $1.linkedWork } == 1)
     }
+
+    @Test func rejectsUnverifiedCompetingRun() {
+        let start = Date(timeIntervalSince1970: 1_767_225_600)
+        var run = RunActivity(id: "first", source: .garmin, startedAt: start, durationSeconds: 1800,
+                              distanceMeters: 5000)
+        run.elapsedSeconds = 2000
+        var other = RunActivity(id: "other", source: .garmin, startedAt: start.addingTimeInterval(3600),
+                                durationSeconds: 1800, distanceMeters: 5000)
+        let next = start.addingTimeInterval(7200)
+        let backup = BackupDocument(createdAt: start, sessions: [], garmin: .init(runs: [run]))
+        let known = ProspectiveCounts.Sources(backup)
+        #expect(known.uniquePartner("first", sport: .running, before: next) != nil)
+        other.elapsedSeconds = nil
+        let ambiguous = ProspectiveCounts.Sources(BackupDocument(createdAt: start, sessions: [],
+            garmin: .init(runs: [run, other])))
+        #expect(ambiguous.uniquePartner("first", sport: .running, before: next) == nil)
+    }
 }
