@@ -88,9 +88,13 @@ extension ProspectiveCounts {
 
         func hasTime(_ time: Date, sport: TrainingDiscipline) -> Bool {
             if sport == .strength {
-                return sessions.values.flatMap { $0 }.filter { $0.startedAt == time && $0.endedAt != nil }.count == 1
+                let allSessions: [StrengthSession] = sessions.values.flatMap { $0 }
+                let matches = allSessions.filter { $0.startedAt == time && $0.endedAt != nil }
+                return matches.count == 1
             }
-            return runs.values.flatMap { $0 }.filter { $0.startedAt == time && $0.durationSeconds > 0 }.count == 1
+            let allRuns: [RunActivity] = runs.values.flatMap { $0 }
+            let matches = allRuns.filter { $0.startedAt == time && $0.durationSeconds > 0 }
+            return matches.count == 1
         }
 
         func isNext(_ context: ProspectiveInput.Context, sport: TrainingDiscipline) -> Bool {
