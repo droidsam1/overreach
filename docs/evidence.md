@@ -185,6 +185,9 @@ the same woman too (median variance 3.0 days²), so it is not a fixed 14 days.
 of `cycle-prediction-interval`. All priors and mixture weights are unvalidated. Refs: Li K et al. 2021,
 doi 10.1093/jamia/ocab182; Henry et al. 2024, Hum Reprod, doi 10.1093/humrep/deae215; Creighton corpus
 (CC BY-NC 3.0, evaluation only), doi 10.7278/rgp0q-5p086. Reviewed 2026-12-29.
+Replay, 2027-01-01 (Creighton, 471 women, 2,543 cycles): the elapsed-day update lowered CRPS (2.465 to 2.360) but
+day-0 coverage was 0.939, above the 77–86 % band, so it does not ship. Method, limits and next steps:
+[cycle prediction validation](design/cycle-prediction-validation.md).
 
 ### `cycle-retrospective-ovulation` — limited
 Wrist or finger temperature places ovulation after the fact with a mean error of about 1.2–1.6 days, not in every

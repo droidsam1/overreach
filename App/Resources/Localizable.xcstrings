@@ -10464,6 +10464,23 @@
         }
       }
     },
+    "Different range of motion": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango de movimiento diferente"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango de movemento diferente"
+          }
+        }
+      }
+    },
     "Difficulty or assistance": {
       "extractionState": "manual",
       "localizations": {
@@ -34467,6 +34484,23 @@
         }
       }
     },
+    "Set options": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones de serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcións da serie"
+          }
+        }
+      }
+    },
     "Set type": {
       "extractionState": "manual",
       "localizations": {
@@ -40689,6 +40723,23 @@
         }
       }
     },
+    "This set stays in your log and volume, but won't guide weight progression.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta serie se conserva en el registro y el volumen, pero no guiará la progresión de peso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta serie consérvase no rexistro e no volume, pero non guiará a progresión de peso."
+          }
+        }
+      }
+    },
     "This target was adjusted to fit the available equipment.": {
       "extractionState": "manual",
       "localizations": {
@@ -43456,6 +43507,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hora habitual de deitarte"
+          }
+        }
+      }
+    },
+    "Usual range of motion": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango de movimiento habitual"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango de movemento habitual"
           }
         }
       }

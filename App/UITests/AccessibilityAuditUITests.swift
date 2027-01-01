@@ -6,6 +6,15 @@ import XCTest
 @MainActor
 final class AccessibilityAuditUITests: XCTestCase {
     private var auditFailures: [String] = []
+
+    func testSeededDateRangeNormalization() {
+        XCTAssertEqual(
+            normalizedLabel("Lower is pending for the block week Jan 1\u{2009}–\u{2009}7."),
+            "Lower is pending for the block week {date}\u{2009}–\u{2009}{date}."
+        )
+        XCTAssertEqual(normalizedLabel("Jan 1, 2027"), "{date}")
+    }
+
     func testSeededScreensLightDefault() {
         audit(appearance: "light", textSize: "default")
     }
@@ -182,7 +191,11 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     private func normalizedLabel(_ label: String) -> String {
         // Seeded screens still display dates relative to the simulator's current day.
-        label.replacingOccurrences(
+        let range = label.replacingOccurrences(
+            of: #"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2} – \d{1,2}\b"#,
+            with: "{date}\u{2009}–\u{2009}{date}", options: .regularExpression
+        )
+        return range.replacingOccurrences(
             of: #"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}\b"#,
             with: "{date}", options: .regularExpression
         )
