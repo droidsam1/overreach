@@ -43,7 +43,8 @@ public final class VolumeTrialModel {
     public init(profiles: any ProfileRepository, routines: any RoutineRepository,
                 exercises: any ExerciseRepository, progression: any ProgressionSettingsRepository,
                 clock: @escaping @Sendable () -> Date, calendar: Calendar,
-                workouts: (any WorkoutRepository)? = nil, diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()) {
+                workouts: (any WorkoutRepository)? = nil,
+                diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()) {
         self.workouts = workouts
         self.profiles = profiles
         routineStore = routines

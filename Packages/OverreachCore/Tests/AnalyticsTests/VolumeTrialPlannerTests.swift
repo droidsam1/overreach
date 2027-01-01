@@ -47,7 +47,8 @@ struct VolumeTrialPlannerTests {
         )
         #expect(target.sets.count == 2)
         let proposed = VolumeTrialPlanner.preview(
-            block: block, routines: [routine], exercises: [exercise.id: exercise, other.id: other], settings: [exercise.id: settings],
+            block: block, routines: [routine], exercises: [exercise.id: exercise, other.id: other],
+            settings: [exercise.id: settings],
             maintenance: nil, routineID: routine.id, exerciseID: exercise.id, delta: 1, weeks: 2...3,
             today: start, calendar: calendar, sessions: [session]
         )
