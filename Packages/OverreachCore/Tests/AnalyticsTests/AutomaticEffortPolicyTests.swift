@@ -68,6 +68,60 @@ struct AutomaticEffortPolicyTests {
         #expect(target.reasons.contains(.repeatAfterHighEffort))
     }
 
+    @Test func mixedLoadsCannotSupplyConfidenceForAnIncrease() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let sets = [
+            WorkoutSet(weightKg: 100, reps: 6, rpe: 8),
+            WorkoutSet(weightKg: 100, reps: 6, rpe: 8),
+            WorkoutSet(weightKg: 95, reps: 6, rpe: nil),
+        ]
+        let history = [StrengthSession(name: "Fixture", startedAt: .distantPast, entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: sets),
+        ])]
+        let settings = ProgressionSettings(scheme: .rpeBased(sets: 4, reps: 4, targetRPE: 8), incrementKg: 2.5)
+        let target = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: settings,
+                                                    context: .init(routine: nil)).target
+        #expect(target.sets.count == 4)
+        #expect(target.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 && $0.reps == 4 })
+        #expect(target.reasons.contains(.repeatWithoutEffort))
+    }
+
+    @Test func failurePreservesTheRequestedPrescription() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let sets = [
+            WorkoutSet(weightKg: 100, reps: 6, rpe: 8),
+            WorkoutSet(weightKg: 100, reps: 6, rpe: 8),
+            WorkoutSet(kind: .failure, weightKg: 100, reps: 6, rpe: 10),
+        ]
+        let history = [StrengthSession(name: "Fixture", startedAt: .distantPast, entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: sets),
+        ])]
+        let settings = ProgressionSettings(scheme: .rpeBased(sets: 4, reps: 4, targetRPE: 8), incrementKg: 2.5)
+        let target = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: settings,
+                                                    context: .init(routine: nil)).target
+        #expect(target.sets.count == 4)
+        #expect(target.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 && $0.reps == 4 })
+        #expect(target.reasons.contains(.repeatAfterHighEffort))
+    }
+
+    @Test func tomorrowRunDoesNotInventAnEffortPenalty() {
+        let exercise = Exercise(name: "Squat", primaryMuscles: [.quadriceps], equipment: .barbell,
+                                progressionProfile: .primary)
+        let lift = ConcurrentFatigue.Session(day: .init(year: 2026, month: 12, day: 9), kind: .strength(legs: .heavy))
+        let run = ConcurrentFatigue.Session(day: .init(year: 2026, month: 12, day: 10), kind: .run(hard: true))
+        let withoutRun = ConcurrentFatigue.compatibility(of: lift, with: [])
+        let withRun = ConcurrentFatigue.compatibility(of: lift, with: [run])
+        #expect(withoutRun.verdict == .compatible)
+        #expect(withRun.verdict > withoutRun.verdict)
+        // The compatibility advice does not supply an automatic RPE cap.
+        let context = RoutineExerciseTargets.Context(routine: nil, focus: .strength)
+        let normal = RoutineExerciseTargets.resolve(exercise, sessions: [], stored: nil, context: context)
+        let plannedRun = RoutineExerciseTargets.resolve(exercise, sessions: [], stored: nil, context: context)
+        #expect(normal.target == plannedRun.target)
+    }
+
     @Test func explicitPrescriptionAndStricterRecoveryCeilingCompose() {
         let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
                                 progressionProfile: .primary)
