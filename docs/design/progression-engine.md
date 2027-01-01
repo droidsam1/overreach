@@ -508,6 +508,16 @@ and prescription where possible. One easy first set does not establish that the 
 safely reach failure. The [intra-session rules](#adjusting-sets-during-the-workout) require
 comparable observations for increases and can reduce after a clearly hard set.
 
+Worked strength example. A primary lift logged 4 x 4 at 100 kg and RPE 8 can use the
+RPE-based 4 x 4 target at RPE 8 again. The engine estimates the load from the latest usable
+estimated 1RM and rounds to the available increment; it does not promise a weight increase.
+If the sets were clearly hard, the reduction rule can lower the next target instead.
+
+Worked hypertrophy example. An isolation lift logged 3 x 15 at 30 kg and RPE 8, with a
+2 kg increment and no cap, can progress to 3 x 8 at 32 kg when the jump passes the
+estimated-demand check. If the last set failed, the top-of-range condition is unmet and
+the high-effort rules can reduce the target. An oversized jump can also hold the load.
+
 ### Resolution and limits
 
 [ProgressionTargets.settings](../../Packages/OverreachCore/Sources/Analytics/ProgressionTargets.swift)
