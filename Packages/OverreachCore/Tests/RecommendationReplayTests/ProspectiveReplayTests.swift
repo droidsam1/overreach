@@ -200,9 +200,19 @@ extension RecommendationReplayTests {
         wrongPolicy.policy = nil
         let input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
             decisions: [decision, duplicate, outside, wrongPolicy], followUps: [])
-        let counts = try ProspectiveCounts(input: input, backup: BackupDocument(createdAt: day, sessions: [session]))
+        let backup = BackupDocument(createdAt: day, sessions: [session])
+        for decisions in [input.decisions, Array(input.decisions.reversed())] {
+            var reordered = input
+            reordered.decisions = decisions
+            let counts = try ProspectiveCounts(input: reordered, backup: backup)
+            #expect(counts.withdrawn == 0)
+            #expect(counts.excluded == 4)
+        }
+        var unique = input
+        unique.decisions = [decision, outside]
+        let counts = try ProspectiveCounts(input: unique, backup: backup)
         #expect(counts.withdrawn == 1)
-        #expect(counts.excluded == 3)
+        #expect(counts.excluded == 1)
     }
 
     @Test func rejectsSameDayInterveningAndTiedSessions() {

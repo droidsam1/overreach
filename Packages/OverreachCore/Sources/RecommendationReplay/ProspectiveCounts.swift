@@ -107,7 +107,16 @@ struct ProspectiveCounts {
     ) -> [UUID: Offer] {
         var usedRecommendations: Set<UUID> = []
         var eligible: [UUID: Offer] = [:]
+        let references = decisions.filter {
+            guard $0.exposure == .nextSet, let day = Self.day($0.day) else { return false }
+            return day >= start && day < stop
+        }.compactMap(\.recommendationID)
+        let referenceCounts = Dictionary(grouping: references, by: { $0 }).mapValues(\.count)
         for decision in decisions {
+            if decision.exposure == .nextSet, let id = decision.recommendationID, referenceCounts[id] != 1 {
+                excluded += 1
+                continue
+            }
             if let day = Self.day(decision.day), day >= start, day < stop,
                 validWithdrawal(decision, day: day, sources: sources, used: &usedRecommendations) {
                 withdrawn += 1
