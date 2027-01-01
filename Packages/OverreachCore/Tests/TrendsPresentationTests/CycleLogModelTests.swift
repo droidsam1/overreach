@@ -2,9 +2,28 @@ import Domain
 import Testing
 @testable import TrendsPresentation
 
+private struct PartialCycle: CycleSource {
+    let events: [MenstrualEvent]
+    func menstrualEvents(in range: ClosedRange<CalendarDay>) async throws -> [MenstrualEvent] { events }
+    func cycleReading(in range: ClosedRange<CalendarDay>) async throws -> CycleReading {
+        CycleReading(events: events, isComplete: false)
+    }
+}
+
 @Suite("Cycle log sheet")
 @MainActor
 struct CycleLogModelTests {
+    @Test func partialReadsKeepObservedStartsForMissedLogEdits() async {
+        let start = cycleDay(20)
+        let source = PartialCycle(events: [
+            MenstrualEvent(day: start, isCycleStart: true),
+            MenstrualEvent(day: cycleDay(2), isCycleStart: true),
+        ])
+        let result = await MissedLogAnswer.starts(around: cycleToday, cycle: source, profile: nil)
+        #expect(result?.isComplete == false)
+        #expect(result?.days == [start, cycleDay(2)])
+    }
+
     @Test func oneAnswerIsEnoughToSave() async {
         let store = CycleLogStore()
         let model = CycleLogModel(day: cycleToday, logs: store)

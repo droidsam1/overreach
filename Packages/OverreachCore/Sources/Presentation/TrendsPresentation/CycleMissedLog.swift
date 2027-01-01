@@ -58,9 +58,11 @@ enum MissedLogAnswer {
         let span = CycleRecord.years * 366
         guard let reading = try? await cycle.cycleReading(in: day.adding(days: -span)...day.adding(days: span))
         else { return nil }
+        // Compare observed starts even on two equally partial reads. The completeness flag
+        // still prevents comparison across a failed and a successful source read.
         let history = CycleHistory(
             events: reading.events, pausedUntil: profile?.cyclePausedUntil,
-            contraceptionStopDay: profile?.contraceptionStopDay, isComplete: reading.isComplete,
+            contraceptionStopDay: profile?.contraceptionStopDay,
             on: day.adding(days: span)
         )
         return Starts(days: history.starts, isComplete: reading.isComplete)
