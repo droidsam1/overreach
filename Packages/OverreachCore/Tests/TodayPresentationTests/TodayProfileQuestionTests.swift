@@ -120,6 +120,18 @@ struct TodayProfileQuestionTests {
         #expect(model.profileQuestion == nil)
     }
 
+    @Test func naturalCycleAnswerCanIncludeTheHormonalStopDay() async throws {
+        var profile = AthleteProfile(cycleTracking: .hormonalContraception)
+        profile.applyCyclePause(today: today)
+        profile.cycleTracking = .off
+        let (model, store) = await model(profile: profile)
+        let stop = today.adding(days: -20, calendar: calendar)
+        #expect(model.asksContraceptionStop)
+        #expect(await model.answerProfileQuestion("naturalCycle", contraceptionStop: stop.startDate(in: calendar)))
+        let saved = try await store.profile()
+        #expect(saved.cyclePausedUntil == stop && saved.contraceptionStopDay == stop)
+    }
+
     @Test func theMenopauseAnswerStartsACyclePause() async throws {
         let (model, store) = await model()
         #expect(await model.answerProfileQuestion("menopause"))
