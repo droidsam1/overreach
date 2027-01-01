@@ -531,7 +531,7 @@ excludes capped sessions from ordinary progression history.
 
 Missing effort prevents a load increase when the progression logic requires a valid rating;
 reps at the same load may still progress. Baseline-selected presets additionally require logged
-effort before advancing. Estimate-based schemes need reliable ratings. Unknown experience does
+effort before advancing. For estimated 1RM, missing or below-6 RPE is treated as a set to failure, giving a conservative estimate. Sets above 12 reps are excluded. Unknown experience does
 not imply advanced status or select a special novice scheme. Pain takes priority over a training
 target: stop the painful movement and use [localized pain guidance](../adr/0051-localized-pain-check-in.md) where
 applicable. Progression alone cannot diagnose pain or determine a safe load.
