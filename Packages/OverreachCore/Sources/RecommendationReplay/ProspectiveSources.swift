@@ -155,7 +155,10 @@ extension ProspectiveCounts {
             if sport == .running {
                 let uncertain = runs.values.flatMap { $0 }.contains { run in
                     guard run.startedAt < start else { return false }
-                    guard let elapsed = run.elapsedSeconds, elapsed.isFinite, elapsed > 0 else { return true }
+                    guard let elapsed = run.elapsedSeconds, elapsed.isFinite, elapsed > 0 else {
+                        let fallback = max(0, run.durationSeconds)
+                        return run.startedAt.addingTimeInterval(fallback) >= start.addingTimeInterval(-48 * 3600)
+                    }
                     return run.startedAt.addingTimeInterval(elapsed) >= start
                 }
                 if uncertain { return nil }

@@ -31,6 +31,14 @@ extension ProspectiveCounts {
             .missingMeasures[follow.measure, default: 0] -= 1
     }
 
+    func uniqueRecovery(_ follow: ProspectiveInput.FollowUp, candidates: [ProspectiveInput.FollowUp]) -> Bool {
+        guard follow.measure == .recovery else { return true }
+        return !candidates.contains {
+            $0.measure == .recovery && $0.decisionID != follow.decisionID
+                && $0.context?.secondNightID == follow.context?.secondNightID
+        }
+    }
+
     func occursAfterOffer(_ offer: Offer, session: String, sourceDay: Int, sources: Sources) -> Bool {
         if offer.decision.exposure != .nextSet && sourceDay > offer.day { return true }
         let shown = offer.decision.exposure == .nextSet
@@ -49,7 +57,6 @@ extension ProspectiveCounts {
             return left.comparisonID == right.comparisonID && left.baselineSessionID == right.baselineSessionID
                 && left.nextSessionID == right.nextSessionID && left.evidenceTime == right.evidenceTime
         }
-        if lhs.measure == .recovery || rhs.measure == .recovery { return false }
         guard let first = eligible[lhs.decisionID], let second = eligible[rhs.decisionID],
             first.decision.exposure == .nextSet, second.decision.exposure == .nextSet,
             let firstID = first.decision.recommendationID, let secondID = second.decision.recommendationID,

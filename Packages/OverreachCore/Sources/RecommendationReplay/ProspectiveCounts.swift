@@ -255,6 +255,7 @@ struct ProspectiveCounts {
                 $0.1.decisionID == follow.decisionID && $0.1.sessionID.lowercased() == follow.sessionID.lowercased()
             }
             guard candidate(follow, eligible: eligible, sources: sources, stop: stop),
+                uniqueRecovery(follow, candidates: candidates),
                 byDecision[follow.decisionID]?.filter({ $0.measure == follow.measure }).count == 1,
                 sameSession, sameComparison,
                 let offer = eligible[follow.decisionID], let policy = offer.decision.policy,
