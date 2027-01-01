@@ -15,6 +15,8 @@ public enum DiagnosticOperation: String, Codable, CaseIterable, Sendable {
     case planLoad, planSave, planSchedule, routineLoad, routineSave, routineDelete
     case historyLoad, historyCalendarLoad, historyEdit, historyDelete, historyRoutineSave
     case exercisesLoad, exerciseSave, exerciseMerge, exerciseSettingsLoad, exerciseSettingsSave
+    case historyImportFile, historyImportPreview, historyImportCommit
+    case backupFile, backupPreview, backupRestore, backupRestoreWrite, backupExport, backupWrite, backupFolder
     case trendsLoad
 }
 

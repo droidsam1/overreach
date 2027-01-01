@@ -15,6 +15,7 @@ public actor RepositoryBackupService: BackupService {
     private let cycleLogs: any CycleLogRepository
     private let garmin: (any GarminBackupStore)?
     private let destination: any BackupDestination
+    private let diagnostics: any DiagnosticSink
     private let appVersion: String?
 
     /// Wide enough to cover every check-in and cycle log ever stored.
@@ -30,7 +31,8 @@ public actor RepositoryBackupService: BackupService {
         cycleLogs: any CycleLogRepository,
         destination: any BackupDestination,
         appVersion: String? = nil,
-        garmin: (any GarminBackupStore)? = nil
+        garmin: (any GarminBackupStore)? = nil,
+        diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()
     ) {
         self.workouts = workouts
         self.exercises = exercises
@@ -42,6 +44,7 @@ public actor RepositoryBackupService: BackupService {
         self.destination = destination
         self.appVersion = appVersion
         self.garmin = garmin
+        self.diagnostics = diagnostics
     }
 
     public func isConfigured() async -> Bool {
@@ -57,6 +60,22 @@ public actor RepositoryBackupService: BackupService {
     }
 
     public func backUp(now: Date) async throws -> BackupSummary {
+        try await backUp(now: now, attemptID: UUID())
+    }
+
+    public func backUp(now: Date, attemptID: UUID) async throws -> BackupSummary {
+        let attempt = DiagnosticAttempt(.backupWrite, sink: diagnostics, id: attemptID)
+        do {
+            let summary = try await writeBackup(now: now)
+            await attempt.finish(.succeeded)
+            return summary
+        } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
+            throw error
+        }
+    }
+
+    private func writeBackup(now: Date) async throws -> BackupSummary {
         guard await destination.isConfigured() else { throw BackupError.notConfigured }
         let skipped = try await unreadableRecordCount()
         guard skipped == 0 else { throw BackupError.unreadableRecords(skipped) }
@@ -91,37 +110,90 @@ public actor RepositoryBackupService: BackupService {
     }
 
     public func restore(from data: Data) async throws -> BackupSummary {
-        let document = try BackupCodec.decode(data)
-        // Exercises first, so restored sessions never point to missing exercises.
-        for exercise in document.exercises {
-            try await exercises.save(exercise)
+        try await restore(from: data, attemptID: UUID())
+    }
+
+    public func restore(from data: Data, attemptID: UUID) async throws -> BackupSummary {
+        let attempt = DiagnosticAttempt(.backupRestoreWrite, sink: diagnostics, id: attemptID)
+        var written = 0
+        var decoded = false
+        do {
+            let document = try BackupCodec.decode(data)
+            decoded = true
+            // Restore merges incrementally. Earlier writes remain if a later write fails.
+            // Exercises first, so restored sessions never point to missing exercises.
+            for exercise in document.exercises {
+                try await exercises.save(exercise)
+                written += 1
+            }
+            let onDevice = try await workouts.readableSessions()
+            try await restoreSessions(
+                document.sessions.keepingRecommendationLogs(from: onDevice), previous: onDevice, written: &written
+            )
+            for checkIn in document.checkIns {
+                try await checkIns.save(checkIn)
+                written += 1
+            }
+            for entry in document.progressionSettings {
+                try await progression.save(entry.settings, for: entry.exerciseID)
+                written += 1
+            }
+            for routine in document.routines {
+                try await routines.save(routine)
+                written += 1
+            }
+            // Saves the file's days and never deletes others.
+            for log in document.cycleLogs ?? [] {
+                try await cycleLogs.save(log)
+                written += 1
+            }
+            if try await restoreProfile(from: document.profile) { written += 1 }
+            if let backup = document.garmin {
+                try await garmin?.restoreBackup(backup)
+                if garmin != nil { written += 1 }
+            }
+            await attempt.finish(.succeeded)
+            return document.summary
+        } catch {
+            let failure: DiagnosticOutcome = error is CancellationError ? .cancelled :
+                .failed(reason: decoded ? .persistence : .decoding)
+            let outcome: DiagnosticOutcome = written > 0 ? .partial : failure
+            await attempt.finish(outcome)
+            if written > 0 { throw BackupRestoreFailure.partial }
+            throw error
         }
-        let onDevice = try await workouts.readableSessions()
-        try await workouts.save(document.sessions.keepingRecommendationLogs(from: onDevice))
-        for checkIn in document.checkIns {
-            try await checkIns.save(checkIn)
+    }
+
+    private func restoreSessions(
+        _ sessions: [StrengthSession], previous: [StrengthSession], written: inout Int
+    ) async throws {
+        do {
+            try await workouts.save(sessions)
+            written += sessions.count
+        } catch {
+            // A repository may implement the batch as individual saves. Check for confirmed changes.
+            if let current = try? await workouts.readableSessions() {
+                let saved = Set(current)
+                let before = Set(previous)
+                if sessions.contains(where: { saved.contains($0) && !before.contains($0) }) { written += 1 }
+            } else {
+                // The store cannot establish whether the failed batch wrote anything.
+                throw BackupRestoreFailure.uncertain
+            }
+            throw error
         }
-        for entry in document.progressionSettings {
-            try await progression.save(entry.settings, for: entry.exerciseID)
-        }
-        for routine in document.routines {
-            try await routines.save(routine)
-        }
-        // Saves the file's days and never deletes others; a file without logs changes nothing.
-        for log in document.cycleLogs ?? [] {
-            try await cycleLogs.save(log)
-        }
-        // Keep a profile the user already set up on this device; otherwise take the backup's.
+    }
+
+    private func restoreProfile(from profile: AthleteProfile) async throws -> Bool {
         let deviceProfile = try await profiles.profile()
         if deviceProfile == AthleteProfile() {
-            try await profiles.save(document.profile)
-        } else if let inherited = deviceProfile.inheritingRecommendationRecording(from: document.profile) {
+            try await profiles.save(profile)
+        } else if let inherited = deviceProfile.inheritingRecommendationRecording(from: profile) {
             try await profiles.save(inherited)
+        } else {
+            return false
         }
-        if let backup = document.garmin {
-            try await garmin?.restoreBackup(backup)
-        }
-        return document.summary
+        return true
     }
 
     public func hasUserData() async throws -> Bool {

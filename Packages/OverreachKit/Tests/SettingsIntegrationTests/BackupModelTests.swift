@@ -51,9 +51,9 @@ struct BackupModelTests {
         #expect(model.restoreOffer == nil)
     }
 
-    @Test func rejectsFilesThatAreNotBackups() {
+    @Test func rejectsFilesThatAreNotBackups() async {
         let model = BackupModel(service: service(InMemoryStore(), MemoryDestination()))
-        model.prepareRestore(fileData: Data("Date,Exercise Name\n".utf8))
+        await model.prepareRestore(fileData: Data("Date,Exercise Name\n".utf8))
         #expect(model.pendingRestore == nil)
         #expect(model.message != nil)
     }
