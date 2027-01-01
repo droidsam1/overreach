@@ -1,4 +1,4 @@
-import Analytics
+@testable import Analytics
 import Domain
 import Foundation
 import Testing
@@ -179,6 +179,40 @@ struct AutomaticEffortPolicyTests {
         let held = RoutineExerciseTargets.resolve(exercise, sessions: [prior, highReps], stored: settings,
                                                   context: .init(routine: nil)).target
         #expect(held.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 })
+    }
+
+    @Test func weeklyOffsetsCannotOverrideAnUncertainLoadHold() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let history = [StrengthSession(name: "Fixture", startedAt: .distantPast, entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: [
+                WorkoutSet(weightKg: 100, reps: 6, rpe: 8),
+                WorkoutSet(weightKg: 100, reps: 6, rpe: 8),
+                WorkoutSet(weightKg: 95, reps: 6, rpe: 8),
+            ]),
+        ])]
+        let settings = ProgressionSettings(scheme: .rpeBased(sets: 3, reps: 5, targetRPE: 8), incrementKg: 2.5)
+        for offset in [-1.0, 1.0] {
+            let dose = RoutineSessionDose.plannedWeek(1, .init(week: 1, rpeOffset: offset))
+            let target = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: settings,
+                                                        context: .init(routine: nil, dose: dose)).target
+            #expect(target.sets.count == 3)
+            #expect(target.sets.allSatisfy { ($0.weightKg ?? 0) <= 100 && $0.targetRPE == 8 + offset })
+            #expect(target.reasons.contains(.repeatWithoutComparableSets))
+            if offset < 0 { #expect((target.sets.first?.weightKg ?? 100) < 100) }
+        }
+    }
+
+    @Test func weeklyDosePreservesAssistanceHoldAndEasierAdjustments() {
+        let base = ExerciseTarget(sets: [.init(weightKg: 20, reps: 5, targetRPE: 8)],
+                                  reasons: [.repeatWithoutEffort])
+        for (proposed, expected) in [(15.0, 20.0), (25.0, 25.0)] {
+            let adjusted = ExerciseTarget(sets: [.init(weightKg: proposed, reps: 5, targetRPE: 8)],
+                                          reasons: base.reasons)
+            let held = AutomaticEffortPolicy.preservingHold(adjusted, from: base, assisted: true)
+            #expect(held.sets.first?.weightKg == expected)
+            #expect(held.reasons == base.reasons)
+        }
     }
 
     @Test func explicitPrescriptionAndStricterRecoveryCeilingCompose() {

@@ -79,8 +79,9 @@ public enum RoutineExerciseTargets {
                                            weightUnit: context.weightUnit)
         }
         let assisted = profile == .assistedBodyweight
-        let adjusted = context.dose.applied(to: base, exerciseID: exercise.id, incrementKg: settings.incrementKg,
-                                            loadIsAssistance: assisted)
+        let doseTarget = context.dose.applied(to: base, exerciseID: exercise.id, incrementKg: settings.incrementKg,
+                                              loadIsAssistance: assisted)
+        let adjusted = AutomaticEffortPolicy.preservingHold(doseTarget, from: base, assisted: assisted)
         let recoveryTarget = capped(
             adjusted, maximumRPE: context.maximumRPE, previousLoad: history.last?.workingWeightKg,
             assisted: assisted, keepReasons: context.dose.deload != nil,

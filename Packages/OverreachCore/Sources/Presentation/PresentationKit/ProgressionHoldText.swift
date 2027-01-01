@@ -6,6 +6,10 @@ extension ProgressionReason {
     /// lowering it makes the set harder; unloaded sets have no weight to lower.
     public func holdExplanation(for exercise: Exercise, target: ExerciseTarget) -> String? {
         switch self {
+        case .repeatWithoutUsableEstimate:
+            L10n.text("Keep the load. An estimate needs a loaded set of 12 reps or fewer.")
+        case .repeatWithoutComparableSets:
+            L10n.text("Keep the load until you have comparable working sets at the same weight.")
         case .repeatAfterHighEffort, .holdLoadAfterHighEffort:
             if exercise.effectiveProgressionProfile != .assistedBodyweight,
                target.sets.contains(where: { ($0.weightKg ?? 0) > 0 }) {

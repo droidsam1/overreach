@@ -32,6 +32,30 @@ struct EffortAndStatusTests {
             == "Keep the load. An estimate needs a loaded set of 12 reps or fewer.")
     }
 
+    @Test func completedReportSharesBothHoldExplanations() {
+        let settings = ProgressionSettings(scheme: .rpeBased(sets: 3, reps: 5, targetRPE: 8), incrementKg: 2.5)
+        for mixed in [true, false] {
+            let sets = mixed
+                ? [WorkoutSet(weightKg: 100, reps: 6, rpe: 8), WorkoutSet(weightKg: 100, reps: 6, rpe: 8),
+                   WorkoutSet(weightKg: 95, reps: 6, rpe: 8)]
+                : (0..<3).map { _ in WorkoutSet(weightKg: 100, reps: 13, rpe: 8) }
+            let history = StrengthSession(name: "Push", startedAt: now.addingTimeInterval(-86_400), entries: [
+                ExerciseEntry(exerciseID: bench.id, sets: sets),
+            ])
+            let completed = StrengthSession(name: "Push", startedAt: now, entries: [
+                ExerciseEntry(exerciseID: bench.id, sets: sets),
+            ])
+            let review = SessionReviewer.review(completed, history: [history], exercises: [bench],
+                                                settings: [bench.id: settings])
+            let report = SessionReport(review: review, effortScale: .rpe, format: format)
+            let expected = mixed
+                ? "Keep the load until you have comparable working sets at the same weight."
+                : "Keep the load. An estimate needs a loaded set of 12 reps or fewer."
+            #expect(report.rows.first?.details.contains(expected) == true)
+            #expect(report.shareText.contains(expected))
+        }
+    }
+
     private func session(daysAgo: Double, weight: Double, reps: [Int]) -> StrengthSession {
         StrengthSession(
             name: "Push",
