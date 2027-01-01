@@ -4,6 +4,11 @@ Take the first available issue in order. `scripts/claim-task.py --next --dry-run
 and shows the next issue and why earlier issues were skipped. To reserve it in an isolated checkout, run
 `scripts/claim-task.py --next --worktree`.
 
+Skipped claims show whether the PR is a draft, hours since its last update and CI status.
+With the user's permission, coordinate with the branch owner before taking over a stalled task.
+If the owner confirms the session is abandoned, close the old claim with an explanation and run
+`scripts/claim-task.py --next --worktree` again. The script never closes claims automatically.
+
 Use one issue link and a short summary per row. Record prerequisites as GitHub issue dependencies. When a PR
 finishes a task, close the issue and update this list in the same PR. Link any remaining work to its own issue.
 Keep delivery history in the relevant design document or ADR.
@@ -54,7 +59,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 68. [#772](https://github.com/droidsam1/overreach/issues/772) — Publish measured delivery outcomes in the README.
 69. [#786](https://github.com/droidsam1/overreach/issues/786) — Compare models using coaching and review scores.
 70. [#788](https://github.com/droidsam1/overreach/issues/788) — Apply approved model choices to ship-next.
-71. [#1063](https://github.com/droidsam1/overreach/issues/1063) — Show stalled claims in the claim script.
 72. [#1062](https://github.com/droidsam1/overreach/issues/1062) — Make ship-next-batch usable without Codex models.
 73. [#1058](https://github.com/droidsam1/overreach/issues/1058) — Move device-only choices behind one tested store.
 74. [#1040](https://github.com/droidsam1/overreach/issues/1040) — Preview a specialization block within the current schedule.

@@ -30,6 +30,7 @@ import secrets
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from priority_queue import ready_issues, unlisted_issues
@@ -115,6 +116,52 @@ def next_task(owner, repo, priorities, skip):
                 reason = "blocked by " + ", ".join(blockers)
         skipped.append(f"SKIP {key} - {reason}")
     return None, skipped
+
+
+def claim_details(owner, repo, number, now=None):
+    """Describe a skipped claim without affecting which task is selected."""
+    endpoint = f"repos/{owner}/{repo}"
+    try:
+        pull = claims.gh(f"{endpoint}/pulls/{number}")
+    except (RuntimeError, OSError, ValueError):
+        return "state unknown, inactivity unknown, CI unknown"
+    state = "draft" if pull.get("draft") else "ready"
+    try:
+        updated = claims.timestamp(pull["updated_at"])
+        hours = max(0, ((now or datetime.now(timezone.utc)) - updated).total_seconds() // 3600)
+        age = f"{int(hours)}h without activity"
+    except (KeyError, TypeError, ValueError):
+        age = "inactivity unknown"
+    sha = (pull.get("head") or {}).get("sha")
+    ci = "unknown"
+    if sha:
+        try:
+            runs = claims.gh(f"{endpoint}/commits/{sha}/check-runs?per_page=100").get("check_runs", [])
+            status = claims.gh(f"{endpoint}/commits/{sha}/status")
+            statuses = status.get("state") if status.get("total_count", 0) else None
+            conclusions = [run.get("conclusion") for run in runs]
+            if statuses in ("failure", "error") or any(
+                value in ("failure", "timed_out", "cancelled", "action_required", "startup_failure")
+                for value in conclusions
+            ):
+                ci = "failing"
+            elif any(run.get("status") != "completed" for run in runs) or statuses == "pending":
+                ci = "pending"
+            elif runs or statuses == "success":
+                ci = "passing"
+            else:
+                ci = "no checks"
+        except (RuntimeError, OSError, ValueError):
+            pass
+    return f"{state}, {age}, CI {ci}"
+
+
+def describe_skip(reason, owner, repo):
+    """Enrich displayed skips only; unavailable diagnostics never block selection."""
+    match = re.fullmatch(r"(SKIP #\d+ - claimed by PR #(\d+))", reason)
+    if not match:
+        return reason
+    return f"{reason} ({claim_details(owner, repo, match.group(2))})"
 
 
 def slugify(text):
@@ -236,7 +283,7 @@ def main():
                     else:
                         print(f"NEXT #{task.number}\n{task.row}")
                     for reason in skipped:
-                        print(reason)
+                        print(describe_skip(reason, owner, repo))
                     return 0 if task is not None or remaining < (args.batch or 1) else 1
                 link, key, item = task.url, f"#{task.number}", task.row
             else:
