@@ -33,10 +33,12 @@ struct CyclePatternReplayTests {
     @Test("the same generator with a real effect does show it")
     func power() {
         // Guards the replay against passing because nothing could ever be found.
-        let found = (0..<6).filter {
-            !SyntheticHistory(index: $0, effectInMinimumEffects: 4).outcomesShowingADifference().isEmpty
+        let found = (0..<6).map {
+            SyntheticHistory(index: $0, effectInMinimumEffects: 4).outcomesShowingADifference()
         }
-        #expect(found.count == 6)
+        for outcome in SyntheticHistory.primaryOutcomes {
+            #expect(found.contains { $0.contains(outcome) }, "\(outcome)")
+        }
     }
 }
 
@@ -179,6 +181,11 @@ struct SyntheticHistory {
         case .liftingRPE: (0.7, 2)
         case .reps: (1.5, 2)
         case .runHeartRate: (5, 3)
+        case .restingHeartRate: (3, 1)
+        // Whole severities from 0 to 3, rounded below.
+        case .symptomSeverity: (0.8, 2)
+        case .sleep: (45, 1)
+        case .hrv: (15, 1)
         }
         let minimum = CyclePattern.minimumEffect(of: outcome)
         let injected = labels == .independent ? effect * minimum : 2 * minimum
@@ -209,6 +216,7 @@ struct SyntheticHistory {
             offsets.append(index)
             values.append(value)
         }
+        if outcome == .symptomSeverity { values = values.map { min(3, max(0, ($0 + 1).rounded())) } }
         if labels == .shuffled { values.shuffle(using: &random) }
         return zip(offsets, values).map { index, value in
             CycleContrasts.Observation(
