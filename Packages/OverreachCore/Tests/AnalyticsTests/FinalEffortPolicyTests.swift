@@ -4,6 +4,35 @@ import Foundation
 import Testing
 
 struct FinalEffortPolicyTests {
+    @Test func nonmodalUnratedAndPartialLinearWorkCannotAuthorizeWeeklyLoad() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let settings = ProgressionSettings(scheme: .linearLoad(sets: 3, reps: 5, targetRPE: 8), incrementKg: 2.5)
+        let dose = RoutineSessionDose.plannedWeek(1, .init(week: 1, rpeOffset: 2))
+        let mixed = StrengthSession(name: "Push", startedAt: .distantPast, entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: [
+                WorkoutSet(weightKg: 100, reps: 5, rpe: 8), WorkoutSet(weightKg: 100, reps: 5, rpe: 8),
+                WorkoutSet(weightKg: 85, reps: 5, rpe: nil),
+            ]),
+        ])
+        let partial = StrengthSession(name: "Push", startedAt: .distantFuture, entries: [
+            ExerciseEntry(exerciseID: exercise.id, sets: [
+                WorkoutSet(weightKg: 100, reps: 5, rpe: 8),
+                WorkoutSet(weightKg: 100, reps: 5, rpe: 8, differentExecutionStandard: true),
+            ]),
+        ])
+        for history in [[mixed], [partial], [mixed, partial]] {
+            let base = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: settings,
+                                                      context: .init(routine: nil)).target
+            let adjusted = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: settings,
+                                                          context: .init(routine: nil, dose: dose)).target
+            for (index, set) in adjusted.sets.enumerated() {
+                let limit = base.sets[min(index, base.sets.count - 1)].weightKg ?? 0
+                #expect((set.weightKg ?? 0) <= limit)
+            }
+        }
+    }
+
     private func session(_ exercise: Exercise, reps: Int, ratings: [Double?], day: Int) -> StrengthSession {
         StrengthSession(name: "Fixture", startedAt: Date(timeIntervalSince1970: Double(day) * 86_400), entries: [
             ExerciseEntry(exerciseID: exercise.id, sets: ratings.map {

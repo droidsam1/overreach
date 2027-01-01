@@ -31,10 +31,10 @@ enum AutomaticEffortPolicy {
     static func holdReason(_ latest: ExerciseExposure, scheme: ProgressionScheme) -> ProgressionReason? {
         if hasMixedLoads(latest, scheme: scheme) { return .repeatWithoutComparableSets }
         let failure = latest.sets.contains { $0.kind == .failure }
-        let highEffort = latest.setsAtWorkingWeight.contains { ($0.rpe ?? 0) > scheme.targetRPE + 0.5 }
+        let highEffort = latest.sets.contains { ($0.rpe ?? 0) > scheme.targetRPE + 0.5 }
         if failure || highEffort { return .repeatAfterHighEffort }
         if hasUsableRatings(latest, scheme: scheme) { return nil }
-        let reasons = latest.setsAtWorkingWeight.compactMap { sourceHoldReason($0, scheme: scheme) }
+        let reasons = latest.sets.compactMap { sourceHoldReason($0, scheme: scheme) }
         return reasons.first ?? .repeatWithoutEffort
     }
 
@@ -44,7 +44,13 @@ enum AutomaticEffortPolicy {
         scheme: ProgressionScheme, assisted: Bool
     ) -> ExerciseTarget {
         guard let latest, let last = base.sets.last, let lastSource = latest.sets.last else { return target }
-        let sharedReason = holdReason(latest, scheme: scheme)
+        let sharedReason: ProgressionReason?
+        if case let .linearLoad(sets, reps, rpe) = scheme,
+           ProgressionTargets.isUnobserved(latest, sets: max(1, sets), reps: reps, rpe: rpe) {
+            sharedReason = .repeatWithoutComparableSets
+        } else {
+            sharedReason = holdReason(latest, scheme: scheme)
+        }
         var result = target
         var holds: Set<ProgressionReason> = []
         for index in result.sets.indices {
@@ -89,12 +95,12 @@ enum AutomaticEffortPolicy {
     }
 
     static func hasUsableRatings(_ exposure: ExerciseExposure, scheme: ProgressionScheme) -> Bool {
-        let sets = exposure.setsAtWorkingWeight
+        let sets = exposure.sets
         let minimum: Double
         switch scheme {
         case .rpeBased, .repCycle:
             // Estimates can otherwise borrow a rating from a different load.
-            guard sets.count == exposure.sets.count else { return false }
+            guard exposure.setsAtWorkingWeight.count == sets.count else { return false }
             minimum = LoadPrescription.minimumReliableRPE
         default: minimum = 1
         }
