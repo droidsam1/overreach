@@ -205,7 +205,7 @@ final class AppContainer {
 
     func makeTodayModel() -> TodayModel {
         let signature = DeviceChoiceStore<String>(key: "today.sourceWarning.dismissedSignature", format: .defaults)
-        TodayModel(
+        return TodayModel(
             sources: metricsSources, activity: activitySources,
             checkIns: checkIns, backup: backup, garmin: garmin, profiles: profiles, workouts: workouts,
             exercises: exercises, recordedStrength: historyRecordedStrength, routines: routines,
