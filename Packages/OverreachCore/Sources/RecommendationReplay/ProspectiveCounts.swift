@@ -108,9 +108,8 @@ struct ProspectiveCounts {
         var usedRecommendations: Set<UUID> = []
         var eligible: [UUID: Offer] = [:]
         for decision in decisions {
-            if decision.exposure == .nextSet,
-                let id = decision.recommendationID,
-                sources.records[id]?.first?.sets.first?.action == RecommendationRecord.SetOutcome.withdrawn {
+            if let day = Self.day(decision.day), day >= start, day < stop,
+                validWithdrawal(decision, day: day, sources: sources, used: &usedRecommendations) {
                 withdrawn += 1
                 continue
             }
@@ -199,6 +198,18 @@ struct ProspectiveCounts {
             let proposed = record.proposed, proposed != record.base,
             let action = record.sets.first?.action, action != RecommendationRecord.SetOutcome.withdrawn,
             Self.response(action) == decision.response, Self.utcDay(record.shownAt) == day
+        else { return false }
+        return used.insert(id).inserted
+    }
+
+    private func validWithdrawal(
+        _ decision: ProspectiveInput.Decision, day: Int, sources: Sources, used: inout Set<UUID>
+    ) -> Bool {
+        guard decision.exposure == .nextSet, decision.sport == .strength,
+            let id = decision.recommendationID, let matches = sources.records[id], matches.count == 1,
+            let record = matches.first, record.kind == RecommendationRecord.nextSetKind,
+            record.policy == decision.policy, Self.utcDay(record.shownAt) == day,
+            record.sets.first?.action == RecommendationRecord.SetOutcome.withdrawn
         else { return false }
         return used.insert(id).inserted
     }

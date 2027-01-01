@@ -180,6 +180,31 @@ extension RecommendationReplayTests {
         #expect(counts.groups.count == 2)
     }
 
+    @Test func countsOnlyUniqueInWindowWithdrawals() throws {
+        let day = Date(timeIntervalSince1970: 1_767_312_000)
+        let base = RecordedExerciseTarget.Set(weightKg: 50, reps: 8, targetRPE: 8)
+        let record = RecommendationRecord(shownAt: day, policy: policy, entryID: UUID(), sourceSetID: UUID(),
+            base: base, proposed: nil, sets: [.init(setID: UUID(), mode: "manual", wasApplied: false,
+                                                   action: RecommendationRecord.SetOutcome.withdrawn)])
+        var session = StrengthSession(name: "Private", startedAt: day)
+        session.recommendationLog = .init(automaticAtStart: false, records: [record])
+        let decision = ProspectiveInput.Decision(id: UUID(), policy: policy, sport: .strength, exposure: .nextSet,
+            day: "2026-01-02", response: .unknown, recommendationID: record.id)
+        var duplicate = decision
+        duplicate.id = UUID()
+        var outside = decision
+        outside.id = UUID()
+        outside.day = "2025-12-31"
+        var wrongPolicy = decision
+        wrongPolicy.id = UUID()
+        wrongPolicy.policy = nil
+        let input = ProspectiveInput(consent: true, start: "2026-01-01", stoppedOn: nil,
+            decisions: [decision, duplicate, outside, wrongPolicy], followUps: [])
+        let counts = try ProspectiveCounts(input: input, backup: BackupDocument(createdAt: day, sessions: [session]))
+        #expect(counts.withdrawn == 1)
+        #expect(counts.excluded == 3)
+    }
+
     @Test func rejectsSameDayInterveningAndTiedSessions() {
         let start = Date(timeIntervalSince1970: 1_767_225_600)
         func session(_ offset: Double) -> StrengthSession {
