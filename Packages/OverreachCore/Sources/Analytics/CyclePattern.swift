@@ -51,15 +51,18 @@ public enum CyclePattern {
         switch outcome {
         case .liftingRPE: 0.5
         case .reps: 1
-        case .runHeartRate: 3
+        case .runHeartRate, .restingHeartRate: 3
+        case .symptomSeverity: 1
+        case .sleep: 30
+        case .hrv: 10
         }
     }
 
     /// Exploratory outcomes are never labelled a difference.
     public static func isExploratory(_ outcome: CycleContrasts.Outcome) -> Bool {
         switch outcome {
-        case .reps: true
-        case .liftingRPE, .runHeartRate: false
+        case .reps, .sleep, .hrv: true
+        case .liftingRPE, .runHeartRate, .restingHeartRate, .symptomSeverity: false
         }
     }
 

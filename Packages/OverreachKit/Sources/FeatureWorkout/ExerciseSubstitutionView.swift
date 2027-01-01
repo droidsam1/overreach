@@ -18,6 +18,8 @@ struct ExerciseSubstitutionView: View {
     @State private var rpe = 7.0
     @State private var isLoading = false
     @State private var failed = false
+    @State private var causesPain = false
+    @State private var painRestricted: Set<UUID> = []
 
     init(model: WorkoutModel, original: DraftExercise, applied: @escaping () -> Void) {
         self.model = model
@@ -59,7 +61,7 @@ struct ExerciseSubstitutionView: View {
     private var choices: some View {
         ForEach(SubstitutionTier.allCases, id: \.rawValue) { tier in
             let rows = model.substitutionChoices(
-                for: original, query: query, focus: focus, feasible: feasible
+                for: original, query: query, focus: focus, feasible: feasible, restricted: painRestricted
             ).inTier(tier)
             if !rows.isEmpty {
                 Section {
@@ -72,6 +74,7 @@ struct ExerciseSubstitutionView: View {
                                 )
                                 load = preview?.startingLoad(unit: model.weightUnit) ?? ""
                                 difficulty = ""
+                                causesPain = false
                                 reps = preview?.startingReps ?? 8
                                 rpe = preview?.startingRPE ?? 7
                                 isLoading = false
@@ -104,7 +107,7 @@ struct ExerciseSubstitutionView: View {
                 Stepper(value: $reps, in: 1...30) {
                     Text(verbatim: L10n.format("Reps: {1}", reps))
                 }
-                Stepper(value: $rpe, in: 5...9, step: 0.5) {
+                Stepper(value: $rpe, in: 5...max(5, preview.maximumRPE ?? 9), step: 0.5) {
                     Text(verbatim: L10n.format("Target RPE: {1}", rpe))
                 }
             }
@@ -118,6 +121,11 @@ struct ExerciseSubstitutionView: View {
                 TextField("Available load", text: $load).numericKeyboard(decimal: true)
                 Text(verbatim: model.weightUnit.symbol)
             }
+            Toggle("This exercise causes pain", isOn: $causesPain)
+                .onChange(of: causesPain) { _, restricted in
+                    let id = preview.replacement.exercise.id
+                    if restricted { painRestricted.insert(id) } else { painRestricted.remove(id) }
+                }
             Text("Review the changed target. Only this workout changes; logged sets stay on the original exercise.")
             Text(verbatim: HealthAdviceText.disclaimer)
                 .font(.footnote)
@@ -130,7 +138,7 @@ struct ExerciseSubstitutionView: View {
                 }
             }
             .buttonStyle(.borderedProminent)
-            .disabled(!preview.canApply(load: load, difficulty: difficulty))
+            .disabled(causesPain || !preview.canApply(load: load, difficulty: difficulty, unit: model.weightUnit))
             Button("Choose another exercise") { self.preview = nil }
         }
     }

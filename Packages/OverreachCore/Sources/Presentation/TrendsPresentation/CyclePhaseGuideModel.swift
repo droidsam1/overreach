@@ -42,9 +42,11 @@ public final class CyclePhaseGuideModel {
 
     /// Why today's estimate is only a rough one.
     private let caveats: [String]
+    private let isFromLHTest: Bool
 
-    init(estimated: CyclePhase?, caveats: [String] = []) {
+    init(estimated: CyclePhase?, caveats: [String] = [], isFromLHTest: Bool = false) {
         self.caveats = caveats
+        self.isFromLHTest = isFromLHTest
         let estimate = estimated == .ovulatory || estimated == .unknown ? nil : estimated
         self.estimated = estimate
         selection = estimate
@@ -60,14 +62,18 @@ public final class CyclePhaseGuideModel {
 
     /// Says which phase is today's estimate, only while it is the one being read.
     public var estimateNote: String? {
-        selection != nil && selection == estimated
-            ? L10n.text("Today's estimated phase, counted from your period dates.") : nil
+        guard selection != nil, selection == estimated else { return nil }
+        return isFromLHTest
+            ? L10n.text("Today's estimated phase, from your logged LH test.")
+            : L10n.text("Today's estimated phase, counted from your period dates.")
     }
 
     /// Shown with the note, as on the Cycle card.
     public var estimateCaveats: [String] { estimateNote == nil ? [] : caveats }
 
     public var outcomes: [Outcome] { CyclePhaseGuide.outcomes }
+    /// The same in every phase (`cycle-luteal-nutrition`).
+    public var fuelling: Entry { CyclePhaseGuide.fuelling }
     public var sources: [Source] { CyclePhaseGuide.sources }
     public var disclaimer: String { HealthAdviceText.disclaimer }
 }
@@ -76,6 +82,9 @@ extension CycleModel {
     /// `nil` outside a natural cycle and while care is needed now: the texts speak of ovulation and of training.
     public func phaseGuideModel() -> CyclePhaseGuideModel? {
         guard case .ready(let screen) = state, screen.showsPhaseGuide else { return nil }
-        return CyclePhaseGuideModel(estimated: screen.phase?.phase, caveats: screen.phase?.caveats ?? [])
+        return CyclePhaseGuideModel(
+            estimated: screen.phase?.phase, caveats: screen.phase?.caveats ?? [],
+            isFromLHTest: screen.phase?.isFromLHTest ?? false
+        )
     }
 }

@@ -1,3 +1,4 @@
+import Analytics
 import Domain
 import Foundation
 import PresentationKit
@@ -44,6 +45,14 @@ enum CyclePhaseGuide {
             return nil
         }
         return entry(text, guidance(.limited))
+    }
+
+    /// One note for every phase: no amount changes with the calendar.
+    static var fuelling: CyclePhaseGuideModel.Entry {
+        entry(
+            L10n.text("Eat enough in every phase, with the same protein range all month."),
+            CyclePracticalNotes.fuellingEvidence
+        )
     }
 
     /// The same in every phase: what is known about each outcome across the cycle.

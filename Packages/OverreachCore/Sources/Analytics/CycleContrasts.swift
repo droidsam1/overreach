@@ -18,12 +18,12 @@ public enum CycleContrasts {
     public static let paceTolerance = 0.10
 
     public enum Outcome: String, CaseIterable, Sendable {
-        case liftingRPE, reps, runHeartRate
+        case liftingRPE, reps, runHeartRate, restingHeartRate, symptomSeverity, sleep, hrv
     }
 
-    /// The value of one session or run.
+    /// The value of one session, run or day.
     public struct Observation: Hashable, Sendable {
-        /// Session or run identifier.
+        /// Session or run identifier; the date for a daily value.
         public let id: String
         public let startedAt: Date
         public let day: CalendarDay
@@ -63,11 +63,15 @@ public enum CycleContrasts {
         public var deloads: [ClosedRange<CalendarDay>]
         /// Competition days besides those of runs recorded as races.
         public var competitionDays: Set<CalendarDay>
+        /// Recovery values; a day's sleep is the night that ended on it.
+        public var metrics: [DailyMetrics]
+        /// The cycle log, read for symptom severity only.
+        public var logs: [CycleDayLog]
 
         public init(
             sessions: [StrengthSession] = [], runs: [RunActivity] = [], checkIns: [CheckIn] = [],
             painReports: [RunPainReport] = [], deloads: [ClosedRange<CalendarDay>] = [],
-            competitionDays: Set<CalendarDay> = []
+            competitionDays: Set<CalendarDay> = [], metrics: [DailyMetrics] = [], logs: [CycleDayLog] = []
         ) {
             self.sessions = sessions
             self.runs = runs
@@ -75,10 +79,12 @@ public enum CycleContrasts {
             self.painReports = painReports
             self.deloads = deloads
             self.competitionDays = competitionDays
+            self.metrics = metrics
+            self.logs = logs
         }
     }
 
-    /// Session values of each outcome on the days nothing excludes, oldest first.
+    /// Session and day values of each outcome on the days nothing excludes, oldest first.
     public static func observations(
         _ record: Record, calendar: Calendar = .current
     ) -> [Outcome: [Observation]] {
@@ -97,7 +103,7 @@ public enum CycleContrasts {
             },
             .reps: lifting(loaded, calendar: calendar) { set in set.reps.map(Double.init) },
             .runHeartRate: runHeartRate(asRecorded(runs, in: record.runs), excluding: excluded, calendar: calendar)
-        ]
+        ].merging(dailyObservations(record, excluding: excluded, calendar: calendar)) { session, _ in session }
     }
 
     /// Contrasts of one outcome, oldest first. Only complete cycles without a probably missed log at any age, in a

@@ -4,6 +4,11 @@ Take the first available issue in order. `scripts/claim-task.py --next --dry-run
 and shows the next issue and why earlier issues were skipped. To reserve it in an isolated checkout, run
 `scripts/claim-task.py --next --worktree`.
 
+Skipped claims show whether the PR is a draft, hours since its last update and CI status.
+With the user's permission, coordinate with the branch owner before taking over a stalled task.
+If the owner confirms the session is abandoned, close the old claim with an explanation and run
+`scripts/claim-task.py --next --worktree` again. The script never closes claims automatically.
+
 Use one issue link and a short summary per row. Record prerequisites as GitHub issue dependencies. When a PR
 finishes a task, close the issue and update this list in the same PR. Link any remaining work to its own issue.
 Keep delivery history in the relevant design document or ADR.
@@ -34,7 +39,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 38. [#1021](https://github.com/droidsam1/overreach/issues/1021) — Let an athlete try and undo one volume change.
 39. [#1022](https://github.com/droidsam1/overreach/issues/1022) — Review a volume experiment against its original aim.
 43. [#1026](https://github.com/droidsam1/overreach/issues/1026) — Explain hybrid trade-offs before confirming a revised week.
-51. [#1035](https://github.com/droidsam1/overreach/issues/1035) — Rank reviewed exercise alternatives by purpose and feasibility.
 53. [#1037](https://github.com/droidsam1/overreach/issues/1037) — Use one effort policy for automatic lifting targets.
 54. [#1038](https://github.com/droidsam1/overreach/issues/1038) — Carry the selected effort target through preview and logging.
 55. [#1046](https://github.com/droidsam1/overreach/issues/1046) — Report longitudinal outcomes locally from existing records.
@@ -53,30 +57,17 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 68. [#772](https://github.com/droidsam1/overreach/issues/772) — Publish measured delivery outcomes in the README.
 69. [#786](https://github.com/droidsam1/overreach/issues/786) — Compare models using coaching and review scores.
 70. [#788](https://github.com/droidsam1/overreach/issues/788) — Apply approved model choices to ship-next.
-71. [#1063](https://github.com/droidsam1/overreach/issues/1063) — Show stalled claims in the claim script.
-72. [#1062](https://github.com/droidsam1/overreach/issues/1062) — Make ship-next-batch usable without Codex models.
 73. [#1058](https://github.com/droidsam1/overreach/issues/1058) — Move device-only choices behind one tested store.
 74. [#1040](https://github.com/droidsam1/overreach/issues/1040) — Preview a specialization block within the current schedule.
-75. [#1041](https://github.com/droidsam1/overreach/issues/1041) — Define when advanced set methods are appropriate.
 76. [#1042](https://github.com/droidsam1/overreach/issues/1042) — Explain optional set techniques without inflating progression.
 77. [#1043](https://github.com/droidsam1/overreach/issues/1043) — Explain progress and consistency after an interrupted week.
 78. [#1044](https://github.com/droidsam1/overreach/issues/1044) — Add optional fuelling education for hybrid training.
 79. [#1045](https://github.com/droidsam1/overreach/issues/1045) — Explain running intensity and taper reviews in context.
 80. [#1047](https://github.com/droidsam1/overreach/issues/1047) — Backtest a bounded recovery setting without changing advice.
 81. [#1048](https://github.com/droidsam1/overreach/issues/1048) — Check the new coaching paths together on hybrid histories.
-82. [#1103](https://github.com/droidsam1/overreach/issues/1103) — Log period days and daily cycle symptoms.
-83. [#1104](https://github.com/droidsam1/overreach/issues/1104) — Pause cycle predictions for pregnancy, postpartum and hormonal contraception.
-84. [#1105](https://github.com/droidsam1/overreach/issues/1105) — Predict the next period as a date range and score it.
-85. [#1106](https://github.com/droidsam1/overreach/issues/1106) — Summarise cycle regularity and add referral notes.
-86. [#1107](https://github.com/droidsam1/overreach/issues/1107) — Show a cycle screen with history, estimate and next-period range.
-88. [#1109](https://github.com/droidsam1/overreach/issues/1109) — Offer session options from today's symptoms.
-89. [#1110](https://github.com/droidsam1/overreach/issues/1110) — Place the luteal boundary from logged LH tests.
-90. [#1111](https://github.com/droidsam1/overreach/issues/1111) — Detect the luteal temperature rise after the fact.
-91. [#1112](https://github.com/droidsam1/overreach/issues/1112) — Compare lifting and running across cycle windows.
-92. [#1113](https://github.com/droidsam1/overreach/issues/1113) — Show personal cycle observations for recovery and symptoms.
-93. [#1114](https://github.com/droidsam1/overreach/issues/1114) — Add practical cycle notes for heat, race week and fuelling.
-94. [#1115](https://github.com/droidsam1/overreach/issues/1115) — Include the cycle log in reports and Ask AI on opt-in.
-96. [#1118](https://github.com/droidsam1/overreach/issues/1118) — Offer a neuromuscular warm-up to reduce ACL injuries.
+82. [#1105](https://github.com/droidsam1/overreach/issues/1105) — Predict the next period as a date range and score it.
+85. [#1111](https://github.com/droidsam1/overreach/issues/1111) — Detect the luteal temperature rise after the fact.
+87. [#1118](https://github.com/droidsam1/overreach/issues/1118) — Offer a neuromuscular warm-up to reduce ACL injuries.
 
 ## Tracking
 

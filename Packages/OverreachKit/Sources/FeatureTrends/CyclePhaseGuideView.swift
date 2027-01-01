@@ -30,6 +30,15 @@ struct CyclePhaseGuideView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
+                Card {
+                    VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                        Text("Eating").font(.subheadline.weight(.semibold))
+                        Text(model.fuelling.text).font(.subheadline)
+                        EvidencePill(model.fuelling.evidence)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                }
                 sources
                 Text(model.disclaimer).font(.footnote).foregroundStyle(.secondary)
             }

@@ -2,7 +2,8 @@ import Domain
 import Foundation
 
 /// Estimates coarse cycle windows from period starts (`cycle-phase-estimation`, ADR-0009). A calendar cannot place
-/// ovulation, so there is no ovulatory window and nothing here speaks of fertility. Pure function.
+/// ovulation, so there is no ovulatory window and nothing here speaks of fertility. A positive LH test moves the
+/// follicular/luteal boundary (`LutealBoundary`, S7). Pure function.
 public enum CyclePhaseEstimator {
     /// Days without flow before a flow day counts as a new cycle.
     public static let gapBeforeStart = 10
@@ -22,10 +23,13 @@ public enum CyclePhaseEstimator {
     /// - Parameters:
     ///   - day: the day to estimate. Events after it are ignored, so a past day gets the estimate known then.
     ///   - events: menstrual flow days, in any order.
+    ///   - logs: the cycle log, for LH tests. The tests of the whole cycle of `day` are read, later ones included:
+    ///     they place ovulation after the fact.
     ///   - mode: only `.naturalCycle` gets a phase (`cycle-hormonal-contraception`).
     /// - Returns: `nil` for other modes or before the first known period.
     public static func estimate(
-        on day: CalendarDay, events: [MenstrualEvent], mode: CycleTrackingMode, calendar: Calendar = .current
+        on day: CalendarDay, events: [MenstrualEvent], logs: [CycleDayLog] = [], mode: CycleTrackingMode,
+        calendar: Calendar = .current
     ) -> CyclePhaseEstimate? {
         guard mode == .naturalCycle else { return nil }
         let starts = cycleStarts(events: events.filter { $0.day <= day }, calendar: calendar)
@@ -36,7 +40,9 @@ public enum CyclePhaseEstimator {
         let expectedLength = recent.count >= 2 ? median(recent) : defaultLength
         let cycleDay = days(from: start, to: day, calendar: calendar) + 1
         // Days until the next expected start N: 1 on N − 1, 0 on N, negative once late.
-        let daysToNext = expectedLength - (cycleDay - 1)
+        var daysToNext = expectedLength - (cycleDay - 1)
+        let test = lutealTest(on: day, cycleStart: start, events: events, logs: logs, calendar: calendar)
+        if let test { daysToNext = days(from: day, to: test.nextStart, calendar: calendar) }
 
         var reasons: [CyclePhaseEstimate.Reason] = []
         if recent.count < 2 { reasons.append(.fewCycles) }
@@ -52,7 +58,7 @@ public enum CyclePhaseEstimator {
             phase = .unknown
         } else if cycleDay <= maximumMenstrualDays && events.contains(where: { $0.day == day }) {
             phase = .menstrual
-        } else if daysToNext >= 15 {
+        } else if test.map({ day < $0.boundary }) ?? (daysToNext >= 15) {
             phase = .follicular
         } else if daysToNext >= 6 {
             phase = .luteal
@@ -62,6 +68,24 @@ public enum CyclePhaseEstimator {
         return CyclePhaseEstimate(
             phase: phase, cycleDay: cycleDay, expectedLength: expectedLength,
             confidence: reasons.isEmpty ? .high : .low, reasons: reasons
+        )
+    }
+
+    /// With a positive test in the cycle: the first luteal day and the expected next start.
+    private static func lutealTest(
+        on day: CalendarDay, cycleStart: CalendarDay, events: [MenstrualEvent], logs: [CycleDayLog],
+        calendar: Calendar
+    ) -> (boundary: CalendarDay, nextStart: CalendarDay)? {
+        guard logs.contains(where: { $0.lhTest == .positive }) else { return nil }
+        let end = cycleStarts(events: events, calendar: calendar).first { $0 > cycleStart }
+        guard let positive = LutealBoundary.firstPositive(in: logs, from: cycleStart, before: end) else { return nil }
+        let known = CycleHistory(events: events, logs: logs, on: day, calendar: calendar)
+        let length = LutealBoundary.expectedDaysToNextPeriod(
+            personal: LutealBoundary.personalLengths(history: known, calendar: calendar)
+        )
+        return (
+            positive.adding(days: LutealBoundary.daysAfterPositive, calendar: calendar),
+            positive.adding(days: length, calendar: calendar)
         )
     }
 
@@ -100,18 +124,23 @@ public enum CyclePhaseEstimator {
 public struct CycleContext: Hashable, Sendable {
     public var mode: CycleTrackingMode
     public var events: [MenstrualEvent]
+    /// The cycle log, for the LH tests that move the boundary.
+    public var logs: [CycleDayLog]
 
     /// `false` after a failed read: no phase is estimated from a history with holes (`CycleReading`).
     public var isComplete: Bool
 
-    public init(mode: CycleTrackingMode, events: [MenstrualEvent], isComplete: Bool = true) {
+    public init(
+        mode: CycleTrackingMode, events: [MenstrualEvent], logs: [CycleDayLog] = [], isComplete: Bool = true
+    ) {
         self.mode = mode
         self.events = events
+        self.logs = logs
         self.isComplete = isComplete
     }
 
     public func estimate(on day: CalendarDay, calendar: Calendar = .current) -> CyclePhaseEstimate? {
         guard isComplete else { return nil }
-        return CyclePhaseEstimator.estimate(on: day, events: events, mode: mode, calendar: calendar)
+        return CyclePhaseEstimator.estimate(on: day, events: events, logs: logs, mode: mode, calendar: calendar)
     }
 }

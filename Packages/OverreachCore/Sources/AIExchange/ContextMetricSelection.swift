@@ -29,6 +29,7 @@ extension ContextPack {
 
     private func selectingMetricGroups(_ groups: Set<ContextMetricGroup>, cycle: Bool) -> Self {
         var copy = self
+        if !cycle { copy.cycle = nil }
         if !cycle, copy.athlete.cycleTracking != nil {
             copy.athlete.cycleTracking = nil
             // The assessment can include cycle-adjusted baselines and reasons.

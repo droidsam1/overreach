@@ -8,10 +8,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Mark a working set with a different range of motion while logging or correcting History. It stays in volume and the log, and is excluded from weight progression (#1033).
+- The Cycle screen asks whether you missed logging a period after an unusually long cycle, and your answer decides
+  whether that cycle counts towards the next-period range (#1162).
+- The Cycle screen shows practical notes only when they apply: a warmer day before a period, a race that may fall
+  during your period and asking for a ferritin check after heavy bleeding. This phase says to eat enough all month
+  (#1114).
+- With Include cycle data on (off by default), Ask AI shares your cycle day, estimated phase, regularity and logged
+  symptoms, never fertile days or LH tests (#1115).
 - With cycle tracking on, Today asks about today's bleeding with one tap, states your period day or next-period
   range, and turns amber for cramps, headache or fatigue you logged, offering to train by effort, do a set less, run
   easy or rest. Missed targets on those days do not count towards a stall. When what you logged calls for care now,
   Today says so and suggests no training (#1143, #1144, #1145, #1146, #1161, #1165).
+- The Cycle screen's Your patterns page groups outcomes into difference, probably no meaningful difference and
+  cannot tell yet, comparing the days before a period with other days, with the spread and the number of cycles. It
+  shows only what two reviews agree on and changes no target (#1156).
 - With cycle tracking on, Recovery & Progress has a Cycle screen with the cycle day, estimated phase and next-period
   range, a daily log and a short first set-up. It works without Apple Health (#1130, #1141, #1142).
 - The Cycle screen opens a month calendar, with logged periods filled and the predicted range outlined, where you can
@@ -23,6 +33,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   changed (#1163).
 - After a positive LH test, the Cycle screen says which days are likely or may have been fertile, and the calendar
   marks them with a dotted circle and an F. It is not contraception and no day is shown as safe (#1148).
+- In a natural cycle, a positive LH test now places the start of the luteal phase 2 days later: the phase, its
+  baselines and the next-period range follow it, and the Cycle screen says since about when once the likely fertile
+  days have ended (#1110).
 - Cycle tracking can be set to Pregnancy or to Postpartum or breastfeeding, which give no phase estimate, and
   choosing peri- or post-menopause asks whether your last period was more than 12 months ago. Backups made now need
   this version or later (#1131).

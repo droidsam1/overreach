@@ -14,14 +14,14 @@ public struct TrainingRecordLoader: Sendable {
     public static let historyDays = DeloadDetection.historyDays
     public static let cycleDays = 366
 
-    private let sources: SourceReader
+    let sources: SourceReader
     private let activity: [any ActivitySource]
-    private let checkIns: (any CheckInRepository)?
-    private let workouts: (any WorkoutRepository)?
-    private let exercises: (any ExerciseRepository)?
-    private let recordedStrength: (any RecordedStrengthSource)?
-    private let routines: (any RoutineRepository)?
-    private let progression: (any ProgressionSettingsRepository)?
+    let checkIns: (any CheckInRepository)?
+    let workouts: (any WorkoutRepository)?
+    let exercises: (any ExerciseRepository)?
+    let recordedStrength: (any RecordedStrengthSource)?
+    let routines: (any RoutineRepository)?
+    let progression: (any ProgressionSettingsRepository)?
     let cycle: (any CycleSource)?
     public let cycleLogs: (any CycleLogRepository)?
 
@@ -335,7 +335,11 @@ public struct TrainingRecordLoader: Sendable {
         let range = today.adding(days: -Self.cycleDays, calendar: calendar)...today
         guard let reading = try? await cycle.cycleReading(in: range) else { return nil }
         let events = reading.events.filter { event in profile.cyclePausedUntil.map { event.day >= $0 } ?? true }
-        return CycleContext(mode: profile.cycleTracking, events: events, isComplete: reading.isComplete)
+        // Without the log the phase is still counted from period dates.
+        let logs = (try? await cycleLogs?.cycleLogs(in: range)) ?? []
+        return CycleContext(
+            mode: profile.cycleTracking, events: events, logs: logs, isComplete: reading.isComplete
+        )
     }
 
     private func movementStart(_ today: CalendarDay, calendar: Calendar) -> CalendarDay {

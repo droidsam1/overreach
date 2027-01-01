@@ -217,3 +217,65 @@ struct CyclePatternTests {
         #expect(result.shown == nil)
     }
 }
+
+@Suite("Recovery and symptom outcomes of cycle patterns")
+struct CycleDailyOutcomeTests {
+    private let calendar = CycleFixture.calendar
+
+    private func metrics(
+        _ offset: Int, source: DataSourceKind = .garmin, _ change: (inout DailyMetrics) -> Void
+    ) -> DailyMetrics {
+        var result = DailyMetrics(day: CycleFixture.day(offset), sources: [source])
+        change(&result)
+        return result
+    }
+
+    private func values(
+        _ outcome: CycleContrasts.Outcome, _ record: CycleContrasts.Record
+    ) -> [Double] {
+        CycleContrasts.observations(record, calendar: calendar)[outcome, default: []].map(\.value)
+    }
+
+    @Test("resting heart rate and sleep keep the source with most days")
+    func oneSource() {
+        let days = [
+            metrics(-3) { $0.restingHeartRate = 50; $0.sleepSeconds = 25_200 },
+            metrics(-2) { $0.restingHeartRate = 52; $0.sleepSeconds = 27_000 },
+            metrics(-1, source: .appleHealth) { $0.restingHeartRate = 70; $0.sleepSeconds = 18_000 },
+            // Implausible.
+            metrics(0) { $0.restingHeartRate = 400; $0.sleepSeconds = 0 }
+        ]
+        let record = CycleContrasts.Record(metrics: days)
+        #expect(values(.restingHeartRate, record) == [50, 52])
+        #expect(values(.sleep, record) == [420, 450])
+    }
+
+    @Test("HRV keeps one series, as 100 times its logarithm")
+    func oneSeries() {
+        let days = [
+            metrics(-3) { $0.hrvRMSSDMs = 40 },
+            metrics(-2, source: .appleHealth) { $0.hrvSDNNMs = 60; $0.hrvSDNNWindow = .daytime },
+            metrics(-1, source: .appleHealth) { $0.hrvSDNNMs = 70; $0.hrvSDNNWindow = .daytime }
+        ]
+        #expect(values(.hrv, .init(metrics: days)) == [100 * log(60), 100 * log(70)])
+    }
+
+    @Test("symptom severity is the strongest symptom of a logged day, and cramps exclude nothing")
+    func symptoms() {
+        let logs = [
+            CycleDayLog(day: CycleFixture.day(-4), symptoms: CycleSymptoms(cramps: 3, headache: 1)),
+            CycleDayLog(day: CycleFixture.day(-3), symptoms: CycleSymptoms(fatigue: 0)),
+            CycleDayLog(day: CycleFixture.day(-2), symptoms: CycleSymptoms()),
+            CycleDayLog(day: CycleFixture.day(-1), symptoms: CycleSymptoms(bloating: 2))
+        ]
+        let sick = CheckIn(day: CycleFixture.day(-1), isSick: true)
+        #expect(values(.symptomSeverity, .init(checkIns: [sick], logs: logs)) == [3, 0])
+    }
+
+    @Test("resting heart rate and symptoms are primary; sleep and HRV are exploratory")
+    func roles() {
+        let exploratory = CycleContrasts.Outcome.allCases.filter(CyclePattern.isExploratory)
+        #expect(exploratory == [.reps, .sleep, .hrv])
+        #expect(CycleContrasts.Outcome.allCases.map(CyclePattern.minimumEffect) == [0.5, 1, 3, 3, 1, 30, 10])
+    }
+}
