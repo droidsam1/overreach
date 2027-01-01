@@ -6,7 +6,7 @@ import PresentationKit
 /// An optional explanation of a finished block week. It never changes the prescription.
 public struct InterruptedWeekExplanation: Hashable, Sendable {
     public enum Context: Hashable, Sendable {
-        case plannedReduction, maintenance, illness, missedRequired
+        case plannedReduction, maintenance, illness, warningSigns, missedRequired
     }
 
     public let week: Int
@@ -27,13 +27,19 @@ public struct InterruptedWeekExplanation: Hashable, Sendable {
             || (adjustment?.rpeOffset.map { $0 < 0 } ?? false)
         let sick = checkIns?.contains { $0.isSick && $0.day >= finished.start && $0.day <= finished.end } ?? false
         let laterIllness = checkIns?.contains { $0.isSick && $0.day > finished.end } ?? false
-        guard !laterIllness else { return nil }
+        let warning = checkIns?.contains {
+            $0.exerciseWarningSigns == true && $0.day >= finished.start
+        } ?? false
+        guard !laterIllness || warning else { return nil }
         let maintaining = maintenance.map {
             $0.isValid && $0.start <= finished.end && $0.end >= finished.start
         } ?? false
         let context: Context
         let action: String
-        if sick {
+        if warning {
+            context = .warningSigns
+            action = HealthAdviceText.clinicianMessage
+        } else if sick {
             context = .illness
             action = L10n.text("Rest while ill. When symptoms ease, return gradually with a shorter session.")
         } else if maintaining {
@@ -57,7 +63,12 @@ public struct InterruptedWeekExplanation: Hashable, Sendable {
     }
 
     public var evidence: String {
-        let reference: EvidenceReference = context == .illness ? PlanEvidence.illness : PlanEvidence.heuristics
+        let reference: EvidenceReference
+        switch context {
+        case .warningSigns: reference = ReadinessEvidence.reportedSymptoms
+        case .illness: reference = PlanEvidence.illness
+        default: reference = PlanEvidence.heuristics
+        }
         return reference.level.displayName
     }
 
@@ -65,6 +76,7 @@ public struct InterruptedWeekExplanation: Hashable, Sendable {
         switch context {
         case .plannedReduction: L10n.text("This week included a planned reduction in training.")
         case .maintenance: L10n.text("A maintenance period overlapped this week.")
+        case .warningSigns: L10n.text("Symptoms to discuss with a clinician")
         case .illness: L10n.text("Illness was reported during this week.")
         case .missedRequired:
             L10n.text("Some required sessions were not completed. One week does not establish a plateau.")

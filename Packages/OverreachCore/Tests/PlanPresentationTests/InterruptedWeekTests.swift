@@ -2,6 +2,7 @@ import Analytics
 import Domain
 import Fixtures
 import Foundation
+import PresentationKit
 @testable import PlanPresentation
 import Testing
 
@@ -35,6 +36,13 @@ struct InterruptedWeekTests {
         let sick = CheckIn(day: start.adding(days: 2, calendar: calendar), isSick: true)
         #expect(InterruptedWeekExplanation.make(block: plan, weeks: missed, historyAvailable: true,
                                                 checkIns: [sick])?.context == .illness)
+        let warning = CheckIn(day: start.adding(days: 3, calendar: calendar), isSick: true,
+                              exerciseWarningSigns: true)
+        let flagged = InterruptedWeekExplanation.make(
+            block: plan, weeks: missed, historyAvailable: true, checkIns: [warning]
+        )
+        #expect(flagged?.context == .warningSigns)
+        #expect(flagged?.nextAction == HealthAdviceText.clinicianMessage)
         plan.weekAdjustments = [.init(week: 1, setsMultiplier: 0.6)]
         #expect(InterruptedWeekExplanation.make(block: plan, weeks: missed, historyAvailable: true,
                                                 checkIns: [])?.context == .plannedReduction)
