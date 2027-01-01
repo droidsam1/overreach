@@ -16176,6 +16176,23 @@
         }
       }
     },
+    "I know when I stopped hormonal contraception": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sé cuándo dejé la anticoncepción hormonal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sei cando deixei a anticoncepción hormonal"
+          }
+        }
+      }
+    },
     "I know when my last period started": {
       "extractionState": "manual",
       "localizations": {
@@ -43341,6 +43358,23 @@
         }
       }
     },
+    "Use the last hormone pill, removal day, or the day the next injection was due.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa el día de la última píldora hormonal, de la retirada o de la siguiente inyección prevista."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa o día da última pílula hormonal, da retirada ou da seguinte inxección prevista."
+          }
+        }
+      }
+    },
     "Use the same route, or name the same treadmill protocol.": {
       "extractionState": "manual",
       "localizations": {
@@ -45360,6 +45394,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O que escriba en Apple Saúde."
+          }
+        }
+      }
+    },
+    "When did your hormonal method stop?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuándo dejaste el método hormonal?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cando deixaches o método hormonal?"
           }
         }
       }

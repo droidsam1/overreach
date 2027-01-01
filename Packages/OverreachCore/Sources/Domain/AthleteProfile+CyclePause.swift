@@ -12,15 +12,30 @@ extension AthleteProfile {
     ///
     /// The pregnancy and postpartum modes also clear `noPeriodForAYear`: that answer no longer describes her. The
     /// toggle does not here, because it can be left on where it is not shown; turning it on clears the answer.
-    public mutating func applyCyclePause(today: CalendarDay) {
+    public mutating func applyCyclePause(today: CalendarDay, contraceptionStopped: CalendarDay? = nil) {
         if cycleTracking == .pregnancy || cycleTracking == .postpartum {
             noPeriodForAYear = nil
         }
         let pausingModes: Set<CycleTrackingMode> = [.pregnancy, .postpartum, .hormonalContraception, .menopause]
+        if cycleTracking == .hormonalContraception {
+            contraceptionPausePending = true
+            contraceptionStopDay = nil
+        } else if isPregnantOrBreastfeeding || [.pregnancy, .postpartum, .menopause].contains(cycleTracking) {
+            contraceptionPausePending = false
+            contraceptionStopDay = nil
+        }
         if isPregnantOrBreastfeeding || pausingModes.contains(cycleTracking) {
             cyclePausePending = true
         } else if cycleTracking == .naturalCycle && cyclePausePending {
-            cyclePausedUntil = today
+            let lower = cyclePausedUntil
+            let stop = (contraceptionPausePending == true || contraceptionPausePending == nil)
+                ? contraceptionStopped.flatMap { candidate in
+                    candidate <= today && (lower.map { candidate >= $0 } ?? true) ? candidate : nil
+                }
+                : nil
+            cyclePausedUntil = stop ?? today
+            contraceptionStopDay = stop
+            contraceptionPausePending = false
             cyclePausePending = false
         }
     }

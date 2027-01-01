@@ -93,7 +93,11 @@ and patterns exist only in `naturalCycle`. `fuellingContext.pregnancyOrBreastfee
 whatever the mode (the S8 notes read it only in `naturalCycle`). The profile gets `cyclePausePending: Bool` and `cyclePausedUntil: CalendarDay?`. The flag is set
 when that toggle is on, or when the stored mode is (or becomes) pregnancy, postpartum, hormonal contraception or
 menopause. When the athlete next has natural cycle with the toggle off (even after passing through `off`), store
-today in `cyclePausedUntil` and clear the flag. Choosing pregnancy or postpartum, or turning the toggle on, also
+today in `cyclePausedUntil` and clear the flag. After hormonal contraception, a supplied stop day replaces today,
+provided it is no later than today and no earlier than the previous pause boundary. Store it separately as
+`contraceptionStopDay`. The episode under way on that day or starting within the next seven days cannot start a cycle.
+Flow days with at most one intervening day belong to the same episode. These are heuristics; all bleeding remains
+visible and available to referral checks. When the method is unknown this can exclude one real period. Choosing pregnancy or postpartum, or turning the toggle on, also
 clears `noPeriodForAYear`. A toggle left on (it is only shown in natural cycle) does not clear an answer given later. Every consumer of cycle events (estimator, phase baselines,
 prediction, regularity, LH and fertile window, referrals, patterns) first drops events before that day; the gap is
 not a cycle.

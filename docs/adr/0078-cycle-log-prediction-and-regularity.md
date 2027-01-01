@@ -105,3 +105,9 @@ Extends §2 and replaces the earlier 3-of-6 widening rule of §3 (`cycle-predict
 
 See `docs/evidence.md`: `cycle-prediction-model`, `cycle-prediction-interval`, `cycle-retrospective-ovulation`,
 `cycle-fertile-window`, `cycle-regularity`.
+
+## Update 2027-01-01 — stopping hormonal contraception
+
+S4 permits a skippable stop day when returning to a natural cycle. The last active pill, removal day, or
+next injection due day ends the pause. The separately stored day identifies a possible withdrawal episode;
+its bleeding remains available for referrals. The seven-day window and one-day gap are heuristics.

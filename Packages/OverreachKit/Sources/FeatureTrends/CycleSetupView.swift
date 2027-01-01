@@ -53,6 +53,17 @@ struct CycleSetupView: View {
                         }
                     }
                 }
+                if model.mode == .naturalCycle && model.asksContraceptionStop {
+                    Section {
+                        Toggle("I know when I stopped hormonal contraception", isOn: $model.knowsContraceptionStop)
+                        if model.knowsContraceptionStop {
+                            DatePicker("When did your hormonal method stop?", selection: $model.contraceptionStop,
+                                       in: model.stopDateRange, displayedComponents: .date)
+                        }
+                        Text("Use the last hormone pill, removal day, or the day the next injection was due.")
+                            .font(.footnote)
+                    }
+                }
                 if model.asksLastPeriodStart {
                     Section {
                         if let note = model.dateNote { Text(note).font(.footnote) }

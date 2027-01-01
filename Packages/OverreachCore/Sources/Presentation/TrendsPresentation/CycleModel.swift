@@ -170,7 +170,7 @@ public final class CycleModel {
         let dates = CycleDateText(calendar: calendar, locale: locale)
         let estimate = natural && record.reading.isComplete
             ? CyclePhaseEstimator.estimate(
-                on: record.today, events: history.events, logs: history.logs,
+                on: record.today, events: history.cycleEvents, logs: history.logs,
                 mode: record.profile.cycleTracking, calendar: calendar
             ) : nil
         let luteal = CycleLuteal(record, history: history, estimate: estimate, calendar: calendar)

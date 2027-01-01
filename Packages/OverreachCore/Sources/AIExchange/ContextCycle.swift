@@ -44,7 +44,7 @@ public enum ContextCycleBuilder {
             return copy
         }
         let history = CycleHistory(
-            events: reading.events, logs: untested, pausedUntil: profile.cyclePausedUntil,
+            events: reading.events, logs: untested, pausedUntil: profile.cyclePausedUntil, contraceptionStopDay: profile.contraceptionStopDay,
             isComplete: reading.isComplete, on: today, calendar: calendar
         )
         var result = ContextPack.Cycle()
@@ -57,7 +57,7 @@ public enum ContextCycleBuilder {
                 noPeriodForAYear: profile.noPeriodForAYear,
                 cycleRecordsCompleteFrom: profile.fuellingContext?.cycleRecordsCompleteFrom,
                 previouslyIrregular: profile.fuellingContext?.previouslyIrregular ?? false,
-                pausedUntil: profile.cyclePausedUntil
+                pausedUntil: profile.cyclePausedUntil, contraceptionStopDay: profile.contraceptionStopDay
             )
             addRegularity(to: &result, history: history, input: referral, calendar: calendar)
         }
@@ -71,7 +71,7 @@ public enum ContextCycleBuilder {
         to result: inout ContextPack.Cycle, history: CycleHistory, mode: CycleTrackingMode, calendar: Calendar
     ) {
         guard let estimate = CyclePhaseEstimator.estimate(
-            on: history.today, events: history.events, logs: history.logs, mode: mode, calendar: calendar
+            on: history.today, events: history.cycleEvents, logs: history.logs, mode: mode, calendar: calendar
         ) else { return }
         result.cycleDay = estimate.cycleDay
         // With a length left out of the estimate, only an observed period is named.

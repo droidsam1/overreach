@@ -74,12 +74,13 @@ public enum CycleReferral {
         public var cycleRecordsCompleteFrom: CalendarDay?
         public var previouslyIrregular: Bool
         public var pausedUntil: CalendarDay?
+        public var contraceptionStopDay: CalendarDay?
 
         public init(
             today: CalendarDay, mode: CycleTrackingMode, events: [MenstrualEvent] = [], logs: [CycleDayLog] = [],
             isComplete: Bool = true, birthYear: Int? = nil, pregnancyOrBreastfeeding: Bool = false,
             noPeriodForAYear: Bool? = nil, cycleRecordsCompleteFrom: CalendarDay? = nil,
-            previouslyIrregular: Bool = false, pausedUntil: CalendarDay? = nil
+            previouslyIrregular: Bool = false, pausedUntil: CalendarDay? = nil, contraceptionStopDay: CalendarDay? = nil
         ) {
             self.today = today
             self.mode = mode
@@ -92,6 +93,7 @@ public enum CycleReferral {
             self.cycleRecordsCompleteFrom = cycleRecordsCompleteFrom
             self.previouslyIrregular = previouslyIrregular
             self.pausedUntil = pausedUntil
+            self.contraceptionStopDay = contraceptionStopDay
         }
     }
 
@@ -138,7 +140,8 @@ public enum CycleReferral {
 
     private static func discussion(_ input: Input, calendar: Calendar) -> [Discussion] {
         let history = CycleHistory(
-            events: input.events, logs: input.logs, pausedUntil: input.pausedUntil, isComplete: input.isComplete,
+            events: input.events, logs: input.logs, pausedUntil: input.pausedUntil, contraceptionStopDay: input.contraceptionStopDay,
+            isComplete: input.isComplete,
             on: input.today, calendar: calendar
         )
         let window = input.today.adding(days: 1 - discussionDays, calendar: calendar)...input.today
@@ -232,7 +235,7 @@ public enum CycleReferral {
         guard history.isComplete, let first = input.cycleRecordsCompleteFrom else { return [] }
         return MenstrualRedFlags.evaluate(
             .init(
-                mode: input.mode, events: history.events, coveredFrom: max(first, input.pausedUntil ?? first),
+                mode: input.mode, events: history.cycleEvents, coveredFrom: max(first, input.pausedUntil ?? first),
                 previouslyIrregular: input.previouslyIrregular
             ),
             on: input.today, calendar: calendar

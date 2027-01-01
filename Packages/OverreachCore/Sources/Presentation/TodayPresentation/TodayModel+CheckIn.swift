@@ -17,16 +17,28 @@ extension TodayModel {
         return ProfileQuestion.next(facts, today: today, log: profileQuestions)?.card
     }
 
+    public var asksContraceptionStop: Bool {
+        guard let profile = questionProfile, profile.cycleTracking == .off, profile.cyclePausePending else { return false }
+        return profile.contraceptionPausePending != false && !profile.isPregnantOrBreastfeeding
+    }
+
+    public var contraceptionStopRange: ClosedRange<Date> {
+        let end = (loadedDay ?? CalendarDay(Date())).startDate(in: calendar)
+        let start = questionProfile?.cyclePausedUntil?.startDate(in: calendar) ?? .distantPast
+        return min(start, end)...end
+    }
+
     /// Saves one answer to the profile and never asks that question again. Returns false if it could not be saved.
     @discardableResult
-    public func answerProfileQuestion(_ answer: String) async -> Bool {
+    public func answerProfileQuestion(_ answer: String, contraceptionStop: Date? = nil) async -> Bool {
         guard let question = profileQuestion?.question, let profiles, let today = loadedDay else { return false }
         let wasPending = pendingPrompt == .profileQuestion
+        let stop = asksContraceptionStop ? contraceptionStop.map { CalendarDay($0, calendar: calendar) } : nil
         do {
             try await profiles.updateProfile { stored in
                 stored.applyCyclePause(today: today)
                 if let updated = question.apply(answer: answer, to: stored) { stored = updated }
-                stored.applyCyclePause(today: today)
+                stored.applyCyclePause(today: today, contraceptionStopped: stop)
             }
             questionProfile = (try? await profiles.profile()) ?? questionProfile
         } catch {

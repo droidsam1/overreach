@@ -40,7 +40,7 @@ extension TrainingRecordLoader {
                 today: today, mode: profile.cycleTracking, events: reading?.events ?? [], logs: logs ?? [],
                 isComplete: logs != nil && reading?.isComplete == true, birthYear: profile.birthYear,
                 pregnancyOrBreastfeeding: profile.isPregnantOrBreastfeeding,
-                pausedUntil: profile.cyclePausedUntil
+                pausedUntil: profile.cyclePausedUntil, contraceptionStopDay: profile.contraceptionStopDay
             ),
             calendar: calendar
         )

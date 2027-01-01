@@ -107,6 +107,9 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
     public var cyclePausePending = false
     /// The day natural-cycle tracking resumed after the last pause: earlier cycle events are ignored.
     public var cyclePausedUntil: CalendarDay?
+    /// Last day of hormonal contraception, when supplied.
+    public var contraceptionStopDay: CalendarDay?
+    public var contraceptionPausePending: Bool?
     public var walkingRoutine: WalkingRoutine
     /// Current goal; `nil` until the user sets one (the app then assumes `.general`).
     public var goal: TrainingGoal?
@@ -231,7 +234,7 @@ extension AthleteProfile {
         case timeTrialRuns, effortReports
         case bodyMassTrendEnabled, intentionalWeightChangeUntil, fuellingContext, strengthMaintenance
         case recommendationRecording, recommendationRecordingTurnedOnAt, automaticNextSetAdjustment
-        case noPeriodForAYear, cyclePausePending, cyclePausedUntil
+        case noPeriodForAYear, cyclePausePending, cyclePausedUntil, contraceptionStopDay, contraceptionPausePending
     }
 
     /// Tolerant decoding: fields added in later versions fall back to their defaults, so older stores and
@@ -279,6 +282,8 @@ extension AthleteProfile {
         noPeriodForAYear = try container.decodeIfPresent(Bool.self, forKey: .noPeriodForAYear)
         cyclePausePending = try container.decodeIfPresent(Bool.self, forKey: .cyclePausePending) ?? false
         cyclePausedUntil = try container.decodeIfPresent(CalendarDay.self, forKey: .cyclePausedUntil)
+        contraceptionStopDay = try container.decodeIfPresent(CalendarDay.self, forKey: .contraceptionStopDay)
+        contraceptionPausePending = try container.decodeIfPresent(Bool.self, forKey: .contraceptionPausePending)
         fuellingContext = try container.decodeIfPresent(FuellingContextSettings.self, forKey: .fuellingContext)
         bodyMassTrendEnabled = try container.decodeIfPresent(Bool.self, forKey: .bodyMassTrendEnabled)
         intentionalWeightChangeUntil = try container.decodeIfPresent(

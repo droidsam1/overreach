@@ -20,6 +20,19 @@ public final class TrainingProfileModel {
     public var birthYear: Int?
     public var cycleTracking: CycleTrackingMode = .off
     public var noPeriodForAYear: Bool?
+    public var knowsContraceptionStop = false
+    public var contraceptionStop = Date()
+    public var stopDateRange: ClosedRange<Date> {
+        let end = today().startDate(in: .current)
+        let start = original?.cyclePausedUntil?.startDate(in: .current) ?? .distantPast
+        return min(start, end)...end
+    }
+    public var asksContraceptionStop: Bool {
+        guard showsCycleTracking, cycleTracking == .naturalCycle, let original,
+              ![CycleTrackingMode.pregnancy, .postpartum, .menopause].contains(original.cycleTracking),
+              !original.isPregnantOrBreastfeeding else { return false }
+        return original.cycleTracking == .hormonalContraception || original.cyclePausePending
+    }
     public var walkingRoutine = WalkingRoutine()
     public private(set) var wearables: Set<Wearable> = []
 
@@ -107,6 +120,7 @@ public final class TrainingProfileModel {
             let (walking, showsCycle) = (walkingRoutine, showsCycleTracking)
             let (noPeriodForAYear, birthYear) = (noPeriodForAYear, birthYear)
             let day = today()
+            let stop = asksContraceptionStop && knowsContraceptionStop ? CalendarDay(contraceptionStop) : nil
             try await profiles.updateProfile { updated in
                 updated.applyCyclePause(today: day)
                 if let goalKind, goalKind != original.goal?.kind {
@@ -122,7 +136,7 @@ public final class TrainingProfileModel {
                 if noPeriodForAYear != original.noPeriodForAYear { updated.noPeriodForAYear = noPeriodForAYear }
                 if wearables != original.wearables { updated.wearables = wearables }
                 Self.applyWalkingChanges(walking, from: original.walkingRoutine, to: &updated.walkingRoutine)
-                updated.applyCyclePause(today: day)
+                updated.applyCyclePause(today: day, contraceptionStopped: stop)
             }
             errorMessage = nil
             return true

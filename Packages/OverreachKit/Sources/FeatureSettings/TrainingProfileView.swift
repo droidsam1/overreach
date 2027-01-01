@@ -85,6 +85,15 @@ public struct TrainingProfileView: View {
                     }
                 }
             }
+            if model.asksContraceptionStop {
+                Toggle("I know when I stopped hormonal contraception", isOn: $model.knowsContraceptionStop)
+                if model.knowsContraceptionStop {
+                    DatePicker("When did your hormonal method stop?", selection: $model.contraceptionStop,
+                               in: model.stopDateRange, displayedComponents: .date)
+                }
+                Text("Use the last hormone pill, removal day, or the day the next injection was due.")
+                    .font(.footnote)
+            }
             if model.asksAboutLastPeriod {
                 Picker("Was your last period more than 12 months ago?", selection: $model.noPeriodForAYear) {
                     Text("Not provided").tag(Bool?.none)

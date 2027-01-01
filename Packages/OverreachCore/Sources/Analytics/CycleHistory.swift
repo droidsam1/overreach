@@ -40,12 +40,15 @@ public struct CycleHistory: Hashable, Sendable {
     public let logs: [CycleDayLog]
     /// `false` after a failed read: there are then no starts or lengths to conclude from.
     public let isComplete: Bool
+    /// Events eligible to establish a natural cycle start.
+    public let cycleEvents: [MenstrualEvent]
     public let starts: [CalendarDay]
     /// Every complete length, oldest first.
     public let lengths: [Length]
 
     public init(
-        events: [MenstrualEvent], logs: [CycleDayLog] = [], pausedUntil: CalendarDay? = nil, isComplete: Bool = true,
+        events: [MenstrualEvent], logs: [CycleDayLog] = [], pausedUntil: CalendarDay? = nil, contraceptionStopDay: CalendarDay? = nil,
+        isComplete: Bool = true,
         on today: CalendarDay, calendar: Calendar = .current
     ) {
         let kept = { (day: CalendarDay) in day <= today && (pausedUntil.map { day >= $0 } ?? true) }
@@ -53,7 +56,9 @@ public struct CycleHistory: Hashable, Sendable {
         self.events = events.filter { kept($0.day) }.sorted { $0.day < $1.day }
         self.logs = logs.filter { kept($0.day) }.sorted { $0.day < $1.day }
         self.isComplete = isComplete
-        let starts = isComplete ? CyclePhaseEstimator.cycleStarts(events: self.events, calendar: calendar) : []
+        let eligible = WithdrawalBleeding.cycleEvents(self.events, stop: contraceptionStopDay, calendar: calendar)
+        self.cycleEvents = eligible
+        let starts = isComplete ? CyclePhaseEstimator.cycleStarts(events: eligible, calendar: calendar) : []
         self.starts = starts
         let answers = Dictionary(
             self.logs.compactMap { log in log.longCycle.map { (log.day, $0) } }, uniquingKeysWith: { _, last in last }
