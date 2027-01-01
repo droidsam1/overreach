@@ -113,7 +113,9 @@ number of seconds since 2001-01-01 00:00 UTC, as used by Swift's default `Date` 
 The example requires completed sessions with recorded first-set targets and values.
 
 Sports are `strength` and `running`. Exposures are `nextSet`, `session`, `block`, `deload`
-and `pairing`. Responses are `accepted`, `declined`, `overridden` and `unobserved`.
+and `pairing`. Responses are `accepted`, `declined`, `overridden`, `unobserved`, `ignored`
+and `unknown`. Saved next-set actions map applied to accepted, changed to overridden,
+dismissed to declined, ignored to ignored, and unrecognized actions to unknown.
 Omit `policy` when unknown. For a next-set exposure supply `recommendationID` from the saved
 record. Its policy and UTC shown day must match. Other decisions and their IDs are explicitly
 registered in the local file; they are never inferred from workout proximity or acceptance alone.
@@ -145,6 +147,8 @@ starts a separate group.
 Follow-ups require a confirmed `context` with a unique `comparisonID`,
 `baselineSessionID`, `nextSessionID`, and `confirmed` set to true.
 The next session must be the next recorded session for that sport.
+Supply `shownAt` on a decision to order a same-day follow-up. It uses the numeric date format
+above. The saved next-set timestamp takes precedence for next-set offers.
 Block and deload comparisons remain unavailable because backups do not retain verifiable
 block or accepted-deload identities. Pairings require a decision `evidenceID`, matching
 `blockID`, two ordered `timestamps` in the same numeric date format, `otherSessionID`,
