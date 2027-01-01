@@ -14,9 +14,10 @@ selection is available, prefer a stronger coordinator for these steps (GPT-6.X i
 2. **Check the tests.** For a fix reproduce the failure on the parent. Include an independent check such
    as a known numerical example, an invariant, a real caller or an invalid input within scope. Check
    that a plausible wrong implementation fails. Keep acceptance expectations fixed during repair.
-3. **Implement together.** Where delegation is available, give one worker (GPT-6 Luna in Codex, the
-   harness's cheaper coding model elsewhere) the contracts, relevant source, tests and allowed paths
-   together. Use the current session when already on that model or when delegation or model selection is unavailable.
+3. **Implement together.** Where delegation is available, give one worker the contracts, relevant source,
+   tests and allowed paths together. Select an available light model using the
+   [model roles](../ship-next-batch/SKILL.md). Use the current session when delegation or model selection
+   is unavailable.
    Keep local models for explicit [evaluations](../../../docs/implementation-evals.md).
    Return one diff, checks and unresolved decisions to the coordinator.
 4. **Repair together.** Run each focused check. Collect failing inputs, expected and actual values,
