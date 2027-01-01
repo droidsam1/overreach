@@ -104,6 +104,16 @@ public final class CycleModel {
         )
     }
 
+    /// `nil` when the app gave nothing to read training with.
+    public func patternsModel() -> CyclePatternsModel? {
+        patterns.map {
+            CyclePatternsModel(
+                training: $0, profiles: profiles, calendar: calendar, locale: locale, now: now
+            )
+        }
+    }
+
+    private let patterns: CyclePatternsModel.Training?
     private let cycle: any CycleSource
     let logs: any CycleLogRepository
     private let profiles: any ProfileRepository
@@ -117,8 +127,10 @@ public final class CycleModel {
     public init(
         cycle: any CycleSource, logs: any CycleLogRepository, profiles: any ProfileRepository,
         calendar: Calendar = .current, locale: Locale = .current, now: @escaping @Sendable () -> Date = { Date() },
-        weather: (any WeatherSource)? = nil, weatherArea: @escaping @Sendable () -> WeatherArea? = { nil }
+        weather: (any WeatherSource)? = nil, weatherArea: @escaping @Sendable () -> WeatherArea? = { nil },
+        patterns: CyclePatternsModel.Training? = nil
     ) {
+        self.patterns = patterns
         self.cycle = cycle
         self.logs = logs
         self.profiles = profiles

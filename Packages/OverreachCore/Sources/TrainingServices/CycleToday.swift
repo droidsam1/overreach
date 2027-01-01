@@ -19,7 +19,7 @@ public struct CycleToday: Hashable, Sendable {
 
 extension TrainingRecordLoader {
     /// As far back as the cycle screens read.
-    private static let cycleYears = 100
+    static let cycleYears = 100
 
     func readCycleToday(profile: AthleteProfile?, today: CalendarDay, calendar: Calendar) async -> CycleToday {
         var result = CycleToday()

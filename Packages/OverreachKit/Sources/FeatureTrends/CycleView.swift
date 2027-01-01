@@ -64,6 +64,15 @@ struct CycleView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("cycle.calendar")
+        if let patterns = model.patternsModel() {
+            NavigationLink {
+                CyclePatternsView(model: patterns)
+            } label: {
+                NavigationCardRow(title: "Your patterns", symbolName: "arrow.left.arrow.right")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("cycle.patterns")
+        }
         NavigationLink {
             CycleHistoryView(model: model.historyModel(), calendarModel: model.calendarModel(month:))
         } label: {

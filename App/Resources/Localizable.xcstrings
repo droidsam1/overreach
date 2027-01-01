@@ -885,6 +885,23 @@
         }
       }
     },
+    "A pattern needs at least {1} complete cycles with records both before the period and on other days. So far: {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un patrón necesita al menos {1} ciclos completos con registros tanto antes de la regla como otros días. Hasta ahora: {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un patrón precisa polo menos {1} ciclos completos con rexistros tanto antes da regra como noutros días. Ata agora: {2}."
+          }
+        }
+      }
+    },
     "A priority lift": {
       "extractionState": "manual",
       "localizations": {
@@ -4123,6 +4140,23 @@
         }
       }
     },
+    "Before the period minus other days: {1} (spread ±{2})": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de la regla menos otros días: {1} (dispersión ±{2})"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes da regra menos outros días: {1} (dispersión ±{2})"
+          }
+        }
+      }
+    },
     "Below target: {1} vs {2}": {
       "extractionState": "manual",
       "localizations": {
@@ -4884,6 +4918,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancelado"
+          }
+        }
+      }
+    },
+    "Cannot tell yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se puede saber"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aínda non se pode saber"
           }
         }
       }
@@ -9495,6 +9546,23 @@
         }
       }
     },
+    "Cycles compared: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclos comparados: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclos comparados: {1}"
+          }
+        }
+      }
+    },
     "Cycling": {
       "extractionState": "manual",
       "localizations": {
@@ -10358,6 +10426,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xa fixeches un descanso?"
+          }
+        }
+      }
+    },
+    "Difference": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diferencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diferenza"
           }
         }
       }
@@ -12878,6 +12963,23 @@
         }
       }
     },
+    "Exploratory: never labelled a difference.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exploratorio: nunca se marca como diferencia."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exploratorio: nunca se marca como diferenza."
+          }
+        }
+      }
+    },
     "Export backup…": {
       "extractionState": "manual",
       "localizations": {
@@ -15016,6 +15118,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "A frecuencia cardíaca ao mesmo ritmo pode ser algo máis alta tras a ovulación; os resultados sobre economía de carreira contradinse."
+          }
+        }
+      }
+    },
+    "Heart rate on runs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecuencia cardíaca al correr"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecuencia cardíaca ao correr"
+          }
+        }
+      }
+    },
+    "Heart rate variability": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variabilidad de la frecuencia cardíaca"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variabilidade da frecuencia cardíaca"
           }
         }
       }
@@ -19045,6 +19181,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Forza tras durmir pouco"
+          }
+        }
+      }
+    },
+    "Lifting effort (RPE)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esfuerzo al levantar (RPE)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esforzo ao levantar (RPE)"
           }
         }
       }
@@ -23417,6 +23570,23 @@
         }
       }
     },
+    "No result yet: {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún sin resultado: {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aínda sen resultado: {1}"
+          }
+        }
+      }
+    },
     "No results in this period": {
       "extractionState": "manual",
       "localizations": {
@@ -26596,6 +26766,23 @@
         }
       }
     },
+    "Patterns are read only in a natural cycle.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los patrones solo se leen en un ciclo natural."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os patróns só se len nun ciclo natural."
+          }
+        }
+      }
+    },
     "Pause exercises that bring on the pain": {
       "extractionState": "manual",
       "localizations": {
@@ -27986,6 +28173,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adiantar as prioridades é unha heurística. As prioridades manteñen a súa orde relativa actual."
+          }
+        }
+      }
+    },
+    "Probably no meaningful difference": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probablemente sin diferencia relevante"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probablemente sen diferenza relevante"
           }
         }
       }
@@ -30400,6 +30604,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Informe confirmado. Se cambias as opcións, terás que confirmalo de novo."
+          }
+        }
+      }
+    },
+    "Reps at the same load": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeticiones con la misma carga"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeticións coa mesma carga"
           }
         }
       }
@@ -35419,6 +35640,23 @@
         }
       }
     },
+    "Sleep duration": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración del sueño"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración do sono"
+          }
+        }
+      }
+    },
     "Sleep last night was {1} h.": {
       "extractionState": "manual",
       "localizations": {
@@ -35840,6 +36078,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faltan algunhas asignacións musculares; os totais por músculo seguintes son parciais."
+          }
+        }
+      }
+    },
+    "Some of your records could not be read, so no pattern is concluded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer algunos de tus registros, así que no se concluye ningún patrón."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puideron ler algúns dos teus rexistros, así que non se conclúe ningún patrón."
           }
         }
       }
@@ -37952,6 +38207,23 @@
         }
       }
     },
+    "Symptom severity": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidad de los síntomas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidade dos síntomas"
+          }
+        }
+      }
+    },
     "Symptoms": {
       "extractionState": "manual",
       "localizations": {
@@ -39665,6 +39937,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A sesión pode axustar esta prescrición segundo a rutina escollida, o plan ou a recuperación."
+          }
+        }
+      }
+    },
+    "The {1} days before a period compared with your other non-bleeding days, allowing for training, sleep and time. It changes no target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los {1} días antes de una regla comparados con tus otros días sin sangrado, teniendo en cuenta el entrenamiento, el sueño y el tiempo. No cambia ningún objetivo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os {1} días antes dunha regra comparados cos teus outros días sen sangrado, tendo en conta o adestramento, o sono e o tempo. Non cambia ningún obxectivo."
           }
         }
       }
@@ -47387,6 +47676,23 @@
         }
       }
     },
+    "Your patterns": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus patrones"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os teus patróns"
+          }
+        }
+      }
+    },
     "Your period is later than the estimate": {
       "extractionState": "manual",
       "localizations": {
@@ -48607,6 +48913,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} ({2})"
+          }
+        }
+      }
+    },
+    "{1} RPE": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} RPE"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} RPE"
           }
         }
       }
@@ -49916,6 +50239,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} series · {2}"
+          }
+        }
+      }
+    },
+    "{1} severity steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} niveles de intensidad"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} niveis de intensidade"
           }
         }
       }
