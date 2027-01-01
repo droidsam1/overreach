@@ -59,6 +59,20 @@ struct CycleModelTests {
         }
     }
 
+    @Test func anObservedPeriodIsNotEstimatedFromTheTest() async throws {
+        let period = CycleDayLog(day: cycleToday, flow: .medium)
+        let positive = CycleDayLog(day: cycleDay(1), lhTest: .positive)
+        let model = model(
+            [periodStart(58), periodStart(30), periodStart(2), positive, period], profile: cycleProfile(), health: nil
+        )
+        await model.load()
+        guard case .ready(let screen) = model.state else { throw CycleTestFailure() }
+        #expect(screen.phase?.phase == .menstrual)
+        #expect(screen.phase?.method == "Estimated by counting from your period dates.")
+        let guide = model.phaseGuideModel()
+        #expect(guide?.estimateNote == "Today's estimated phase, counted from your period dates.")
+    }
+
     @Test func noDataShowsNoEstimate() async throws {
         let screen = try await screen()
         #expect(screen.cycleDay == nil && screen.phase == nil && screen.lastBleeding == nil)

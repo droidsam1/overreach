@@ -51,6 +51,22 @@ struct LoggedCycleLoadingTests {
             .record.cycle
     }
 
+    @Test func baselinesReadTheLHTestsOfTheCycleLog() async {
+        let start = CycleDayLog(day: today.adding(days: -15, calendar: calendar), flow: .medium, isPeriodStart: true)
+        let test = CycleDayLog(day: today.adding(days: -1, calendar: calendar), lhTest: .positive)
+        let loader = TrainingRecordLoader(
+            sources: [], activity: [], checkIns: nil, workouts: nil, exercises: nil, recordedStrength: nil,
+            routines: nil, progression: nil, cycle: LoggedCycleSource(health: nil, logs: OneLog(log: start)),
+            cycleLogs: OneLog(log: test)
+        )
+        let context = await loader.load(
+            now: today.startDate(in: calendar), profile: AthleteProfile(cycleTracking: .naturalCycle),
+            calendar: calendar
+        ).record.cycle
+        // Counting alone, cycle day 16 is luteal; the test puts the boundary tomorrow.
+        #expect(context?.estimate(on: today, calendar: calendar)?.phase == .follicular)
+    }
+
     @Test func eventsBeforeThePauseEndAreDropped() async {
         var profile = AthleteProfile(cycleTracking: .naturalCycle)
         profile.cyclePausedUntil = today.adding(days: -10, calendar: calendar)

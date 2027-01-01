@@ -39,13 +39,14 @@ public enum LutealBoundary {
     }
 
     /// Days from the positive test to the next start, of the latest complete cycles that have one, oldest first.
-    /// A cycle left out for a probably missed log gives none.
+    /// Older cycles are never flagged as probably missed, so they are not read. A cycle left out for a probably
+    /// missed log gives none.
     static func personalLengths(history: CycleHistory, calendar: Calendar) -> [Int] {
-        let lengths = history.lengths.filter(\.isUsable).compactMap { length -> Int? in
+        let lengths = history.recent.filter(\.isUsable).compactMap { length -> Int? in
             firstPositive(in: history.logs, from: length.start, before: length.end)
                 .map { CyclePhaseEstimator.days(from: $0, to: length.end, calendar: calendar) }
         }
-        return Array(lengths.suffix(CycleHistory.recentCycles))
+        return lengths
     }
 
     /// Range of days from the positive test to the next period.

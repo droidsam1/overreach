@@ -165,7 +165,8 @@ public final class CycleModel {
             mode: record.profile.cycleTracking,
             showsFirstUse: natural && record.reading.isComplete && history.events.isEmpty,
             cycleDay: estimate?.cycleDay,
-            phase: shown.flatMap { phase($0, fromTest: luteal.isFromTest) },
+            // An observed period is not something the test estimated.
+            phase: shown.flatMap { phase($0, fromTest: luteal.isFromTest && $0.phase != .menstrual) },
             lutealNote: luteal.note(dates),
             showsPhaseGuide: natural && urgent.isEmpty,
             fertile: CycleFertility(record, history: history, dates: dates, calendar: calendar),

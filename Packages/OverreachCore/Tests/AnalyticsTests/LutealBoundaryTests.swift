@@ -126,6 +126,13 @@ struct LutealBoundaryTests {
         #expect(dates(range(past + [test(-6)], lengths: [28, 28, 28])) == Fixture.day(2)...Fixture.day(10))
     }
 
+    @Test func cyclesOlderThanTheLatestSixGiveNoPersonalLength() {
+        // Starts at −248, −188, then every 28 days to −20. The unanswered 60-day cycle is too old to be flagged.
+        let lengths = [60, 28, 28, 28, 28, 28, 28]
+        let logs = [test(-232), test(-60), test(-32), test(-6)]
+        #expect(dates(range(logs, lengths: lengths)) == Fixture.day(4)...Fixture.day(11))
+    }
+
     @Test func afterTheRangeItIsLate() {
         guard case .late(let passed) = range([test(-18)]) else {
             Issue.record("Not late")
