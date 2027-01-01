@@ -81,6 +81,9 @@ struct RoutinePreviewSheet: View {
                 ForEach(Array(row.sets.enumerated()), id: \.offset) { _, target in
                     Text(target).foregroundStyle(.secondary)
                 }
+                if let explanation = row.explanation {
+                    Text(explanation).font(.footnote).foregroundStyle(.secondary)
+                }
             }
             .accessibilityElement(children: .combine)
         }
