@@ -203,6 +203,22 @@ struct AutomaticEffortPolicyTests {
         }
     }
 
+    @Test func weeklyIncreaseCannotRaiseAnEqualEstimateWithoutEffort() {
+        let exercise = Exercise(name: "Bench", primaryMuscles: [.chest], equipment: .barbell,
+                                progressionProfile: .primary)
+        let history = [session(exercise, reps: 4, ratings: [8, 8, 8, nil], day: 1)]
+        let settings = ProgressionSettings(scheme: .rpeBased(sets: 4, reps: 4, targetRPE: 8), incrementKg: 2.5)
+        let normal = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: settings,
+                                                    context: .init(routine: nil)).target
+        #expect(normal.sets.allSatisfy { $0.weightKg == 100 })
+        let dose = RoutineSessionDose.plannedWeek(1, .init(week: 1, rpeOffset: 1))
+        let adjusted = RoutineExerciseTargets.resolve(exercise, sessions: history, stored: settings,
+                                                      context: .init(routine: nil, dose: dose)).target
+        #expect(adjusted.sets.allSatisfy { $0.weightKg == 100 && $0.targetRPE == 9 })
+        #expect(adjusted.reasons.contains(.repeatWithoutEffort))
+        #expect(!adjusted.reasons.contains { $0.claimsProgress })
+    }
+
     @Test func weeklyDosePreservesAssistanceHoldAndEasierAdjustments() {
         let base = ExerciseTarget(sets: [.init(weightKg: 20, reps: 5, targetRPE: 8)],
                                   reasons: [.repeatWithoutEffort])
