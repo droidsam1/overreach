@@ -80,4 +80,10 @@ struct WithdrawalBleedingTests {
         hormonal.fuellingContext?.pregnancyOrBreastfeeding = true
         #expect(!hormonal.mayAskContraceptionStop)
     }
+
+    @Test func firstOfferedStartFollowsTheWholeEpisode() {
+        let events = [event(3), event(5), event(7)]
+        let first = CycleHistory.firstStartAfterContraception(stop: stop, events: events)
+        #expect(first == day(10))
+    }
 }

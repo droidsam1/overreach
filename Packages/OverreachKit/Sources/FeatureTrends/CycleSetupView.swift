@@ -60,8 +60,12 @@ struct CycleSetupView: View {
                             DatePicker("If you stopped a hormonal method, when?", selection: $model.contraceptionStop,
                                        in: model.stopDateRange, displayedComponents: .date)
                         }
-                        Text("Use the last active pill, removal day or next injection due day. Skip future dates.")
-                        Text("Removal applies to patches, rings, implants and hormonal IUDs.")
+                        Text(
+                            "Use the last active pill, removal day or next injection due day. Skip future dates."
+                        )
+                        Text(
+                            "Removal applies to patches, rings, implants and hormonal IUDs."
+                        )
                             .font(.footnote)
                     }
                 }

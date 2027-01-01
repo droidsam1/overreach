@@ -37,8 +37,12 @@ struct ProfileQuestionPrompt: View {
                     Form {
                         DatePicker("If you stopped a hormonal method, when?", selection: $stopDate,
                                    in: range, displayedComponents: .date)
-                        Text("Use the last active pill, removal day or next injection due day. Skip future dates.")
-                        Text("Removal applies to patches, rings, implants and hormonal IUDs.")
+                        Text(
+                            "Use the last active pill, removal day or next injection due day. Skip future dates."
+                        )
+                        Text(
+                            "Removal applies to patches, rings, implants and hormonal IUDs."
+                        )
                     }
                     .navigationTitle("Hormonal contraception")
                     .toolbar {

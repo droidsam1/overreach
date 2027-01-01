@@ -8,8 +8,6 @@ import PresentationKit
 public enum ProfileQuestion: String, Codable, CaseIterable, Sendable {
     /// Whether recovery should account for a menstrual cycle (phase-aware HRV and resting heart rate baselines).
     case cycleTracking
-    /// Return from an off-mode pause after hormonal contraception.
-    case resumeCycle
     /// The follow-up when the cycle question was answered with menopause.
     case lastPeriod
     /// Whether the walks Health shows are dog walks, which unlocks "With your dog?" on each walk.
@@ -43,9 +41,6 @@ public enum ProfileQuestion: String, Codable, CaseIterable, Sendable {
             // Only people who never said anything about their sex: "female" was asked about the cycle in the
             // setup, "male" has nothing to answer, and "prefer not to say" can turn it on in the training profile.
             facts.profile.sex == nil && facts.profile.cycleTracking == .off && facts.hasRecoveryReadings
-        case .resumeCycle:
-            facts.profile.sex != .male && facts.profile.cycleTracking == .off
-                && facts.profile.mayAskContraceptionStop
         case .lastPeriod:
             facts.profile.sex != .male && facts.profile.cycleTracking == .menopause
                 && facts.profile.noPeriodForAYear == nil
@@ -67,15 +62,6 @@ public enum ProfileQuestion: String, Codable, CaseIterable, Sendable {
                 answers: [CycleTrackingMode.naturalCycle, .hormonalContraception, .menopause].map {
                     ProfileQuestionCard.Answer(id: $0.rawValue, title: $0.displayName)
                 } + [ProfileQuestionCard.Answer(id: ProfileQuestionCard.noAnswer, title: L10n.text("Not for me"))]
-            )
-        case .resumeCycle:
-            ProfileQuestionCard(
-                question: self,
-                title: L10n.text("Return to natural-cycle tracking?"),
-                detail: L10n.text("If you stopped a hormonal method, when?"),
-                answers: [ProfileQuestionCard.Answer(
-                    id: CycleTrackingMode.naturalCycle.rawValue, title: L10n.text("Natural cycle")
-                )]
             )
         case .lastPeriod:
             ProfileQuestionCard(
@@ -107,9 +93,6 @@ public enum ProfileQuestion: String, Codable, CaseIterable, Sendable {
         case .cycleTracking:
             guard let mode = CycleTrackingMode(rawValue: answer), mode != .off else { return nil }
             updated.cycleTracking = mode
-        case .resumeCycle:
-            guard answer == CycleTrackingMode.naturalCycle.rawValue else { return nil }
-            updated.cycleTracking = .naturalCycle
         case .lastPeriod:
             updated.noPeriodForAYear = answer == ProfileQuestionCard.yesAnswer
         case .walkingRoutine:

@@ -1,3 +1,4 @@
+import Analytics
 import Domain
 import Foundation
 import Observation
@@ -25,15 +26,18 @@ public final class CycleSetupModel: Identifiable {
     public let modeOptions = CycleTrackingMode.allCases.filter { $0 != .off }
         .map { Option(value: $0, name: $0.displayName) }
 
+    private let cycle: any CycleSource
+    private var events: [MenstrualEvent] = []
     private let logs: any CycleLogRepository
     private let profiles: any ProfileRepository
     private let calendar: Calendar
     private let now: @Sendable () -> Date
 
     init(
-        logs: any CycleLogRepository, profiles: any ProfileRepository, calendar: Calendar,
+        cycle: any CycleSource, logs: any CycleLogRepository, profiles: any ProfileRepository, calendar: Calendar,
         now: @escaping @Sendable () -> Date
     ) {
+        self.cycle = cycle
         self.logs = logs
         self.profiles = profiles
         self.calendar = calendar
@@ -51,7 +55,8 @@ public final class CycleSetupModel: Identifiable {
         guard asksContraceptionStop && knowsContraceptionStop else {
             return CalendarDay(now(), calendar: calendar).startDate(in: calendar)
         }
-        return CalendarDay(contraceptionStop, calendar: calendar).adding(days: 8, calendar: calendar)
+        let stop = CalendarDay(contraceptionStop, calendar: calendar)
+        return CycleHistory.firstStartAfterContraception(stop: stop, events: events, calendar: calendar)
             .startDate(in: calendar)
     }
     public var canOfferLastPeriod: Bool { firstEligibleDate <= now() }
@@ -78,6 +83,10 @@ public final class CycleSetupModel: Identifiable {
             let profile = try await profiles.profile()
             guard !Task.isCancelled, !isLoaded else { return }
             if profile.cycleTracking != .off { mode = profile.cycleTracking }
+            let today = CalendarDay(now(), calendar: calendar)
+            let range = today.adding(days: -CycleRecord.years * 366, calendar: calendar)...today
+            let reading = try? await cycle.cycleReading(in: range)
+            events = reading?.events ?? []
             noPeriodForAYear = profile.noPeriodForAYear
             asksContraceptionStop = profile.mayAskContraceptionStop
             pauseEndsOnSave = !profile.isPregnantOrBreastfeeding
@@ -89,7 +98,8 @@ public final class CycleSetupModel: Identifiable {
                 : profile.cyclePausedUntil
             if let pausedUntil { earliestDate = pausedUntil.startDate(in: calendar) }
             if let stop = profile.contraceptionStopDay, !profile.cyclePausePending {
-                let first = stop.adding(days: 8, calendar: calendar).startDate(in: calendar)
+                let first = CycleHistory.firstStartAfterContraception(stop: stop, events: events, calendar: calendar)
+                    .startDate(in: calendar)
                 earliestDate = max(earliestDate, first)
             }
             isLoaded = true

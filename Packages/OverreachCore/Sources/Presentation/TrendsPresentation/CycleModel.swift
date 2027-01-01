@@ -87,7 +87,7 @@ public final class CycleModel {
     }
 
     public func setupModel() -> CycleSetupModel {
-        CycleSetupModel(logs: logs, profiles: profiles, calendar: calendar, now: now)
+        CycleSetupModel(cycle: cycle, logs: logs, profiles: profiles, calendar: calendar, now: now)
     }
 
     /// - Parameter month: any day of the month to open; today's by default.

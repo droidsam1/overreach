@@ -74,6 +74,13 @@ public struct CycleHistory: Hashable, Sendable {
         )
     }
 
+    /// Earliest start after a possible withdrawal episode, including its flow days.
+    public static func firstStartAfterContraception(
+        stop: CalendarDay, events: [MenstrualEvent], calendar: Calendar = .current
+    ) -> CalendarDay {
+        WithdrawalBleeding.firstPossibleStart(after: stop, events: events, calendar: calendar)
+    }
+
     public var lastStart: CalendarDay? { starts.last }
     public var recent: [Length] { Array(lengths.suffix(Self.recentCycles)) }
     /// Days of the usable lengths among the latest ones, oldest first.

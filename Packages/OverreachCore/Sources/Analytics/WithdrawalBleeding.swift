@@ -31,6 +31,16 @@ enum WithdrawalBleeding {
         }.flatMap { $0 }
     }
 
+    static func firstPossibleStart(
+        after stop: CalendarDay, events: [MenstrualEvent], calendar: Calendar
+    ) -> CalendarDay {
+        let eligible = cycleEvents(events, stop: stop, calendar: calendar)
+        let kept = Set(eligible.map(\.day))
+        let last = events.filter { !kept.contains($0.day) && $0.day >= stop }.map(\.day).max()
+        let boundary = stop.adding(days: daysAfterStop + 1, calendar: calendar)
+        return max(boundary, last?.adding(days: 3, calendar: calendar) ?? boundary)
+    }
+
     private static func episodes(_ events: [MenstrualEvent], calendar: Calendar) -> [[MenstrualEvent]] {
         var episodes: [[MenstrualEvent]] = []
         for event in events.sorted(by: { $0.day < $1.day }) {

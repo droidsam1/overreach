@@ -31509,23 +31509,6 @@
         }
       }
     },
-    "Return to natural-cycle tracking?": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Volver al seguimiento del ciclo natural?"
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volver ao seguimento do ciclo natural?"
-          }
-        }
-      }
-    },
     "Review an Overreach plan copied from an AI reply.": {
       "extractionState": "manual",
       "localizations": {
