@@ -391,6 +391,7 @@ struct WorkoutDraftTests {
         first.start()
         await first.add(bench)
         first.exercises[0].sets[0].weightKg = 50
+        first.exercises[0].sets[0].differentExecutionStandard = true
         first.exercises[0].sets[0].isDone = true
 
         #expect(await !first.finish())
@@ -402,6 +403,7 @@ struct WorkoutDraftTests {
         let reopened = model(store: store, draft: draft, at: now, workouts: workouts)
         await reopened.resumeSavedWorkout()
         #expect(reopened.exercises[0].sets[0].weightKg == 50)
+        #expect(reopened.exercises[0].sets[0].differentExecutionStandard == true)
         #expect(await reopened.finish())
         #expect(await workouts.sessions(from: .distantPast, to: .distantFuture).count == 1)
     }

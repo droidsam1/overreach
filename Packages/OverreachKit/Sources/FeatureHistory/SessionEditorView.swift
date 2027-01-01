@@ -155,6 +155,12 @@ private struct EntrySection: View {
                     )
                 } action: {
                     Menu {
+                        if set.kind != .warmup {
+                            ExecutionStandardOption(isChanged: Binding(
+                                get: { set.differentExecutionStandard == true },
+                                set: { set.differentExecutionStandard = $0 }
+                            ))
+                        }
                         Picker("Set type", selection: $set.kind) {
                             ForEach(model.setKindOptions) { option in
                                 Text(option.name).tag(option.value)

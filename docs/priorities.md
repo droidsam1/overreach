@@ -35,6 +35,7 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 39. [#1022](https://github.com/droidsam1/overreach/issues/1022) — Review a volume experiment against its original aim.
 43. [#1026](https://github.com/droidsam1/overreach/issues/1026) — Explain hybrid trade-offs before confirming a revised week.
 49. [#1033](https://github.com/droidsam1/overreach/issues/1033) — Let athletes mark a changed range of motion in the log.
+46. [#1030](https://github.com/droidsam1/overreach/issues/1030) — Expose the same technique guidance during a set.
 51. [#1035](https://github.com/droidsam1/overreach/issues/1035) — Rank reviewed exercise alternatives by purpose and feasibility.
 53. [#1037](https://github.com/droidsam1/overreach/issues/1037) — Use one effort policy for automatic lifting targets.
 54. [#1038](https://github.com/droidsam1/overreach/issues/1038) — Carry the selected effort target through preview and logging.

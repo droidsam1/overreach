@@ -10379,6 +10379,23 @@
         }
       }
     },
+    "Different range of motion": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango de movimiento diferente"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango de movemento diferente"
+          }
+        }
+      }
+    },
     "Difficulty or assistance": {
       "extractionState": "manual",
       "localizations": {
@@ -34093,6 +34110,23 @@
         }
       }
     },
+    "Set options": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones de serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcións da serie"
+          }
+        }
+      }
+    },
     "Set type": {
       "extractionState": "manual",
       "localizations": {
@@ -40209,6 +40243,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este aviso mostra unha mensaxe de consulta médica en Hoxe e Asistente ata que o desactives. Non é unha proba de detección."
+          }
+        }
+      }
+    },
+    "This set stays in your log and volume, but won't guide weight progression.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta serie se conserva en el registro y el volumen, pero no guiará la progresión de peso."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta serie consérvase no rexistro e no volume, pero non guiará a progresión de peso."
           }
         }
       }

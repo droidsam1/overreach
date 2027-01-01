@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Mark a working set with a different range of motion while logging or correcting History. It stays in volume and the log, and is excluded from weight progression (#1033).
 - With cycle tracking on, Today asks about today's bleeding with one tap, states your period day or next-period
   range, and turns amber for cramps, headache or fatigue you logged, offering to train by effort, do a set less, run
   easy or rest. Missed targets on those days do not count towards a stall. When what you logged calls for care now,
