@@ -3,10 +3,8 @@ import Domain
 import PresentationKit
 import SwiftUI
 import WorkoutPresentation
-
 // Views only: layout, styling and navigation. Targets, texts and decisions come from `WorkoutPresentation`
 // (ADR-0014), so this file can be redesigned freely.
-
 /// The Train tab: start a session, empty or from a routine, and log it.
 public struct WorkoutView: View {
     @State private var model: WorkoutModel
@@ -19,12 +17,10 @@ public struct WorkoutView: View {
     @State private var isShowingGuide = false
     @State private var isReorderingExercises = false
     @State private var isShorteningSession = false
-
     public init(model: WorkoutModel, routines: RoutinesModel) {
         _model = State(initialValue: model)
         _routines = State(initialValue: routines)
     }
-
     public var body: some View {
         NavigationStack {
             Group {
@@ -421,6 +417,10 @@ private struct SessionList: View {
                     }
                     .listRowBackground(CardRowBackground(tone: tone, position: .first))
                     .listRowSeparator(.hidden, edges: .top)
+                    if let technique = exercise.technique {
+                        WorkoutTechniqueButton(technique: technique, exerciseName: exercise.name, rest: model.rest)
+                            .listRowBackground(middle)
+                    }
                     if let guidance = exercise.performanceGuidance {
                         Text(guidance)
                             .font(.subheadline)
