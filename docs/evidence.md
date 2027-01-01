@@ -1381,6 +1381,16 @@ a free, well-spaced day only when one exists; nothing is made up after an illnes
 Refs: [Feely et al. 2023](https://doi.org/10.3389/fspor.2022.1096124) ·
 [Spiering et al. 2021](https://doi.org/10.1519/JSC.0000000000003964). Reviewed 2026-12-08.
 
+**Interrupted-week explanation (#1043).** Reviewed 2027-01-01 under ADR-0052. The count compares required
+sessions only and makes no inference about a plateau or the cause of an absence. Planned reductions and
+maintenance intent are respected. Showing the latest finished week and suppressing resolved prompts are
+presentation heuristics. The no-catch-up suggestion follows `missed-session-handling`; no trial establishes
+an optimal response to one missed week. Illness uses `illness-return` and reported warning signs take
+precedence using `readiness-reported-symptoms`. The [IOC consensus](https://doi.org/10.1136/bjsports-2022-105759)
+supports individualized assessment and stopping for concerning symptoms. [NHS chest pain](https://www.nhs.uk/symptoms/chest-pain/)
+and [breathlessness](https://www.nhs.uk/symptoms/shortness-of-breath/) support urgent escalation for persistent
+chest discomfort or severe breathing difficulty. Reports cannot establish a diagnosis or clearance.
+
 ### `week-replan` — heuristic
 What the rest-of-week re-plan (ADR-0057) does with the athlete's priorities. Races are key; quality runs are key
 unless strength comes first; dated strength is key unless running comes first; easy runs support; optional runs are

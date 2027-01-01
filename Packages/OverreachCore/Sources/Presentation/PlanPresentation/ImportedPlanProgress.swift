@@ -16,8 +16,14 @@ public struct ImportedPlanProgressRow: Identifiable, Hashable, Sendable {
     public let summary: String
     public let weeks: [Week]
     public let fraction: Double?
+    public let interruption: InterruptedWeekExplanation?
 
-    init(block: TrainingBlock, weeks: [PlanWeek], calendar: Calendar, historyAvailable: Bool = true) {
+    init(block: TrainingBlock, weeks: [PlanWeek], calendar: Calendar, historyAvailable: Bool = true,
+         checkIns: [CheckIn]? = nil,
+         maintenance: StrengthMaintenanceIntent? = nil) {
+        interruption = .make(
+            block: block, weeks: weeks, historyAvailable: historyAvailable, checkIns: checkIns, maintenance: maintenance
+        )
         id = block.start
         let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).day().month(.abbreviated).year()
         let date = block.start.startDate(in: calendar).formatted(style)
@@ -72,16 +78,19 @@ public struct ImportedPlanProgressRow: Identifiable, Hashable, Sendable {
     }
 
     static func availableRows(
-        _ progress: [(block: TrainingBlock, weeks: [PlanWeek])], in calendar: Calendar
+        _ progress: [(block: TrainingBlock, weeks: [PlanWeek])], in calendar: Calendar,
+        checkIns: [CheckIn]? = nil, maintenance: StrengthMaintenanceIntent? = nil
     ) -> [Self] {
-        makeRows(progress, calendar: calendar, historyAvailable: true)
+        makeRows(progress, calendar: calendar, historyAvailable: true, checkIns: checkIns, maintenance: maintenance)
     }
 
     static func makeRows(
-        _ progress: [(block: TrainingBlock, weeks: [PlanWeek])], calendar: Calendar, historyAvailable: Bool
+        _ progress: [(block: TrainingBlock, weeks: [PlanWeek])], calendar: Calendar, historyAvailable: Bool,
+        checkIns: [CheckIn]? = nil, maintenance: StrengthMaintenanceIntent? = nil
     ) -> [Self] {
         progress.map {
-            Self(block: $0.block, weeks: $0.weeks, calendar: calendar, historyAvailable: historyAvailable)
+            Self(block: $0.block, weeks: $0.weeks, calendar: calendar, historyAvailable: historyAvailable,
+                 checkIns: checkIns, maintenance: maintenance)
         }
     }
 }

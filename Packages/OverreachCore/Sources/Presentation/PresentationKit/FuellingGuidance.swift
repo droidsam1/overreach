@@ -11,7 +11,7 @@ public struct FuellingGuidance: Sendable {
     public var disclaimer: String { HealthAdviceText.disclaimer }
 
     public static var clinicianMessage: String {
-        L10n.text("Talk to a doctor about these signs. A clinician can assess the cause.")
+        HealthAdviceText.clinicianMessage
     }
 
     public static var help: String {
