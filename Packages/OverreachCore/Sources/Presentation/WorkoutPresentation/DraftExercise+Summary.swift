@@ -88,7 +88,13 @@ extension DraftExercise {
 
     private func targetLine(format: Format) -> String {
         let targetLine: String
-        if let first = target.sets.first, target.sets.contains(where: { $0.weightKg != first.weightKg }) {
+        if let first = target.sets.first, target.sets.contains(where: { $0.targetRPE != first.targetRPE }) {
+            let sets = target.sets.map {
+                RoutineExerciseTargets.SetValues(weightKg: $0.weightKg, reps: $0.reps, targetRPE: $0.targetRPE)
+            }
+            let lines = RoutinePrescriptionText.lines(sets, effortScale: effortScale, format: format)
+            targetLine = L10n.text("Target:") + " " + lines.joined(separator: " / ")
+        } else if let first = target.sets.first, target.sets.contains(where: { $0.weightKg != first.weightKg }) {
             targetLine = L10n.format(
                 "Target: {1}{2} @ {3}", "", format.groupedSets(target.sets),
                 effortScale.text(rpe: first.targetRPE, format: format)

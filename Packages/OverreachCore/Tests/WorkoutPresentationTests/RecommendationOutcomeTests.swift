@@ -111,6 +111,18 @@ struct RecommendationOutcomeTests {
         log?.records.map { $0.sets.map(\.action) } ?? []
     }
 
+    @Test func deliberatelyDifferentEffortDoesNotCountAsRepeatedMisses() async throws {
+        let session = try await session()
+        session.workout.exercises[0].target.sets[0].targetRPE = 6
+        session.workout.exercises[0].target.sets[1].targetRPE = 8
+        complete(0, rpe: 9, in: session)
+        #expect(session.workout.nextSetAdjustment(for: session.exercise) == nil)
+        complete(1, rpe: nil, in: session)
+        #expect(session.workout.nextSetAdjustment(for: session.exercise) == nil)
+        let summary = session.workout.exercises[0].summary.targetLine
+        #expect(summary.contains("6") && summary.contains("8"))
+    }
+
     @Test func aManualExposureStartsAtFirstDisplayAndKeepsWhatWasShown() async throws {
         let session = try await session()
         complete(0, rpe: 10, in: session)
