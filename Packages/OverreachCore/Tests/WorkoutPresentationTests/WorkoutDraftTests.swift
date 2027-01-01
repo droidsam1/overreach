@@ -155,6 +155,19 @@ struct WorkoutDraftTests {
         #expect(!resumed.autoAdjustPendingSets)
     }
 
+    @Test func bulkAdjustmentLeavesPendingDropSetAlone() async throws {
+        let workout = await pilotWorkout().workout
+        let exercise = try #require(workout.exercises.first)
+        let sets = exercise.workingSets
+        let third = try #require(exercise.sets.firstIndex { $0.id == sets[2].id })
+        workout.exercises[0].sets[third].isDropSet = true
+        workout.setDone(true, set: sets[0].id, in: exercise.id)
+        workout.setEffort(10, for: sets[0].id, in: exercise.id)
+        let proposal = try #require(workout.nextSetAdjustment(for: exercise.id))
+        workout.applyNextSetAdjustment(proposal, to: exercise.id, matching: true)
+        #expect(workout.exercises[0].workingSets.map(\.weightKg) == [100, 90, 100, 90])
+    }
+
     @Test func bulkApplySkipsManuallyChosenSetsAndOffersUndoForEachChangedRow() async throws {
         let workout = await pilotWorkout().workout
         let exercise = try #require(workout.exercises.first)

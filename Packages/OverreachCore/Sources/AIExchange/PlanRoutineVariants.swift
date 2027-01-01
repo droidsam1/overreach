@@ -33,7 +33,8 @@ extension PlanImporter {
                 issues.append(.invalidValue(field: "\(path).routine", value: reference,
                                             expected: "one variant per routine per week"))
             }
-            guard let reason = proposal.reason.flatMap(TrainingBlock.RoutineVariantReason.init(rawValue:)) else {
+            guard let reason = proposal.reason.flatMap(TrainingBlock.RoutineVariantReason.init(rawValue:)),
+                  reason != .volumeExperiment else {
                 issues.append(.invalidValue(field: "\(path).reason", value: proposal.reason ?? "missing",
                                             expected: "deload, returnAfterDeload or returnAfterBreak"))
                 return nil

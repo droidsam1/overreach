@@ -134,7 +134,8 @@ extension TodayModel {
         let last = context.sessions.filter { SessionRotation.slot(for: $0).id == target.slot.id }
             .max { $0.startedAt < $1.startedAt }
         guard let routine = context.routine ?? last.map(Routine.init(from:)) else { return }
-        let variant = AdaptedRoutineTargets.variant(in: context.adjustment, routineID: routine.id)
+        let variant = AdaptedRoutineTargets.variant(in: context.adjustment, routineID: routine.id,
+                                                    allowVolumeTrial: false)
         let dose: RoutineSessionDose = variant.map { .variant($0) }
             ?? .reactiveDeload(stressAware: deloadPlan == .stressAware)
         deloadSession = DeloadSessionPreview.make(.init(

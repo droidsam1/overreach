@@ -135,6 +135,7 @@ public struct AthleteProfile: Hashable, Codable, Sendable {
     /// Proposal keys the athlete declined (ADR-0057). Absent in older backups.
     public var declinedWeekReplanKeys: [String]?
     /// The latest confirmed week re-plan, while it can be undone.
+    public var volumeTrial: VolumeTrial?
     public var weekReplanUndo: WeekReplanUndo?
     /// The latest accepted post-marathon plan change, kept separate from ordinary week re-plans.
     public var postMarathonReturnUndo: WeekReplanUndo?
@@ -230,7 +231,8 @@ extension AthleteProfile {
         case sex, birthYear, bodyMassKg, maxHeartRate, restingHeartRate, cycleTracking, walkingRoutine, goal
         case declaredBlocks, effortScale, wearables, deloads, deloadPostponedUntil, deloadDecisions, restDays
         case countsBreaksAutomatically, rotationAdjustments, weightUnit
-        case declinedWeekReplanKeys, weekReplanUndo, postMarathonReturnUndo, postMarathonReturnHandledFinishDay
+        case volumeTrial, declinedWeekReplanKeys, weekReplanUndo, postMarathonReturnUndo
+        case postMarathonReturnHandledFinishDay
         case timeTrialRuns, effortReports
         case bodyMassTrendEnabled, intentionalWeightChangeUntil, fuellingContext, strengthMaintenance
         case recommendationRecording, recommendationRecordingTurnedOnAt, automaticNextSetAdjustment
@@ -269,6 +271,7 @@ extension AthleteProfile {
             weightUnit: try container.decodeIfPresent(WeightUnit.self, forKey: .weightUnit) ?? .kilograms
         )
         declinedWeekReplanKeys = try container.decodeIfPresent([String].self, forKey: .declinedWeekReplanKeys)
+        volumeTrial = try container.decodeIfPresent(VolumeTrial.self, forKey: .volumeTrial)
         weekReplanUndo = try container.decodeIfPresent(WeekReplanUndo.self, forKey: .weekReplanUndo)
         postMarathonReturnUndo = try container.decodeIfPresent(WeekReplanUndo.self, forKey: .postMarathonReturnUndo)
         postMarathonReturnHandledFinishDay = try container.decodeIfPresent(

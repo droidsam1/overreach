@@ -206,9 +206,9 @@ public enum ContextPackBuilder {
             return .init(routine: window.routineID.uuidString, occurrence: window.occurrence, week: window.week,
                          startDay: window.startDay, endDay: window.endDay)
         }
-        let adjustments = block.weekAdjustments.map { adjustment in
+        let adjustments = block.weekAdjustments.compactMap { adjustment -> PlanMessage.WeekAdjustmentProposal? in
             let variants = adjustment.routineVariants?.compactMap { variant -> PlanMessage.RoutineVariantProposal? in
-                guard routineNames[variant.routineID] != nil else { return nil }
+                guard variant.reason != .volumeExperiment, routineNames[variant.routineID] != nil else { return nil }
                 let overrides = variant.exercises.compactMap { row -> PlanMessage.ExerciseOverrideProposal? in
                     guard let name = exerciseName(row.exerciseID) else { return nil }
                     return .init(exercise: name, workingSets: row.workingSets, reps: row.reps,
@@ -218,6 +218,8 @@ public enum ContextPackBuilder {
                 return .init(routine: variant.routineID.uuidString, reason: variant.reason.rawValue,
                              exercises: overrides)
             }
+            if (variants ?? []).isEmpty, adjustment.setsMultiplier == nil, adjustment.rpeOffset == nil,
+               adjustment.runDoseMultiplier == nil { return nil }
             return PlanMessage.WeekAdjustmentProposal(
                 week: adjustment.week, setsMultiplier: adjustment.setsMultiplier, rpeOffset: adjustment.rpeOffset,
                 runDoseMultiplier: adjustment.runDoseMultiplier, routineVariants: variants

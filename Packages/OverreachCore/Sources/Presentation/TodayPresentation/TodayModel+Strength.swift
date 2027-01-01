@@ -182,7 +182,11 @@ extension TodayModel {
 
     private func plannedVariantOption(_ routine: Routine, inputs: StrengthInputs) -> StrengthOption? {
         guard let context = recentWorkouts,
-              let variant = AdaptedRoutineTargets.variant(in: context.adjustment, routineID: routine.id),
+              let variant = AdaptedRoutineTargets.variant(
+                in: context.adjustment, routineID: routine.id,
+                allowVolumeTrial: deloadAdvice == nil && symptomAdvice == nil && readiness.level != .amber
+                    && readiness.level != .red
+              ),
               let preview = DeloadSessionPreview.make(.init(
                 heading: routine.name, routine: routine, sessions: context.prescriptionSessions,
                 exercises: inputs.catalog, settings: inputs.settings,
@@ -191,12 +195,15 @@ extension TodayModel {
                 format: format, effortScale: context.effortScale,
                 maintenance: questionProfile?.strengthMaintenance, day: loadedDay
               )) else { return nil }
+        let evidence = variant.reason == .volumeExperiment
+            ? L10n.text("Your choice") : ProgressionEvidence.deloadDesign.level.displayName
         return StrengthOption(
             heading: L10n.format("Up next in your plan · {1}", routine.name),
             exerciseRows: preview.rows.map {
                 .init(id: $0.id, title: $0.title, reference: $0.reference, suggestion: $0.deload)
             },
-            guidance: preview.reason ?? "", evidence: ProgressionEvidence.deloadDesign.level.displayName
+            guidance: preview.reason ?? "",
+            evidence: evidence
         )
     }
 }

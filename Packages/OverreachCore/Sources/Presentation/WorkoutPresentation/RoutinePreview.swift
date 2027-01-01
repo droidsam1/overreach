@@ -49,6 +49,7 @@ public struct RoutinePreview: Identifiable {
         public let id: UUID
         public let name: String
         public let sets: [String]
+        public var explanation: String?
     }
 
     static func row(
@@ -61,8 +62,24 @@ public struct RoutinePreview: Identifiable {
                 targetRPE: exercise.target.sets.indices.contains(index) ? exercise.target.sets[index].targetRPE : nil
             )
         }
+        let cap = exercise.target.reasons.last { reason in
+            switch reason {
+            case .lightEffortCap, .rotationEffortCap, .deloadWeek: true
+            default: false
+            }
+        }
+        let constraint = cap ?? exercise.target.reasons.last { reason in
+            switch reason {
+            case .strengthMaintenance, .plannedWeek, .returnSession:
+                true
+            default: false
+            }
+        }
+        let context = ReasonContext(exercise: exercise.exercise, target: exercise.target, scheme: exercise.scheme,
+                                    format: format, effortScale: exercise.effortScale)
         return ExerciseRow(id: exercise.exercise.id, name: exercise.name,
-                           sets: RoutinePrescriptionText.lines(sets, effortScale: exercise.effortScale, format: format))
+                           sets: RoutinePrescriptionText.lines(sets, effortScale: exercise.effortScale, format: format),
+                           explanation: constraint?.instruction(context))
     }
 }
 

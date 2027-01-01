@@ -191,14 +191,25 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     private func normalizedLabel(_ label: String) -> String {
         // Seeded screens still display dates relative to the simulator's current day.
-        let range = label.replacingOccurrences(
-            of: #"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2} – \d{1,2}\b"#,
-            with: "{date}\u{2009}–\u{2009}{date}", options: .regularExpression
+        let month = #"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"#
+        let range = #"\b"# + month + #" \d{1,2}(?:, \d{4})?(\s*[–-]\s*)"#
+            + #"(?:"# + month + #" )?\d{1,2}(?:, \d{4})?\b"#
+        let normalized = label.replacingOccurrences(
+            of: range, with: "{date}$1{date}", options: .regularExpression
         )
-        return range.replacingOccurrences(
-            of: #"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}\b"#,
+        return normalized.replacingOccurrences(
+            of: #"\b"# + month + #" \d{1,2}, \d{4}\b"#,
             with: "{date}", options: .regularExpression
         )
+    }
+
+    func testNormalizesSeededDateRanges() {
+        XCTAssertEqual(
+            normalizedLabel("Lower is pending for the block week Jan 1 – 7."),
+            "Lower is pending for the block week {date} – {date}."
+        )
+        XCTAssertEqual(normalizedLabel("Dec 29, 2026 – Jan 4, 2027"), "{date} – {date}")
+        XCTAssertEqual(normalizedLabel("Set 3 of 5"), "Set 3 of 5")
     }
 
     private func report(_ app: XCUIApplication, screen: String, config: String) {

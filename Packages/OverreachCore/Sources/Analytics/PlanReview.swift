@@ -170,8 +170,10 @@ public enum PlanReviewer {
         periodEnd: CalendarDay? = nil, calendar: Calendar
     ) -> [PlanWeek] {
         let rotation = Set(block.routineIDs)
+        let optional = Set(block.optionalRoutineIDs)
         let counted = sessions.filter { session in
-            rotation.isEmpty || session.routineID.map(rotation.contains) ?? false
+            if let id = session.routineID, optional.contains(id) { return false }
+            return rotation.isEmpty || session.routineID.map(rotation.contains) ?? false
         }
         let currentWeek = week(of: today, in: block, calendar: calendar)
         // Optional sessions above the minimum never count as missed; a strength rest block plans none.

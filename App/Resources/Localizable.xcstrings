@@ -851,6 +851,23 @@
         }
       }
     },
+    "A maintenance period overlapped this week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un periodo de mantenimiento coincidió con esta semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un período de mantemento coincidiu con esta semana."
+          }
+        }
+      }
+    },
     "A mapped lift with recorded load and effort is needed.": {
       "extractionState": "manual",
       "localizations": {
@@ -1599,6 +1616,23 @@
         }
       }
     },
+    "Add an extra set after a straight set to log a drop set.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade una serie adicional después de una serie normal para registrar una serie descendente."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engade unha serie adicional despois dunha serie normal para rexistrar unha serie descendente."
+          }
+        }
+      }
+    },
     "Add at least one set, or delete the session from History.": {
       "extractionState": "manual",
       "localizations": {
@@ -1663,6 +1697,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sube a carga tras cada sesión completada. Repítea se fallas; redúcea tras tres fallos."
+          }
+        }
+      }
+    },
+    "Add one set": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir una serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engadir unha serie"
           }
         }
       }
@@ -2105,6 +2156,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Despois"
+          }
+        }
+      }
+    },
+    "After a controlled straight set, reduce the load and log the extra bout as a drop set. It adds volume and does not count toward straight-set progression. Stop if form breaks down or pain occurs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de una serie normal controlada, reduce la carga y registra la serie adicional como serie descendente. Añade volumen y no cuenta para la progresión de series normales. Para si pierdes la técnica o sientes dolor."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despois dunha serie normal controlada, reduce a carga e rexistra a serie adicional como serie descendente. Engade volume e non conta para a progresión de series normais. Para se perdes a técnica ou sentes dor."
           }
         }
       }
@@ -4480,6 +4548,23 @@
         }
       }
     },
+    "Block week {1}: {2} of {3} required sessions completed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} del bloque: {2} de {3} sesiones obligatorias completadas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1} do bloque: {2} de {3} sesións obrigatorias completadas."
+          }
+        }
+      }
+    },
     "Block {1} · {2} measured": {
       "extractionState": "manual",
       "localizations": {
@@ -5789,6 +5874,23 @@
         }
       }
     },
+    "Choose one exercise and one working set to change in the next full weeks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un ejercicio y una serie de trabajo para cambiar en las próximas semanas completas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolle un exercicio e unha serie de traballo para cambiar nas próximas semanas completas."
+          }
+        }
+      }
+    },
     "Choose progression": {
       "extractionState": "manual",
       "localizations": {
@@ -6788,6 +6890,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirmar Open-Meteo"
+          }
+        }
+      }
+    },
+    "Confirm change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar cambio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar cambio"
           }
         }
       }
@@ -8352,6 +8471,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non se puideron ler algúns datos de actividade. As túas sesións seguen á vista."
+          }
+        }
+      }
+    },
+    "Could not read the current plan. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer el plan actual. Inténtalo de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido ler o plan actual. Téntao de novo."
           }
         }
       }
@@ -10685,6 +10821,23 @@
         }
       }
     },
+    "Dismiss explanation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar explicación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar explicación"
+          }
+        }
+      }
+    },
     "Dismiss finding: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -11144,6 +11297,40 @@
         }
       }
     },
+    "Drop sets are offered only for reviewed machine or cable isolation exercises.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las series descendentes solo se ofrecen para ejercicios de aislamiento revisados en máquina o polea."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As series descendentes só se ofrecen para exercicios de illamento revisados en máquina ou polea."
+          }
+        }
+      }
+    },
+    "Drop sets are unavailable on reduced or priority training days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las series descendentes no están disponibles en días de entrenamiento reducido o prioritario."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As series descendentes non están dispoñibles en días de adestramento reducido ou prioritario."
+          }
+        }
+      }
+    },
     "Drug-tested, unequipped powerlifting results (1968–2022), 15 federations, five world regions.": {
       "extractionState": "manual",
       "localizations": {
@@ -11242,6 +11429,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Duración en segundos"
+          }
+        }
+      }
+    },
+    "Duration in weeks": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración en semanas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración en semanas"
           }
         }
       }
@@ -12147,6 +12351,23 @@
         }
       }
     },
+    "Ends on {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina el {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remata o {1}"
+          }
+        }
+      }
+    },
     "Endurance": {
       "extractionState": "manual",
       "localizations": {
@@ -12806,6 +13027,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Excluír do mantemento"
+          }
+        }
+      }
+    },
+    "Exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercicio"
           }
         }
       }
@@ -16499,6 +16737,23 @@
         }
       }
     },
+    "Illness was reported during this week.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se informó de enfermedad durante esta semana."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informouse dunha enfermidade durante esta semana."
+          }
+        }
+      }
+    },
     "Illustrations by Bryl Lim and Everkinetic": {
       "extractionState": "manual",
       "localizations": {
@@ -17111,6 +17366,23 @@
         }
       }
     },
+    "Interrupted week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana interrumpida"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana interrompida"
+          }
+        }
+      }
+    },
     "Interval": {
       "extractionState": "manual",
       "localizations": {
@@ -17689,6 +17961,23 @@
         }
       }
     },
+    "Keep the planned lighter week and return to the usual schedule when ready.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la semana ligera prevista y vuelve al horario habitual cuando estés listo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén a semana lixeira prevista e volve ao horario habitual cando esteas listo."
+          }
+        }
+      }
+    },
     "Keep the planned run": {
       "extractionState": "manual",
       "localizations": {
@@ -17855,6 +18144,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mantén os pés apoiados e o tronco estable."
+          }
+        }
+      }
+    },
+    "Keep your maintenance plan and review it on your chosen date.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén tu plan de mantenimiento y revísalo en la fecha elegida."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén o teu plan de mantemento e revísao na data elixida."
           }
         }
       }
@@ -20609,6 +20915,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manual"
+          }
+        }
+      }
+    },
+    "Mark as drop set": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como serie descendente"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como serie descendente"
           }
         }
       }
@@ -24161,6 +24484,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non serve como anticonceptivo: ningún día se amosa como seguro."
+          }
+        }
+      }
+    },
+    "Not counted for progression": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cuenta para la progresión"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non conta para a progresión"
           }
         }
       }
@@ -27990,6 +28330,23 @@
         }
       }
     },
+    "Preview change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa del cambio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa do cambio"
+          }
+        }
+      }
+    },
     "Preview for a regular day · {1}: {2} → {3} working sets. Affected lifts combined: {4} → {5}.": {
       "extractionState": "manual",
       "localizations": {
@@ -30285,6 +30642,23 @@
         }
       }
     },
+    "Remove one set": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar una serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar unha serie"
+          }
+        }
+      }
+    },
     "Remove running day": {
       "extractionState": "manual",
       "localizations": {
@@ -31067,6 +31441,23 @@
         }
       }
     },
+    "Rest while ill. When symptoms ease, return gradually with a shorter session.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descansa mientras estés enfermo. Cuando mejoren los síntomas, vuelve gradualmente con una sesión más corta."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descansa mentres esteas enfermo. Cando melloren os síntomas, volve gradualmente cunha sesión máis curta."
+          }
+        }
+      }
+    },
     "Rest, not logged": {
       "extractionState": "manual",
       "localizations": {
@@ -31424,6 +31815,23 @@
         }
       }
     },
+    "Resume the normal schedule when ready, or choose a shorter session. Do not double up.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retoma el horario normal cuando estés listo o elige una sesión más corta. No dupliques el trabajo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retoma o horario normal cando esteas listo ou escolle unha sesión máis curta. Non dupliques o traballo."
+          }
+        }
+      }
+    },
     "Resume workout": {
       "extractionState": "manual",
       "localizations": {
@@ -31522,6 +31930,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisar un plan de Overreach copiado dunha resposta de IA."
+          }
+        }
+      }
+    },
+    "Review change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar cambio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar cambio"
           }
         }
       }
@@ -34195,6 +34620,40 @@
         }
       }
     },
+    "Select a routine": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona una rutina"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona unha rutina"
+          }
+        }
+      }
+    },
+    "Select an exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona un ejercicio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona un exercicio"
+          }
+        }
+      }
+    },
     "Select the exercises you want to protect before previewing a shorter session.": {
       "extractionState": "manual",
       "localizations": {
@@ -34548,6 +35007,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opcións da serie"
+          }
+        }
+      }
+    },
+    "Set technique": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Técnica de la serie"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Técnica da serie"
           }
         }
       }
@@ -36299,6 +36775,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "É posible que falten algunhas lecturas de recuperación. As lecturas dispoñibles seguen visibles."
+          }
+        }
+      }
+    },
+    "Some required sessions were not completed. One week does not establish a plateau.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se completaron algunas sesiones obligatorias. Una semana no basta para establecer un estancamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se completaron algunhas sesións obrigatorias. Unha semana non abonda para establecer un estancamento."
           }
         }
       }
@@ -38938,6 +39431,57 @@
         }
       }
     },
+    "Temporary set change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series"
+          }
+        }
+      }
+    },
+    "Temporary set change saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series guardado."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series gardado."
+          }
+        }
+      }
+    },
+    "Temporary set change undone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series deshecho."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio temporal de series desfeito."
+          }
+        }
+      }
+    },
     "Temporary weekly prescriptions or timed holds prevent a base-dose comparison.": {
       "extractionState": "manual",
       "localizations": {
@@ -39614,6 +40158,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O plan cambiou. Volve cargar a vista previa antes de confirmar."
+          }
+        }
+      }
+    },
+    "The plan changed. Review the change again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan cambió. Revisa el cambio de nuevo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plan cambiou. Revisa o cambio de novo."
           }
         }
       }
@@ -40349,6 +40910,23 @@
         }
       }
     },
+    "This change cannot be applied safely to the selected weeks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede aplicar este cambio con seguridad a las semanas seleccionadas."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se pode aplicar este cambio con seguridade ás semanas seleccionadas."
+          }
+        }
+      }
+    },
     "This date cannot start a cycle. Choose another date or skip it.": {
       "extractionState": "manual",
       "localizations": {
@@ -40855,6 +41433,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este foi o single válido e xulgado máis pesado deste levantamento nesa competición."
+          }
+        }
+      }
+    },
+    "This week included a planned reduction in training.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana incluía una reducción de entrenamiento prevista."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana incluía unha redución de adestramento prevista."
           }
         }
       }
@@ -42423,6 +43018,23 @@
         }
       }
     },
+    "Try a volume change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar un cambio de volumen"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar un cambio de volume"
+          }
+        }
+      }
+    },
     "Try again": {
       "extractionState": "manual",
       "localizations": {
@@ -42776,6 +43388,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desfacer a coincidencia de forza"
+          }
+        }
+      }
+    },
+    "Undo temporary set change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer el cambio temporal de series"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfacer o cambio temporal de series"
           }
         }
       }
@@ -43388,6 +44017,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usa as notas para o que non din os números: molestias, técnica, sono ou axustes da máquina. Gárdanse coa sesión e inclúense nas copias."
+          }
+        }
+      }
+    },
+    "Use straight set": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar serie normal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar serie normal"
           }
         }
       }
@@ -44051,6 +44697,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volume"
+          }
+        }
+      }
+    },
+    "Volume trial: not used for regular progression.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba de volumen: no se usa para la progresión habitual."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proba de volume: non se usa para a progresión habitual."
           }
         }
       }
@@ -44867,6 +45530,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plan semanal actualizado"
+          }
+        }
+      }
+    },
+    "Week {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana {1}"
           }
         }
       }
@@ -47336,6 +48016,23 @@
         }
       }
     },
+    "Your choice": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu elección"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túa elección"
+          }
+        }
+      }
+    },
     "Your choice · {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -48080,6 +48777,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O teu plan cambiou. Revisa o calendario actualizado."
+          }
+        }
+      }
+    },
+    "Your plan includes a temporary set change for this workout.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan incluye un cambio temporal de series para este entrenamiento."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu plan inclúe un cambio temporal de series para este adestramento."
           }
         }
       }
@@ -51480,6 +52194,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1}: {2} series fraccionarias rexistradas por semana durante {3} días."
+          }
+        }
+      }
+    },
+    "{1}: {2} to {3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}: de {2} a {3}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1}: de {2} a {3}"
           }
         }
       }

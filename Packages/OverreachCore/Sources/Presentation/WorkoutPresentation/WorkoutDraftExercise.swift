@@ -20,6 +20,7 @@ public struct DraftSet: Identifiable, Hashable, Codable, Sendable {
     public let isWarmUp: Bool
     public var isSkipped: Bool?
     public var differentExecutionStandard: Bool?
+    public var isDropSet: Bool?
     var completedAt: Date?
     var prescriptionIndex: Int?
     var completionOrder: Int?
@@ -96,6 +97,7 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
     var unavailableSetIndices: [Int]?
     var differentEquipment: Bool?
     var isReducedDay: Bool?
+    var isVolumeTrialIncrease: Bool?
 
     public var technique: ExerciseTechnique? { ExerciseTechnique.forExercise(exercise) }
 
@@ -151,6 +153,7 @@ public struct DraftExercise: Identifiable, Hashable, Codable, Sendable {
         }, uniquingKeysWith: { first, _ in first })
         recorded.startingSets = effective.sets == target.sets ? nil : target.sets.map(\.recorded)
         recorded.isReducedDay = isReducedDay
+        recorded.isVolumeTrialIncrease = isVolumeTrialIncrease
         return recorded
     }
 

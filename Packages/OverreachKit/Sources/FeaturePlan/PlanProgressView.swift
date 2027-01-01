@@ -1,5 +1,6 @@
 import DesignSystem
 import PlanPresentation
+import PresentationKit
 import SwiftUI
 
 /// Progress in "Recovery & Progress": the last recovery periods, lifts that stopped progressing and the linked
@@ -65,6 +66,26 @@ public struct PlanProgressView<Performance: View>: View {
                             SectionHeader(Text("Strength plan"))
                             ForEach(model.importedPlanProgress) { block in
                                 DisclosureGroup {
+                                    if let interruption = model.visibleInterruption(for: block) {
+                                        DisclosureGroup("Interrupted week") {
+                                            VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                                                Text(interruption.summary)
+                                                Text(interruption.explanation)
+                                                Text(interruption.nextAction)
+                                                if let urgency = interruption.urgency {
+                                                    Text(urgency)
+                                                }
+                                                Text(interruption.evidence).font(.caption)
+                                                Text(HealthAdviceText.disclaimer).font(.footnote)
+                                                    .foregroundStyle(.secondary)
+                                                Button("Dismiss explanation") {
+                                                    model.dismissInterruption(block: block.id, week: interruption.week)
+                                                }
+                                            }
+                                            .font(.subheadline)
+                                            .padding(.top, Spacing.xSmall)
+                                        }
+                                    }
                                     ForEach(block.weeks) { week in
                                         AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Spacing.xSmall) {
                                             Text(week.title)

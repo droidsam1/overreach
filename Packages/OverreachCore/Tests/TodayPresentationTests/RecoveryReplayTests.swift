@@ -90,6 +90,34 @@ struct RecoveryReplayTests {
         #expect(pending.allSatisfy { $0.weightKg == weight } == light)
     }
 
+    @Test func amberLiftDoesNotPreviewVolumeTrial() async throws {
+        let (today, store) = try await loadedToday(.short, runDay: false)
+        guard case let .startStrength(routine) = today.nextAction else {
+            Issue.record("Expected a scheduled lift")
+            return
+        }
+        let exercise = try #require(routine.exerciseIDs.first)
+        var profile = await store.profile()
+        let day = CalendarDay(now, calendar: calendar)
+        profile.declaredBlocks = [.init(focus: .strength, start: day, plannedWeeks: 3,
+                                        isDeclared: true, routineIDs: [routine.id])]
+        var goal = TrainingGoal(kind: .strength)
+        goal.setStrengthSchedule([.init(day: day, routineID: routine.id)])
+        profile.goal = goal
+        try await store.save(profile)
+        await today.load(now: now)
+        today.setShowsOptionalStrength(true)
+        let baseline = try #require(today.strengthOption)
+        let variant = TrainingBlock.RoutineVariant(routineID: routine.id, reason: .volumeExperiment,
+                                                    exercises: [.init(exerciseID: exercise, workingSets: 5)])
+        profile.declaredBlocks[0].weekAdjustments = [.init(week: 1, routineVariants: [variant])]
+        try await store.save(profile)
+        await today.load(now: now)
+        today.setShowsOptionalStrength(true)
+        #expect(today.strengthOption == baseline)
+        #expect(today.offersLightLiftChoice(for: routine))
+    }
+
     @Test(arguments: [Signal.usual, .heavy, .sick, .warning])
     func lightChoiceIsNotOffered(_ signal: Signal) async throws {
         // Symptoms are reported after a short night, so only they withhold the offer.

@@ -67,6 +67,8 @@ public struct RecordedExerciseTarget: Hashable, Codable, Sendable {
     public var startingSets: [Set]?
     /// A lighter workout whose targets are deliberately below the regular prescription.
     public var isReducedDay: Bool?
+    /// An increased-volume experiment is excluded from regular progression.
+    public var isVolumeTrialIncrease: Bool?
 
     public init(sets: [Set], unavailableSetIndices: [Int], differentEquipment: Bool = false) {
         self.sets = sets

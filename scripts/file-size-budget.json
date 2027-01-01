@@ -4,11 +4,11 @@
   "Packages/OverreachCore/Sources/AIExchange/PlanImporter.swift": 578,
   "Packages/OverreachCore/Sources/AIExchange/PlanSchemaV2.swift": 952,
   "Packages/OverreachCore/Sources/Analytics/ReadinessRules.swift": 634,
-  "Packages/OverreachCore/Sources/Presentation/AssistantPresentation/PlanImportModel.swift": 519,
+  "Packages/OverreachCore/Sources/Presentation/AssistantPresentation/PlanImportModel.swift": 515,
   "Packages/OverreachCore/Sources/Presentation/HistoryPresentation/HistoryModel.swift": 579,
   "Packages/OverreachCore/Sources/Presentation/TodayPresentation/TodayModel.swift": 576,
   "Packages/OverreachCore/Sources/Presentation/TrendsPresentation/RecoveryProgressModel.swift": 572,
-  "Packages/OverreachKit/Sources/FeaturePlan/PlanView.swift": 762,
+  "Packages/OverreachKit/Sources/FeaturePlan/PlanView.swift": 744,
   "Packages/OverreachKit/Sources/FeatureTrends/PerformanceProgressView.swift": 525,
-  "Packages/OverreachKit/Sources/FeatureWorkout/WorkoutView.swift": 649
+  "Packages/OverreachKit/Sources/FeatureWorkout/WorkoutView.swift": 572
 }
