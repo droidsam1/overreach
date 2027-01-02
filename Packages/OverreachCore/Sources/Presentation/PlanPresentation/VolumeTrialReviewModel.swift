@@ -22,6 +22,8 @@ public final class VolumeTrialReviewModel {
     public var confirmsCoverage = false
     public var confirmsContext = false
     public private(set) var failed = false
+    public private(set) var loading = false
+    public private(set) var contextPartial = false
     public private(set) var baselineKm: Double?
     public private(set) var trialKm: Double?
     public private(set) var baselineSleep: Double?
@@ -38,16 +40,22 @@ public final class VolumeTrialReviewModel {
     private let workouts: any WorkoutRepository
     private let exerciseStore: any ExerciseRepository
     private let sources: [any MetricsSource]
+    private let runChoices: [RunMatchPair: RunMatchChoice]
+    private let diagnostics: any DiagnosticSink
     private let clock: @Sendable () -> Date
     private let calendar: Calendar
 
     public init(profiles: any ProfileRepository, workouts: any WorkoutRepository,
                 exercises: any ExerciseRepository, sources: [any MetricsSource],
-                clock: @escaping @Sendable () -> Date, calendar: Calendar) {
+                clock: @escaping @Sendable () -> Date, calendar: Calendar,
+                runChoices: [RunMatchPair: RunMatchChoice] = [:],
+                diagnostics: any DiagnosticSink = DiscardingDiagnosticJournal()) {
         self.profiles = profiles
         self.workouts = workouts
         exerciseStore = exercises
         self.sources = sources
+        self.runChoices = runChoices
+        self.diagnostics = diagnostics
         self.clock = clock
         self.calendar = calendar
     }
@@ -62,7 +70,16 @@ public final class VolumeTrialReviewModel {
     }
 
     public func load() async {
+        let attempt = DiagnosticAttempt(.planLoad, sink: diagnostics)
+        loading = true
+        defer { loading = false }
         failed = false
+        contextPartial = false
+        trial = nil
+        blocks = []
+        sessions = []
+        exercises = [:]
+        exerciseName = nil
         window = nil
         reference = nil
         references = []
@@ -76,7 +93,10 @@ public final class VolumeTrialReviewModel {
             let profile = try await profiles.profile()
             guard let saved = profile.volumeTrial,
                   let period = VolumeTrialReview.window(saved, calendar: calendar),
-                  clock() >= period.end else { return }
+                  clock() >= period.end else {
+                await attempt.finish(.empty)
+                return
+            }
             let history = try await workouts.completeSessions(from: period.baseline, to: period.end)
             let catalog = try await exerciseStore.allExercises()
             trial = saved
@@ -94,7 +114,9 @@ public final class VolumeTrialReviewModel {
             }).sorted { ($0.load, $0.effort) < ($1.load, $1.effort) }
             window = period
             await loadContext(for: period)
+            await attempt.finish(.succeeded)
         } catch {
+            await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             failed = true
             trial = nil
         }
@@ -102,10 +124,12 @@ public final class VolumeTrialReviewModel {
 
     private func loadContext(for period: VolumeTrialReview.Window) async {
         let reader = SourceReader(sources: sources)
-        let runs = await reader.readRuns(from: period.baseline, to: period.end)
-        if runs.didRead && !runs.failed {
+        let runs = await reader.runOriginals(from: period.baseline, to: period.end)
+        let resolution = RunDeduplication.resolve(runs.value, choices: runChoices)
+        contextPartial = runs.failed || resolution.candidates.contains { !$0.isSeparate }
+        if runs.didRead {
             func distance(_ start: Date, _ end: Date) -> Double? {
-                let activities = runs.value.map(\.activity)
+                let activities = resolution.activities(for: .derivedContribution)
                 let values = activities.filter { $0.startedAt >= start && $0.startedAt < end }
                     .map(\.distanceMeters)
                 guard !values.isEmpty, values.allSatisfy({ $0.isFinite && $0 > 0 }) else { return nil }
@@ -117,7 +141,8 @@ public final class VolumeTrialReviewModel {
         let firstDay = CalendarDay(period.baseline, calendar: calendar)
         let lastDay = CalendarDay(period.end.addingTimeInterval(-1), calendar: calendar)
         let metrics = await reader.readDailyMetrics(in: firstDay...lastDay)
-        if !metrics.failed {
+        contextPartial = contextPartial || metrics.failed
+        if metrics.didRead {
             let split = CalendarDay(period.start, calendar: calendar)
             func sleep(_ days: [DailyMetrics]) -> Double? {
                 let values = days.compactMap(\.sleepSeconds).filter { $0.isFinite && $0 > 0 }
@@ -139,6 +164,7 @@ extension PlanModel {
 
     public func volumeTrialReviewModel() -> VolumeTrialReviewModel {
         VolumeTrialReviewModel(profiles: profiles, workouts: workouts, exercises: exercises, sources: runSources,
-                               clock: clock, calendar: calendar)
+                               clock: clock, calendar: calendar, runChoices: activityMatchChoices().runs,
+                               diagnostics: diagnostics)
     }
 }

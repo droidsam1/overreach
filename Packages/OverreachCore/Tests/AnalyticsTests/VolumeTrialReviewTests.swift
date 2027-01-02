@@ -18,12 +18,12 @@ struct VolumeTrialReviewTests {
         let routine: UUID
     }
 
-    private func fixture() -> Fixture {
+    private func fixture(delta: Int = 1) -> Fixture {
         let exercise = Exercise(name: "Bench", primaryMuscles: [.chest])
         let routine = UUID()
         let start = CalendarDay(year: 2026, month: 1, day: 5)
         let variant = TrainingBlock.RoutineVariant(routineID: routine, reason: .volumeExperiment, exercises: [
-            .init(exerciseID: exercise.id, workingSets: 4, expectedWorkingSets: 3),
+            .init(exerciseID: exercise.id, workingSets: 3 + delta, expectedWorkingSets: 3),
         ])
         let entries = [3, 4].map { VolumeTrial.Entry(week: $0, variant: variant) }
         let block = TrainingBlock(focus: .hypertrophy, start: start, plannedWeeks: 5, isDeclared: true,
@@ -34,15 +34,29 @@ struct VolumeTrialReviewTests {
                      exercise: exercise, routine: routine)
     }
 
-    private func sessions(_ trial: VolumeTrial, exercise: Exercise, routine: UUID, reps: Int) -> [StrengthSession] {
+    private func sessions(_ trial: VolumeTrial, exercise: Exercise, routine: UUID,
+                          reps: Int, delta: Int = 1) -> [StrengthSession] {
         let start = trial.blockStart.startDate(in: calendar)
         return (0..<4).map { week in
             let date = start.addingTimeInterval(Double(week * 7 + 1) * 86400)
-            let sets = (0..<(week < 2 ? 3 : 4)).map { _ in
+            let sets = (0..<(week < 2 ? 3 : 3 + delta)).map { _ in
                 WorkoutSet(weightKg: 80, reps: week < 2 ? 8 : reps, rpe: 8)
             }
+            var entry = ExerciseEntry(exerciseID: exercise.id, sets: sets)
+            if week >= 2 {
+                let targets = sets.map { _ in
+                    RecordedExerciseTarget.Set(weightKg: 80, reps: reps, targetRPE: 8)
+                }
+                var target = RecordedExerciseTarget(sets: targets, unavailableSetIndices: [])
+                let links = sets.enumerated().map { ($0.offset, $0.element.id) }
+                target.performedSetIDs = Dictionary(uniqueKeysWithValues: links)
+                target.isVolumeTrialIncrease = delta > 0
+                target.isReducedDay = delta < 0
+                entry.recordedStrengthTarget = target
+                entry.countsForProgression = false
+            }
             return StrengthSession(name: "Upper", startedAt: date, endedAt: date.addingTimeInterval(3600),
-                                   entries: [.init(exerciseID: exercise.id, sets: sets)], routineID: routine)
+                                   entries: [entry], routineID: routine)
         }
     }
 
@@ -73,5 +87,25 @@ struct VolumeTrialReviewTests {
         var undone = block
         undone.weekAdjustments = []
         #expect(read(10, blocks: [undone])?.result == .indeterminate)
+    }
+    @Test(arguments: [-1, 1]) func recordedTrialTargetsRemainExcludedFromProgression(delta: Int) throws {
+        let data = fixture(delta: delta)
+        let window = try #require(VolumeTrialReview.window(data.trial, calendar: calendar))
+        let history = sessions(data.trial, exercise: data.exercise, routine: data.routine, reps: 10, delta: delta)
+        let reading = try #require(VolumeTrialReview.evaluate(
+            data.trial, blocks: [data.block], sessions: history, exercises: [data.exercise.id: data.exercise],
+            match: .init(loadKg: 80, effort: 8...8), confirmsCoverage: true, confirmsContext: true,
+            now: window.end, calendar: calendar
+        ))
+        #expect(reading.result == .improved)
+        #expect(!history[2].entries[0].countsForProgression)
+        var incomplete = history
+        incomplete[2].entries[0].recordedStrengthTarget?.performedSetIDs = [:]
+        let rejected = VolumeTrialReview.evaluate(
+            data.trial, blocks: [data.block], sessions: incomplete, exercises: [data.exercise.id: data.exercise],
+            match: .init(loadKg: 80, effort: 8...8), confirmsCoverage: true, confirmsContext: true,
+            now: window.end, calendar: calendar
+        )
+        #expect(rejected?.result == .indeterminate)
     }
 }

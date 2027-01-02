@@ -76,7 +76,8 @@ public enum VolumeTrialReview {
                 return .init(start: start, weeks: window.weeks, coveredWeeks: Set(weeks), context: "confirmed")
             }
             comparison = MuscleBlockComparison.evaluate(block(window.baseline), block(window.start), query: .init(
-                muscle: muscle, anchor: window.exercise, match: match, sessions: sessions,
+                muscle: muscle, anchor: window.exercise, match: match,
+                sessions: comparisonSessions(sessions, window: window),
                 exercises: exercises, now: now, calendar: calendar, trialAligned: true
             ))
             if case let .compared(left, right) = comparison,
@@ -86,5 +87,31 @@ public enum VolumeTrialReview {
         }
         return Reading(window: window, completedSets: count, missedWeeks: missed,
                        result: result, comparison: comparison)
+    }
+
+    /// Only this comparison may use a fully performed, explicitly scheduled trial target.
+    /// The stored sessions and their normal progression eligibility remain unchanged.
+    private static func comparisonSessions(_ sessions: [StrengthSession], window: Window) -> [StrengthSession] {
+        sessions.map { session in
+            guard session.startedAt >= window.start, session.startedAt < window.end,
+                  session.routineID == window.routine, session.rotationCap == nil else { return session }
+            var copy = session
+            for index in copy.entries.indices {
+                let entry = copy.entries[index]
+                guard entry.exerciseID == window.exercise, var target = entry.recordedStrengthTarget,
+                      !target.differentEquipment, target.sets.count * window.weeks == window.plannedSets,
+                      let performed = target.performedSetIDs, performed.count == target.sets.count,
+                      Set(performed.values).isSubset(of: Set(entry.sets.map(\.id)))
+                else { continue }
+                let isTrialTarget = window.plannedSets > window.originalSets
+                    ? target.isVolumeTrialIncrease == true && target.isReducedDay != true
+                    : target.isReducedDay == true && target.isVolumeTrialIncrease != true
+                guard isTrialTarget else { continue }
+                target.isReducedDay = false
+                copy.entries[index].recordedStrengthTarget = target
+                copy.entries[index].countsForProgression = true
+            }
+            return copy
+        }
     }
 }

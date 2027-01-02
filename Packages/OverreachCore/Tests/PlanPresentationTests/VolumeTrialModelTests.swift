@@ -137,6 +137,11 @@ struct VolumeTrialModelTests {
         await review.load()
         #expect(review.reading?.result == .indeterminate)
         #expect(await fixture.store.profile().volumeTrial != nil)
+        var replaced = await fixture.store.profile()
+        replaced.volumeTrial = nil
+        try await fixture.store.save(replaced)
+        await review.load()
+        #expect(review.reading == nil && !review.loading && review.exerciseName == nil)
     }
 
     @Test func concurrentRunningIncreaseRemainsContext() async throws {
@@ -158,5 +163,25 @@ struct VolumeTrialModelTests {
         #expect(review.baselineKm == 5 && review.trialKm == 10)
         #expect(review.runningIncreased)
         #expect(review.reading?.result == .indeterminate)
+    }
+    @Test func explicitRunSeparationIsRespected() async throws {
+        let fixture = try await fixture()
+        fixture.model.makePreview()
+        await fixture.model.confirm()
+        let before = day.adding(days: 1, calendar: .current).startDate()
+        let during = day.adding(days: 8, calendar: .current).startDate()
+        let after = day.adding(days: 15, calendar: .current).startDate()
+        let metrics = TrialMetrics(recorded: [
+            .init(id: "before", source: .appleHealth, startedAt: before, durationSeconds: 1800, distanceMeters: 5000),
+            .init(id: "g", source: .garmin, startedAt: during, durationSeconds: 1800, distanceMeters: 5000),
+            .init(id: "a", source: .appleHealth, startedAt: during, durationSeconds: 1800, distanceMeters: 4000),
+        ])
+        let choices: [RunMatchPair: RunMatchChoice] = [.init(garminID: "g", appleHealthID: "a"): .separate]
+        let review = VolumeTrialReviewModel(profiles: fixture.profiles, workouts: fixture.store,
+                                            exercises: fixture.store, sources: [metrics], clock: { after },
+                                            calendar: .current, runChoices: choices)
+        await review.load()
+        #expect(review.trialKm == 9)
+        #expect(!review.contextPartial)
     }
 }

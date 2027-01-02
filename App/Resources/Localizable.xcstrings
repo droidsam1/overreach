@@ -36847,6 +36847,23 @@
         }
       }
     },
+    "Some context sources could not be read or matched completely.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer o conciliar por completo algunas fuentes de contexto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puideron ler ou conciliar por completo algunhas fontes de contexto."
+          }
+        }
+      }
+    },
     "Some cycles were outside {1} to {2} days.": {
       "extractionState": "manual",
       "localizations": {
@@ -41756,6 +41773,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Axustouse este obxectivo ao equipo dispoñible."
+          }
+        }
+      }
+    },
+    "This trial is no longer available for review.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta prueba ya no está disponible para su revisión."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta proba xa non está dispoñible para a súa revisión."
           }
         }
       }

@@ -50,6 +50,9 @@ struct VolumeTrialReviewView: View {
                 Section("Recovery and running context") {
                     contextRow("Average sleep hours {1} → {2}", first: model.baselineSleep, second: model.trialSleep)
                     contextRow("Recorded running km {1} → {2}", first: model.baselineKm, second: model.trialKm)
+                    if model.contextPartial {
+                        Text("Some context sources could not be read or matched completely.")
+                    }
                     if model.runningIncreased {
                         Text("Running distance also increased during the trial.")
                     }
@@ -63,8 +66,10 @@ struct VolumeTrialReviewView: View {
             } else if model.failed {
                 Text("Could not read the current plan. Try again.")
                 Button("Try again") { Task { await model.load() } }
-            } else {
+            } else if model.loading {
                 ProgressView()
+            } else {
+                Text("This trial is no longer available for review.")
             }
         }
         .navigationTitle("Review volume trial")
