@@ -23,3 +23,15 @@ The week variants expire naturally at the end of the selected window.
 
 Backup version 15 adds the optional record and guarded override. Older backups migrate with no trial.
 Local trials are omitted from AI plan context to preserve the published schema and the guard. This feature makes no claim that a chosen dose is optimal.
+
+## Follow-up
+
+Retain the saved trial after undo so the follow-up can show an inconclusive result. An installed
+variant is required for undo to remain available. A new confirmed trial replaces the retained record.
+The follow-up compares equal-length windows at a user-confirmed load, effort and execution context.
+Missing weeks, removed variants and incomplete logs prevent a performance conclusion. Running and sleep
+are descriptive context. No dose is identified as optimal and strength changes do not establish growth.
+
+Backup version 16 records an optional marker for a reduced trial target. Older records without the
+marker remain ineligible for a reduced-trial performance comparison. Independent recovery reductions
+never receive the marker.

@@ -39,4 +39,20 @@ struct RoutineVariantBackupTests {
         #expect(restored.routines == [routine])
         #expect(restored.profile.goal?.scheduledStrength == [booking])
     }
+    @Test func reducedTrialMarkerSurvivesBackupAndOldRecordsStayUnknown() throws {
+        var target = RecordedExerciseTarget(sets: [], unavailableSetIndices: [])
+        target.isVolumeTrialReduction = true
+        let entry = ExerciseEntry(exerciseID: UUID(), recordedStrengthTarget: target)
+        let session = StrengthSession(name: "Trial", startedAt: .distantPast, entries: [entry])
+        let document = BackupDocument(createdAt: .distantPast, sessions: [session])
+        let restored = try BackupCodec.decode(BackupCodec.encode(document))
+        #expect(restored.sessions.first?.entries.first?.recordedStrengthTarget?.isVolumeTrialReduction == true)
+        target.isVolumeTrialReduction = nil
+        var old = document
+        old.formatVersion = 15
+        old.sessions[0].entries[0].recordedStrengthTarget = target
+        let migrated = try BackupCodec.decode(BackupCodec.encode(old))
+        #expect(migrated.formatVersion == 16)
+        #expect(migrated.sessions[0].entries[0].recordedStrengthTarget?.isVolumeTrialReduction == nil)
+    }
 }

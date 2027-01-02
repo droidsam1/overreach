@@ -69,6 +69,8 @@ public struct RecordedExerciseTarget: Hashable, Codable, Sendable {
     public var isReducedDay: Bool?
     /// An increased-volume experiment is excluded from regular progression.
     public var isVolumeTrialIncrease: Bool?
+    /// A reduced target explicitly selected for a volume trial.
+    public var isVolumeTrialReduction: Bool?
 
     public init(sets: [Set], unavailableSetIndices: [Int], differentEquipment: Bool = false) {
         self.sets = sets

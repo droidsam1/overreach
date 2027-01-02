@@ -86,7 +86,7 @@ public final class VolumeTrialModel {
             }
             maintenance = profile.strengthMaintenance
             activeTrial = profile.volumeTrial
-            canUndo = profile.volumeTrial?.isActive(on: day, calendar: calendar) ?? false
+            canUndo = profile.volumeTrial?.installed(in: profile.declaredBlocks, on: day, calendar: calendar) ?? false
             routines = try await routineStore.allRoutines()
             let catalog = try await exerciseStore.allExercises()
             exercises = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -177,7 +177,7 @@ public final class VolumeTrialModel {
             try await profiles.updateProfile { profile in
                 guard profile.volumeTrial == displayed else { throw VolumeTrialPlanner.Conflict.changed }
                 displayed.undo(in: &profile.declaredBlocks, today: day, calendar: calendar)
-                profile.volumeTrial = nil
+                // Retain the trial for an inconclusive follow-up after undo.
             }
             await attempt.finish(.succeeded)
             preview = nil

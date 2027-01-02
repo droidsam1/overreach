@@ -119,6 +119,7 @@ extension WorkoutModel {
                 exercise.sets[index].prescriptionIndex = remaining.firstIndex { $0.id == exercise.sets[index].id }
             }
             exercise.isReducedDay = true
+            exercise.isVolumeTrialReduction = false
             return exercise
         }
         refreshPairAfterShortening()
@@ -164,6 +165,7 @@ extension WorkoutModel {
                 restored.unavailableSetIndices = nil
             }
             restored.isReducedDay = original.isReducedDay
+            restored.isVolumeTrialReduction = original.isVolumeTrialReduction
             return restored
         }
         setsBeforeShortening = nil

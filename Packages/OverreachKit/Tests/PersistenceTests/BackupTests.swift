@@ -52,6 +52,44 @@ struct BackupServiceTests {
         #expect(!profile.cyclePausePending && profile.cyclePausedUntil == nil)
     }
 
+    @Test func restoresFrozenV15TrialWithoutInferringItsMarker() async throws {
+        let url = try #require(
+            Bundle.module.url(forResource: "frozen-backup-v15-volume-trial", withExtension: "json",
+                              subdirectory: "Fixtures")
+        )
+        let data = try Data(contentsOf: url)
+        let store = SwiftDataStore.make(container: try PersistenceContainer.make(inMemory: true))
+        let service = RepositoryBackupService(
+            workouts: store, exercises: store, checkIns: store, profiles: store, progression: store,
+            routines: store, cycleLogs: store, destination: MemoryDestination()
+        )
+        _ = try await service.restore(from: data)
+        let session = try #require(try await store.sessions(from: .distantPast, to: .distantFuture).first)
+        #expect(session.entries.first?.recordedStrengthTarget?.isReducedDay == true)
+        #expect(session.entries.first?.recordedStrengthTarget?.isVolumeTrialReduction == nil)
+    }
+
+    @Test func restoresReducedTrialMarkersAndOlderUnknownTargets() async throws {
+        var target = RecordedExerciseTarget(sets: [], unavailableSetIndices: [])
+        target.isVolumeTrialReduction = true
+        let entry = ExerciseEntry(exerciseID: custom.id, recordedStrengthTarget: target)
+        let session = StrengthSession(name: "Trial", startedAt: .now, entries: [entry])
+        let store = SwiftDataStore.make(container: try PersistenceContainer.make(inMemory: true))
+        let service = RepositoryBackupService(
+            workouts: store, exercises: store, checkIns: store, profiles: store, progression: store,
+            routines: store, cycleLogs: store, destination: MemoryDestination()
+        )
+        var document = BackupDocument(createdAt: .now, sessions: [session])
+        _ = try await service.restore(from: BackupCodec.encode(document))
+        let saved = try #require(try await store.sessions(from: .distantPast, to: .distantFuture).first)
+        #expect(saved.entries.first?.recordedStrengthTarget?.isVolumeTrialReduction == true)
+        document.formatVersion = 15
+        document.sessions[0].entries[0].recordedStrengthTarget?.isVolumeTrialReduction = nil
+        _ = try await service.restore(from: BackupCodec.encode(document))
+        let migrated = try #require(try await store.sessions(from: .distantPast, to: .distantFuture).first)
+        #expect(migrated.entries[0].recordedStrengthTarget?.isVolumeTrialReduction == nil)
+    }
+
     @Test func restoresExecutionStandardIntoSwiftData() async throws {
         let session = StrengthSession(name: "Legs", startedAt: .now, entries: [
             ExerciseEntry(exerciseID: custom.id, sets: [

@@ -114,7 +114,7 @@ public struct PlanView<Assistant: View, Progress: View>: View {
     @ViewBuilder private var planningPrompts: some View {
         let hasPrompts = model.pendingBlockStrength != nil || model.postMarathonReturnReview != nil
             || model.canUndoPostMarathonReturn || model.weekReplanDetails != nil || model.canUndoWeekReplan
-            || model.maintenanceEditor() != nil || !model.pendingDeloadRows.isEmpty
+            || model.maintenanceEditor() != nil || !model.pendingDeloadRows.isEmpty || model.hasFinishedVolumeTrial
             || model.undatedStrengthRemainingCount != nil || model.currentBlock?.isDeclared == true
         if hasPrompts {
             Card {

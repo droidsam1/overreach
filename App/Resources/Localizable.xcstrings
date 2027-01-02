@@ -3690,6 +3690,23 @@
         }
       }
     },
+    "Average sleep hours {1} → {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas medias de sueño {1} → {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas medias de sono {1} → {2}"
+          }
+        }
+      }
+    },
     "Averages follow the base rotation over the block, or a full rotation without an end date. Defaults fill unspecified sets. Unilateral sets count once per side, not twice.": {
       "extractionState": "manual",
       "localizations": {
@@ -4136,6 +4153,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prescrición base de progresión: {1}"
+          }
+        }
+      }
+    },
+    "Baseline {1} – {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referencia {1} – {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referencia {1} – {2}"
           }
         }
       }
@@ -4765,6 +4799,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ambos equipos están dispoñibles"
+          }
+        }
+      }
+    },
+    "Both windows have complete workout logs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambos períodos tienen registros completos"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambos períodos teñen rexistros completos"
           }
         }
       }
@@ -6452,6 +6503,23 @@
         }
       }
     },
+    "Compare the anchor lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparar el ejercicio de referencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparar o exercicio de referencia"
+          }
+        }
+      }
+    },
     "Compare two completed two-week blocks using the same lift, load and effort.": {
       "extractionState": "manual",
       "localizations": {
@@ -6618,6 +6686,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A comparación está desactivada porque omitiches a categoría da fonte."
+          }
+        }
+      }
+    },
+    "Comparison windows": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Períodos de comparación"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Períodos de comparación"
           }
         }
       }
@@ -12674,6 +12759,23 @@
         }
       }
     },
+    "Equipment and technique stayed the same": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El equipo y la técnica se mantuvieron iguales"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O equipo e a técnica mantivéronse iguais"
+          }
+        }
+      }
+    },
     "Error": {
       "extractionState": "manual",
       "localizations": {
@@ -13129,6 +13231,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Axustes de exercicios"
+          }
+        }
+      }
+    },
+    "Exercise unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicio no disponible"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercicio non dispoñible"
           }
         }
       }
@@ -20987,6 +21106,40 @@
         }
       }
     },
+    "Matched reps decreased": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las repeticiones comparables disminuyeron"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As repeticións comparables diminuíron"
+          }
+        }
+      }
+    },
+    "Matched reps improved": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las repeticiones comparables mejoraron"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As repeticións comparables melloraron"
+          }
+        }
+      }
+    },
     "Maximum heart rate": {
       "extractionState": "manual",
       "localizations": {
@@ -21204,6 +21357,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repeticións medianas {1} · Sesións comparables {2}"
+          }
+        }
+      }
+    },
+    "Median reps {1} → {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediana de repeticiones {1} → {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediana de repeticións {1} → {2}"
           }
         }
       }
@@ -26324,6 +26494,23 @@
         }
       }
     },
+    "Original plan sets {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series del plan original {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series do plan orixinal {1}"
+          }
+        }
+      }
+    },
     "Original routine": {
       "extractionState": "manual",
       "localizations": {
@@ -27905,6 +28092,23 @@
         }
       }
     },
+    "Planned sets {1} · Completed sets {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series previstas {1} · Series completadas {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series previstas {1} · Series completadas {2}"
+          }
+        }
+      }
+    },
     "Planned: {1}": {
       "extractionState": "manual",
       "localizations": {
@@ -28326,6 +28530,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vista previa"
+          }
+        }
+      }
+    },
+    "Preview another change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsualizar otro cambio"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsualizar outro cambio"
           }
         }
       }
@@ -30115,6 +30336,23 @@
         }
       }
     },
+    "Recorded running km {1} → {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Km de carrera registrados {1} → {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Km de carreira rexistrados {1} → {2}"
+          }
+        }
+      }
+    },
     "Recorded sleep was {1} h in the recent 7 nights versus {2} h in the preceding 28 nights. Coverage: {3}/7 and {4}/28 completed Garmin nights. This heuristic is a reason to review your schedule, not your sleep requirement. Review sleep in Recovery if scheduling limits your opportunity.": {
       "extractionState": "manual",
       "localizations": {
@@ -30213,6 +30451,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recuperación e progreso"
+          }
+        }
+      }
+    },
+    "Recovery and running context": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto de recuperación y carrera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto de recuperación e carreira"
           }
         }
       }
@@ -31815,6 +32070,23 @@
         }
       }
     },
+    "Result is indeterminate": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resultado es indeterminado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O resultado é indeterminado"
+          }
+        }
+      }
+    },
     "Resume the normal schedule when ready, or choose a shorter session. Do not double up.": {
       "extractionState": "manual",
       "localizations": {
@@ -32542,6 +32814,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisa a carreira de hoxe"
+          }
+        }
+      }
+    },
+    "Review volume trial": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar la prueba de volumen"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar a proba de volume"
           }
         }
       }
@@ -33307,6 +33596,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Día de carreira"
+          }
+        }
+      }
+    },
+    "Running distance also increased during the trial.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La distancia de carrera también aumentó durante la prueba."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A distancia de carreira tamén aumentou durante a proba."
           }
         }
       }
@@ -34616,6 +34922,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Segmento"
+          }
+        }
+      }
+    },
+    "Select a reference": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar una referencia"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar unha referencia"
           }
         }
       }
@@ -36520,6 +36843,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Algún sangrado durou máis de {1} días."
+          }
+        }
+      }
+    },
+    "Some context sources could not be read or matched completely.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer o conciliar por completo algunas fuentes de contexto."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puideron ler ou conciliar por completo algunhas fontes de contexto."
           }
         }
       }
@@ -40145,6 +40485,23 @@
         }
       }
     },
+    "The original plan resumes after the trial. A new change requires a new preview.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan original se retoma tras la prueba. Un nuevo cambio requiere otra vista previa."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plan orixinal retómase tras a proba. Un novo cambio require outra vista previa."
+          }
+        }
+      }
+    },
     "The plan changed. Reload the preview before confirming.": {
       "extractionState": "manual",
       "localizations": {
@@ -40927,6 +41284,23 @@
         }
       }
     },
+    "This comparison cannot establish why performance changed or whether muscle size changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta comparación no determina por qué cambió el rendimiento ni si cambió el tamaño muscular."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta comparación non determina por que cambiou o rendemento nin se cambiou o tamaño muscular."
+          }
+        }
+      }
+    },
     "This date cannot start a cycle. Choose another date or skip it.": {
       "extractionState": "manual",
       "localizations": {
@@ -41399,6 +41773,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Axustouse este obxectivo ao equipo dispoñible."
+          }
+        }
+      }
+    },
+    "This trial is no longer available for review.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta prueba ya no está disponible para su revisión."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta proba xa non está dispoñible para a súa revisión."
           }
         }
       }
@@ -42997,6 +43388,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "A tendencia de forza require series comparables dun exercicio compatible, con valoracións do esforzo rexistradas en Overreach."
+          }
+        }
+      }
+    },
+    "Trial follow-up": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguimiento de la prueba"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguimento da proba"
+          }
+        }
+      }
+    },
+    "Trial {1} – {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba {1} – {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proba {1} – {2}"
           }
         }
       }
@@ -45751,6 +46176,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O volume semanal de {1} é moi alto. Valora se as series adicionais che axudan."
+          }
+        }
+      }
+    },
+    "Weeks without a logged exercise {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanas sin ejercicio registrado {1}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semanas sen exercicio rexistrado {1}"
           }
         }
       }
@@ -50426,6 +50868,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} trotando"
+          }
+        }
+      }
+    },
+    "{1} kg · RPE {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} kg · RPE {2}"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} kg · RPE {2}"
           }
         }
       }

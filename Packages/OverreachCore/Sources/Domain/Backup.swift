@@ -16,7 +16,7 @@ public struct ProgressionSettingsEntry: Hashable, Codable, Sendable {
 /// Built-in catalog exercises are not included unless the user changed them; they are part of the app.
 public struct BackupDocument: Hashable, Codable, Sendable {
     /// Bump when the format changes in a way older apps cannot read.
-    public static let currentFormatVersion = 15
+    public static let currentFormatVersion = 16
 
     public var formatVersion: Int
     public var createdAt: Date
@@ -174,13 +174,14 @@ public enum BackupCodec {
     /// Version 13 adds the pregnancy and postpartum tracking modes and the answer about a year without a period.
     /// Version 14 remembers a pause of the cycle rules. Older profiles have none.
     /// Version 15 adds reversible volume trials and guarded set overrides.
+    /// Version 16 identifies explicitly reduced volume trials in recorded targets.
     static func migrate(_ data: Data, from version: Int) throws -> Data {
         guard version >= 1 else { throw BackupError.notABackup }
         var current = data
         var step = version
         while step < BackupDocument.currentFormatVersion {
             switch step {
-            case 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14:
+            case 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15:
                 guard var object = try JSONSerialization.jsonObject(with: current) as? [String: Any] else {
                     throw BackupError.notABackup
                 }
