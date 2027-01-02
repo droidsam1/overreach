@@ -1,6 +1,8 @@
 import Domain
 import Fixtures
 import Foundation
+import PlanPresentation
+import TrainingServices
 import Testing
 @testable import TodayPresentation
 
@@ -110,6 +112,60 @@ struct TodayPromptTests {
 @MainActor
 @Suite("Today week re-planning")
 struct TodayWeekReplanTests {
+    @Test func ambiguousRunsDoNotChangeThePreviewBetweenTodayAndPlan() async throws {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        let calendar = Calendar(identifier: .gregorian)
+        let day = CalendarDay(now, calendar: calendar).adding(days: -2, calendar: calendar)
+        let start = day.startDate(in: calendar).addingTimeInterval(36_000)
+        let runs = [
+            RunActivity(id: "watch", source: .garmin, startedAt: start, durationSeconds: 1_800, distanceMeters: 5_000),
+            RunActivity(id: "health-a", source: .appleHealth, startedAt: start,
+                        durationSeconds: 1_200, distanceMeters: 3_200),
+            RunActivity(id: "health-b", source: .appleHealth, startedAt: start.addingTimeInterval(30),
+                        durationSeconds: 1_200, distanceMeters: 3_200)
+        ]
+        let source = AmbiguousWeekRuns(activities: runs)
+        let store = TestStore()
+        let planned = PlannedRun(day: day, purpose: .tempo)
+        let goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 5_000), nextRun: planned)
+        try await store.save(AthleteProfile(goal: goal))
+        let today = TodayModel(sources: [source], profiles: store, workouts: store, calendar: calendar)
+        let loader = TrainingRecordLoader(
+            sources: [source], activity: [], checkIns: nil, workouts: store, exercises: store,
+            recordedStrength: nil, routines: nil, progression: store, cycle: nil
+        )
+        let plan = PlanModel(profiles: store, workouts: store, exercises: store, progression: store,
+                             clock: { now }, calendar: calendar, runSources: [source], weekReplanLoader: loader)
+        await today.load(now: now)
+        await plan.load()
+        let todayPreview = try #require(today.weekReplanPreview)
+        let planPreview = try #require(plan.weekReplanDetails?.preview)
+        #expect(todayPreview.schedule == planPreview.schedule)
+        #expect(todayPreview.explanations == planPreview.explanations)
+        #expect(!todayPreview.schedule.isEmpty)
+    }
+
+    @Test func racePreviewMatchesTheSharedScheduleAndKeepsEffortUncertainty() async throws {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        let calendar = Calendar(identifier: .gregorian)
+        let today = CalendarDay(now, calendar: calendar)
+        func day(_ offset: Int) -> CalendarDay { today.adding(days: offset, calendar: calendar) }
+        let intervals = PlannedRun(day: day(-5), purpose: .intervals, durationMinutes: 45)
+        let race = PlannedRun(day: day(4), purpose: .race, distanceMeters: 10_000, racePriority: .primary)
+        var goal = TrainingGoal(kind: .hybrid, running: RunningGoal(distanceMeters: 10_000))
+        goal.setRunningSchedule([intervals, PlannedRun(day: today, purpose: .easy), race])
+        let store = TestStore()
+        try await store.save(AthleteProfile(goal: goal))
+        let model = TodayModel(sources: [], profiles: store, workouts: store, calendar: calendar)
+        await model.load(now: now)
+        let preview = try #require(model.weekReplanPreview)
+        #expect(preview.schedule.contains { $0.contains("Easy run") })
+        #expect(preview.protectedSessions.contains { $0.contains("Race") })
+        #expect(preview.effortNotes.contains { $0.contains("unknown") })
+        #expect(preview.disclaimer != nil)
+        #expect(preview.history.isEmpty)
+    }
+
     @Test func aMissedKeyRunPromptsForReviewEvenWhenAnotherRunMustBePostponed() async throws {
         let now = Date(timeIntervalSince1970: 1_790_000_000)
         let calendar = Calendar(identifier: .gregorian)
@@ -129,4 +185,12 @@ struct TodayWeekReplanTests {
         model.dismissPendingPrompt()
         #expect(model.pendingPrompt == nil)
     }
+}
+
+private struct AmbiguousWeekRuns: MetricsSource {
+    let kind = DataSourceKind.garmin
+    let activities: [RunActivity]
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { activities }
 }

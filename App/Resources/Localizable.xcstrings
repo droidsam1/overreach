@@ -800,6 +800,23 @@
         }
       }
     },
+    "A key session is on the previous day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una sesión clave el día anterior."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai unha sesión clave o día anterior."
+          }
+        }
+      }
+    },
     "A key session was missed.": {
       "extractionState": "manual",
       "localizations": {
@@ -13983,6 +14000,23 @@
         }
       }
     },
+    "For {1}, {2} matched pairings were recorded. Planned order and timing are unknown.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para {1}, se registraron {2} combinaciones comparables. Se desconocen el orden y el horario previstos."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para {1}, rexistráronse {2} combinacións comparables. Descoñécense a orde e o horario previstos."
+          }
+        }
+      }
+    },
     "Forearms": {
       "extractionState": "manual",
       "localizations": {
@@ -18416,6 +18450,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chave gardada"
+          }
+        }
+      }
+    },
+    "Key session": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión clave"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión clave"
           }
         }
       }
@@ -24161,6 +24212,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non hai adestramentos de forza rexistrados"
+          }
+        }
+      }
+    },
+    "No supporting work is displaced on {1}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El {1} no se desplaza ningún trabajo de apoyo."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O {1} non se despraza ningún traballo de apoio."
           }
         }
       }
@@ -40060,6 +40128,23 @@
         }
       }
     },
+    "The next key session, {1}, is on {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La siguiente sesión clave, {1}, es el {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A seguinte sesión clave, {1}, é o {2}."
+          }
+        }
+      }
+    },
     "The next load is a large jump even at the low end of the range. Repeat or adjust your rep range.": {
       "extractionState": "manual",
       "localizations": {
@@ -49937,6 +50022,23 @@
         }
       }
     },
+    "{1} becomes {2} on {3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} pasa a ser {2} el {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} pasa a ser {2} o {3}."
+          }
+        }
+      }
+    },
     "{1} block": {
       "extractionState": "manual",
       "localizations": {
@@ -50209,6 +50311,40 @@
         }
       }
     },
+    "{1} gives up its slot on {2}; duration is unknown.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} cede su espacio el {2}; se desconoce la duración."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} cede o seu espazo o {2}; descoñécese a duración."
+          }
+        }
+      }
+    },
+    "{1} gives up {2} min on {3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} cede {2} min el {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} cede {2} min o {3}."
+          }
+        }
+      }
+    },
     "{1} h": {
       "extractionState": "manual",
       "localizations": {
@@ -50307,6 +50443,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} está pendente para a semana do bloque ({2})."
+          }
+        }
+      }
+    },
+    "{1} is postponed from {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} se aplaza desde el {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} aprázase desde o {2}."
           }
         }
       }
@@ -50681,6 +50834,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} minutos"
+          }
+        }
+      }
+    },
+    "{1} moves from {2} to {3}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} se mueve del {2} al {3}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} móvese do {2} ao {3}."
           }
         }
       }
@@ -51178,6 +51348,23 @@
         }
       }
     },
+    "{1} shares {2} with {3}. Session order and timing are unknown.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} comparte el {2} con {3}. Se desconocen el orden y el horario de las sesiones."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} comparte o {2} con {3}. Descoñécense a orde e o horario das sesións."
+          }
+        }
+      }
+    },
     "{1} stalled lifts: review progression. Stalls alone do not require a new focus or establish fatigue.": {
       "extractionState": "manual",
       "localizations": {
@@ -51208,6 +51395,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "{1} parado"
+          }
+        }
+      }
+    },
+    "{1} stays on {2}.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} se mantiene el {2}."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{1} mantense o {2}."
           }
         }
       }

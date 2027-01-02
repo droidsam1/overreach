@@ -5,6 +5,14 @@ import PresentationKit
 import TrainingServices
 
 extension TodayModel {
+    public var weekReplanReason: String? { weekReplanPreview?.leadingReason }
+
+    func makeWeekPreview(_ review: WeekReplanReview?, routines: [Routine]) -> WeekReplanPreview? {
+        review.map {
+            WeekReplanPreview(proposal: $0.proposal, original: $0.originalGoal, routines: routines, calendar: calendar)
+        }
+    }
+
     func assess(
         _ snapshot: TrainingRecordLoader.Snapshot, profile: AthleteProfile?, now: Date
     ) async -> (DailyAssessment?, WeekReplanReview?) {

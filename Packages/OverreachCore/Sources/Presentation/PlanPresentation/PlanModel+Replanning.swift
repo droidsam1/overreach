@@ -8,12 +8,25 @@ import TrainingServices
 extension PlanModel {
     public func applyWeekReplan(_ details: WeekReplanDetails) async {
         guard weekReplanDetails?.review == details.review else { return }
+        guard await refreshWeekReview(details) else { return }
         await saveWeekReplan { try await $0.apply(details.review) }
     }
 
     public func applyEasierWeekReplan(_ details: WeekReplanDetails) async {
         guard weekReplanDetails?.review == details.review else { return }
+        guard await refreshWeekReview(details) else { return }
         await saveWeekReplan { try await $0.apply(details.review, easier: true) }
+    }
+
+    /// Re-read recovery inputs before accepting a proposal that may have been open for a while.
+    private func refreshWeekReview(_ details: WeekReplanDetails) async -> Bool {
+        guard !isSavingProfile else { return false }
+        await load()
+        guard weekReplanDetails?.review == details.review else {
+            errorMessage = L10n.text("Your plan changed. Review the latest schedule.")
+            return false
+        }
+        return true
     }
 
     public func declineWeekReplan(_ details: WeekReplanDetails) async {

@@ -245,7 +245,9 @@ public struct TrainingRecordLoader: Sendable {
     /// Plan already read the training log. Read only the recovery inputs needed for the same answer as Today.
     public func weekReplan(
         profile: AthleteProfile, now: Date, sessions: [StrengthSession],
-        runReading: SourceReading<[RunDeduplication.CombinedRun]>, unavailableDays: Set<CalendarDay> = [],
+        runReading: SourceReading<[RunDeduplication.CombinedRun]>, eligibleRuns: [RunActivity],
+        routines: [Routine] = [],
+        exercises: [Exercise] = [], unavailableDays: Set<CalendarDay> = [],
         calendar: Calendar = .current
     ) async -> WeekReplanReview? {
         guard let goal = profile.goal, !runReading.failed,
@@ -263,7 +265,8 @@ public struct TrainingRecordLoader: Sendable {
         let history = checkInReading.history
         let checkIn = checkInReading.current
         var record = await TrainingRecord(
-            sessions: sessions, exercises: [], settings: [:], runs: runReading.value.map(\.activity),
+            sessions: sessions, exercises: exercises, settings: [:], routines: routines,
+            runs: eligibleRuns,
             metrics: metrics.value, checkIns: history + (checkIn.map { [$0] } ?? []),
             cycle: cycleContext
         )

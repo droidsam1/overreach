@@ -32,7 +32,7 @@ public struct TodayView: View {
     private var showsSettings = Binding.constant(false)
     private var settingsBadgeCount = 0
     var onStartStrength: ((Routine, RotationAdjustment.Outcome?, Bool, Bool) -> Void)?
-    private var onReviewWeekReplan: (() -> Void)?
+    var onReviewWeekReplan: (() -> Void)?
     var onReviewPostMarathon: (() -> Void)?
     var onReviewRunMove: ((PlannedRun, CalendarDay) -> Void)?
     var onReviewCompletedSession: ((TodayCompletedSession.Reference) -> Void)?
@@ -272,6 +272,41 @@ public struct TodayView: View {
     /// The one secondary prompt under the hero (ADR-0041).
     @ViewBuilder private func pendingPrompt(_ prompt: TodayPrompt) -> some View {
         switch prompt {
+        case .sourceFailure, .confirmBreak, .dogRun, .periodFlow, .checkIn, .deloadFollowUp,
+             .connectHealth, .connectGarmin:
+            setupPrompt(prompt)
+        case .dogWalk:
+            if let question = model.dogWalkQuestion {
+                DogCompanionQuestionCard(
+                    title: question.text, detail: question.detail, dismiss: model.dismissPendingPrompt
+                ) {
+                    model.answerDogWalk(withDog: $0)
+                }
+            }
+        case .rotationOffer:
+            if let offer = model.rotationOffer {
+                rotationOfferLine(offer)
+                    .onAppear { model.recordRotationFeedbackShown(offer.kind) }
+                    .onChange(of: offer.kind) { _, kind in model.recordRotationFeedbackShown(kind) }
+            }
+        case .runPain, .runEffort:
+            recentRunPrompt(prompt)
+        case .weekReplan:
+            weekReplanPrompt
+        case .postMarathonReturn:
+            postMarathonPrompt
+        case .runOffer:
+            if let offer = model.runOffer { runOfferLine(offer) }
+        case .profileQuestion:
+            profileQuestionPrompt
+        }
+    }
+
+    var primary: TodayModel.NextAction {
+        model.nextAction(continuing: workoutContinuation)
+    }
+    @ViewBuilder private func setupPrompt(_ prompt: TodayPrompt) -> some View {
+        switch prompt {
         case .sourceFailure:
             TodayPromptCard(title: Text("Source update failed"), dismiss: model.dismissPendingPrompt) {
                 sourceFailurePrompt
@@ -304,44 +339,11 @@ public struct TodayView: View {
             ) {
                 connectGarmin(prominent: false)
             }
-        case .dogWalk:
-            if let question = model.dogWalkQuestion {
-                DogCompanionQuestionCard(
-                    title: question.text, detail: question.detail, dismiss: model.dismissPendingPrompt
-                ) {
-                    model.answerDogWalk(withDog: $0)
-                }
-            }
-        case .rotationOffer:
-            if let offer = model.rotationOffer {
-                rotationOfferLine(offer)
-                    .onAppear { model.recordRotationFeedbackShown(offer.kind) }
-                    .onChange(of: offer.kind) { _, kind in model.recordRotationFeedbackShown(kind) }
-            }
-        case .runPain, .runEffort:
-            recentRunPrompt(prompt)
-        case .weekReplan:
-            if let reason = model.weekReplanReason, let onReviewWeekReplan {
-                TodayPromptCard(
-                    title: Text("Adjust this week?"), detail: Text(verbatim: reason),
-                    dismiss: model.dismissPendingPrompt
-                ) {
-                    Button("Review changes", action: onReviewWeekReplan)
-                        .buttonStyle(SecondaryButtonStyle())
-                }
-            }
-        case .postMarathonReturn:
-            postMarathonPrompt
-        case .runOffer:
-            if let offer = model.runOffer { runOfferLine(offer) }
-        case .profileQuestion:
-            profileQuestionPrompt
+        default:
+            EmptyView()
         }
     }
 
-    var primary: TodayModel.NextAction {
-        model.nextAction(continuing: workoutContinuation)
-    }
     private var heroFeedbackKind: RotationFeedback.Kind? {
         workoutContinuation == nil ? model.heroRotationFeedbackKind : nil
     }
