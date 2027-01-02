@@ -7,6 +7,7 @@ import Testing
 private actor TrialJournal: DiagnosticSink {
     private var entries: [DiagnosticEvent] = []
     func record(_ event: DiagnosticEvent) { entries.append(event) }
+    func hasPartialPlanLoad() -> Bool { entries.contains { $0.operation == .planLoad && $0.outcome == .partial } }
     func hasFailure(_ reason: DiagnosticFailure) -> Bool {
         entries.contains { $0.operation == .planSave && $0.outcome == .failed(reason: reason) }
     }
@@ -37,6 +38,14 @@ private struct TrialMetrics: MetricsSource {
     func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
         recorded.filter { $0.startedAt >= start && $0.startedAt < end }
     }
+}
+
+private struct FailingTrialMetrics: MetricsSource {
+    let kind = DataSourceKind.garmin
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { throw Failure.read }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] { throw Failure.read }
+    enum Failure: Error { case read }
 }
 
 @MainActor
@@ -205,5 +214,17 @@ struct VolumeTrialModelTests {
         await review.load()
         #expect(review.runningPartial)
         #expect(!review.runningIncreased)
+    }
+    @Test func failedContextIsRecordedAsPartial() async throws {
+        let fixture = try await fixture()
+        fixture.model.makePreview()
+        await fixture.model.confirm()
+        let after = day.adding(days: 15, calendar: .current).startDate()
+        let review = VolumeTrialReviewModel(profiles: fixture.profiles, workouts: fixture.store,
+                                            exercises: fixture.store, sources: [FailingTrialMetrics()],
+                                            clock: { after }, calendar: .current, diagnostics: fixture.journal)
+        await review.load()
+        #expect(review.contextPartial)
+        #expect(await fixture.journal.hasPartialPlanLoad())
     }
 }

@@ -108,5 +108,34 @@ struct VolumeTrialReviewTests {
             now: window.end, calendar: calendar
         )
         #expect(rejected?.result == .indeterminate)
+        var corrected = history
+        corrected[2].entries[0].sets[0].kind = .warmup
+        let changed = VolumeTrialReview.evaluate(
+            data.trial, blocks: [data.block], sessions: corrected, exercises: [data.exercise.id: data.exercise],
+            match: .init(loadKg: 80, effort: 8...8), confirmsCoverage: true, confirmsContext: true,
+            now: window.end, calendar: calendar
+        )
+        #expect(changed?.result == .indeterminate)
+        corrected = history
+        if let first = corrected[2].entries[0].recordedStrengthTarget?.performedSetIDs?[0] {
+            corrected[2].entries[0].recordedStrengthTarget?.performedSetIDs?[1] = first
+        }
+        let duplicate = VolumeTrialReview.evaluate(
+            data.trial, blocks: [data.block], sessions: corrected, exercises: [data.exercise.id: data.exercise],
+            match: .init(loadKg: 80, effort: 8...8), confirmsCoverage: true, confirmsContext: true,
+            now: window.end, calendar: calendar
+        )
+        #expect(duplicate?.result == .indeterminate)
+        corrected = history
+        for index in 2..<4 {
+            corrected[index].entries[0].countsForProgression = true
+            corrected[index].entries[0].recordedStrengthTarget = nil
+        }
+        let original = VolumeTrialReview.evaluate(
+            data.trial, blocks: [data.block], sessions: corrected, exercises: [data.exercise.id: data.exercise],
+            match: .init(loadKg: 80, effort: 8...8), confirmsCoverage: true, confirmsContext: true,
+            now: window.end, calendar: calendar
+        )
+        #expect(original?.result == .indeterminate)
     }
 }

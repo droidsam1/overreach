@@ -89,19 +89,27 @@ public enum VolumeTrialReview {
                        result: result, comparison: comparison)
     }
 
+    private static func fullyPerformed(_ target: RecordedExerciseTarget, in entry: ExerciseEntry) -> Bool {
+        guard let links = target.performedSetIDs, Set(links.keys) == Set(target.sets.indices),
+              Set(links.values).count == target.sets.count else { return false }
+        let working = Set(entry.sets.filter(\.isWorking).map(\.id))
+        return Set(links.values).isSubset(of: working)
+    }
+
     /// Only this comparison may use a fully performed, explicitly scheduled trial target.
     /// The stored sessions and their normal progression eligibility remain unchanged.
     private static func comparisonSessions(_ sessions: [StrengthSession], window: Window) -> [StrengthSession] {
         sessions.map { session in
-            guard session.startedAt >= window.start, session.startedAt < window.end,
-                  session.routineID == window.routine, session.rotationCap == nil else { return session }
+            guard session.startedAt >= window.start, session.startedAt < window.end else { return session }
             var copy = session
             for index in copy.entries.indices {
                 let entry = copy.entries[index]
-                guard entry.exerciseID == window.exercise, var target = entry.recordedStrengthTarget,
+                guard entry.exerciseID == window.exercise else { continue }
+                copy.entries[index].countsForProgression = false
+                guard session.routineID == window.routine, session.rotationCap == nil,
+                      var target = entry.recordedStrengthTarget,
                       !target.differentEquipment, target.sets.count * window.weeks == window.plannedSets,
-                      let performed = target.performedSetIDs, performed.count == target.sets.count,
-                      Set(performed.values).isSubset(of: Set(entry.sets.map(\.id)))
+                      fullyPerformed(target, in: entry)
                 else { continue }
                 let isTrialTarget = window.plannedSets > window.originalSets
                     ? target.isVolumeTrialIncrease == true && target.isReducedDay != true

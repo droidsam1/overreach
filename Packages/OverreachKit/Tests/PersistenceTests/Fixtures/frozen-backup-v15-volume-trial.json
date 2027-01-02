@@ -1,0 +1,22 @@
+{
+  "formatVersion": 15,
+  "createdAt": 0,
+  "sessions": [{
+    "id": "10000000-0000-0000-0000-000000000001",
+    "name": "Trial",
+    "startedAt": 0,
+    "source": "app",
+    "entries": [{
+      "id": "10000000-0000-0000-0000-000000000002",
+      "exerciseID": "10000000-0000-0000-0000-000000000003",
+      "sets": [],
+      "countsForProgression": false,
+      "recordedStrengthTarget": {
+        "sets": [],
+        "unavailableSetIndices": [],
+        "differentEquipment": false,
+        "isReducedDay": true
+      }
+    }]
+  }]
+}

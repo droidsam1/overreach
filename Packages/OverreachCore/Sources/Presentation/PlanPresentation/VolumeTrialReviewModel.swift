@@ -100,7 +100,7 @@ public final class VolumeTrialReviewModel {
             }).sorted { ($0.load, $0.effort) < ($1.load, $1.effort) }
             window = period
             await loadContext(for: period)
-            await attempt.finish(.succeeded)
+            await attempt.finish(contextPartial ? .partial : .succeeded)
         } catch {
             await attempt.finish(error is CancellationError ? .cancelled : .failed(reason: .persistence))
             failed = true
