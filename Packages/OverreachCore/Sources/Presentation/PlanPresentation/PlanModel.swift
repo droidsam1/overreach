@@ -362,8 +362,6 @@ public final class PlanModel {
             if activeLoad == load { isAnalysing = false }
         }
         let settingsRead = await analysisSettings()
-        let settings = settingsRead.values
-        let settingsLoaded = settingsRead.loaded
         var cancelled = settingsRead.cancelled
         let exercises = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let calendar = calendar
@@ -406,7 +404,7 @@ public final class PlanModel {
         let (analysis, blockProgress) = await Task.detached(priority: .userInitiated) {
             let analysis = PlanAnalysis.run(
                 profile: profile, sessions: sessions.filter { $0.startedAt >= start },
-                exercises: exercises, settings: settings, now: now,
+                exercises: exercises, settings: settingsRead.values, now: now,
                 runs: runs, routines: routines, runReadFailed: runReadFailed, recordings: recordings,
                 calendar: calendar, symptomDays: symptomDays
             )
@@ -445,8 +443,8 @@ public final class PlanModel {
         skillGoalRows = makeSkillGoalRows(routines: routines, sessions: sessions)
         currentBlock = declaredBlock ?? analysis.currentBlock.flatMap { $0.isDeclared ? nil : $0 }
         updateMuscleBalance(
-            block: settingsLoaded ? analysis.currentBlock : nil, routines: routines,
-            exercises: exercises, settings: settings
+            block: settingsRead.loaded ? analysis.currentBlock : nil, routines: routines,
+            exercises: exercises, settings: settingsRead.values
         )
         suggestion = analysis.suggestion
         plan = analysis.plan
@@ -456,7 +454,7 @@ public final class PlanModel {
         weeksSinceDeload = analysis.weeksSinceDeload
         lastRecoveryKind = analysis.lastRecoveryKind
         stalledLifts = analysis.liftsToUnblock
-        let complete = settingsLoaded && loadedRoutines != nil && !runReadFailed
+        let complete = settingsRead.loaded && loadedRoutines != nil && !runReadFailed
         analysisOutcome = cancelled || Task.isCancelled ? .cancelled : complete ? .succeeded : .partial
     }
 
