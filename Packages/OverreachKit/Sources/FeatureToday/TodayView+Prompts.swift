@@ -30,7 +30,8 @@ extension TodayView {
     @ViewBuilder var profileQuestionPrompt: some View {
         if let card = model.profileQuestion {
             ProfileQuestionPrompt(
-                card: card, answer: { answer in Task { await model.answerProfileQuestion(answer) } },
+                card: card, stopRange: model.asksContraceptionStop ? model.contraceptionStopRange : nil,
+                answer: { answer, stop in Task { await model.answerProfileQuestion(answer, contraceptionStop: stop) } },
                 later: model.postponeProfileQuestion
             )
         }

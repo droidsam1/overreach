@@ -53,7 +53,23 @@ struct CycleSetupView: View {
                         }
                     }
                 }
-                if model.asksLastPeriodStart {
+                if model.mode == .naturalCycle && model.asksContraceptionStop {
+                    Section {
+                        Toggle("I know when I stopped hormonal contraception", isOn: $model.knowsContraceptionStop)
+                        if model.knowsContraceptionStop {
+                            DatePicker("If you stopped a hormonal method, when?", selection: $model.contraceptionStop,
+                                       in: model.stopDateRange, displayedComponents: .date)
+                        }
+                        Text(
+                            "Use the last active pill, removal day or next injection due day. Skip future dates."
+                        )
+                        Text(
+                            "Removal applies to patches, rings, implants and hormonal IUDs."
+                        )
+                            .font(.footnote)
+                    }
+                }
+                if model.asksLastPeriodStart && model.canOfferLastPeriod {
                     Section {
                         if let note = model.dateNote { Text(note).font(.footnote) }
                         Toggle("I know when my last period started", isOn: $model.knowsLastPeriod)
@@ -62,6 +78,7 @@ struct CycleSetupView: View {
                                 "First day", selection: $model.lastPeriodStart, in: model.dateRange,
                                 displayedComponents: .date
                             )
+                            if let note = model.selectionNote { Text(note).font(.footnote) }
                         }
                     }
                     Section("What more records add") {

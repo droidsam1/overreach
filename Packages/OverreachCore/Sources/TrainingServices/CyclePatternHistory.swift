@@ -94,6 +94,7 @@ extension TrainingRecordLoader {
         }
         let history = CycleHistory(
             events: reading.events, logs: logs, pausedUntil: profile.cyclePausedUntil,
+            contraceptionStopDay: profile.contraceptionStopDay,
             on: today, calendar: calendar
         )
         return (history, logs)

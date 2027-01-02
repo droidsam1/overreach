@@ -19,7 +19,9 @@ public struct CycleDayFacts: Hashable, Sendable {
         guard input.mode != .off else { return facts }
         facts.urgent = CycleReferral.evaluate(input, calendar: calendar).urgent
         let history = CycleHistory(
-            events: input.events, logs: input.logs, pausedUntil: input.pausedUntil, isComplete: input.isComplete,
+            events: input.events, logs: input.logs, pausedUntil: input.pausedUntil,
+            contraceptionStopDay: input.contraceptionStopDay,
+            isComplete: input.isComplete,
             on: input.today, calendar: calendar
         )
         let natural = input.mode == .naturalCycle && !input.pregnancyOrBreastfeeding
@@ -30,7 +32,8 @@ public struct CycleDayFacts: Hashable, Sendable {
             predicted = range.dates
         }
         if natural, input.isComplete,
-           let run = history.bleedingRuns(calendar: calendar).last(where: { $0.contains(input.today) }) {
+           let run = CycleHistory(events: history.cycleEvents, on: input.today, calendar: calendar)
+               .bleedingRuns(calendar: calendar).last(where: { $0.contains(input.today) }) {
             facts.periodDay = CyclePhaseEstimator.days(from: run.lowerBound, to: input.today, calendar: calendar) + 1
         }
         if facts.periodDay == nil { facts.nextPeriod = predicted }

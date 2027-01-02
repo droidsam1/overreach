@@ -85,6 +85,20 @@ public struct TrainingProfileView: View {
                     }
                 }
             }
+            if model.asksContraceptionStop {
+                Toggle("I know when I stopped hormonal contraception", isOn: $model.knowsContraceptionStop)
+                if model.knowsContraceptionStop {
+                    DatePicker("If you stopped a hormonal method, when?", selection: $model.contraceptionStop,
+                               in: model.stopDateRange, displayedComponents: .date)
+                }
+                Text(
+                            "Use the last active pill, removal day or next injection due day. Skip future dates."
+                        )
+                        Text(
+                            "Removal applies to patches, rings, implants and hormonal IUDs."
+                        )
+                    .font(.footnote)
+            }
             if model.asksAboutLastPeriod {
                 Picker("Was your last period more than 12 months ago?", selection: $model.noPeriodForAYear) {
                     Text("Not provided").tag(Bool?.none)

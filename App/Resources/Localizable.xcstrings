@@ -16414,6 +16414,23 @@
         }
       }
     },
+    "I know when I stopped hormonal contraception": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sé cuándo dejé la anticoncepción hormonal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sei cando deixei a anticoncepción hormonal"
+          }
+        }
+      }
+    },
     "I know when my last period started": {
       "extractionState": "manual",
       "localizations": {
@@ -16631,6 +16648,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se corres hoxe, faino suave, a un ritmo que che permita conversar."
+          }
+        }
+      }
+    },
+    "If you stopped a hormonal method, when?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si dejaste un método hormonal, ¿cuándo?"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se deixaches un método hormonal, cando?"
           }
         }
       }
@@ -30540,6 +30574,23 @@
         }
       }
     },
+    "Removal applies to patches, rings, implants and hormonal IUDs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La retirada se refiere a parches, anillos, implantes y DIU hormonales."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A retirada refírese a parches, aneis, implantes e DIU hormonais."
+          }
+        }
+      }
+    },
     "Remove 15 seconds": {
       "extractionState": "manual",
       "localizations": {
@@ -40876,6 +40927,23 @@
         }
       }
     },
+    "This date cannot start a cycle. Choose another date or skip it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta fecha no puede iniciar un ciclo. Elige otra fecha u omítela."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta data non pode iniciar un ciclo. Escolle outra data ou omítea."
+          }
+        }
+      }
+    },
     "This descriptive range gives no training target.": {
       "extractionState": "manual",
       "localizations": {
@@ -43983,6 +44051,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usar a corrección como a túa próxima mensaxe"
+          }
+        }
+      }
+    },
+    "Use the last active pill, removal day or next injection due day. Skip future dates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa la última píldora activa, la fecha de retirada o la próxima fecha de inyección. Omite las fechas futuras."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa a última pílula activa, a data de retirada ou a próxima data de inxección. Omite as datas futuras."
           }
         }
       }

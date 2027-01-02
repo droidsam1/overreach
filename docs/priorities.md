@@ -31,7 +31,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 
 ## Ready to implement
 
-19. [#1250](https://github.com/droidsam1/overreach/issues/1250) — Count the natural cycle from when hormonal contraception stopped.
 20. [#734](https://github.com/droidsam1/overreach/issues/734) — Trace imports, backup and restore.
 21. [#735](https://github.com/droidsam1/overreach/issues/735) — Trace Assistant, onboarding and settings failures.
 22. [#736](https://github.com/droidsam1/overreach/issues/736) — Trace startup, store recovery and background work.

@@ -83,11 +83,11 @@ public final class CycleModel {
 
     /// The log sheet of today.
     public func todayLogModel() -> CycleLogModel {
-        CycleLogModel(day: CalendarDay(now(), calendar: calendar), logs: logs, cycle: cycle)
+        CycleLogModel(day: CalendarDay(now(), calendar: calendar), logs: logs, cycle: cycle, profiles: profiles)
     }
 
     public func setupModel() -> CycleSetupModel {
-        CycleSetupModel(logs: logs, profiles: profiles, calendar: calendar, now: now)
+        CycleSetupModel(cycle: cycle, logs: logs, profiles: profiles, calendar: calendar, now: now)
     }
 
     /// - Parameter month: any day of the month to open; today's by default.
@@ -170,7 +170,7 @@ public final class CycleModel {
         let dates = CycleDateText(calendar: calendar, locale: locale)
         let estimate = natural && record.reading.isComplete
             ? CyclePhaseEstimator.estimate(
-                on: record.today, events: history.events, logs: history.logs,
+                on: record.today, events: history.cycleEvents, logs: history.logs,
                 mode: record.profile.cycleTracking, calendar: calendar
             ) : nil
         let luteal = CycleLuteal(record, history: history, estimate: estimate, calendar: calendar)

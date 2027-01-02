@@ -2637,3 +2637,15 @@ choices. [Pelland et al.](https://pubmed.ncbi.nlm.nih.gov/41343037/) support fra
 accounting and diminishing returns at population level. The [ACSM overview](https://pubmed.ncbi.nlm.nih.gov/41843416/)
 supports individualization. Neither establishes that this intervention resolves a stall. Maintenance
 windows and other conflicting plan adjustments are excluded until their doses can be reconciled.
+
+### `cycle-withdrawal-bleeding` — heuristic
+
+Reviewed 2027-01-01 for [#1250](https://github.com/droidsam1/overreach/issues/1250).
+[Cleveland Clinic](https://my.clevelandclinic.org/health/symptoms/withdrawal-bleeding) describes bleeding after
+hormone withdrawal, and [University Hospitals Birmingham](https://www.uhb.nhs.uk/gps/referrals/referrals-by-specialty/neurology/epilepsy-and-seizure-referral-pathway/contraception-and-anti-seizure-medication/)
+describes onset approximately three days after stopping a pill. Neither validates a universal seven-day
+cutoff or a one-day gap. The app groups possible withdrawal episodes conservatively and retains all bleeding
+for urgent referrals. A real period can be excluded, especially with methods that permit ovulation.
+Method-specific rules remain deferred to #1241.
+
+[CDC guidance on injectables](https://www.cdc.gov/contraception/hcp/usspr/injectables.html) describes variable return to ovulation after the last injection. The due date is a practical boundary and does not establish ovulation.
