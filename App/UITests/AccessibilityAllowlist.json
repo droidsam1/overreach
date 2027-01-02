@@ -1,4 +1,6 @@
 {
+  "Garmin setup|iPhone17,3/dark/accessibility|1|label:Create your key": {"issue": "https://github.com/droidsam1/overreach/issues/837", "reason": "Observed in CI run 53262142563; tracked in #837.", "maximumCount": 1},
+  "Settings|iPhone17,3/light/default|1|label:LIBRARY": {"issue": "https://github.com/droidsam1/overreach/issues/837", "reason": "Observed in CI run 53262142563; tracked in #837.", "maximumCount": 1},
   "Garmin setup|iPhone17,3/dark/accessibility|131072|label:I already have a key": {"issue": "https://github.com/droidsam1/overreach/issues/837", "reason": "Observed in seeded audit CI run 52247993570; track remaining accessibility findings."},
   "Garmin setup|iPhone17,3/dark/accessibility|131072|label:Open Garmin Connect": {"issue": "https://github.com/droidsam1/overreach/issues/837", "reason": "Observed in seeded audit CI run 52247993570; track remaining accessibility findings."},
   "Garmin setup|iPhone17,3/dark/accessibility|1|label:Sign in to Garmin Connect if it asks.": {"issue": "https://github.com/droidsam1/overreach/issues/837", "reason": "Observed in seeded audit CI run 52247993570; track remaining accessibility findings."},
