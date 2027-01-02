@@ -68,6 +68,7 @@ struct VolumeTrialRecoveryTests {
         #expect(await workout.finish())
         let saved = try #require(await store.sessions(from: .distantPast, to: .distantFuture).first)
         #expect(saved.entries.map(\.countsForProgression) == [false, true])
+        #expect(saved.entries[0].recordedStrengthTarget?.isVolumeTrialReduction == true)
         #expect(ExerciseExposure.history(of: lift.id, in: [saved]).isEmpty)
         #expect(ExerciseExposure.history(of: other.id, in: [saved]).count == 1)
     }

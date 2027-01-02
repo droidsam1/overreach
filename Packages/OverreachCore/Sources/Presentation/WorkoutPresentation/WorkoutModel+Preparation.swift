@@ -100,7 +100,10 @@ extension WorkoutModel {
             isReducedDay: context.isReduced || maintenanceSets != nil || resolved.isVolumeReduced,
             isVolumeTrialIncrease: resolved.isVolumeTrialIncrease
         )
-        return Self.applying(context.cycleOption, to: draft)
+        var applied = Self.applying(context.cycleOption, to: draft)
+        applied.isVolumeTrialReduction = resolved.isVolumeReduced && !context.isReduced
+            && maintenanceSets == nil && (context.cycleOption == nil || context.cycleOption == .keep)
+        return applied
     }
 
     private func workoutSettings(

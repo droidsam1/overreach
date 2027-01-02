@@ -105,7 +105,7 @@ public enum VolumeTrialReview {
                 else { continue }
                 let isTrialTarget = window.plannedSets > window.originalSets
                     ? target.isVolumeTrialIncrease == true && target.isReducedDay != true
-                    : target.isReducedDay == true && target.isVolumeTrialIncrease != true
+                    : target.isVolumeTrialReduction == true && target.isVolumeTrialIncrease != true
                 guard isTrialTarget else { continue }
                 target.isReducedDay = false
                 copy.entries[index].recordedStrengthTarget = target

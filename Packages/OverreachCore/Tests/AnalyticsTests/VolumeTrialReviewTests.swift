@@ -52,6 +52,7 @@ struct VolumeTrialReviewTests {
                 target.performedSetIDs = Dictionary(uniqueKeysWithValues: links)
                 target.isVolumeTrialIncrease = delta > 0
                 target.isReducedDay = delta < 0
+                target.isVolumeTrialReduction = delta < 0
                 entry.recordedStrengthTarget = target
                 entry.countsForProgression = false
             }

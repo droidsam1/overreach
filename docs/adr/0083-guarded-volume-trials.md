@@ -31,3 +31,7 @@ variant is required for undo to remain available. A new confirmed trial replaces
 The follow-up compares equal-length windows at a user-confirmed load, effort and execution context.
 Missing weeks, removed variants and incomplete logs prevent a performance conclusion. Running and sleep
 are descriptive context. No dose is identified as optimal and strength changes do not establish growth.
+
+Backup version 16 records an optional marker for a reduced trial target. Older records without the
+marker remain ineligible for a reduced-trial performance comparison. Independent recovery reductions
+never receive the marker.

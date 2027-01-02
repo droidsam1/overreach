@@ -24,12 +24,13 @@ public final class VolumeTrialReviewModel {
     public private(set) var failed = false
     public private(set) var loading = false
     public private(set) var contextPartial = false
+    public private(set) var runningPartial = false
     public private(set) var baselineKm: Double?
     public private(set) var trialKm: Double?
     public private(set) var baselineSleep: Double?
     public private(set) var trialSleep: Double?
     public var runningIncreased: Bool {
-        guard let baselineKm, let trialKm else { return false }
+        guard !runningPartial, let baselineKm, let trialKm else { return false }
         return trialKm > baselineKm
     }
     private var trial: VolumeTrial?
@@ -73,22 +74,7 @@ public final class VolumeTrialReviewModel {
         let attempt = DiagnosticAttempt(.planLoad, sink: diagnostics)
         loading = true
         defer { loading = false }
-        failed = false
-        contextPartial = false
-        trial = nil
-        blocks = []
-        sessions = []
-        exercises = [:]
-        exerciseName = nil
-        window = nil
-        reference = nil
-        references = []
-        confirmsCoverage = false
-        confirmsContext = false
-        baselineKm = nil
-        trialKm = nil
-        baselineSleep = nil
-        trialSleep = nil
+        reset()
         do {
             let profile = try await profiles.profile()
             guard let saved = profile.volumeTrial,
@@ -122,11 +108,32 @@ public final class VolumeTrialReviewModel {
         }
     }
 
+    private func reset() {
+        failed = false
+        contextPartial = false
+        runningPartial = false
+        trial = nil
+        blocks = []
+        sessions = []
+        exercises = [:]
+        exerciseName = nil
+        window = nil
+        reference = nil
+        references = []
+        confirmsCoverage = false
+        confirmsContext = false
+        baselineKm = nil
+        trialKm = nil
+        baselineSleep = nil
+        trialSleep = nil
+    }
+
     private func loadContext(for period: VolumeTrialReview.Window) async {
         let reader = SourceReader(sources: sources)
         let runs = await reader.runOriginals(from: period.baseline, to: period.end)
         let resolution = RunDeduplication.resolve(runs.value, choices: runChoices)
-        contextPartial = runs.failed || resolution.candidates.contains { !$0.isSeparate }
+        runningPartial = runs.failed || resolution.candidates.contains { !$0.isSeparate }
+        contextPartial = runningPartial
         if runs.didRead {
             func distance(_ start: Date, _ end: Date) -> Double? {
                 let activities = resolution.activities(for: .derivedContribution)

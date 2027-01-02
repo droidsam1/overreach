@@ -184,4 +184,26 @@ struct VolumeTrialModelTests {
         #expect(review.trialKm == 9)
         #expect(!review.contextPartial)
     }
+    @Test func ambiguousRunningDoesNotClaimAnIncrease() async throws {
+        let fixture = try await fixture()
+        fixture.model.makePreview()
+        await fixture.model.confirm()
+        let before = day.adding(days: 1, calendar: .current).startDate()
+        let during = day.adding(days: 8, calendar: .current).startDate()
+        let after = day.adding(days: 15, calendar: .current).startDate()
+        let metrics = TrialMetrics(recorded: [
+            .init(id: "g1", source: .garmin, startedAt: before, durationSeconds: 1800, distanceMeters: 10000),
+            .init(id: "g2", source: .garmin, startedAt: before, durationSeconds: 1800, distanceMeters: 10000),
+            .init(id: "a", source: .appleHealth, startedAt: before, durationSeconds: 1800, distanceMeters: 10000),
+            .init(id: "other", source: .appleHealth, startedAt: before.addingTimeInterval(7200),
+                  durationSeconds: 1800, distanceMeters: 1000),
+            .init(id: "trial", source: .appleHealth, startedAt: during, durationSeconds: 1800, distanceMeters: 5000),
+        ])
+        let review = VolumeTrialReviewModel(profiles: fixture.profiles, workouts: fixture.store,
+                                            exercises: fixture.store, sources: [metrics], clock: { after },
+                                            calendar: .current)
+        await review.load()
+        #expect(review.runningPartial)
+        #expect(!review.runningIncreased)
+    }
 }
