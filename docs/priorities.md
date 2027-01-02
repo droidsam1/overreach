@@ -54,7 +54,6 @@ P2 maintenance and optional work. A row never sits above a queued blocker.
 68. [#772](https://github.com/droidsam1/overreach/issues/772) — Publish measured delivery outcomes in the README.
 69. [#786](https://github.com/droidsam1/overreach/issues/786) — Compare models using coaching and review scores.
 70. [#788](https://github.com/droidsam1/overreach/issues/788) — Apply approved model choices to ship-next.
-73. [#1058](https://github.com/droidsam1/overreach/issues/1058) — Move device-only choices behind one tested store.
 74. [#1040](https://github.com/droidsam1/overreach/issues/1040) — Preview a specialization block within the current schedule.
 78. [#1044](https://github.com/droidsam1/overreach/issues/1044) — Add optional fuelling education for hybrid training.
 79. [#1045](https://github.com/droidsam1/overreach/issues/1045) — Explain running intensity and taper reviews in context.
