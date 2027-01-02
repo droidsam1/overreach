@@ -29,6 +29,16 @@ private actor FailingTrialProfiles: ProfileRepository {
     enum Failure: Error { case write }
 }
 
+private struct TrialMetrics: MetricsSource {
+    let kind = DataSourceKind.appleHealth
+    let recorded: [RunActivity]
+    func isAvailable() async -> Bool { true }
+    func dailyMetrics(in range: ClosedRange<CalendarDay>) async throws -> [DailyMetrics] { [] }
+    func runs(from start: Date, to end: Date) async throws -> [RunActivity] {
+        recorded.filter { $0.startedAt >= start && $0.startedAt < end }
+    }
+}
+
 @MainActor
 @Suite("Volume trial lifecycle")
 struct VolumeTrialModelTests {
@@ -107,6 +117,46 @@ struct VolumeTrialModelTests {
         #expect(await fixture.store.profile().volumeTrial == trial)
         await fixture.profiles.setFailure(false)
         await relaunched.undo()
-        #expect(await fixture.store.profile() == fixture.original)
+        var restored = await fixture.store.profile()
+        #expect(restored.volumeTrial == trial)
+        restored.volumeTrial = nil
+        #expect(restored == fixture.original)
+        #expect(!relaunched.canUndo)
+    }
+    @Test func followUpAfterReloadAndUndo() async throws {
+        let fixture = try await fixture()
+        fixture.model.makePreview()
+        await fixture.model.confirm()
+        let after = day.adding(days: 15, calendar: .current).startDate()
+        let review = VolumeTrialReviewModel(profiles: fixture.profiles, workouts: fixture.store,
+                                            exercises: fixture.store, sources: [], clock: { after }, calendar: .current)
+        await review.load()
+        #expect(review.reading?.result == .indeterminate)
+        #expect(review.reading?.missedWeeks == 1)
+        await fixture.model.undo()
+        await review.load()
+        #expect(review.reading?.result == .indeterminate)
+        #expect(await fixture.store.profile().volumeTrial != nil)
+    }
+
+    @Test func concurrentRunningIncreaseRemainsContext() async throws {
+        let fixture = try await fixture()
+        fixture.model.makePreview()
+        await fixture.model.confirm()
+        let before = day.adding(days: 1, calendar: .current).startDate()
+        let during = day.adding(days: 8, calendar: .current).startDate()
+        let after = day.adding(days: 15, calendar: .current).startDate()
+        let metrics = TrialMetrics(recorded: [
+            .init(id: "before", source: .appleHealth, startedAt: before, durationSeconds: 1800, distanceMeters: 5000),
+            .init(id: "during", source: .appleHealth, startedAt: during, durationSeconds: 3600,
+                  distanceMeters: 10000),
+        ])
+        let review = VolumeTrialReviewModel(profiles: fixture.profiles, workouts: fixture.store,
+                                            exercises: fixture.store, sources: [metrics],
+                                            clock: { after }, calendar: .current)
+        await review.load()
+        #expect(review.baselineKm == 5 && review.trialKm == 10)
+        #expect(review.runningIncreased)
+        #expect(review.reading?.result == .indeterminate)
     }
 }

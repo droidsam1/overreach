@@ -6,6 +6,14 @@ struct PlanReviewLinks: View {
     let model: PlanModel
 
     @ViewBuilder var body: some View {
+        if model.hasFinishedVolumeTrial {
+            NavigationLink { VolumeTrialReviewView(model: model.volumeTrialReviewModel(),
+                                                         nextTrial: model.currentBlock?.isDeclared == true
+                                                             ? model.volumeTrialModel() : nil) } label: {
+                NavigationCardRow(title: "Review volume trial", symbolName: "chart.bar.xaxis")
+            }
+            .buttonStyle(.plain)
+        }
         if model.currentBlock?.isDeclared == true, let trial = model.volumeTrialModel() {
             NavigationLink { VolumeTrialView(model: trial) } label: {
                 Text("Try a volume change")

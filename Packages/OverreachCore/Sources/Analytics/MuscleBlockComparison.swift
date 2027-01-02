@@ -89,9 +89,10 @@ public enum MuscleBlockComparison {
         public let exercises: [UUID: Exercise]
         public let now: Date
         public let calendar: Calendar
+        public let trialAligned: Bool
 
         public init(muscle: MuscleGroup, anchor: UUID, match: Match, sessions: [StrengthSession],
-                    exercises: [UUID: Exercise], now: Date, calendar: Calendar) {
+                    exercises: [UUID: Exercise], now: Date, calendar: Calendar, trialAligned: Bool = false) {
             self.muscle = muscle
             self.anchor = anchor
             self.match = match
@@ -99,6 +100,7 @@ public enum MuscleBlockComparison {
             self.exercises = exercises
             self.now = now
             self.calendar = calendar
+            self.trialAligned = trialAligned
         }
     }
 
@@ -121,8 +123,8 @@ public enum MuscleBlockComparison {
             return .unavailable(.changedContext)
         }
         guard first.weeks > 0, first.weeks == second.weeks,
-              let firstWeeks = weekStarts(first, calendar: calendar),
-              let secondWeeks = weekStarts(second, calendar: calendar),
+              let firstWeeks = weekStarts(first, calendar: calendar, trialAligned: query.trialAligned),
+              let secondWeeks = weekStarts(second, calendar: calendar, trialAligned: query.trialAligned),
               let firstEnd = calendar.date(byAdding: .weekOfYear, value: first.weeks, to: first.start),
               let secondEnd = calendar.date(byAdding: .weekOfYear, value: second.weeks, to: second.start),
               firstEnd <= second.start, secondEnd <= now
@@ -148,10 +150,11 @@ public enum MuscleBlockComparison {
         return .compared(left, right)
     }
 
-    private static func weekStarts(_ block: Block, calendar: Calendar) -> [Date]? {
+    private static func weekStarts(_ block: Block, calendar: Calendar, trialAligned: Bool) -> [Date]? {
         // Bound calendar arithmetic and allocation for malformed input.
         guard (1...104).contains(block.weeks),
-              calendar.dateInterval(of: .weekOfYear, for: block.start)?.start == block.start else { return nil }
+              (trialAligned ? calendar.startOfDay(for: block.start)
+                : calendar.dateInterval(of: .weekOfYear, for: block.start)?.start) == block.start else { return nil }
         let weeks = (0..<block.weeks).compactMap {
             calendar.date(byAdding: .weekOfYear, value: $0, to: block.start)
         }

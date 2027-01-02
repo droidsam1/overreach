@@ -27,6 +27,30 @@ public struct VolumeTrial: Hashable, Codable, Sendable {
         }
     }
 
+    /// A removed or edited variant no longer belongs to this trial.
+    public func installed(in blocks: [TrainingBlock], on day: CalendarDay, calendar: Calendar) -> Bool {
+        guard let block = blocks.first(where: { $0.start == blockStart && $0.isDeclared }) else { return false }
+        return entries.contains { entry in
+            (1...52).contains(entry.week)
+                && blockStart.adding(days: (entry.week - 1) * 7 + 6, calendar: calendar) >= day
+                && Self.contains(entry, in: block)
+        }
+    }
+
+    public func matches(in blocks: [TrainingBlock]) -> Bool {
+        guard let block = blocks.first(where: { $0.start == blockStart && $0.isDeclared }),
+              !entries.isEmpty else { return false }
+        return entries.allSatisfy { entry in
+            Self.contains(entry, in: block)
+        }
+    }
+
+    private static func contains(_ entry: Entry, in block: TrainingBlock) -> Bool {
+        block.weekAdjustments.contains {
+            $0.week == entry.week && $0.routineVariants?.contains(entry.variant) == true
+        }
+    }
+
     /// Remove only the exact variants we installed. Leave subsequent edits and other week settings intact.
     public func undo(in blocks: inout [TrainingBlock], today: CalendarDay, calendar: Calendar) {
         guard blocks.filter({ $0.start == blockStart && $0.isDeclared }).count == 1,

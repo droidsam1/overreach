@@ -131,7 +131,7 @@ public enum VolumeTrialPlanner {
               preview.trial.entries.allSatisfy({
                   preview.trial.blockStart.adding(days: ($0.week - 1) * 7, calendar: calendar) >= today
               }),
-              profile.volumeTrial?.isActive(on: today, calendar: calendar) != true
+              profile.volumeTrial?.installed(in: profile.declaredBlocks, on: today, calendar: calendar) != true
         else { throw Conflict.changed }
         for entry in preview.trial.entries {
             let adjustment = TrainingBlock.WeekAdjustment(week: entry.week, routineVariants: [entry.variant])
