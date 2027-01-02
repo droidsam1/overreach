@@ -272,7 +272,8 @@ public struct TodayView: View {
     /// The one secondary prompt under the hero (ADR-0041).
     @ViewBuilder private func pendingPrompt(_ prompt: TodayPrompt) -> some View {
         switch prompt {
-        case .sourceFailure, .confirmBreak, .dogRun, .periodFlow, .checkIn, .deloadFollowUp, .connectHealth, .connectGarmin:
+        case .sourceFailure, .confirmBreak, .dogRun, .periodFlow, .checkIn, .deloadFollowUp,
+             .connectHealth, .connectGarmin:
             setupPrompt(prompt)
         case .dogWalk:
             if let question = model.dogWalkQuestion {
